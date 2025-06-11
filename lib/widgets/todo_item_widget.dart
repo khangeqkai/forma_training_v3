@@ -31,11 +31,17 @@ class TodoItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-        onTap: todo.toggle,
+        onTap: () {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            todo.toggle();
+          });
+        },
         leading: Checkbox(
           value: todo.completed,
           onChanged: (_) {
-            todo.toggle();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              todo.toggle();
+            });
           },
         ),
         title: Row(
@@ -50,7 +56,11 @@ class TodoItemWidget extends StatelessWidget {
                 color: Colors.red,
               ),
               alignment: Alignment.centerRight,
-              onPressed: () async => await deleteTodo(todo),
+              onPressed: () {
+                WidgetsBinding.instance.addPostFrameCallback((_) async {
+                  await deleteTodo(todo);
+                });
+              },
               tooltip: 'Delete Item',
             ),
             AppConfig.supabaseStorageBucket.isEmpty
