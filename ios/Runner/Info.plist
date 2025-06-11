@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Powersync Flutter Demo</string>
+	<string>Forma Training</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -48,8 +48,8 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Use for todos</string>
+	<string>Camera access for training activities</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Use for todos</string>
+	<string>Camera access for training activities</string>
 </dict>
 </plist>

@@ -4,7 +4,8 @@
       "Bash(flutter clean:*)",
       "Bash(cmd.exe /c flutter run)",
       "Bash(cmd.exe /c \"flutter run --android-skip-build-dependency-validation\")",
-      "Bash(cmd.exe /c flutter clean)"
+      "Bash(cmd.exe /c flutter clean)",
+      "Bash(mv:*)"
     ],
     "deny": []
   }

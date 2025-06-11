@@ -61,7 +61,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        title: 'PowerSync Flutter Demo',
+        title: 'Forma Training',
         theme: ThemeData(
           primarySwatch: Colors.blue,
         ),
