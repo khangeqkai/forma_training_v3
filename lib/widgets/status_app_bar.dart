@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart';
 import 'package:forma_training/widgets/fts_search_delegate.dart';
@@ -31,9 +30,6 @@ class StatusAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: const Icon(Icons.search),
             ),
             statusIcon,
-            // Make some space for the "Debug" banner, so that the status
-            // icon isn't hidden
-            if (kDebugMode) _makeIcon('Debug mode', Icons.developer_mode),
           ],
         );
       },
