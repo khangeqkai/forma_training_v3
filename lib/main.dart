@@ -1,15 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forma_training/app_config.dart';
 import 'package:forma_training/attachments/queue.dart';
 import 'package:forma_training/models/schema.dart';
+import 'package:forma_training/core/services/logger_service.dart';
+import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
+import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 
 import './powersync.dart';
 import './widgets/lists_page.dart';
-import './widgets/login_page.dart';
 import './widgets/query_widget.dart';
-import './widgets/signup_page.dart';
 import './widgets/status_app_bar.dart';
 
 void main() async {
@@ -28,45 +30,46 @@ void main() async {
     }
   });
 
+  LoggerService.info('main: Application starting up');
+  
   WidgetsFlutterBinding
       .ensureInitialized(); //required to get sqlite filepath from path_provider before UI has initialized
+  
+  LoggerService.info('main: Opening database');
   await openDatabase();
 
   if (AppConfig.supabaseStorageBucket.isNotEmpty) {
+    LoggerService.info('main: Initializing attachment queue');
     initializeAttachmentQueue(db);
   }
 
-  final loggedIn = isLoggedIn();
-  runApp(MyApp(loggedIn: loggedIn));
+  LoggerService.info('main: Starting app with ProviderScope');
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 const defaultQuery = 'SELECT * from $todosTable';
-
-const listsPage = ListsPage();
-const homePage = listsPage;
 
 const sqlConsolePage = Scaffold(
     appBar: StatusAppBar(title: Text('SQL Console')),
     body: QueryWidget(defaultQuery: defaultQuery));
 
-const loginPage = LoginPage();
-
-const signupPage = SignupPage();
-
-class MyApp extends StatelessWidget {
-  final bool loggedIn;
-
-  const MyApp({super.key, required this.loggedIn});
+class MyApp extends ConsumerWidget {
+  const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isAuthenticated = ref.watch(isAuthenticatedProvider);
+    
+    LoggerService.info('MyApp: Building app, authenticated: $isAuthenticated');
+    
     return MaterialApp(
-        title: 'Forma Training',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-        ),
-        home: loggedIn ? homePage : loginPage);
+      title: 'Forma Training',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: isAuthenticated ? const ListsPage() : const AuthPage(),
+    );
   }
 }
 
@@ -120,7 +123,7 @@ class MyHomePage extends StatelessWidget {
                 await logout();
 
                 navigator.pushReplacement(MaterialPageRoute(
-                  builder: (context) => loginPage,
+                  builder: (context) => const AuthPage(),
                 ));
               },
             ),
