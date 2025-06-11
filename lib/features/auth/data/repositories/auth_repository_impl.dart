@@ -30,7 +30,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(AuthFailure(e.message, e.statusCode ?? 'unknown'));
     } catch (e, stackTrace) {
       LoggerService.error('AuthRepository: Unexpected error occurred', e, stackTrace);
-      return Left(AuthFailure('An unexpected error occurred', 'unknown'));
+      return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
   
@@ -54,7 +54,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(AuthFailure(e.message, e.statusCode ?? 'unknown'));
     } catch (e, stackTrace) {
       LoggerService.error('AuthRepository: Unexpected error during OTP verification', e, stackTrace);
-      return Left(AuthFailure('An unexpected error occurred', 'unknown'));
+      return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
   
@@ -77,7 +77,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(AuthFailure(e.message, e.statusCode ?? 'unknown'));
     } catch (e, stackTrace) {
       LoggerService.error('AuthRepository: Unexpected error during sign out', e, stackTrace);
-      return Left(AuthFailure('An unexpected error occurred', 'unknown'));
+      return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
   
@@ -99,7 +99,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(AuthFailure(e.message, e.statusCode ?? 'unknown'));
     } catch (e, stackTrace) {
       LoggerService.error('AuthRepository: Unexpected error getting current user', e, stackTrace);
-      return Left(AuthFailure('An unexpected error occurred', 'unknown'));
+      return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
 }

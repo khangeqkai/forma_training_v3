@@ -9,6 +9,7 @@ class LoggerService {
       colors: true,
       printEmojis: true,
       dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
+      noBoxingByDefault: true,
     ),
   );
   

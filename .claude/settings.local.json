@@ -25,7 +25,8 @@
       "Bash(cmd.exe /c \"flutter analyze lib/main.dart lib/powersync.dart\")",
       "Bash(cmd.exe /c \"flutter analyze --no-fatal-infos lib/main.dart lib/powersync.dart\")",
       "Bash(cmd.exe /c \"flutter analyze lib/features/auth/data/models/user_model.dart\")",
-      "Bash(cmd.exe /c \"git status\")"
+      "Bash(cmd.exe /c \"git status\")",
+      "Bash(cmd.exe /c \"git diff --cached\")"
     ],
     "deny": []
   }
