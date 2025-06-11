@@ -1,0 +1,2 @@
+- Use Riverpod for state management and must follow clean architecture principle for flutter app
+- When files are over 600 lines of codes please let user know
