@@ -39,6 +39,7 @@ ThemeData lightTheme(Ref ref) {
   return FlexThemeData.light(
     scheme: scheme,
     useMaterial3: true,
+    fontFamily: 'Outfit',
   );
 }
 
@@ -48,5 +49,6 @@ ThemeData darkTheme(Ref ref) {
   return FlexThemeData.dark(
     scheme: scheme,
     useMaterial3: true,
+    fontFamily: 'Outfit',
   );
 }

@@ -1,2 +1,3 @@
 - Use Riverpod for state management 
 - Must follow clean architecture principle for flutter app
+- For everything color related we MUST use flexible color scheme (theme_provider.dart)
