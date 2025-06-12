@@ -19,10 +19,10 @@ class AuthPage extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error!),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
             action: SnackBarAction(
               label: 'Dismiss',
-              textColor: Colors.white,
+              textColor: Theme.of(context).colorScheme.onError,
               onPressed: () {
                 if (context.mounted) {
                   ref.read(authControllerProvider.notifier).clearError();
@@ -99,23 +99,25 @@ class AuthPage extends ConsumerWidget {
       case AuthStep.otpVerification:
         return const OtpInputWidget();
       case AuthStep.authenticated:
-        return const Column(
-          children: [
-            Icon(
-              Icons.check_circle,
-              color: Colors.green,
-              size: 64,
-            ),
-            SizedBox(height: 16),
-            Text(
-              'Authentication successful!',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.green,
+        return Builder(
+          builder: (context) => Column(
+            children: [
+              Icon(
+                Icons.check_circle,
+                color: Theme.of(context).colorScheme.primary,
+                size: 64,
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              Text(
+                'Authentication successful!',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
         );
     }
   }

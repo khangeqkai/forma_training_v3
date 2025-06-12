@@ -41,9 +41,9 @@ class ListItemWidget extends StatelessWidget {
             children: <Widget>[
               IconButton(
                 iconSize: 30,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete,
-                  color: Colors.red,
+                  color: Theme.of(context).colorScheme.error,
                 ),
                 tooltip: 'Delete List',
                 alignment: Alignment.centerRight,

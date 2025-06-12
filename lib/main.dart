@@ -10,6 +10,7 @@ import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
+import 'package:forma_training/core/theme/theme_provider.dart';
 
 import './powersync.dart';
 import './widgets/lists_page.dart';
@@ -95,15 +96,18 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(isAuthenticatedProvider);
+    final themeMode = ref.watch(themeControllerProvider);
+    final lightTheme = ref.watch(lightThemeProvider);
+    final darkTheme = ref.watch(darkThemeProvider);
     
     LoggerService.info('MyApp: Building app, authenticated: $isAuthenticated');
     
     return MaterialApp(
       title: 'Forma Training',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: themeMode,
       home: isAuthenticated ? const ListsPage() : const AuthPage(),
     );
   }
@@ -134,11 +138,11 @@ class MyHomePage extends StatelessWidget {
           // Important: Remove any padding from the ListView.
           padding: EdgeInsets.zero,
           children: [
-            const DrawerHeader(
+            DrawerHeader(
               decoration: BoxDecoration(
-                color: Colors.blue,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              child: Text(''),
+              child: const Text(''),
             ),
             ListTile(
               title: const Text('SQL Console'),

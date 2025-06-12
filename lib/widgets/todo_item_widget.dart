@@ -12,11 +12,11 @@ class TodoItemWidget extends StatelessWidget {
 
   final TodoItem todo;
 
-  TextStyle? _getTextStyle(bool checked) {
+  TextStyle? _getTextStyle(BuildContext context, bool checked) {
     if (!checked) return null;
 
-    return const TextStyle(
-      color: Colors.black54,
+    return TextStyle(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
       decoration: TextDecoration.lineThrough,
     );
   }
@@ -48,12 +48,12 @@ class TodoItemWidget extends StatelessWidget {
           children: <Widget>[
             Expanded(
                 child: Text(todo.description,
-                    style: _getTextStyle(todo.completed))),
+                    style: _getTextStyle(context, todo.completed))),
             IconButton(
               iconSize: 30,
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete,
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
               ),
               alignment: Alignment.centerRight,
               onPressed: () {

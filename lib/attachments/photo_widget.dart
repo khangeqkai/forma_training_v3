@@ -70,10 +70,10 @@ class _PhotoWidgetState extends State<PhotoWidget> {
               if (!context.mounted) return;
 
               if (camera == null) {
-                const snackBar = SnackBar(
-                  content: Text('No camera available'),
+                final snackBar = SnackBar(
+                  content: const Text('No camera available'),
                   backgroundColor:
-                      Colors.red, // Optional: to highlight it's an error
+                      Theme.of(context).colorScheme.error, // Optional: to highlight it's an error
                 );
 
                 ScaffoldMessenger.of(context).showSnackBar(snackBar);

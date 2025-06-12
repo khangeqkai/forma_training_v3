@@ -25,6 +25,7 @@ dependencies:
   json_annotation: ^4.8.1
   flutter_riverpod: ^2.4.9
   riverpod_annotation: ^2.3.3
+  flex_color_scheme: ^8.0.0
 
 dev_dependencies:
   flutter_test:
