@@ -15,6 +15,12 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
   final _formKey = GlobalKey<FormState>();
   
   @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+  
+  @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     
@@ -28,15 +34,24 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
             decoration: const InputDecoration(
               labelText: 'Email',
               hintText: 'Enter your email address',
+              border: OutlineInputBorder(),
             ),
             validator: _validateEmail,
+            enabled: !authState.isLoading,
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: authState.isLoading ? null : _handleSendOtp,
-            child: authState.isLoading
-                ? const CircularProgressIndicator()
-                : const Text('Send Code'),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: authState.isLoading ? null : _handleSendOtp,
+              child: authState.isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Send Code'),
+            ),
           ),
         ],
       ),
@@ -47,7 +62,7 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
     if (value == null || value.isEmpty) {
       return 'Please enter your email';
     }
-    if (!value.contains('@')) {
+    if (!value.contains('@') || !value.contains('.')) {
       return 'Please enter a valid email';
     }
     return null;
@@ -56,7 +71,7 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
   void _handleSendOtp() {
     LoggerService.info('EmailInputWidget: Send OTP button pressed');
     if (_formKey.currentState!.validate()) {
-      ref.read(authControllerProvider.notifier).sendOtp(_emailController.text);
+      ref.read(authControllerProvider.notifier).sendOtp(_emailController.text.trim());
     }
   }
 }

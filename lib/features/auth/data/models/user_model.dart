@@ -10,8 +10,8 @@ class UserModel with _$UserModel {
     required String id,
     required String email,
     String? phone,
-    String? emailConfirmedAt,
-    String? lastSignInAt,
+    DateTime? emailConfirmedAt,
+    DateTime? lastSignInAt,
   }) = _UserModel;
   
   factory UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
@@ -22,7 +22,7 @@ extension UserModelX on UserModel {
     id: id,
     email: email,
     phone: phone,
-    emailConfirmedAt: emailConfirmedAt != null ? DateTime.tryParse(emailConfirmedAt!) : null,
-    lastSignInAt: lastSignInAt != null ? DateTime.tryParse(lastSignInAt!) : null,
+    emailConfirmedAt: emailConfirmedAt,
+    lastSignInAt: lastSignInAt,
   );
 }

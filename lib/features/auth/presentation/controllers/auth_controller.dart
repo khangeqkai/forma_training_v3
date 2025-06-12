@@ -49,6 +49,7 @@ class AuthController extends _$AuthController {
         state = state.copyWith(
           isLoading: false,
           currentStep: AuthStep.otpVerification,
+          error: null,
         );
         _startOtpCountdown();
       },
@@ -56,18 +57,15 @@ class AuthController extends _$AuthController {
   }
   
   Future<void> verifyOtp(String otp) async {
-    LoggerService.info('AuthController: User attempting to verify OTP');
-    state = state.copyWith(isLoading: true, error: null);
-    
     final email = state.email;
     if (email == null) {
-      LoggerService.error('AuthController: No email found in state');
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Session expired. Please start over.',
-      );
+      LoggerService.error('AuthController: Cannot verify OTP - email is null');
+      state = state.copyWith(error: 'Email is required for OTP verification');
       return;
     }
+    
+    LoggerService.info('AuthController: User attempting to verify OTP for $email');
+    state = state.copyWith(isLoading: true, error: null);
     
     final result = await _verifyOtpUsecase(email, otp);
     
@@ -80,21 +78,22 @@ class AuthController extends _$AuthController {
         );
       },
       (user) {
-        LoggerService.info('AuthController: OTP verified successfully');
+        LoggerService.info('AuthController: OTP verified successfully for user ${user.id}');
         _cancelCountdownTimer();
         state = state.copyWith(
           isLoading: false,
           isAuthenticated: true,
           currentStep: AuthStep.authenticated,
           user: user,
+          error: null,
         );
       },
     );
   }
   
   Future<void> signOut() async {
-    LoggerService.info('AuthController: User signing out');
-    state = state.copyWith(isLoading: true);
+    LoggerService.info('AuthController: User requested sign out');
+    state = state.copyWith(isLoading: true, error: null);
     
     final result = await _signOutUsecase();
     
@@ -109,13 +108,41 @@ class AuthController extends _$AuthController {
       (_) {
         LoggerService.info('AuthController: User signed out successfully');
         _cancelCountdownTimer();
-        state = const AuthState(); // Reset to initial state
+        // Explicitly reset to initial state with all defaults
+        state = const AuthState(
+          isLoading: false,
+          isAuthenticated: false,
+          currentStep: AuthStep.emailInput,
+          user: null,
+          email: null,
+          error: null,
+          otpCountdown: 60,
+          canResendOtp: false,
+        );
       },
     );
   }
   
+  void resetToEmailInput() {
+    LoggerService.info('AuthController: Resetting to email input step');
+    _cancelCountdownTimer();
+    state = state.copyWith(
+      currentStep: AuthStep.emailInput,
+      error: null,
+      otpCountdown: 60,
+      canResendOtp: false,
+    );
+  }
+  
+  void clearError() {
+    LoggerService.debug('AuthController: Clearing error message');
+    state = state.copyWith(error: null);
+  }
+  
   void _startOtpCountdown() {
-    LoggerService.debug('AuthController: Starting OTP countdown');
+    LoggerService.debug('AuthController: Starting OTP countdown timer');
+    _cancelCountdownTimer(); // Cancel any existing timer
+    
     state = state.copyWith(otpCountdown: 60, canResendOtp: false);
     
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -124,7 +151,7 @@ class AuthController extends _$AuthController {
       if (newCountdown <= 0) {
         LoggerService.debug('AuthController: OTP countdown completed');
         timer.cancel();
-        state = state.copyWith(canResendOtp: true);
+        state = state.copyWith(otpCountdown: 0, canResendOtp: true);
       } else {
         state = state.copyWith(otpCountdown: newCountdown);
       }
@@ -132,30 +159,37 @@ class AuthController extends _$AuthController {
   }
   
   void _cancelCountdownTimer() {
-    LoggerService.debug('AuthController: Cancelling countdown timer');
-    _countdownTimer?.cancel();
-    _countdownTimer = null;
+    if (_countdownTimer != null) {
+      LoggerService.debug('AuthController: Cancelling countdown timer');
+      _countdownTimer!.cancel();
+      _countdownTimer = null;
+    }
   }
   
   String _getErrorMessage(Failure failure) {
     // Return user-friendly messages for UI
+    LoggerService.debug('AuthController: Converting failure to user message - Code: ${failure.code}, Message: ${failure.message}');
+    
     switch (failure.code) {
       case 'email_not_confirmed':
         return 'Please check your email and try again';
       case 'too_many_requests':
         return 'Too many requests. Please wait before trying again';
       case 'invalid_credentials':
-        return 'Invalid code. Please try again';
+        return 'Invalid verification code. Please try again';
       case 'otp_expired':
-        return 'Code has expired. Please request a new one';
-      case 'weak_password':
-        return 'Password is too weak';
+        return 'Verification code has expired. Please request a new one';
+      case 'signup_disabled': 
+        return 'Sign up is currently disabled';
+      case 'email_address_invalid':
+        return 'Please enter a valid email address';
       default:
         return 'Something went wrong. Please try again';
     }
   }
   
   void dispose() {
+    LoggerService.debug('AuthController: Disposing controller');
     _cancelCountdownTimer();
   }
 }

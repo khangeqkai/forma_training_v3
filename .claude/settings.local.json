@@ -26,7 +26,12 @@
       "Bash(cmd.exe /c \"flutter analyze --no-fatal-infos lib/main.dart lib/powersync.dart\")",
       "Bash(cmd.exe /c \"flutter analyze lib/features/auth/data/models/user_model.dart\")",
       "Bash(cmd.exe /c \"git status\")",
-      "Bash(cmd.exe /c \"git diff --cached\")"
+      "Bash(cmd.exe /c \"git diff --cached\")",
+      "Bash(cmd.exe /c \"flutter packages pub run build_runner clean\")",
+      "Bash(cmd.exe /c flutter analyze)",
+      "Bash(cmd.exe /c flutter build apk --debug)",
+      "Bash(find:*)",
+      "Bash(cmd.exe /c git status --porcelain)"
     ],
     "deny": []
   }

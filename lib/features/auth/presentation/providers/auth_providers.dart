@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,5 +22,23 @@ AuthRepository authRepository(Ref ref) {
 @riverpod
 bool isAuthenticated(Ref ref) {
   final authState = ref.watch(authControllerProvider);
-  return authState.isAuthenticated;
+  final supabaseSession = Supabase.instance.client.auth.currentSession;
+  
+  // Ensure consistency between local state and Supabase session
+  final isSupabaseAuthenticated = supabaseSession != null;
+  
+  // If there's a mismatch, reset local state to match Supabase
+  if (authState.isAuthenticated != isSupabaseAuthenticated) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isSupabaseAuthenticated) {
+        // Should not happen in OTP flow, but handle gracefully
+        ref.read(authControllerProvider.notifier).signOut();
+      } else {
+        // Clear local auth state if Supabase session is null
+        ref.read(authControllerProvider.notifier).signOut();
+      }
+    });
+  }
+  
+  return isSupabaseAuthenticated && authState.isAuthenticated;
 }

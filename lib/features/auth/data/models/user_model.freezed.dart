@@ -23,8 +23,10 @@ mixin _$UserModel {
   String get id => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   String? get phone => throw _privateConstructorUsedError;
-  String? get emailConfirmedAt => throw _privateConstructorUsedError;
-  String? get lastSignInAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'email_confirmed_at')
+  DateTime? get emailConfirmedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'last_sign_in_at')
+  DateTime? get lastSignInAt => throw _privateConstructorUsedError;
 
   /// Serializes this UserModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -45,8 +47,8 @@ abstract class $UserModelCopyWith<$Res> {
       {String id,
       String email,
       String? phone,
-      String? emailConfirmedAt,
-      String? lastSignInAt});
+      @JsonKey(name: 'email_confirmed_at') DateTime? emailConfirmedAt,
+      @JsonKey(name: 'last_sign_in_at') DateTime? lastSignInAt});
 }
 
 /// @nodoc
@@ -86,11 +88,11 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
       emailConfirmedAt: freezed == emailConfirmedAt
           ? _value.emailConfirmedAt
           : emailConfirmedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as DateTime?,
       lastSignInAt: freezed == lastSignInAt
           ? _value.lastSignInAt
           : lastSignInAt // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as DateTime?,
     ) as $Val);
   }
 }
@@ -107,8 +109,8 @@ abstract class _$$UserModelImplCopyWith<$Res>
       {String id,
       String email,
       String? phone,
-      String? emailConfirmedAt,
-      String? lastSignInAt});
+      @JsonKey(name: 'email_confirmed_at') DateTime? emailConfirmedAt,
+      @JsonKey(name: 'last_sign_in_at') DateTime? lastSignInAt});
 }
 
 /// @nodoc
@@ -146,11 +148,11 @@ class __$$UserModelImplCopyWithImpl<$Res>
       emailConfirmedAt: freezed == emailConfirmedAt
           ? _value.emailConfirmedAt
           : emailConfirmedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as DateTime?,
       lastSignInAt: freezed == lastSignInAt
           ? _value.lastSignInAt
           : lastSignInAt // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as DateTime?,
     ));
   }
 }
@@ -162,8 +164,8 @@ class _$UserModelImpl implements _UserModel {
       {required this.id,
       required this.email,
       this.phone,
-      this.emailConfirmedAt,
-      this.lastSignInAt});
+      @JsonKey(name: 'email_confirmed_at') this.emailConfirmedAt,
+      @JsonKey(name: 'last_sign_in_at') this.lastSignInAt});
 
   factory _$UserModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserModelImplFromJson(json);
@@ -175,9 +177,11 @@ class _$UserModelImpl implements _UserModel {
   @override
   final String? phone;
   @override
-  final String? emailConfirmedAt;
+  @JsonKey(name: 'email_confirmed_at')
+  final DateTime? emailConfirmedAt;
   @override
-  final String? lastSignInAt;
+  @JsonKey(name: 'last_sign_in_at')
+  final DateTime? lastSignInAt;
 
   @override
   String toString() {
@@ -221,11 +225,12 @@ class _$UserModelImpl implements _UserModel {
 
 abstract class _UserModel implements UserModel {
   const factory _UserModel(
-      {required final String id,
-      required final String email,
-      final String? phone,
-      final String? emailConfirmedAt,
-      final String? lastSignInAt}) = _$UserModelImpl;
+          {required final String id,
+          required final String email,
+          final String? phone,
+          @JsonKey(name: 'email_confirmed_at') final DateTime? emailConfirmedAt,
+          @JsonKey(name: 'last_sign_in_at') final DateTime? lastSignInAt}) =
+      _$UserModelImpl;
 
   factory _UserModel.fromJson(Map<String, dynamic> json) =
       _$UserModelImpl.fromJson;
@@ -237,9 +242,11 @@ abstract class _UserModel implements UserModel {
   @override
   String? get phone;
   @override
-  String? get emailConfirmedAt;
+  @JsonKey(name: 'email_confirmed_at')
+  DateTime? get emailConfirmedAt;
   @override
-  String? get lastSignInAt;
+  @JsonKey(name: 'last_sign_in_at')
+  DateTime? get lastSignInAt;
 
   /// Create a copy of UserModel
   /// with the given fields replaced by the non-null parameter values.

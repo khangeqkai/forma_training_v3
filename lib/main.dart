@@ -8,6 +8,8 @@ import 'package:forma_training/models/schema.dart';
 import 'package:forma_training/core/services/logger_service.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
+import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
 
 import './powersync.dart';
 import './widgets/lists_page.dart';
@@ -53,11 +55,45 @@ const sqlConsolePage = Scaffold(
     appBar: StatusAppBar(title: Text('SQL Console')),
     body: QueryWidget(defaultQuery: defaultQuery));
 
-class MyApp extends ConsumerWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    
+    if (state == AppLifecycleState.resumed) {
+      LoggerService.info('MyApp: App resumed - checking auth state consistency');
+      
+      // Reset to email input if we're in OTP verification step on resume
+      // This prevents the "different signin page" issue
+      final authState = ref.read(authControllerProvider);
+      if (!authState.isAuthenticated && authState.currentStep == AuthStep.otpVerification) {
+        LoggerService.info('MyApp: Resetting OTP step to email input on app resume');
+        ref.read(authControllerProvider.notifier).resetToEmailInput();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(isAuthenticatedProvider);
     
     LoggerService.info('MyApp: Building app, authenticated: $isAuthenticated');
@@ -120,11 +156,13 @@ class MyHomePage extends StatelessWidget {
               onTap: () async {
                 var navigator = Navigator.of(context);
                 navigator.pop();
-                await logout();
-
-                navigator.pushReplacement(MaterialPageRoute(
-                  builder: (context) => const AuthPage(),
-                ));
+                
+                // Use the new AuthController for sign out
+                final container = ProviderScope.containerOf(context);
+                await container.read(authControllerProvider.notifier).signOut();
+                
+                // No need to manually navigate - the app will automatically 
+                // route to AuthPage when isAuthenticated becomes false
               },
             ),
           ],

@@ -11,8 +11,12 @@ _$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       email: json['email'] as String,
       phone: json['phone'] as String?,
-      emailConfirmedAt: json['emailConfirmedAt'] as String?,
-      lastSignInAt: json['lastSignInAt'] as String?,
+      emailConfirmedAt: json['email_confirmed_at'] == null
+          ? null
+          : DateTime.parse(json['email_confirmed_at'] as String),
+      lastSignInAt: json['last_sign_in_at'] == null
+          ? null
+          : DateTime.parse(json['last_sign_in_at'] as String),
     );
 
 Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
@@ -20,6 +24,6 @@ Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
       'id': instance.id,
       'email': instance.email,
       'phone': instance.phone,
-      'emailConfirmedAt': instance.emailConfirmedAt,
-      'lastSignInAt': instance.lastSignInAt,
+      'email_confirmed_at': instance.emailConfirmedAt?.toIso8601String(),
+      'last_sign_in_at': instance.lastSignInAt?.toIso8601String(),
     };

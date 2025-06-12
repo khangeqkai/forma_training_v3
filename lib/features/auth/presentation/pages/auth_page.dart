@@ -14,22 +14,79 @@ class AuthPage extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     
     ref.listen(authControllerProvider, (previous, next) {
-      if (next.error != null) {
+      if (next.error != null && context.mounted) {
         LoggerService.warning('AuthPage: Showing error to user - ${next.error}');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
+          SnackBar(
+            content: Text(next.error!),
+            backgroundColor: Colors.red,
+            action: SnackBarAction(
+              label: 'Dismiss',
+              textColor: Colors.white,
+              onPressed: () {
+                if (context.mounted) {
+                  ref.read(authControllerProvider.notifier).clearError();
+                }
+              },
+            ),
+          ),
         );
       }
     });
     
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sign In'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: _buildCurrentStep(authState.currentStep),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && context.mounted) {
+          if (authState.currentStep == AuthStep.otpVerification) {
+            ref.read(authControllerProvider.notifier).resetToEmailInput();
+          } else {
+            // On email input step, do nothing - prevent app from minimizing
+            LoggerService.info('AuthPage: Back button pressed on email input - ignoring to prevent app minimize');
+          }
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_getTitle(authState.currentStep)),
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          leading: authState.currentStep == AuthStep.otpVerification
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    if (context.mounted) {
+                      ref.read(authControllerProvider.notifier).resetToEmailInput();
+                    }
+                  },
+                )
+              : null,
+          automaticallyImplyLeading: false,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _getIcon(authState.currentStep),
+                    size: 80,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    _getDescription(authState.currentStep),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+                  _buildCurrentStep(authState.currentStep),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -42,7 +99,57 @@ class AuthPage extends ConsumerWidget {
       case AuthStep.otpVerification:
         return const OtpInputWidget();
       case AuthStep.authenticated:
-        return const Center(child: Text('Authentication successful!'));
+        return const Column(
+          children: [
+            Icon(
+              Icons.check_circle,
+              color: Colors.green,
+              size: 64,
+            ),
+            SizedBox(height: 16),
+            Text(
+              'Authentication successful!',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.green,
+              ),
+            ),
+          ],
+        );
+    }
+  }
+  
+  String _getTitle(AuthStep step) {
+    switch (step) {
+      case AuthStep.emailInput:
+        return 'Sign In';
+      case AuthStep.otpVerification:
+        return 'Verify Code';
+      case AuthStep.authenticated:
+        return 'Welcome';
+    }
+  }
+  
+  IconData _getIcon(AuthStep step) {
+    switch (step) {
+      case AuthStep.emailInput:
+        return Icons.email_outlined;
+      case AuthStep.otpVerification:
+        return Icons.security_outlined;
+      case AuthStep.authenticated:
+        return Icons.check_circle_outlined;
+    }
+  }
+  
+  String _getDescription(AuthStep step) {
+    switch (step) {
+      case AuthStep.emailInput:
+        return 'Enter your email address to get started';
+      case AuthStep.otpVerification:
+        return 'We sent you a 6-digit code';
+      case AuthStep.authenticated:
+        return 'You are now signed in';
     }
   }
 }
