@@ -23,9 +23,7 @@ mixin _$UserModel {
   String get id => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   String? get phone => throw _privateConstructorUsedError;
-  @JsonKey(name: 'email_confirmed_at')
   DateTime? get emailConfirmedAt => throw _privateConstructorUsedError;
-  @JsonKey(name: 'last_sign_in_at')
   DateTime? get lastSignInAt => throw _privateConstructorUsedError;
 
   /// Serializes this UserModel to a JSON map.
@@ -47,8 +45,8 @@ abstract class $UserModelCopyWith<$Res> {
       {String id,
       String email,
       String? phone,
-      @JsonKey(name: 'email_confirmed_at') DateTime? emailConfirmedAt,
-      @JsonKey(name: 'last_sign_in_at') DateTime? lastSignInAt});
+      DateTime? emailConfirmedAt,
+      DateTime? lastSignInAt});
 }
 
 /// @nodoc
@@ -109,8 +107,8 @@ abstract class _$$UserModelImplCopyWith<$Res>
       {String id,
       String email,
       String? phone,
-      @JsonKey(name: 'email_confirmed_at') DateTime? emailConfirmedAt,
-      @JsonKey(name: 'last_sign_in_at') DateTime? lastSignInAt});
+      DateTime? emailConfirmedAt,
+      DateTime? lastSignInAt});
 }
 
 /// @nodoc
@@ -164,8 +162,8 @@ class _$UserModelImpl implements _UserModel {
       {required this.id,
       required this.email,
       this.phone,
-      @JsonKey(name: 'email_confirmed_at') this.emailConfirmedAt,
-      @JsonKey(name: 'last_sign_in_at') this.lastSignInAt});
+      this.emailConfirmedAt,
+      this.lastSignInAt});
 
   factory _$UserModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserModelImplFromJson(json);
@@ -177,10 +175,8 @@ class _$UserModelImpl implements _UserModel {
   @override
   final String? phone;
   @override
-  @JsonKey(name: 'email_confirmed_at')
   final DateTime? emailConfirmedAt;
   @override
-  @JsonKey(name: 'last_sign_in_at')
   final DateTime? lastSignInAt;
 
   @override
@@ -225,12 +221,11 @@ class _$UserModelImpl implements _UserModel {
 
 abstract class _UserModel implements UserModel {
   const factory _UserModel(
-          {required final String id,
-          required final String email,
-          final String? phone,
-          @JsonKey(name: 'email_confirmed_at') final DateTime? emailConfirmedAt,
-          @JsonKey(name: 'last_sign_in_at') final DateTime? lastSignInAt}) =
-      _$UserModelImpl;
+      {required final String id,
+      required final String email,
+      final String? phone,
+      final DateTime? emailConfirmedAt,
+      final DateTime? lastSignInAt}) = _$UserModelImpl;
 
   factory _UserModel.fromJson(Map<String, dynamic> json) =
       _$UserModelImpl.fromJson;
@@ -242,10 +237,8 @@ abstract class _UserModel implements UserModel {
   @override
   String? get phone;
   @override
-  @JsonKey(name: 'email_confirmed_at')
   DateTime? get emailConfirmedAt;
   @override
-  @JsonKey(name: 'last_sign_in_at')
   DateTime? get lastSignInAt;
 
   /// Create a copy of UserModel

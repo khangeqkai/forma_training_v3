@@ -1,37 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(flutter clean:*)",
-      "Bash(cmd.exe /c flutter run)",
-      "Bash(cmd.exe /c \"flutter run --android-skip-build-dependency-validation\")",
-      "Bash(cmd.exe /c flutter clean)",
-      "Bash(mv:*)",
-      "Bash(mkdir:*)",
-      "Bash(rmdir:*)",
-      "Bash(cmd.exe /c flutter pub get)",
-      "Bash(cmd.exe /c flutter analyze lib/core/)",
-      "Bash(cmd.exe /c flutter packages pub run build_runner build --delete-conflicting-outputs)",
-      "Bash(cmd.exe /c flutter analyze lib/features/auth/presentation/)",
-      "Bash(cmd.exe /c flutter analyze lib/features/auth/presentation/controllers/ lib/features/auth/presentation/providers/)",
-      "Bash(cmd.exe /c flutter analyze --no-fatal-infos lib/features/auth/presentation/controllers/ lib/features/auth/presentation/providers/)",
-      "Bash(cmd.exe /c git status)",
-      "Bash(cmd.exe /c git add lib/features/auth/presentation/ pubspec.yaml pubspec.lock)",
-      "Bash(cmd.exe /c git diff --cached)",
-      "Bash(cmd.exe /c \"git commit -m \"\"Implement Phase 4: Auth Controller and Providers\n\n- Created AuthController with Riverpod annotations extending _$AuthController\n- Implemented sendOtp method with Timer countdown logic for 60-second resend delay\n- Implemented verifyOtp method with error handling and state management\n- Implemented signOut method with proper cleanup\n- Added comprehensive error message mapping for user-friendly UI messages\n- Created auth providers with proper dependency injection for data sources and repositories\n- Added isAuthenticated provider for checking auth state\n- Added Timer management for OTP countdown with proper cleanup\n- Added riverpod_annotation dependency to pubspec.yaml\n- Generated all necessary Riverpod code with build_runner\n\n🤖 Generated with [Claude Code](https://claude.ai/code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\"\"\")",
-      "Bash(cmd.exe /c \"flutter packages pub run build_runner build --delete-conflicting-outputs\")",
-      "Bash(rm:*)",
-      "Bash(cmd.exe /c \"flutter pub get\")",
-      "Bash(cmd.exe /c \"flutter analyze\")",
-      "Bash(cmd.exe /c \"flutter analyze lib/main.dart lib/powersync.dart\")",
-      "Bash(cmd.exe /c \"flutter analyze --no-fatal-infos lib/main.dart lib/powersync.dart\")",
-      "Bash(cmd.exe /c \"flutter analyze lib/features/auth/data/models/user_model.dart\")",
-      "Bash(cmd.exe /c \"git status\")",
-      "Bash(cmd.exe /c \"git diff --cached\")",
-      "Bash(cmd.exe /c \"flutter packages pub run build_runner clean\")",
-      "Bash(cmd.exe /c flutter analyze)",
-      "Bash(cmd.exe /c flutter build apk --debug)",
-      "Bash(find:*)",
-      "Bash(cmd.exe /c git status --porcelain)"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter pub get\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter packages pub run build_runner build\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter packages pub run build_runner build --delete-conflicting-outputs\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter --version\")"
     ],
     "deny": []
   }
