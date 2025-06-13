@@ -24,6 +24,10 @@ mixin _$AuthState {
   String? get error => throw _privateConstructorUsedError;
   int get otpCountdown => throw _privateConstructorUsedError;
   bool get canResendOtp => throw _privateConstructorUsedError;
+  int get failedOtpAttempts => throw _privateConstructorUsedError;
+  int get failedEmailAttempts => throw _privateConstructorUsedError;
+  DateTime? get lastFailedAttemptTime => throw _privateConstructorUsedError;
+  DateTime? get rateLimitUntil => throw _privateConstructorUsedError;
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.
@@ -45,7 +49,11 @@ abstract class $AuthStateCopyWith<$Res> {
       String? email,
       String? error,
       int otpCountdown,
-      bool canResendOtp});
+      bool canResendOtp,
+      int failedOtpAttempts,
+      int failedEmailAttempts,
+      DateTime? lastFailedAttemptTime,
+      DateTime? rateLimitUntil});
 
   $UserEntityCopyWith<$Res>? get user;
 }
@@ -73,6 +81,10 @@ class _$AuthStateCopyWithImpl<$Res, $Val extends AuthState>
     Object? error = freezed,
     Object? otpCountdown = null,
     Object? canResendOtp = null,
+    Object? failedOtpAttempts = null,
+    Object? failedEmailAttempts = null,
+    Object? lastFailedAttemptTime = freezed,
+    Object? rateLimitUntil = freezed,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -107,6 +119,22 @@ class _$AuthStateCopyWithImpl<$Res, $Val extends AuthState>
           ? _value.canResendOtp
           : canResendOtp // ignore: cast_nullable_to_non_nullable
               as bool,
+      failedOtpAttempts: null == failedOtpAttempts
+          ? _value.failedOtpAttempts
+          : failedOtpAttempts // ignore: cast_nullable_to_non_nullable
+              as int,
+      failedEmailAttempts: null == failedEmailAttempts
+          ? _value.failedEmailAttempts
+          : failedEmailAttempts // ignore: cast_nullable_to_non_nullable
+              as int,
+      lastFailedAttemptTime: freezed == lastFailedAttemptTime
+          ? _value.lastFailedAttemptTime
+          : lastFailedAttemptTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      rateLimitUntil: freezed == rateLimitUntil
+          ? _value.rateLimitUntil
+          : rateLimitUntil // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ) as $Val);
   }
 
@@ -141,7 +169,11 @@ abstract class _$$AuthStateImplCopyWith<$Res>
       String? email,
       String? error,
       int otpCountdown,
-      bool canResendOtp});
+      bool canResendOtp,
+      int failedOtpAttempts,
+      int failedEmailAttempts,
+      DateTime? lastFailedAttemptTime,
+      DateTime? rateLimitUntil});
 
   @override
   $UserEntityCopyWith<$Res>? get user;
@@ -168,6 +200,10 @@ class __$$AuthStateImplCopyWithImpl<$Res>
     Object? error = freezed,
     Object? otpCountdown = null,
     Object? canResendOtp = null,
+    Object? failedOtpAttempts = null,
+    Object? failedEmailAttempts = null,
+    Object? lastFailedAttemptTime = freezed,
+    Object? rateLimitUntil = freezed,
   }) {
     return _then(_$AuthStateImpl(
       isLoading: null == isLoading
@@ -202,6 +238,22 @@ class __$$AuthStateImplCopyWithImpl<$Res>
           ? _value.canResendOtp
           : canResendOtp // ignore: cast_nullable_to_non_nullable
               as bool,
+      failedOtpAttempts: null == failedOtpAttempts
+          ? _value.failedOtpAttempts
+          : failedOtpAttempts // ignore: cast_nullable_to_non_nullable
+              as int,
+      failedEmailAttempts: null == failedEmailAttempts
+          ? _value.failedEmailAttempts
+          : failedEmailAttempts // ignore: cast_nullable_to_non_nullable
+              as int,
+      lastFailedAttemptTime: freezed == lastFailedAttemptTime
+          ? _value.lastFailedAttemptTime
+          : lastFailedAttemptTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      rateLimitUntil: freezed == rateLimitUntil
+          ? _value.rateLimitUntil
+          : rateLimitUntil // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
@@ -217,7 +269,11 @@ class _$AuthStateImpl implements _AuthState {
       this.email,
       this.error,
       this.otpCountdown = 60,
-      this.canResendOtp = false});
+      this.canResendOtp = false,
+      this.failedOtpAttempts = 0,
+      this.failedEmailAttempts = 0,
+      this.lastFailedAttemptTime,
+      this.rateLimitUntil});
 
   @override
   @JsonKey()
@@ -240,10 +296,20 @@ class _$AuthStateImpl implements _AuthState {
   @override
   @JsonKey()
   final bool canResendOtp;
+  @override
+  @JsonKey()
+  final int failedOtpAttempts;
+  @override
+  @JsonKey()
+  final int failedEmailAttempts;
+  @override
+  final DateTime? lastFailedAttemptTime;
+  @override
+  final DateTime? rateLimitUntil;
 
   @override
   String toString() {
-    return 'AuthState(isLoading: $isLoading, isAuthenticated: $isAuthenticated, currentStep: $currentStep, user: $user, email: $email, error: $error, otpCountdown: $otpCountdown, canResendOtp: $canResendOtp)';
+    return 'AuthState(isLoading: $isLoading, isAuthenticated: $isAuthenticated, currentStep: $currentStep, user: $user, email: $email, error: $error, otpCountdown: $otpCountdown, canResendOtp: $canResendOtp, failedOtpAttempts: $failedOtpAttempts, failedEmailAttempts: $failedEmailAttempts, lastFailedAttemptTime: $lastFailedAttemptTime, rateLimitUntil: $rateLimitUntil)';
   }
 
   @override
@@ -263,12 +329,32 @@ class _$AuthStateImpl implements _AuthState {
             (identical(other.otpCountdown, otpCountdown) ||
                 other.otpCountdown == otpCountdown) &&
             (identical(other.canResendOtp, canResendOtp) ||
-                other.canResendOtp == canResendOtp));
+                other.canResendOtp == canResendOtp) &&
+            (identical(other.failedOtpAttempts, failedOtpAttempts) ||
+                other.failedOtpAttempts == failedOtpAttempts) &&
+            (identical(other.failedEmailAttempts, failedEmailAttempts) ||
+                other.failedEmailAttempts == failedEmailAttempts) &&
+            (identical(other.lastFailedAttemptTime, lastFailedAttemptTime) ||
+                other.lastFailedAttemptTime == lastFailedAttemptTime) &&
+            (identical(other.rateLimitUntil, rateLimitUntil) ||
+                other.rateLimitUntil == rateLimitUntil));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, isLoading, isAuthenticated,
-      currentStep, user, email, error, otpCountdown, canResendOtp);
+  int get hashCode => Object.hash(
+      runtimeType,
+      isLoading,
+      isAuthenticated,
+      currentStep,
+      user,
+      email,
+      error,
+      otpCountdown,
+      canResendOtp,
+      failedOtpAttempts,
+      failedEmailAttempts,
+      lastFailedAttemptTime,
+      rateLimitUntil);
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.
@@ -288,7 +374,11 @@ abstract class _AuthState implements AuthState {
       final String? email,
       final String? error,
       final int otpCountdown,
-      final bool canResendOtp}) = _$AuthStateImpl;
+      final bool canResendOtp,
+      final int failedOtpAttempts,
+      final int failedEmailAttempts,
+      final DateTime? lastFailedAttemptTime,
+      final DateTime? rateLimitUntil}) = _$AuthStateImpl;
 
   @override
   bool get isLoading;
@@ -306,6 +396,14 @@ abstract class _AuthState implements AuthState {
   int get otpCountdown;
   @override
   bool get canResendOtp;
+  @override
+  int get failedOtpAttempts;
+  @override
+  int get failedEmailAttempts;
+  @override
+  DateTime? get lastFailedAttemptTime;
+  @override
+  DateTime? get rateLimitUntil;
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.

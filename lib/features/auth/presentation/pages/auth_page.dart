@@ -14,18 +14,27 @@ class AuthPage extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     
     ref.listen(authControllerProvider, (previous, next) {
-      if (next.error != null && context.mounted) {
+      // Only show error if it's new and different from previous
+      if (next.error != null && 
+          context.mounted && 
+          (previous?.error != next.error)) {
         LoggerService.warning('AuthPage: Showing error to user - ${next.error}');
+        
+        // Clear any existing SnackBars first
+        ScaffoldMessenger.of(context).clearSnackBars();
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
+            duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'Dismiss',
               textColor: Theme.of(context).colorScheme.onError,
               onPressed: () {
                 if (context.mounted) {
                   ref.read(authControllerProvider.notifier).clearError();
+                  ScaffoldMessenger.of(context).clearSnackBars();
                 }
               },
             ),
@@ -92,7 +101,7 @@ class AuthPage extends ConsumerWidget {
   }
   
   Widget _buildCurrentStep(AuthStep step) {
-    LoggerService.debug('AuthPage: Showing step - $step');
+    // Removed excessive debug logging that was triggering every rebuild
     switch (step) {
       case AuthStep.emailInput:
         return const EmailInputWidget();

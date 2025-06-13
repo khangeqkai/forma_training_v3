@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,8 +18,12 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   final List<FocusNode> _focusNodes = 
       List.generate(6, (index) => FocusNode());
   
+  Timer? _autoVerifyTimer;
+  bool _isVerifying = false;
+  
   @override
   void dispose() {
+    _autoVerifyTimer?.cancel();
     for (var controller in _controllers) {
       controller.dispose();
     }
@@ -98,30 +103,64 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   }
   
   void _handleOtpInput(int index, String value) {
-    LoggerService.debug('OtpInputWidget: Digit entered at position $index');
+    // Reduced debug logging to prevent log spam
     if (value.isNotEmpty && index < 5) {
       _focusNodes[index + 1].requestFocus();
     } else if (value.isEmpty && index > 0) {
       _focusNodes[index - 1].requestFocus();
     }
     
-    // Auto-verify if all fields are filled
+    // Auto-verify with debounce if all fields are filled
     final otp = _controllers.map((c) => c.text).join();
-    if (otp.length == 6) {
-      _handleVerifyOtp();
+    if (otp.length == 6 && !_isVerifying) {
+      _scheduleAutoVerify();
     }
+  }
+  
+  void _scheduleAutoVerify() {
+    // Cancel any existing timer
+    _autoVerifyTimer?.cancel();
+    
+    // Schedule auto-verification with a short delay to prevent multiple calls
+    _autoVerifyTimer = Timer(const Duration(milliseconds: 500), () {
+      if (mounted && !_isVerifying) {
+        final otp = _controllers.map((c) => c.text).join();
+        if (otp.length == 6) {
+          LoggerService.info('OtpInputWidget: Auto-verifying OTP');
+          _performVerification(otp);
+        }
+      }
+    });
   }
   
   void _handleVerifyOtp() {
     LoggerService.info('OtpInputWidget: Verify OTP button pressed');
     final otp = _controllers.map((c) => c.text).join();
     if (otp.length == 6) {
-      ref.read(authControllerProvider.notifier).verifyOtp(otp);
+      _performVerification(otp);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the complete 6-digit code')),
-      );
+      // Remove this SnackBar to prevent conflicts with main error handling
+      // Let the main validation handle incomplete OTP
+      // OTP incomplete - no action needed
     }
+  }
+  
+  void _performVerification(String otp) {
+    if (_isVerifying) {
+      LoggerService.debug('OtpInputWidget: Verification already in progress, skipping');
+      return;
+    }
+    
+    _isVerifying = true;
+    ref.read(authControllerProvider.notifier).verifyOtp(otp).then((_) {
+      if (mounted) {
+        _isVerifying = false;
+      }
+    }).catchError((error) {
+      if (mounted) {
+        _isVerifying = false;
+      }
+    });
   }
   
   void _handleResendOtp() {

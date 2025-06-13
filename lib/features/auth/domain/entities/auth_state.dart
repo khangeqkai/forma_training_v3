@@ -14,6 +14,10 @@ class AuthState with _$AuthState {
     String? error,
     @Default(60) int otpCountdown,
     @Default(false) bool canResendOtp,
+    @Default(0) int failedOtpAttempts,
+    @Default(0) int failedEmailAttempts,
+    DateTime? lastFailedAttemptTime,
+    DateTime? rateLimitUntil,
   }) = _AuthState;
 }
 
