@@ -6,7 +6,7 @@ part of 'theme_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$lightThemeHash() => r'fafb02a0e3d4ee92b2336d6df211f2a48278eadf';
+String _$lightThemeHash() => r'a65ee5c7112f02e59d91aaf6d70fa3230886352e';
 
 /// See also [lightTheme].
 @ProviderFor(lightTheme)
@@ -22,7 +22,7 @@ final lightThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef LightThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$darkThemeHash() => r'ab817474ec4bcf0068a47170a0199c99c7295106';
+String _$darkThemeHash() => r'dce5a1667a77f6f9636c98f0e8a2293527e84ddd';
 
 /// See also [darkTheme].
 @ProviderFor(darkTheme)
@@ -55,7 +55,7 @@ final themeControllerProvider =
 
 typedef _$ThemeController = AutoDisposeNotifier<ThemeMode>;
 String _$colorSchemeControllerHash() =>
-    r'712cbcfade87c4206380b86ee85cea5c39c8499a';
+    r'3da2b9df4a1075fbed72cb661bdffc49b68908c4';
 
 /// See also [ColorSchemeController].
 @ProviderFor(ColorSchemeController)
