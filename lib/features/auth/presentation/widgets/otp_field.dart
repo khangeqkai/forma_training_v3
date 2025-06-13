@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../controllers/auth_controller.dart';
+
+class OtpField extends ConsumerWidget {
+  const OtpField({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.index,
+    required this.onChanged,
+    required this.onBackspace,
+    required this.onTap,
+    required this.onEditingComplete,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final int index;
+  final Function(int index, String value) onChanged;
+  final Function(int index) onBackspace;
+  final VoidCallback onTap;
+  final VoidCallback onEditingComplete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authControllerProvider);
+    final hasFocus = focusNode.hasFocus;
+    final hasValue = controller.text.isNotEmpty;
+    
+    return Expanded(
+      child: Container(
+        height: 60,
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        child: Focus(
+          onKeyEvent: (FocusNode node, KeyEvent event) {
+            if (event is KeyDownEvent && 
+                event.logicalKey == LogicalKeyboardKey.backspace) {
+              return _handleBackspaceKey();
+            }
+            return KeyEventResult.ignored;
+          },
+          child: TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.center,
+            maxLength: 1,
+            enabled: !authState.isLoading,
+            style: TextStyle(
+              fontSize: 20, 
+              fontWeight: FontWeight.bold,
+              color: authState.isLoading 
+                  ? Theme.of(context).disabledColor 
+                  : null,
+            ),
+            decoration: InputDecoration(
+              counterText: '',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: hasValue 
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outline,
+                  width: hasValue ? 2 : 1,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: hasValue 
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outline,
+                  width: hasValue ? 2 : 1,
+                ),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: Theme.of(context).disabledColor,
+                  width: 1,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+              fillColor: hasFocus 
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.05)
+                  : null,
+              filled: hasFocus,
+            ),
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (value) => onChanged(index, value),
+            onTap: onTap,
+            onEditingComplete: onEditingComplete,
+            onTapOutside: (event) {
+              FocusScope.of(context).unfocus();
+            },
+          ),
+        ),
+      ),
+    );
+  }
+  
+  KeyEventResult _handleBackspaceKey() {
+    if (controller.text.isEmpty && index > 0) {
+      onBackspace(index);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+}
