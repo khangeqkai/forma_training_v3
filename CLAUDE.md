@@ -2,3 +2,119 @@
 - Must follow clean architecture principle for flutter app
 - For everything color related we MUST use flexible color scheme (theme_provider.dart)
 - App uses persistent bottom navigation with Home/History/Train/Schedule/Social tabs (Home contains todo functionality)
+
+# Developer Guidelines - Forma Training App
+
+## The Big Rules That Will Save You Hours of Debugging
+
+### 1. NEVER Put API Calls in build() Methods
+❌ **Wrong:** Making API calls directly in build() method makes them run 30+ times per second causing crashes and extreme slowness.
+
+✅ **Right:** Put all API calls in Riverpod controllers. Build method should only read data from providers, never fetch data.
+
+### 2. NEVER Hardcode Colors (Your App Will Look Broken in Dark Mode)
+❌ **Wrong:** Using Colors.white or Colors.black stays the same in dark mode - users see white text on white backgrounds.
+
+✅ **Right:** Always use Theme.of(context).colorScheme.surface, Theme.of(context).colorScheme.primary etc. These automatically change between light and dark modes.
+
+### 3. NEVER Use ref.read() in build() Methods (Widgets Won't Update)
+❌ **Wrong:** Using ref.read() in build() gets data once and never updates when the data changes - widgets show stale data forever.
+
+✅ **Right:** Use ref.watch() in build() methods so widgets rebuild when data changes. Only use ref.read() in event handlers like button presses.
+
+### 4. NEVER Forget to Handle Loading States (Users See Blank Screens)
+❌ **Wrong:** Not handling loading states shows empty screens while data loads - users think the app is broken.
+
+✅ **Right:** Always use .when() for async providers to show loading indicators, handle errors, and display data properly.
+
+### 5. NEVER Skip Error Handling (Users Get Confused by Crashes)
+❌ **Wrong:** Not handling network errors crashes the app or shows confusing technical error messages.
+
+✅ **Right:** Wrap all async operations in try-catch blocks and show user-friendly error messages like "Could not save workout. Please try again."
+
+## Architecture Rules (So Your Code Doesn't Become a Mess)
+
+### Don't Import the Wrong Layers
+❌ **Wrong:** Domain layer importing presentation layer files breaks the entire architecture and makes code impossible to test.
+
+✅ **Right:** Domain can only import other domain files. Data can import domain files. Presentation can import domain and data files. Never go backwards.
+
+### Don't Put Business Logic in Widgets
+❌ **Wrong:** Putting calculations, API calls, and business rules in widgets makes them impossible to test and reuse.
+
+✅ **Right:** Move all business logic to controllers. Widgets should only display data and handle user interactions by calling controller methods.
+
+## State Management Rules (So Your App Actually Works)
+
+### Always Use copyWith() to Update State
+❌ **Wrong:** Mutating state objects directly doesn't notify listeners - UI never updates even though data changed.
+
+✅ **Right:** Always use state.copyWith() to create new state objects. This triggers rebuilds and keeps UI in sync with data.
+
+### Don't Forget to Run build_runner
+❌ **Wrong:** Adding @riverpod annotations but forgetting to generate code means your app won't compile.
+
+✅ **Right:** Always run build_runner after adding @riverpod, @freezed, or JSON annotations. Use the WSL command provided below.
+
+## Navigation Rules (So Users Don't Get Lost)
+
+### Don't Navigate Outside the Tab System
+❌ **Wrong:** Using pushReplacement() completely replaces the screen and hides the bottom navigation - users can't switch tabs anymore.
+
+✅ **Right:** Use regular push() to navigate within tabs. This keeps the bottom navigation visible and maintains the tab structure.
+
+## WSL Development (So Commands Actually Work)
+
+### Don't Use Regular Flutter Commands
+❌ **Wrong:** Regular flutter commands fail in WSL because Flutter isn't installed in the Linux environment.
+
+✅ **Right:** Always use the full Windows path: /mnt/c/Windows/System32/cmd.exe /c "flutter analyze"
+
+### Common WSL Commands You'll Need:
+- Check code quality: /mnt/c/Windows/System32/cmd.exe /c "flutter analyze"
+- Generate code: /mnt/c/Windows/System32/cmd.exe /c "dart run build_runner build"
+- Run tests: /mnt/c/Windows/System32/cmd.exe /c "flutter test"
+- Build app: /mnt/c/Windows/System32/cmd.exe /c "flutter build apk"
+
+## Quick Fixes for Common Problems
+
+### "Provider not found" Error
+**Problem:** You're trying to use a provider that doesn't exist.
+**Fix:** Run build_runner after adding @riverpod annotations.
+
+### "Colors don't change in dark mode"
+**Problem:** You hardcoded colors instead of using theme.
+**Fix:** Replace Colors.white with Theme.of(context).colorScheme.surface
+
+### "Widget doesn't update when data changes"
+**Problem:** You used ref.read() instead of ref.watch() in build method.
+**Fix:** Use ref.watch() in build methods, ref.read() in event handlers.
+
+### "App crashes when network is slow"
+**Problem:** You didn't handle loading states or errors.
+**Fix:** Always use .when() for async providers and handle loading/error cases.
+
+### "Can't import files from different features"
+**Problem:** You're trying to import across feature boundaries.
+**Fix:** Move shared code to core/ or create proper dependency through repositories.
+
+## File Structure You Must Follow
+
+Each feature goes in its own folder under lib/features/ with these subfolders:
+- domain/ - Pure business logic, entities, repository interfaces, use cases
+- data/ - API calls, JSON models, repository implementations
+- presentation/ - Pages, widgets, controllers, providers
+
+Core/ folder is for shared code like themes, services, and utilities.
+
+Never import presentation code into domain layer. Keep features independent.
+
+## When You're Stuck
+
+1. **Look at existing code first** - Find a similar feature and copy the pattern
+2. **Check the auth feature** - It has examples of most patterns you'll need
+3. **Run the commands** - Make sure you've generated all the code
+4. **Check imports** - Make sure you're not importing across architecture boundaries
+5. **Test in both light and dark mode** - Your colors should work in both
+
+Remember: If something seems too complicated, you're probably doing it wrong. Look at how similar things are done in the existing code.
