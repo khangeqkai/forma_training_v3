@@ -10,10 +10,10 @@ import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
+import 'package:forma_training/features/navigation/presentation/pages/main_navigation_page.dart';
 import 'package:forma_training/core/theme/theme_provider.dart';
 
 import './powersync.dart';
-import './widgets/lists_page.dart';
 import './widgets/query_widget.dart';
 import './widgets/status_app_bar.dart';
 
@@ -108,7 +108,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,
-      home: isAuthenticated ? const ListsPage() : const AuthPage(),
+      home: isAuthenticated ? const MainNavigationPage() : const AuthPage(),
     );
   }
 }
