@@ -2,6 +2,9 @@
 - Must follow clean architecture principle for flutter app
 - For everything color related we MUST use flexible color scheme (theme_provider.dart)
 - App uses persistent bottom navigation with Home/History/Train/Schedule/Social tabs (Home contains todo functionality)
+- User onboarding system collects profile data (name, DOB, gender, weight, height) on first sign-in
+- All measurements stored in metric units in database, UI shows user's preferred unit system
+- OnboardingWrapper checks onboard_complete flag and routes appropriately
 
 # Developer Guidelines - Forma Training App
 
@@ -63,6 +66,11 @@
 
 ✅ **Right:** Use regular push() to navigate within tabs. This keeps the bottom navigation visible and maintains the tab structure.
 
+### Don't Skip the OnboardingWrapper
+❌ **Wrong:** Navigating directly to MainNavigationPage bypasses the onboarding check and breaks first-time user experience.
+
+✅ **Right:** Always route authenticated users through OnboardingWrapper. It checks onboard_complete and shows onboarding or main app accordingly.
+
 ## WSL Development (So Commands Actually Work)
 
 ### Don't Use Regular Flutter Commands
@@ -98,6 +106,14 @@
 **Problem:** You're trying to import across feature boundaries.
 **Fix:** Move shared code to core/ or create proper dependency through repositories.
 
+### "User sees onboarding every time they sign in"
+**Problem:** The onboard_complete flag isn't being set to true after profile creation.
+**Fix:** Check ProfileController.createProfile() - it should set onboardComplete: true when creating the profile.
+
+### "Unit conversion showing wrong values"
+**Problem:** You're not using the UnitConverter utility or converting at the wrong time.
+**Fix:** Always store in metric (kg/cm) in database. Use UnitConverter for display only. Check existing PhysicalStatsWidget for examples.
+
 ## File Structure You Must Follow
 
 Each feature goes in its own folder under lib/features/ with these subfolders:
@@ -113,8 +129,23 @@ Never import presentation code into domain layer. Keep features independent.
 
 1. **Look at existing code first** - Find a similar feature and copy the pattern
 2. **Check the auth feature** - It has examples of most patterns you'll need
-3. **Run the commands** - Make sure you've generated all the code
-4. **Check imports** - Make sure you're not importing across architecture boundaries
-5. **Test in both light and dark mode** - Your colors should work in both
+3. **Check the profile feature** - It shows complete clean architecture with forms, validation, and unit conversion
+4. **Run the commands** - Make sure you've generated all the code
+5. **Check imports** - Make sure you're not importing across architecture boundaries
+6. **Test in both light and dark mode** - Your colors should work in both
 
 Remember: If something seems too complicated, you're probably doing it wrong. Look at how similar things are done in the existing code.
+
+## Key Features and Patterns
+
+### User Profile & Onboarding
+- **OnboardingWrapper** - Routes users through onboarding or main app
+- **ProfileController** - Manages profile state with Riverpod
+- **UnitConverter** - Handles metric/imperial conversions
+- **Multi-step forms** - See OnboardingPage for 5-step wizard pattern
+- **Form validation** - Check form widgets for validation patterns
+
+### Data Storage Strategy
+- **Always store metric** - Weight in kg, height in cm in database
+- **Display user preference** - Use UnitConverter for UI display only
+- **Profile completion** - onboard_complete flag determines navigation flow
