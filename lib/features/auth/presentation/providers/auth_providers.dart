@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/entities/user_entity.dart';
 import '../controllers/auth_controller.dart';
 
 part 'auth_providers.g.dart';
@@ -41,4 +42,10 @@ bool isAuthenticated(Ref ref) {
   }
   
   return isSupabaseAuthenticated && authState.isAuthenticated;
+}
+
+@riverpod
+UserEntity? currentUser(Ref ref) {
+  final authState = ref.watch(authControllerProvider);
+  return authState.user;
 }
