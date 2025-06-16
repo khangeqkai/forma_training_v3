@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class NameInputWidget extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final ValueChanged<String> onNameChanged;
+  final String? initialValue;
 
   const NameInputWidget({
     super.key,
     required this.formKey,
     required this.onNameChanged,
+    this.initialValue,
   });
 
   @override
@@ -16,6 +18,14 @@ class NameInputWidget extends StatefulWidget {
 
 class _NameInputWidgetState extends State<NameInputWidget> {
   final _nameController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialValue != null) {
+      _nameController.text = widget.initialValue!;
+    }
+  }
 
   @override
   void dispose() {

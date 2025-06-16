@@ -41,7 +41,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final profileState = ref.watch(profileControllerProvider);
     
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -86,7 +85,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       child: Row(
         children: List.generate(5, (index) {
           final isActive = index <= _currentStep;
-          final isCompleted = index < _currentStep;
           
           return Expanded(
             child: Container(
@@ -128,6 +126,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           const SizedBox(height: 32),
           NameInputWidget(
             formKey: _nameFormKey,
+            initialValue: _name.isNotEmpty ? _name : null,
             onNameChanged: (name) => _name = name,
           ),
         ],
@@ -158,6 +157,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           const SizedBox(height: 32),
           DateOfBirthWidget(
             formKey: _dobFormKey,
+            initialValue: _dateOfBirth,
             onDateChanged: (date) => _dateOfBirth = date,
           ),
         ],
@@ -247,6 +247,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           const SizedBox(height: 32),
           PhysicalStatsWidget(
             formKey: _physicalStatsFormKey,
+            initialWeight: _weight,
+            initialHeight: _height,
             onWeightChanged: (weight) => _weight = weight,
             onHeightChanged: (height) => _height = height,
           ),
@@ -284,7 +286,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _buildNavigationButtons(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final profileState = ref.watch(profileControllerProvider);
     final isLastStep = _currentStep == 4;
     

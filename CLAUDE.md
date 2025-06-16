@@ -114,6 +114,10 @@
 **Problem:** You're not using the UnitConverter utility or converting at the wrong time.
 **Fix:** Always store in metric (kg/cm) in database. Use UnitConverter for display only. Check existing PhysicalStatsWidget for examples.
 
+### "Form data lost when navigating back in multi-step forms"
+**Problem:** Users lose entered data when navigating between form steps.
+**Fix:** Add initialValue parameters to form widgets and pass current data from parent. See NameInputWidget, DateOfBirthWidget, and PhysicalStatsWidget for examples.
+
 ## File Structure You Must Follow
 
 Each feature goes in its own folder under lib/features/ with these subfolders:
@@ -142,8 +146,9 @@ Remember: If something seems too complicated, you're probably doing it wrong. Lo
 - **OnboardingWrapper** - Routes users through onboarding or main app
 - **ProfileController** - Manages profile state with Riverpod
 - **UnitConverter** - Handles metric/imperial conversions
-- **Multi-step forms** - See OnboardingPage for 5-step wizard pattern
+- **Multi-step forms** - See OnboardingPage for 5-step wizard pattern with data persistence
 - **Form validation** - Check form widgets for validation patterns
+- **Form data persistence** - All form widgets accept initialValue parameters to maintain data during navigation
 
 ### Data Storage Strategy
 - **Always store metric** - Weight in kg, height in cm in database

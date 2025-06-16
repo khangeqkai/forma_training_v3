@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class DateOfBirthWidget extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final ValueChanged<DateTime> onDateChanged;
+  final DateTime? initialValue;
 
   const DateOfBirthWidget({
     super.key,
     required this.formKey,
     required this.onDateChanged,
+    this.initialValue,
   });
 
   @override
@@ -17,6 +19,15 @@ class DateOfBirthWidget extends StatefulWidget {
 class _DateOfBirthWidgetState extends State<DateOfBirthWidget> {
   final _dobController = TextEditingController();
   DateTime? _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialValue != null) {
+      _selectedDate = widget.initialValue;
+      _dobController.text = _formatDate(widget.initialValue!);
+    }
+  }
 
   @override
   void dispose() {

@@ -8,12 +8,16 @@ class PhysicalStatsWidget extends ConsumerStatefulWidget {
   final GlobalKey<FormState> formKey;
   final ValueChanged<double> onWeightChanged;
   final ValueChanged<double> onHeightChanged;
+  final double? initialWeight;
+  final double? initialHeight;
 
   const PhysicalStatsWidget({
     super.key,
     required this.formKey,
     required this.onWeightChanged,
     required this.onHeightChanged,
+    this.initialWeight,
+    this.initialHeight,
   });
 
   @override
@@ -32,6 +36,9 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
   @override
   void initState() {
     super.initState();
+    // Initialize with provided values or defaults
+    _currentWeight = widget.initialWeight ?? 70.0;
+    _currentHeight = widget.initialHeight ?? 170.0;
     _updateDisplayValues();
   }
 
