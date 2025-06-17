@@ -6,7 +6,7 @@ part of 'profile_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$supabaseClientHash() => r'36e9cae00709545a85bfe4a5a2cb98d8686a01ea';
+String _$supabaseClientHash() => r'834a58d6ae4b94e36f4e04a10d8a7684b929310e';
 
 /// See also [supabaseClient].
 @ProviderFor(supabaseClient)
@@ -24,7 +24,7 @@ final supabaseClientProvider = AutoDisposeProvider<SupabaseClient>.internal(
 // ignore: unused_element
 typedef SupabaseClientRef = AutoDisposeProviderRef<SupabaseClient>;
 String _$profileRemoteDataSourceHash() =>
-    r'c3f2e7303fd84a4c088e4cf156ac9bb870ac54ec';
+    r'de6a17551e04788a2cc281f81fd2ac7028471bf3';
 
 /// See also [profileRemoteDataSource].
 @ProviderFor(profileRemoteDataSource)
@@ -43,7 +43,7 @@ final profileRemoteDataSourceProvider =
 // ignore: unused_element
 typedef ProfileRemoteDataSourceRef
     = AutoDisposeProviderRef<ProfileRemoteDataSource>;
-String _$profileRepositoryHash() => r'd152a15811cd7a1a2f12f0aa1aef684610993922';
+String _$profileRepositoryHash() => r'80ff30ea97624daea87d2e6947abc235d39ba25c';
 
 /// See also [profileRepository].
 @ProviderFor(profileRepository)
@@ -62,7 +62,7 @@ final profileRepositoryProvider =
 // ignore: unused_element
 typedef ProfileRepositoryRef = AutoDisposeProviderRef<ProfileRepository>;
 String _$createProfileUsecaseHash() =>
-    r'517129f39e891d13665929804fc6382749cf81e9';
+    r'2ae9adedd59729b837842f6193ff089eab8ebaf6';
 
 /// See also [createProfileUsecase].
 @ProviderFor(createProfileUsecase)
@@ -80,7 +80,7 @@ final createProfileUsecaseProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef CreateProfileUsecaseRef = AutoDisposeProviderRef<CreateProfileUsecase>;
-String _$getProfileUsecaseHash() => r'7d7109096b3ff7e598af0b2271f5ff38807e51ba';
+String _$getProfileUsecaseHash() => r'7a99ca5130fa9aa1d86b9782a8d80896eee5c156';
 
 /// See also [getProfileUsecase].
 @ProviderFor(getProfileUsecase)
@@ -99,7 +99,7 @@ final getProfileUsecaseProvider =
 // ignore: unused_element
 typedef GetProfileUsecaseRef = AutoDisposeProviderRef<GetProfileUsecase>;
 String _$updateProfileUsecaseHash() =>
-    r'99157ed25b4f325f0406332046c933d90bcddd10';
+    r'6b1a2db427161eb6090b5a56c1cf9cdbc20a7192';
 
 /// See also [updateProfileUsecase].
 @ProviderFor(updateProfileUsecase)
@@ -118,7 +118,7 @@ final updateProfileUsecaseProvider =
 // ignore: unused_element
 typedef UpdateProfileUsecaseRef = AutoDisposeProviderRef<UpdateProfileUsecase>;
 String _$checkOnboardingCompleteUsecaseHash() =>
-    r'540fd7edfc0d82ca9fdb09392de9c7a2bf494999';
+    r'ab89391211c53d4409260f65e6d447a3146084ca';
 
 /// See also [checkOnboardingCompleteUsecase].
 @ProviderFor(checkOnboardingCompleteUsecase)
