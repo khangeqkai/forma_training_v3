@@ -28,6 +28,7 @@ dependencies:
   flex_color_scheme: ^8.0.0
   persistent_bottom_nav_bar: ^6.2.1
   flutter_advanced_drawer: 1.5.0
+  shared_preferences: ^2.2.2
 
 dev_dependencies:
   flutter_test:
