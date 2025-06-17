@@ -4,6 +4,7 @@ import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import '../../../../widgets/lists_page.dart';
 import '../../../../widgets/list_item_dialog.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 import 'profile_page.dart';
 import 'device_settings_page.dart';
 
@@ -100,6 +101,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 },
               ),
               const SizedBox(height: 20),
+              _buildUnitToggleMenuItem(),
+              const SizedBox(height: 20),
               _buildMenuItem(
                 icon: Icons.logout_outlined,
                 title: 'Sign Out',
@@ -183,6 +186,84 @@ class _HomePageState extends ConsumerState<HomePage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildUnitToggleMenuItem() {
+    return Consumer(
+      builder: (context, ref, child) {
+        final profileState = ref.watch(profileControllerProvider);
+        final isMetricUnits = profileState.isMetricUnits;
+        
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+          ),
+          child: Column(
+            children: [
+              // Title row with icon and title
+              Row(
+                children: [
+                  Icon(
+                    Icons.straighten,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      'Unit System',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Toggle row
+              Row(
+                children: [
+                  const SizedBox(width: 40), // Align with text above
+                  Text(
+                    'Imperial',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: !isMetricUnits 
+                          ? Theme.of(context).colorScheme.primary 
+                          : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                      fontWeight: !isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Switch.adaptive(
+                    value: isMetricUnits,
+                    onChanged: (value) {
+                      ref.read(profileControllerProvider.notifier).toggleUnits();
+                    },
+                    activeThumbColor: Theme.of(context).colorScheme.primary,
+                    inactiveThumbColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                    inactiveTrackColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.2),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Metric',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: isMetricUnits 
+                          ? Theme.of(context).colorScheme.primary 
+                          : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                      fontWeight: isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  const Spacer(),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
