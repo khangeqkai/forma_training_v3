@@ -114,6 +114,10 @@
 **Problem:** You're not using the UnitConverter utility or converting at the wrong time.
 **Fix:** Always store in metric (kg/cm) in database. Use UnitConverter for display only. Check existing PhysicalStatsWidget for examples.
 
+### "Double conversion in profile updates"
+**Problem:** Values are being converted twice when updating profile in imperial mode.
+**Fix:** ProfileEditForm always returns metric values, so always pass isWeightMetric: true and isHeightMetric: true to ProfileController.updateProfile().
+
 ### "Form data lost when navigating back in multi-step forms"
 **Problem:** Users lose entered data when navigating between form steps.
 **Fix:** Add initialValue parameters to form widgets and pass current data from parent. See NameInputWidget, DateOfBirthWidget, and PhysicalStatsWidget for examples.
@@ -154,3 +158,30 @@ Remember: If something seems too complicated, you're probably doing it wrong. Lo
 - **Always store metric** - Weight in kg, height in cm in database
 - **Display user preference** - Use UnitConverter for UI display only
 - **Profile completion** - onboard_complete flag determines navigation flow
+
+### Unit System & Settings
+- **SettingsService** - Persists user preferences like unit system using SharedPreferences
+- **Unit toggle location** - Always in home page drawer menu, never in individual pages
+- **ProfileController.toggleUnits()** - Handles unit switching and persistence
+- **ProfileEditForm conversion** - Always converts input to metric before saving
+- **Profile page** - Clean display/edit interface, no unit controls (those are in drawer)
+
+### Profile Management Patterns
+- **ProfilePage structure** - View mode shows ProfileInfoCard, edit mode shows ProfileEditForm
+- **Edit flow** - Toggle between view/edit modes, save updates through ProfileController
+- **Loading states** - Handle loading, error, and empty states properly
+- **Form validation** - All profile edit forms include proper validation
+- **Success feedback** - Show SnackBar confirmation after successful updates
+
+### Home Drawer Menu Structure
+The home page drawer contains these items in order:
+1. **Profile** - Navigate to profile management
+2. **Device Settings** - Navigate to device configuration  
+3. **Unit System** - Toggle metric/imperial with live switch and labels
+4. **Sign Out** - Authentication logout
+
+### Settings & Preferences Architecture
+- **SharedPreferences** - Use for simple key-value storage (unit preferences, etc.)
+- **SettingsService** - Centralized service for all app preferences
+- **Controller integration** - Controllers should load preferences on init and save on change
+- **Real-time updates** - Settings changes should immediately update UI across entire app
