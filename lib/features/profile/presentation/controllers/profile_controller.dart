@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/services/settings_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 
@@ -21,7 +22,13 @@ class ProfileState with _$ProfileState {
 class ProfileController extends _$ProfileController {
   @override
   ProfileState build() {
+    _loadUnitPreference();
     return const ProfileState(isMetricUnits: true); // Default to metric
+  }
+
+  Future<void> _loadUnitPreference() async {
+    final isMetric = await SettingsService.getIsMetricUnits();
+    state = state.copyWith(isMetricUnits: isMetric);
   }
 
   Future<void> createProfile({
@@ -143,9 +150,72 @@ class ProfileController extends _$ProfileController {
     }
   }
 
-  void toggleUnits() {
+  Future<void> updateProfile({
+    required UserProfileEntity profile,
+    double? weight,
+    double? height,
+    bool? isWeightMetric,
+    bool? isHeightMetric,
+  }) async {
+    LoggerService.info('ProfileController: Updating profile for user ${profile.userId}');
+    
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      // Use provided values or keep existing
+      double finalWeight = profile.weightKg;
+      double finalHeight = profile.heightCm;
+      
+      if (weight != null) {
+        // Convert to metric if needed
+        finalWeight = (isWeightMetric ?? true) ? weight : weight / 2.20462; // lbs to kg
+      }
+      
+      if (height != null) {
+        // Convert to metric if needed
+        finalHeight = (isHeightMetric ?? true) ? height : height * 2.54; // inches to cm
+      }
+      
+      final updatedProfile = profile.copyWith(
+        weightKg: finalWeight,
+        heightCm: finalHeight,
+        updatedAt: DateTime.now(),
+      );
+      
+      final usecase = ref.read(updateProfileUsecaseProvider);
+      final result = await usecase(updatedProfile);
+      
+      result.fold(
+        (failure) {
+          LoggerService.warning('ProfileController: Failed to update profile - ${failure.message}');
+          state = state.copyWith(
+            isLoading: false,
+            error: failure.message,
+          );
+        },
+        (updatedProfile) {
+          LoggerService.info('ProfileController: Profile updated successfully');
+          state = state.copyWith(
+            isLoading: false,
+            profile: updatedProfile,
+            error: null,
+          );
+        },
+      );
+    } catch (e) {
+      LoggerService.error('ProfileController: Unexpected error updating profile - $e');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Failed to update profile. Please try again.',
+      );
+    }
+  }
+
+  Future<void> toggleUnits() async {
     LoggerService.info('ProfileController: Toggling unit system');
-    state = state.copyWith(isMetricUnits: !state.isMetricUnits);
+    final newIsMetric = !state.isMetricUnits;
+    state = state.copyWith(isMetricUnits: newIsMetric);
+    await SettingsService.setIsMetricUnits(newIsMetric);
   }
 
   void clearError() {
