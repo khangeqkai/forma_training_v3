@@ -8,7 +8,6 @@ class UnitToggleWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileControllerProvider);
-    final colorScheme = Theme.of(context).colorScheme;
     
     return Column(
       children: [
@@ -59,7 +58,7 @@ class UnitToggleWidget extends ConsumerWidget {
         decoration: BoxDecoration(
           color: isSelected 
               ? colorScheme.primaryContainer 
-              : colorScheme.surfaceVariant.withValues(alpha: 0.3),
+              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected 
@@ -75,7 +74,7 @@ class UnitToggleWidget extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: isSelected 
                     ? colorScheme.primary.withValues(alpha: 0.1)
-                    : colorScheme.surfaceVariant,
+                    : colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(

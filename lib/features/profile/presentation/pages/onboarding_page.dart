@@ -93,7 +93,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               decoration: BoxDecoration(
                 color: isActive 
                     ? colorScheme.primary 
-                    : colorScheme.surfaceVariant,
+                    : colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

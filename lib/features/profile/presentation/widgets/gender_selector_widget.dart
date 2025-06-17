@@ -13,8 +13,6 @@ class GenderSelectorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    
     return Column(
       children: [
         _buildGenderOption(
@@ -58,7 +56,7 @@ class GenderSelectorWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected 
               ? colorScheme.primaryContainer 
-              : colorScheme.surfaceVariant.withValues(alpha: 0.3),
+              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected 

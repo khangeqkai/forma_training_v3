@@ -150,7 +150,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         );
       default:
         return NetworkFailure(
-          e.message ?? 'Database error occurred.',
+          e.message,
           'database_error',
         );
     }

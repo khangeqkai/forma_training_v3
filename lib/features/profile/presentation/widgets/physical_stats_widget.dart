@@ -239,9 +239,6 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
   }
 
   Widget _buildInfoCard() {
-    final profileState = ref.watch(profileControllerProvider);
-    final isMetric = profileState.isMetricUnits;
-    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
