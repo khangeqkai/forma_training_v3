@@ -98,6 +98,25 @@ final getProfileUsecaseProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef GetProfileUsecaseRef = AutoDisposeProviderRef<GetProfileUsecase>;
+String _$updateProfileUsecaseHash() =>
+    r'99157ed25b4f325f0406332046c933d90bcddd10';
+
+/// See also [updateProfileUsecase].
+@ProviderFor(updateProfileUsecase)
+final updateProfileUsecaseProvider =
+    AutoDisposeProvider<UpdateProfileUsecase>.internal(
+  updateProfileUsecase,
+  name: r'updateProfileUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$updateProfileUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef UpdateProfileUsecaseRef = AutoDisposeProviderRef<UpdateProfileUsecase>;
 String _$checkOnboardingCompleteUsecaseHash() =>
     r'540fd7edfc0d82ca9fdb09392de9c7a2bf494999';
 

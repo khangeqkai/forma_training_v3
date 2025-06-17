@@ -5,6 +5,7 @@ import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/usecases/create_profile_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
+import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/check_onboarding_complete_usecase.dart';
 
 part 'profile_providers.g.dart';
@@ -36,6 +37,12 @@ CreateProfileUsecase createProfileUsecase(CreateProfileUsecaseRef ref) {
 GetProfileUsecase getProfileUsecase(GetProfileUsecaseRef ref) {
   final repository = ref.watch(profileRepositoryProvider);
   return GetProfileUsecase(repository);
+}
+
+@riverpod
+UpdateProfileUsecase updateProfileUsecase(UpdateProfileUsecaseRef ref) {
+  final repository = ref.watch(profileRepositoryProvider);
+  return UpdateProfileUsecase(repository);
 }
 
 @riverpod
