@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:forma_training/app_config.dart';
 import 'package:forma_training/attachments/queue.dart';
-import 'package:forma_training/models/schema.dart';
 import 'package:forma_training/core/services/logger_service.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
@@ -14,10 +14,32 @@ import 'package:forma_training/features/profile/presentation/widgets/onboarding_
 import 'package:forma_training/core/theme/theme_provider.dart';
 
 import './powersync.dart';
-import './widgets/query_widget.dart';
-import './widgets/status_app_bar.dart';
 
-void main() async {
+Future<void> main() async {
+  await SentryFlutter.init(
+    (options) {
+      options.dsn = 'https://a47ac8a485fed6a69fe357ead49409c8@o4509523730104320.ingest.us.sentry.io/4509523731808256'; // Replace with your actual Sentry DSN from project settings
+      
+      // Performance monitoring
+      options.tracesSampleRate = 1.0;
+      
+      // Profiling 
+      options.profilesSampleRate = 1.0;
+      
+      // Diagnostic logging
+      options.diagnosticLevel = SentryLevel.info;
+      
+      // User context
+      options.sendDefaultPii = true;
+      
+      // Debug mode
+      options.debug = kDebugMode;
+    },
+    appRunner: () => _runApp(),
+  );
+}
+
+Future<void> _runApp() async {
   Logger.root.level = Level.INFO;
   Logger.root.onRecord.listen((record) {
     if (kDebugMode) {
@@ -47,14 +69,12 @@ void main() async {
   }
 
   LoggerService.info('main: Starting app with ProviderScope');
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(
+    SentryWidget(
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
 }
-
-const defaultQuery = 'SELECT * from $todosTable';
-
-const sqlConsolePage = Scaffold(
-    appBar: StatusAppBar(title: Text('SQL Console')),
-    body: QueryWidget(defaultQuery: defaultQuery));
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
@@ -113,65 +133,3 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
 }
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage(
-      {super.key,
-      required this.title,
-      required this.content,
-      this.floatingActionButton});
-
-  final String title;
-  final Widget content;
-  final Widget? floatingActionButton;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: StatusAppBar(title: Text(title)),
-      body: Center(child: content),
-      floatingActionButton: floatingActionButton,
-      drawer: Drawer(
-        // Add a ListView to the drawer. This ensures the user can scroll
-        // through the options in the drawer if there isn't enough vertical
-        // space to fit everything.
-        child: ListView(
-          // Important: Remove any padding from the ListView.
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              child: const Text(''),
-            ),
-            ListTile(
-              title: const Text('SQL Console'),
-              onTap: () {
-                var navigator = Navigator.of(context);
-                navigator.pop();
-
-                navigator.push(MaterialPageRoute(
-                  builder: (context) => sqlConsolePage,
-                ));
-              },
-            ),
-            ListTile(
-              title: const Text('Sign Out'),
-              onTap: () async {
-                var navigator = Navigator.of(context);
-                navigator.pop();
-                
-                // Use the new AuthController for sign out
-                final container = ProviderScope.containerOf(context);
-                await container.read(authControllerProvider.notifier).signOut();
-                
-                // No need to manually navigate - the app will automatically 
-                // route to AuthPage when isAuthenticated becomes false
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

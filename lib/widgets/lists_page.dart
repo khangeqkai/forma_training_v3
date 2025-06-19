@@ -3,9 +3,9 @@ import 'package:powersync/powersync.dart';
 
 import './list_item.dart';
 import './list_item_dialog.dart';
-import '../main.dart';
 import '../models/todo_list.dart';
 import 'guard_by_sync.dart';
+import 'status_app_bar.dart';
 
 void _showAddDialog(BuildContext context) async {
   return showDialog<void>(
@@ -32,12 +32,11 @@ class ListsPage extends StatelessWidget {
       child: const Icon(Icons.add),
     );
 
-    final page = MyHomePage(
-      title: 'Todo Lists',
-      content: content,
+    return Scaffold(
+      appBar: const StatusAppBar(title: Text('Todo Lists')),
+      body: const Center(child: content),
       floatingActionButton: button,
     );
-    return page;
   }
 }
 

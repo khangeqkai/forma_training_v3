@@ -29,6 +29,7 @@ dependencies:
   persistent_bottom_nav_bar: ^6.2.1
   flutter_advanced_drawer: 1.5.0
   shared_preferences: ^2.2.2
+  sentry_flutter: ^8.9.0
 
 dev_dependencies:
   flutter_test:
