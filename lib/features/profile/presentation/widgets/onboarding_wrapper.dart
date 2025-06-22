@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
-import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
 import '../controllers/profile_controller.dart';
 import '../pages/onboarding_page.dart';
@@ -34,38 +32,11 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       _isLoading = true;
     });
 
-    // Wait for auth state to be ready and get user from Supabase directly
-    var user = ref.read(currentUserProvider);
-    
-    // If no user in auth state, try to get from Supabase session
-    if (user == null) {
-      LoggerService.info('OnboardingWrapper: No user in auth state, checking Supabase session');
-      
-      // Check Supabase session directly
-      final supabaseUser = Supabase.instance.client.auth.currentUser;
-      if (supabaseUser != null) {
-        LoggerService.info('OnboardingWrapper: Found Supabase user, restoring auth state');
-        
-        // Use a completer to wait for the state update
-        final completer = Completer<void>();
-        
-        // Restore the user in auth controller after the current frame
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          ref.read(authControllerProvider.notifier).restoreAuthenticatedUser(supabaseUser);
-          completer.complete();
-        });
-        
-        // Wait for the state to be restored
-        await completer.future;
-        
-        // Add a small delay to ensure state propagation
-        await Future.delayed(const Duration(milliseconds: 10));
-        user = ref.read(currentUserProvider);
-      }
-    }
+    // Get user from auth state only - no direct Supabase access
+    final user = ref.read(currentUserProvider);
     
     if (user == null) {
-      LoggerService.error('OnboardingWrapper: No current user found even after checking Supabase session');
+      LoggerService.error('OnboardingWrapper: No current user found in auth state');
       if (mounted) {
         setState(() {
           _needsOnboarding = true;

@@ -37,10 +37,23 @@
 
 ## Architecture Rules (So Your Code Doesn't Become a Mess)
 
+### We Use 3-Layer Clean Architecture
+This app follows **3-layer clean architecture** (NOT 4-layer):
+1. **Presentation Layer** - UI, widgets, controllers, providers
+2. **Domain Layer** - Business logic, entities, use cases, repository interfaces
+3. **Data Layer** - Repository implementations, data sources, API/database access (includes infrastructure like Supabase)
+
+The flow is always: **Presentation → Domain → Data**
+
 ### Don't Import the Wrong Layers
 ❌ **Wrong:** Domain layer importing presentation layer files breaks the entire architecture and makes code impossible to test.
 
 ✅ **Right:** Domain can only import other domain files. Data can import domain files. Presentation can import domain and data files. Never go backwards.
+
+### Never Access Infrastructure Directly from Presentation
+❌ **Wrong:** Widgets directly accessing Supabase, Firebase, or other external services.
+
+✅ **Right:** Presentation layer should only use domain layer abstractions (controllers, use cases). Let the data layer handle all external service interactions.
 
 ### Don't Put Business Logic in Widgets
 ❌ **Wrong:** Putting calculations, API calls, and business rules in widgets makes them impossible to test and reuse.
