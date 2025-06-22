@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/providers/infrastructure_providers.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/repositories/profile_repository.dart';
@@ -10,11 +10,6 @@ import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/check_onboarding_complete_usecase.dart';
 
 part 'profile_providers.g.dart';
-
-@riverpod
-SupabaseClient supabaseClient(Ref ref) {
-  return Supabase.instance.client;
-}
 
 @riverpod
 ProfileRemoteDataSource profileRemoteDataSource(Ref ref) {
