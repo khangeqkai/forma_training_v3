@@ -6,7 +6,11 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter packages pub run build_runner build --delete-conflicting-outputs\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter --version\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"dart run build_runner build\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"dart run build_runner build\")",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"rg -U 'Widget build.*\\{[^}]*ref\\.read\\(' --type dart lib/features\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"rg -n 'Widget build\\(' -A 20 lib/features | rg 'ref\\.read\\(' -B 5 -A 5\")"
     ],
     "deny": []
   }
