@@ -4,6 +4,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../../domain/entities/ble_device_entity.dart';
+import '../../domain/usecases/filter_and_sort_devices_usecase.dart';
 import '../providers/device_providers.dart';
 import '../../core/ble_constants.dart';
 
@@ -570,6 +571,19 @@ class DeviceController extends _$DeviceController {
       default:
         return 'Connection failed. Ensure the Forma device is in pairing mode, nearby (within 3 meters), and not connected to another device.';
     }
+  }
+
+  /// Get filtered and sorted Forma devices using domain logic
+  /// This replaces the business logic that was in the widget
+  List<BleDeviceEntity> get filteredDevices {
+    final usecase = FilterAndSortDevicesUsecase();
+    return usecase.call(state.discoveredDevices);
+  }
+
+  /// Get the best device (strongest signal) using domain logic
+  BleDeviceEntity? get bestDevice {
+    final usecase = FilterAndSortDevicesUsecase();
+    return usecase.getBestDevice(state.discoveredDevices);
   }
 
   void clearError() {

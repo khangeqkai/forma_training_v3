@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../controllers/device_controller.dart';
-import '../../core/ble_constants.dart';
 
 class DeviceScanningWidget extends ConsumerWidget {
   const DeviceScanningWidget({super.key});
@@ -241,15 +240,13 @@ class DeviceScanningWidget extends ConsumerWidget {
   }
 
   Widget _buildFoundDevicesSection(BuildContext context, WidgetRef ref, DeviceConnectionState deviceState) {
-    // Get the best device (strongest signal)
-    final devices = deviceState.discoveredDevices
-        .where((device) => device.name.startsWith(BleConstants.formaDevicePrefix))
-        .toList()
-      ..sort((a, b) => b.rssi.compareTo(a.rssi));
+    // Get pre-processed devices from controller (using domain logic)
+    final controller = ref.read(deviceControllerProvider.notifier);
+    final devices = controller.filteredDevices;
     
     if (devices.isEmpty) return const SizedBox.shrink();
     
-    final bestDevice = devices.first;
+    final bestDevice = controller.bestDevice!;
     
     return Container(
       padding: const EdgeInsets.all(16),
@@ -315,7 +312,7 @@ class DeviceScanningWidget extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Signal: ${_getSignalStrengthText(bestDevice.rssi)}',
+                        'Signal: ${_getSignalStrengthText(bestDevice)}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
@@ -452,7 +449,7 @@ class DeviceScanningWidget extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'Signal: ${_getSignalStrengthText(device.rssi)}',
+                          'Signal: ${_getSignalStrengthText(device)}',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
@@ -486,15 +483,8 @@ class DeviceScanningWidget extends ConsumerWidget {
     );
   }
 
-  String _getSignalStrengthText(int rssi) {
-    if (rssi >= BleConstants.excellentSignalThreshold) {
-      return 'Excellent';
-    } else if (rssi >= BleConstants.goodSignalThreshold) {
-      return 'Good';
-    } else if (rssi >= BleConstants.fairSignalThreshold) {
-      return 'Fair';
-    } else {
-      return 'Weak';
-    }
+  String _getSignalStrengthText(BleDeviceEntity device) {
+    // Use domain logic from entity extension
+    return device.signalStrengthText;
   }
 }

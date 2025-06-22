@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../core/ble_constants.dart';
 
 part 'ble_device_entity.freezed.dart';
 
@@ -15,6 +16,29 @@ class BleDeviceEntity with _$BleDeviceEntity {
     DateTime? lastSeen,
     Map<String, dynamic>? manufacturerData,
   }) = _BleDeviceEntity;
+}
+
+/// Extension methods for BleDeviceEntity business logic
+extension BleDeviceEntityX on BleDeviceEntity {
+  /// Calculate signal strength description based on RSSI value
+  /// This is business logic that belongs in the domain layer
+  String get signalStrengthText {
+    if (rssi >= BleConstants.excellentSignalThreshold) {
+      return 'Excellent';
+    } else if (rssi >= BleConstants.goodSignalThreshold) {
+      return 'Good';
+    } else if (rssi >= BleConstants.fairSignalThreshold) {
+      return 'Fair';
+    } else {
+      return 'Weak';
+    }
+  }
+
+  /// Check if this device is a Forma device based on name prefix
+  /// This is business logic for device identification
+  bool get isFormaDevice {
+    return name.startsWith(BleConstants.formaDevicePrefix);
+  }
 }
 
 enum BleConnectionStep {
