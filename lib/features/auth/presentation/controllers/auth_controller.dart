@@ -427,6 +427,15 @@ class AuthController extends _$AuthController {
           : null,
     );
     
+    await _restoreUserEntity(user);
+  }
+
+  void restoreAuthenticatedUserEntity(UserEntity user) async {
+    LoggerService.info('AuthController: Restoring authenticated user from domain layer');
+    await _restoreUserEntity(user);
+  }
+
+  Future<void> _restoreUserEntity(UserEntity user) async {
     state = state.copyWith(
       isAuthenticated: true,
       currentStep: AuthStep.authenticated,

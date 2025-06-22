@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,37 +22,10 @@ AuthRepository authRepository(Ref ref) {
 @riverpod
 bool isAuthenticated(Ref ref) {
   final authState = ref.watch(authControllerProvider);
-  final supabaseSession = Supabase.instance.client.auth.currentSession;
   
-  // Check if user has valid Supabase session
-  final isSupabaseAuthenticated = supabaseSession != null;
-  
-  // During hot reload, prefer Supabase session state over local state
-  // This prevents automatic sign-out when local state is reset
-  if (isSupabaseAuthenticated) {
-    // If Supabase has valid session but local state doesn't,
-    // restore the authenticated state instead of signing out
-    if (!authState.isAuthenticated && authState.user == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        // Restore user from Supabase session
-        final user = Supabase.instance.client.auth.currentUser;
-        if (user != null) {
-          ref.read(authControllerProvider.notifier).restoreAuthenticatedUser(user);
-        }
-      });
-    }
-    return true;
-  }
-  
-  // Only sign out if user is null in Supabase but local state shows authenticated
-  // This handles cases where user manually signs out from Supabase
-  if (!isSupabaseAuthenticated && authState.isAuthenticated) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(authControllerProvider.notifier).signOut();
-    });
-  }
-  
-  return isSupabaseAuthenticated;
+  // Simply return the local auth state - no API calls here
+  // Session restoration is handled separately in app initialization
+  return authState.isAuthenticated;
 }
 
 @riverpod

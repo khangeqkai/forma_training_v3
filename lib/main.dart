@@ -10,6 +10,7 @@ import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
+import 'package:forma_training/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:forma_training/features/profile/presentation/widgets/onboarding_wrapper.dart';
 import 'package:forma_training/core/theme/theme_provider.dart';
 
@@ -88,6 +89,30 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    
+    // Check for existing session on app start
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkExistingSession();
+    });
+  }
+  
+  Future<void> _checkExistingSession() async {
+    LoggerService.info('MyApp: Checking for existing session on startup');
+    
+    final getCurrentUserUsecase = GetCurrentUserUsecase(ref.read(authRepositoryProvider));
+    final result = await getCurrentUserUsecase();
+    
+    result.fold(
+      (failure) {
+        LoggerService.info('MyApp: No existing session found');
+      },
+      (user) {
+        if (user != null) {
+          LoggerService.info('MyApp: Found existing session, restoring user');
+          ref.read(authControllerProvider.notifier).restoreAuthenticatedUserEntity(user);
+        }
+      },
+    );
   }
 
   @override
