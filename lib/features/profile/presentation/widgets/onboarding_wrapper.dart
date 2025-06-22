@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
 import '../controllers/profile_controller.dart';
 import '../pages/onboarding_page.dart';
@@ -14,24 +17,61 @@ class OnboardingWrapper extends ConsumerStatefulWidget {
 }
 
 class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
-  bool _isCheckingOnboarding = true;
-  bool _needsOnboarding = false;
+  bool? _needsOnboarding;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    // Check onboarding status immediately
     _checkOnboardingStatus();
   }
 
   Future<void> _checkOnboardingStatus() async {
-    final user = ref.read(currentUserProvider);
+    if (!mounted) return;
+    
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Wait for auth state to be ready and get user from Supabase directly
+    var user = ref.read(currentUserProvider);
+    
+    // If no user in auth state, try to get from Supabase session
+    if (user == null) {
+      LoggerService.info('OnboardingWrapper: No user in auth state, checking Supabase session');
+      
+      // Check Supabase session directly
+      final supabaseUser = Supabase.instance.client.auth.currentUser;
+      if (supabaseUser != null) {
+        LoggerService.info('OnboardingWrapper: Found Supabase user, restoring auth state');
+        
+        // Use a completer to wait for the state update
+        final completer = Completer<void>();
+        
+        // Restore the user in auth controller after the current frame
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(authControllerProvider.notifier).restoreAuthenticatedUser(supabaseUser);
+          completer.complete();
+        });
+        
+        // Wait for the state to be restored
+        await completer.future;
+        
+        // Add a small delay to ensure state propagation
+        await Future.delayed(const Duration(milliseconds: 10));
+        user = ref.read(currentUserProvider);
+      }
+    }
     
     if (user == null) {
-      LoggerService.error('OnboardingWrapper: No current user found');
-      setState(() {
-        _isCheckingOnboarding = false;
-        _needsOnboarding = true;
-      });
+      LoggerService.error('OnboardingWrapper: No current user found even after checking Supabase session');
+      if (mounted) {
+        setState(() {
+          _needsOnboarding = true;
+          _isLoading = false;
+        });
+      }
       return;
     }
 
@@ -44,43 +84,51 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       
       LoggerService.info('OnboardingWrapper: Onboarding complete: $isComplete');
       
-      setState(() {
-        _isCheckingOnboarding = false;
-        _needsOnboarding = !isComplete;
-      });
+      if (mounted) {
+        setState(() {
+          _needsOnboarding = !isComplete;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
       LoggerService.error('OnboardingWrapper: Error checking onboarding status - $e');
-      setState(() {
-        _isCheckingOnboarding = false;
-        _needsOnboarding = true; // Default to showing onboarding on error
-      });
+      if (mounted) {
+        setState(() {
+          _needsOnboarding = true; // Default to showing onboarding on error
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Listen to profile changes to detect when onboarding is complete
+    // Listen to profile changes
     ref.listen<ProfileState>(profileControllerProvider, (previous, next) {
       if (previous?.profile == null && next.profile != null && next.profile!.onboardComplete) {
         LoggerService.info('OnboardingWrapper: Profile created, navigating to main app');
-        setState(() {
-          _needsOnboarding = false;
-        });
+        if (mounted) {
+          setState(() {
+            _needsOnboarding = false;
+          });
+        }
       }
     });
 
-    if (_isCheckingOnboarding) {
-      return _buildLoadingScreen();
+    // Always show loading screen if we're still checking
+    if (_isLoading || _needsOnboarding == null) {
+      return _buildLoadingScreen(context);
     }
 
-    if (_needsOnboarding) {
+    // Show appropriate screen based on onboarding status
+    if (_needsOnboarding!) {
       return const OnboardingPage();
     }
 
     return const MainNavigationPage();
   }
 
-  Widget _buildLoadingScreen() {
+  Widget _buildLoadingScreen(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: Center(

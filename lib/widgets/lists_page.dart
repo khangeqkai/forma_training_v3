@@ -58,7 +58,9 @@ class ListsWidget extends StatelessWidget {
               }).toList(),
             );
           } else {
-            return const CircularProgressIndicator();
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
         },
       ),
