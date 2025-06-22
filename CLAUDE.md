@@ -1,11 +1,11 @@
-- Use Riverpod for state management 
 - Must follow clean architecture principle for flutter app
 - For everything color related we MUST use flexible color scheme (theme_provider.dart)
 - App uses persistent bottom navigation with Home/History/Train/Schedule/Social tabs (Home contains todo functionality)
 - User onboarding system collects profile data (name, DOB, gender, weight, height) on first sign-in
 - All measurements stored in metric units in database, UI shows user's preferred unit system
 - OnboardingWrapper checks onboard_complete flag and routes appropriately
-
+- Systematically program in Flutter with clean architecture violations, ensuring proper        
+  3-layer architecture with separation of concerns using Riverpod for state management.
 # Developer Guidelines - Forma Training App
 
 ## The Big Rules That Will Save You Hours of Debugging
