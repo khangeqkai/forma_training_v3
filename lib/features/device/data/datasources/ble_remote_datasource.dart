@@ -50,16 +50,26 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
       _isScanning = true;
       final discoveredDevices = <String, BleDeviceModel>{};
 
+      // Emit empty list initially
+      if (!_scanController.isClosed) {
+        _scanController.add([]);
+        LoggerService.info('BleRemoteDataSource: Emitted empty initial list');
+      }
+
       // Listen to scan results
       FlutterBluePlus.scanResults.listen((results) {
+        LoggerService.info('BleRemoteDataSource: Received ${results.length} scan results');
         final filteredDevices = <BleDeviceModel>[];
         
         for (final result in results) {
           final device = result.device;
           final deviceName = device.platformName.isNotEmpty ? device.platformName : 'Unknown Device';
           
-          // Filter for Forma devices
-          if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
+          LoggerService.debug('BleRemoteDataSource: Found BLE device: $deviceName');
+          
+          // TEMPORARY: Show all devices for debugging (normally filter for Forma devices)
+          if (deviceName.isNotEmpty && deviceName != 'Unknown Device') {
+          // if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
             final deviceId = device.remoteId.toString();
             final deviceModel = BleDeviceModel(
               id: deviceId,
@@ -84,9 +94,17 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
         }
         
         if (filteredDevices.isNotEmpty) {
-          LoggerService.info('BleRemoteDataSource: Found ${filteredDevices.length} Forma devices');
+          LoggerService.info('BleRemoteDataSource: Found ${filteredDevices.length} devices');
         }
-        _scanController.add(discoveredDevices.values.toList());
+        
+        // Only add to controller if it's not closed and we're still scanning
+        if (!_scanController.isClosed && _isScanning) {
+          final deviceList = discoveredDevices.values.toList();
+          LoggerService.info('BleRemoteDataSource: Emitting ${deviceList.length} devices to stream');
+          _scanController.add(deviceList);
+        } else {
+          LoggerService.warning('BleRemoteDataSource: Cannot emit devices - controller closed: ${_scanController.isClosed}, scanning: $_isScanning');
+        }
       });
 
       // Start scanning
@@ -324,7 +342,11 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
       );
       
       LoggerService.info('BleRemoteDataSource: Emitting initial state for $deviceId - isConnected: ${device.isConnected}');
-      _connectionControllers[deviceId]!.add(currentState);
+      
+      // Only add initial state if controller is not closed
+      if (!_connectionControllers[deviceId]!.isClosed) {
+        _connectionControllers[deviceId]!.add(currentState);
+      }
     } else {
       LoggerService.error('BleRemoteDataSource: Failed to get device $deviceId for monitoring');
     }
@@ -469,14 +491,18 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
   Future<void> stopScan() async {
     try {
       if (_isScanning) {
+        LoggerService.info('BleRemoteDataSource: Stopping scan');
+        _isScanning = false; // Set this first to stop new events
+        
         await FlutterBluePlus.stopScan();
-        _isScanning = false;
         _scanTimer?.cancel();
         _scanTimer = null;
-        LoggerService.info('BleRemoteDataSource: Scan stopped');
+        
+        LoggerService.info('BleRemoteDataSource: Scan stopped successfully');
       }
     } catch (e) {
       LoggerService.error('BleRemoteDataSource: Error stopping scan - $e');
+      _isScanning = false; // Ensure state is correct even if stop fails
     }
   }
 
@@ -495,7 +521,11 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
         lastSeen: DateTime.now(),
       );
       
-      _connectionControllers[deviceId]!.add(deviceModel);
+      // Only add to controller if it exists and is not closed
+      if (_connectionControllers.containsKey(deviceId) && 
+          !_connectionControllers[deviceId]!.isClosed) {
+        _connectionControllers[deviceId]!.add(deviceModel);
+      }
     }
   }
 
@@ -537,8 +567,15 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
         LoggerService.info('BleRemoteDataSource: Notifying connection state change for $deviceId - isConnected: $isConnected');
         LoggerService.info('BleRemoteDataSource: Connection controller exists: ${_connectionControllers.containsKey(deviceId)}');
         LoggerService.info('BleRemoteDataSource: Has listeners: ${_connectionControllers[deviceId]?.hasListener ?? false}');
-        _connectionControllers[deviceId]!.add(deviceModel);
-        LoggerService.info('BleRemoteDataSource: Event added to stream controller');
+        
+        // Only add to controller if it exists and is not closed
+        if (_connectionControllers.containsKey(deviceId) && 
+            !_connectionControllers[deviceId]!.isClosed) {
+          _connectionControllers[deviceId]!.add(deviceModel);
+          LoggerService.info('BleRemoteDataSource: Event added to stream controller');
+        } else {
+          LoggerService.warning('BleRemoteDataSource: Cannot add event - controller is closed or missing for $deviceId');
+        }
         
         // If device disconnected unexpectedly, clean up
         if (!isConnected) {
@@ -590,9 +627,21 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
 
   void dispose() {
     LoggerService.info('BleRemoteDataSource: Disposing data source');
-    _scanController.close();
+    
+    // Stop scanning first to prevent new events
+    _isScanning = false;
+    _scanTimer?.cancel();
+    
+    // Close scan controller if not already closed
+    if (!_scanController.isClosed) {
+      _scanController.close();
+    }
+    
+    // Close all connection controllers
     for (final controller in _connectionControllers.values) {
-      controller.close();
+      if (!controller.isClosed) {
+        controller.close();
+      }
     }
     _connectionControllers.clear();
     
@@ -601,7 +650,5 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
       subscription.cancel();
     }
     _deviceStateSubscriptions.clear();
-    
-    _scanTimer?.cancel();
   }
 }

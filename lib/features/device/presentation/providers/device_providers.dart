@@ -10,7 +10,7 @@ import '../../domain/usecases/get_connection_status_usecase.dart';
 
 part 'device_providers.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 BleRemoteDataSource bleRemoteDataSource(Ref ref) {
   final dataSource = BleRemoteDataSourceImpl();
   
@@ -22,7 +22,7 @@ BleRemoteDataSource bleRemoteDataSource(Ref ref) {
   return dataSource;
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 DeviceRepository deviceRepository(Ref ref) {
   return DeviceRepositoryImpl(
     remoteDataSource: ref.read(bleRemoteDataSourceProvider),

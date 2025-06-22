@@ -7,12 +7,11 @@ part of 'device_providers.dart';
 // **************************************************************************
 
 String _$bleRemoteDataSourceHash() =>
-    r'8e072700985366dc968ea6c6d1a568bf2e0a8456';
+    r'48b76129d8658c7f49acdf10a03f4f3aa8d3b7e3';
 
 /// See also [bleRemoteDataSource].
 @ProviderFor(bleRemoteDataSource)
-final bleRemoteDataSourceProvider =
-    AutoDisposeProvider<BleRemoteDataSource>.internal(
+final bleRemoteDataSourceProvider = Provider<BleRemoteDataSource>.internal(
   bleRemoteDataSource,
   name: r'bleRemoteDataSourceProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -24,12 +23,12 @@ final bleRemoteDataSourceProvider =
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef BleRemoteDataSourceRef = AutoDisposeProviderRef<BleRemoteDataSource>;
-String _$deviceRepositoryHash() => r'9641e10e645e479c7ce27705ce7f1ed2e632598d';
+typedef BleRemoteDataSourceRef = ProviderRef<BleRemoteDataSource>;
+String _$deviceRepositoryHash() => r'8542d1f64074ecc2b88d6d5c99efbe11d4ad5167';
 
 /// See also [deviceRepository].
 @ProviderFor(deviceRepository)
-final deviceRepositoryProvider = AutoDisposeProvider<DeviceRepository>.internal(
+final deviceRepositoryProvider = Provider<DeviceRepository>.internal(
   deviceRepository,
   name: r'deviceRepositoryProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -41,7 +40,7 @@ final deviceRepositoryProvider = AutoDisposeProvider<DeviceRepository>.internal(
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef DeviceRepositoryRef = AutoDisposeProviderRef<DeviceRepository>;
+typedef DeviceRepositoryRef = ProviderRef<DeviceRepository>;
 String _$scanForDevicesUsecaseHash() =>
     r'75ba42a95a1c15570442d36a94a6aa89b278b80c';
 

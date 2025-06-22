@@ -241,9 +241,10 @@ class DeviceScanningWidget extends ConsumerWidget {
   }
 
   Widget _buildFoundDevicesSection(BuildContext context, WidgetRef ref, DeviceConnectionState deviceState) {
-    // Get the best device (strongest signal)
+    // Get the best device (strongest signal) 
+    // TEMPORARY: Show all devices for debugging (normally filter for Forma devices)
     final devices = deviceState.discoveredDevices
-        .where((device) => device.name.startsWith(BleConstants.formaDevicePrefix))
+        // .where((device) => device.name.startsWith(BleConstants.formaDevicePrefix))
         .toList()
       ..sort((a, b) => b.rssi.compareTo(a.rssi));
     
