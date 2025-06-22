@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/widgets/profile_info_card.dart';
 import '../../../profile/presentation/widgets/profile_edit_form.dart';
@@ -24,9 +24,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   void _loadProfile() {
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user != null) {
-      ref.read(profileControllerProvider.notifier).getProfile(user.id);
+    final authState = ref.read(authControllerProvider);
+    if (authState.user != null) {
+      ref.read(profileControllerProvider.notifier).getProfile(authState.user!.id);
     }
   }
 
