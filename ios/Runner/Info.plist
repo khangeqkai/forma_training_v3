@@ -51,5 +51,11 @@
 	<string>Camera access for training activities</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Camera access for training activities</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>This app uses Bluetooth to connect to Forma training devices for workout tracking and data synchronization.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>This app uses Bluetooth to connect to Forma training devices for workout tracking and data synchronization.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Location permission is required for Bluetooth device scanning on Android devices.</string>
 </dict>
 </plist>

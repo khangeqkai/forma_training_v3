@@ -30,6 +30,8 @@ dependencies:
   flutter_advanced_drawer: 1.5.0
   shared_preferences: ^2.2.2
   sentry_flutter: ^8.9.0
+  flutter_blue_plus: ^1.32.12
+  permission_handler: ^11.3.1
 
 dev_dependencies:
   flutter_test:
