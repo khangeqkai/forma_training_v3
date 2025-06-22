@@ -75,7 +75,8 @@ class ConnectionStatusWidget extends ConsumerWidget {
 
     switch (deviceState.connectionStep) {
       case BleConnectionStep.connected:
-        indicatorColor = Colors.green;
+        // Use tertiary color for success state - works well in both light and dark modes
+        indicatorColor = Theme.of(context).colorScheme.tertiary;
         indicatorIcon = Icons.bluetooth_connected;
         tooltip = 'Connected';
         break;
@@ -85,7 +86,8 @@ class ConnectionStatusWidget extends ConsumerWidget {
         tooltip = 'Connecting';
         break;
       case BleConnectionStep.disconnecting:
-        indicatorColor = Colors.orange;
+        // Use a warning color that adapts to theme
+        indicatorColor = Theme.of(context).colorScheme.secondary;
         indicatorIcon = Icons.bluetooth_disabled;
         tooltip = 'Disconnecting';
         break;
