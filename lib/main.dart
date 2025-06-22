@@ -6,6 +6,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:forma_training/app_config.dart';
 import 'package:forma_training/attachments/queue.dart';
 import 'package:forma_training/core/services/logger_service.dart';
+import 'package:forma_training/core/services/network_service.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
@@ -69,6 +70,10 @@ Future<void> _runApp() async {
     initializeAttachmentQueue(db);
   }
 
+  // Initialize network monitoring
+  LoggerService.info('main: Initializing network monitoring');
+  await NetworkService().initialize();
+
   LoggerService.info('main: Starting app with ProviderScope');
   runApp(
     SentryWidget(
@@ -118,6 +123,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    NetworkService().dispose();
     super.dispose();
   }
 
