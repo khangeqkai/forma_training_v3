@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/logger_service.dart';
-import '../../../../core/services/settings_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 
@@ -27,7 +26,8 @@ class ProfileController extends _$ProfileController {
   }
 
   Future<void> _loadUnitPreference() async {
-    final isMetric = await SettingsService.getIsMetricUnits();
+    final settingsRepository = ref.read(settingsRepositoryProvider);
+    final isMetric = await settingsRepository.getIsMetricUnits();
     state = state.copyWith(isMetricUnits: isMetric);
   }
 
@@ -215,7 +215,8 @@ class ProfileController extends _$ProfileController {
     LoggerService.info('ProfileController: Toggling unit system');
     final newIsMetric = !state.isMetricUnits;
     state = state.copyWith(isMetricUnits: newIsMetric);
-    await SettingsService.setIsMetricUnits(newIsMetric);
+    final settingsRepository = ref.read(settingsRepositoryProvider);
+    await settingsRepository.setIsMetricUnits(newIsMetric);
   }
 
   void clearError() {

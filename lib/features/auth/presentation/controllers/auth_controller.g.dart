@@ -6,7 +6,7 @@ part of 'auth_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authControllerHash() => r'b9d6a13ce1547035725ad2a282b1930517b1631f';
+String _$authControllerHash() => r'6a1ebd23d659f65917d1d95a99d3784629a70280';
 
 /// See also [AuthController].
 @ProviderFor(AuthController)

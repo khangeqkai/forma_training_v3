@@ -120,5 +120,24 @@ final checkOnboardingCompleteUsecaseProvider =
 // ignore: unused_element
 typedef CheckOnboardingCompleteUsecaseRef
     = AutoDisposeProviderRef<CheckOnboardingCompleteUsecase>;
+String _$settingsRepositoryHash() =>
+    r'dd4f69cba0cdcf0a0fe2f1f6bd458bb30ff1e8ca';
+
+/// See also [settingsRepository].
+@ProviderFor(settingsRepository)
+final settingsRepositoryProvider =
+    AutoDisposeProvider<SettingsRepository>.internal(
+  settingsRepository,
+  name: r'settingsRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$settingsRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef SettingsRepositoryRef = AutoDisposeProviderRef<SettingsRepository>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

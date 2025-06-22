@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import '../../domain/entities/auth_state.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/usecases/send_otp_usecase.dart';
@@ -410,24 +409,6 @@ class AuthController extends _$AuthController {
     final pattern = RegExp('(\\d+)\\s*${unit}s?', caseSensitive: false);
     final match = pattern.firstMatch(message);
     return match != null ? int.tryParse(match.group(1)!) : null;
-  }
-
-  void restoreAuthenticatedUser(User supabaseUser) async {
-    LoggerService.info('AuthController: Restoring authenticated user from Supabase session');
-    
-    final user = UserEntity(
-      id: supabaseUser.id,
-      email: supabaseUser.email!,
-      phone: supabaseUser.phone,
-      emailConfirmedAt: supabaseUser.emailConfirmedAt != null 
-          ? DateTime.tryParse(supabaseUser.emailConfirmedAt!) 
-          : null,
-      lastSignInAt: supabaseUser.lastSignInAt != null 
-          ? DateTime.tryParse(supabaseUser.lastSignInAt!) 
-          : null,
-    );
-    
-    await _restoreUserEntity(user);
   }
 
   void restoreAuthenticatedUserEntity(UserEntity user) async {

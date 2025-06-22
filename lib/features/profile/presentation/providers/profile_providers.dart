@@ -4,6 +4,8 @@ import '../../../../core/providers/infrastructure_providers.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/repositories/profile_repository.dart';
+import '../../domain/repositories/settings_repository.dart';
+import '../../data/repositories/settings_repository_impl.dart';
 import '../../domain/usecases/create_profile_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
@@ -45,4 +47,9 @@ UpdateProfileUsecase updateProfileUsecase(Ref ref) {
 CheckOnboardingCompleteUsecase checkOnboardingCompleteUsecase(Ref ref) {
   final repository = ref.watch(profileRepositoryProvider);
   return CheckOnboardingCompleteUsecase(repository);
+}
+
+@riverpod
+SettingsRepository settingsRepository(Ref ref) {
+  return SettingsRepositoryImpl();
 }
