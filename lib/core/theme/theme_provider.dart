@@ -3,6 +3,13 @@ import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Export all design tokens for easy access
+export 'spacing.dart';
+export 'border_radius.dart';
+export 'icon_sizes.dart';
+export 'durations.dart';
+export 'component_heights.dart';
+
 part 'theme_provider.g.dart';
 
 @riverpod
