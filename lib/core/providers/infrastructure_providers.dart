@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../services/network_service.dart';
 
 part 'infrastructure_providers.g.dart';
 
@@ -10,4 +11,10 @@ part 'infrastructure_providers.g.dart';
 @riverpod
 SupabaseClient supabaseClient(Ref ref) {
   return Supabase.instance.client;
+}
+
+/// Network service provider for handling connectivity and network operations
+@riverpod
+NetworkService networkService(Ref ref) {
+  return NetworkService();
 }

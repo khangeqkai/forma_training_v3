@@ -27,5 +27,24 @@ final supabaseClientProvider = AutoDisposeProvider<SupabaseClient>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef SupabaseClientRef = AutoDisposeProviderRef<SupabaseClient>;
+String _$networkServiceHash() => r'91d36db5570c440762b2fced8af8f96880c21eb5';
+
+/// Network service provider for handling connectivity and network operations
+///
+/// Copied from [networkService].
+@ProviderFor(networkService)
+final networkServiceProvider = AutoDisposeProvider<NetworkService>.internal(
+  networkService,
+  name: r'networkServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$networkServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef NetworkServiceRef = AutoDisposeProviderRef<NetworkService>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

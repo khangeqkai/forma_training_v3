@@ -1,0 +1,290 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import '../errors/failures.dart';
+import 'logger_service.dart';
+
+/// Centralized error handling service for user-friendly error messages and consistent error handling patterns
+class ErrorHandler {
+  /// Map error codes to user-friendly messages
+  static const Map<String, String> _errorMessages = {
+    // Authentication errors
+    'email_address_invalid': 'Please enter a valid email address',
+    'invalid_otp': 'The verification code is incorrect. Please try again',
+    'otp_expired': 'The verification code has expired. Please request a new one',
+    'otp_used': 'This verification code has already been used. Please request a new one',
+    'email_rate_limit_exceeded': 'Too many email requests. Please wait before trying again',
+    'too_many_requests': 'Too many requests. Please wait a moment and try again',
+    'account_locked': 'Your account has been temporarily locked. Please contact support',
+    'email_not_confirmed': 'Please check your email and click the confirmation link',
+    'signup_disabled': 'New account registration is currently disabled',
+    'session_expired': 'Your session has expired. Please sign in again',
+    'email_delivery_failed': 'Failed to send email. Please check your email address and try again',
+    
+    // Network errors
+    'network_error': 'Network connection failed. Please check your internet connection',
+    'timeout': 'Request timed out. Please check your connection and try again',
+    'server_error': 'Server error occurred. Please try again later',
+    'service_unavailable': 'Service is temporarily unavailable. Please try again later',
+    
+    // Device errors
+    'bluetooth_disabled': 'Bluetooth is disabled. Please enable Bluetooth to connect devices',
+    'location_disabled': 'Location services are disabled. Please enable location to scan for devices',
+    'permission_denied': 'Permission denied. Please grant the required permissions',
+    'device_not_found': 'Device not found. Please ensure the device is nearby and turned on',
+    'connection_failed': 'Failed to connect to device. Please try again',
+    'connection_lost': 'Connection to device was lost. Please reconnect',
+    
+    // Profile errors
+    'profile_not_found': 'Profile not found. Please complete your profile setup',
+    'invalid_age': 'Please enter a valid age between 13 and 120 years',
+    'invalid_weight': 'Please enter a valid weight',
+    'invalid_height': 'Please enter a valid height',
+    'profile_update_failed': 'Failed to update profile. Please try again',
+    
+    // Form validation errors
+    'field_required': 'This field is required',
+    'invalid_email_format': 'Please enter a valid email address',
+    'invalid_phone_format': 'Please enter a valid phone number',
+    'invalid_date_format': 'Please enter a valid date',
+    'value_too_short': 'Value is too short',
+    'value_too_long': 'Value is too long',
+    'invalid_number_range': 'Please enter a number within the valid range',
+    
+    // General errors
+    'unknown': 'An unexpected error occurred. Please try again',
+    'operation_cancelled': 'Operation was cancelled',
+    'insufficient_storage': 'Insufficient storage space',
+    'file_not_found': 'File not found',
+    'permission_required': 'Permission is required to perform this action',
+  };
+
+  /// Get user-friendly message for error code
+  static String getUserFriendlyMessage(String errorCode, [String? fallbackMessage]) {
+    final message = _errorMessages[errorCode];
+    if (message != null) return message;
+    
+    // If no mapping found, try to clean up the fallback message
+    if (fallbackMessage != null && fallbackMessage.isNotEmpty) {
+      return _cleanErrorMessage(fallbackMessage);
+    }
+    
+    // Log unmapped error for debugging
+    LoggerService.warning('ErrorHandler: Unmapped error code: $errorCode');
+    return _errorMessages['unknown']!;
+  }
+
+  /// Get user-friendly message from Failure object
+  static String getFailureMessage(Failure failure) {
+    return getUserFriendlyMessage(failure.code, failure.message);
+  }
+
+  /// Clean up raw error messages to be more user-friendly
+  static String _cleanErrorMessage(String message) {
+    final cleaned = message
+        .replaceAll(RegExp(r'^Error:\s*'), '')
+        .replaceAll(RegExp(r'^Exception:\s*'), '')
+        .replaceAll(RegExp(r'^Failure:\s*'), '')
+        .trim();
+    
+    // Capitalize first letter
+    if (cleaned.isNotEmpty) {
+      return cleaned[0].toUpperCase() + cleaned.substring(1);
+    }
+    
+    return cleaned;
+  }
+
+  /// Handle and display error to user via SnackBar
+  static void showErrorSnackBar(BuildContext context, Failure failure) {
+    final message = getFailureMessage(failure);
+    showErrorMessage(context, message);
+  }
+
+  /// Show error message via SnackBar
+  static void showErrorMessage(BuildContext context, String message) {
+    if (!context.mounted) return;
+    
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              Icons.error_outline,
+              color: Theme.of(context).colorScheme.onError,
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onError,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Theme.of(context).colorScheme.error,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        duration: const Duration(seconds: 4),
+      ),
+    );
+    
+    // Log the error for debugging
+    LoggerService.warning('ErrorHandler: Displayed error to user: $message');
+  }
+
+  /// Show success message via SnackBar
+  static void showSuccessMessage(BuildContext context, String message) {
+    if (!context.mounted) return;
+    
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              color: Theme.of(context).colorScheme.onTertiary,
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onTertiary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Theme.of(context).colorScheme.tertiary,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  /// Handle async operations with comprehensive error handling
+  static Future<T> handleAsync<T>(
+    Future<T> operation, {
+    String? operationName,
+    Function(String errorCode, String message)? onError,
+  }) async {
+    try {
+      LoggerService.info('ErrorHandler: Starting operation${operationName != null ? ' ($operationName)' : ''}');
+      final result = await operation;
+      LoggerService.info('ErrorHandler: Operation completed successfully${operationName != null ? ' ($operationName)' : ''}');
+      return result;
+    } on SocketException catch (e, stackTrace) {
+      final errorCode = 'network_error';
+      final message = getUserFriendlyMessage(errorCode);
+      LoggerService.error('ErrorHandler: Network error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      onError?.call(errorCode, message);
+      rethrow;
+    } on TimeoutException catch (e, stackTrace) {
+      final errorCode = 'timeout';
+      final message = getUserFriendlyMessage(errorCode);
+      LoggerService.error('ErrorHandler: Timeout error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      onError?.call(errorCode, message);
+      rethrow;
+    } on AuthException catch (e, stackTrace) {
+      final errorCode = _mapSupabaseAuthError(e);
+      final message = getUserFriendlyMessage(errorCode, e.message);
+      LoggerService.error('ErrorHandler: Auth error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      onError?.call(errorCode, message);
+      rethrow;
+    } catch (e, stackTrace) {
+      final errorCode = 'unknown';
+      final message = getUserFriendlyMessage(errorCode, e.toString());
+      LoggerService.error('ErrorHandler: Unexpected error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      onError?.call(errorCode, message);
+      rethrow;
+    }
+  }
+
+  /// Map Supabase AuthException to error codes
+  static String _mapSupabaseAuthError(AuthException e) {
+    final message = e.message.toLowerCase();
+    
+    if (message.contains('invalid email') || message.contains('email not valid')) {
+      return 'email_address_invalid';
+    }
+    if (message.contains('invalid otp') || message.contains('invalid token')) {
+      return 'invalid_otp';
+    }
+    if (message.contains('expired') && message.contains('token')) {
+      return 'otp_expired';
+    }
+    if (message.contains('too many requests') || message.contains('rate limit')) {
+      return 'too_many_requests';
+    }
+    if (message.contains('email not confirmed')) {
+      return 'email_not_confirmed';
+    }
+    if (message.contains('user disabled') || message.contains('account disabled')) {
+      return 'account_locked';
+    }
+    if (message.contains('session expired') || message.contains('invalid session')) {
+      return 'session_expired';
+    }
+    
+    return 'unknown';
+  }
+
+  /// Check if an error is recoverable (user can retry)
+  static bool isRecoverable(String errorCode) {
+    const nonRecoverableErrors = {
+      'email_address_invalid',
+      'account_locked',
+      'signup_disabled',
+      'permission_denied',
+      'invalid_age',
+      'invalid_weight',
+      'invalid_height',
+    };
+    
+    return !nonRecoverableErrors.contains(errorCode);
+  }
+
+  /// Get retry suggestion message for recoverable errors
+  static String? getRetrySuggestion(String errorCode) {
+    switch (errorCode) {
+      case 'network_error':
+        return 'Check your internet connection and try again';
+      case 'timeout':
+        return 'Please check your connection and try again';
+      case 'server_error':
+      case 'service_unavailable':
+        return 'Please try again in a few moments';
+      case 'too_many_requests':
+      case 'email_rate_limit_exceeded':
+        return 'Please wait a moment before trying again';
+      case 'bluetooth_disabled':
+        return 'Enable Bluetooth in your device settings';
+      case 'location_disabled':
+        return 'Enable location services in your device settings';
+      case 'device_not_found':
+        return 'Make sure the device is nearby and turned on';
+      case 'connection_failed':
+      case 'connection_lost':
+        return 'Check the device is in range and try again';
+      default:
+        return isRecoverable(errorCode) ? 'Please try again' : null;
+    }
+  }
+}
