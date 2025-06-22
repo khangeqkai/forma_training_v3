@@ -1,0 +1,341 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'ble_device_entity.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+
+/// @nodoc
+mixin _$BleDeviceEntity {
+  String get id => throw _privateConstructorUsedError;
+  String get name => throw _privateConstructorUsedError;
+  String get platformName => throw _privateConstructorUsedError;
+  int get rssi => throw _privateConstructorUsedError;
+  bool get isConnectable => throw _privateConstructorUsedError;
+  bool get isConnected => throw _privateConstructorUsedError;
+  List<String> get serviceUuids => throw _privateConstructorUsedError;
+  DateTime? get lastSeen => throw _privateConstructorUsedError;
+  Map<String, dynamic>? get manufacturerData =>
+      throw _privateConstructorUsedError;
+
+  /// Create a copy of BleDeviceEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $BleDeviceEntityCopyWith<BleDeviceEntity> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $BleDeviceEntityCopyWith<$Res> {
+  factory $BleDeviceEntityCopyWith(
+          BleDeviceEntity value, $Res Function(BleDeviceEntity) then) =
+      _$BleDeviceEntityCopyWithImpl<$Res, BleDeviceEntity>;
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      String platformName,
+      int rssi,
+      bool isConnectable,
+      bool isConnected,
+      List<String> serviceUuids,
+      DateTime? lastSeen,
+      Map<String, dynamic>? manufacturerData});
+}
+
+/// @nodoc
+class _$BleDeviceEntityCopyWithImpl<$Res, $Val extends BleDeviceEntity>
+    implements $BleDeviceEntityCopyWith<$Res> {
+  _$BleDeviceEntityCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of BleDeviceEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? platformName = null,
+    Object? rssi = null,
+    Object? isConnectable = null,
+    Object? isConnected = null,
+    Object? serviceUuids = null,
+    Object? lastSeen = freezed,
+    Object? manufacturerData = freezed,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      platformName: null == platformName
+          ? _value.platformName
+          : platformName // ignore: cast_nullable_to_non_nullable
+              as String,
+      rssi: null == rssi
+          ? _value.rssi
+          : rssi // ignore: cast_nullable_to_non_nullable
+              as int,
+      isConnectable: null == isConnectable
+          ? _value.isConnectable
+          : isConnectable // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isConnected: null == isConnected
+          ? _value.isConnected
+          : isConnected // ignore: cast_nullable_to_non_nullable
+              as bool,
+      serviceUuids: null == serviceUuids
+          ? _value.serviceUuids
+          : serviceUuids // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      lastSeen: freezed == lastSeen
+          ? _value.lastSeen
+          : lastSeen // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      manufacturerData: freezed == manufacturerData
+          ? _value.manufacturerData
+          : manufacturerData // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$BleDeviceEntityImplCopyWith<$Res>
+    implements $BleDeviceEntityCopyWith<$Res> {
+  factory _$$BleDeviceEntityImplCopyWith(_$BleDeviceEntityImpl value,
+          $Res Function(_$BleDeviceEntityImpl) then) =
+      __$$BleDeviceEntityImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      String platformName,
+      int rssi,
+      bool isConnectable,
+      bool isConnected,
+      List<String> serviceUuids,
+      DateTime? lastSeen,
+      Map<String, dynamic>? manufacturerData});
+}
+
+/// @nodoc
+class __$$BleDeviceEntityImplCopyWithImpl<$Res>
+    extends _$BleDeviceEntityCopyWithImpl<$Res, _$BleDeviceEntityImpl>
+    implements _$$BleDeviceEntityImplCopyWith<$Res> {
+  __$$BleDeviceEntityImplCopyWithImpl(
+      _$BleDeviceEntityImpl _value, $Res Function(_$BleDeviceEntityImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of BleDeviceEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? platformName = null,
+    Object? rssi = null,
+    Object? isConnectable = null,
+    Object? isConnected = null,
+    Object? serviceUuids = null,
+    Object? lastSeen = freezed,
+    Object? manufacturerData = freezed,
+  }) {
+    return _then(_$BleDeviceEntityImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      platformName: null == platformName
+          ? _value.platformName
+          : platformName // ignore: cast_nullable_to_non_nullable
+              as String,
+      rssi: null == rssi
+          ? _value.rssi
+          : rssi // ignore: cast_nullable_to_non_nullable
+              as int,
+      isConnectable: null == isConnectable
+          ? _value.isConnectable
+          : isConnectable // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isConnected: null == isConnected
+          ? _value.isConnected
+          : isConnected // ignore: cast_nullable_to_non_nullable
+              as bool,
+      serviceUuids: null == serviceUuids
+          ? _value._serviceUuids
+          : serviceUuids // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      lastSeen: freezed == lastSeen
+          ? _value.lastSeen
+          : lastSeen // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      manufacturerData: freezed == manufacturerData
+          ? _value._manufacturerData
+          : manufacturerData // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$BleDeviceEntityImpl implements _BleDeviceEntity {
+  const _$BleDeviceEntityImpl(
+      {required this.id,
+      required this.name,
+      required this.platformName,
+      required this.rssi,
+      required this.isConnectable,
+      required this.isConnected,
+      final List<String> serviceUuids = const [],
+      this.lastSeen,
+      final Map<String, dynamic>? manufacturerData})
+      : _serviceUuids = serviceUuids,
+        _manufacturerData = manufacturerData;
+
+  @override
+  final String id;
+  @override
+  final String name;
+  @override
+  final String platformName;
+  @override
+  final int rssi;
+  @override
+  final bool isConnectable;
+  @override
+  final bool isConnected;
+  final List<String> _serviceUuids;
+  @override
+  @JsonKey()
+  List<String> get serviceUuids {
+    if (_serviceUuids is EqualUnmodifiableListView) return _serviceUuids;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_serviceUuids);
+  }
+
+  @override
+  final DateTime? lastSeen;
+  final Map<String, dynamic>? _manufacturerData;
+  @override
+  Map<String, dynamic>? get manufacturerData {
+    final value = _manufacturerData;
+    if (value == null) return null;
+    if (_manufacturerData is EqualUnmodifiableMapView) return _manufacturerData;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  @override
+  String toString() {
+    return 'BleDeviceEntity(id: $id, name: $name, platformName: $platformName, rssi: $rssi, isConnectable: $isConnectable, isConnected: $isConnected, serviceUuids: $serviceUuids, lastSeen: $lastSeen, manufacturerData: $manufacturerData)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BleDeviceEntityImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.platformName, platformName) ||
+                other.platformName == platformName) &&
+            (identical(other.rssi, rssi) || other.rssi == rssi) &&
+            (identical(other.isConnectable, isConnectable) ||
+                other.isConnectable == isConnectable) &&
+            (identical(other.isConnected, isConnected) ||
+                other.isConnected == isConnected) &&
+            const DeepCollectionEquality()
+                .equals(other._serviceUuids, _serviceUuids) &&
+            (identical(other.lastSeen, lastSeen) ||
+                other.lastSeen == lastSeen) &&
+            const DeepCollectionEquality()
+                .equals(other._manufacturerData, _manufacturerData));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      name,
+      platformName,
+      rssi,
+      isConnectable,
+      isConnected,
+      const DeepCollectionEquality().hash(_serviceUuids),
+      lastSeen,
+      const DeepCollectionEquality().hash(_manufacturerData));
+
+  /// Create a copy of BleDeviceEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$BleDeviceEntityImplCopyWith<_$BleDeviceEntityImpl> get copyWith =>
+      __$$BleDeviceEntityImplCopyWithImpl<_$BleDeviceEntityImpl>(
+          this, _$identity);
+}
+
+abstract class _BleDeviceEntity implements BleDeviceEntity {
+  const factory _BleDeviceEntity(
+      {required final String id,
+      required final String name,
+      required final String platformName,
+      required final int rssi,
+      required final bool isConnectable,
+      required final bool isConnected,
+      final List<String> serviceUuids,
+      final DateTime? lastSeen,
+      final Map<String, dynamic>? manufacturerData}) = _$BleDeviceEntityImpl;
+
+  @override
+  String get id;
+  @override
+  String get name;
+  @override
+  String get platformName;
+  @override
+  int get rssi;
+  @override
+  bool get isConnectable;
+  @override
+  bool get isConnected;
+  @override
+  List<String> get serviceUuids;
+  @override
+  DateTime? get lastSeen;
+  @override
+  Map<String, dynamic>? get manufacturerData;
+
+  /// Create a copy of BleDeviceEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$BleDeviceEntityImplCopyWith<_$BleDeviceEntityImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

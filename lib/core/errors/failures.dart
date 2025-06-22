@@ -11,3 +11,7 @@ class AuthFailure extends Failure {
 class NetworkFailure extends Failure {
   const NetworkFailure(super.message, super.code);
 }
+
+class DeviceFailure extends Failure {
+  const DeviceFailure(super.message, super.code);
+}
