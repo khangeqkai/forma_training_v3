@@ -21,10 +21,14 @@ class ProfileState with _$ProfileState {
 class ProfileController extends _$ProfileController {
   @override
   ProfileState build() {
+    // Load user's unit preference asynchronously after initial build
+    // This pattern avoids blocking the initial state creation
     _loadUnitPreference();
     return const ProfileState(isMetricUnits: true); // Default to metric
   }
 
+  /// Loads the user's unit preference from persistent storage
+  /// Updates the state asynchronously to avoid blocking initial build
   Future<void> _loadUnitPreference() async {
     final settingsRepository = ref.read(settingsRepositoryProvider);
     final isMetric = await settingsRepository.getIsMetricUnits();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/form_validators.dart';
 
 class NameInputWidget extends StatefulWidget {
   final GlobalKey<FormState> formKey;
@@ -48,23 +49,7 @@ class _NameInputWidgetState extends State<NameInputWidget> {
           ),
           prefixIcon: const Icon(Icons.person_outline),
         ),
-        validator: (value) {
-          if (value == null || value.trim().isEmpty) {
-            return 'Please enter your name';
-          }
-          if (value.trim().length < 2) {
-            return 'Name must be at least 2 characters';
-          }
-          if (value.trim().length > 50) {
-            return 'Name must be less than 50 characters';
-          }
-          // Check for basic name validation (letters, spaces, hyphens)
-          final nameRegex = RegExp(r'^[a-zA-Z\s\-\.]+$');
-          if (!nameRegex.hasMatch(value.trim())) {
-            return 'Please enter a valid name';
-          }
-          return null;
-        },
+        validator: FormValidators.validateName,
         onChanged: (value) {
           widget.onNameChanged(value);
         },

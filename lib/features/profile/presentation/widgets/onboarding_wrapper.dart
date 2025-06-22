@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/config/app_strings.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
 import '../controllers/profile_controller.dart';
@@ -21,8 +23,10 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   @override
   void initState() {
     super.initState();
-    // Check onboarding status immediately
-    _checkOnboardingStatus();
+    // Delay the check to the next frame to ensure context is ready
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkOnboardingStatus();
+    });
   }
 
   Future<void> _checkOnboardingStatus() async {
@@ -109,9 +113,9 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
             CircularProgressIndicator(
               color: Theme.of(context).colorScheme.primary,
             ),
-            const SizedBox(height: 24),
+            AppSizedBox.heightLg,
             Text(
-              'Setting up your experience...',
+              AppStrings.loading,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

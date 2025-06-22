@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/config/app_strings.dart';
 import '../controllers/profile_controller.dart';
 
 class UnitToggleWidget extends ConsumerWidget {
@@ -9,28 +13,77 @@ class UnitToggleWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileControllerProvider);
     
+    if (profileState.error != null) {
+      return _buildErrorState(context, profileState.error!);
+    }
+    
+    if (profileState.isLoading) {
+      return _buildLoadingState(context);
+    }
+    
     return Column(
       children: [
         _buildUnitOption(
           context,
           ref,
           isMetric: true,
-          title: 'Metric',
+          title: AppStrings.metric,
           subtitle: 'Kilograms (kg) & Centimeters (cm)',
           icon: Icons.straighten,
           isSelected: profileState.isMetricUnits,
+          isLoading: profileState.isLoading,
         ),
-        const SizedBox(height: 16),
+        AppSizedBox.heightMd,
         _buildUnitOption(
           context,
           ref,
           isMetric: false,
-          title: 'Imperial',
+          title: AppStrings.imperial,
           subtitle: 'Pounds (lbs) & Feet/Inches (ft/in)',
           icon: Icons.architecture,
           isSelected: !profileState.isMetricUnits,
+          isLoading: profileState.isLoading,
         ),
       ],
+    );
+  }
+  
+  Widget _buildLoadingState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: AppEdgeInsets.lg,
+        child: CircularProgressIndicator(
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildErrorState(BuildContext context, String error) {
+    return Container(
+      padding: AppEdgeInsets.md,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.errorContainer,
+        borderRadius: AppBorderRadii.large,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.error_outline,
+            color: Theme.of(context).colorScheme.onErrorContainer,
+            size: AppIconSizes.large,
+          ),
+          AppSizedBox.widthSm,
+          Expanded(
+            child: Text(
+              'Failed to load unit settings: $error',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onErrorContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -42,24 +95,36 @@ class UnitToggleWidget extends ConsumerWidget {
     required String subtitle,
     required IconData icon,
     required bool isSelected,
+    bool isLoading = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GestureDetector(
-      onTap: () {
+      onTap: isLoading ? null : () async {
         if ((isMetric && !ref.read(profileControllerProvider).isMetricUnits) ||
             (!isMetric && ref.read(profileControllerProvider).isMetricUnits)) {
-          ref.read(profileControllerProvider.notifier).toggleUnits();
+          try {
+            await ref.read(profileControllerProvider.notifier).toggleUnits();
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Failed to update unit settings: ${e.toString()}'),
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                ),
+              );
+            }
+          }
         }
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: AppEdgeInsets.lg,
         decoration: BoxDecoration(
           color: isSelected 
               ? colorScheme.primaryContainer 
               : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppBorderRadii.extraLarge,
           border: Border.all(
             color: isSelected 
                 ? colorScheme.primary 
@@ -70,22 +135,31 @@ class UnitToggleWidget extends ConsumerWidget {
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: AppEdgeInsets.md,
               decoration: BoxDecoration(
                 color: isSelected 
                     ? colorScheme.primary.withValues(alpha: 0.1)
                     : colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppBorderRadii.large,
               ),
-              child: Icon(
-                icon,
-                color: isSelected 
-                    ? colorScheme.primary 
-                    : colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
+              child: isLoading 
+                ? SizedBox(
+                    width: AppIconSizes.large,
+                    height: AppIconSizes.large,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colorScheme.primary,
+                    ),
+                  )
+                : Icon(
+                    icon,
+                    color: isSelected 
+                        ? colorScheme.primary 
+                        : colorScheme.onSurfaceVariant,
+                    size: AppIconSizes.large,
+                  ),
             ),
-            const SizedBox(width: 16),
+            AppSizedBox.widthMd,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +173,7 @@ class UnitToggleWidget extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  AppSizedBox.heightXs,
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -115,7 +189,7 @@ class UnitToggleWidget extends ConsumerWidget {
               Icon(
                 Icons.check_circle,
                 color: colorScheme.primary,
-                size: 24,
+                size: AppIconSizes.large,
               ),
           ],
         ),

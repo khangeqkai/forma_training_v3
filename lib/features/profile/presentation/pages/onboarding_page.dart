@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/config/app_strings.dart';
+import '../../../../core/config/defaults.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/profile_controller.dart';
@@ -25,8 +29,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   String _name = '';
   DateTime? _dateOfBirth;
   Gender _gender = const Gender.male();
-  double _weight = 70.0;
-  double _height = 170.0;
+  double _weight = AppDefaults.weightKg;
+  double _height = AppDefaults.heightCm;
 
   final _nameFormKey = GlobalKey<FormState>();
   final _dobFormKey = GlobalKey<FormState>();
@@ -45,7 +49,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: const Text('Complete Your Profile'),
+        title: Text(AppStrings.completeOnboarding),
         backgroundColor: colorScheme.surface,
         elevation: 0,
         automaticallyImplyLeading: false,
@@ -81,20 +85,20 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final colorScheme = Theme.of(context).colorScheme;
     
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppEdgeInsets.md,
       child: Row(
         children: List.generate(5, (index) {
           final isActive = index <= _currentStep;
           
           return Expanded(
             child: Container(
-              margin: EdgeInsets.only(right: index < 4 ? 8 : 0),
+              margin: EdgeInsets.only(right: index < 4 ? AppSpacing.sm : 0),
               height: 4,
               decoration: BoxDecoration(
                 color: isActive 
                     ? colorScheme.primary 
                     : colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: AppBorderRadii.small,
               ),
             ),
           );
@@ -105,7 +109,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _buildNameStep() {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: AppEdgeInsets.lg,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,18 +120,18 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             'We\'ll use this to personalize your experience.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 32),
+          AppSizedBox.heightXl,
           NameInputWidget(
             formKey: _nameFormKey,
             initialValue: _name.isNotEmpty ? _name : null,
-            onNameChanged: (name) => _name = name,
+            onNameChanged: (name) => setState(() => _name = name),
           ),
         ],
       ),
@@ -136,7 +140,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _buildDateOfBirthStep() {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: AppEdgeInsets.lg,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,18 +151,18 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             'This helps us provide age-appropriate recommendations.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 32),
+          AppSizedBox.heightXl,
           DateOfBirthWidget(
             formKey: _dobFormKey,
             initialValue: _dateOfBirth,
-            onDateChanged: (date) => _dateOfBirth = date,
+            onDateChanged: (date) => setState(() => _dateOfBirth = date),
           ),
         ],
       ),
@@ -167,7 +171,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _buildGenderStep() {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: AppEdgeInsets.lg,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,14 +182,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             'This helps us calculate accurate fitness metrics.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 32),
+          AppSizedBox.heightXl,
           GenderSelectorWidget(
             selectedGender: _gender,
             onGenderChanged: (gender) => setState(() => _gender = gender),
@@ -197,7 +201,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _buildUnitsStep() {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: AppEdgeInsets.lg,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,14 +212,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             'You can change this anytime in settings.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 32),
+          AppSizedBox.heightXl,
           const UnitToggleWidget(),
         ],
       ),
@@ -226,7 +230,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final profileState = ref.watch(profileControllerProvider);
     
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: AppEdgeInsets.lg,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,28 +241,28 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             'Help us personalize your fitness journey.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 32),
+          AppSizedBox.heightXl,
           PhysicalStatsWidget(
             formKey: _physicalStatsFormKey,
             initialWeight: _weight,
             initialHeight: _height,
-            onWeightChanged: (weight) => _weight = weight,
-            onHeightChanged: (height) => _height = height,
+            onWeightChanged: (weight) => setState(() => _weight = weight),
+            onHeightChanged: (height) => setState(() => _height = height),
           ),
           if (profileState.error != null) ...[
-            const SizedBox(height: 16),
+            AppSizedBox.heightMd,
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: AppEdgeInsets.sm,
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
               ),
               child: Row(
                 children: [
@@ -267,7 +271,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     color: Theme.of(context).colorScheme.onErrorContainer,
                     size: 20,
                   ),
-                  const SizedBox(width: 8),
+                  AppSizedBox.widthSm,
                   Expanded(
                     child: Text(
                       profileState.error!,
@@ -290,17 +294,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final isLastStep = _currentStep == 4;
     
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: AppEdgeInsets.lg,
       child: Row(
         children: [
           if (_currentStep > 0)
             Expanded(
               child: TextButton(
                 onPressed: profileState.isLoading ? null : _previousStep,
-                child: const Text('Back'),
+                child: Text(AppStrings.previous),
               ),
             ),
-          if (_currentStep > 0) const SizedBox(width: 16),
+          if (_currentStep > 0) AppSizedBox.widthMd,
           Expanded(
             flex: 2,
             child: ElevatedButton(
@@ -311,7 +315,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(isLastStep ? 'Complete Profile' : 'Next'),
+                  : Text(isLastStep ? AppStrings.completeOnboarding : AppStrings.next),
             ),
           ),
         ],
@@ -361,24 +365,46 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Future<void> _completeOnboarding() async {
     LoggerService.info('OnboardingPage: Completing onboarding process');
     
-    final user = ref.read(currentUserProvider);
-    if (user == null) {
-      LoggerService.error('OnboardingPage: No current user found');
-      return;
+    try {
+      final user = ref.read(currentUserProvider);
+      if (user == null) {
+        LoggerService.error('OnboardingPage: No current user found');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppStrings.onboardingError),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          );
+        }
+        return;
+      }
+
+      final profileState = ref.read(profileControllerProvider);
+      final isMetric = profileState.isMetricUnits;
+
+      await ref.read(profileControllerProvider.notifier).createProfile(
+        userId: user.id,
+        name: _name,
+        dateOfBirth: _dateOfBirth!,
+        gender: _gender,
+        weight: _weight,
+        height: _height,
+        isWeightMetric: isMetric,
+        isHeightMetric: isMetric,
+      );
+      
+      LoggerService.info('OnboardingPage: Profile created successfully');
+    } catch (e) {
+      LoggerService.error('OnboardingPage: Failed to complete onboarding - $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppStrings.onboardingError),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     }
-
-    final profileState = ref.read(profileControllerProvider);
-    final isMetric = profileState.isMetricUnits;
-
-    await ref.read(profileControllerProvider.notifier).createProfile(
-      userId: user.id,
-      name: _name,
-      dateOfBirth: _dateOfBirth!,
-      gender: _gender,
-      weight: _weight,
-      height: _height,
-      isWeightMetric: isMetric,
-      isHeightMetric: isMetric,
-    );
   }
 }

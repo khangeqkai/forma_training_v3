@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/utils/unit_converter.dart';
+import '../../../../core/services/unit_conversion_service.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/config/app_strings.dart';
 import '../../domain/entities/user_profile_entity.dart';
 
 class ProfileEditForm extends ConsumerStatefulWidget {
@@ -40,10 +43,10 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
       _weightController.text = widget.profile.weightKg.toStringAsFixed(1);
       _heightController.text = widget.profile.heightCm.toStringAsFixed(0);
     } else {
-      final weightLbs = UnitConverter.kgToLbs(widget.profile.weightKg);
+      final weightLbs = UnitConversionService.kgToLbs(widget.profile.weightKg);
       _weightController.text = weightLbs.toStringAsFixed(1);
       
-      final heightImperial = UnitConverter.cmToFeetAndInches(widget.profile.heightCm);
+      final heightImperial = UnitConversionService.cmToFeetAndInches(widget.profile.heightCm);
       _feetController.text = heightImperial.feet.toString();
       _inchesController.text = heightImperial.inches.toString();
     }
@@ -68,11 +71,11 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
         height = double.tryParse(_heightController.text) ?? widget.profile.heightCm;
       } else {
         // Convert from imperial to metric
-        weight = UnitConverter.lbsToKg(double.tryParse(_weightController.text) ?? widget.profile.weightLbs);
+        weight = UnitConversionService.lbsToKg(double.tryParse(_weightController.text) ?? widget.profile.weightLbs);
         
         final feet = int.tryParse(_feetController.text) ?? 0;
         final inches = int.tryParse(_inchesController.text) ?? 0;
-        height = UnitConverter.feetAndInchesToCm(feet, inches);
+        height = UnitConversionService.feetAndInchesToCm(feet, inches);
       }
 
       widget.onSave(weight, height);
@@ -84,9 +87,9 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
     final theme = Theme.of(context);
     
     return Card(
-      margin: const EdgeInsets.all(16),
+      margin: AppEdgeInsets.md,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppEdgeInsets.md,
         child: Form(
           key: _formKey,
           child: Column(
@@ -96,7 +99,7 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Edit Profile',
+                    AppStrings.editProfile,
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
@@ -107,24 +110,24 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                       TextButton(
                         onPressed: widget.onCancel,
                         child: Text(
-                          'Cancel',
+                          AppStrings.cancel,
                           style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      AppSizedBox.widthSm,
                       ElevatedButton(
                         onPressed: _handleSave,
-                        child: const Text('Save'),
+                        child: Text(AppStrings.save),
                       ),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              AppSizedBox.heightLg,
               _buildWeightField(context),
-              const SizedBox(height: 16),
+              AppSizedBox.heightMd,
               _buildHeightField(context),
-              const SizedBox(height: 16),
+              AppSizedBox.heightMd,
               _buildCurrentValuesInfo(context),
             ],
           ),
@@ -135,21 +138,21 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
 
   Widget _buildWeightField(BuildContext context) {
     final theme = Theme.of(context);
-    final unit = widget.isMetricUnits ? 'kg' : 'lbs';
-    final minWeight = UnitConverter.getMinWeight(widget.isMetricUnits);
-    final maxWeight = UnitConverter.getMaxWeight(widget.isMetricUnits);
+    final unit = widget.isMetricUnits ? AppStrings.kg : AppStrings.lbs;
+    final minWeight = UnitConversionService.getMinWeight(widget.isMetricUnits);
+    final maxWeight = UnitConversionService.getMaxWeight(widget.isMetricUnits);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Weight ($unit)',
+          '${AppStrings.weight} ($unit)',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 8),
+        AppSizedBox.heightSm,
         TextFormField(
           controller: _weightController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -159,15 +162,15 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
           decoration: InputDecoration(
             suffixText: unit,
             border: const OutlineInputBorder(),
-            hintText: 'Enter your weight',
+            hintText: AppStrings.enterWeight,
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Weight is required';
+              return AppStrings.weightRequired;
             }
             final weight = double.tryParse(value);
             if (weight == null) {
-              return 'Please enter a valid number';
+              return AppStrings.weightInvalid;
             }
             if (weight < minWeight || weight > maxWeight) {
               return 'Weight must be between $minWeight and $maxWeight $unit';
@@ -187,13 +190,13 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Height (cm)',
+            '${AppStrings.height} (${AppStrings.cm})',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           TextFormField(
             controller: _heightController,
             keyboardType: TextInputType.number,
@@ -203,15 +206,15 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
             decoration: const InputDecoration(
               suffixText: 'cm',
               border: OutlineInputBorder(),
-              hintText: 'Enter your height',
+              hintText: AppStrings.enterHeight,
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Height is required';
+                return AppStrings.heightRequired;
               }
               final height = double.tryParse(value);
               if (height == null) {
-                return 'Please enter a valid number';
+                return AppStrings.heightInvalid;
               }
               if (height < 100 || height > 250) {
                 return 'Height must be between 100 and 250 cm';
@@ -226,13 +229,13 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Height (ft/in)',
+            '${AppStrings.height} (${AppStrings.ftIn})',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Row(
             children: [
               Expanded(
@@ -245,7 +248,7 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                   decoration: const InputDecoration(
                     suffixText: 'ft',
                     border: OutlineInputBorder(),
-                    hintText: 'Feet',
+                    hintText: AppStrings.enterFeet,
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -259,7 +262,7 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                   },
                 ),
               ),
-              const SizedBox(width: 16),
+              AppSizedBox.widthMd,
               Expanded(
                 child: TextFormField(
                   controller: _inchesController,
@@ -270,7 +273,7 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                   decoration: const InputDecoration(
                     suffixText: 'in',
                     border: OutlineInputBorder(),
-                    hintText: 'Inches',
+                    hintText: AppStrings.enterInches,
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -295,10 +298,10 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
     final theme = Theme.of(context);
     
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppBorderRadii.medium,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,15 +313,15 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 4),
+          AppSizedBox.heightXs,
           Text(
-            'Weight: ${UnitConverter.formatWeight(widget.profile.weightKg, widget.isMetricUnits)}',
+            '${AppStrings.weight}: ${UnitConversionService.formatWeight(widget.profile.weightKg, widget.isMetricUnits)}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
           Text(
-            'Height: ${UnitConverter.formatHeight(widget.profile.heightCm, widget.isMetricUnits)}',
+            '${AppStrings.height}: ${UnitConversionService.formatHeight(widget.profile.heightCm, widget.isMetricUnits)}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),

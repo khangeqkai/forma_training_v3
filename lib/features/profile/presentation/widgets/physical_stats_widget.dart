@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/utils/unit_converter.dart';
+import '../../../../core/services/unit_conversion_service.dart';
+import '../../../../core/utils/form_validators.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/config/app_strings.dart';
+import '../../../../core/config/defaults.dart';
 import '../controllers/profile_controller.dart';
 
 class PhysicalStatsWidget extends ConsumerStatefulWidget {
@@ -30,15 +35,15 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
   final _feetController = TextEditingController();
   final _inchesController = TextEditingController();
 
-  double _currentWeight = 70.0; // Default in kg
-  double _currentHeight = 170.0; // Default in cm
+  double _currentWeight = AppDefaults.weightKg;
+  double _currentHeight = AppDefaults.heightCm;
 
   @override
   void initState() {
     super.initState();
     // Initialize with provided values or defaults
-    _currentWeight = widget.initialWeight ?? 70.0;
-    _currentHeight = widget.initialHeight ?? 170.0;
+    _currentWeight = widget.initialWeight ?? AppDefaults.weightKg;
+    _currentHeight = widget.initialHeight ?? AppDefaults.heightCm;
     _updateDisplayValues();
   }
 
@@ -66,9 +71,9 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
       child: Column(
         children: [
           _buildWeightInput(isMetric),
-          const SizedBox(height: 24),
+          AppSizedBox.heightLg,
           _buildHeightInput(isMetric),
-          const SizedBox(height: 16),
+          AppSizedBox.heightMd,
           _buildInfoCard(),
         ],
       ),
@@ -83,37 +88,33 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,1}')),
       ],
       decoration: InputDecoration(
-        labelText: 'Weight',
-        hintText: 'Enter your weight',
-        suffixText: UnitConverter.getWeightUnit(isMetric),
+        labelText: AppStrings.weight,
+        hintText: AppStrings.enterWeight,
+        suffixText: UnitConversionService.getWeightUnit(isMetric),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppBorderRadii.large,
         ),
         prefixIcon: const Icon(Icons.monitor_weight_outlined),
       ),
       validator: (value) {
+        // Convert to kg for validation if needed
         if (value == null || value.isEmpty) {
-          return 'Please enter your weight';
+          return 'Weight is required';
         }
         
-        final weight = double.tryParse(value);
-        if (weight == null) {
+        final inputWeight = double.tryParse(value);
+        if (inputWeight == null) {
           return 'Please enter a valid weight';
         }
         
-        if (!UnitConverter.isValidWeight(weight, isMetric)) {
-          final min = UnitConverter.getMinWeight(isMetric).toStringAsFixed(0);
-          final max = UnitConverter.getMaxWeight(isMetric).toStringAsFixed(0);
-          final unit = UnitConverter.getWeightUnit(isMetric);
-          return 'Weight must be between $min and $max $unit';
-        }
-        
-        return null;
+        // Convert to kg for centralized validation
+        final weightKg = isMetric ? inputWeight : UnitConversionService.lbsToKg(inputWeight);
+        return FormValidators.validateWeight(weightKg.toString());
       },
       onChanged: (value) {
         final weight = double.tryParse(value);
         if (weight != null) {
-          _currentWeight = isMetric ? weight : UnitConverter.lbsToKg(weight);
+          _currentWeight = isMetric ? weight : UnitConversionService.lbsToKg(weight);
           widget.onWeightChanged(_currentWeight);
         }
       },
@@ -129,17 +130,17 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,1}')),
         ],
         decoration: InputDecoration(
-          labelText: 'Height',
-          hintText: 'Enter your height',
-          suffixText: 'cm',
+          labelText: AppStrings.height,
+          hintText: AppStrings.enterHeight,
+          suffixText: AppStrings.cm,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppBorderRadii.large,
           ),
           prefixIcon: const Icon(Icons.height_outlined),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
-            return 'Please enter your height';
+            return 'Height is required';
           }
           
           final height = double.tryParse(value);
@@ -147,11 +148,8 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
             return 'Please enter a valid height';
           }
           
-          if (!UnitConverter.isValidHeight(height, true)) {
-            return 'Height must be between 100 and 250 cm';
-          }
-          
-          return null;
+          // Height is already in cm for metric, use centralized validation
+          return FormValidators.validateHeight(height.toString());
         },
         onChanged: (value) {
           final height = double.tryParse(value);
@@ -166,12 +164,12 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Height',
+            AppStrings.height,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Row(
             children: [
               Expanded(
@@ -182,11 +180,11 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   decoration: InputDecoration(
-                    labelText: 'Feet',
+                    labelText: AppStrings.enterFeet,
                     hintText: '5',
-                    suffixText: 'ft',
+                    suffixText: AppStrings.feet,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppBorderRadii.large,
                     ),
                   ),
                   validator: (value) {
@@ -202,7 +200,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
                   onChanged: (_) => _updateHeightFromImperial(),
                 ),
               ),
-              const SizedBox(width: 12),
+              AppSizedBox.widthSm,
               Expanded(
                 child: TextFormField(
                   controller: _inchesController,
@@ -211,11 +209,11 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   decoration: InputDecoration(
-                    labelText: 'Inches',
+                    labelText: AppStrings.enterInches,
                     hintText: '10',
-                    suffixText: 'in',
+                    suffixText: AppStrings.inches,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppBorderRadii.large,
                     ),
                   ),
                   validator: (value) {
@@ -240,10 +238,10 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
 
   Widget _buildInfoCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppBorderRadii.large,
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
         ),
@@ -255,7 +253,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
             color: Theme.of(context).colorScheme.primary,
             size: 20,
           ),
-          const SizedBox(width: 12),
+          AppSizedBox.widthSm,
           Expanded(
             child: Text(
               'We store all measurements in metric units. Your chosen unit system only affects how data is displayed.',
@@ -277,10 +275,10 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
       _weightController.text = _currentWeight.toStringAsFixed(1);
       _heightController.text = _currentHeight.toStringAsFixed(0);
     } else {
-      final weightLbs = UnitConverter.kgToLbs(_currentWeight);
+      final weightLbs = UnitConversionService.kgToLbs(_currentWeight);
       _weightController.text = weightLbs.toStringAsFixed(1);
       
-      final imperial = UnitConverter.cmToFeetAndInches(_currentHeight);
+      final imperial = UnitConversionService.cmToFeetAndInches(_currentHeight);
       _feetController.text = imperial.feet.toString();
       _inchesController.text = imperial.inches.toString();
     }
@@ -289,7 +287,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
   void _updateHeightFromImperial() {
     final feet = int.tryParse(_feetController.text) ?? 0;
     final inches = int.tryParse(_inchesController.text) ?? 0;
-    _currentHeight = UnitConverter.feetAndInchesToCm(feet, inches);
+    _currentHeight = UnitConversionService.feetAndInchesToCm(feet, inches);
     widget.onHeightChanged(_currentHeight);
   }
 }
