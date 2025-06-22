@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../controllers/auth_controller.dart';
 
 class OtpNavigationSection extends ConsumerWidget {
@@ -28,24 +31,26 @@ class OtpNavigationSection extends ConsumerWidget {
             onPressed: _handleClearOtp,
             icon: Icon(
               Icons.clear_all,
-              size: 16,
+              size: AppIconSizes.small,
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
             ),
             label: Text(
-              'Clear',
-              style: TextStyle(
+              AppStrings.clear,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                fontSize: 14,
               ),
             ),
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md - AppSpacing.xs,
+                vertical: AppSpacing.xs,
+              ),
+              minimumSize: const Size.square(0),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
         
-        const SizedBox(height: 16),
+        AppSizedBox.heightMd,
         
         // Back to email button
         TextButton(
@@ -53,12 +58,18 @@ class OtpNavigationSection extends ConsumerWidget {
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.arrow_back, size: 16),
-              SizedBox(width: 4),
-              Text('Change Email'),
+              Icon(
+                Icons.arrow_back,
+                size: AppIconSizes.small,
+              ),
+              AppSizedBox.widthXs,
+              Text(
+                AppStrings.changeEmail,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
             ],
           ),
         ),

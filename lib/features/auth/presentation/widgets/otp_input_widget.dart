@@ -1,8 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/utils/form_validators.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/durations.dart';
+import '../../../../core/theme/component_heights.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
 import 'otp_field.dart';
 import 'otp_resend_section.dart';
@@ -24,6 +31,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   
   Timer? _autoVerifyTimer;
   bool _isVerifying = false;
+  bool _isDisposed = false;
   
   @override
   void initState() {
@@ -38,6 +46,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   
   @override
   void dispose() {
+    _isDisposed = true;
     _autoVerifyTimer?.cancel();
     for (var controller in _controllers) {
       controller.dispose();
@@ -55,13 +64,13 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     return Column(
       children: [
         _buildEmailInfo(context, authState),
-        const SizedBox(height: 32),
+        AppSizedBox.heightXl,
         _buildOtpFields(),
-        const SizedBox(height: 16),
+        AppSizedBox.heightMd,
         _buildNavigationSection(),
-        const SizedBox(height: 16),
+        AppSizedBox.heightMd,
         _buildVerifyButton(context, authState),
-        const SizedBox(height: 24),
+        AppSizedBox.heightLg,
         _buildResendSection(),
       ],
     );
@@ -71,13 +80,13 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     return Column(
       children: [
         Text(
-          'Enter the code sent to',
+          AppStrings.enterCodeSentTo,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 4),
+        AppSizedBox.heightXs,
         Text(
           authState.email ?? '',
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -92,7 +101,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   
   Widget _buildOtpFields() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: AppEdgeInsets.horizontalLg,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: List.generate(6, (index) => _buildOtpField(index)),
@@ -125,19 +134,19 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   Widget _buildVerifyButton(BuildContext context, authState) {
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: AppComponentHeights.buttonLarge,
       child: ElevatedButton(
         onPressed: authState.isLoading ? null : _handleVerifyOtp,
         style: ElevatedButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppBorderRadii.large,
           ),
           elevation: 0,
         ),
         child: authState.isLoading
             ? SizedBox(
-                height: 20,
-                width: 20,
+                height: AppIconSizes.medium,
+                width: AppIconSizes.medium,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -145,10 +154,9 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                   ),
                 ),
               )
-            : const Text(
-                'Verify',
-                style: TextStyle(
-                  fontSize: 16,
+            : Text(
+                AppStrings.verify,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -164,59 +172,72 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   
   // Event Handlers
   void _handleOtpInput(int index, String value) {
+    if (_isDisposed) return;
+    
     final previousValue = _previousValues[index];
+    
+    // Validate digit input
+    if (value.isNotEmpty && !OtpProcessingService.isValidOtpDigit(value)) {
+      return; // Ignore invalid input
+    }
     
     if (value.isNotEmpty && previousValue.isEmpty) {
       // New value entered
       _previousValues[index] = value;
-      HapticFeedback.vibrate();
+      OtpProcessingService.provideHapticFeedback(OtpInputAction.digitEntered);
       
       // Move to next field
-      if (index < 5) {
-        _focusNodes[index + 1].requestFocus();
-      } else {
-        // All fields filled, dismiss keyboard and auto-verify
+      final nextIndex = OtpProcessingService.getNextFocusIndex(index, value, previousValue);
+      if (nextIndex != null) {
+        _focusNodes[nextIndex].requestFocus();
+      } else if (index == 5) {
+        // All fields filled, dismiss keyboard and provide completion feedback
         FocusScope.of(context).unfocus();
-        HapticFeedback.heavyImpact();
+        OtpProcessingService.provideHapticFeedback(OtpInputAction.complete);
       }
     } else if (value.isEmpty && previousValue.isNotEmpty) {
       // Backspace detected - current field was cleared
       _previousValues[index] = '';
-      HapticFeedback.selectionClick();
+      OtpProcessingService.provideHapticFeedback(OtpInputAction.backspace);
     } else if (value.isNotEmpty && previousValue.isNotEmpty) {
       // Value replaced
       _previousValues[index] = value;
-      HapticFeedback.vibrate();
+      OtpProcessingService.provideHapticFeedback(OtpInputAction.digitEntered);
     }
     
     // Rebuild to show/hide clear button
-    setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
     
     // Auto-verify with debounce if all fields are filled
-    final otp = _controllers.map((c) => c.text).join();
-    if (otp.length == 6 && !_isVerifying) {
+    final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
+    if (OtpProcessingService.isOtpComplete(otp) && !_isVerifying) {
       _scheduleAutoVerify();
     }
   }
   
   void _handleBackspace(int index) {
-    if (index > 0) {
-      _focusNodes[index - 1].requestFocus();
-      _controllers[index - 1].clear();
-      _previousValues[index - 1] = '';
-      HapticFeedback.selectionClick();
-      setState(() {});
+    if (_isDisposed) return;
+    
+    final prevIndex = OtpProcessingService.getPreviousFocusIndex(index);
+    if (prevIndex != null) {
+      _focusNodes[prevIndex].requestFocus();
+      _controllers[prevIndex].clear();
+      _previousValues[prevIndex] = '';
+      OtpProcessingService.provideHapticFeedback(OtpInputAction.backspace);
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
   
   void _handleFieldTap(int index) {
+    if (_isDisposed) return;
+    
     // Select all text when tapped for easy editing
-    if (_controllers[index].text.isNotEmpty) {
-      _controllers[index].selection = TextSelection(
-        baseOffset: 0,
-        extentOffset: _controllers[index].text.length,
-      );
-    }
+    OtpProcessingService.selectAllText(_controllers[index]);
+    OtpProcessingService.provideHapticFeedback(OtpInputAction.fieldTap);
   }
   
   void _handleEditingComplete(int index) {
@@ -227,77 +248,122 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   }
   
   void _scheduleAutoVerify() {
+    if (_isDisposed) return;
+    
     // Cancel any existing timer
     _autoVerifyTimer?.cancel();
     
-    // Schedule auto-verification with a short delay to prevent multiple calls
-    _autoVerifyTimer = Timer(const Duration(milliseconds: 500), () {
-      if (mounted && !_isVerifying) {
-        final otp = _controllers.map((c) => c.text).join();
-        if (otp.length == 6) {
-          LoggerService.info('OtpInputWidget: Auto-verifying OTP');
+    // Schedule auto-verification using service
+    final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
+    _autoVerifyTimer = OtpProcessingService.scheduleAutoVerification(
+      otp: otp,
+      onVerify: () {
+        if (mounted && !_isVerifying && !_isDisposed) {
           _performVerification(otp);
         }
-      }
-    });
+      },
+      delay: AppDurations.slow,
+    );
   }
   
   void _handleVerifyOtp() {
+    if (_isDisposed) return;
+    
     LoggerService.info('OtpInputWidget: Verify OTP button pressed');
-    HapticFeedback.selectionClick();
+    OtpProcessingService.provideHapticFeedback(OtpInputAction.fieldTap);
     FocusScope.of(context).unfocus();
     
-    final otp = _controllers.map((c) => c.text).join();
-    if (otp.length == 6) {
-      _performVerification(otp);
-    } else {
-      // Re-focus on first empty field if OTP is incomplete
-      for (int i = 0; i < 6; i++) {
-        if (_controllers[i].text.isEmpty) {
-          _focusNodes[i].requestFocus();
-          break;
+    final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
+    
+    // Use centralized validation
+    final validationError = FormValidators.validateOtp(otp);
+    if (validationError != null) {
+      LoggerService.warning('OtpInputWidget: OTP validation failed: $validationError');
+      // Show error feedback or re-focus appropriate field
+      if (otp.isEmpty) {
+        _focusNodes[0].requestFocus();
+      } else if (otp.length < 6) {
+        final emptyIndex = OtpProcessingService.findFirstEmptyFieldIndex(_controllers);
+        if (emptyIndex != null) {
+          _focusNodes[emptyIndex].requestFocus();
         }
+      } else {
+        // Invalid format - clear and restart
+        _clearOtpInputs();
       }
+      return;
     }
+    
+    _performVerification(otp);
   }
   
   void _performVerification(String otp) {
-    if (_isVerifying) {
-      LoggerService.debug('OtpInputWidget: Verification already in progress, skipping');
+    if (_isVerifying || _isDisposed) {
+      LoggerService.debug('OtpInputWidget: Verification already in progress or widget disposed, skipping');
       return;
     }
     
     _isVerifying = true;
-    ref.read(authControllerProvider.notifier).verifyOtp(otp).then((_) {
-      if (mounted) {
+    LoggerService.info('OtpInputWidget: Starting OTP verification with timeout handling');
+    
+    // Add timeout handling using the service
+    OtpProcessingService.withTimeout(
+      operation: ref.read(authControllerProvider.notifier).verifyOtp(otp),
+      timeout: AppDurations.timeout,
+      operationName: 'OTP Verification',
+    ).then((_) {
+      if (mounted && !_isDisposed) {
         _isVerifying = false;
+        LoggerService.info('OtpInputWidget: OTP verification completed successfully');
       }
     }).catchError((error) {
-      if (mounted) {
+      if (mounted && !_isDisposed) {
         _isVerifying = false;
+        LoggerService.error('OtpInputWidget: OTP verification failed', error);
+        
+        // Handle timeout specifically
+        if (error is TimeoutException) {
+          // The controller will handle showing the timeout error message
+          LoggerService.warning('OtpInputWidget: OTP verification timed out');
+        }
       }
     });
   }
   
   void _handleResendOtp() {
+    if (_isDisposed) return;
+    
     LoggerService.info('OtpInputWidget: Resend OTP button pressed');
     FocusScope.of(context).unfocus();
     
-    final email = ref.read(authControllerProvider).email!;
-    ref.read(authControllerProvider.notifier).sendOtp(email);
+    final email = ref.read(authControllerProvider).email;
+    if (email != null) {
+      // Add timeout handling for resend operation
+      OtpProcessingService.withTimeout(
+        operation: ref.read(authControllerProvider.notifier).sendOtp(email),
+        timeout: AppDurations.timeout,
+        operationName: 'OTP Resend',
+      ).catchError((error) {
+        if (mounted && !_isDisposed) {
+          LoggerService.error('OtpInputWidget: Failed to resend OTP', error);
+        }
+      });
+    }
     
     // Clear existing OTP inputs and focus first field
     _clearOtpInputs();
     
     // Small delay to ensure keyboard is dismissed before focusing
-    Future.delayed(const Duration(milliseconds: 200), () {
-      if (mounted) {
+    Future.delayed(AppDurations.fast, () {
+      if (mounted && !_isDisposed) {
         _focusNodes[0].requestFocus();
       }
     });
   }
   
   void _handleBackToEmail() {
+    if (_isDisposed) return;
+    
     LoggerService.info('OtpInputWidget: Back to email button pressed');
     FocusScope.of(context).unfocus();
     
@@ -306,13 +372,13 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   }
   
   void _clearOtpInputs() {
+    if (_isDisposed) return;
+    
     LoggerService.info('OtpInputWidget: Clear OTP inputs');
     
-    // Clear all controllers
-    for (int i = 0; i < _controllers.length; i++) {
-      _controllers[i].clear();
-      _previousValues[i] = '';
-    }
+    // Use service to clear all fields
+    OtpProcessingService.clearAllFields(_controllers, _previousValues);
+    OtpProcessingService.provideHapticFeedback(OtpInputAction.clear);
     
     // Focus first field
     _focusNodes[0].requestFocus();
@@ -322,6 +388,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     _isVerifying = false;
     
     // Rebuild to hide clear button
-    setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
   }
 }

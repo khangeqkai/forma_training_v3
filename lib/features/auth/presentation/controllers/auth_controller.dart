@@ -6,8 +6,9 @@ import '../../domain/usecases/send_otp_usecase.dart';
 import '../../domain/usecases/verify_otp_usecase.dart';
 import '../../domain/usecases/sign_out_usecase.dart';
 import '../providers/auth_providers.dart';
-import '../../../../core/errors/failures.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/services/error_handler.dart';
+import '../../../../core/services/network_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 
 part 'auth_controller.g.dart';
@@ -52,34 +53,49 @@ class AuthController extends _$AuthController {
       failedOtpAttempts: 0, // Reset OTP attempts on new email
     );
     
-    final result = await _sendOtpUsecase(email);
-    
-    result.fold(
-      (failure) {
-        LoggerService.warning('AuthController: Failed to send OTP - ${failure.message}');
-        _trackFailedAttempt('email');
-        
-        // Set rate limit for certain errors
-        if (failure.code == 'too_many_requests' || failure.code == 'email_rate_limit_exceeded') {
-          _setRateLimit(failure.message);
-        }
-        
-        state = state.copyWith(
-          isLoading: false,
-          error: _getErrorMessage(failure),
-        );
-      },
-      (_) {
-        LoggerService.info('AuthController: OTP sent successfully, starting countdown');
-        state = state.copyWith(
-          isLoading: false,
-          currentStep: AuthStep.otpVerification,
-          error: null,
-          failedEmailAttempts: 0, // Reset email attempts on success
-        );
-        _startOtpCountdown();
-      },
-    );
+    try {
+      // Execute with timeout handling
+      final result = await NetworkService.withTimeout(
+        _sendOtpUsecase(email),
+        timeout: const Duration(seconds: 30),
+        operationName: 'Send OTP',
+      );
+      
+      result.fold(
+        (failure) {
+          LoggerService.warning('AuthController: Failed to send OTP - ${failure.message}');
+          _trackFailedAttempt('email');
+          
+          // Set rate limit for certain errors
+          if (failure.code == 'too_many_requests' || failure.code == 'email_rate_limit_exceeded') {
+            _setRateLimit(failure.message);
+          }
+          
+          state = state.copyWith(
+            isLoading: false,
+            error: ErrorHandler.getFailureMessage(failure),
+          );
+        },
+        (_) {
+          LoggerService.info('AuthController: OTP sent successfully, starting countdown');
+          state = state.copyWith(
+            isLoading: false,
+            currentStep: AuthStep.otpVerification,
+            error: null,
+            failedEmailAttempts: 0, // Reset email attempts on success
+          );
+          _startOtpCountdown();
+        },
+      );
+    } catch (e, stackTrace) {
+      LoggerService.error('AuthController: Exception during send OTP', e, stackTrace);
+      final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
+      _trackFailedAttempt('email');
+      state = state.copyWith(
+        isLoading: false,
+        error: errorMessage,
+      );
+    }
   }
   
   Future<void> verifyOtp(String otp) async {
@@ -93,74 +109,108 @@ class AuthController extends _$AuthController {
     LoggerService.info('AuthController: User attempting to verify OTP for $email');
     state = state.copyWith(isLoading: true, error: null);
     
-    final result = await _verifyOtpUsecase(email, otp);
-    
-    result.fold(
-      (failure) {
-        LoggerService.warning('AuthController: Failed to verify OTP - ${failure.message}');
-        
-        // Get error message before incrementing attempts (for accurate count)
-        final errorMessage = _getErrorMessage(failure);
-        
-        // Track failed attempt after getting the message
-        _trackFailedAttempt('otp');
-        
-        state = state.copyWith(
-          isLoading: false,
-          error: errorMessage,
-        );
-      },
-      (user) {
-        LoggerService.info('AuthController: OTP verified successfully for user ${user.id}');
-        _cancelCountdownTimer();
-        state = state.copyWith(
-          isLoading: false,
-          isAuthenticated: true,
-          currentStep: AuthStep.authenticated,
-          user: user,
-          error: null,
-          failedOtpAttempts: 0, // Reset attempts on success
-          failedEmailAttempts: 0,
-          rateLimitUntil: null,
-        );
-      },
-    );
+    try {
+      // Execute with timeout handling
+      final result = await NetworkService.withTimeout(
+        _verifyOtpUsecase(email, otp),
+        timeout: const Duration(seconds: 20),
+        operationName: 'Verify OTP',
+      );
+      
+      result.fold(
+        (failure) {
+          LoggerService.warning('AuthController: Failed to verify OTP - ${failure.message}');
+          
+          // Get error message before incrementing attempts (for accurate count)
+          final errorMessage = ErrorHandler.getFailureMessage(failure);
+          
+          // Track failed attempt after getting the message
+          _trackFailedAttempt('otp');
+          
+          state = state.copyWith(
+            isLoading: false,
+            error: errorMessage,
+          );
+        },
+        (user) {
+          LoggerService.info('AuthController: OTP verified successfully for user ${user.id}');
+          _cancelCountdownTimer();
+          state = state.copyWith(
+            isLoading: false,
+            isAuthenticated: true,
+            currentStep: AuthStep.authenticated,
+            user: user,
+            error: null,
+            failedOtpAttempts: 0, // Reset attempts on success
+            failedEmailAttempts: 0,
+            rateLimitUntil: null,
+          );
+        },
+      );
+    } catch (e, stackTrace) {
+      LoggerService.error('AuthController: Exception during OTP verification', e, stackTrace);
+      final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
+      _trackFailedAttempt('otp');
+      state = state.copyWith(
+        isLoading: false,
+        error: errorMessage,
+      );
+    }
   }
   
   Future<void> signOut() async {
     LoggerService.info('AuthController: User requested sign out');
     state = state.copyWith(isLoading: true, error: null);
     
-    final result = await _signOutUsecase();
-    
-    result.fold(
-      (failure) {
-        LoggerService.warning('AuthController: Failed to sign out - ${failure.message}');
-        state = state.copyWith(
-          isLoading: false,
-          error: _getErrorMessage(failure),
-        );
-      },
-      (_) {
-        LoggerService.info('AuthController: User signed out successfully');
-        _cancelCountdownTimer();
-        // Explicitly reset to initial state with all defaults
-        state = const AuthState(
-          isLoading: false,
-          isAuthenticated: false,
-          currentStep: AuthStep.emailInput,
-          user: null,
-          email: null,
-          error: null,
-          otpCountdown: 60,
-          canResendOtp: false,
-          failedOtpAttempts: 0,
-          failedEmailAttempts: 0,
-          lastFailedAttemptTime: null,
-          rateLimitUntil: null,
-        );
-      },
-    );
+    try {
+      // Execute with timeout handling
+      final result = await NetworkService.withTimeout(
+        _signOutUsecase(),
+        timeout: const Duration(seconds: 15),
+        operationName: 'Sign Out',
+      );
+      
+      result.fold(
+        (failure) {
+          LoggerService.warning('AuthController: Failed to sign out - ${failure.message}');
+          state = state.copyWith(
+            isLoading: false,
+            error: ErrorHandler.getFailureMessage(failure),
+          );
+        },
+        (_) {
+          LoggerService.info('AuthController: User signed out successfully');
+          _cancelCountdownTimer();
+          
+          // Reset profile controller to clear all user data
+          // This prevents stale profile data from being accessible after logout
+          ref.read(profileControllerProvider.notifier).reset();
+          
+          // Explicitly reset auth state to initial values with all defaults
+          state = const AuthState(
+            isLoading: false,
+            isAuthenticated: false,
+            currentStep: AuthStep.emailInput,
+            user: null,
+            email: null,
+            error: null,
+            otpCountdown: 60,
+            canResendOtp: false,
+            failedOtpAttempts: 0,
+            failedEmailAttempts: 0,
+            lastFailedAttemptTime: null,
+            rateLimitUntil: null,
+          );
+        },
+      );
+    } catch (e, stackTrace) {
+      LoggerService.error('AuthController: Exception during sign out', e, stackTrace);
+      final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        error: errorMessage,
+      );
+    }
   }
   
   void resetToEmailInput() {
@@ -207,79 +257,6 @@ class AuthController extends _$AuthController {
     }
   }
   
-  String _getErrorMessage(Failure failure) {
-    LoggerService.debug('AuthController: Converting failure to user message - Code: ${failure.code}, Message: ${failure.message}');
-    
-    switch (failure.code) {
-      // Email validation errors
-      case 'email_address_invalid':
-      case 'invalid_email':
-      case 'email_address_invalid_format':
-        return 'Please enter a valid email address';
-      
-      // Account status errors
-      case 'email_not_confirmed':
-        return 'Please check your email and verify your account';
-      case 'account_locked':
-      case 'user_disabled':
-        return 'Account temporarily locked for security. Try again later';
-      case 'signup_disabled':
-        return 'New registrations are temporarily unavailable';
-      
-      // OTP specific errors
-      case 'invalid_credentials':
-      case 'invalid_otp':
-      case 'otp_invalid':
-        return _getOtpErrorMessage();
-      case 'otp_expired':
-      case 'token_expired':
-        return 'Code expired. Tap "Resend" for a new one';
-      case 'otp_used':
-      case 'token_used':
-        return 'Code already used. Request a new verification code';
-      case 'weak_password':
-        return 'Please choose a stronger password';
-      case 'email_address_not_authorized':
-        return 'This email address is not authorized';
-      
-      // Rate limiting errors
-      case 'too_many_requests':
-      case 'rate_limit_exceeded':
-        return _getRateLimitMessage(failure.message);
-      case 'email_rate_limit_exceeded':
-        return 'Too many email requests. Please wait before requesting another code';
-      
-      // Network and connection errors
-      case 'network_error':
-      case 'connection_failed':
-      case 'fetch_error':
-        return 'Connection problem. Please check your internet and try again';
-      case 'timeout':
-      case 'request_timeout':
-        return 'Request timed out. Please try again';
-      
-      // Server errors
-      case 'server_error':
-      case 'internal_error':
-      case 'service_unavailable':
-        return 'Service temporarily unavailable. Please try again in a moment';
-      case 'maintenance_mode':
-        return 'System maintenance in progress. Please try again in a few minutes';
-      
-      // Email delivery issues
-      case 'email_delivery_failed':
-      case 'email_send_failed':
-        return 'Having trouble sending the code? Check your spam folder or try a different email';
-      
-      // Session errors
-      case 'session_expired':
-      case 'invalid_session':
-        return 'Session expired. Please start over';
-      
-      default:
-        return 'Unable to complete request. Please try again';
-    }
-  }
   
   String _getOtpErrorMessage() {
     final attempts = state.failedOtpAttempts + 1; // +1 because we increment after this is called

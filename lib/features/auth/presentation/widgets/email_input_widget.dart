@@ -1,6 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/utils/form_validators.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/durations.dart';
+import '../../../../core/theme/component_heights.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
 
 class EmailInputWidget extends ConsumerStatefulWidget {
@@ -13,9 +22,11 @@ class EmailInputWidget extends ConsumerStatefulWidget {
 class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  bool _isDisposed = false;
   
   @override
   void dispose() {
+    _isDisposed = true;
     _emailController.dispose();
     super.dispose();
   }
@@ -31,26 +42,92 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              hintText: 'Enter your email address',
-              border: OutlineInputBorder(),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _handleSendOtp(),
+            decoration: InputDecoration(
+              labelText: AppStrings.email,
+              hintText: AppStrings.enterEmailAddress,
+              border: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.error,
+                  width: 2,
+                ),
+              ),
+              prefixIcon: Icon(
+                Icons.email_outlined,
+                size: AppIconSizes.large,
+              ),
+              suffixIcon: _emailController.text.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(
+                        Icons.clear,
+                        size: AppIconSizes.medium,
+                      ),
+                      onPressed: () {
+                        _emailController.clear();
+                        if (mounted) setState(() {});
+                      },
+                    )
+                  : null,
             ),
-            validator: _validateEmail,
+            validator: FormValidators.validateEmail,
             enabled: !authState.isLoading,
+            onChanged: (value) {
+              if (mounted) setState(() {}); // Rebuild to show/hide clear button
+            },
           ),
-          const SizedBox(height: 16),
+          AppSizedBox.heightMd,
           SizedBox(
             width: double.infinity,
+            height: AppComponentHeights.buttonLarge,
             child: ElevatedButton(
               onPressed: authState.isLoading ? null : _handleSendOtp,
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: AppBorderRadii.large,
+                ),
+                elevation: 0,
+              ),
               child: authState.isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                  ? SizedBox(
+                      height: AppIconSizes.medium,
+                      width: AppIconSizes.medium,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
                     )
-                  : const Text('Send Code'),
+                  : Text(
+                      AppStrings.sendCode,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -58,24 +135,37 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
     );
   }
   
-  String? _validateEmail(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your email';
-    }
-    
-    // More comprehensive email validation
-    final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-    if (!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email address';
-    }
-    
-    return null;
-  }
   
   void _handleSendOtp() {
+    if (_isDisposed) return;
+    
     LoggerService.info('EmailInputWidget: Send OTP button pressed');
-    if (_formKey.currentState!.validate()) {
-      ref.read(authControllerProvider.notifier).sendOtp(_emailController.text.trim());
+    
+    // Dismiss keyboard
+    FocusScope.of(context).unfocus();
+    
+    if (_formKey.currentState?.validate() == true) {
+      final email = _emailController.text.trim();
+      LoggerService.info('EmailInputWidget: Sending OTP to $email with timeout handling');
+      
+      // Add timeout handling for send OTP operation
+      OtpProcessingService.withTimeout(
+        operation: ref.read(authControllerProvider.notifier).sendOtp(email),
+        timeout: AppDurations.timeout,
+        operationName: 'Send OTP',
+      ).catchError((error) {
+        if (mounted && !_isDisposed) {
+          LoggerService.error('EmailInputWidget: Failed to send OTP', error);
+          
+          // Handle timeout specifically
+          if (error is TimeoutException) {
+            LoggerService.warning('EmailInputWidget: Send OTP request timed out');
+            // The controller will handle showing the timeout error message
+          }
+        }
+      });
+    } else {
+      LoggerService.info('EmailInputWidget: Email validation failed');
     }
   }
 }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/durations.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../domain/entities/auth_state.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/email_input_widget.dart';
@@ -27,9 +31,13 @@ class AuthPage extends ConsumerWidget {
           SnackBar(
             content: Text(next.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
-            duration: const Duration(seconds: 4),
+            duration: AppDurations.notification,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             action: SnackBarAction(
-              label: 'Dismiss',
+              label: AppStrings.dismiss,
               textColor: Theme.of(context).colorScheme.onError,
               onPressed: () {
                 if (context.mounted) {
@@ -72,7 +80,7 @@ class AuthPage extends ConsumerWidget {
           automaticallyImplyLeading: false,
         ),
         body: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: AppEdgeInsets.lg,
           child: Center(
             child: SingleChildScrollView(
               child: Column(
@@ -80,16 +88,18 @@ class AuthPage extends ConsumerWidget {
                 children: [
                   Icon(
                     _getIcon(authState.currentStep),
-                    size: 80,
-                    color: Theme.of(context).primaryColor,
+                    size: AppIconSizes.massive,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
-                  const SizedBox(height: 32),
+                  AppSizedBox.heightXl,
                   Text(
                     _getDescription(authState.currentStep),
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+                    ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 32),
+                  AppSizedBox.heightXl,
                   _buildCurrentStep(authState.currentStep),
                 ],
               ),
@@ -114,16 +124,16 @@ class AuthPage extends ConsumerWidget {
               Icon(
                 Icons.check_circle,
                 color: Theme.of(context).colorScheme.primary,
-                size: 64,
+                size: AppIconSizes.huge,
               ),
-              const SizedBox(height: 16),
+              AppSizedBox.heightMd,
               Text(
-                'Authentication successful!',
-                style: TextStyle(
-                  fontSize: 20,
+                AppStrings.authenticationSuccessful,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.primary,
                 ),
+                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -134,11 +144,11 @@ class AuthPage extends ConsumerWidget {
   String _getTitle(AuthStep step) {
     switch (step) {
       case AuthStep.emailInput:
-        return 'Sign In';
+        return AppStrings.signIn;
       case AuthStep.otpVerification:
-        return 'Verify Code';
+        return AppStrings.verifyCode;
       case AuthStep.authenticated:
-        return 'Welcome';
+        return AppStrings.welcome;
     }
   }
   
@@ -156,11 +166,11 @@ class AuthPage extends ConsumerWidget {
   String _getDescription(AuthStep step) {
     switch (step) {
       case AuthStep.emailInput:
-        return 'Enter your email address to get started';
+        return AppStrings.enterEmailToGetStarted;
       case AuthStep.otpVerification:
-        return 'We sent you a 6-digit code';
+        return AppStrings.weSentYouCode;
       case AuthStep.authenticated:
-        return 'You are now signed in';
+        return AppStrings.youAreNowSignedIn;
     }
   }
 }

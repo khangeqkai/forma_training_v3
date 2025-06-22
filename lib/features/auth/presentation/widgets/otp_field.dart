@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/component_heights.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../controllers/auth_controller.dart';
 
 class OtpField extends ConsumerWidget {
@@ -31,8 +35,8 @@ class OtpField extends ConsumerWidget {
     
     return Expanded(
       child: Container(
-        height: 60,
-        margin: const EdgeInsets.symmetric(horizontal: 2),
+        height: AppComponentHeights.inputFieldLarge,
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs / 2),
         child: Focus(
           onKeyEvent: (FocusNode node, KeyEvent event) {
             if (event is KeyDownEvent && 
@@ -48,8 +52,7 @@ class OtpField extends ConsumerWidget {
             textAlign: TextAlign.center,
             maxLength: 1,
             enabled: !authState.isLoading,
-            style: TextStyle(
-              fontSize: 20, 
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: authState.isLoading 
                   ? Theme.of(context).disabledColor 
@@ -58,7 +61,7 @@ class OtpField extends ConsumerWidget {
             decoration: InputDecoration(
               counterText: '',
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
                   color: hasValue 
                       ? Theme.of(context).colorScheme.primary
@@ -67,14 +70,14 @@ class OtpField extends ConsumerWidget {
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
                   color: Theme.of(context).colorScheme.primary,
                   width: 2,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
                   color: hasValue 
                       ? Theme.of(context).colorScheme.primary
@@ -83,17 +86,33 @@ class OtpField extends ConsumerWidget {
                 ),
               ),
               disabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
                   color: Theme.of(context).disabledColor,
                   width: 1,
                 ),
               ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 16),
-              fillColor: hasFocus 
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.05)
-                  : null,
-              filled: hasFocus,
+              errorBorder: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.error,
+                  width: 2,
+                ),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: AppBorderRadii.medium,
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.error,
+                  width: 2,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.sm,
+              ),
+              fillColor: _getFillColor(context, hasFocus, hasValue, authState.isLoading),
+              filled: hasFocus || hasValue,
+              semanticCounterText: AppStrings.otpFieldAccessibility,
             ),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChanged: (value) => onChanged(index, value),
@@ -114,5 +133,21 @@ class OtpField extends ConsumerWidget {
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+  
+  Color? _getFillColor(BuildContext context, bool hasFocus, bool hasValue, bool isLoading) {
+    if (isLoading) {
+      return Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.3);
+    }
+    
+    if (hasFocus) {
+      return Theme.of(context).colorScheme.primary.withValues(alpha: 0.05);
+    }
+    
+    if (hasValue) {
+      return Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.1);
+    }
+    
+    return null;
   }
 }
