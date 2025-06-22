@@ -25,23 +25,35 @@ bool isAuthenticated(Ref ref) {
   final authState = ref.watch(authControllerProvider);
   final supabaseSession = Supabase.instance.client.auth.currentSession;
   
-  // Ensure consistency between local state and Supabase session
+  // Check if user has valid Supabase session
   final isSupabaseAuthenticated = supabaseSession != null;
   
-  // If there's a mismatch, reset local state to match Supabase
-  if (authState.isAuthenticated != isSupabaseAuthenticated) {
+  // During hot reload, prefer Supabase session state over local state
+  // This prevents automatic sign-out when local state is reset
+  if (isSupabaseAuthenticated) {
+    // If Supabase has valid session but local state doesn't,
+    // restore the authenticated state instead of signing out
+    if (!authState.isAuthenticated && authState.user == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // Restore user from Supabase session
+        final user = Supabase.instance.client.auth.currentUser;
+        if (user != null) {
+          ref.read(authControllerProvider.notifier).restoreAuthenticatedUser(user);
+        }
+      });
+    }
+    return true;
+  }
+  
+  // Only sign out if user is null in Supabase but local state shows authenticated
+  // This handles cases where user manually signs out from Supabase
+  if (!isSupabaseAuthenticated && authState.isAuthenticated) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (isSupabaseAuthenticated) {
-        // Should not happen in OTP flow, but handle gracefully
-        ref.read(authControllerProvider.notifier).signOut();
-      } else {
-        // Clear local auth state if Supabase session is null
-        ref.read(authControllerProvider.notifier).signOut();
-      }
+      ref.read(authControllerProvider.notifier).signOut();
     });
   }
   
-  return isSupabaseAuthenticated && authState.isAuthenticated;
+  return isSupabaseAuthenticated;
 }
 
 @riverpod

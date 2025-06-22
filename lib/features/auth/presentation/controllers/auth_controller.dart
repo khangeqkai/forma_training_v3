@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import '../../domain/entities/auth_state.dart';
+import '../../domain/entities/user_entity.dart';
 import '../../domain/usecases/send_otp_usecase.dart';
 import '../../domain/usecases/verify_otp_usecase.dart';
 import '../../domain/usecases/sign_out_usecase.dart';
 import '../providers/auth_providers.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 
 part 'auth_controller.g.dart';
 
@@ -407,6 +410,39 @@ class AuthController extends _$AuthController {
     final pattern = RegExp('(\\d+)\\s*${unit}s?', caseSensitive: false);
     final match = pattern.firstMatch(message);
     return match != null ? int.tryParse(match.group(1)!) : null;
+  }
+
+  void restoreAuthenticatedUser(User supabaseUser) async {
+    LoggerService.info('AuthController: Restoring authenticated user from Supabase session');
+    
+    final user = UserEntity(
+      id: supabaseUser.id,
+      email: supabaseUser.email!,
+      phone: supabaseUser.phone,
+      emailConfirmedAt: supabaseUser.emailConfirmedAt != null 
+          ? DateTime.tryParse(supabaseUser.emailConfirmedAt!) 
+          : null,
+      lastSignInAt: supabaseUser.lastSignInAt != null 
+          ? DateTime.tryParse(supabaseUser.lastSignInAt!) 
+          : null,
+    );
+    
+    state = state.copyWith(
+      isAuthenticated: true,
+      currentStep: AuthStep.authenticated,
+      user: user,
+      email: user.email,
+      isLoading: false,
+      error: null,
+    );
+    
+    // Also load the user's profile to restore profile state
+    LoggerService.info('AuthController: Loading user profile for restored session');
+    try {
+      await ref.read(profileControllerProvider.notifier).getProfile(user.id);
+    } catch (e) {
+      LoggerService.error('AuthController: Failed to load profile during restoration', e);
+    }
   }
 
   void dispose() {
