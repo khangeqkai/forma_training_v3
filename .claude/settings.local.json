@@ -5,7 +5,8 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter packages pub run build_runner build\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter packages pub run build_runner build --delete-conflicting-outputs\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter --version\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter --version\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"dart run build_runner build\")"
     ],
     "deny": []
   }
