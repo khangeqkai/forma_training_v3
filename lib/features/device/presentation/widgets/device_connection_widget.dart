@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../controllers/device_controller.dart';
 import 'device_scanning_widget.dart';
 import 'connection_status_widget.dart';
-import '../../core/ble_constants.dart';
 
 class DeviceConnectionWidget extends ConsumerStatefulWidget {
   const DeviceConnectionWidget({super.key});
@@ -21,9 +24,9 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
   @override
   void initState() {
     super.initState();
-    // Refresh connected devices on widget initialization
+    // Refresh connected devices on widget initialization with timeout handling
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(deviceControllerProvider.notifier).refreshConnectedDevices();
+      ref.read(deviceControllerProvider.notifier).refreshConnectedDevicesWithTimeout();
     });
   }
 
@@ -37,45 +40,45 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
       },
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Page header
             Text(
-              'Forma Device Connection',
+              AppStrings.formaDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
               ),
             ),
             
-            const SizedBox(height: 8),
+            AppSizedBox.heightSm,
             
             Text(
-              'Connect to your Forma training devices for real-time workout tracking and data synchronization.',
+              AppStrings.deviceConnectionDescription,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             
-            const SizedBox(height: 24),
+            AppSizedBox.heightLg,
             
             // Connection status section
             const ConnectionStatusWidget(),
             
-            const SizedBox(height: 16),
+            AppSizedBox.heightMd,
             
             // Device scanning section (now includes found devices and connection)
             const DeviceScanningWidget(),
             
-            const SizedBox(height: 24),
+            AppSizedBox.heightLg,
             
             // Tips and troubleshooting
             _buildTipsSection(context),
             
             // Add some bottom padding for better scrolling experience
-            const SizedBox(height: 32),
+            AppSizedBox.heightXl,
           ],
         ),
       ),
@@ -84,10 +87,10 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
 
   Widget _buildTipsSection(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppBorderRadii.large,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
         ),
@@ -100,11 +103,11 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
               Icon(
                 Icons.lightbulb_outline,
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
-                size: 20,
+                size: AppIconSizes.medium,
               ),
-              const SizedBox(width: 8),
+              AppSizedBox.widthSm,
               Text(
-                'Connection Tips',
+                AppStrings.connectionTips,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSecondaryContainer,
                   fontWeight: FontWeight.bold,
@@ -113,23 +116,23 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
             ],
           ),
           
-          const SizedBox(height: 12),
+          AppSizedBox.heightSm,
           
           ..._getTips().map((tip) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: 4,
                   height: 4,
-                  margin: const EdgeInsets.only(top: 8),
+                  margin: const EdgeInsets.only(top: AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.small / 3),
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSizedBox.widthSm,
                 Expanded(
                   child: Text(
                     tip,
@@ -142,7 +145,7 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
             ),
           )),
           
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           
           // Troubleshooting button
           Align(
@@ -151,17 +154,17 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
               onPressed: () => _showTroubleshootingDialog(context),
               icon: Icon(
                 Icons.help_outline,
-                size: 16,
+                size: AppIconSizes.small,
                 color: Theme.of(context).colorScheme.primary,
               ),
               label: Text(
-                'Troubleshooting',
+                AppStrings.troubleshooting,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -174,11 +177,11 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
 
   List<String> _getTips() {
     return [
-      'Make sure your Forma device is powered on and within ${BleConstants.maxRecommendedDistance}',
-      'Ensure Bluetooth is enabled on your phone',
-      'Grant location permission when prompted (required for device scanning)',
-      'If connection fails, try moving closer to the device (within ${BleConstants.optimalDistance})',
-      'Restart Bluetooth if you experience connection issues',
+      AppStrings.deviceTip1,
+      AppStrings.deviceTip2,
+      AppStrings.deviceTip3,
+      AppStrings.deviceTip4,
+      AppStrings.deviceTip5,
     ];
   }
 
@@ -192,8 +195,8 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
               Icons.help_outline,
               color: Theme.of(context).colorScheme.primary,
             ),
-            const SizedBox(width: 8),
-            const Text('Troubleshooting'),
+            AppSizedBox.widthSm,
+            const Text(AppStrings.troubleshooting),
           ],
         ),
         content: SingleChildScrollView(
@@ -203,37 +206,37 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
             children: [
               _buildTroubleshootingItem(
                 context,
-                'Device not found during scan',
+                AppStrings.deviceNotFoundTitle,
                 [
-                  'Check if device is powered on',
-                  'Ensure device is in pairing mode',
-                  'Move closer to the device (within ${BleConstants.optimalDistance})',
-                  'Restart the scan after a few seconds',
+                  AppStrings.deviceNotFoundTip1,
+                  AppStrings.deviceNotFoundTip2,
+                  AppStrings.deviceNotFoundTip3,
+                  AppStrings.deviceNotFoundTip4,
                 ],
               ),
               
-              const SizedBox(height: 16),
+              AppSizedBox.heightMd,
               
               _buildTroubleshootingItem(
                 context,
-                'Connection keeps failing',
+                AppStrings.connectionFailingTitle,
                 [
-                  'Check device battery level',
-                  'Clear Bluetooth cache in phone settings',
-                  'Restart Bluetooth on your phone',
-                  'Try forgetting and reconnecting the device',
+                  AppStrings.connectionFailingTip1,
+                  AppStrings.connectionFailingTip2,
+                  AppStrings.connectionFailingTip3,
+                  AppStrings.connectionFailingTip4,
                 ],
               ),
               
-              const SizedBox(height: 16),
+              AppSizedBox.heightMd,
               
               _buildTroubleshootingItem(
                 context,
-                'Permissions issues',
+                AppStrings.permissionsIssuesTitle,
                 [
-                  'Grant Bluetooth permission in app settings',
-                  'Grant location permission (required for scanning)',
-                  'Enable "Nearby devices" permission on Android 12+',
+                  AppStrings.permissionsIssuesTip1,
+                  AppStrings.permissionsIssuesTip2,
+                  AppStrings.permissionsIssuesTip3,
                 ],
               ),
             ],
@@ -242,7 +245,7 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: const Text(AppStrings.close),
           ),
         ],
       ),
@@ -259,9 +262,9 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 8),
+        AppSizedBox.heightSm,
         ...solutions.map((solution) => Padding(
-          padding: const EdgeInsets.only(bottom: 4, left: 16),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs, left: AppSpacing.md),
           child: Text(
             '• $solution',
             style: Theme.of(context).textTheme.bodySmall,

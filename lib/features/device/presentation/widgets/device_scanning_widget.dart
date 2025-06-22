@@ -1,21 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../controllers/device_controller.dart';
 
-class DeviceScanningWidget extends ConsumerWidget {
+class DeviceScanningWidget extends ConsumerStatefulWidget {
   const DeviceScanningWidget({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DeviceScanningWidget> createState() => _DeviceScanningWidgetState();
+}
+
+class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
+  List<BleDeviceEntity> _filteredDevices = [];
+  BleDeviceEntity? _bestDevice;
+
+  void _updateFilteredDevices() {
+    final controller = ref.read(deviceControllerProvider.notifier);
+    _filteredDevices = controller.filteredDevices;
+    _bestDevice = controller.bestDevice;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final deviceState = ref.watch(deviceControllerProvider);
     
+    // Update filtered devices when device state changes
+    _updateFilteredDevices();
+    
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppBorderRadii.large,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
         ),
@@ -27,7 +48,7 @@ class DeviceScanningWidget extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Forma Device Scanner',
+                AppStrings.formaDeviceScanner,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
@@ -35,8 +56,8 @@ class DeviceScanningWidget extends ConsumerWidget {
               ),
               if (deviceState.isScanning)
                 SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: AppIconSizes.medium,
+                  height: AppIconSizes.medium,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
@@ -46,12 +67,12 @@ class DeviceScanningWidget extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSizedBox.heightSm,
           
           // Status indicator
           _buildStatusIndicator(context, deviceState),
           
-          const SizedBox(height: 16),
+          AppSizedBox.heightMd,
           
           // Scan button
           SizedBox(
@@ -62,9 +83,9 @@ class DeviceScanningWidget extends ConsumerWidget {
                   : () => ref.read(deviceControllerProvider.notifier).startScan(),
               icon: Icon(
                 deviceState.isScanning ? Icons.stop : Icons.search,
-                size: 20,
+                size: AppIconSizes.medium,
               ),
-              label: Text(deviceState.isScanning ? 'Stop Scanning' : 'Scan for Devices'),
+              label: Text(deviceState.isScanning ? AppStrings.stopScanning : AppStrings.scanForDevicesButton),
               style: ElevatedButton.styleFrom(
                 backgroundColor: deviceState.isScanning 
                     ? Theme.of(context).colorScheme.error
@@ -72,9 +93,9 @@ class DeviceScanningWidget extends ConsumerWidget {
                 foregroundColor: deviceState.isScanning 
                     ? Theme.of(context).colorScheme.onError
                     : Theme.of(context).colorScheme.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                padding: AppEdgeInsets.verticalSm,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppBorderRadii.medium,
                 ),
               ),
             ),
@@ -82,21 +103,21 @@ class DeviceScanningWidget extends ConsumerWidget {
           
           // Error message
           if (deviceState.error != null) ...[
-            const SizedBox(height: 12),
+            AppSizedBox.heightSm,
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: AppEdgeInsets.sm,
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.error_outline,
                     color: Theme.of(context).colorScheme.onErrorContainer,
-                    size: 20,
+                    size: AppIconSizes.medium,
                   ),
-                  const SizedBox(width: 8),
+                  AppSizedBox.widthSm,
                   Expanded(
                     child: Text(
                       deviceState.error!,
@@ -110,7 +131,7 @@ class DeviceScanningWidget extends ConsumerWidget {
                     icon: Icon(
                       Icons.close,
                       color: Theme.of(context).colorScheme.onErrorContainer,
-                      size: 16,
+                      size: AppIconSizes.small,
                     ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
@@ -121,16 +142,16 @@ class DeviceScanningWidget extends ConsumerWidget {
           ],
           
           // Found devices section
-          if (deviceState.discoveredDevices.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _buildFoundDevicesSection(context, ref, deviceState),
+          if (_filteredDevices.isNotEmpty) ...[
+            AppSizedBox.heightMd,
+            _buildFoundDevicesSection(context, deviceState),
           ],
           
           // Permission status
           if (!deviceState.isBluetoothEnabled || 
               !deviceState.hasLocationPermission || 
               !deviceState.hasBluetoothPermission) ...[
-            const SizedBox(height: 12),
+            AppSizedBox.heightSm,
             _buildPermissionStatus(context, deviceState),
           ],
         ],
@@ -145,22 +166,23 @@ class DeviceScanningWidget extends ConsumerWidget {
 
     switch (deviceState.scanState) {
       case BleScanState.idle:
-        statusText = 'Ready to scan';
+        statusText = AppStrings.readyToScan;
         statusColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
         statusIcon = Icons.bluetooth_searching;
         break;
       case BleScanState.scanning:
-        statusText = 'Scanning for Forma devices...';
+        statusText = AppStrings.scanningForDevices;
         statusColor = Theme.of(context).colorScheme.primary;
         statusIcon = Icons.bluetooth_searching;
         break;
       case BleScanState.found:
-        statusText = '${deviceState.discoveredDevices.length} Forma device${deviceState.discoveredDevices.length == 1 ? '' : 's'} found';
+        final deviceCount = _filteredDevices.length;
+        statusText = '$deviceCount ${deviceCount == 1 ? AppStrings.deviceFoundSingle : AppStrings.devicesFoundMultiple}';
         statusColor = Theme.of(context).colorScheme.primary;
         statusIcon = Icons.bluetooth_connected;
         break;
       case BleScanState.error:
-        statusText = 'Scan failed';
+        statusText = AppStrings.scanFailed;
         statusColor = Theme.of(context).colorScheme.error;
         statusIcon = Icons.bluetooth_disabled;
         break;
@@ -171,9 +193,9 @@ class DeviceScanningWidget extends ConsumerWidget {
         Icon(
           statusIcon,
           color: statusColor,
-          size: 16,
+          size: AppIconSizes.small,
         ),
-        const SizedBox(width: 8),
+        AppSizedBox.widthSm,
         Text(
           statusText,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -189,20 +211,20 @@ class DeviceScanningWidget extends ConsumerWidget {
     final List<String> missingPermissions = [];
     
     if (!deviceState.isBluetoothEnabled) {
-      missingPermissions.add('Bluetooth must be enabled');
+      missingPermissions.add(AppStrings.bluetoothMustBeEnabled);
     }
     if (!deviceState.hasBluetoothPermission) {
-      missingPermissions.add('Bluetooth permission required');
+      missingPermissions.add(AppStrings.bluetoothPermissionRequired);
     }
     if (!deviceState.hasLocationPermission) {
-      missingPermissions.add('Location permission required');
+      missingPermissions.add(AppStrings.locationPermissionRequired);
     }
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppBorderRadii.medium,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,11 +234,11 @@ class DeviceScanningWidget extends ConsumerWidget {
               Icon(
                 Icons.info_outline,
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
-                size: 16,
+                size: AppIconSizes.small,
               ),
-              const SizedBox(width: 8),
+              AppSizedBox.widthSm,
               Text(
-                'Setup Required',
+                AppStrings.setupRequired,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSecondaryContainer,
                   fontWeight: FontWeight.bold,
@@ -224,9 +246,9 @@ class DeviceScanningWidget extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           ...missingPermissions.map((permission) => Padding(
-            padding: const EdgeInsets.only(left: 24, bottom: 4),
+            padding: const EdgeInsets.only(left: AppSpacing.lg, bottom: AppSpacing.xs),
             child: Text(
               '• $permission',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -239,20 +261,14 @@ class DeviceScanningWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildFoundDevicesSection(BuildContext context, WidgetRef ref, DeviceConnectionState deviceState) {
-    // Get pre-processed devices from controller (using domain logic)
-    final controller = ref.read(deviceControllerProvider.notifier);
-    final devices = controller.filteredDevices;
-    
-    if (devices.isEmpty) return const SizedBox.shrink();
-    
-    final bestDevice = controller.bestDevice!;
+  Widget _buildFoundDevicesSection(BuildContext context, DeviceConnectionState deviceState) {
+    if (_filteredDevices.isEmpty || _bestDevice == null) return const SizedBox.shrink();
     
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppBorderRadii.large,
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
         ),
@@ -265,11 +281,11 @@ class DeviceScanningWidget extends ConsumerWidget {
               Icon(
                 Icons.fitness_center,
                 color: Theme.of(context).colorScheme.primary,
-                size: 20,
+                size: AppIconSizes.medium,
               ),
-              const SizedBox(width: 8),
+              AppSizedBox.widthSm,
               Text(
-                'Forma Device Found!',
+                AppStrings.formaDeviceFound,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.bold,
@@ -278,41 +294,41 @@ class DeviceScanningWidget extends ConsumerWidget {
             ],
           ),
           
-          const SizedBox(height: 12),
+          AppSizedBox.heightSm,
           
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: AppEdgeInsets.sm,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppBorderRadii.medium,
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: AppEdgeInsets.sm,
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppBorderRadii.small,
                   ),
                   child: Icon(
                     Icons.bluetooth,
                     color: Theme.of(context).colorScheme.primary,
-                    size: 16,
+                    size: AppIconSizes.small,
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSizedBox.widthSm,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        bestDevice.name,
+                        _bestDevice!.name,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
-                        'Signal: ${_getSignalStrengthText(bestDevice)}',
+                        '${AppStrings.signal}: ${_getSignalStrengthText(_bestDevice!)}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
@@ -320,16 +336,16 @@ class DeviceScanningWidget extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                _buildConnectButton(context, ref, bestDevice, deviceState),
+                AppSizedBox.widthSm,
+                _buildConnectButton(context, ref, _bestDevice!, deviceState),
               ],
             ),
           ),
           
-          if (devices.length > 1) ...[
-            const SizedBox(height: 8),
+          if (_filteredDevices.length > 1) ...[
+            AppSizedBox.heightSm,
             Text(
-              '${devices.length - 1} other device${devices.length > 2 ? 's' : ''} found nearby',
+              '${_filteredDevices.length - 1} ${_filteredDevices.length > 2 ? AppStrings.otherDevicesFoundMultiple : AppStrings.otherDevicesFound}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
@@ -346,10 +362,10 @@ class DeviceScanningWidget extends ConsumerWidget {
     
     if (isConnected) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: AppBorderRadii.small,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -357,11 +373,11 @@ class DeviceScanningWidget extends ConsumerWidget {
             Icon(
               Icons.check_circle,
               color: Theme.of(context).colorScheme.primary,
-              size: 16,
+              size: AppIconSizes.small,
             ),
-            const SizedBox(width: 4),
+            AppSizedBox.widthXs,
             Text(
-              'Connected',
+              AppStrings.connected,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -376,8 +392,8 @@ class DeviceScanningWidget extends ConsumerWidget {
       onPressed: isConnecting ? null : () => _handleConnect(context, ref, device),
       icon: isConnecting 
           ? SizedBox(
-              width: 16,
-              height: 16,
+              width: AppIconSizes.small,
+              height: AppIconSizes.small,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation<Color>(
@@ -385,15 +401,15 @@ class DeviceScanningWidget extends ConsumerWidget {
                 ),
               ),
             )
-          : const Icon(Icons.link, size: 16),
-      label: Text(isConnecting ? 'Connecting...' : 'Connect'),
+          : const Icon(Icons.link, size: AppIconSizes.small),
+      label: Text(isConnecting ? AppStrings.connecting : AppStrings.connect),
       style: ElevatedButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         minimumSize: Size.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppBorderRadii.small,
         ),
       ),
     );
@@ -411,8 +427,8 @@ class DeviceScanningWidget extends ConsumerWidget {
               Icons.bluetooth,
               color: Theme.of(context).colorScheme.primary,
             ),
-            const SizedBox(width: 8),
-            const Text('Connect to Device'),
+            AppSizedBox.widthSm,
+            const Text(AppStrings.connectToDevice),
           ],
         ),
         content: Column(
@@ -420,24 +436,24 @@ class DeviceScanningWidget extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Connect to this Forma device?',
+              AppStrings.connectToThisDevice,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: 16),
+            AppSizedBox.heightMd,
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: AppEdgeInsets.sm,
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppBorderRadii.medium,
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.fitness_center,
                     color: Theme.of(context).colorScheme.primary,
-                    size: 20,
+                    size: AppIconSizes.medium,
                   ),
-                  const SizedBox(width: 8),
+                  AppSizedBox.widthSm,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,7 +465,7 @@ class DeviceScanningWidget extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'Signal: ${_getSignalStrengthText(device)}',
+                          '${AppStrings.signal}: ${_getSignalStrengthText(device)}',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
@@ -465,7 +481,7 @@ class DeviceScanningWidget extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -476,7 +492,7 @@ class DeviceScanningWidget extends ConsumerWidget {
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Theme.of(context).colorScheme.onPrimary,
             ),
-            child: const Text('Connect'),
+            child: const Text(AppStrings.connect),
           ),
         ],
       ),

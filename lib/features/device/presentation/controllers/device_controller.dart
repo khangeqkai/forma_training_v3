@@ -77,6 +77,25 @@ class DeviceController extends _$DeviceController {
       return;
     }
 
+    // Add timeout wrapper for the entire scan operation
+    try {
+      await _executeWithTimeout(
+        () => _performScan(timeout),
+        timeout ?? BleConstants.scanTimeout,
+        'Scan operation timed out',
+      );
+    } catch (error) {
+      LoggerService.error('DeviceController: Scan operation failed with timeout or error: $error');
+      state = state.copyWith(
+        isLoading: false,
+        isScanning: false,
+        scanState: BleScanState.error,
+        error: _getErrorMessage(error),
+      );
+    }
+  }
+
+  Future<void> _performScan(Duration? timeout) async {
     state = state.copyWith(
       isLoading: true,
       error: null,
@@ -196,71 +215,69 @@ class DeviceController extends _$DeviceController {
       lastConnectionTime: DateTime.now(),
     );
 
-    try {
-      final connectUsecase = ref.read(connectToDeviceUsecaseProvider);
-      
-      // Start connection
-      final result = await connectUsecase.call(device.id);
-      
-      result.fold(
-        (failure) {
-          LoggerService.error('DeviceController: Connection failed - ${failure.message} (Code: ${failure.code})');
-          
+    // Use enhanced error boundary for connection operation
+    await _executeConnectionOperation(
+      'Connection to ${device.name}',
+      () => _performConnection(device),
+    );
+  }
+
+  Future<void> _performConnection(BleDeviceEntity device) async {
+    final connectUsecase = ref.read(connectToDeviceUsecaseProvider);
+    
+    // Start connection
+    final result = await connectUsecase.call(device.id);
+    
+    result.fold(
+      (failure) {
+        LoggerService.error('DeviceController: Connection failed - ${failure.message} (Code: ${failure.code})');
+        
+        // Auto-retry connection for certain errors
+        if (_shouldRetryConnection(failure) && BleConstants.shouldRetry(state.connectionAttempts)) {
+          LoggerService.info('DeviceController: Scheduling connection retry (attempt ${state.connectionAttempts + 1})');
+          _scheduleConnectionRetry(device);
+        } else {
+          // If not retrying, update state to show error
           state = state.copyWith(
             isLoading: false,
             connectionStep: BleConnectionStep.error,
             connectingDevice: null,
             error: _getConnectionErrorMessage(failure),
           );
-          
-          // Auto-retry connection for certain errors
-          if (_shouldRetryConnection(failure) && BleConstants.shouldRetry(state.connectionAttempts)) {
-            LoggerService.info('DeviceController: Scheduling connection retry (attempt ${state.connectionAttempts + 1})');
-            _scheduleConnectionRetry(device);
+        }
+      },
+      (_) {
+        LoggerService.info('DeviceController: Successfully connected to ${device.name}');
+        
+        // Start monitoring connection state FIRST before updating state
+        // This ensures we don't miss any immediate disconnection events
+        _startConnectionMonitoring(device.id);
+        
+        // Update connected devices list using proper immutable pattern
+        final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
+        if (!updatedConnectedDevices.any((d) => d.id == device.id)) {
+          updatedConnectedDevices.add(device.copyWith(isConnected: true));
+        }
+        
+        // Also update discovered devices to show correct connection status
+        final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
+          if (d.id == device.id) {
+            return d.copyWith(isConnected: true);
           }
-        },
-        (_) {
-          LoggerService.info('DeviceController: Successfully connected to ${device.name}');
-          
-          // Start monitoring connection state FIRST before updating state
-          // This ensures we don't miss any immediate disconnection events
-          _startConnectionMonitoring(device.id);
-          
-          // Update connected devices list
-          final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
-          if (!updatedConnectedDevices.any((d) => d.id == device.id)) {
-            updatedConnectedDevices.add(device.copyWith(isConnected: true));
-          }
-          
-          // Also update discovered devices to show correct connection status
-          final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
-            if (d.id == device.id) {
-              return d.copyWith(isConnected: true);
-            }
-            return d;
-          }).toList();
-          
-          state = state.copyWith(
-            isLoading: false,
-            connectionStep: BleConnectionStep.connected,
-            connectingDevice: null,
-            connectedDevices: updatedConnectedDevices,
-            discoveredDevices: updatedDiscoveredDevices,
-            error: null,
-            connectionAttempts: 0, // Reset attempts on successful connection
-          );
-        },
-      );
-      
-    } catch (error) {
-      LoggerService.error('DeviceController: Unexpected connection error - $error');
-      state = state.copyWith(
-        isLoading: false,
-        connectionStep: BleConnectionStep.error,
-        connectingDevice: null,
-        error: 'Unexpected error occurred during connection: ${error.toString()}',
-      );
-    }
+          return d;
+        }).toList();
+        
+        state = state.copyWith(
+          isLoading: false,
+          connectionStep: BleConnectionStep.connected,
+          connectingDevice: null,
+          connectedDevices: updatedConnectedDevices,
+          discoveredDevices: updatedDiscoveredDevices,
+          error: null,
+          connectionAttempts: 0, // Reset attempts on successful connection
+        );
+      },
+    );
   }
 
   Future<void> disconnectDevice(BleDeviceEntity device) async {
@@ -459,8 +476,8 @@ class DeviceController extends _$DeviceController {
           // Device connected - ensure it's in our connected devices list
           final isAlreadyInList = state.connectedDevices.any((d) => d.id == device.id);
           if (!isAlreadyInList) {
-            final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices)
-              ..add(device.copyWith(isConnected: true));
+            final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
+            updatedConnectedDevices.add(device.copyWith(isConnected: true));
             
             // Also update discovered devices to show correct connection status
             final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
@@ -593,6 +610,80 @@ class DeviceController extends _$DeviceController {
   void selectDevice(BleDeviceEntity? device) {
     LoggerService.info('DeviceController: Selected device: ${device?.name ?? 'none'}');
     state = state.copyWith(selectedDevice: device);
+  }
+
+  /// Execute an operation with a timeout
+  Future<T> _executeWithTimeout<T>(
+    Future<T> Function() operation,
+    Duration timeout,
+    String timeoutMessage,
+  ) async {
+    try {
+      return await operation().timeout(
+        timeout,
+        onTimeout: () {
+          throw TimeoutException(timeoutMessage, timeout);
+        },
+      );
+    } on TimeoutException catch (e) {
+      LoggerService.error('DeviceController: Operation timed out: ${e.message}');
+      rethrow;
+    } catch (error) {
+      LoggerService.error('DeviceController: Operation failed: $error');
+      rethrow;
+    }
+  }
+
+  /// Enhanced error boundary for connection operations
+  Future<void> _executeConnectionOperation(
+    String operationName,
+    Future<void> Function() operation,
+    {Duration? timeout}
+  ) async {
+    final operationTimeout = timeout ?? BleConstants.connectionTimeout;
+    
+    try {
+      LoggerService.info('DeviceController: Starting $operationName with ${operationTimeout.inSeconds}s timeout');
+      
+      await _executeWithTimeout(
+        operation,
+        operationTimeout,
+        '$operationName timed out after ${operationTimeout.inSeconds} seconds',
+      );
+      
+      LoggerService.info('DeviceController: $operationName completed successfully');
+    } on TimeoutException catch (e) {
+      LoggerService.error('DeviceController: $operationName timed out: ${e.message}');
+      state = state.copyWith(
+        isLoading: false,
+        connectionStep: BleConnectionStep.error,
+        connectingDevice: null,
+        error: 'Connection timed out. Please try again.',
+      );
+    } catch (error) {
+      LoggerService.error('DeviceController: $operationName failed: $error');
+      state = state.copyWith(
+        isLoading: false,
+        connectionStep: BleConnectionStep.error,
+        connectingDevice: null,
+        error: _getErrorMessage(error),
+      );
+    }
+  }
+
+  /// Enhanced refresh with error handling and timeout
+  Future<void> refreshConnectedDevicesWithTimeout() async {
+    try {
+      await _executeWithTimeout(
+        refreshConnectedDevices,
+        const Duration(seconds: 10),
+        'Refresh connected devices timed out',
+      );
+    } catch (error) {
+      LoggerService.error('DeviceController: Refresh connected devices failed: $error');
+      // Don't update state here since this is typically called on init
+      // Just log the error
+    }
   }
 
   void dispose() {

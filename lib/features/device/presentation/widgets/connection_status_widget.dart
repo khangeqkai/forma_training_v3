@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/entities/device_connection_state.dart';
@@ -17,10 +21,10 @@ class ConnectionStatusWidget extends ConsumerWidget {
     LoggerService.debug('ConnectionStatusWidget: Connection step: ${deviceState.connectionStep}');
     
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppBorderRadii.large,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
         ),
@@ -32,7 +36,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Connection Status',
+                AppStrings.connectionStatus,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
@@ -42,7 +46,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
             ],
           ),
           
-          const SizedBox(height: 16),
+          AppSizedBox.heightMd,
           
           if (deviceState.connectedDevices.isEmpty) ...[
             _buildNoConnectionState(context),
@@ -54,13 +58,13 @@ class ConnectionStatusWidget extends ConsumerWidget {
           
           // Connection progress
           if (deviceState.connectionStep == BleConnectionStep.connecting) ...[
-            const SizedBox(height: 16),
+            AppSizedBox.heightMd,
             _buildConnectionProgress(context, deviceState),
           ],
           
           // Last connection attempt info
           if (deviceState.lastConnectionTime != null) ...[
-            const SizedBox(height: 8),
+            AppSizedBox.heightSm,
             _buildLastConnectionInfo(context, deviceState),
           ],
         ],
@@ -107,15 +111,15 @@ class ConnectionStatusWidget extends ConsumerWidget {
     return Tooltip(
       message: tooltip,
       child: Container(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(AppSpacing.xs),
         decoration: BoxDecoration(
           color: indicatorColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: AppBorderRadii.small,
         ),
         child: Icon(
           indicatorIcon,
           color: indicatorColor,
-          size: 16,
+          size: AppIconSizes.small,
         ),
       ),
     );
@@ -126,19 +130,19 @@ class ConnectionStatusWidget extends ConsumerWidget {
       children: [
         Icon(
           Icons.bluetooth_disabled,
-          size: 32,
+          size: AppIconSizes.extraLarge,
           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
         ),
-        const SizedBox(height: 8),
+        AppSizedBox.heightSm,
         Text(
-          'No devices connected',
+          AppStrings.noDevicesConnected,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
-        const SizedBox(height: 4),
+        AppSizedBox.heightXs,
         Text(
-          'Scan for devices to connect to your Forma device',
+          AppStrings.scanForDevices,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
@@ -150,11 +154,11 @@ class ConnectionStatusWidget extends ConsumerWidget {
 
   Widget _buildConnectedDeviceItem(BuildContext context, WidgetRef ref, BleDeviceEntity device) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.only(bottom: 8),
+      padding: AppEdgeInsets.sm,
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppBorderRadii.medium,
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
         ),
@@ -162,19 +166,19 @@ class ConnectionStatusWidget extends ConsumerWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(AppSpacing.xs),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: AppBorderRadii.small,
             ),
             child: Icon(
               Icons.fitness_center,
               color: Theme.of(context).colorScheme.onPrimary,
-              size: 16,
+              size: AppIconSizes.small,
             ),
           ),
           
-          const SizedBox(width: 12),
+          AppSizedBox.widthSm,
           
           Expanded(
             child: Column(
@@ -202,7 +206,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
             icon: Icon(
               Icons.close,
               color: Theme.of(context).colorScheme.error,
-              size: 18,
+              size: AppIconSizes.small,
             ),
             tooltip: 'Disconnect',
             visualDensity: VisualDensity.compact,
@@ -217,16 +221,16 @@ class ConnectionStatusWidget extends ConsumerWidget {
     if (connectingDevice == null) return const SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppBorderRadii.medium,
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 16,
-            height: 16,
+            width: AppIconSizes.small,
+            height: AppIconSizes.small,
             child: CircularProgressIndicator(
               strokeWidth: 2,
               valueColor: AlwaysStoppedAnimation<Color>(
@@ -235,7 +239,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
             ),
           ),
           
-          const SizedBox(width: 12),
+          AppSizedBox.widthSm,
           
           Expanded(
             child: Column(
@@ -249,7 +253,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
                 ),
                 if (deviceState.connectionAttempts > 1)
                   Text(
-                    'Attempt ${deviceState.connectionAttempts}',
+                    '${AppStrings.attempt} ${deviceState.connectionAttempts}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
@@ -268,13 +272,13 @@ class ConnectionStatusWidget extends ConsumerWidget {
 
     final timeDifference = DateTime.now().difference(lastConnection);
     final timeAgo = timeDifference.inMinutes < 1 
-        ? 'Just now'
+        ? AppStrings.justNow
         : timeDifference.inHours < 1
             ? '${timeDifference.inMinutes}m ago'
             : '${timeDifference.inHours}h ago';
 
     return Text(
-      'Last connection attempt: $timeAgo',
+      '${AppStrings.lastConnectionAttempt}: $timeAgo',
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
       ),
@@ -291,18 +295,18 @@ class ConnectionStatusWidget extends ConsumerWidget {
               Icons.bluetooth_disabled,
               color: Theme.of(context).colorScheme.error,
             ),
-            const SizedBox(width: 8),
-            const Text('Disconnect Device'),
+            AppSizedBox.widthSm,
+            const Text(AppStrings.disconnectDevice),
           ],
         ),
         content: Text(
-          'Are you sure you want to disconnect from "${device.name}"?',
+          '${AppStrings.areYouSureDisconnect} "${device.name}"?',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -313,7 +317,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: const Text('Disconnect'),
+            child: const Text(AppStrings.disconnect),
           ),
         ],
       ),
