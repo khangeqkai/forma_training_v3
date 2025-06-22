@@ -67,9 +67,8 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
           
           LoggerService.debug('BleRemoteDataSource: Found BLE device: $deviceName');
           
-          // TEMPORARY: Show all devices for debugging (normally filter for Forma devices)
-          if (deviceName.isNotEmpty && deviceName != 'Unknown Device') {
-          // if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
+          // Filter for Forma devices
+          if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
             final deviceId = device.remoteId.toString();
             final deviceModel = BleDeviceModel(
               id: deviceId,
@@ -94,7 +93,7 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
         }
         
         if (filteredDevices.isNotEmpty) {
-          LoggerService.info('BleRemoteDataSource: Found ${filteredDevices.length} devices');
+          LoggerService.info('BleRemoteDataSource: Found ${filteredDevices.length} Forma devices');
         }
         
         // Only add to controller if it's not closed and we're still scanning
