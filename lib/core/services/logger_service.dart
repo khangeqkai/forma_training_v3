@@ -3,12 +3,13 @@ import 'package:logger/logger.dart';
 class LoggerService {
   static final Logger _logger = Logger(
     printer: PrettyPrinter(
-      methodCount: 2,
+      methodCount: 0,
       errorMethodCount: 8,
       lineLength: 120,
       colors: true,
       printEmojis: true,
       dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
+      noBoxingByDefault: true,
     ),
   );
   
