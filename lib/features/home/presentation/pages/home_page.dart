@@ -3,6 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import '../../../../widgets/lists_page.dart';
 import '../../../../widgets/list_item_dialog.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/durations.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/config/app_strings.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import 'profile_page.dart';
@@ -47,28 +52,28 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       controller: _advancedDrawerController,
       animationCurve: Curves.easeInOut,
-      animationDuration: const Duration(milliseconds: 300),
+      animationDuration: AppDurations.medium,
       animateChildDecoration: true,
       rtlOpening: false,
       disabledGestures: false,
       childDecoration: BoxDecoration(
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        borderRadius: AppBorderRadii.extraLarge,
         boxShadow: [
           BoxShadow(
             color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.3),
-            blurRadius: 20.0,
-            spreadRadius: 5.0,
+            blurRadius: AppSpacing.lg,
+            spreadRadius: AppSpacing.xs,
             offset: const Offset(-5, 0),
           ),
         ],
       ),
       drawer: SafeArea(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+          padding: AppEdgeInsets.lg,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 20),
+              AppSizedBox.heightLg,
               Text(
                 'Menu',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -76,10 +81,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: AppSpacing.xl),
               _buildMenuItem(
                 icon: Icons.person_outline,
-                title: 'Profile',
+                title: AppStrings.profile,
                 onTap: () {
                   _advancedDrawerController.hideDrawer();
                   Navigator.push(
@@ -88,10 +93,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                   );
                 },
               ),
-              const SizedBox(height: 20),
+              AppSizedBox.heightLg,
               _buildMenuItem(
                 icon: Icons.settings_outlined,
-                title: 'Device Settings',
+                title: AppStrings.deviceSettings,
                 onTap: () {
                   _advancedDrawerController.hideDrawer();
                   Navigator.push(
@@ -100,12 +105,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                   );
                 },
               ),
-              const SizedBox(height: 20),
+              AppSizedBox.heightLg,
               _buildUnitToggleMenuItem(),
-              const SizedBox(height: 20),
+              AppSizedBox.heightLg,
               _buildMenuItem(
                 icon: Icons.logout_outlined,
-                title: 'Sign Out',
+                title: AppStrings.signOut,
                 onTap: () {
                   _advancedDrawerController.hideDrawer();
                   _showSignOutDialog();
@@ -113,7 +118,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
               const Spacer(),
               Text(
-                'Forma Training',
+                AppStrings.appName,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
                 ),
@@ -132,7 +137,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               valueListenable: _advancedDrawerController,
               builder: (_, value, __) {
                 return AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
+                  duration: AppDurations.fast,
                   child: Icon(
                     value.visible ? Icons.clear : Icons.menu,
                     key: ValueKey<bool>(value.visible),
@@ -161,11 +166,11 @@ class _HomePageState extends ConsumerState<HomePage> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppBorderRadii.large,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: AppEdgeInsets.md,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppBorderRadii.large,
           color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
         ),
         child: Row(
@@ -173,9 +178,9 @@ class _HomePageState extends ConsumerState<HomePage> {
             Icon(
               icon,
               color: Theme.of(context).colorScheme.onPrimaryContainer,
-              size: 24,
+              size: AppIconSizes.large,
             ),
-            const SizedBox(width: 16),
+            AppSizedBox.widthMd,
             Text(
               title,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -190,80 +195,76 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Widget _buildUnitToggleMenuItem() {
-    return Consumer(
-      builder: (context, ref, child) {
-        final profileState = ref.watch(profileControllerProvider);
-        final isMetricUnits = profileState.isMetricUnits;
-        
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-          ),
-          child: Column(
+    final profileState = ref.watch(profileControllerProvider);
+    final isMetricUnits = profileState.isMetricUnits;
+    
+    return Container(
+      padding: AppEdgeInsets.md,
+      decoration: BoxDecoration(
+        borderRadius: AppBorderRadii.large,
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+      ),
+      child: Column(
+        children: [
+          // Title row with icon and title
+          Row(
             children: [
-              // Title row with icon and title
-              Row(
-                children: [
-                  Icon(
-                    Icons.straighten,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      'Unit System',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
+              Icon(
+                Icons.straighten,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                size: AppIconSizes.large,
               ),
-              const SizedBox(height: 8),
-              // Toggle row
-              Row(
-                children: [
-                  const SizedBox(width: 40), // Align with text above
-                  Text(
-                    'Imperial',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: !isMetricUnits 
-                          ? Theme.of(context).colorScheme.primary 
-                          : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
-                      fontWeight: !isMetricUnits ? FontWeight.bold : FontWeight.normal,
-                    ),
+              AppSizedBox.widthMd,
+              Expanded(
+                child: Text(
+                  AppStrings.unitSystem,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(width: 8),
-                  Switch.adaptive(
-                    value: isMetricUnits,
-                    onChanged: (value) {
-                      ref.read(profileControllerProvider.notifier).toggleUnits();
-                    },
-                    activeThumbColor: Theme.of(context).colorScheme.primary,
-                    inactiveThumbColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
-                    inactiveTrackColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.2),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Metric',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isMetricUnits 
-                          ? Theme.of(context).colorScheme.primary 
-                          : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
-                      fontWeight: isMetricUnits ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                  const Spacer(),
-                ],
+                ),
               ),
             ],
           ),
-        );
-      },
+          AppSizedBox.heightSm,
+          // Toggle row
+          Row(
+            children: [
+              const SizedBox(width: AppSpacing.xl + AppSpacing.sm), // Align with text above
+              Text(
+                AppStrings.imperial,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: !isMetricUnits 
+                      ? Theme.of(context).colorScheme.primary 
+                      : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                  fontWeight: !isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              AppSizedBox.widthSm,
+              Switch.adaptive(
+                value: isMetricUnits,
+                onChanged: (value) {
+                  ref.read(profileControllerProvider.notifier).toggleUnits();
+                },
+                activeThumbColor: Theme.of(context).colorScheme.primary,
+                inactiveThumbColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                inactiveTrackColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.2),
+              ),
+              AppSizedBox.widthSm,
+              Text(
+                AppStrings.metric,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: isMetricUnits 
+                      ? Theme.of(context).colorScheme.primary 
+                      : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                  fontWeight: isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              const Spacer(),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -276,22 +277,21 @@ class _HomePageState extends ConsumerState<HomePage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Sign Out'),
+          title: const Text(AppStrings.signOut),
           content: const Text('Are you sure you want to sign out?'),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text(AppStrings.cancel),
             ),
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                final container = ProviderScope.containerOf(context);
-                container.read(authControllerProvider.notifier).signOut();
+                ref.read(authControllerProvider.notifier).signOut();
               },
-              child: const Text('Sign Out'),
+              child: const Text(AppStrings.signOut),
             ),
           ],
         );

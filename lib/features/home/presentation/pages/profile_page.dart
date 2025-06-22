@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/config/app_strings.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/widgets/profile_info_card.dart';
@@ -24,7 +26,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   void _loadProfile() {
-    final authState = ref.read(authControllerProvider);
+    final authState = ref.watch(authControllerProvider);
     if (authState.user != null) {
       ref.read(profileControllerProvider.notifier).getProfile(authState.user!.id);
     }
@@ -64,7 +66,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Profile updated successfully!'),
+              content: Text(AppStrings.profileSaved),
               backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           );
@@ -80,7 +82,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(AppStrings.profile),
         backgroundColor: theme.colorScheme.inversePrimary,
       ),
       body: RefreshIndicator(
@@ -123,7 +125,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             isMetricUnits: profileState.isMetricUnits,
             onEdit: _handleEdit,
           ),
-        const SizedBox(height: 16),
+        AppSizedBox.heightMd,
       ],
     );
   }
@@ -133,7 +135,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final theme = Theme.of(context);
     
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: AppEdgeInsets.xl,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -143,14 +145,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             size: 80,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 24),
+          AppSizedBox.heightLg,
           Text(
             'No Profile Found',
             style: theme.textTheme.headlineMedium?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             'Please complete your onboarding process to set up your profile.',
             textAlign: TextAlign.center,
@@ -158,10 +160,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
-          const SizedBox(height: 24),
+          AppSizedBox.heightLg,
           ElevatedButton(
             onPressed: _loadProfile,
-            child: const Text('Refresh'),
+            child: Text(AppStrings.retry),
           ),
         ],
       ),
@@ -172,7 +174,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final theme = Theme.of(context);
     
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: AppEdgeInsets.xl,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -180,9 +182,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           CircularProgressIndicator(
             color: theme.colorScheme.primary,
           ),
-          const SizedBox(height: 24),
+          AppSizedBox.heightLg,
           Text(
-            'Loading Profile...',
+            AppStrings.loading,
             style: theme.textTheme.titleLarge?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
@@ -196,7 +198,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final theme = Theme.of(context);
     
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: AppEdgeInsets.xl,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -206,14 +208,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             size: 80,
             color: theme.colorScheme.error,
           ),
-          const SizedBox(height: 24),
+          AppSizedBox.heightLg,
           Text(
             'Error Loading Profile',
             style: theme.textTheme.headlineMedium?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSizedBox.heightSm,
           Text(
             error,
             textAlign: TextAlign.center,
@@ -221,13 +223,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               color: theme.colorScheme.error,
             ),
           ),
-          const SizedBox(height: 24),
+          AppSizedBox.heightLg,
           ElevatedButton(
             onPressed: () {
               ref.read(profileControllerProvider.notifier).clearError();
               _loadProfile();
             },
-            child: const Text('Try Again'),
+            child: Text(AppStrings.tryAgain),
           ),
         ],
       ),
