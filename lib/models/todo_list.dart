@@ -72,6 +72,11 @@ class TodoList {
         VALUES(uuid(), datetime(), ?, ?)
       RETURNING *
       ''', [name, getUserId()]);
+    
+    if (results.isEmpty) {
+      throw Exception('Failed to create todo list - no data returned');
+    }
+    
     return TodoList.fromRow(results.first);
   }
 
@@ -92,6 +97,11 @@ class TodoList {
   /// Find list item.
   static Future<TodoList> find(id) async {
     final results = await db.get('SELECT * FROM lists WHERE id = ?', [id]);
+    
+    if (results.isEmpty) {
+      throw Exception('Todo list not found with id: $id');
+    }
+    
     return TodoList.fromRow(results);
   }
 
@@ -103,6 +113,11 @@ class TodoList {
         VALUES(uuid(), datetime(), FALSE, ?, ?, ?)
       RETURNING *
     ''', [id, description, getUserId()]);
+    
+    if (results.isEmpty) {
+      throw Exception('Failed to add todo item - no data returned');
+    }
+    
     return TodoItem.fromRow(results.first);
   }
 }
