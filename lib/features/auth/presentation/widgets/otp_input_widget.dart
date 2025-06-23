@@ -138,7 +138,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
       child: ElevatedButton(
         onPressed: authState.isLoading ? null : _handleVerifyOtp,
         style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
+          shape: const RoundedRectangleBorder(
             borderRadius: AppBorderRadii.large,
           ),
           elevation: 0,

@@ -61,7 +61,7 @@ class OtpNavigationSection extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              const Icon(
                 Icons.arrow_back,
                 size: AppIconSizes.small,
               ),

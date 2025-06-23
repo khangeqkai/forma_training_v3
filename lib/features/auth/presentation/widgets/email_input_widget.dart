@@ -47,7 +47,7 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
             decoration: InputDecoration(
               labelText: AppStrings.email,
               hintText: AppStrings.enterEmailAddress,
-              border: OutlineInputBorder(
+              border: const OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
               ),
               enabledBorder: OutlineInputBorder(
@@ -76,13 +76,13 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
                   width: 2,
                 ),
               ),
-              prefixIcon: Icon(
+              prefixIcon: const Icon(
                 Icons.email_outlined,
                 size: AppIconSizes.large,
               ),
               suffixIcon: _emailController.text.isNotEmpty
                   ? IconButton(
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.clear,
                         size: AppIconSizes.medium,
                       ),
@@ -106,7 +106,7 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
             child: ElevatedButton(
               onPressed: authState.isLoading ? null : _handleSendOtp,
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
+                shape: const RoundedRectangleBorder(
                   borderRadius: AppBorderRadii.large,
                 ),
                 elevation: 0,

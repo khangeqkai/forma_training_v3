@@ -71,7 +71,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppStrings.profileSaved),
+              content: const Text(AppStrings.profileSaved),
               backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           );
@@ -87,7 +87,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.profile),
+        title: const Text(AppStrings.profile),
         backgroundColor: theme.colorScheme.inversePrimary,
       ),
       body: RefreshIndicator(
@@ -168,7 +168,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           AppSizedBox.heightLg,
           ElevatedButton(
             onPressed: _loadProfile,
-            child: Text(AppStrings.retry),
+            child: const Text(AppStrings.retry),
           ),
         ],
       ),
@@ -234,7 +234,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ref.read(profileControllerProvider.notifier).clearError();
               _loadProfile();
             },
-            child: Text(AppStrings.tryAgain),
+            child: const Text(AppStrings.tryAgain),
           ),
         ],
       ),
