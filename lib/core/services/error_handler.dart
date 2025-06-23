@@ -191,13 +191,13 @@ class ErrorHandler {
       LoggerService.info('ErrorHandler: Operation completed successfully${operationName != null ? ' ($operationName)' : ''}');
       return result;
     } on SocketException catch (e, stackTrace) {
-      final errorCode = 'network_error';
+      const errorCode = 'network_error';
       final message = getUserFriendlyMessage(errorCode);
       LoggerService.error('ErrorHandler: Network error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
       onError?.call(errorCode, message);
       rethrow;
     } on TimeoutException catch (e, stackTrace) {
-      final errorCode = 'timeout';
+      const errorCode = 'timeout';
       final message = getUserFriendlyMessage(errorCode);
       LoggerService.error('ErrorHandler: Timeout error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
       onError?.call(errorCode, message);
@@ -209,7 +209,7 @@ class ErrorHandler {
       onError?.call(errorCode, message);
       rethrow;
     } catch (e, stackTrace) {
-      final errorCode = 'unknown';
+      const errorCode = 'unknown';
       final message = getUserFriendlyMessage(errorCode, e.toString());
       LoggerService.error('ErrorHandler: Unexpected error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
       onError?.call(errorCode, message);

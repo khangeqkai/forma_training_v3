@@ -258,59 +258,8 @@ class AuthController extends _$AuthController {
   }
   
   
-  String _getOtpErrorMessage() {
-    final attempts = state.failedOtpAttempts + 1; // +1 because we increment after this is called
-    if (attempts >= 3) {
-      return 'Code incorrect. Check your email for the 6-digit verification code';
-    } else if (attempts == 2) {
-      return 'Code incorrect. ${6 - attempts} attempts remaining';
-    }
-    return 'Incorrect code. Please try again';
-  }
   
-  String _getRateLimitMessage(String? originalMessage) {
-    final waitTime = _extractWaitTime(originalMessage);
-    if (waitTime != null) {
-      return 'Too many attempts. Please wait $waitTime before trying again';
-    }
-    
-    // Check if we have rate limit info in state
-    final rateLimitUntil = state.rateLimitUntil;
-    if (rateLimitUntil != null) {
-      final remaining = rateLimitUntil.difference(DateTime.now()).inMinutes;
-      if (remaining > 0) {
-        return 'Too many attempts. Please wait $remaining minute${remaining > 1 ? 's' : ''} before trying again';
-      }
-    }
-    
-    return 'Too many attempts. Please wait a few minutes before trying again';
-  }
   
-  String? _extractWaitTime(String? message) {
-    if (message == null) return null;
-    
-    // Try to extract wait time from Supabase error messages
-    final patterns = [
-      RegExp(r'(\d+)\s*minutes?'),
-      RegExp(r'(\d+)\s*seconds?'),
-      RegExp(r'(\d+)\s*mins?'),
-      RegExp(r'(\d+)\s*secs?'),
-    ];
-    
-    for (final pattern in patterns) {
-      final match = pattern.firstMatch(message.toLowerCase());
-      if (match != null) {
-        final number = match.group(1);
-        if (message.toLowerCase().contains('minute') || message.toLowerCase().contains('min')) {
-          return '$number minute${number != '1' ? 's' : ''}';
-        } else {
-          return '$number second${number != '1' ? 's' : ''}';
-        }
-      }
-    }
-    
-    return null;
-  }
   
   void _trackFailedAttempt(String attemptType) {
     final now = DateTime.now();
