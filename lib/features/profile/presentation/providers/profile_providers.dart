@@ -2,10 +2,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/infrastructure_providers.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
+import '../../data/datasources/profile_local_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../data/repositories/settings_repository_impl.dart';
+import '../../data/datasources/climbing_grade_datasource.dart';
+import '../../data/repositories/climbing_grade_repository_impl.dart';
+import '../../domain/repositories/climbing_grade_repository.dart';
 import '../../domain/usecases/create_profile_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
@@ -20,9 +24,18 @@ ProfileRemoteDataSource profileRemoteDataSource(Ref ref) {
 }
 
 @riverpod
+ProfileLocalDataSource profileLocalDataSource(Ref ref) {
+  return ProfileLocalDataSourceImpl();
+}
+
+@riverpod
 ProfileRepository profileRepository(Ref ref) {
   final remoteDataSource = ref.watch(profileRemoteDataSourceProvider);
-  return ProfileRepositoryImpl(remoteDataSource);
+  final localDataSource = ref.watch(profileLocalDataSourceProvider);
+  return ProfileRepositoryImpl(
+    remoteDataSource: remoteDataSource,
+    localDataSource: localDataSource,
+  );
 }
 
 @riverpod
@@ -52,4 +65,15 @@ CheckOnboardingCompleteUsecase checkOnboardingCompleteUsecase(Ref ref) {
 @riverpod
 SettingsRepository settingsRepository(Ref ref) {
   return SettingsRepositoryImpl();
+}
+
+@riverpod
+ClimbingGradeDataSource climbingGradeDataSource(Ref ref) {
+  return ClimbingGradeDataSourceImpl();
+}
+
+@riverpod
+ClimbingGradeRepository climbingGradeRepository(Ref ref) {
+  final dataSource = ref.watch(climbingGradeDataSourceProvider);
+  return ClimbingGradeRepositoryImpl(dataSource: dataSource);
 }

@@ -3,14 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../domain/entities/climbing_grade_entity.dart';
+import '../widgets/climbing_grade_selector_widget.dart';
+import '../widgets/name_input_widget.dart';
 
 class ProfileEditForm extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
   final bool isMetricUnits;
-  final Function(double weight, double height) onSave;
+  final Function(String name, double weight, double height, ClimbingType? climbingType, String? climbingScale, String? climbingGrade) onSave;
   final VoidCallback onCancel;
 
   const ProfileEditForm({
@@ -27,10 +29,16 @@ class ProfileEditForm extends ConsumerStatefulWidget {
 
 class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
   final _formKey = GlobalKey<FormState>();
+  final _nameFormKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
   final _weightController = TextEditingController();
   final _heightController = TextEditingController();
   final _feetController = TextEditingController();
   final _inchesController = TextEditingController();
+  
+  ClimbingType? _climbingType;
+  String? _climbingScale;
+  String? _climbingGrade;
 
   @override
   void initState() {
@@ -39,6 +47,8 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
   }
 
   void _initializeControllers() {
+    _nameController.text = widget.profile.name;
+    
     if (widget.isMetricUnits) {
       _weightController.text = widget.profile.weightKg.toStringAsFixed(1);
       _heightController.text = widget.profile.heightCm.toStringAsFixed(0);
@@ -50,10 +60,16 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
       _feetController.text = heightImperial.feet.toString();
       _inchesController.text = heightImperial.inches.toString();
     }
+    
+    // Initialize climbing grade values
+    _climbingType = widget.profile.climbingType;
+    _climbingScale = widget.profile.climbingScale;
+    _climbingGrade = widget.profile.climbingGrade;
   }
 
   @override
   void dispose() {
+    _nameController.dispose();
     _weightController.dispose();
     _heightController.dispose();
     _feetController.dispose();
@@ -62,7 +78,9 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
   }
 
   void _handleSave() {
-    if (_formKey.currentState?.validate() ?? false) {
+    if ((_formKey.currentState?.validate() ?? false) && 
+        (_nameFormKey.currentState?.validate() ?? false)) {
+      final name = _nameController.text.trim();
       double weight;
       double height;
 
@@ -70,16 +88,30 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
         weight = double.tryParse(_weightController.text) ?? widget.profile.weightKg;
         height = double.tryParse(_heightController.text) ?? widget.profile.heightCm;
       } else {
-        // Convert from imperial to metric
-        weight = UnitConversionService.lbsToKg(double.tryParse(_weightController.text) ?? widget.profile.weightLbs);
+        // Convert from imperial to metric using service
+        final weightLbs = double.tryParse(_weightController.text) ?? UnitConversionService.kgToLbs(widget.profile.weightKg);
+        weight = UnitConversionService.lbsToKg(weightLbs);
         
         final feet = int.tryParse(_feetController.text) ?? 0;
         final inches = int.tryParse(_inchesController.text) ?? 0;
         height = UnitConversionService.feetAndInchesToCm(feet, inches);
       }
 
-      widget.onSave(weight, height);
+      widget.onSave(name, weight, height, _climbingType, _climbingScale, _climbingGrade);
     }
+  }
+
+  Widget _buildNameField(BuildContext context) {
+    return NameInputWidget(
+      formKey: _nameFormKey,
+      initialValue: widget.profile.name,
+      onNameChanged: (name) {
+        // Update the controller when name changes
+        if (_nameController.text != name) {
+          _nameController.text = name;
+        }
+      },
+    );
   }
 
   @override
@@ -124,11 +156,13 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                 ],
               ),
               AppSizedBox.heightLg,
+              _buildNameField(context),
+              AppSizedBox.heightMd,
               _buildWeightField(context),
               AppSizedBox.heightMd,
               _buildHeightField(context),
-              AppSizedBox.heightMd,
-              _buildCurrentValuesInfo(context),
+              AppSizedBox.heightLg,
+              _buildClimbingGradeSection(context),
             ],
           ),
         ),
@@ -294,40 +328,32 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
     }
   }
 
-  Widget _buildCurrentValuesInfo(BuildContext context) {
+
+  Widget _buildClimbingGradeSection(BuildContext context) {
     final theme = Theme.of(context);
-    
-    return Container(
-      padding: AppEdgeInsets.sm,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: AppBorderRadii.medium,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Current Values',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              fontWeight: FontWeight.w500,
-            ),
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Climbing Grade',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w500,
           ),
-          AppSizedBox.heightXs,
-          Text(
-            '${AppStrings.weight}: ${UnitConversionService.formatWeight(widget.profile.weightKg, widget.isMetricUnits)}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-            ),
-          ),
-          Text(
-            '${AppStrings.height}: ${UnitConversionService.formatHeight(widget.profile.heightCm, widget.isMetricUnits)}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-            ),
-          ),
-        ],
-      ),
+        ),
+        AppSizedBox.heightSm,
+        ClimbingGradeSelectorWidget(
+          initialClimbingType: _climbingType,
+          initialScale: _climbingScale,
+          initialGrade: _climbingGrade,
+          onClimbingTypeChanged: (type) => setState(() => _climbingType = type),
+          onScaleChanged: (scale) => setState(() => _climbingScale = scale),
+          onGradeChanged: (grade) => setState(() => _climbingGrade = grade),
+          allowUnknown: false, // No "I don't know" option in edit mode
+        ),
+      ],
     );
   }
+
 }

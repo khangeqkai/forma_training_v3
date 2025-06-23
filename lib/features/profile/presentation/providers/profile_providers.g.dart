@@ -26,7 +26,27 @@ final profileRemoteDataSourceProvider =
 // ignore: unused_element
 typedef ProfileRemoteDataSourceRef
     = AutoDisposeProviderRef<ProfileRemoteDataSource>;
-String _$profileRepositoryHash() => r'80ff30ea97624daea87d2e6947abc235d39ba25c';
+String _$profileLocalDataSourceHash() =>
+    r'0470d13ca0d3cad3b685ded3efd9155da9dca3da';
+
+/// See also [profileLocalDataSource].
+@ProviderFor(profileLocalDataSource)
+final profileLocalDataSourceProvider =
+    AutoDisposeProvider<ProfileLocalDataSource>.internal(
+  profileLocalDataSource,
+  name: r'profileLocalDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$profileLocalDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ProfileLocalDataSourceRef
+    = AutoDisposeProviderRef<ProfileLocalDataSource>;
+String _$profileRepositoryHash() => r'b6df860e13b834617b37a13d91c5725a971236f4';
 
 /// See also [profileRepository].
 @ProviderFor(profileRepository)
@@ -139,5 +159,45 @@ final settingsRepositoryProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef SettingsRepositoryRef = AutoDisposeProviderRef<SettingsRepository>;
+String _$climbingGradeDataSourceHash() =>
+    r'2e5f1717ffc81416353f38ff4d3ee45de743580e';
+
+/// See also [climbingGradeDataSource].
+@ProviderFor(climbingGradeDataSource)
+final climbingGradeDataSourceProvider =
+    AutoDisposeProvider<ClimbingGradeDataSource>.internal(
+  climbingGradeDataSource,
+  name: r'climbingGradeDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$climbingGradeDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ClimbingGradeDataSourceRef
+    = AutoDisposeProviderRef<ClimbingGradeDataSource>;
+String _$climbingGradeRepositoryHash() =>
+    r'cc3540ed7da31f3a39aa7a7be2e19e6e91c04af3';
+
+/// See also [climbingGradeRepository].
+@ProviderFor(climbingGradeRepository)
+final climbingGradeRepositoryProvider =
+    AutoDisposeProvider<ClimbingGradeRepository>.internal(
+  climbingGradeRepository,
+  name: r'climbingGradeRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$climbingGradeRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ClimbingGradeRepositoryRef
+    = AutoDisposeProviderRef<ClimbingGradeRepository>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

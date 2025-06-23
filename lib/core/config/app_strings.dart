@@ -130,6 +130,11 @@ class AppStrings {
   static const String enterFeet = 'Feet';
   static const String enterInches = 'Inches';
   
+  // Climbing grades
+  static const String selectType = 'Select type';
+  static const String selectScale = 'Select scale';
+  static const String failedToLoadGrades = 'Failed to load climbing grades';
+  
   // Private constructor to prevent instantiation
   const AppStrings._();
 }
