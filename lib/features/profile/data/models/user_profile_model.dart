@@ -61,19 +61,30 @@ extension UserProfileModelX on UserProfileModel {
     updatedAt: entity.updatedAt,
   );
 
-  static UserProfileModel fromRow(sqlite.Row row) => UserProfileModel(
-    id: row['id'],
-    userId: row['user_id'],
-    name: row['name'],
-    dateOfBirth: DateTime.parse(row['date_of_birth']),
-    gender: row['gender'],
-    weightKg: (row['weight_kg'] as num).toDouble(),
-    heightCm: (row['height_cm'] as num).toDouble(),
-    climbingType: row['climbing_type'],
-    climbingScale: row['climbing_scale'],
-    climbingGrade: row['climbing_grade'],
-    onboardComplete: row['onboard_complete'] == 1,
-    createdAt: DateTime.parse(row['created_at']),
-    updatedAt: DateTime.parse(row['updated_at']),
-  );
+  static UserProfileModel fromRow(sqlite.Row row) {
+    // Helper function to safely get values from row
+    T? safeGet<T>(String key) {
+      try {
+        return row[key] as T?;
+      } catch (e) {
+        throw Exception('Missing or invalid column "$key" in profile row. Available columns: ${row.keys.toList()}');
+      }
+    }
+    
+    return UserProfileModel(
+      id: safeGet<String>('id') ?? '',
+      userId: safeGet<String>('user_id') ?? '',
+      name: safeGet<String>('name') ?? '',
+      dateOfBirth: DateTime.parse(safeGet<String>('date_of_birth') ?? DateTime.now().toIso8601String()),
+      gender: safeGet<String>('gender') ?? '',
+      weightKg: (safeGet<num>('weight_kg') ?? 70.0).toDouble(),
+      heightCm: (safeGet<num>('height_cm') ?? 170.0).toDouble(),
+      climbingType: safeGet<String>('climbing_type'),
+      climbingScale: safeGet<String>('climbing_scale'),
+      climbingGrade: safeGet<String>('climbing_grade'),
+      onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,
+      createdAt: DateTime.parse(safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
+      updatedAt: DateTime.parse(safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+    );
+  }
 }
