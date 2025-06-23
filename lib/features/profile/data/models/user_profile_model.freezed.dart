@@ -31,6 +31,12 @@ mixin _$UserProfileModel {
   double get weightKg => throw _privateConstructorUsedError;
   @JsonKey(name: 'height_cm')
   double get heightCm => throw _privateConstructorUsedError;
+  @JsonKey(name: 'climbing_type')
+  String? get climbingType => throw _privateConstructorUsedError;
+  @JsonKey(name: 'climbing_scale')
+  String? get climbingScale => throw _privateConstructorUsedError;
+  @JsonKey(name: 'climbing_grade')
+  String? get climbingGrade => throw _privateConstructorUsedError;
   @JsonKey(name: 'onboard_complete')
   bool get onboardComplete => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
@@ -62,6 +68,9 @@ abstract class $UserProfileModelCopyWith<$Res> {
       String gender,
       @JsonKey(name: 'weight_kg') double weightKg,
       @JsonKey(name: 'height_cm') double heightCm,
+      @JsonKey(name: 'climbing_type') String? climbingType,
+      @JsonKey(name: 'climbing_scale') String? climbingScale,
+      @JsonKey(name: 'climbing_grade') String? climbingGrade,
       @JsonKey(name: 'onboard_complete') bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
@@ -89,6 +98,9 @@ class _$UserProfileModelCopyWithImpl<$Res, $Val extends UserProfileModel>
     Object? gender = null,
     Object? weightKg = null,
     Object? heightCm = null,
+    Object? climbingType = freezed,
+    Object? climbingScale = freezed,
+    Object? climbingGrade = freezed,
     Object? onboardComplete = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -122,6 +134,18 @@ class _$UserProfileModelCopyWithImpl<$Res, $Val extends UserProfileModel>
           ? _value.heightCm
           : heightCm // ignore: cast_nullable_to_non_nullable
               as double,
+      climbingType: freezed == climbingType
+          ? _value.climbingType
+          : climbingType // ignore: cast_nullable_to_non_nullable
+              as String?,
+      climbingScale: freezed == climbingScale
+          ? _value.climbingScale
+          : climbingScale // ignore: cast_nullable_to_non_nullable
+              as String?,
+      climbingGrade: freezed == climbingGrade
+          ? _value.climbingGrade
+          : climbingGrade // ignore: cast_nullable_to_non_nullable
+              as String?,
       onboardComplete: null == onboardComplete
           ? _value.onboardComplete
           : onboardComplete // ignore: cast_nullable_to_non_nullable
@@ -154,6 +178,9 @@ abstract class _$$UserProfileModelImplCopyWith<$Res>
       String gender,
       @JsonKey(name: 'weight_kg') double weightKg,
       @JsonKey(name: 'height_cm') double heightCm,
+      @JsonKey(name: 'climbing_type') String? climbingType,
+      @JsonKey(name: 'climbing_scale') String? climbingScale,
+      @JsonKey(name: 'climbing_grade') String? climbingGrade,
       @JsonKey(name: 'onboard_complete') bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
@@ -179,6 +206,9 @@ class __$$UserProfileModelImplCopyWithImpl<$Res>
     Object? gender = null,
     Object? weightKg = null,
     Object? heightCm = null,
+    Object? climbingType = freezed,
+    Object? climbingScale = freezed,
+    Object? climbingGrade = freezed,
     Object? onboardComplete = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -212,6 +242,18 @@ class __$$UserProfileModelImplCopyWithImpl<$Res>
           ? _value.heightCm
           : heightCm // ignore: cast_nullable_to_non_nullable
               as double,
+      climbingType: freezed == climbingType
+          ? _value.climbingType
+          : climbingType // ignore: cast_nullable_to_non_nullable
+              as String?,
+      climbingScale: freezed == climbingScale
+          ? _value.climbingScale
+          : climbingScale // ignore: cast_nullable_to_non_nullable
+              as String?,
+      climbingGrade: freezed == climbingGrade
+          ? _value.climbingGrade
+          : climbingGrade // ignore: cast_nullable_to_non_nullable
+              as String?,
       onboardComplete: null == onboardComplete
           ? _value.onboardComplete
           : onboardComplete // ignore: cast_nullable_to_non_nullable
@@ -239,6 +281,9 @@ class _$UserProfileModelImpl implements _UserProfileModel {
       required this.gender,
       @JsonKey(name: 'weight_kg') required this.weightKg,
       @JsonKey(name: 'height_cm') required this.heightCm,
+      @JsonKey(name: 'climbing_type') this.climbingType,
+      @JsonKey(name: 'climbing_scale') this.climbingScale,
+      @JsonKey(name: 'climbing_grade') this.climbingGrade,
       @JsonKey(name: 'onboard_complete') required this.onboardComplete,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
@@ -265,6 +310,15 @@ class _$UserProfileModelImpl implements _UserProfileModel {
   @JsonKey(name: 'height_cm')
   final double heightCm;
   @override
+  @JsonKey(name: 'climbing_type')
+  final String? climbingType;
+  @override
+  @JsonKey(name: 'climbing_scale')
+  final String? climbingScale;
+  @override
+  @JsonKey(name: 'climbing_grade')
+  final String? climbingGrade;
+  @override
   @JsonKey(name: 'onboard_complete')
   final bool onboardComplete;
   @override
@@ -276,7 +330,7 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
   @override
   String toString() {
-    return 'UserProfileModel(id: $id, userId: $userId, name: $name, dateOfBirth: $dateOfBirth, gender: $gender, weightKg: $weightKg, heightCm: $heightCm, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserProfileModel(id: $id, userId: $userId, name: $name, dateOfBirth: $dateOfBirth, gender: $gender, weightKg: $weightKg, heightCm: $heightCm, climbingType: $climbingType, climbingScale: $climbingScale, climbingGrade: $climbingGrade, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -294,6 +348,12 @@ class _$UserProfileModelImpl implements _UserProfileModel {
                 other.weightKg == weightKg) &&
             (identical(other.heightCm, heightCm) ||
                 other.heightCm == heightCm) &&
+            (identical(other.climbingType, climbingType) ||
+                other.climbingType == climbingType) &&
+            (identical(other.climbingScale, climbingScale) ||
+                other.climbingScale == climbingScale) &&
+            (identical(other.climbingGrade, climbingGrade) ||
+                other.climbingGrade == climbingGrade) &&
             (identical(other.onboardComplete, onboardComplete) ||
                 other.onboardComplete == onboardComplete) &&
             (identical(other.createdAt, createdAt) ||
@@ -304,8 +364,21 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, userId, name, dateOfBirth,
-      gender, weightKg, heightCm, onboardComplete, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      userId,
+      name,
+      dateOfBirth,
+      gender,
+      weightKg,
+      heightCm,
+      climbingType,
+      climbingScale,
+      climbingGrade,
+      onboardComplete,
+      createdAt,
+      updatedAt);
 
   /// Create a copy of UserProfileModel
   /// with the given fields replaced by the non-null parameter values.
@@ -333,6 +406,9 @@ abstract class _UserProfileModel implements UserProfileModel {
       required final String gender,
       @JsonKey(name: 'weight_kg') required final double weightKg,
       @JsonKey(name: 'height_cm') required final double heightCm,
+      @JsonKey(name: 'climbing_type') final String? climbingType,
+      @JsonKey(name: 'climbing_scale') final String? climbingScale,
+      @JsonKey(name: 'climbing_grade') final String? climbingGrade,
       @JsonKey(name: 'onboard_complete') required final bool onboardComplete,
       @JsonKey(name: 'created_at') required final DateTime createdAt,
       @JsonKey(name: 'updated_at')
@@ -359,6 +435,15 @@ abstract class _UserProfileModel implements UserProfileModel {
   @override
   @JsonKey(name: 'height_cm')
   double get heightCm;
+  @override
+  @JsonKey(name: 'climbing_type')
+  String? get climbingType;
+  @override
+  @JsonKey(name: 'climbing_scale')
+  String? get climbingScale;
+  @override
+  @JsonKey(name: 'climbing_grade')
+  String? get climbingGrade;
   @override
   @JsonKey(name: 'onboard_complete')
   bool get onboardComplete;

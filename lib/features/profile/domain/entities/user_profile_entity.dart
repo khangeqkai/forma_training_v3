@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'climbing_grade_entity.dart';
 
 part 'user_profile_entity.freezed.dart';
 
@@ -12,6 +13,9 @@ class UserProfileEntity with _$UserProfileEntity {
     required Gender gender,
     required double weightKg,
     required double heightCm,
+    ClimbingType? climbingType,
+    String? climbingScale,
+    String? climbingGrade,
     required bool onboardComplete,
     required DateTime createdAt,
     required DateTime updatedAt,
