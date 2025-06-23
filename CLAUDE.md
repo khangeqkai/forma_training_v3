@@ -198,3 +198,97 @@ The home page drawer contains these items in order:
 - **SettingsService** - Centralized service for all app preferences
 - **Controller integration** - Controllers should load preferences on init and save on change
 - **Real-time updates** - Settings changes should immediately update UI across entire app
+
+## CRITICAL: PowerSync Offline-First Architecture
+
+### Our App is Offline-First Using PowerSync + Supabase
+This app uses **PowerSync for offline-first data access** with Supabase as the cloud backend. This is NOT a traditional network-dependent app.
+
+### The PowerSync Pattern (MUST FOLLOW)
+✅ **Correct Pattern:** Presentation → Domain → Data → PowerSync Local DB → Auto Sync to Supabase
+❌ **NEVER DO:** Presentation → Domain → Data → Direct Supabase API calls
+
+### PowerSync Requirements for All New Features
+
+#### 1. Add Tables to PowerSync Schema
+```dart
+// In lib/models/schema.dart - ALWAYS add new tables here first
+const Table('your_table', [
+  Column.text('user_id'),
+  Column.text('name'),
+  Column.text('created_at'),
+  // ... other columns
+], indexes: [
+  Index('user_id', [IndexedColumn('user_id')])
+])
+```
+
+#### 2. Create BOTH Local and Remote Data Sources
+- **ProfileLocalDataSource** - Uses PowerSync local database (db.execute, db.get, db.watch)
+- **ProfileRemoteDataSource** - Uses Supabase client (for PowerSync sync, not direct app usage)
+
+#### 3. Repository Uses Local Data Source ONLY
+```dart
+// ✅ CORRECT: Offline-first approach
+final result = await localDataSource.getProfile(userId);
+
+// ❌ WRONG: Network-dependent approach
+final result = await remoteDataSource.getProfile(userId);
+```
+
+#### 4. Handle DateTime Objects Correctly
+```dart
+// ✅ CORRECT: Convert to string for SQLite storage
+profile.dateOfBirth.toIso8601String()
+
+// ❌ WRONG: DateTime objects can't be stored in SQLite
+profile.dateOfBirth
+```
+
+#### 5. Update PowerSync Sync Rules
+```yaml
+# Always add sync rules for new tables in PowerSync dashboard
+your_feature:
+  parameters: select request.user_id() as user_id
+  data:
+    - select * from your_table where user_id = bucket.user_id
+```
+
+### PowerSync Benefits
+- **Instant Data Access** - No loading screens for cached data
+- **Offline Functionality** - App works completely without internet
+- **Automatic Sync** - Data syncs automatically when online
+- **Real-time Updates** - Live data streaming with db.watch()
+- **Conflict Resolution** - PowerSync handles sync conflicts automatically
+
+### Common PowerSync Mistakes to Avoid
+
+#### "Failed to update profile - DateTime" Error
+**Problem:** DateTime objects can't be stored directly in SQLite
+**Fix:** Always use `.toIso8601String()` when storing DateTime in PowerSync
+
+#### "Error loading profile" When Offline
+**Problem:** Repository is using remote data source instead of local
+**Fix:** Repository should use localDataSource for all read operations
+
+#### "Provider not found for LocalDataSource"
+**Problem:** Forgot to add local data source provider
+**Fix:** Add @riverpod provider for LocalDataSource in providers file
+
+#### PowerSync Sync Errors in Logs
+**Normal:** Sync errors when offline are expected - PowerSync retries automatically
+**Action:** Ignore "Failed host lookup" errors when testing offline functionality
+
+### PowerSync Data Flow
+1. **Write Operations:** App → Local PowerSync DB → Background sync to Supabase
+2. **Read Operations:** App → Local PowerSync DB (instant, even offline)
+3. **Real-time:** PowerSync streams changes from Supabase → Local DB → App UI updates
+4. **Offline:** All operations work with local database, sync when connection restored
+
+### Key Files for PowerSync Integration
+- **Schema:** `/lib/models/schema.dart` - Define all tables here
+- **Local DataSource:** `/lib/features/*/data/datasources/*_local_datasource.dart`
+- **Global DB:** `/lib/powersync.dart` - Contains global `db` instance
+- **Sync Rules:** PowerSync dashboard - Define what data syncs per user
+
+Remember: **PowerSync is not just an add-on, it's the core data architecture.** Every new feature MUST use this pattern to maintain offline-first functionality.

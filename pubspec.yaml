@@ -47,6 +47,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   
+  assets:
+    - bouldering_grades_scales.csv
+    - sport_climbing_grades_scales.csv
+  
   fonts:
     - family: Outfit
       fonts:

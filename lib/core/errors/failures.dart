@@ -34,6 +34,10 @@ class ProfileFailure extends Failure {
   const ProfileFailure(super.message, super.code);
 }
 
+class DatabaseFailure extends Failure {
+  const DatabaseFailure(super.message, super.code);
+}
+
 class ValidationFailure extends Failure {
   const ValidationFailure(super.message, super.code);
 }
