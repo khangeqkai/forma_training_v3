@@ -6,6 +6,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/widgets/profile_info_card.dart';
 import '../../../profile/presentation/widgets/profile_edit_form.dart';
+import '../../../profile/domain/entities/climbing_grade_entity.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -44,16 +45,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     });
   }
 
-  void _handleSave(double weight, double height) async {
+  void _handleSave(String name, double weight, double height, ClimbingType? climbingType, String? climbingScale, String? climbingGrade) async {
     final profileState = ref.read(profileControllerProvider);
     
     if (profileState.profile != null) {
       await ref.read(profileControllerProvider.notifier).updateProfile(
         profile: profileState.profile!,
+        name: name,
         weight: weight,
         height: height,
         isWeightMetric: true, // ProfileEditForm always returns metric values
         isHeightMetric: true, // ProfileEditForm always returns metric values
+        climbingType: climbingType,
+        climbingScale: climbingScale,
+        climbingGrade: climbingGrade,
       );
       
       // Check if update was successful

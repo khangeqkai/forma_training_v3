@@ -81,6 +81,15 @@ class ProfileInfoCard extends ConsumerWidget {
               UnitConverter.formatHeight(profile.heightCm, isMetricUnits),
               Icons.height,
             ),
+            if (profile.climbingType != null) ...[
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                context,
+                'Climbing Grade',
+                _formatClimbingGrade(profile),
+                Icons.terrain,
+              ),
+            ],
           ],
         ),
       ),
@@ -122,4 +131,21 @@ class ProfileInfoCard extends ConsumerWidget {
     );
   }
 
+  String _formatClimbingGrade(UserProfileEntity profile) {
+    if (profile.climbingType == null || 
+        profile.climbingScale == null || 
+        profile.climbingGrade == null) {
+      return "Not set";
+    }
+    
+    final climbingType = profile.climbingType!.displayName;
+    final scale = profile.climbingScale!;
+    final grade = profile.climbingGrade!;
+    
+    if (scale == "I don't know" || grade == "I don't know") {
+      return "I don't know";
+    }
+    
+    return '$climbingType: $grade ($scale)';
+  }
 }

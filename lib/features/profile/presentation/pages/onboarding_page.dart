@@ -13,6 +13,8 @@ import '../widgets/date_of_birth_widget.dart';
 import '../widgets/gender_selector_widget.dart';
 import '../widgets/physical_stats_widget.dart';
 import '../widgets/unit_toggle_widget.dart';
+import '../widgets/climbing_grade_selector_widget.dart';
+import '../../domain/entities/climbing_grade_entity.dart';
 
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
@@ -31,6 +33,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Gender _gender = const Gender.male();
   double _weight = AppDefaults.weightKg;
   double _height = AppDefaults.heightCm;
+  ClimbingType? _climbingType = const ClimbingType.bouldering();
+  String? _climbingScale;
+  String? _climbingGrade;
 
   final _nameFormKey = GlobalKey<FormState>();
   final _dobFormKey = GlobalKey<FormState>();
@@ -72,6 +77,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 _buildGenderStep(),
                 _buildUnitsStep(),
                 _buildPhysicalStatsStep(),
+                _buildClimbingGradeStep(),
               ],
             ),
           ),
@@ -87,12 +93,12 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     return Container(
       padding: AppEdgeInsets.md,
       child: Row(
-        children: List.generate(5, (index) {
+        children: List.generate(6, (index) {
           final isActive = index <= _currentStep;
           
           return Expanded(
             child: Container(
-              margin: EdgeInsets.only(right: index < 4 ? AppSpacing.sm : 0),
+              margin: EdgeInsets.only(right: index < 5 ? AppSpacing.sm : 0),
               height: 4,
               decoration: BoxDecoration(
                 color: isActive 
@@ -289,9 +295,44 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     );
   }
 
+  Widget _buildClimbingGradeStep() {
+    return Padding(
+      padding: AppEdgeInsets.lg,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Your highest climbing grade',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          AppSizedBox.heightSm,
+          Text(
+            'This helps us tailor training to your level.',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          AppSizedBox.heightXl,
+          ClimbingGradeSelectorWidget(
+            initialClimbingType: _climbingType,
+            initialScale: _climbingScale,
+            initialGrade: _climbingGrade,
+            onClimbingTypeChanged: (type) => setState(() => _climbingType = type),
+            onScaleChanged: (scale) => setState(() => _climbingScale = scale),
+            onGradeChanged: (grade) => setState(() => _climbingGrade = grade),
+            allowUnknown: false, // Consistent with edit mode - no "I don't know" options
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildNavigationButtons(BuildContext context) {
     final profileState = ref.watch(profileControllerProvider);
-    final isLastStep = _currentStep == 4;
+    final isLastStep = _currentStep == 5;
     
     return Container(
       padding: AppEdgeInsets.lg,
@@ -325,7 +366,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   void _nextStep() {
     if (_validateCurrentStep()) {
-      if (_currentStep < 4) {
+      if (_currentStep < 5) {
         _pageController.nextPage(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
@@ -357,6 +398,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         return true; // Units toggle is always valid
       case 4:
         return _physicalStatsFormKey.currentState?.validate() ?? false;
+      case 5:
+        return _climbingType != null; // Must select a climbing type
       default:
         return false;
     }
@@ -392,6 +435,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         height: _height,
         isWeightMetric: isMetric,
         isHeightMetric: isMetric,
+        climbingType: _climbingType,
+        climbingScale: _climbingScale,
+        climbingGrade: _climbingGrade,
       );
       
       LoggerService.info('OnboardingPage: Profile created successfully');
