@@ -49,7 +49,7 @@ class _DateOfBirthWidgetState extends State<DateOfBirthWidget> {
         decoration: InputDecoration(
           labelText: AppStrings.dateOfBirth,
           hintText: AppStrings.selectDateOfBirth,
-          border: OutlineInputBorder(
+          border: const OutlineInputBorder(
             borderRadius: AppBorderRadii.large,
           ),
           prefixIcon: const Icon(Icons.calendar_today_outlined),

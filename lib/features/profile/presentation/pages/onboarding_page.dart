@@ -54,7 +54,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppStrings.completeOnboarding),
+        title: const Text(AppStrings.completeOnboarding),
         backgroundColor: colorScheme.surface,
         elevation: 0,
         automaticallyImplyLeading: false,
@@ -114,120 +114,124 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _buildNameStep() {
-    return Padding(
-      padding: AppEdgeInsets.lg,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'What\'s your name?',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppEdgeInsets.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'What\'s your name?',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          AppSizedBox.heightSm,
-          Text(
-            'We\'ll use this to personalize your experience.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            AppSizedBox.heightSm,
+            Text(
+              'We\'ll use this to personalize your experience.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          AppSizedBox.heightXl,
-          NameInputWidget(
-            formKey: _nameFormKey,
-            initialValue: _name.isNotEmpty ? _name : null,
-            onNameChanged: (name) => setState(() => _name = name),
-          ),
-        ],
+            AppSizedBox.heightXl,
+            NameInputWidget(
+              formKey: _nameFormKey,
+              initialValue: _name.isNotEmpty ? _name : null,
+              onNameChanged: (name) => setState(() => _name = name),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildDateOfBirthStep() {
-    return Padding(
-      padding: AppEdgeInsets.lg,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'When were you born?',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppEdgeInsets.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'When were you born?',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          AppSizedBox.heightSm,
-          Text(
-            'This helps us provide age-appropriate recommendations.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            AppSizedBox.heightSm,
+            Text(
+              'This helps us provide age-appropriate recommendations.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          AppSizedBox.heightXl,
-          DateOfBirthWidget(
-            formKey: _dobFormKey,
-            initialValue: _dateOfBirth,
-            onDateChanged: (date) => setState(() => _dateOfBirth = date),
-          ),
-        ],
+            AppSizedBox.heightXl,
+            DateOfBirthWidget(
+              formKey: _dobFormKey,
+              initialValue: _dateOfBirth,
+              onDateChanged: (date) => setState(() => _dateOfBirth = date),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildGenderStep() {
-    return Padding(
-      padding: AppEdgeInsets.lg,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'What\'s your gender?',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppEdgeInsets.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'What\'s your gender?',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          AppSizedBox.heightSm,
-          Text(
-            'This helps us calculate accurate fitness metrics.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            AppSizedBox.heightSm,
+            Text(
+              'This helps us calculate accurate fitness metrics.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          AppSizedBox.heightXl,
-          GenderSelectorWidget(
-            selectedGender: _gender,
-            onGenderChanged: (gender) => setState(() => _gender = gender),
-          ),
-        ],
+            AppSizedBox.heightXl,
+            GenderSelectorWidget(
+              selectedGender: _gender,
+              onGenderChanged: (gender) => setState(() => _gender = gender),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildUnitsStep() {
-    return Padding(
-      padding: AppEdgeInsets.lg,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Choose your preferred units',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppEdgeInsets.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Choose your preferred units',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          AppSizedBox.heightSm,
-          Text(
-            'You can change this anytime in settings.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            AppSizedBox.heightSm,
+            Text(
+              'You can change this anytime in settings.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          AppSizedBox.heightXl,
-          const UnitToggleWidget(),
-        ],
+            AppSizedBox.heightXl,
+            const UnitToggleWidget(),
+          ],
+        ),
       ),
     );
   }
@@ -235,97 +239,103 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Widget _buildPhysicalStatsStep() {
     final profileState = ref.watch(profileControllerProvider);
     
-    return Padding(
-      padding: AppEdgeInsets.lg,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Physical Information',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          AppSizedBox.heightSm,
-          Text(
-            'Help us personalize your fitness journey.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          AppSizedBox.heightXl,
-          PhysicalStatsWidget(
-            formKey: _physicalStatsFormKey,
-            initialWeight: _weight,
-            initialHeight: _height,
-            onWeightChanged: (weight) => setState(() => _weight = weight),
-            onHeightChanged: (height) => setState(() => _height = height),
-          ),
-          if (profileState.error != null) ...[
-            AppSizedBox.heightMd,
-            Container(
-              padding: AppEdgeInsets.sm,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.errorContainer,
-                borderRadius: AppBorderRadii.medium,
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppEdgeInsets.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppSizedBox.heightLg,
+            Text(
+              'Physical Information',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    color: Theme.of(context).colorScheme.onErrorContainer,
-                    size: 20,
-                  ),
-                  AppSizedBox.widthSm,
-                  Expanded(
-                    child: Text(
-                      profileState.error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onErrorContainer,
+            ),
+            AppSizedBox.heightSm,
+            Text(
+              'Help us personalize your fitness journey.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            AppSizedBox.heightXl,
+            PhysicalStatsWidget(
+              formKey: _physicalStatsFormKey,
+              initialWeight: _weight,
+              initialHeight: _height,
+              onWeightChanged: (weight) => setState(() => _weight = weight),
+              onHeightChanged: (height) => setState(() => _height = height),
+            ),
+            if (profileState.error != null) ...[
+              AppSizedBox.heightMd,
+              Container(
+                padding: AppEdgeInsets.sm,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  borderRadius: AppBorderRadii.medium,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                      size: 20,
+                    ),
+                    AppSizedBox.widthSm,
+                    Expanded(
+                      child: Text(
+                        profileState.error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
+            AppSizedBox.heightLg,
           ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildClimbingGradeStep() {
-    return Padding(
-      padding: AppEdgeInsets.lg,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Your highest climbing grade',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppEdgeInsets.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppSizedBox.heightLg,
+            Text(
+              'Your highest climbing grade',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          AppSizedBox.heightSm,
-          Text(
-            'This helps us tailor training to your level.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            AppSizedBox.heightSm,
+            Text(
+              'This helps us tailor training to your level.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          AppSizedBox.heightXl,
-          ClimbingGradeSelectorWidget(
-            initialClimbingType: _climbingType,
-            initialScale: _climbingScale,
-            initialGrade: _climbingGrade,
-            onClimbingTypeChanged: (type) => setState(() => _climbingType = type),
-            onScaleChanged: (scale) => setState(() => _climbingScale = scale),
-            onGradeChanged: (grade) => setState(() => _climbingGrade = grade),
-            allowUnknown: false, // Consistent with edit mode - no "I don't know" options
-          ),
-        ],
+            AppSizedBox.heightXl,
+            ClimbingGradeSelectorWidget(
+              initialClimbingType: _climbingType,
+              initialScale: _climbingScale,
+              initialGrade: _climbingGrade,
+              onClimbingTypeChanged: (type) => setState(() => _climbingType = type),
+              onScaleChanged: (scale) => setState(() => _climbingScale = scale),
+              onGradeChanged: (grade) => setState(() => _climbingGrade = grade),
+              allowUnknown: false, // Consistent with edit mode - no "I don't know" options
+            ),
+            AppSizedBox.heightLg,
+          ],
+        ),
       ),
     );
   }
@@ -342,7 +352,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             Expanded(
               child: TextButton(
                 onPressed: profileState.isLoading ? null : _previousStep,
-                child: Text(AppStrings.previous),
+                child: const Text(AppStrings.previous),
               ),
             ),
           if (_currentStep > 0) AppSizedBox.widthMd,
@@ -415,7 +425,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppStrings.onboardingError),
+              content: const Text(AppStrings.onboardingError),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -446,7 +456,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppStrings.onboardingError),
+            content: const Text(AppStrings.onboardingError),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );

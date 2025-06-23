@@ -274,7 +274,7 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
                   });
                   _loadClimbingGrades();
                 },
-                child: Text(AppStrings.tryAgain),
+                child: const Text(AppStrings.tryAgain),
               ),
             ],
           ),
@@ -283,7 +283,10 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
     }
 
     return Container(
-      height: 250,
+      constraints: const BoxConstraints(
+        minHeight: 200,
+        maxHeight: 300,
+      ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
         borderRadius: AppBorderRadii.large,

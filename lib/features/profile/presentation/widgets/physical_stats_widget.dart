@@ -37,6 +37,8 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
 
   double _currentWeight = AppDefaults.weightKg;
   double _currentHeight = AppDefaults.heightCm;
+  bool _isUpdatingControllers = false;
+  bool _wasMetric = true;
 
   @override
   void initState() {
@@ -44,7 +46,13 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
     // Initialize with provided values or defaults
     _currentWeight = widget.initialWeight ?? AppDefaults.weightKg;
     _currentHeight = widget.initialHeight ?? AppDefaults.heightCm;
-    _updateDisplayValues();
+    
+    // Set initial metric state and update display
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final profileState = ref.read(profileControllerProvider);
+      _wasMetric = profileState.isMetricUnits;
+      _updateDisplayValues();
+    });
   }
 
   @override
@@ -61,10 +69,13 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
     final profileState = ref.watch(profileControllerProvider);
     final isMetric = profileState.isMetricUnits;
 
-    // Update display when units change
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updateDisplayValues();
-    });
+    // Only update display when units actually change, not on every build
+    if (_wasMetric != isMetric) {
+      _wasMetric = isMetric;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _updateDisplayValues();
+      });
+    }
 
     return Form(
       key: widget.formKey,
@@ -73,8 +84,6 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
           _buildWeightInput(isMetric),
           AppSizedBox.heightLg,
           _buildHeightInput(isMetric),
-          AppSizedBox.heightMd,
-          _buildInfoCard(),
         ],
       ),
     );
@@ -91,7 +100,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         labelText: AppStrings.weight,
         hintText: AppStrings.enterWeight,
         suffixText: UnitConversionService.getWeightUnit(isMetric),
-        border: OutlineInputBorder(
+        border: const OutlineInputBorder(
           borderRadius: AppBorderRadii.large,
         ),
         prefixIcon: const Icon(Icons.monitor_weight_outlined),
@@ -112,6 +121,8 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         return FormValidators.validateWeight(weightKg.toString());
       },
       onChanged: (value) {
+        if (_isUpdatingControllers) return;
+        
         final weight = double.tryParse(value);
         if (weight != null) {
           _currentWeight = isMetric ? weight : UnitConversionService.lbsToKg(weight);
@@ -129,14 +140,14 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,1}')),
         ],
-        decoration: InputDecoration(
+        decoration: const InputDecoration(
           labelText: AppStrings.height,
           hintText: AppStrings.enterHeight,
           suffixText: AppStrings.cm,
           border: OutlineInputBorder(
             borderRadius: AppBorderRadii.large,
           ),
-          prefixIcon: const Icon(Icons.height_outlined),
+          prefixIcon: Icon(Icons.height_outlined),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
@@ -152,6 +163,8 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
           return FormValidators.validateHeight(height.toString());
         },
         onChanged: (value) {
+          if (_isUpdatingControllers) return;
+          
           final height = double.tryParse(value);
           if (height != null) {
             _currentHeight = height;
@@ -179,7 +192,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                   ],
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: AppStrings.enterFeet,
                     hintText: '5',
                     suffixText: AppStrings.feet,
@@ -208,7 +221,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                   ],
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: AppStrings.enterInches,
                     hintText: '10',
                     suffixText: AppStrings.inches,
@@ -236,52 +249,44 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
     }
   }
 
-  Widget _buildInfoCard() {
-    return Container(
-      padding: AppEdgeInsets.md,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
-        borderRadius: AppBorderRadii.large,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.info_outline,
-            color: Theme.of(context).colorScheme.primary,
-            size: 20,
-          ),
-          AppSizedBox.widthSm,
-          Expanded(
-            child: Text(
-              'We store all measurements in metric units. Your chosen unit system only affects how data is displayed.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _updateDisplayValues() {
+    _isUpdatingControllers = true;
+    
     final profileState = ref.read(profileControllerProvider);
     final isMetric = profileState.isMetricUnits;
 
     if (isMetric) {
-      _weightController.text = _currentWeight.toStringAsFixed(1);
-      _heightController.text = _currentHeight.toStringAsFixed(0);
+      // Only update if controller text differs from expected value
+      final expectedWeight = _currentWeight.toStringAsFixed(1);
+      final expectedHeight = _currentHeight.toStringAsFixed(0);
+      
+      if (_weightController.text != expectedWeight) {
+        _weightController.text = expectedWeight;
+      }
+      if (_heightController.text != expectedHeight) {
+        _heightController.text = expectedHeight;
+      }
     } else {
       final weightLbs = UnitConversionService.kgToLbs(_currentWeight);
-      _weightController.text = weightLbs.toStringAsFixed(1);
+      final expectedWeight = weightLbs.toStringAsFixed(1);
+      
+      if (_weightController.text != expectedWeight) {
+        _weightController.text = expectedWeight;
+      }
       
       final imperial = UnitConversionService.cmToFeetAndInches(_currentHeight);
-      _feetController.text = imperial.feet.toString();
-      _inchesController.text = imperial.inches.toString();
+      final expectedFeet = imperial.feet.toString();
+      final expectedInches = imperial.inches.toString();
+      
+      if (_feetController.text != expectedFeet) {
+        _feetController.text = expectedFeet;
+      }
+      if (_inchesController.text != expectedInches) {
+        _inchesController.text = expectedInches;
+      }
     }
+    
+    _isUpdatingControllers = false;
   }
 
   void _updateHeightFromImperial() {

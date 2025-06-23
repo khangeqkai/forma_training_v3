@@ -149,7 +149,7 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                       AppSizedBox.widthSm,
                       ElevatedButton(
                         onPressed: _handleSave,
-                        child: Text(AppStrings.save),
+                        child: const Text(AppStrings.save),
                       ),
                     ],
                   ),
