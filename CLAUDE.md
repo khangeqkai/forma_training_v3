@@ -337,3 +337,221 @@ INSERT INTO table_name(id, other_columns) VALUES(uuid(), ?, ?)
 - **Sync Rules:** PowerSync dashboard - Define what data syncs per user
 
 Remember: **PowerSync is not just an add-on, it's the core data architecture.** Every new feature MUST use this pattern to maintain offline-first functionality.
+
+## CRITICAL: BLE Security & Authentication System
+
+### Our App Uses HMAC-SHA256 Bidirectional Authentication for Forma Devices
+This app implements **enterprise-grade security** for BLE device connections using HMAC-SHA256 bidirectional authentication. This is NOT a simple BLE connection - it's a **secure, authenticated communication channel**.
+
+### BLE Security Pattern (MUST FOLLOW)
+✅ **Correct Flow:** Scan → Connect → Authenticate (2-Phase HMAC) → Secure Session → Protected Operations
+❌ **NEVER DO:** Connect → Direct characteristic access without authentication
+
+### Authentication Architecture Overview
+
+#### Security States & Entities
+- **AuthState.none** - No authentication attempted
+- **AuthState.appAuthenticated** - Phase 1 complete (app verified by device) 
+- **AuthState.fullyAuthenticated** - Phase 2 complete (device verified by app)
+- **AuthenticationSessionEntity** - Tracks secure session with device
+- **AuthenticationStateEntity** - Tracks authentication progress and status
+
+#### Two-Phase Authentication Process
+1. **Phase 1: App → Device Authentication**
+   - Device sends random challenge to app
+   - App calculates HMAC-SHA256(secret, deviceId + challenge)
+   - App sends response to device
+   - Device verifies response and sets auth status to 1
+
+2. **Phase 2: Device → App Authentication**
+   - App sends random challenge to device
+   - Device calculates HMAC-SHA256(secret, deviceId + challenge)
+   - Device sends response to app
+   - App verifies response and confirms full authentication
+
+### BLE Security Implementation Rules
+
+#### 1. NEVER Skip Authentication
+❌ **Wrong:** Connecting to device and immediately accessing characteristics
+```dart
+await device.connect();
+await characteristic.read(); // SECURITY VIOLATION!
+```
+
+✅ **Right:** Always authenticate after connection
+```dart
+await device.connect();
+final session = await authenticateDevice(device); // Required!
+if (session.isFullyAuthenticated) {
+  await characteristic.read(); // Now secure
+}
+```
+
+#### 2. NEVER Hardcode Security Keys
+❌ **Wrong:** Using test keys in production
+```dart
+// NEVER use testSharedSecret in production!
+final secret = BleConstants.testSharedSecret;
+```
+
+✅ **Right:** Use secure key storage for production
+```dart
+// Use Flutter Secure Storage or similar for production keys
+final secret = await secureStorage.getSecurityKey();
+```
+
+#### 3. NEVER Ignore Authentication Failures
+❌ **Wrong:** Continuing to use device after auth failure
+```dart
+try {
+  await authenticate(device);
+} catch (e) {
+  // Still using device - SECURITY RISK!
+  await device.readCharacteristic();
+}
+```
+
+✅ **Right:** Disconnect immediately on auth failure
+```dart
+try {
+  await authenticate(device);
+} catch (e) {
+  await device.disconnect(); // Required for security
+  throw AuthenticationFailure();
+}
+```
+
+#### 4. NEVER Mix Authentication and Connection Logic
+❌ **Wrong:** Authentication logic in BLE connection methods
+✅ **Right:** Keep authentication separate in its own service layer
+
+### Authentication Service Structure
+
+#### Core Authentication Components
+- **FormaAuthenticator** - Main authentication service with HMAC calculations
+- **BleSecurityDataSource** - Handles authentication BLE characteristics
+- **AuthenticationRepository** - Domain layer abstraction for auth operations
+- **Authentication Use Cases** - Business logic for auth operations
+
+#### Authentication Characteristics (UUIDs)
+```dart
+// Custom authentication service
+static const String customServiceUuid = "12345678-1234-1234-1234-123456789ABC";
+
+// Authentication characteristics 
+static const String deviceChallengeUuid = "12345678-1234-1234-1234-123456789AC0";
+static const String appResponseUuid     = "12345678-1234-1234-1234-123456789AC1"; 
+static const String appChallengeUuid    = "12345678-1234-1234-1234-123456789AC2";
+static const String deviceResponseUuid  = "12345678-1234-1234-1234-123456789AC3";
+static const String authStatusUuid      = "12345678-1234-1234-1234-123456789AC4";
+```
+
+#### DeviceController Integration
+The DeviceController automatically handles authentication:
+1. User initiates connection
+2. BLE connection established
+3. **Authentication automatically triggered**
+4. On success: Device marked as authenticated with secure session
+5. On failure: Device immediately disconnected
+
+### Security UI Components
+
+#### Authentication Status Widgets
+- **AuthenticationStatusWidget** - Full authentication progress display
+- **SecurityIndicatorWidget** - Compact security badges for device lists  
+- **AuthenticationPhaseWidget** - Detailed 2-phase progress indicator
+- **DeviceSecurityBadge** - Simple secure/not-secure badge
+
+#### Authentication State Tracking
+```dart
+// DeviceConnectionState includes authentication fields
+@Default(false) bool isAuthenticating,
+@Default(false) bool isAuthenticated,
+AuthenticationStateEntity? authenticationState,
+AuthenticationSessionEntity? authenticationSession,
+@Default(0) int authenticationProgress,
+```
+
+### Common BLE Security Issues & Fixes
+
+#### "Authentication service not found" Error
+**Problem:** Device doesn't support secure authentication or wrong service UUID
+**Fix:** Ensure device firmware supports authentication and check service UUID matches
+
+#### "HMAC verification failed" Error  
+**Problem:** Wrong shared secret or device ID mismatch
+**Fix:** Verify shared secret matches device and device ID extraction is correct
+
+#### "Authentication timeout" Error
+**Problem:** Authentication taking longer than 30 seconds
+**Fix:** Check BLE connection stability and device responsiveness
+
+#### "Device disconnected during auth" Error
+**Problem:** BLE connection lost during authentication process
+**Fix:** Ensure device is close enough and has stable power/battery
+
+#### "Session expired" Warning
+**Problem:** Authentication session has timed out (30+ minutes inactive)
+**Fix:** Re-authenticate device or show user session expiry message
+
+### Authentication Security Best Practices
+
+#### Production Security Checklist
+1. ✅ **Replace test keys** - Never use BleConstants.testSharedSecret in production
+2. ✅ **Secure key storage** - Use Flutter Secure Storage for production keys
+3. ✅ **Key rotation** - Implement mechanism to update device keys periodically
+4. ✅ **Certificate pinning** - Pin certificates for key distribution if using remote keys
+5. ✅ **Logging controls** - Disable detailed auth logging in production builds
+6. ✅ **Timeout configuration** - Use 2-second timeout in production (vs 30s in development)
+
+#### Testing & Validation
+- **Test vectors included** - Use known HMAC test vectors to validate implementation
+- **Authentication history** - Track auth attempts for debugging and monitoring
+- **Session management** - Validate session lifecycle and cleanup
+- **Error simulation** - Test authentication failure scenarios
+
+### Authentication File Structure
+```
+lib/features/device/
+├── domain/
+│   ├── entities/
+│   │   ├── authentication_state_entity.dart
+│   │   ├── authentication_session_entity.dart  
+│   │   └── authentication_challenge_entity.dart
+│   ├── repositories/
+│   │   └── authentication_repository.dart
+│   └── usecases/
+│       ├── authenticate_device_usecase.dart
+│       ├── get_authentication_status_usecase.dart
+│       ├── manage_authentication_session_usecase.dart
+│       └── validate_authentication_usecase.dart
+├── data/
+│   ├── services/
+│   │   └── forma_authenticator.dart
+│   ├── datasources/
+│   │   └── ble_security_datasource.dart
+│   ├── repositories/
+│   │   └── authentication_repository_impl.dart
+│   └── models/
+│       ├── authentication_state_model.dart
+│       ├── authentication_session_model.dart
+│       └── authentication_challenge_model.dart
+└── presentation/
+    ├── providers/
+    │   └── authentication_providers.dart
+    └── widgets/
+        ├── authentication_status_widget.dart
+        └── security_indicator_widget.dart
+```
+
+### Key Authentication Constants
+```dart
+// Security configuration in ble_constants.dart
+static const Duration authTimeout = Duration(seconds: 30); // Development
+static const Duration authTimeoutProduction = Duration(seconds: 2); // Production
+static const int challengeLength = 16; // Challenge size in bytes
+static const int hmacLength = 16; // HMAC result size (truncated SHA256)
+static const int authResponseLength = 20; // HMAC + Device ID
+```
+
+Remember: **BLE Security is not optional for Forma devices.** Every device connection MUST go through the authentication process to ensure secure communication and prevent device spoofing attacks.
