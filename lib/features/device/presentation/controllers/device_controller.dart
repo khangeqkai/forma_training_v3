@@ -262,20 +262,13 @@ class DeviceController extends _$DeviceController {
           updatedConnectedDevices.add(device.copyWith(isConnected: true));
         }
         
-        // Also update discovered devices to show correct connection status
-        final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
-          if (d.id == device.id) {
-            return d.copyWith(isConnected: true);
-          }
-          return d;
-        }).toList();
-        
         state = state.copyWith(
           isLoading: false,
           connectionStep: BleConnectionStep.connected,
           connectingDevice: null,
           connectedDevices: updatedConnectedDevices,
-          discoveredDevices: updatedDiscoveredDevices,
+          discoveredDevices: [], // Clear discovered devices after successful connection
+          isScanning: false, // Stop scanning after successful connection
           error: null,
           connectionAttempts: 0, // Reset attempts on successful connection
         );
@@ -520,19 +513,11 @@ class DeviceController extends _$DeviceController {
               .where((d) => d.id != device.id)
               .toList();
           
-          // Also update discovered devices to show correct connection status
-          final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
-            if (d.id == device.id) {
-              return d.copyWith(isConnected: false);
-            }
-            return d;
-          }).toList();
-          
           state = state.copyWith(
             isLoading: false,
             connectionStep: BleConnectionStep.disconnected,
             connectedDevices: updatedConnectedDevices,
-            discoveredDevices: updatedDiscoveredDevices,
+            discoveredDevices: [], // Clear discovered devices on disconnect
             selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
             error: null,
             // Clear authentication state on disconnect
