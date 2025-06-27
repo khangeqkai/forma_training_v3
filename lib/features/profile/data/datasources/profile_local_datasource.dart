@@ -20,10 +20,10 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       
       final results = await db.execute('''
         INSERT INTO $userProfilesTable(
-          user_id, name, date_of_birth, gender, weight_kg, height_cm,
+          id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
           climbing_type, climbing_scale, climbing_grade, onboard_complete,
           created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         profile.userId,
