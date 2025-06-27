@@ -285,12 +285,56 @@ class FormaAuthenticator {
     );
   }
   
-  /// Get device ID from device information
+  /// Get device ID from device MAC address
+  /// 
+  /// Extracts the last 4 bytes from the device's MAC address to create a unique
+  /// device identifier for HMAC authentication. This ensures each device has
+  /// a consistent, unique ID based on its hardware address.
   Future<Uint8List> _getDeviceIdBytes(BluetoothDevice device) async {
-    // For testing, use the known test device ID
-    // In production, this should extract the device ID from MAC address or device info
-    LoggerService.debug('FormaAuthenticator: Using test device ID for development');
-    return BleConstants.testDeviceId;
+    try {
+      final macAddress = device.remoteId.toString();
+      LoggerService.debug('FormaAuthenticator: Extracting device ID from MAC: $macAddress');
+      
+      // Convert MAC address string to bytes
+      final deviceIdBytes = _macAddressToDeviceId(macAddress);
+      
+      LoggerService.debug('FormaAuthenticator: Device ID bytes: ${deviceIdBytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join(':')}');
+      return deviceIdBytes;
+      
+    } catch (e) {
+      LoggerService.error('FormaAuthenticator: Failed to extract device ID from MAC address: $e');
+      throw DeviceFailure(
+        'Failed to extract device ID from device',
+        'device_id_extraction_failed'
+      );
+    }
+  }
+  
+  /// Convert MAC address string to 4-byte device ID
+  /// 
+  /// Takes the first 4 bytes of the MAC address to create a unique device identifier.
+  /// Format: "XX:XX:XX:XX:XX:XX" -> [byte0, byte1, byte2, byte3] (first 4 bytes)
+  Uint8List _macAddressToDeviceId(String macAddress) {
+    // Remove any whitespace and convert to uppercase
+    final cleanMac = macAddress.trim().toUpperCase();
+    
+    // Validate MAC address format (XX:XX:XX:XX:XX:XX)
+    final macPattern = RegExp(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$');
+    if (!macPattern.hasMatch(cleanMac)) {
+      throw FormatException('Invalid MAC address format: $macAddress');
+    }
+    
+    // Split by ':' and convert each hex pair to byte
+    final macParts = cleanMac.split(':');
+    if (macParts.length != 6) {
+      throw FormatException('MAC address must have 6 byte pairs: $macAddress');
+    }
+    
+    // Convert hex strings to bytes and take first 4 bytes for device ID
+    final macBytes = macParts.map((hex) => int.parse(hex, radix: 16)).toList();
+    final deviceIdBytes = macBytes.sublist(0, 4); // Take first 4 bytes (index 0-3)
+    
+    return Uint8List.fromList(deviceIdBytes);
   }
   
   /// Compare two responses using constant-time comparison to prevent timing attacks

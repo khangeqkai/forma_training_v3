@@ -95,8 +95,6 @@ class BleConstants {
     0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F
   ]);
   
-  /// Test device ID for development
-  static final Uint8List testDeviceId = Uint8List.fromList([0xB4, 0x3A, 0x45, 0xBA]);
   
   // Authentication States
   /// No authentication completed
