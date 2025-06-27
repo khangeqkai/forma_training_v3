@@ -229,6 +229,33 @@ Future<void> openDatabase() async {
   LoggerService.info('openDatabase: Database setup completed successfully');
 }
 
+/// Force reset the local PowerSync database to pick up schema changes
+Future<void> resetDatabase() async {
+  LoggerService.info('resetDatabase: Resetting PowerSync database for schema changes');
+  
+  try {
+    // Disconnect from PowerSync but keep user logged in
+    await db.disconnect();
+    
+    // Clear the local database to force schema recreation
+    await db.disconnectAndClear();
+    
+    // Reinitialize with new schema
+    await db.initialize();
+    
+    // Reconnect if user is still logged in
+    if (isLoggedIn()) {
+      final connector = SupabaseConnector();
+      db.connect(connector: connector);
+    }
+    
+    LoggerService.info('resetDatabase: Database reset completed successfully');
+  } catch (e, stackTrace) {
+    LoggerService.error('resetDatabase: Error during database reset', e, stackTrace);
+    rethrow;
+  }
+}
+
 /// Explicit sign out - clear database and log out.
 Future<void> logout() async {
   LoggerService.info('logout: Starting explicit logout process');
