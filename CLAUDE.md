@@ -213,21 +213,46 @@ This app uses **PowerSync for offline-first data access** with Supabase as the c
 #### 1. Add Tables to PowerSync Schema
 ```dart
 // In lib/models/schema.dart - ALWAYS add new tables here first
+// NOTE: DO NOT include 'id' column - PowerSync adds it automatically
 const Table('your_table', [
   Column.text('user_id'),
   Column.text('name'),
   Column.text('created_at'),
-  // ... other columns
+  // ... other columns (NO ID COLUMN HERE)
 ], indexes: [
   Index('user_id', [IndexedColumn('user_id')])
 ])
 ```
 
-#### 2. Create BOTH Local and Remote Data Sources
+#### 2. Always Include ID in INSERT Statements
+```dart
+// In your local data source - ALWAYS include id with uuid()
+final results = await db.execute('''
+  INSERT INTO your_table(
+    id, user_id, name, created_at
+  ) VALUES(uuid(), ?, ?, datetime())
+  RETURNING *
+''', [userId, name]);
+```
+
+#### 3. Ensure Supabase Table Matches PowerSync Schema
+```sql
+-- Your Supabase table MUST match PowerSync data types exactly
+CREATE TABLE your_table (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,  -- Required for sync
+  user_id TEXT NOT NULL,                          -- text in PowerSync = TEXT in Supabase
+  name TEXT NOT NULL,
+  created_at TEXT NOT NULL,                       -- text timestamps, not TIMESTAMP
+  weight_kg REAL,                                 -- real in PowerSync = REAL in Supabase  
+  is_active INTEGER DEFAULT 0                     -- integer in PowerSync = INTEGER in Supabase
+);
+```
+
+#### 5. Create BOTH Local and Remote Data Sources
 - **ProfileLocalDataSource** - Uses PowerSync local database (db.execute, db.get, db.watch)
 - **ProfileRemoteDataSource** - Uses Supabase client (for PowerSync sync, not direct app usage)
 
-#### 3. Repository Uses Local Data Source ONLY
+#### 6. Repository Uses Local Data Source ONLY
 ```dart
 // ✅ CORRECT: Offline-first approach
 final result = await localDataSource.getProfile(userId);
@@ -236,7 +261,7 @@ final result = await localDataSource.getProfile(userId);
 final result = await remoteDataSource.getProfile(userId);
 ```
 
-#### 4. Handle DateTime Objects Correctly
+#### 7. Handle DateTime Objects Correctly
 ```dart
 // ✅ CORRECT: Convert to string for SQLite storage
 profile.dateOfBirth.toIso8601String()
@@ -245,7 +270,7 @@ profile.dateOfBirth.toIso8601String()
 profile.dateOfBirth
 ```
 
-#### 5. Update PowerSync Sync Rules
+#### 8. Update PowerSync Sync Rules
 ```yaml
 # Always add sync rules for new tables in PowerSync dashboard
 your_feature:
@@ -262,6 +287,26 @@ your_feature:
 - **Conflict Resolution** - PowerSync handles sync conflicts automatically
 
 ### Common PowerSync Mistakes to Avoid
+
+#### "id is required, constraint failed" Error
+**Problem:** PowerSync requires explicit `id` column in INSERT statements - it does NOT auto-generate IDs
+**Fix:** Always include `id` column in INSERT with `uuid()` function:
+```sql
+INSERT INTO table_name(id, other_columns) VALUES(uuid(), ?, ?)
+```
+
+#### Schema Mismatch Between PowerSync and Supabase
+**Problem:** PowerSync local schema doesn't match Supabase backend table structure
+**Fix:** 
+- PowerSync schema defines BOTH local and remote structure
+- Supabase tables must match PowerSync schema exactly
+- Use text for dates, real for decimals, integer for booleans
+
+#### PowerSync Schema vs Manual ID Columns
+**Problem:** Adding `Column.text('id')` to PowerSync schema causes "id column is automatically added" error
+**Fix:** 
+- ❌ NEVER add `id` column to PowerSync schema - it's auto-added
+- ✅ DO include `id` in INSERT statements with `uuid()`
 
 #### "Failed to update profile - DateTime" Error
 **Problem:** DateTime objects can't be stored directly in SQLite
