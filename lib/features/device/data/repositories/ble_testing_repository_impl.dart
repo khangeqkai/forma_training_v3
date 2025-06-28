@@ -1,4 +1,5 @@
 import '../../domain/entities/ble_testing_state.dart';
+import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../../domain/repositories/ble_testing_repository.dart';
 import '../datasources/ble_testing_datasource.dart';
 
@@ -37,6 +38,11 @@ class BleTestingRepositoryImpl implements BleTestingRepository {
   @override
   Future<Map<String, bool>> getCharacteristicCapabilities(String uuid) async {
     return await _dataSource.getCharacteristicCapabilities(uuid);
+  }
+
+  @override
+  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(String deviceId) async {
+    return await _dataSource.discoverCharacteristics(deviceId);
   }
 
   @override

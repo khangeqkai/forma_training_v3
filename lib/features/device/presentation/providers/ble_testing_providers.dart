@@ -7,6 +7,7 @@ import '../../domain/usecases/initialize_ble_testing_usecase.dart';
 import '../../domain/usecases/read_ble_characteristic_usecase.dart';
 import '../../domain/usecases/write_ble_characteristic_usecase.dart';
 import '../../domain/usecases/get_ble_characteristics_usecase.dart';
+import '../../domain/usecases/discover_ble_characteristics_usecase.dart';
 
 // Re-export the controller for easier imports
 export '../controllers/ble_testing_controller.dart';
@@ -48,4 +49,10 @@ WriteBleCharacteristicUseCase writeBleCharacteristicUseCase(Ref ref) {
 GetBleCharacteristicsUseCase getBleCharacteristicsUseCase(Ref ref) {
   final repository = ref.watch(bleTestingRepositoryProvider);
   return GetBleCharacteristicsUseCase(repository);
+}
+
+@riverpod
+DiscoverBleCharacteristicsUseCase discoverBleCharacteristicsUseCase(Ref ref) {
+  final repository = ref.watch(bleTestingRepositoryProvider);
+  return DiscoverBleCharacteristicsUseCase(repository);
 }

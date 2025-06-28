@@ -122,5 +122,25 @@ final getBleCharacteristicsUseCaseProvider =
 // ignore: unused_element
 typedef GetBleCharacteristicsUseCaseRef
     = AutoDisposeProviderRef<GetBleCharacteristicsUseCase>;
+String _$discoverBleCharacteristicsUseCaseHash() =>
+    r'fd3d0409fe129ae411f9d2107991149722ac1566';
+
+/// See also [discoverBleCharacteristicsUseCase].
+@ProviderFor(discoverBleCharacteristicsUseCase)
+final discoverBleCharacteristicsUseCaseProvider =
+    AutoDisposeProvider<DiscoverBleCharacteristicsUseCase>.internal(
+  discoverBleCharacteristicsUseCase,
+  name: r'discoverBleCharacteristicsUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$discoverBleCharacteristicsUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef DiscoverBleCharacteristicsUseCaseRef
+    = AutoDisposeProviderRef<DiscoverBleCharacteristicsUseCase>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

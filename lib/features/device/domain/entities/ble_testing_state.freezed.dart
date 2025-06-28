@@ -17,13 +17,17 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$BleTestingState {
   bool get isLoading => throw _privateConstructorUsedError;
+  bool get isDiscovering => throw _privateConstructorUsedError;
   Map<String, String> get characteristicValues =>
       throw _privateConstructorUsedError;
   Map<String, bool> get readingStates => throw _privateConstructorUsedError;
   Map<String, bool> get writingStates => throw _privateConstructorUsedError;
   Map<String, String> get operationErrors => throw _privateConstructorUsedError;
+  List<DiscoveredCharacteristicEntity> get discoveredCharacteristics =>
+      throw _privateConstructorUsedError;
   String? get connectedDeviceId => throw _privateConstructorUsedError;
   String? get connectionError => throw _privateConstructorUsedError;
+  String? get discoveryError => throw _privateConstructorUsedError;
   DateTime? get lastOperationTime => throw _privateConstructorUsedError;
 
   /// Create a copy of BleTestingState
@@ -41,12 +45,15 @@ abstract class $BleTestingStateCopyWith<$Res> {
   @useResult
   $Res call(
       {bool isLoading,
+      bool isDiscovering,
       Map<String, String> characteristicValues,
       Map<String, bool> readingStates,
       Map<String, bool> writingStates,
       Map<String, String> operationErrors,
+      List<DiscoveredCharacteristicEntity> discoveredCharacteristics,
       String? connectedDeviceId,
       String? connectionError,
+      String? discoveryError,
       DateTime? lastOperationTime});
 }
 
@@ -66,18 +73,25 @@ class _$BleTestingStateCopyWithImpl<$Res, $Val extends BleTestingState>
   @override
   $Res call({
     Object? isLoading = null,
+    Object? isDiscovering = null,
     Object? characteristicValues = null,
     Object? readingStates = null,
     Object? writingStates = null,
     Object? operationErrors = null,
+    Object? discoveredCharacteristics = null,
     Object? connectedDeviceId = freezed,
     Object? connectionError = freezed,
+    Object? discoveryError = freezed,
     Object? lastOperationTime = freezed,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isDiscovering: null == isDiscovering
+          ? _value.isDiscovering
+          : isDiscovering // ignore: cast_nullable_to_non_nullable
               as bool,
       characteristicValues: null == characteristicValues
           ? _value.characteristicValues
@@ -95,6 +109,10 @@ class _$BleTestingStateCopyWithImpl<$Res, $Val extends BleTestingState>
           ? _value.operationErrors
           : operationErrors // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
+      discoveredCharacteristics: null == discoveredCharacteristics
+          ? _value.discoveredCharacteristics
+          : discoveredCharacteristics // ignore: cast_nullable_to_non_nullable
+              as List<DiscoveredCharacteristicEntity>,
       connectedDeviceId: freezed == connectedDeviceId
           ? _value.connectedDeviceId
           : connectedDeviceId // ignore: cast_nullable_to_non_nullable
@@ -102,6 +120,10 @@ class _$BleTestingStateCopyWithImpl<$Res, $Val extends BleTestingState>
       connectionError: freezed == connectionError
           ? _value.connectionError
           : connectionError // ignore: cast_nullable_to_non_nullable
+              as String?,
+      discoveryError: freezed == discoveryError
+          ? _value.discoveryError
+          : discoveryError // ignore: cast_nullable_to_non_nullable
               as String?,
       lastOperationTime: freezed == lastOperationTime
           ? _value.lastOperationTime
@@ -121,12 +143,15 @@ abstract class _$$BleTestingStateImplCopyWith<$Res>
   @useResult
   $Res call(
       {bool isLoading,
+      bool isDiscovering,
       Map<String, String> characteristicValues,
       Map<String, bool> readingStates,
       Map<String, bool> writingStates,
       Map<String, String> operationErrors,
+      List<DiscoveredCharacteristicEntity> discoveredCharacteristics,
       String? connectedDeviceId,
       String? connectionError,
+      String? discoveryError,
       DateTime? lastOperationTime});
 }
 
@@ -144,18 +169,25 @@ class __$$BleTestingStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? isLoading = null,
+    Object? isDiscovering = null,
     Object? characteristicValues = null,
     Object? readingStates = null,
     Object? writingStates = null,
     Object? operationErrors = null,
+    Object? discoveredCharacteristics = null,
     Object? connectedDeviceId = freezed,
     Object? connectionError = freezed,
+    Object? discoveryError = freezed,
     Object? lastOperationTime = freezed,
   }) {
     return _then(_$BleTestingStateImpl(
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isDiscovering: null == isDiscovering
+          ? _value.isDiscovering
+          : isDiscovering // ignore: cast_nullable_to_non_nullable
               as bool,
       characteristicValues: null == characteristicValues
           ? _value._characteristicValues
@@ -173,6 +205,10 @@ class __$$BleTestingStateImplCopyWithImpl<$Res>
           ? _value._operationErrors
           : operationErrors // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
+      discoveredCharacteristics: null == discoveredCharacteristics
+          ? _value._discoveredCharacteristics
+          : discoveredCharacteristics // ignore: cast_nullable_to_non_nullable
+              as List<DiscoveredCharacteristicEntity>,
       connectedDeviceId: freezed == connectedDeviceId
           ? _value.connectedDeviceId
           : connectedDeviceId // ignore: cast_nullable_to_non_nullable
@@ -180,6 +216,10 @@ class __$$BleTestingStateImplCopyWithImpl<$Res>
       connectionError: freezed == connectionError
           ? _value.connectionError
           : connectionError // ignore: cast_nullable_to_non_nullable
+              as String?,
+      discoveryError: freezed == discoveryError
+          ? _value.discoveryError
+          : discoveryError // ignore: cast_nullable_to_non_nullable
               as String?,
       lastOperationTime: freezed == lastOperationTime
           ? _value.lastOperationTime
@@ -194,21 +234,29 @@ class __$$BleTestingStateImplCopyWithImpl<$Res>
 class _$BleTestingStateImpl implements _BleTestingState {
   const _$BleTestingStateImpl(
       {this.isLoading = false,
+      this.isDiscovering = false,
       final Map<String, String> characteristicValues = const {},
       final Map<String, bool> readingStates = const {},
       final Map<String, bool> writingStates = const {},
       final Map<String, String> operationErrors = const {},
+      final List<DiscoveredCharacteristicEntity> discoveredCharacteristics =
+          const [],
       this.connectedDeviceId,
       this.connectionError,
+      this.discoveryError,
       this.lastOperationTime})
       : _characteristicValues = characteristicValues,
         _readingStates = readingStates,
         _writingStates = writingStates,
-        _operationErrors = operationErrors;
+        _operationErrors = operationErrors,
+        _discoveredCharacteristics = discoveredCharacteristics;
 
   @override
   @JsonKey()
   final bool isLoading;
+  @override
+  @JsonKey()
+  final bool isDiscovering;
   final Map<String, String> _characteristicValues;
   @override
   @JsonKey()
@@ -246,16 +294,28 @@ class _$BleTestingStateImpl implements _BleTestingState {
     return EqualUnmodifiableMapView(_operationErrors);
   }
 
+  final List<DiscoveredCharacteristicEntity> _discoveredCharacteristics;
+  @override
+  @JsonKey()
+  List<DiscoveredCharacteristicEntity> get discoveredCharacteristics {
+    if (_discoveredCharacteristics is EqualUnmodifiableListView)
+      return _discoveredCharacteristics;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_discoveredCharacteristics);
+  }
+
   @override
   final String? connectedDeviceId;
   @override
   final String? connectionError;
   @override
+  final String? discoveryError;
+  @override
   final DateTime? lastOperationTime;
 
   @override
   String toString() {
-    return 'BleTestingState(isLoading: $isLoading, characteristicValues: $characteristicValues, readingStates: $readingStates, writingStates: $writingStates, operationErrors: $operationErrors, connectedDeviceId: $connectedDeviceId, connectionError: $connectionError, lastOperationTime: $lastOperationTime)';
+    return 'BleTestingState(isLoading: $isLoading, isDiscovering: $isDiscovering, characteristicValues: $characteristicValues, readingStates: $readingStates, writingStates: $writingStates, operationErrors: $operationErrors, discoveredCharacteristics: $discoveredCharacteristics, connectedDeviceId: $connectedDeviceId, connectionError: $connectionError, discoveryError: $discoveryError, lastOperationTime: $lastOperationTime)';
   }
 
   @override
@@ -265,6 +325,8 @@ class _$BleTestingStateImpl implements _BleTestingState {
             other is _$BleTestingStateImpl &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.isDiscovering, isDiscovering) ||
+                other.isDiscovering == isDiscovering) &&
             const DeepCollectionEquality()
                 .equals(other._characteristicValues, _characteristicValues) &&
             const DeepCollectionEquality()
@@ -273,10 +335,14 @@ class _$BleTestingStateImpl implements _BleTestingState {
                 .equals(other._writingStates, _writingStates) &&
             const DeepCollectionEquality()
                 .equals(other._operationErrors, _operationErrors) &&
+            const DeepCollectionEquality().equals(
+                other._discoveredCharacteristics, _discoveredCharacteristics) &&
             (identical(other.connectedDeviceId, connectedDeviceId) ||
                 other.connectedDeviceId == connectedDeviceId) &&
             (identical(other.connectionError, connectionError) ||
                 other.connectionError == connectionError) &&
+            (identical(other.discoveryError, discoveryError) ||
+                other.discoveryError == discoveryError) &&
             (identical(other.lastOperationTime, lastOperationTime) ||
                 other.lastOperationTime == lastOperationTime));
   }
@@ -285,12 +351,15 @@ class _$BleTestingStateImpl implements _BleTestingState {
   int get hashCode => Object.hash(
       runtimeType,
       isLoading,
+      isDiscovering,
       const DeepCollectionEquality().hash(_characteristicValues),
       const DeepCollectionEquality().hash(_readingStates),
       const DeepCollectionEquality().hash(_writingStates),
       const DeepCollectionEquality().hash(_operationErrors),
+      const DeepCollectionEquality().hash(_discoveredCharacteristics),
       connectedDeviceId,
       connectionError,
+      discoveryError,
       lastOperationTime);
 
   /// Create a copy of BleTestingState
@@ -306,16 +375,21 @@ class _$BleTestingStateImpl implements _BleTestingState {
 abstract class _BleTestingState implements BleTestingState {
   const factory _BleTestingState(
       {final bool isLoading,
+      final bool isDiscovering,
       final Map<String, String> characteristicValues,
       final Map<String, bool> readingStates,
       final Map<String, bool> writingStates,
       final Map<String, String> operationErrors,
+      final List<DiscoveredCharacteristicEntity> discoveredCharacteristics,
       final String? connectedDeviceId,
       final String? connectionError,
+      final String? discoveryError,
       final DateTime? lastOperationTime}) = _$BleTestingStateImpl;
 
   @override
   bool get isLoading;
+  @override
+  bool get isDiscovering;
   @override
   Map<String, String> get characteristicValues;
   @override
@@ -325,9 +399,13 @@ abstract class _BleTestingState implements BleTestingState {
   @override
   Map<String, String> get operationErrors;
   @override
+  List<DiscoveredCharacteristicEntity> get discoveredCharacteristics;
+  @override
   String? get connectedDeviceId;
   @override
   String? get connectionError;
+  @override
+  String? get discoveryError;
   @override
   DateTime? get lastOperationTime;
 

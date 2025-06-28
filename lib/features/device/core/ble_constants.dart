@@ -63,6 +63,16 @@ class BleConstants {
   static const String batteryLevelUuid = "2A19";
   static const String deviceNameUuid = "2A00";
   
+  /// Device Information Service characteristics (0x180A)
+  static const String firmwareRevisionUuid = "2A26";
+  static const String manufacturerNameUuid = "2A29";
+  static const String modelNumberUuid = "2A24";
+  static const String hardwareRevisionUuid = "2A27";
+  static const String serialNumberUuid = "2A25";
+  static const String softwareRevisionUuid = "2A28";
+  static const String systemIdUuid = "2A23";
+  static const String pnpIdUuid = "2A50";
+  
   /// Custom device management characteristic UUIDs
   static const String nameChangeUuid = "12345678-1234-1234-1234-123456789ABD";
   static const String sleepTimeUuid = "12345678-1234-1234-1234-123456789ABE";

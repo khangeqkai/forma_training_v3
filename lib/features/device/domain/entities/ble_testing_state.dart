@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'discovered_characteristic_entity.dart';
 
 part 'ble_testing_state.freezed.dart';
 
@@ -6,12 +7,15 @@ part 'ble_testing_state.freezed.dart';
 class BleTestingState with _$BleTestingState {
   const factory BleTestingState({
     @Default(false) bool isLoading,
+    @Default(false) bool isDiscovering,
     @Default({}) Map<String, String> characteristicValues,
     @Default({}) Map<String, bool> readingStates,
     @Default({}) Map<String, bool> writingStates,
     @Default({}) Map<String, String> operationErrors,
+    @Default([]) List<DiscoveredCharacteristicEntity> discoveredCharacteristics,
     String? connectedDeviceId,
     String? connectionError,
+    String? discoveryError,
     DateTime? lastOperationTime,
   }) = _BleTestingState;
 }

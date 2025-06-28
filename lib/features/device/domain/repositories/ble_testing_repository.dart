@@ -1,4 +1,5 @@
 import '../entities/ble_testing_state.dart';
+import '../entities/discovered_characteristic_entity.dart';
 
 /// Repository interface for BLE testing operations
 /// Abstracts BLE characteristic operations for the domain layer
@@ -20,6 +21,9 @@ abstract class BleTestingRepository {
   
   /// Get the actual capabilities of a characteristic from the device
   Future<Map<String, bool>> getCharacteristicCapabilities(String uuid);
+  
+  /// Discover all available characteristics on the connected device
+  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(String deviceId);
   
   /// Cleanup testing session
   Future<void> cleanup();

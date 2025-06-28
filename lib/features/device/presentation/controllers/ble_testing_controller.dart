@@ -39,6 +39,9 @@ class BleTestingController extends _$BleTestingController {
         lastOperationTime: DateTime.now(),
       );
       
+      // Automatically discover characteristics after successful initialization
+      _discoverCharacteristics(deviceId);
+      
       LoggerService.info('BleTestingController: ===== INITIALIZATION COMPLETED SUCCESSFULLY =====');
       
     } catch (e) {
@@ -213,12 +216,56 @@ class BleTestingController extends _$BleTestingController {
     );
   }
 
+  /// Discover all available characteristics on the connected device
+  Future<void> discoverCharacteristics() async {
+    if (state.connectedDeviceId == null) {
+      LoggerService.warning('BleTestingController: Cannot discover characteristics - no device connected');
+      return;
+    }
+    
+    await _discoverCharacteristics(state.connectedDeviceId!);
+  }
+
+  /// Internal method to discover characteristics
+  Future<void> _discoverCharacteristics(String deviceId) async {
+    LoggerService.info('BleTestingController: Starting characteristic discovery for device $deviceId');
+    
+    try {
+      state = state.copyWith(
+        isDiscovering: true,
+        discoveryError: null,
+      );
+
+      final discoverUseCase = ref.read(discoverBleCharacteristicsUseCaseProvider);
+      final discoveredCharacteristics = await discoverUseCase(deviceId);
+
+      state = state.copyWith(
+        isDiscovering: false,
+        discoveredCharacteristics: discoveredCharacteristics,
+        lastOperationTime: DateTime.now(),
+      );
+
+      LoggerService.info('BleTestingController: Discovery completed - found ${discoveredCharacteristics.length} characteristics');
+      
+    } catch (e) {
+      LoggerService.error('BleTestingController: Characteristic discovery failed - $e');
+      
+      state = state.copyWith(
+        isDiscovering: false,
+        discoveryError: 'Failed to discover characteristics: ${e.toString()}',
+      );
+    }
+  }
+
   /// Check initialization status (for debugging)
   void checkInitializationStatus() {
     LoggerService.info('BleTestingController: === INITIALIZATION STATUS CHECK ===');
     LoggerService.info('BleTestingController: connectedDeviceId: ${state.connectedDeviceId}');
     LoggerService.info('BleTestingController: isLoading: ${state.isLoading}');
+    LoggerService.info('BleTestingController: isDiscovering: ${state.isDiscovering}');
     LoggerService.info('BleTestingController: connectionError: ${state.connectionError}');
+    LoggerService.info('BleTestingController: discoveryError: ${state.discoveryError}');
+    LoggerService.info('BleTestingController: discoveredCharacteristics: ${state.discoveredCharacteristics.length}');
     LoggerService.info('BleTestingController: lastOperationTime: ${state.lastOperationTime}');
     LoggerService.info('BleTestingController: === END STATUS CHECK ===');
   }
