@@ -1,0 +1,26 @@
+import '../entities/ble_testing_state.dart';
+
+/// Repository interface for BLE testing operations
+/// Abstracts BLE characteristic operations for the domain layer
+abstract class BleTestingRepository {
+  /// Initialize testing session with a connected device
+  Future<void> initializeWithDevice(String deviceId);
+  
+  /// Read a characteristic by UUID
+  Future<BleOperationResult> readCharacteristic(String uuid);
+  
+  /// Write to a characteristic by UUID
+  Future<BleOperationResult> writeCharacteristic(String uuid, String value);
+  
+  /// Get available characteristics for the connected device
+  Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics();
+  
+  /// Check if a characteristic is available on the connected device
+  Future<bool> isCharacteristicAvailable(String uuid);
+  
+  /// Get the actual capabilities of a characteristic from the device
+  Future<Map<String, bool>> getCharacteristicCapabilities(String uuid);
+  
+  /// Cleanup testing session
+  Future<void> cleanup();
+}
