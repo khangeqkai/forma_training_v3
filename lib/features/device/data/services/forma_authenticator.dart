@@ -303,7 +303,7 @@ class FormaAuthenticator {
       
     } catch (e) {
       LoggerService.error('FormaAuthenticator: Failed to extract device ID from MAC address: $e');
-      throw DeviceFailure(
+      throw const DeviceFailure(
         'Failed to extract device ID from device',
         'device_id_extraction_failed'
       );

@@ -88,33 +88,33 @@ class SecurityIndicatorWidget extends ConsumerWidget {
   
   Color _getBackgroundColor(ColorScheme colorScheme) {
     if (isAuthenticating) {
-      return colorScheme.primaryContainer.withOpacity(0.1);
+      return colorScheme.primaryContainer.withValues(alpha: 0.1);
     }
     if (isAuthenticated) {
-      return Colors.green.withOpacity(0.1);
+      return Colors.green.withValues(alpha: 0.1);
     }
-    return colorScheme.surfaceContainerHighest.withOpacity(0.5);
+    return colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
   }
   
   Color _getBorderColor(ColorScheme colorScheme) {
     if (isAuthenticating) {
-      return colorScheme.primary.withOpacity(0.3);
+      return colorScheme.primary.withValues(alpha: 0.3);
     }
     if (isAuthenticated) {
-      return Colors.green.withOpacity(0.3);
+      return Colors.green.withValues(alpha: 0.3);
     }
-    return colorScheme.outline.withOpacity(0.3);
+    return colorScheme.outline.withValues(alpha: 0.3);
   }
   
   Color _getIconColor(ColorScheme colorScheme) {
     if (isAuthenticated) return Colors.green;
-    return colorScheme.onSurface.withOpacity(0.6);
+    return colorScheme.onSurface.withValues(alpha: 0.6);
   }
   
   Color _getTextColor(ColorScheme colorScheme) {
     if (isAuthenticating) return colorScheme.primary;
     if (isAuthenticated) return Colors.green;
-    return colorScheme.onSurface.withOpacity(0.7);
+    return colorScheme.onSurface.withValues(alpha: 0.7);
   }
   
   String _getStatusText() {
@@ -218,7 +218,7 @@ class AuthenticationPhaseWidget extends ConsumerWidget {
               '$progress%',
               style: TextStyle(
                 fontSize: 12,
-                color: colorScheme.onSurface.withOpacity(0.6),
+                color: colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -241,7 +241,7 @@ class AuthenticationPhaseWidget extends ConsumerWidget {
             currentPhase!,
             style: TextStyle(
               fontSize: 12,
-              color: colorScheme.onSurface.withOpacity(0.6),
+              color: colorScheme.onSurface.withValues(alpha: 0.6),
             ),
           ),
         ],
@@ -277,14 +277,14 @@ class AuthenticationPhaseWidget extends ConsumerWidget {
           size: 12,
           color: isComplete 
               ? (hasError ? colorScheme.error : Colors.green)
-              : colorScheme.onSurface.withOpacity(0.3),
+              : colorScheme.onSurface.withValues(alpha: 0.3),
         ),
         const SizedBox(width: 4),
         Text(
           label,
           style: TextStyle(
             fontSize: 10,
-            color: colorScheme.onSurface.withOpacity(0.6),
+            color: colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       ],

@@ -69,7 +69,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
               _getStatusDescription(),
               style: TextStyle(
                 fontSize: 14,
-                color: colorScheme.onSurface.withOpacity(0.8),
+                color: colorScheme.onSurface.withValues(alpha: 0.8),
               ),
             ),
             
@@ -107,7 +107,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
           '$authenticationProgress% Complete',
           style: TextStyle(
             fontSize: 12,
-            color: colorScheme.onSurface.withOpacity(0.6),
+            color: colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
       ],
@@ -118,10 +118,10 @@ class AuthenticationStatusWidget extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withOpacity(0.1),
+        color: colorScheme.primaryContainer.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: colorScheme.primary.withOpacity(0.3),
+          color: colorScheme.primary.withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -153,7 +153,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
               'Session: ${authenticationSession!.sessionId.substring(0, 12)}...',
               style: TextStyle(
                 fontSize: 12,
-                color: colorScheme.onSurface.withOpacity(0.6),
+                color: colorScheme.onSurface.withValues(alpha: 0.6),
                 fontFamily: 'monospace',
               ),
             ),
@@ -161,7 +161,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
               'Security Level: ${authenticationSession!.securityLevel}',
               style: TextStyle(
                 fontSize: 12,
-                color: colorScheme.onSurface.withOpacity(0.6),
+                color: colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             if (authenticationSession!.deviceName != null)
@@ -169,7 +169,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
                 'Device: ${authenticationSession!.deviceName}',
                 style: TextStyle(
                   fontSize: 12,
-                  color: colorScheme.onSurface.withOpacity(0.6),
+                  color: colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
           ],
@@ -182,10 +182,10 @@ class AuthenticationStatusWidget extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colorScheme.errorContainer.withOpacity(0.1),
+        color: colorScheme.errorContainer.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: colorScheme.error.withOpacity(0.3),
+          color: colorScheme.error.withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -215,7 +215,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
             authenticationError!,
             style: TextStyle(
               fontSize: 12,
-              color: colorScheme.onSurface.withOpacity(0.7),
+              color: colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
         ],
@@ -294,7 +294,7 @@ class AuthenticationStatusWidget extends ConsumerWidget {
     if (isAuthenticating) return colorScheme.primary;
     if (isAuthenticated) return Colors.green;
     if (authenticationError != null) return colorScheme.error;
-    return colorScheme.onSurface.withOpacity(0.6);
+    return colorScheme.onSurface.withValues(alpha: 0.6);
   }
   
   String _getStatusDescription() {
