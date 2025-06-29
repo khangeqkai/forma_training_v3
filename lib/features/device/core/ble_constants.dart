@@ -77,6 +77,10 @@ class BleConstants {
   static const String nameChangeUuid = "12345678-1234-1234-1234-123456789ABD";
   static const String sleepTimeUuid = "12345678-1234-1234-1234-123456789ABE";
   
+  /// Training mode characteristic UUIDs
+  static const String trainingModeControlUuid = "12345678-1234-1234-1234-123456789AC5";
+  static const String trainingDataStreamUuid = "12345678-1234-1234-1234-123456789AC6";
+  
   // Authentication Configuration
   /// Authentication timeout (30 seconds for testing, 2 seconds for production)
   static const Duration authTimeout = Duration(seconds: 30);
@@ -132,4 +136,22 @@ class BleConstants {
   static bool shouldRetry(int attemptNumber) {
     return attemptNumber < maxRetryAttempts;
   }
+  
+  // Training Mode Configuration
+  /// Training mode commands
+  static const int trainingModeStart = 0x01;
+  static const int trainingModeStop = 0x00;
+  
+  /// Training data configuration
+  static const int trainingDataLength = 4; // IEEE 754 float (4 bytes)
+  static const double trainingDataMinValue = 0.0;
+  static const double trainingDataMaxValue = 150.0;
+  static const int trainingDataFrequency = 60; // Hz
+  
+  /// Training session limits
+  static const int maxTrainingDataPoints = 3600; // 1 minute at 60Hz
+  static const Duration trainingSessionTimeout = Duration(minutes: 30);
+  
+  /// UI update configuration for training mode
+  static const Duration trainingUiUpdateInterval = Duration(milliseconds: 100); // 10Hz UI updates
 }

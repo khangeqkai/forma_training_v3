@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
@@ -291,8 +292,16 @@ class BleTestingDataSource {
   /// Cleanup testing session
   Future<void> cleanup() async {
     LoggerService.info('BleTestingDataSource: Cleaning up');
-    _connectedDevice = null;
-    _characteristics.clear();
+    // Don't clear characteristics if we still have a connected device
+    // This allows training mode to access the characteristics even after
+    // the BLE testing controller is disposed
+    if (_connectedDevice == null || !_connectedDevice!.isConnected) {
+      LoggerService.info('BleTestingDataSource: Device disconnected, clearing characteristics');
+      _characteristics.clear();
+      _connectedDevice = null;
+    } else {
+      LoggerService.info('BleTestingDataSource: Device still connected, keeping characteristics');
+    }
   }
 
   /// Discover all available characteristics on the device
@@ -406,6 +415,25 @@ class BleTestingDataSource {
           return '$statusText (status: $status, hex: $hexValue)';
         }
         return 'hex: $hexValue';
+      
+      // Training mode characteristics (custom Forma)
+      case '12345678-1234-1234-1234-123456789AC5': // Training Mode Control
+        if (data.isNotEmpty) {
+          final mode = data[0];
+          final modeText = mode == 0 ? 'Training stopped' : 
+                          mode == 1 ? 'Training active' : 'Unknown mode';
+          return '$modeText (mode: $mode, hex: $hexValue)';
+        }
+        return 'hex: $hexValue';
+      
+      case '12345678-1234-1234-1234-123456789AC6': // Training Data Stream
+        if (data.length == 4) {
+          // Convert 4 bytes to IEEE 754 float (little-endian)
+          final buffer = Uint8List.fromList(data).buffer;
+          final floatValue = ByteData.view(buffer).getFloat32(0, Endian.little);
+          return 'Training data: ${floatValue.toStringAsFixed(2)} (hex: $hexValue)';
+        }
+        return 'Training data bytes: $hexValue (${data.length} bytes)';
       
       // For all other characteristics, try smart decoding
       default:
@@ -577,11 +605,138 @@ class BleTestingDataSource {
     switch (uuid) {
       case BleConstants.sleepTimeUuid: // Sleep Time - single byte (1-30)
       case BleConstants.authStatusUuid: // Auth Status - single byte (0, 1, 2)
+      case BleConstants.trainingModeControlUuid: // Training Mode Control - single byte (0, 1)
       case '2A19': // Battery Level - single byte (0-100)
       case '2A01': // Appearance - 2 bytes
         return true;
       default:
         return false;
+    }
+  }
+
+  /// Enable notifications for training data stream
+  Future<void> enableTrainingDataNotifications(Function(List<int>) onDataReceived) async {
+    LoggerService.info('BleTestingDataSource: Attempting to enable training data notifications');
+    LoggerService.info('BleTestingDataSource: _connectedDevice is null: ${_connectedDevice == null}');
+    LoggerService.info('BleTestingDataSource: Available characteristics: ${_characteristics.length}');
+    
+    // If no device connected, try to find and reconnect to a Forma device
+    if (_connectedDevice == null) {
+      LoggerService.info('BleTestingDataSource: No device connected, searching for Forma devices...');
+      await _reconnectToFormaDevice();
+    }
+    
+    // Double-check device connection
+    if (_connectedDevice == null) {
+      throw Exception('No Forma device connected for notifications');
+    }
+    
+    if (!_connectedDevice!.isConnected) {
+      LoggerService.warning('BleTestingDataSource: Device not connected, attempting reconnection...');
+      throw Exception('Device is not connected');
+    }
+
+    final characteristic = _characteristics[BleConstants.trainingDataStreamUuid.toUpperCase()];
+    if (characteristic == null) {
+      LoggerService.error('BleTestingDataSource: Training data stream characteristic not found');
+      LoggerService.info('BleTestingDataSource: Available characteristic UUIDs: ${_characteristics.keys.toList()}');
+      
+      // Try to rediscover characteristics
+      LoggerService.info('BleTestingDataSource: Attempting to rediscover characteristics...');
+      await _discoverAllCharacteristics();
+      
+      final retryCharacteristic = _characteristics[BleConstants.trainingDataStreamUuid.toUpperCase()];
+      if (retryCharacteristic == null) {
+        throw Exception('Training data stream characteristic not found after rediscovery');
+      }
+    }
+
+    final finalCharacteristic = _characteristics[BleConstants.trainingDataStreamUuid.toUpperCase()];
+    if (!finalCharacteristic!.properties.notify) {
+      throw Exception('Training data stream characteristic does not support notifications');
+    }
+
+    try {
+      // Enable notifications
+      await finalCharacteristic.setNotifyValue(true);
+      
+      // Listen for data
+      finalCharacteristic.lastValueStream.listen((data) {
+        if (data.isNotEmpty) {
+          onDataReceived(data);
+        }
+      });
+
+      LoggerService.info('BleTestingDataSource: Training data notifications enabled');
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to enable training data notifications - $e');
+      rethrow;
+    }
+  }
+
+  /// Disable notifications for training data stream
+  Future<void> disableTrainingDataNotifications() async {
+    if (_connectedDevice == null) {
+      throw Exception('No device connected');
+    }
+
+    final characteristic = _characteristics[BleConstants.trainingDataStreamUuid.toUpperCase()];
+    if (characteristic == null) {
+      throw Exception('Training data stream characteristic not found');
+    }
+
+    try {
+      await characteristic.setNotifyValue(false);
+      LoggerService.info('BleTestingDataSource: Training data notifications disabled');
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to disable training data notifications - $e');
+      rethrow;
+    }
+  }
+
+  /// Check if training characteristics are available
+  bool hasTrainingCharacteristics() {
+    final controlUuid = BleConstants.trainingModeControlUuid.toUpperCase();
+    final dataUuid = BleConstants.trainingDataStreamUuid.toUpperCase();
+    
+    final hasControl = _characteristics.containsKey(controlUuid);
+    final hasData = _characteristics.containsKey(dataUuid);
+    
+    LoggerService.info('BleTestingDataSource: hasTrainingCharacteristics check:');
+    LoggerService.info('BleTestingDataSource: - Control UUID ($controlUuid): $hasControl');
+    LoggerService.info('BleTestingDataSource: - Data UUID ($dataUuid): $hasData');
+    LoggerService.info('BleTestingDataSource: - Total characteristics: ${_characteristics.length}');
+    LoggerService.info('BleTestingDataSource: - Available UUIDs: ${_characteristics.keys.toList()}');
+    
+    return hasControl && hasData;
+  }
+
+  /// Reconnect to any available Forma device
+  Future<void> _reconnectToFormaDevice() async {
+    try {
+      // Get all connected devices from the system
+      final connectedDevices = FlutterBluePlus.connectedDevices;
+      LoggerService.info('BleTestingDataSource: Found ${connectedDevices.length} connected devices');
+      
+      for (final device in connectedDevices) {
+        LoggerService.info('BleTestingDataSource: Checking device: ${device.platformName} (${device.remoteId})');
+        
+        if (device.platformName.startsWith(BleConstants.formaDevicePrefix)) {
+          LoggerService.info('BleTestingDataSource: Found Forma device: ${device.platformName}');
+          _connectedDevice = device;
+          
+          // Rediscover characteristics for this device
+          await _discoverAllCharacteristics();
+          
+          LoggerService.info('BleTestingDataSource: Successfully reconnected to Forma device');
+          return;
+        }
+      }
+      
+      LoggerService.warning('BleTestingDataSource: No Forma devices found in connected devices');
+      
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to reconnect to Forma device - $e');
     }
   }
 
