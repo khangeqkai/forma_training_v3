@@ -555,3 +555,168 @@ static const int authResponseLength = 20; // HMAC + Device ID
 ```
 
 Remember: **BLE Security is not optional for Forma devices.** Every device connection MUST go through the authentication process to ensure secure communication and prevent device spoofing attacks.
+
+## CRITICAL: BLE Real-Time Data Streaming Patterns
+
+### Our App Supports High-Frequency BLE Data Streaming
+The training mode feature demonstrates **real-time data streaming** from BLE devices using notifications with IEEE 754 float parsing. This is NOT simple characteristic reading - it's **continuous, high-frequency data streaming**.
+
+### Real-Time Streaming Pattern (MUST FOLLOW)
+✅ **Correct Flow:** Connect → Authenticate → Enable Notifications → Parse Binary Data → Update UI at Lower Frequency
+❌ **NEVER DO:** Poll characteristics repeatedly or update UI at full data frequency
+
+### Real-Time Data Implementation Rules
+
+#### 1. NEVER Update UI at Full Data Frequency
+❌ **Wrong:** Updating UI for every data point (60Hz) causes frame drops and poor performance
+```dart
+// NEVER update UI directly in notification callback
+stream.listen((data) {
+  setState(() { // This runs 60x per second - BAD!
+    widget.update(data);
+  });
+});
+```
+
+✅ **Right:** Buffer data and update UI at reasonable frequency (10Hz)
+```dart
+// Buffer data and update UI periodically
+Timer.periodic(Duration(milliseconds: 100), (_) {
+  if (bufferedData.isNotEmpty) {
+    setState(() {
+      widget.updateBatch(bufferedData);
+      bufferedData.clear();
+    });
+  }
+});
+```
+
+#### 2. NEVER Parse Binary Data in UI Layer
+❌ **Wrong:** Converting bytes to floats in widgets makes them impossible to test
+✅ **Right:** Parse binary data in data layer, pass typed data to presentation
+
+#### 3. NEVER Keep All Data Points in Memory
+❌ **Wrong:** Storing unlimited data points causes memory leaks and crashes
+✅ **Right:** Use circular buffers with maximum size limits
+
+### Binary Data Parsing Rules
+
+#### IEEE 754 Float Parsing
+```dart
+// ✅ CORRECT: Parse 4-byte IEEE 754 float (little-endian)
+double parseTrainingData(List<int> bytes) {
+  if (bytes.length != 4) throw FormatException('Expected 4 bytes for float');
+  
+  final buffer = Uint8List.fromList(bytes).buffer;
+  return ByteData.view(buffer).getFloat32(0, Endian.little);
+}
+```
+
+#### Handle Malformed Data Gracefully
+```dart
+// ✅ CORRECT: Always validate data before parsing
+try {
+  final value = parseTrainingData(rawBytes);
+  if (value >= minValue && value <= maxValue) {
+    addDataPoint(value);
+  }
+} catch (e) {
+  // Log error but continue processing
+  LoggerService.warning('Invalid training data: $e');
+}
+```
+
+### Shared BLE DataSource Patterns
+
+#### 1. NEVER Create Multiple DataSource Instances
+❌ **Wrong:** Creating new BLE datasource for each feature causes connection conflicts
+✅ **Right:** Share single datasource instance across all BLE features
+
+#### 2. NEVER Clear Shared Resources Prematurely
+❌ **Wrong:** Clearing characteristics when one feature finishes
+```dart
+@override
+void dispose() {
+  dataSource.cleanup(); // BAD - other features might need this!
+}
+```
+
+✅ **Right:** Check if resources are still needed before cleanup
+```dart
+Future<void> cleanup() async {
+  if (_connectedDevice?.isConnected == true) {
+    // Keep characteristics for other features
+    return;
+  }
+  _characteristics.clear(); // Safe to clear
+}
+```
+
+### Debug vs Production Feature Patterns
+
+#### Conditional Debug Features
+```dart
+// ✅ CORRECT: Show debug tabs only in debug builds
+const showDebugTabs = kDebugMode;
+const tabCount = showDebugTabs ? 3 : 1;
+
+TabBar(
+  tabs: [
+    Tab(text: 'Production'),
+    if (showDebugTabs) Tab(text: 'Testing'),
+    if (showDebugTabs) Tab(text: 'Training Test'),
+  ],
+)
+```
+
+### Common Real-Time Data Issues & Fixes
+
+#### "Data updates too slow" Problem
+**Problem:** UI not updating fast enough for real-time feel
+**Fix:** Buffer data points and update UI at 10Hz (every 100ms)
+
+#### "App becomes unresponsive" Problem  
+**Problem:** Processing too much data on main thread
+**Fix:** Use isolates for heavy data processing or limit update frequency
+
+#### "Memory usage keeps growing" Problem
+**Problem:** Storing unlimited data points
+**Fix:** Implement circular buffer with maximum size (e.g., 3600 points = 1 minute at 60Hz)
+
+#### "Characteristic not found after device reconnection" Problem
+**Problem:** Characteristics cleared when one feature stops using them
+**Fix:** Share characteristics across features and only clear when device disconnects
+
+### Real-Time Data File Structure
+```
+lib/features/training/
+├── domain/
+│   ├── entities/
+│   │   └── training_session_entity.dart  # Session state with data points
+│   └── usecases/
+│       ├── start_training_session_usecase.dart
+│       └── process_training_data_usecase.dart
+├── data/
+│   ├── datasources/
+│   │   └── training_ble_datasource.dart  # Notification handling
+│   └── parsers/
+│       └── ieee754_parser.dart  # Binary data parsing
+└── presentation/
+    ├── controllers/
+    │   └── training_controller.dart  # Real-time state management
+    └── widgets/
+        ├── training_graph_widget.dart  # Buffered UI updates
+        └── training_controls_widget.dart
+```
+
+### Key Real-Time Constants
+```dart
+// Data streaming configuration
+static const int trainingDataFrequency = 60; // Hz (device frequency)
+static const Duration trainingUiUpdateInterval = Duration(milliseconds: 100); // 10Hz UI
+static const int maxTrainingDataPoints = 3600; // Circular buffer size
+static const double trainingDataMinValue = 0.0;
+static const double trainingDataMaxValue = 150.0;
+```
+
+Remember: **Real-time BLE streaming requires careful performance management.** Always buffer data, limit UI updates, and validate binary data to maintain smooth user experience.
