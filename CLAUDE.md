@@ -72,6 +72,33 @@ The flow is always: **Presentation → Domain → Data**
 
 ✅ **Right:** Always run build_runner after adding @riverpod, @freezed, or JSON annotations. Use the WSL command provided below.
 
+### ALWAYS Use keepAlive for Data Persistence Between Tabs
+❌ **Wrong:** Default providers get disposed when switching tabs, losing all discovered BLE characteristics, authentication state, and session data.
+
+```dart
+@riverpod
+BleDataSource bleDataSource(Ref ref) {
+  return BleDataSourceImpl(); // Gets disposed when switching tabs!
+}
+```
+
+✅ **Right:** Use @Riverpod(keepAlive: true) for providers that store discovered device data, authentication sessions, or any state that should persist when users switch between tabs.
+
+```dart
+@Riverpod(keepAlive: true)
+BleDataSource bleDataSource(Ref ref) {
+  final dataSource = BleDataSourceImpl();
+  
+  ref.onDispose(() {
+    dataSource.dispose(); // Clean up when app closes
+  });
+  
+  return dataSource;
+}
+```
+
+**Why This Matters:** BLE characteristics discovery, device authentication, and calibration sessions are expensive operations. Without keepAlive, switching tabs forces users to reconnect and re-authenticate devices every time.
+
 ## Navigation Rules (So Users Don't Get Lost)
 
 ### Don't Navigate Outside the Tab System
