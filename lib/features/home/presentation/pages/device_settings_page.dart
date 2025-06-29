@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../device/presentation/widgets/device_connection_widget.dart';
 import '../../../device/presentation/widgets/ble_testing_widget.dart';
+import '../../../device/presentation/widgets/training_test_widget.dart';
 
 class DeviceSettingsPage extends ConsumerWidget {
   const DeviceSettingsPage({super.key});
@@ -11,8 +12,8 @@ class DeviceSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // In production builds, only show production tab
-    const showTestingTab = kDebugMode;
-    const tabCount = showTestingTab ? 2 : 1;
+    const showDebugTabs = kDebugMode;
+    const tabCount = showDebugTabs ? 3 : 1;
 
     return DefaultTabController(
       length: tabCount,
@@ -26,10 +27,15 @@ class DeviceSettingsPage extends ConsumerWidget {
                 icon: Icon(Icons.settings),
                 text: 'Production',
               ),
-              if (showTestingTab)
+              if (showDebugTabs)
                 Tab(
                   icon: Icon(Icons.developer_mode),
                   text: 'Testing',
+                ),
+              if (showDebugTabs)
+                Tab(
+                  icon: Icon(Icons.fitness_center),
+                  text: 'Training Test',
                 ),
             ],
           ),
@@ -37,7 +43,8 @@ class DeviceSettingsPage extends ConsumerWidget {
         body: const TabBarView(
           children: [
             DeviceConnectionWidget(),
-            if (showTestingTab) BleTestingWidget(),
+            if (showDebugTabs) BleTestingWidget(),
+            if (showDebugTabs) TrainingTestWidget(),
           ],
         ),
       ),
