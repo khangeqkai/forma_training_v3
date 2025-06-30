@@ -107,17 +107,6 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
       case '6E400003-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART RX';
       
-      // Forma Authentication Service Characteristics
-      case BleConstants.deviceChallengeUuid:
-        return 'Device Challenge';
-      case BleConstants.appResponseUuid:
-        return 'App Response';
-      case BleConstants.appChallengeUuid:
-        return 'App Challenge';
-      case BleConstants.deviceResponseUuid:
-        return 'Device Response';
-      case BleConstants.authStatusUuid:
-        return 'Authentication Status';
       
       // Forma Custom Management Characteristics
       case BleConstants.nameChangeUuid:
@@ -205,17 +194,6 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
       case '6E400003-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART receive characteristic';
       
-      // Forma Authentication Service Characteristics
-      case BleConstants.deviceChallengeUuid:
-        return 'Device sends random challenge to app (Phase 1 of authentication)';
-      case BleConstants.appResponseUuid:
-        return 'App sends HMAC response to device challenge (Phase 1)';
-      case BleConstants.appChallengeUuid:
-        return 'App sends random challenge to device (Phase 2 of authentication)';
-      case BleConstants.deviceResponseUuid:
-        return 'Device sends HMAC response to app challenge (Phase 2)';
-      case BleConstants.authStatusUuid:
-        return 'Authentication progress (0=none, 1=app authenticated, 2=fully authenticated)';
       
       // Forma Custom Management Characteristics
       case BleConstants.nameChangeUuid:
@@ -362,9 +340,6 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
       case '6E400001-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART Service';
       
-      // Forma custom services
-      case BleConstants.customServiceUuid:
-        return 'Forma Authentication Service';
       
       default:
         return 'Custom Service';

@@ -147,43 +147,6 @@ class BleTestingDataSource {
   /// Get all known characteristics and their capabilities
   Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics() async {
     return {
-      // Authentication Service
-      BleConstants.deviceChallengeUuid: {
-        'name': 'Device Challenge',
-        'description': 'Device sends random challenge to app (Phase 1)',
-        'canRead': true,
-        'canWrite': false,
-        'service': 'Authentication',
-      },
-      BleConstants.appResponseUuid: {
-        'name': 'App Response',
-        'description': 'App sends HMAC response to device challenge (Phase 1)',
-        'canRead': false,
-        'canWrite': true,
-        'service': 'Authentication',
-      },
-      BleConstants.appChallengeUuid: {
-        'name': 'App Challenge',
-        'description': 'App sends random challenge to device (Phase 2)',
-        'canRead': false,
-        'canWrite': true,
-        'service': 'Authentication',
-      },
-      BleConstants.deviceResponseUuid: {
-        'name': 'Device Response',
-        'description': 'Device sends HMAC response to app challenge (Phase 2)',
-        'canRead': true,
-        'canWrite': false,
-        'service': 'Authentication',
-      },
-      BleConstants.authStatusUuid: {
-        'name': 'Auth Status',
-        'description': 'Authentication progress (0=none, 1=app auth, 2=full auth)',
-        'canRead': true,
-        'canWrite': false,
-        'service': 'Authentication',
-      },
-      
       // Standard BLE
       BleConstants.batteryLevelUuid.toUpperCase(): {
         'name': 'Battery Level',
@@ -399,22 +362,6 @@ class BleTestingDataSource {
         }
         return 'hex: $hexValue';
       
-      // Authentication characteristics (custom Forma)
-      case '12345678-1234-1234-1234-123456789AC0': // Device Challenge
-      case '12345678-1234-1234-1234-123456789AC1': // App Response
-      case '12345678-1234-1234-1234-123456789AC2': // App Challenge
-      case '12345678-1234-1234-1234-123456789AC3': // Device Response
-        return 'Auth data: $hexValue (${data.length} bytes)';
-      
-      case '12345678-1234-1234-1234-123456789AC4': // Auth Status
-        if (data.isNotEmpty) {
-          final status = data[0];
-          final statusText = status == 0 ? 'Not authenticated' : 
-                           status == 1 ? 'App authenticated' : 
-                           status == 2 ? 'Fully authenticated' : 'Unknown';
-          return '$statusText (status: $status, hex: $hexValue)';
-        }
-        return 'hex: $hexValue';
       
       // Training mode characteristics (custom Forma)
       case '12345678-1234-1234-1234-123456789AC5': // Training Mode Control
@@ -604,7 +551,6 @@ class BleTestingDataSource {
   bool _isNumericCharacteristic(String uuid) {
     switch (uuid) {
       case BleConstants.sleepTimeUuid: // Sleep Time - single byte (1-30)
-      case BleConstants.authStatusUuid: // Auth Status - single byte (0, 1, 2)
       case BleConstants.trainingModeControlUuid: // Training Mode Control - single byte (0, 1)
       case '2A19': // Battery Level - single byte (0-100)
       case '2A01': // Appearance - 2 bytes

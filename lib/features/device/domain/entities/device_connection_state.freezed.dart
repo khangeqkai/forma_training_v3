@@ -33,17 +33,7 @@ mixin _$DeviceConnectionState {
   bool get isScanning => throw _privateConstructorUsedError;
   int get connectionAttempts => throw _privateConstructorUsedError;
   DateTime? get lastScanTime => throw _privateConstructorUsedError;
-  DateTime? get lastConnectionTime =>
-      throw _privateConstructorUsedError; // Authentication state tracking
-  bool get isAuthenticating => throw _privateConstructorUsedError;
-  bool get isAuthenticated => throw _privateConstructorUsedError;
-  AuthenticationStateEntity? get authenticationState =>
-      throw _privateConstructorUsedError;
-  AuthenticationSessionEntity? get authenticationSession =>
-      throw _privateConstructorUsedError;
-  int get authenticationProgress => throw _privateConstructorUsedError;
-  String? get authenticationError => throw _privateConstructorUsedError;
-  DateTime? get lastAuthenticationTime => throw _privateConstructorUsedError;
+  DateTime? get lastConnectionTime => throw _privateConstructorUsedError;
 
   /// Create a copy of DeviceConnectionState
   /// with the given fields replaced by the non-null parameter values.
@@ -74,19 +64,10 @@ abstract class $DeviceConnectionStateCopyWith<$Res> {
       bool isScanning,
       int connectionAttempts,
       DateTime? lastScanTime,
-      DateTime? lastConnectionTime,
-      bool isAuthenticating,
-      bool isAuthenticated,
-      AuthenticationStateEntity? authenticationState,
-      AuthenticationSessionEntity? authenticationSession,
-      int authenticationProgress,
-      String? authenticationError,
-      DateTime? lastAuthenticationTime});
+      DateTime? lastConnectionTime});
 
   $BleDeviceEntityCopyWith<$Res>? get selectedDevice;
   $BleDeviceEntityCopyWith<$Res>? get connectingDevice;
-  $AuthenticationStateEntityCopyWith<$Res>? get authenticationState;
-  $AuthenticationSessionEntityCopyWith<$Res>? get authenticationSession;
 }
 
 /// @nodoc
@@ -121,13 +102,6 @@ class _$DeviceConnectionStateCopyWithImpl<$Res,
     Object? connectionAttempts = null,
     Object? lastScanTime = freezed,
     Object? lastConnectionTime = freezed,
-    Object? isAuthenticating = null,
-    Object? isAuthenticated = null,
-    Object? authenticationState = freezed,
-    Object? authenticationSession = freezed,
-    Object? authenticationProgress = null,
-    Object? authenticationError = freezed,
-    Object? lastAuthenticationTime = freezed,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -194,34 +168,6 @@ class _$DeviceConnectionStateCopyWithImpl<$Res,
           ? _value.lastConnectionTime
           : lastConnectionTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      isAuthenticating: null == isAuthenticating
-          ? _value.isAuthenticating
-          : isAuthenticating // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isAuthenticated: null == isAuthenticated
-          ? _value.isAuthenticated
-          : isAuthenticated // ignore: cast_nullable_to_non_nullable
-              as bool,
-      authenticationState: freezed == authenticationState
-          ? _value.authenticationState
-          : authenticationState // ignore: cast_nullable_to_non_nullable
-              as AuthenticationStateEntity?,
-      authenticationSession: freezed == authenticationSession
-          ? _value.authenticationSession
-          : authenticationSession // ignore: cast_nullable_to_non_nullable
-              as AuthenticationSessionEntity?,
-      authenticationProgress: null == authenticationProgress
-          ? _value.authenticationProgress
-          : authenticationProgress // ignore: cast_nullable_to_non_nullable
-              as int,
-      authenticationError: freezed == authenticationError
-          ? _value.authenticationError
-          : authenticationError // ignore: cast_nullable_to_non_nullable
-              as String?,
-      lastAuthenticationTime: freezed == lastAuthenticationTime
-          ? _value.lastAuthenticationTime
-          : lastAuthenticationTime // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
     ) as $Val);
   }
 
@@ -252,36 +198,6 @@ class _$DeviceConnectionStateCopyWithImpl<$Res,
       return _then(_value.copyWith(connectingDevice: value) as $Val);
     });
   }
-
-  /// Create a copy of DeviceConnectionState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $AuthenticationStateEntityCopyWith<$Res>? get authenticationState {
-    if (_value.authenticationState == null) {
-      return null;
-    }
-
-    return $AuthenticationStateEntityCopyWith<$Res>(_value.authenticationState!,
-        (value) {
-      return _then(_value.copyWith(authenticationState: value) as $Val);
-    });
-  }
-
-  /// Create a copy of DeviceConnectionState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $AuthenticationSessionEntityCopyWith<$Res>? get authenticationSession {
-    if (_value.authenticationSession == null) {
-      return null;
-    }
-
-    return $AuthenticationSessionEntityCopyWith<$Res>(
-        _value.authenticationSession!, (value) {
-      return _then(_value.copyWith(authenticationSession: value) as $Val);
-    });
-  }
 }
 
 /// @nodoc
@@ -309,23 +225,12 @@ abstract class _$$DeviceConnectionStateImplCopyWith<$Res>
       bool isScanning,
       int connectionAttempts,
       DateTime? lastScanTime,
-      DateTime? lastConnectionTime,
-      bool isAuthenticating,
-      bool isAuthenticated,
-      AuthenticationStateEntity? authenticationState,
-      AuthenticationSessionEntity? authenticationSession,
-      int authenticationProgress,
-      String? authenticationError,
-      DateTime? lastAuthenticationTime});
+      DateTime? lastConnectionTime});
 
   @override
   $BleDeviceEntityCopyWith<$Res>? get selectedDevice;
   @override
   $BleDeviceEntityCopyWith<$Res>? get connectingDevice;
-  @override
-  $AuthenticationStateEntityCopyWith<$Res>? get authenticationState;
-  @override
-  $AuthenticationSessionEntityCopyWith<$Res>? get authenticationSession;
 }
 
 /// @nodoc
@@ -358,13 +263,6 @@ class __$$DeviceConnectionStateImplCopyWithImpl<$Res>
     Object? connectionAttempts = null,
     Object? lastScanTime = freezed,
     Object? lastConnectionTime = freezed,
-    Object? isAuthenticating = null,
-    Object? isAuthenticated = null,
-    Object? authenticationState = freezed,
-    Object? authenticationSession = freezed,
-    Object? authenticationProgress = null,
-    Object? authenticationError = freezed,
-    Object? lastAuthenticationTime = freezed,
   }) {
     return _then(_$DeviceConnectionStateImpl(
       isLoading: null == isLoading
@@ -431,34 +329,6 @@ class __$$DeviceConnectionStateImplCopyWithImpl<$Res>
           ? _value.lastConnectionTime
           : lastConnectionTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      isAuthenticating: null == isAuthenticating
-          ? _value.isAuthenticating
-          : isAuthenticating // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isAuthenticated: null == isAuthenticated
-          ? _value.isAuthenticated
-          : isAuthenticated // ignore: cast_nullable_to_non_nullable
-              as bool,
-      authenticationState: freezed == authenticationState
-          ? _value.authenticationState
-          : authenticationState // ignore: cast_nullable_to_non_nullable
-              as AuthenticationStateEntity?,
-      authenticationSession: freezed == authenticationSession
-          ? _value.authenticationSession
-          : authenticationSession // ignore: cast_nullable_to_non_nullable
-              as AuthenticationSessionEntity?,
-      authenticationProgress: null == authenticationProgress
-          ? _value.authenticationProgress
-          : authenticationProgress // ignore: cast_nullable_to_non_nullable
-              as int,
-      authenticationError: freezed == authenticationError
-          ? _value.authenticationError
-          : authenticationError // ignore: cast_nullable_to_non_nullable
-              as String?,
-      lastAuthenticationTime: freezed == lastAuthenticationTime
-          ? _value.lastAuthenticationTime
-          : lastAuthenticationTime // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
     ));
   }
 }
@@ -482,14 +352,7 @@ class _$DeviceConnectionStateImpl implements _DeviceConnectionState {
       this.isScanning = false,
       this.connectionAttempts = 0,
       this.lastScanTime,
-      this.lastConnectionTime,
-      this.isAuthenticating = false,
-      this.isAuthenticated = false,
-      this.authenticationState,
-      this.authenticationSession,
-      this.authenticationProgress = 0,
-      this.authenticationError,
-      this.lastAuthenticationTime})
+      this.lastConnectionTime})
       : _discoveredDevices = discoveredDevices,
         _connectedDevices = connectedDevices;
 
@@ -550,28 +413,10 @@ class _$DeviceConnectionStateImpl implements _DeviceConnectionState {
   final DateTime? lastScanTime;
   @override
   final DateTime? lastConnectionTime;
-// Authentication state tracking
-  @override
-  @JsonKey()
-  final bool isAuthenticating;
-  @override
-  @JsonKey()
-  final bool isAuthenticated;
-  @override
-  final AuthenticationStateEntity? authenticationState;
-  @override
-  final AuthenticationSessionEntity? authenticationSession;
-  @override
-  @JsonKey()
-  final int authenticationProgress;
-  @override
-  final String? authenticationError;
-  @override
-  final DateTime? lastAuthenticationTime;
 
   @override
   String toString() {
-    return 'DeviceConnectionState(isLoading: $isLoading, isBluetoothEnabled: $isBluetoothEnabled, hasLocationPermission: $hasLocationPermission, hasBluetoothPermission: $hasBluetoothPermission, connectionStep: $connectionStep, scanState: $scanState, discoveredDevices: $discoveredDevices, connectedDevices: $connectedDevices, selectedDevice: $selectedDevice, connectingDevice: $connectingDevice, error: $error, scanTimeoutSeconds: $scanTimeoutSeconds, isScanning: $isScanning, connectionAttempts: $connectionAttempts, lastScanTime: $lastScanTime, lastConnectionTime: $lastConnectionTime, isAuthenticating: $isAuthenticating, isAuthenticated: $isAuthenticated, authenticationState: $authenticationState, authenticationSession: $authenticationSession, authenticationProgress: $authenticationProgress, authenticationError: $authenticationError, lastAuthenticationTime: $lastAuthenticationTime)';
+    return 'DeviceConnectionState(isLoading: $isLoading, isBluetoothEnabled: $isBluetoothEnabled, hasLocationPermission: $hasLocationPermission, hasBluetoothPermission: $hasBluetoothPermission, connectionStep: $connectionStep, scanState: $scanState, discoveredDevices: $discoveredDevices, connectedDevices: $connectedDevices, selectedDevice: $selectedDevice, connectingDevice: $connectingDevice, error: $error, scanTimeoutSeconds: $scanTimeoutSeconds, isScanning: $isScanning, connectionAttempts: $connectionAttempts, lastScanTime: $lastScanTime, lastConnectionTime: $lastConnectionTime)';
   }
 
   @override
@@ -609,50 +454,28 @@ class _$DeviceConnectionStateImpl implements _DeviceConnectionState {
             (identical(other.lastScanTime, lastScanTime) ||
                 other.lastScanTime == lastScanTime) &&
             (identical(other.lastConnectionTime, lastConnectionTime) ||
-                other.lastConnectionTime == lastConnectionTime) &&
-            (identical(other.isAuthenticating, isAuthenticating) ||
-                other.isAuthenticating == isAuthenticating) &&
-            (identical(other.isAuthenticated, isAuthenticated) ||
-                other.isAuthenticated == isAuthenticated) &&
-            (identical(other.authenticationState, authenticationState) ||
-                other.authenticationState == authenticationState) &&
-            (identical(other.authenticationSession, authenticationSession) ||
-                other.authenticationSession == authenticationSession) &&
-            (identical(other.authenticationProgress, authenticationProgress) ||
-                other.authenticationProgress == authenticationProgress) &&
-            (identical(other.authenticationError, authenticationError) ||
-                other.authenticationError == authenticationError) &&
-            (identical(other.lastAuthenticationTime, lastAuthenticationTime) ||
-                other.lastAuthenticationTime == lastAuthenticationTime));
+                other.lastConnectionTime == lastConnectionTime));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-        runtimeType,
-        isLoading,
-        isBluetoothEnabled,
-        hasLocationPermission,
-        hasBluetoothPermission,
-        connectionStep,
-        scanState,
-        const DeepCollectionEquality().hash(_discoveredDevices),
-        const DeepCollectionEquality().hash(_connectedDevices),
-        selectedDevice,
-        connectingDevice,
-        error,
-        scanTimeoutSeconds,
-        isScanning,
-        connectionAttempts,
-        lastScanTime,
-        lastConnectionTime,
-        isAuthenticating,
-        isAuthenticated,
-        authenticationState,
-        authenticationSession,
-        authenticationProgress,
-        authenticationError,
-        lastAuthenticationTime
-      ]);
+  int get hashCode => Object.hash(
+      runtimeType,
+      isLoading,
+      isBluetoothEnabled,
+      hasLocationPermission,
+      hasBluetoothPermission,
+      connectionStep,
+      scanState,
+      const DeepCollectionEquality().hash(_discoveredDevices),
+      const DeepCollectionEquality().hash(_connectedDevices),
+      selectedDevice,
+      connectingDevice,
+      error,
+      scanTimeoutSeconds,
+      isScanning,
+      connectionAttempts,
+      lastScanTime,
+      lastConnectionTime);
 
   /// Create a copy of DeviceConnectionState
   /// with the given fields replaced by the non-null parameter values.
@@ -681,14 +504,7 @@ abstract class _DeviceConnectionState implements DeviceConnectionState {
       final bool isScanning,
       final int connectionAttempts,
       final DateTime? lastScanTime,
-      final DateTime? lastConnectionTime,
-      final bool isAuthenticating,
-      final bool isAuthenticated,
-      final AuthenticationStateEntity? authenticationState,
-      final AuthenticationSessionEntity? authenticationSession,
-      final int authenticationProgress,
-      final String? authenticationError,
-      final DateTime? lastAuthenticationTime}) = _$DeviceConnectionStateImpl;
+      final DateTime? lastConnectionTime}) = _$DeviceConnectionStateImpl;
 
   @override
   bool get isLoading;
@@ -721,21 +537,7 @@ abstract class _DeviceConnectionState implements DeviceConnectionState {
   @override
   DateTime? get lastScanTime;
   @override
-  DateTime? get lastConnectionTime; // Authentication state tracking
-  @override
-  bool get isAuthenticating;
-  @override
-  bool get isAuthenticated;
-  @override
-  AuthenticationStateEntity? get authenticationState;
-  @override
-  AuthenticationSessionEntity? get authenticationSession;
-  @override
-  int get authenticationProgress;
-  @override
-  String? get authenticationError;
-  @override
-  DateTime? get lastAuthenticationTime;
+  DateTime? get lastConnectionTime;
 
   /// Create a copy of DeviceConnectionState
   /// with the given fields replaced by the non-null parameter values.
