@@ -1,14 +1,11 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../../domain/entities/ble_device_entity.dart';
-import '../../domain/entities/authentication_state_entity.dart';
 import '../../domain/usecases/filter_and_sort_devices_usecase.dart';
 import '../providers/device_providers.dart';
-import '../providers/authentication_providers.dart';
 import '../../core/ble_constants.dart';
 
 part 'device_controller.g.dart';
@@ -273,214 +270,11 @@ class DeviceController extends _$DeviceController {
           connectionAttempts: 0, // Reset attempts on successful connection
         );
         
-        // Perform authentication after successful connection
-        await _performAuthentication(device);
+        // Device is now ready for use (no authentication required)
       },
     );
   }
 
-  /// Perform device authentication after successful connection
-  Future<void> _performAuthentication(BleDeviceEntity device) async {
-    LoggerService.info('DeviceController: Starting authentication for device ${device.name}');
-    
-    try {
-      // Update state to show authentication in progress
-      state = state.copyWith(
-        isAuthenticating: true,
-        authenticationProgress: 0,
-        authenticationError: null,
-        lastAuthenticationTime: DateTime.now(),
-      );
-      
-      // Get the actual BluetoothDevice from the connected devices
-      final bluetoothDevice = await _getBluetoothDevice(device.id);
-      if (bluetoothDevice == null || !bluetoothDevice.isConnected) {
-        throw const DeviceFailure(
-          'Device not connected or not available for authentication',
-          'device_not_available'
-        );
-      }
-      
-      // Create authentication use case (providers will be created later)
-      final authenticateUsecase = ref.read(authenticateDeviceUsecaseProvider);
-      
-      // Update progress
-      state = state.copyWith(authenticationProgress: 10);
-      
-      // Perform authentication
-      final authResult = await authenticateUsecase.call(bluetoothDevice);
-      
-      authResult.fold(
-        (failure) {
-          LoggerService.error('DeviceController: Authentication failed - ${failure.message}');
-          
-          state = state.copyWith(
-            isAuthenticating: false,
-            isAuthenticated: false,
-            authenticationError: failure.message,
-            authenticationProgress: 0,
-          );
-          
-          // Optionally disconnect on authentication failure
-          _handleAuthenticationFailure(device, failure);
-        },
-        (session) {
-          LoggerService.info('DeviceController: Authentication successful for ${device.name}');
-          
-          // Create authentication state entity
-          final authState = AuthenticationStateEntity(
-            deviceId: device.id,
-            authState: AuthState.fullyAuthenticated,
-            startTime: session.startTime,
-            completionTime: session.lastActivityTime,
-            isInProgress: false,
-            hasAppAuthenticated: true,
-            hasDeviceAuthenticated: true,
-          );
-          
-          state = state.copyWith(
-            isAuthenticating: false,
-            isAuthenticated: true,
-            authenticationState: authState,
-            authenticationSession: session,
-            authenticationProgress: 100,
-            authenticationError: null,
-          );
-          
-          LoggerService.info('DeviceController: ✅ Device ${device.name} is now fully authenticated and secure');
-        },
-      );
-      
-    } catch (e) {
-      LoggerService.error('DeviceController: Authentication process failed - $e');
-      
-      state = state.copyWith(
-        isAuthenticating: false,
-        isAuthenticated: false,
-        authenticationError: 'Authentication failed: ${e.toString()}',
-        authenticationProgress: 0,
-      );
-      
-      // Handle authentication failure
-      if (e is DeviceFailure) {
-        _handleAuthenticationFailure(device, e);
-      } else {
-        _handleAuthenticationFailure(device, DeviceFailure(
-          'Unexpected authentication error: ${e.toString()}',
-          'auth_unexpected_error'
-        ));
-      }
-    }
-  }
-  
-  /// Handle authentication failure
-  void _handleAuthenticationFailure(BleDeviceEntity device, Failure failure) {
-    LoggerService.warning('DeviceController: Handling authentication failure for ${device.name}');
-    
-    // For security reasons, disconnect devices that fail authentication
-    if (failure.code == 'device_auth_failed' || 
-        failure.code == 'auth_service_not_found' ||
-        failure.code == 'missing_auth_characteristics') {
-      LoggerService.warning('DeviceController: Disconnecting device due to authentication failure');
-      
-      // Disconnect the device in the background
-      disconnectDevice(device).catchError((error) {
-        LoggerService.error('DeviceController: Failed to disconnect after auth failure - $error');
-      });
-    }
-  }
-  
-  /// Get BluetoothDevice from device ID
-  Future<BluetoothDevice?> _getBluetoothDevice(String deviceId) async {
-    try {
-      // First, try to find in system's connected devices
-      final connectedDevices = FlutterBluePlus.connectedDevices;
-      for (final device in connectedDevices) {
-        if (device.remoteId.toString() == deviceId) {
-          return device;
-        }
-      }
-      
-      // If not connected, create from MAC address
-      return BluetoothDevice.fromId(deviceId);
-      
-    } catch (e) {
-      LoggerService.error('DeviceController: Failed to get BluetoothDevice - $e');
-      return null;
-    }
-  }
-  
-  /// Get authentication status for a device
-  Future<void> checkAuthenticationStatus(String deviceId) async {
-    try {
-      final getAuthStatusUsecase = ref.read(getAuthenticationStatusUsecaseProvider);
-      final result = await getAuthStatusUsecase.call(deviceId);
-      
-      result.fold(
-        (failure) {
-          LoggerService.error('DeviceController: Failed to get auth status - ${failure.message}');
-        },
-        (authState) {
-          LoggerService.info('DeviceController: Auth status for $deviceId: ${authState.statusDescription}');
-          
-          state = state.copyWith(
-            authenticationState: authState,
-            isAuthenticated: authState.isFullyAuthenticated,
-            authenticationProgress: authState.progressPercentage,
-          );
-        },
-      );
-    } catch (e) {
-      LoggerService.error('DeviceController: Error checking auth status - $e');
-    }
-  }
-  
-  /// Invalidate authentication session
-  Future<void> invalidateAuthenticationSession() async {
-    if (state.authenticationSession == null) {
-      LoggerService.warning('DeviceController: No active session to invalidate');
-      return;
-    }
-    
-    try {
-      final sessionUsecase = ref.read(manageAuthenticationSessionUsecaseProvider);
-      final result = await sessionUsecase.invalidateSession(state.authenticationSession!.sessionId);
-      
-      result.fold(
-        (failure) {
-          LoggerService.error('DeviceController: Failed to invalidate session - ${failure.message}');
-        },
-        (_) {
-          LoggerService.info('DeviceController: Authentication session invalidated');
-          
-          state = state.copyWith(
-            isAuthenticated: false,
-            authenticationSession: null,
-            authenticationState: null,
-            authenticationProgress: 0,
-          );
-        },
-      );
-    } catch (e) {
-      LoggerService.error('DeviceController: Error invalidating session - $e');
-    }
-  }
-  
-  /// Clean up authentication state on device disconnect
-  Future<void> _cleanupAuthenticationOnDisconnect() async {
-    if (state.authenticationSession != null) {
-      try {
-        LoggerService.info('DeviceController: Cleaning up authentication session on disconnect');
-        
-        final sessionUsecase = ref.read(manageAuthenticationSessionUsecaseProvider);
-        await sessionUsecase.invalidateSession(state.authenticationSession!.sessionId);
-        
-        LoggerService.info('DeviceController: Authentication session cleaned up successfully');
-      } catch (e) {
-        LoggerService.error('DeviceController: Error cleaning up authentication session - $e');
-      }
-    }
-  }
 
   Future<void> disconnectDevice(BleDeviceEntity device) async {
     LoggerService.info('DeviceController: Disconnecting device ${device.name} (${device.id})');
@@ -520,17 +314,7 @@ class DeviceController extends _$DeviceController {
             discoveredDevices: [], // Clear discovered devices on disconnect
             selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
             error: null,
-            // Clear authentication state on disconnect
-            isAuthenticated: false,
-            isAuthenticating: false,
-            authenticationState: null,
-            authenticationSession: null,
-            authenticationProgress: 0,
-            authenticationError: null,
           );
-          
-          // Invalidate authentication session if it exists
-          _cleanupAuthenticationOnDisconnect();
           
           // Stop monitoring this device
           _stopConnectionMonitoring(device.id);

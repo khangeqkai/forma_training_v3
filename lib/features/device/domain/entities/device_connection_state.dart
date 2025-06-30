@@ -1,7 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'ble_device_entity.dart';
-import 'authentication_state_entity.dart';
-import 'authentication_session_entity.dart';
 
 part 'device_connection_state.freezed.dart';
 
@@ -24,13 +22,5 @@ class DeviceConnectionState with _$DeviceConnectionState {
     @Default(0) int connectionAttempts,
     DateTime? lastScanTime,
     DateTime? lastConnectionTime,
-    // Authentication state tracking
-    @Default(false) bool isAuthenticating,
-    @Default(false) bool isAuthenticated,
-    AuthenticationStateEntity? authenticationState,
-    AuthenticationSessionEntity? authenticationSession,
-    @Default(0) int authenticationProgress,
-    String? authenticationError,
-    DateTime? lastAuthenticationTime,
   }) = _DeviceConnectionState;
 }
