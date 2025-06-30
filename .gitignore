@@ -34,9 +34,15 @@ migrate_working_dir/
 .pub/
 /build/
 
-# Generated files
-*.g.dart
-*.freezed.dart
+# Generated files - Platform specific (ignore these)
+**/GeneratedPluginRegistrant.swift
+**/generated_plugin_registrant.cc
+**/generated_plugin_registrant.h
+**/generated_plugins.cmake
+
+# Build runner generated files (commit these)
+# *.g.dart - COMMIT THESE
+# *.freezed.dart - COMMIT THESE
 
 # Symbolication related
 app.*.symbols

@@ -1,0 +1,1169 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'training_session_entity.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+
+/// @nodoc
+mixin _$TrainingSessionEntity {
+  String get sessionId => throw _privateConstructorUsedError;
+  String get deviceId => throw _privateConstructorUsedError;
+  DateTime get startTime => throw _privateConstructorUsedError;
+  DateTime? get endTime => throw _privateConstructorUsedError;
+  TrainingSessionStatus get status => throw _privateConstructorUsedError;
+  List<TrainingDataPointEntity> get dataPoints =>
+      throw _privateConstructorUsedError;
+  double get currentValue => throw _privateConstructorUsedError;
+  double get minValue => throw _privateConstructorUsedError;
+  double get maxValue => throw _privateConstructorUsedError;
+  double get averageValue => throw _privateConstructorUsedError;
+  int get totalSamples => throw _privateConstructorUsedError;
+  String? get errorMessage => throw _privateConstructorUsedError;
+
+  /// Create a copy of TrainingSessionEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TrainingSessionEntityCopyWith<TrainingSessionEntity> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $TrainingSessionEntityCopyWith<$Res> {
+  factory $TrainingSessionEntityCopyWith(TrainingSessionEntity value,
+          $Res Function(TrainingSessionEntity) then) =
+      _$TrainingSessionEntityCopyWithImpl<$Res, TrainingSessionEntity>;
+  @useResult
+  $Res call(
+      {String sessionId,
+      String deviceId,
+      DateTime startTime,
+      DateTime? endTime,
+      TrainingSessionStatus status,
+      List<TrainingDataPointEntity> dataPoints,
+      double currentValue,
+      double minValue,
+      double maxValue,
+      double averageValue,
+      int totalSamples,
+      String? errorMessage});
+}
+
+/// @nodoc
+class _$TrainingSessionEntityCopyWithImpl<$Res,
+        $Val extends TrainingSessionEntity>
+    implements $TrainingSessionEntityCopyWith<$Res> {
+  _$TrainingSessionEntityCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of TrainingSessionEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? sessionId = null,
+    Object? deviceId = null,
+    Object? startTime = null,
+    Object? endTime = freezed,
+    Object? status = null,
+    Object? dataPoints = null,
+    Object? currentValue = null,
+    Object? minValue = null,
+    Object? maxValue = null,
+    Object? averageValue = null,
+    Object? totalSamples = null,
+    Object? errorMessage = freezed,
+  }) {
+    return _then(_value.copyWith(
+      sessionId: null == sessionId
+          ? _value.sessionId
+          : sessionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      deviceId: null == deviceId
+          ? _value.deviceId
+          : deviceId // ignore: cast_nullable_to_non_nullable
+              as String,
+      startTime: null == startTime
+          ? _value.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      endTime: freezed == endTime
+          ? _value.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as TrainingSessionStatus,
+      dataPoints: null == dataPoints
+          ? _value.dataPoints
+          : dataPoints // ignore: cast_nullable_to_non_nullable
+              as List<TrainingDataPointEntity>,
+      currentValue: null == currentValue
+          ? _value.currentValue
+          : currentValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      minValue: null == minValue
+          ? _value.minValue
+          : minValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxValue: null == maxValue
+          ? _value.maxValue
+          : maxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      averageValue: null == averageValue
+          ? _value.averageValue
+          : averageValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      totalSamples: null == totalSamples
+          ? _value.totalSamples
+          : totalSamples // ignore: cast_nullable_to_non_nullable
+              as int,
+      errorMessage: freezed == errorMessage
+          ? _value.errorMessage
+          : errorMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
+    implements $TrainingSessionEntityCopyWith<$Res> {
+  factory _$$TrainingSessionEntityImplCopyWith(
+          _$TrainingSessionEntityImpl value,
+          $Res Function(_$TrainingSessionEntityImpl) then) =
+      __$$TrainingSessionEntityImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String sessionId,
+      String deviceId,
+      DateTime startTime,
+      DateTime? endTime,
+      TrainingSessionStatus status,
+      List<TrainingDataPointEntity> dataPoints,
+      double currentValue,
+      double minValue,
+      double maxValue,
+      double averageValue,
+      int totalSamples,
+      String? errorMessage});
+}
+
+/// @nodoc
+class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
+    extends _$TrainingSessionEntityCopyWithImpl<$Res,
+        _$TrainingSessionEntityImpl>
+    implements _$$TrainingSessionEntityImplCopyWith<$Res> {
+  __$$TrainingSessionEntityImplCopyWithImpl(_$TrainingSessionEntityImpl _value,
+      $Res Function(_$TrainingSessionEntityImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of TrainingSessionEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? sessionId = null,
+    Object? deviceId = null,
+    Object? startTime = null,
+    Object? endTime = freezed,
+    Object? status = null,
+    Object? dataPoints = null,
+    Object? currentValue = null,
+    Object? minValue = null,
+    Object? maxValue = null,
+    Object? averageValue = null,
+    Object? totalSamples = null,
+    Object? errorMessage = freezed,
+  }) {
+    return _then(_$TrainingSessionEntityImpl(
+      sessionId: null == sessionId
+          ? _value.sessionId
+          : sessionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      deviceId: null == deviceId
+          ? _value.deviceId
+          : deviceId // ignore: cast_nullable_to_non_nullable
+              as String,
+      startTime: null == startTime
+          ? _value.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      endTime: freezed == endTime
+          ? _value.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as TrainingSessionStatus,
+      dataPoints: null == dataPoints
+          ? _value._dataPoints
+          : dataPoints // ignore: cast_nullable_to_non_nullable
+              as List<TrainingDataPointEntity>,
+      currentValue: null == currentValue
+          ? _value.currentValue
+          : currentValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      minValue: null == minValue
+          ? _value.minValue
+          : minValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxValue: null == maxValue
+          ? _value.maxValue
+          : maxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      averageValue: null == averageValue
+          ? _value.averageValue
+          : averageValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      totalSamples: null == totalSamples
+          ? _value.totalSamples
+          : totalSamples // ignore: cast_nullable_to_non_nullable
+              as int,
+      errorMessage: freezed == errorMessage
+          ? _value.errorMessage
+          : errorMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
+  const _$TrainingSessionEntityImpl(
+      {required this.sessionId,
+      required this.deviceId,
+      required this.startTime,
+      this.endTime,
+      this.status = TrainingSessionStatus.idle,
+      final List<TrainingDataPointEntity> dataPoints = const [],
+      this.currentValue = 0,
+      this.minValue = 0,
+      this.maxValue = 0,
+      this.averageValue = 0,
+      this.totalSamples = 0,
+      this.errorMessage})
+      : _dataPoints = dataPoints;
+
+  @override
+  final String sessionId;
+  @override
+  final String deviceId;
+  @override
+  final DateTime startTime;
+  @override
+  final DateTime? endTime;
+  @override
+  @JsonKey()
+  final TrainingSessionStatus status;
+  final List<TrainingDataPointEntity> _dataPoints;
+  @override
+  @JsonKey()
+  List<TrainingDataPointEntity> get dataPoints {
+    if (_dataPoints is EqualUnmodifiableListView) return _dataPoints;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_dataPoints);
+  }
+
+  @override
+  @JsonKey()
+  final double currentValue;
+  @override
+  @JsonKey()
+  final double minValue;
+  @override
+  @JsonKey()
+  final double maxValue;
+  @override
+  @JsonKey()
+  final double averageValue;
+  @override
+  @JsonKey()
+  final int totalSamples;
+  @override
+  final String? errorMessage;
+
+  @override
+  String toString() {
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, averageValue: $averageValue, totalSamples: $totalSamples, errorMessage: $errorMessage)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TrainingSessionEntityImpl &&
+            (identical(other.sessionId, sessionId) ||
+                other.sessionId == sessionId) &&
+            (identical(other.deviceId, deviceId) ||
+                other.deviceId == deviceId) &&
+            (identical(other.startTime, startTime) ||
+                other.startTime == startTime) &&
+            (identical(other.endTime, endTime) || other.endTime == endTime) &&
+            (identical(other.status, status) || other.status == status) &&
+            const DeepCollectionEquality()
+                .equals(other._dataPoints, _dataPoints) &&
+            (identical(other.currentValue, currentValue) ||
+                other.currentValue == currentValue) &&
+            (identical(other.minValue, minValue) ||
+                other.minValue == minValue) &&
+            (identical(other.maxValue, maxValue) ||
+                other.maxValue == maxValue) &&
+            (identical(other.averageValue, averageValue) ||
+                other.averageValue == averageValue) &&
+            (identical(other.totalSamples, totalSamples) ||
+                other.totalSamples == totalSamples) &&
+            (identical(other.errorMessage, errorMessage) ||
+                other.errorMessage == errorMessage));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      sessionId,
+      deviceId,
+      startTime,
+      endTime,
+      status,
+      const DeepCollectionEquality().hash(_dataPoints),
+      currentValue,
+      minValue,
+      maxValue,
+      averageValue,
+      totalSamples,
+      errorMessage);
+
+  /// Create a copy of TrainingSessionEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TrainingSessionEntityImplCopyWith<_$TrainingSessionEntityImpl>
+      get copyWith => __$$TrainingSessionEntityImplCopyWithImpl<
+          _$TrainingSessionEntityImpl>(this, _$identity);
+}
+
+abstract class _TrainingSessionEntity implements TrainingSessionEntity {
+  const factory _TrainingSessionEntity(
+      {required final String sessionId,
+      required final String deviceId,
+      required final DateTime startTime,
+      final DateTime? endTime,
+      final TrainingSessionStatus status,
+      final List<TrainingDataPointEntity> dataPoints,
+      final double currentValue,
+      final double minValue,
+      final double maxValue,
+      final double averageValue,
+      final int totalSamples,
+      final String? errorMessage}) = _$TrainingSessionEntityImpl;
+
+  @override
+  String get sessionId;
+  @override
+  String get deviceId;
+  @override
+  DateTime get startTime;
+  @override
+  DateTime? get endTime;
+  @override
+  TrainingSessionStatus get status;
+  @override
+  List<TrainingDataPointEntity> get dataPoints;
+  @override
+  double get currentValue;
+  @override
+  double get minValue;
+  @override
+  double get maxValue;
+  @override
+  double get averageValue;
+  @override
+  int get totalSamples;
+  @override
+  String? get errorMessage;
+
+  /// Create a copy of TrainingSessionEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TrainingSessionEntityImplCopyWith<_$TrainingSessionEntityImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+mixin _$TrainingDataPointEntity {
+  double get value => throw _privateConstructorUsedError;
+  DateTime get timestamp => throw _privateConstructorUsedError;
+  int get sequenceNumber => throw _privateConstructorUsedError;
+
+  /// Create a copy of TrainingDataPointEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TrainingDataPointEntityCopyWith<TrainingDataPointEntity> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $TrainingDataPointEntityCopyWith<$Res> {
+  factory $TrainingDataPointEntityCopyWith(TrainingDataPointEntity value,
+          $Res Function(TrainingDataPointEntity) then) =
+      _$TrainingDataPointEntityCopyWithImpl<$Res, TrainingDataPointEntity>;
+  @useResult
+  $Res call({double value, DateTime timestamp, int sequenceNumber});
+}
+
+/// @nodoc
+class _$TrainingDataPointEntityCopyWithImpl<$Res,
+        $Val extends TrainingDataPointEntity>
+    implements $TrainingDataPointEntityCopyWith<$Res> {
+  _$TrainingDataPointEntityCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of TrainingDataPointEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? value = null,
+    Object? timestamp = null,
+    Object? sequenceNumber = null,
+  }) {
+    return _then(_value.copyWith(
+      value: null == value
+          ? _value.value
+          : value // ignore: cast_nullable_to_non_nullable
+              as double,
+      timestamp: null == timestamp
+          ? _value.timestamp
+          : timestamp // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      sequenceNumber: null == sequenceNumber
+          ? _value.sequenceNumber
+          : sequenceNumber // ignore: cast_nullable_to_non_nullable
+              as int,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$TrainingDataPointEntityImplCopyWith<$Res>
+    implements $TrainingDataPointEntityCopyWith<$Res> {
+  factory _$$TrainingDataPointEntityImplCopyWith(
+          _$TrainingDataPointEntityImpl value,
+          $Res Function(_$TrainingDataPointEntityImpl) then) =
+      __$$TrainingDataPointEntityImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({double value, DateTime timestamp, int sequenceNumber});
+}
+
+/// @nodoc
+class __$$TrainingDataPointEntityImplCopyWithImpl<$Res>
+    extends _$TrainingDataPointEntityCopyWithImpl<$Res,
+        _$TrainingDataPointEntityImpl>
+    implements _$$TrainingDataPointEntityImplCopyWith<$Res> {
+  __$$TrainingDataPointEntityImplCopyWithImpl(
+      _$TrainingDataPointEntityImpl _value,
+      $Res Function(_$TrainingDataPointEntityImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of TrainingDataPointEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? value = null,
+    Object? timestamp = null,
+    Object? sequenceNumber = null,
+  }) {
+    return _then(_$TrainingDataPointEntityImpl(
+      value: null == value
+          ? _value.value
+          : value // ignore: cast_nullable_to_non_nullable
+              as double,
+      timestamp: null == timestamp
+          ? _value.timestamp
+          : timestamp // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      sequenceNumber: null == sequenceNumber
+          ? _value.sequenceNumber
+          : sequenceNumber // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$TrainingDataPointEntityImpl implements _TrainingDataPointEntity {
+  const _$TrainingDataPointEntityImpl(
+      {required this.value,
+      required this.timestamp,
+      required this.sequenceNumber});
+
+  @override
+  final double value;
+  @override
+  final DateTime timestamp;
+  @override
+  final int sequenceNumber;
+
+  @override
+  String toString() {
+    return 'TrainingDataPointEntity(value: $value, timestamp: $timestamp, sequenceNumber: $sequenceNumber)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TrainingDataPointEntityImpl &&
+            (identical(other.value, value) || other.value == value) &&
+            (identical(other.timestamp, timestamp) ||
+                other.timestamp == timestamp) &&
+            (identical(other.sequenceNumber, sequenceNumber) ||
+                other.sequenceNumber == sequenceNumber));
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, value, timestamp, sequenceNumber);
+
+  /// Create a copy of TrainingDataPointEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TrainingDataPointEntityImplCopyWith<_$TrainingDataPointEntityImpl>
+      get copyWith => __$$TrainingDataPointEntityImplCopyWithImpl<
+          _$TrainingDataPointEntityImpl>(this, _$identity);
+}
+
+abstract class _TrainingDataPointEntity implements TrainingDataPointEntity {
+  const factory _TrainingDataPointEntity(
+      {required final double value,
+      required final DateTime timestamp,
+      required final int sequenceNumber}) = _$TrainingDataPointEntityImpl;
+
+  @override
+  double get value;
+  @override
+  DateTime get timestamp;
+  @override
+  int get sequenceNumber;
+
+  /// Create a copy of TrainingDataPointEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TrainingDataPointEntityImplCopyWith<_$TrainingDataPointEntityImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+mixin _$TrainingModeState {
+  bool get isTrainingActive => throw _privateConstructorUsedError;
+  bool get isConnected => throw _privateConstructorUsedError;
+  bool get isStarting => throw _privateConstructorUsedError;
+  bool get isStopping => throw _privateConstructorUsedError;
+  bool get hasCharacteristics => throw _privateConstructorUsedError;
+  TrainingSessionEntity? get currentSession =>
+      throw _privateConstructorUsedError;
+  List<double> get recentDataBuffer => throw _privateConstructorUsedError;
+  String? get errorMessage => throw _privateConstructorUsedError;
+  DateTime? get lastDataReceived => throw _privateConstructorUsedError;
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TrainingModeStateCopyWith<TrainingModeState> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $TrainingModeStateCopyWith<$Res> {
+  factory $TrainingModeStateCopyWith(
+          TrainingModeState value, $Res Function(TrainingModeState) then) =
+      _$TrainingModeStateCopyWithImpl<$Res, TrainingModeState>;
+  @useResult
+  $Res call(
+      {bool isTrainingActive,
+      bool isConnected,
+      bool isStarting,
+      bool isStopping,
+      bool hasCharacteristics,
+      TrainingSessionEntity? currentSession,
+      List<double> recentDataBuffer,
+      String? errorMessage,
+      DateTime? lastDataReceived});
+
+  $TrainingSessionEntityCopyWith<$Res>? get currentSession;
+}
+
+/// @nodoc
+class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
+    implements $TrainingModeStateCopyWith<$Res> {
+  _$TrainingModeStateCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? isTrainingActive = null,
+    Object? isConnected = null,
+    Object? isStarting = null,
+    Object? isStopping = null,
+    Object? hasCharacteristics = null,
+    Object? currentSession = freezed,
+    Object? recentDataBuffer = null,
+    Object? errorMessage = freezed,
+    Object? lastDataReceived = freezed,
+  }) {
+    return _then(_value.copyWith(
+      isTrainingActive: null == isTrainingActive
+          ? _value.isTrainingActive
+          : isTrainingActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isConnected: null == isConnected
+          ? _value.isConnected
+          : isConnected // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isStarting: null == isStarting
+          ? _value.isStarting
+          : isStarting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isStopping: null == isStopping
+          ? _value.isStopping
+          : isStopping // ignore: cast_nullable_to_non_nullable
+              as bool,
+      hasCharacteristics: null == hasCharacteristics
+          ? _value.hasCharacteristics
+          : hasCharacteristics // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentSession: freezed == currentSession
+          ? _value.currentSession
+          : currentSession // ignore: cast_nullable_to_non_nullable
+              as TrainingSessionEntity?,
+      recentDataBuffer: null == recentDataBuffer
+          ? _value.recentDataBuffer
+          : recentDataBuffer // ignore: cast_nullable_to_non_nullable
+              as List<double>,
+      errorMessage: freezed == errorMessage
+          ? _value.errorMessage
+          : errorMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastDataReceived: freezed == lastDataReceived
+          ? _value.lastDataReceived
+          : lastDataReceived // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+    ) as $Val);
+  }
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $TrainingSessionEntityCopyWith<$Res>? get currentSession {
+    if (_value.currentSession == null) {
+      return null;
+    }
+
+    return $TrainingSessionEntityCopyWith<$Res>(_value.currentSession!,
+        (value) {
+      return _then(_value.copyWith(currentSession: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$TrainingModeStateImplCopyWith<$Res>
+    implements $TrainingModeStateCopyWith<$Res> {
+  factory _$$TrainingModeStateImplCopyWith(_$TrainingModeStateImpl value,
+          $Res Function(_$TrainingModeStateImpl) then) =
+      __$$TrainingModeStateImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {bool isTrainingActive,
+      bool isConnected,
+      bool isStarting,
+      bool isStopping,
+      bool hasCharacteristics,
+      TrainingSessionEntity? currentSession,
+      List<double> recentDataBuffer,
+      String? errorMessage,
+      DateTime? lastDataReceived});
+
+  @override
+  $TrainingSessionEntityCopyWith<$Res>? get currentSession;
+}
+
+/// @nodoc
+class __$$TrainingModeStateImplCopyWithImpl<$Res>
+    extends _$TrainingModeStateCopyWithImpl<$Res, _$TrainingModeStateImpl>
+    implements _$$TrainingModeStateImplCopyWith<$Res> {
+  __$$TrainingModeStateImplCopyWithImpl(_$TrainingModeStateImpl _value,
+      $Res Function(_$TrainingModeStateImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? isTrainingActive = null,
+    Object? isConnected = null,
+    Object? isStarting = null,
+    Object? isStopping = null,
+    Object? hasCharacteristics = null,
+    Object? currentSession = freezed,
+    Object? recentDataBuffer = null,
+    Object? errorMessage = freezed,
+    Object? lastDataReceived = freezed,
+  }) {
+    return _then(_$TrainingModeStateImpl(
+      isTrainingActive: null == isTrainingActive
+          ? _value.isTrainingActive
+          : isTrainingActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isConnected: null == isConnected
+          ? _value.isConnected
+          : isConnected // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isStarting: null == isStarting
+          ? _value.isStarting
+          : isStarting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isStopping: null == isStopping
+          ? _value.isStopping
+          : isStopping // ignore: cast_nullable_to_non_nullable
+              as bool,
+      hasCharacteristics: null == hasCharacteristics
+          ? _value.hasCharacteristics
+          : hasCharacteristics // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentSession: freezed == currentSession
+          ? _value.currentSession
+          : currentSession // ignore: cast_nullable_to_non_nullable
+              as TrainingSessionEntity?,
+      recentDataBuffer: null == recentDataBuffer
+          ? _value._recentDataBuffer
+          : recentDataBuffer // ignore: cast_nullable_to_non_nullable
+              as List<double>,
+      errorMessage: freezed == errorMessage
+          ? _value.errorMessage
+          : errorMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastDataReceived: freezed == lastDataReceived
+          ? _value.lastDataReceived
+          : lastDataReceived // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$TrainingModeStateImpl implements _TrainingModeState {
+  const _$TrainingModeStateImpl(
+      {this.isTrainingActive = false,
+      this.isConnected = false,
+      this.isStarting = false,
+      this.isStopping = false,
+      this.hasCharacteristics = false,
+      this.currentSession,
+      final List<double> recentDataBuffer = const [],
+      this.errorMessage,
+      this.lastDataReceived})
+      : _recentDataBuffer = recentDataBuffer;
+
+  @override
+  @JsonKey()
+  final bool isTrainingActive;
+  @override
+  @JsonKey()
+  final bool isConnected;
+  @override
+  @JsonKey()
+  final bool isStarting;
+  @override
+  @JsonKey()
+  final bool isStopping;
+  @override
+  @JsonKey()
+  final bool hasCharacteristics;
+  @override
+  final TrainingSessionEntity? currentSession;
+  final List<double> _recentDataBuffer;
+  @override
+  @JsonKey()
+  List<double> get recentDataBuffer {
+    if (_recentDataBuffer is EqualUnmodifiableListView)
+      return _recentDataBuffer;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_recentDataBuffer);
+  }
+
+  @override
+  final String? errorMessage;
+  @override
+  final DateTime? lastDataReceived;
+
+  @override
+  String toString() {
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TrainingModeStateImpl &&
+            (identical(other.isTrainingActive, isTrainingActive) ||
+                other.isTrainingActive == isTrainingActive) &&
+            (identical(other.isConnected, isConnected) ||
+                other.isConnected == isConnected) &&
+            (identical(other.isStarting, isStarting) ||
+                other.isStarting == isStarting) &&
+            (identical(other.isStopping, isStopping) ||
+                other.isStopping == isStopping) &&
+            (identical(other.hasCharacteristics, hasCharacteristics) ||
+                other.hasCharacteristics == hasCharacteristics) &&
+            (identical(other.currentSession, currentSession) ||
+                other.currentSession == currentSession) &&
+            const DeepCollectionEquality()
+                .equals(other._recentDataBuffer, _recentDataBuffer) &&
+            (identical(other.errorMessage, errorMessage) ||
+                other.errorMessage == errorMessage) &&
+            (identical(other.lastDataReceived, lastDataReceived) ||
+                other.lastDataReceived == lastDataReceived));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      isTrainingActive,
+      isConnected,
+      isStarting,
+      isStopping,
+      hasCharacteristics,
+      currentSession,
+      const DeepCollectionEquality().hash(_recentDataBuffer),
+      errorMessage,
+      lastDataReceived);
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TrainingModeStateImplCopyWith<_$TrainingModeStateImpl> get copyWith =>
+      __$$TrainingModeStateImplCopyWithImpl<_$TrainingModeStateImpl>(
+          this, _$identity);
+}
+
+abstract class _TrainingModeState implements TrainingModeState {
+  const factory _TrainingModeState(
+      {final bool isTrainingActive,
+      final bool isConnected,
+      final bool isStarting,
+      final bool isStopping,
+      final bool hasCharacteristics,
+      final TrainingSessionEntity? currentSession,
+      final List<double> recentDataBuffer,
+      final String? errorMessage,
+      final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
+
+  @override
+  bool get isTrainingActive;
+  @override
+  bool get isConnected;
+  @override
+  bool get isStarting;
+  @override
+  bool get isStopping;
+  @override
+  bool get hasCharacteristics;
+  @override
+  TrainingSessionEntity? get currentSession;
+  @override
+  List<double> get recentDataBuffer;
+  @override
+  String? get errorMessage;
+  @override
+  DateTime? get lastDataReceived;
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TrainingModeStateImplCopyWith<_$TrainingModeStateImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+mixin _$TrainingSessionStats {
+  double get min => throw _privateConstructorUsedError;
+  double get max => throw _privateConstructorUsedError;
+  double get average => throw _privateConstructorUsedError;
+  double get standardDeviation => throw _privateConstructorUsedError;
+  int get sampleCount => throw _privateConstructorUsedError;
+  double get dataRate => throw _privateConstructorUsedError;
+
+  /// Create a copy of TrainingSessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TrainingSessionStatsCopyWith<TrainingSessionStats> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $TrainingSessionStatsCopyWith<$Res> {
+  factory $TrainingSessionStatsCopyWith(TrainingSessionStats value,
+          $Res Function(TrainingSessionStats) then) =
+      _$TrainingSessionStatsCopyWithImpl<$Res, TrainingSessionStats>;
+  @useResult
+  $Res call(
+      {double min,
+      double max,
+      double average,
+      double standardDeviation,
+      int sampleCount,
+      double dataRate});
+}
+
+/// @nodoc
+class _$TrainingSessionStatsCopyWithImpl<$Res,
+        $Val extends TrainingSessionStats>
+    implements $TrainingSessionStatsCopyWith<$Res> {
+  _$TrainingSessionStatsCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of TrainingSessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? min = null,
+    Object? max = null,
+    Object? average = null,
+    Object? standardDeviation = null,
+    Object? sampleCount = null,
+    Object? dataRate = null,
+  }) {
+    return _then(_value.copyWith(
+      min: null == min
+          ? _value.min
+          : min // ignore: cast_nullable_to_non_nullable
+              as double,
+      max: null == max
+          ? _value.max
+          : max // ignore: cast_nullable_to_non_nullable
+              as double,
+      average: null == average
+          ? _value.average
+          : average // ignore: cast_nullable_to_non_nullable
+              as double,
+      standardDeviation: null == standardDeviation
+          ? _value.standardDeviation
+          : standardDeviation // ignore: cast_nullable_to_non_nullable
+              as double,
+      sampleCount: null == sampleCount
+          ? _value.sampleCount
+          : sampleCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      dataRate: null == dataRate
+          ? _value.dataRate
+          : dataRate // ignore: cast_nullable_to_non_nullable
+              as double,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$TrainingSessionStatsImplCopyWith<$Res>
+    implements $TrainingSessionStatsCopyWith<$Res> {
+  factory _$$TrainingSessionStatsImplCopyWith(_$TrainingSessionStatsImpl value,
+          $Res Function(_$TrainingSessionStatsImpl) then) =
+      __$$TrainingSessionStatsImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {double min,
+      double max,
+      double average,
+      double standardDeviation,
+      int sampleCount,
+      double dataRate});
+}
+
+/// @nodoc
+class __$$TrainingSessionStatsImplCopyWithImpl<$Res>
+    extends _$TrainingSessionStatsCopyWithImpl<$Res, _$TrainingSessionStatsImpl>
+    implements _$$TrainingSessionStatsImplCopyWith<$Res> {
+  __$$TrainingSessionStatsImplCopyWithImpl(_$TrainingSessionStatsImpl _value,
+      $Res Function(_$TrainingSessionStatsImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of TrainingSessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? min = null,
+    Object? max = null,
+    Object? average = null,
+    Object? standardDeviation = null,
+    Object? sampleCount = null,
+    Object? dataRate = null,
+  }) {
+    return _then(_$TrainingSessionStatsImpl(
+      min: null == min
+          ? _value.min
+          : min // ignore: cast_nullable_to_non_nullable
+              as double,
+      max: null == max
+          ? _value.max
+          : max // ignore: cast_nullable_to_non_nullable
+              as double,
+      average: null == average
+          ? _value.average
+          : average // ignore: cast_nullable_to_non_nullable
+              as double,
+      standardDeviation: null == standardDeviation
+          ? _value.standardDeviation
+          : standardDeviation // ignore: cast_nullable_to_non_nullable
+              as double,
+      sampleCount: null == sampleCount
+          ? _value.sampleCount
+          : sampleCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      dataRate: null == dataRate
+          ? _value.dataRate
+          : dataRate // ignore: cast_nullable_to_non_nullable
+              as double,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$TrainingSessionStatsImpl implements _TrainingSessionStats {
+  const _$TrainingSessionStatsImpl(
+      {required this.min,
+      required this.max,
+      required this.average,
+      required this.standardDeviation,
+      required this.sampleCount,
+      required this.dataRate});
+
+  @override
+  final double min;
+  @override
+  final double max;
+  @override
+  final double average;
+  @override
+  final double standardDeviation;
+  @override
+  final int sampleCount;
+  @override
+  final double dataRate;
+
+  @override
+  String toString() {
+    return 'TrainingSessionStats(min: $min, max: $max, average: $average, standardDeviation: $standardDeviation, sampleCount: $sampleCount, dataRate: $dataRate)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TrainingSessionStatsImpl &&
+            (identical(other.min, min) || other.min == min) &&
+            (identical(other.max, max) || other.max == max) &&
+            (identical(other.average, average) || other.average == average) &&
+            (identical(other.standardDeviation, standardDeviation) ||
+                other.standardDeviation == standardDeviation) &&
+            (identical(other.sampleCount, sampleCount) ||
+                other.sampleCount == sampleCount) &&
+            (identical(other.dataRate, dataRate) ||
+                other.dataRate == dataRate));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, min, max, average, standardDeviation, sampleCount, dataRate);
+
+  /// Create a copy of TrainingSessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TrainingSessionStatsImplCopyWith<_$TrainingSessionStatsImpl>
+      get copyWith =>
+          __$$TrainingSessionStatsImplCopyWithImpl<_$TrainingSessionStatsImpl>(
+              this, _$identity);
+}
+
+abstract class _TrainingSessionStats implements TrainingSessionStats {
+  const factory _TrainingSessionStats(
+      {required final double min,
+      required final double max,
+      required final double average,
+      required final double standardDeviation,
+      required final int sampleCount,
+      required final double dataRate}) = _$TrainingSessionStatsImpl;
+
+  @override
+  double get min;
+  @override
+  double get max;
+  @override
+  double get average;
+  @override
+  double get standardDeviation;
+  @override
+  int get sampleCount;
+  @override
+  double get dataRate;
+
+  /// Create a copy of TrainingSessionStats
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TrainingSessionStatsImplCopyWith<_$TrainingSessionStatsImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
