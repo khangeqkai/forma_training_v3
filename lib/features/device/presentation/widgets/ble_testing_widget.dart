@@ -238,52 +238,7 @@ class BleTestingWidget extends ConsumerWidget {
 
             // Show static characteristics only when no discovery has happened
             if (testingState.discoveredCharacteristics.isEmpty && !testingState.isDiscovering) ...[ 
-              // Authentication Service Section (Static - may not exist on device)
-              _buildServiceSection(
-              context,
-              hasConnectedDevice,
-              'Authentication Service (Static)',
-              'Custom authentication service - these characteristics may not exist on your device',
-              BleConstants.customServiceUuid,
-              [
-                const _CharacteristicInfo(
-                  uuid: BleConstants.deviceChallengeUuid,
-                  name: 'Device Challenge',
-                  description: 'Device sends random challenge to app (Phase 1)',
-                  canRead: true,
-                  canWrite: false,
-                ),
-                const _CharacteristicInfo(
-                  uuid: BleConstants.appResponseUuid,
-                  name: 'App Response',
-                  description: 'App sends HMAC response to device challenge (Phase 1)',
-                  canRead: false,
-                  canWrite: true,
-                ),
-                const _CharacteristicInfo(
-                  uuid: BleConstants.appChallengeUuid,
-                  name: 'App Challenge',
-                  description: 'App sends random challenge to device (Phase 2)',
-                  canRead: false,
-                  canWrite: true,
-                ),
-                const _CharacteristicInfo(
-                  uuid: BleConstants.deviceResponseUuid,
-                  name: 'Device Response',
-                  description: 'Device sends HMAC response to app challenge (Phase 2)',
-                  canRead: true,
-                  canWrite: false,
-                ),
-                const _CharacteristicInfo(
-                  uuid: BleConstants.authStatusUuid,
-                  name: 'Auth Status',
-                  description: 'Authentication progress (0=none, 1=app auth, 2=full auth)',
-                  canRead: true,
-                  canWrite: false,
-                ),
-              ],
-            ),
-
+  
               const SizedBox(height: 16),
 
               // Standard BLE Service Section (Static - may not exist on device)
