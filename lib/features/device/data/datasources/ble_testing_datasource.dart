@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/ble_testing_state.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
+import '../../domain/entities/calibration_entity.dart';
 
 /// Data source for BLE testing operations
 /// Handles direct bluetooth operations and characteristic management
@@ -684,6 +686,189 @@ class BleTestingDataSource {
     } catch (e) {
       LoggerService.error('BleTestingDataSource: Failed to reconnect to Forma device - $e');
     }
+  }
+
+  // Calibration-specific methods
+  
+  /// Start tare calibration phase (remove all weight)
+  Future<void> startTareCalibration() async {
+    LoggerService.info('BleTestingDataSource: Starting tare calibration');
+    
+    if (_connectedDevice == null || !_connectedDevice!.isConnected) {
+      throw Exception('Device not connected for calibration');
+    }
+    
+    final characteristic = _characteristics[BleConstants.calibrationCommandUuid.toUpperCase()];
+    if (characteristic == null) {
+      throw Exception('Calibration command characteristic not found');
+    }
+    
+    if (!characteristic.properties.write) {
+      throw Exception('Calibration command characteristic does not support writing');
+    }
+    
+    try {
+      // Send tare command [0x01]
+      await characteristic.write([BleConstants.calibrationStartTare]);
+      LoggerService.info('BleTestingDataSource: Tare calibration command sent successfully');
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to start tare calibration - $e');
+      rethrow;
+    }
+  }
+  
+  /// Start calibration phase with known weight
+  Future<void> startWeightCalibration(double weightKg) async {
+    LoggerService.info('BleTestingDataSource: Starting weight calibration with ${weightKg}kg');
+    
+    if (_connectedDevice == null || !_connectedDevice!.isConnected) {
+      throw Exception('Device not connected for calibration');
+    }
+    
+    // Validate weight range
+    if (weightKg < BleConstants.calibrationMinWeight || weightKg > BleConstants.calibrationMaxWeight) {
+      throw Exception('Weight ${weightKg}kg is outside valid range (${BleConstants.calibrationMinWeight}-${BleConstants.calibrationMaxWeight}kg)');
+    }
+    
+    final characteristic = _characteristics[BleConstants.calibrationCommandUuid.toUpperCase()];
+    if (characteristic == null) {
+      throw Exception('Calibration command characteristic not found');
+    }
+    
+    if (!characteristic.properties.write) {
+      throw Exception('Calibration command characteristic does not support writing');
+    }
+    
+    try {
+      // Convert weight to IEEE 754 float bytes (little-endian)
+      final buffer = ByteData(4);
+      buffer.setFloat32(0, weightKg, Endian.little);
+      final weightBytes = buffer.buffer.asUint8List();
+      
+      // Create calibration command [0x02, weight_byte1, weight_byte2, weight_byte3, weight_byte4]
+      final command = [BleConstants.calibrationStartCalibration, ...weightBytes];
+      
+      await characteristic.write(command);
+      LoggerService.info('BleTestingDataSource: Weight calibration command sent successfully');
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to start weight calibration - $e');
+      rethrow;
+    }
+  }
+  
+  /// Subscribe to calibration status notifications
+  Future<StreamSubscription<List<int>>> subscribeToCalibrationStatus(
+    Function(CalibrationStatus) onStatusChanged
+  ) async {
+    LoggerService.info('BleTestingDataSource: Subscribing to calibration status');
+    
+    if (_connectedDevice == null || !_connectedDevice!.isConnected) {
+      throw Exception('Device not connected for calibration status');
+    }
+    
+    final characteristic = _characteristics[BleConstants.calibrationStatusUuid.toUpperCase()];
+    if (characteristic == null) {
+      throw Exception('Calibration status characteristic not found');
+    }
+    
+    if (!characteristic.properties.notify) {
+      throw Exception('Calibration status characteristic does not support notifications');
+    }
+    
+    try {
+      // Enable notifications
+      await characteristic.setNotifyValue(true);
+      
+      // Listen for status updates
+      final subscription = characteristic.lastValueStream.listen((data) {
+        if (data.isNotEmpty) {
+          final statusCode = data[0];
+          final status = CalibrationStatus.fromCode(statusCode);
+          LoggerService.info('BleTestingDataSource: Calibration status update: ${status.name} (0x${statusCode.toRadixString(16).padLeft(2, '0')})');
+          onStatusChanged(status);
+        }
+      });
+      
+      LoggerService.info('BleTestingDataSource: Calibration status notifications enabled');
+      return subscription;
+      
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to subscribe to calibration status - $e');
+      rethrow;
+    }
+  }
+  
+  /// Read calibration data (16-byte packet)
+  Future<CalibrationData> readCalibrationData() async {
+    LoggerService.info('BleTestingDataSource: Reading calibration data');
+    
+    if (_connectedDevice == null || !_connectedDevice!.isConnected) {
+      throw Exception('Device not connected for calibration data');
+    }
+    
+    final characteristic = _characteristics[BleConstants.calibrationDataUuid.toUpperCase()];
+    if (characteristic == null) {
+      throw Exception('Calibration data characteristic not found');
+    }
+    
+    if (!characteristic.properties.read) {
+      throw Exception('Calibration data characteristic does not support reading');
+    }
+    
+    try {
+      final data = await characteristic.read();
+      
+      if (data.length != BleConstants.calibrationDataLength) {
+        throw Exception('Invalid calibration data length: expected ${BleConstants.calibrationDataLength}, got ${data.length}');
+      }
+      
+      // Parse 16-byte calibration data packet
+      final buffer = ByteData.sublistView(Uint8List.fromList(data));
+      
+      // Bytes 0-3: Zero offset (int32)
+      final zeroOffset = buffer.getInt32(0, Endian.little);
+      
+      // Bytes 4-7: Calibrated weight (float)
+      final calibratedWeight = buffer.getFloat32(4, Endian.little);
+      
+      // Bytes 8-11: Raw reading (int32)
+      final rawReading = buffer.getInt32(8, Endian.little);
+      
+      // Bytes 12-15: Calibration factor (float)
+      final calibrationFactor = buffer.getFloat32(12, Endian.little);
+      
+      final calibrationData = CalibrationData(
+        zeroOffset: zeroOffset,
+        calibratedWeight: calibratedWeight,
+        rawReading: rawReading,
+        calibrationFactor: calibrationFactor,
+      );
+      
+      LoggerService.info('BleTestingDataSource: Calibration data read successfully: ${calibrationData.summary}');
+      return calibrationData;
+      
+    } catch (e) {
+      LoggerService.error('BleTestingDataSource: Failed to read calibration data - $e');
+      rethrow;
+    }
+  }
+  
+  /// Check if device has calibration characteristics
+  bool hasCalibrationCharacteristics() {
+    final commandUuid = BleConstants.calibrationCommandUuid.toUpperCase();
+    final statusUuid = BleConstants.calibrationStatusUuid.toUpperCase();
+    final dataUuid = BleConstants.calibrationDataUuid.toUpperCase();
+    
+    final hasCommand = _characteristics.containsKey(commandUuid);
+    final hasStatus = _characteristics.containsKey(statusUuid);
+    final hasData = _characteristics.containsKey(dataUuid);
+    
+    LoggerService.info('BleTestingDataSource: hasCalibrationCharacteristics check:');
+    LoggerService.info('BleTestingDataSource: - Command UUID ($commandUuid): $hasCommand');
+    LoggerService.info('BleTestingDataSource: - Status UUID ($statusUuid): $hasStatus');
+    LoggerService.info('BleTestingDataSource: - Data UUID ($dataUuid): $hasData');
+    
+    return hasCommand && hasStatus && hasData;
   }
 
   /// Get the actual connected BluetoothDevice from the system

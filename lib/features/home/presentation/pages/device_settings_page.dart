@@ -5,6 +5,7 @@ import '../../../../core/config/app_strings.dart';
 import '../../../device/presentation/widgets/device_connection_widget.dart';
 import '../../../device/presentation/widgets/ble_testing_widget.dart';
 import '../../../device/presentation/widgets/training_test_widget.dart';
+import '../../../device/presentation/widgets/calibration_widget.dart';
 
 class DeviceSettingsPage extends ConsumerWidget {
   const DeviceSettingsPage({super.key});
@@ -13,7 +14,7 @@ class DeviceSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // In production builds, only show production tab
     const showDebugTabs = kDebugMode;
-    const tabCount = showDebugTabs ? 3 : 1;
+    const tabCount = showDebugTabs ? 4 : 1;
 
     return DefaultTabController(
       length: tabCount,
@@ -37,6 +38,11 @@ class DeviceSettingsPage extends ConsumerWidget {
                   icon: Icon(Icons.fitness_center),
                   text: 'Training Test',
                 ),
+              if (showDebugTabs)
+                Tab(
+                  icon: Icon(Icons.scale),
+                  text: 'Calibration',
+                ),
             ],
           ),
         ),
@@ -45,6 +51,7 @@ class DeviceSettingsPage extends ConsumerWidget {
             DeviceConnectionWidget(),
             if (showDebugTabs) BleTestingWidget(),
             if (showDebugTabs) TrainingTestWidget(),
+            if (showDebugTabs) CalibrationWidget(),
           ],
         ),
       ),

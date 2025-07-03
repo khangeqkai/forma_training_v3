@@ -69,6 +69,11 @@ class BleConstants {
   static const String trainingModeControlUuid = "12345678-1234-1234-1234-123456789AC5";
   static const String trainingDataStreamUuid = "12345678-1234-1234-1234-123456789AC6";
   
+  /// Calibration characteristic UUIDs
+  static const String calibrationCommandUuid = "12345678-1234-1234-1234-123456789AC7";
+  static const String calibrationStatusUuid = "12345678-1234-1234-1234-123456789AC8";
+  static const String calibrationDataUuid = "12345678-1234-1234-1234-123456789AC9";
+  
   
   // Timeout Utilities
   /// Calculate retry delay with exponential backoff
@@ -104,4 +109,25 @@ class BleConstants {
   
   /// UI update configuration for training mode
   static const Duration trainingUiUpdateInterval = Duration(milliseconds: 100); // 10Hz UI updates
+  
+  // Calibration Configuration
+  /// Calibration command values
+  static const int calibrationStartTare = 0x01;
+  static const int calibrationStartCalibration = 0x02;
+  
+  /// Calibration timing constants
+  static const Duration calibrationSamplingDuration = Duration(seconds: 10);
+  static const Duration calibrationTimeout = Duration(seconds: 15);
+  static const Duration calibrationProgressInterval = Duration(seconds: 1);
+  
+  /// Calibration data format
+  static const int calibrationDataLength = 16; // 16-byte packet from device
+  static const int calibrationFloatLength = 4; // IEEE 754 float (4 bytes)
+  static const int calibrationInt32Length = 4; // 32-bit integer (4 bytes)
+  
+  /// Calibration weight validation
+  static const double calibrationMinWeight = 0.1; // kg
+  static const double calibrationMaxWeight = 100.0; // kg
+  static const double calibrationRecommendedMin = 1.0; // kg
+  static const double calibrationRecommendedMax = 50.0; // kg
 }

@@ -1,532 +1,152 @@
-- Must follow clean architecture principle for flutter app
-- For everything color related we MUST use flexible color scheme (theme_provider.dart)
-- App uses persistent bottom navigation with Home/History/Train/Schedule/Social tabs (Home contains todo functionality)
-- User onboarding system collects profile data (name, DOB, gender, weight, height) on first sign-in
-- All measurements stored in metric units in database, UI shows user's preferred unit system
-- OnboardingWrapper checks onboard_complete flag and routes appropriately
-- Systematically program in Flutter with clean architecture violations, ensuring proper        
-  3-layer architecture with separation of concerns using Riverpod for state management.
-# Developer Guidelines - Forma Training App
+# CLAUDE.md
 
-## The Big Rules That Will Save You Hours of Debugging
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-### 1. NEVER Put API Calls in build() Methods
-❌ **Wrong:** Making API calls directly in build() method makes them run 30+ times per second causing crashes and extreme slowness.
+## Development Environment
 
-✅ **Right:** Put all API calls in Riverpod controllers. Build method should only read data from providers, never fetch data.
+### Essential Commands
+```bash
+# Code analysis (WSL environment)
+/mnt/c/Windows/System32/cmd.exe /c "flutter analyze"
 
-### 2. NEVER Hardcode Colors (Your App Will Look Broken in Dark Mode)
-❌ **Wrong:** Using Colors.white or Colors.black stays the same in dark mode - users see white text on white backgrounds.
+# Generate code (Riverpod providers, Freezed models, JSON serialization)
+dart run build_runner build
 
-✅ **Right:** Always use Theme.of(context).colorScheme.surface, Theme.of(context).colorScheme.primary etc. These automatically change between light and dark modes.
+# Clean and regenerate all generated files
+dart run build_runner build --delete-conflicting-outputs
 
-### 3. NEVER Use ref.read() in build() Methods (Widgets Won't Update)
-❌ **Wrong:** Using ref.read() in build() gets data once and never updates when the data changes - widgets show stale data forever.
+# Format code
+dart format .
 
-✅ **Right:** Use ref.watch() in build() methods so widgets rebuild when data changes. Only use ref.read() in event handlers like button presses.
+# Run app (debug mode)
+flutter run
 
-### 4. NEVER Forget to Handle Loading States (Users See Blank Screens)
-❌ **Wrong:** Not handling loading states shows empty screens while data loads - users think the app is broken.
-
-✅ **Right:** Always use .when() for async providers to show loading indicators, handle errors, and display data properly.
-
-### 5. NEVER Skip Error Handling (Users Get Confused by Crashes)
-❌ **Wrong:** Not handling network errors crashes the app or shows confusing technical error messages.
-
-✅ **Right:** Wrap all async operations in try-catch blocks and show user-friendly error messages like "Could not save workout. Please try again."
-
-## Architecture Rules (So Your Code Doesn't Become a Mess)
-
-### We Use 3-Layer Clean Architecture
-This app follows **3-layer clean architecture** (NOT 4-layer):
-1. **Presentation Layer** - UI, widgets, controllers, providers
-2. **Domain Layer** - Business logic, entities, use cases, repository interfaces
-3. **Data Layer** - Repository implementations, data sources, API/database access (includes infrastructure like Supabase)
-
-The flow is always: **Presentation → Domain → Data**
-
-### Don't Import the Wrong Layers
-❌ **Wrong:** Domain layer importing presentation layer files breaks the entire architecture and makes code impossible to test.
-
-✅ **Right:** Domain can only import other domain files. Data can import domain files. Presentation can import domain and data files. Never go backwards.
-
-### Never Access Infrastructure Directly from Presentation
-❌ **Wrong:** Widgets directly accessing Supabase, Firebase, or other external services.
-
-✅ **Right:** Presentation layer should only use domain layer abstractions (controllers, use cases). Let the data layer handle all external service interactions.
-
-### Don't Put Business Logic in Widgets
-❌ **Wrong:** Putting calculations, API calls, and business rules in widgets makes them impossible to test and reuse.
-
-✅ **Right:** Move all business logic to controllers. Widgets should only display data and handle user interactions by calling controller methods.
-
-## State Management Rules (So Your App Actually Works)
-
-### Always Use copyWith() to Update State
-❌ **Wrong:** Mutating state objects directly doesn't notify listeners - UI never updates even though data changed.
-
-✅ **Right:** Always use state.copyWith() to create new state objects. This triggers rebuilds and keeps UI in sync with data.
-
-### Don't Forget to Run build_runner
-❌ **Wrong:** Adding @riverpod annotations but forgetting to generate code means your app won't compile.
-
-✅ **Right:** Always run build_runner after adding @riverpod, @freezed, or JSON annotations. Use the WSL command provided below.
-
-### ALWAYS Use keepAlive for Data Persistence Between Tabs
-❌ **Wrong:** Default providers get disposed when switching tabs, losing all discovered BLE characteristics, authentication state, and session data.
-
-```dart
-@riverpod
-BleDataSource bleDataSource(Ref ref) {
-  return BleDataSourceImpl(); // Gets disposed when switching tabs!
-}
+# Build for specific platforms
+flutter build apk
+flutter build ios
+flutter build web
 ```
 
-✅ **Right:** Use @Riverpod(keepAlive: true) for providers that store discovered device data, authentication sessions, or any state that should persist when users switch between tabs.
+## Architecture Overview
 
-```dart
-@Riverpod(keepAlive: true)
-BleDataSource bleDataSource(Ref ref) {
-  final dataSource = BleDataSourceImpl();
-  
-  ref.onDispose(() {
-    dataSource.dispose(); // Clean up when app closes
-  });
-  
-  return dataSource;
-}
+### Clean Architecture (3-Layer)
+The codebase follows strict clean architecture with **Presentation → Domain → Data** separation:
+
 ```
-
-**Why This Matters:** BLE characteristics discovery, device authentication, and calibration sessions are expensive operations. Without keepAlive, switching tabs forces users to reconnect and re-authenticate devices every time.
-
-## Navigation Rules (So Users Don't Get Lost)
-
-### Don't Navigate Outside the Tab System
-❌ **Wrong:** Using pushReplacement() completely replaces the screen and hides the bottom navigation - users can't switch tabs anymore.
-
-✅ **Right:** Use regular push() to navigate within tabs. This keeps the bottom navigation visible and maintains the tab structure.
-
-### Don't Skip the OnboardingWrapper
-❌ **Wrong:** Navigating directly to MainNavigationPage bypasses the onboarding check and breaks first-time user experience.
-
-✅ **Right:** Always route authenticated users through OnboardingWrapper. It checks onboard_complete and shows onboarding or main app accordingly.
-
-## WSL Development (So Commands Actually Work)
-
-### Don't Use Regular Flutter Commands
-❌ **Wrong:** Regular flutter commands fail in WSL because Flutter isn't installed in the Linux environment.
-
-✅ **Right:** Always use the full Windows path: /mnt/c/Windows/System32/cmd.exe /c "flutter analyze"
-
-### Common WSL Commands You'll Need:
-- Check code quality: /mnt/c/Windows/System32/cmd.exe /c "flutter analyze"
-- Generate code: /mnt/c/Windows/System32/cmd.exe /c "dart run build_runner build"
-- Run tests: /mnt/c/Windows/System32/cmd.exe /c "flutter test"
-- Build app: /mnt/c/Windows/System32/cmd.exe /c "flutter build apk"
-
-## Quick Fixes for Common Problems
-
-### "Provider not found" Error
-**Problem:** You're trying to use a provider that doesn't exist.
-**Fix:** Run build_runner after adding @riverpod annotations.
-
-### "Colors don't change in dark mode"
-**Problem:** You hardcoded colors instead of using theme.
-**Fix:** Replace Colors.white with Theme.of(context).colorScheme.surface
-
-### "Widget doesn't update when data changes"
-**Problem:** You used ref.read() instead of ref.watch() in build method.
-**Fix:** Use ref.watch() in build methods, ref.read() in event handlers.
-
-### "App crashes when network is slow"
-**Problem:** You didn't handle loading states or errors.
-**Fix:** Always use .when() for async providers and handle loading/error cases.
-
-### "Can't import files from different features"
-**Problem:** You're trying to import across feature boundaries.
-**Fix:** Move shared code to core/ or create proper dependency through repositories.
-
-### "User sees onboarding every time they sign in"
-**Problem:** The onboard_complete flag isn't being set to true after profile creation.
-**Fix:** Check ProfileController.createProfile() - it should set onboardComplete: true when creating the profile.
-
-### "Unit conversion showing wrong values"
-**Problem:** You're not using the UnitConverter utility or converting at the wrong time.
-**Fix:** Always store in metric (kg/cm) in database. Use UnitConverter for display only. Check existing PhysicalStatsWidget for examples.
-
-### "Double conversion in profile updates"
-**Problem:** Values are being converted twice when updating profile in imperial mode.
-**Fix:** ProfileEditForm always returns metric values, so always pass isWeightMetric: true and isHeightMetric: true to ProfileController.updateProfile().
-
-### "Form data lost when navigating back in multi-step forms"
-**Problem:** Users lose entered data when navigating between form steps.
-**Fix:** Add initialValue parameters to form widgets and pass current data from parent. See NameInputWidget, DateOfBirthWidget, and PhysicalStatsWidget for examples.
-
-## File Structure You Must Follow
-
-Each feature goes in its own folder under lib/features/ with these subfolders:
-- domain/ - Pure business logic, entities, repository interfaces, use cases
-- data/ - API calls, JSON models, repository implementations
-- presentation/ - Pages, widgets, controllers, providers
-
-Core/ folder is for shared code like themes, services, and utilities.
-
-Never import presentation code into domain layer. Keep features independent.
-
-## When You're Stuck
-
-1. **Look at existing code first** - Find a similar feature and copy the pattern
-2. **Check the auth feature** - It has examples of most patterns you'll need
-3. **Check the profile feature** - It shows complete clean architecture with forms, validation, and unit conversion
-4. **Run the commands** - Make sure you've generated all the code
-5. **Check imports** - Make sure you're not importing across architecture boundaries
-6. **Test in both light and dark mode** - Your colors should work in both
-
-Remember: If something seems too complicated, you're probably doing it wrong. Look at how similar things are done in the existing code.
-
-## Key Features and Patterns
-
-### User Profile & Onboarding
-- **OnboardingWrapper** - Routes users through onboarding or main app
-- **ProfileController** - Manages profile state with Riverpod
-- **UnitConverter** - Handles metric/imperial conversions
-- **Multi-step forms** - See OnboardingPage for 5-step wizard pattern with data persistence
-- **Form validation** - Check form widgets for validation patterns
-- **Form data persistence** - All form widgets accept initialValue parameters to maintain data during navigation
-
-### Data Storage Strategy
-- **Always store metric** - Weight in kg, height in cm in database
-- **Display user preference** - Use UnitConverter for UI display only
-- **Profile completion** - onboard_complete flag determines navigation flow
-
-### Unit System & Settings
-- **SettingsService** - Persists user preferences like unit system using SharedPreferences
-- **Unit toggle location** - Always in home page drawer menu, never in individual pages
-- **ProfileController.toggleUnits()** - Handles unit switching and persistence
-- **ProfileEditForm conversion** - Always converts input to metric before saving
-- **Profile page** - Clean display/edit interface, no unit controls (those are in drawer)
-
-### Profile Management Patterns
-- **ProfilePage structure** - View mode shows ProfileInfoCard, edit mode shows ProfileEditForm
-- **Edit flow** - Toggle between view/edit modes, save updates through ProfileController
-- **Loading states** - Handle loading, error, and empty states properly
-- **Form validation** - All profile edit forms include proper validation
-- **Success feedback** - Show SnackBar confirmation after successful updates
-
-### Home Drawer Menu Structure
-The home page drawer contains these items in order:
-1. **Profile** - Navigate to profile management
-2. **Device Settings** - Navigate to device configuration  
-3. **Unit System** - Toggle metric/imperial with live switch and labels
-4. **Sign Out** - Authentication logout
-
-### Settings & Preferences Architecture
-- **SharedPreferences** - Use for simple key-value storage (unit preferences, etc.)
-- **SettingsService** - Centralized service for all app preferences
-- **Controller integration** - Controllers should load preferences on init and save on change
-- **Real-time updates** - Settings changes should immediately update UI across entire app
-
-## CRITICAL: PowerSync Offline-First Architecture
-
-### Our App is Offline-First Using PowerSync + Supabase
-This app uses **PowerSync for offline-first data access** with Supabase as the cloud backend. This is NOT a traditional network-dependent app.
-
-### The PowerSync Pattern (MUST FOLLOW)
-✅ **Correct Pattern:** Presentation → Domain → Data → PowerSync Local DB → Auto Sync to Supabase
-❌ **NEVER DO:** Presentation → Domain → Data → Direct Supabase API calls
-
-### PowerSync Requirements for All New Features
-
-#### 1. Add Tables to PowerSync Schema
-```dart
-// In lib/models/schema.dart - ALWAYS add new tables here first
-// NOTE: DO NOT include 'id' column - PowerSync adds it automatically
-const Table('your_table', [
-  Column.text('user_id'),
-  Column.text('name'),
-  Column.text('created_at'),
-  // ... other columns (NO ID COLUMN HERE)
-], indexes: [
-  Index('user_id', [IndexedColumn('user_id')])
-])
-```
-
-#### 2. Always Include ID in INSERT Statements
-```dart
-// In your local data source - ALWAYS include id with uuid()
-final results = await db.execute('''
-  INSERT INTO your_table(
-    id, user_id, name, created_at
-  ) VALUES(uuid(), ?, ?, datetime())
-  RETURNING *
-''', [userId, name]);
-```
-
-#### 3. Ensure Supabase Table Matches PowerSync Schema
-```sql
--- Your Supabase table MUST match PowerSync data types exactly
-CREATE TABLE your_table (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,  -- Required for sync
-  user_id TEXT NOT NULL,                          -- text in PowerSync = TEXT in Supabase
-  name TEXT NOT NULL,
-  created_at TEXT NOT NULL,                       -- text timestamps, not TIMESTAMP
-  weight_kg REAL,                                 -- real in PowerSync = REAL in Supabase  
-  is_active INTEGER DEFAULT 0                     -- integer in PowerSync = INTEGER in Supabase
-);
-```
-
-#### 5. Create BOTH Local and Remote Data Sources
-- **ProfileLocalDataSource** - Uses PowerSync local database (db.execute, db.get, db.watch)
-- **ProfileRemoteDataSource** - Uses Supabase client (for PowerSync sync, not direct app usage)
-
-#### 6. Repository Uses Local Data Source ONLY
-```dart
-// ✅ CORRECT: Offline-first approach
-final result = await localDataSource.getProfile(userId);
-
-// ❌ WRONG: Network-dependent approach
-final result = await remoteDataSource.getProfile(userId);
-```
-
-#### 7. Handle DateTime Objects Correctly
-```dart
-// ✅ CORRECT: Convert to string for SQLite storage
-profile.dateOfBirth.toIso8601String()
-
-// ❌ WRONG: DateTime objects can't be stored in SQLite
-profile.dateOfBirth
-```
-
-#### 8. Update PowerSync Sync Rules
-```yaml
-# Always add sync rules for new tables in PowerSync dashboard
-your_feature:
-  parameters: select request.user_id() as user_id
-  data:
-    - select * from your_table where user_id = bucket.user_id
-```
-
-### PowerSync Benefits
-- **Instant Data Access** - No loading screens for cached data
-- **Offline Functionality** - App works completely without internet
-- **Automatic Sync** - Data syncs automatically when online
-- **Real-time Updates** - Live data streaming with db.watch()
-- **Conflict Resolution** - PowerSync handles sync conflicts automatically
-
-### Common PowerSync Mistakes to Avoid
-
-#### "id is required, constraint failed" Error
-**Problem:** PowerSync requires explicit `id` column in INSERT statements - it does NOT auto-generate IDs
-**Fix:** Always include `id` column in INSERT with `uuid()` function:
-```sql
-INSERT INTO table_name(id, other_columns) VALUES(uuid(), ?, ?)
-```
-
-#### Schema Mismatch Between PowerSync and Supabase
-**Problem:** PowerSync local schema doesn't match Supabase backend table structure
-**Fix:** 
-- PowerSync schema defines BOTH local and remote structure
-- Supabase tables must match PowerSync schema exactly
-- Use text for dates, real for decimals, integer for booleans
-
-#### PowerSync Schema vs Manual ID Columns
-**Problem:** Adding `Column.text('id')` to PowerSync schema causes "id column is automatically added" error
-**Fix:** 
-- ❌ NEVER add `id` column to PowerSync schema - it's auto-added
-- ✅ DO include `id` in INSERT statements with `uuid()`
-
-#### "Failed to update profile - DateTime" Error
-**Problem:** DateTime objects can't be stored directly in SQLite
-**Fix:** Always use `.toIso8601String()` when storing DateTime in PowerSync
-
-#### "Error loading profile" When Offline
-**Problem:** Repository is using remote data source instead of local
-**Fix:** Repository should use localDataSource for all read operations
-
-#### "Provider not found for LocalDataSource"
-**Problem:** Forgot to add local data source provider
-**Fix:** Add @riverpod provider for LocalDataSource in providers file
-
-#### PowerSync Sync Errors in Logs
-**Normal:** Sync errors when offline are expected - PowerSync retries automatically
-**Action:** Ignore "Failed host lookup" errors when testing offline functionality
-
-### PowerSync Data Flow
-1. **Write Operations:** App → Local PowerSync DB → Background sync to Supabase
-2. **Read Operations:** App → Local PowerSync DB (instant, even offline)
-3. **Real-time:** PowerSync streams changes from Supabase → Local DB → App UI updates
-4. **Offline:** All operations work with local database, sync when connection restored
-
-### Key Files for PowerSync Integration
-- **Schema:** `/lib/models/schema.dart` - Define all tables here
-- **Local DataSource:** `/lib/features/*/data/datasources/*_local_datasource.dart`
-- **Global DB:** `/lib/powersync.dart` - Contains global `db` instance
-- **Sync Rules:** PowerSync dashboard - Define what data syncs per user
-
-Remember: **PowerSync is not just an add-on, it's the core data architecture.** Every new feature MUST use this pattern to maintain offline-first functionality.
-
-
-## CRITICAL: BLE Real-Time Data Streaming Patterns
-
-### Our App Supports High-Frequency BLE Data Streaming
-The training mode feature demonstrates **real-time data streaming** from BLE devices using notifications with IEEE 754 float parsing. This is NOT simple characteristic reading - it's **continuous, high-frequency data streaming**.
-
-### Real-Time Streaming Pattern (MUST FOLLOW)
-✅ **Correct Flow:** Connect → Authenticate → Enable Notifications → Parse Binary Data → Update UI at Lower Frequency
-❌ **NEVER DO:** Poll characteristics repeatedly or update UI at full data frequency
-
-### Real-Time Data Implementation Rules
-
-#### 1. NEVER Update UI at Full Data Frequency
-❌ **Wrong:** Updating UI for every data point (60Hz) causes frame drops and poor performance
-```dart
-// NEVER update UI directly in notification callback
-stream.listen((data) {
-  setState(() { // This runs 60x per second - BAD!
-    widget.update(data);
-  });
-});
-```
-
-✅ **Right:** Buffer data and update UI at reasonable frequency (10Hz)
-```dart
-// Buffer data and update UI periodically
-Timer.periodic(Duration(milliseconds: 100), (_) {
-  if (bufferedData.isNotEmpty) {
-    setState(() {
-      widget.updateBatch(bufferedData);
-      bufferedData.clear();
-    });
-  }
-});
-```
-
-#### 2. NEVER Parse Binary Data in UI Layer
-❌ **Wrong:** Converting bytes to floats in widgets makes them impossible to test
-✅ **Right:** Parse binary data in data layer, pass typed data to presentation
-
-#### 3. NEVER Keep All Data Points in Memory
-❌ **Wrong:** Storing unlimited data points causes memory leaks and crashes
-✅ **Right:** Use circular buffers with maximum size limits
-
-### Binary Data Parsing Rules
-
-#### IEEE 754 Float Parsing
-```dart
-// ✅ CORRECT: Parse 4-byte IEEE 754 float (little-endian)
-double parseTrainingData(List<int> bytes) {
-  if (bytes.length != 4) throw FormatException('Expected 4 bytes for float');
-  
-  final buffer = Uint8List.fromList(bytes).buffer;
-  return ByteData.view(buffer).getFloat32(0, Endian.little);
-}
-```
-
-#### Handle Malformed Data Gracefully
-```dart
-// ✅ CORRECT: Always validate data before parsing
-try {
-  final value = parseTrainingData(rawBytes);
-  if (value >= minValue && value <= maxValue) {
-    addDataPoint(value);
-  }
-} catch (e) {
-  // Log error but continue processing
-  LoggerService.warning('Invalid training data: $e');
-}
-```
-
-### Shared BLE DataSource Patterns
-
-#### 1. NEVER Create Multiple DataSource Instances
-❌ **Wrong:** Creating new BLE datasource for each feature causes connection conflicts
-✅ **Right:** Share single datasource instance across all BLE features
-
-#### 2. NEVER Clear Shared Resources Prematurely
-❌ **Wrong:** Clearing characteristics when one feature finishes
-```dart
-@override
-void dispose() {
-  dataSource.cleanup(); // BAD - other features might need this!
-}
-```
-
-✅ **Right:** Check if resources are still needed before cleanup
-```dart
-Future<void> cleanup() async {
-  if (_connectedDevice?.isConnected == true) {
-    // Keep characteristics for other features
-    return;
-  }
-  _characteristics.clear(); // Safe to clear
-}
-```
-
-### Debug vs Production Feature Patterns
-
-#### Conditional Debug Features
-```dart
-// ✅ CORRECT: Show debug tabs only in debug builds
-const showDebugTabs = kDebugMode;
-const tabCount = showDebugTabs ? 3 : 1;
-
-TabBar(
-  tabs: [
-    Tab(text: 'Production'),
-    if (showDebugTabs) Tab(text: 'Testing'),
-    if (showDebugTabs) Tab(text: 'Training Test'),
-  ],
-)
-```
-
-### Common Real-Time Data Issues & Fixes
-
-#### "Data updates too slow" Problem
-**Problem:** UI not updating fast enough for real-time feel
-**Fix:** Buffer data points and update UI at 10Hz (every 100ms)
-
-#### "App becomes unresponsive" Problem  
-**Problem:** Processing too much data on main thread
-**Fix:** Use isolates for heavy data processing or limit update frequency
-
-#### "Memory usage keeps growing" Problem
-**Problem:** Storing unlimited data points
-**Fix:** Implement circular buffer with maximum size (e.g., 3600 points = 1 minute at 60Hz)
-
-#### "Characteristic not found after device reconnection" Problem
-**Problem:** Characteristics cleared when one feature stops using them
-**Fix:** Share characteristics across features and only clear when device disconnects
-
-### Real-Time Data File Structure
-```
-lib/features/training/
-├── domain/
-│   ├── entities/
-│   │   └── training_session_entity.dart  # Session state with data points
-│   └── usecases/
-│       ├── start_training_session_usecase.dart
-│       └── process_training_data_usecase.dart
+lib/features/[feature_name]/
 ├── data/
-│   ├── datasources/
-│   │   └── training_ble_datasource.dart  # Notification handling
-│   └── parsers/
-│       └── ieee754_parser.dart  # Binary data parsing
+│   ├── datasources/     # External data sources (Supabase, BLE, SharedPreferences)
+│   ├── models/          # Data transfer objects with JSON serialization
+│   └── repositories/    # Repository implementations
+├── domain/
+│   ├── entities/        # Core business objects (using Freezed)
+│   ├── repositories/    # Repository interfaces/contracts
+│   ├── services/        # Business services
+│   └── usecases/        # Business logic use cases
 └── presentation/
-    ├── controllers/
-    │   └── training_controller.dart  # Real-time state management
-    └── widgets/
-        ├── training_graph_widget.dart  # Buffered UI updates
-        └── training_controls_widget.dart
+    ├── controllers/     # Riverpod state management (extend _$[Name]Controller)
+    ├── providers/       # Riverpod providers (@riverpod annotation)
+    ├── pages/           # UI screens
+    └── widgets/         # Reusable UI components
 ```
 
-### Key Real-Time Constants
-```dart
-// Data streaming configuration
-static const int trainingDataFrequency = 60; // Hz (device frequency)
-static const Duration trainingUiUpdateInterval = Duration(milliseconds: 100); // 10Hz UI
-static const int maxTrainingDataPoints = 3600; // Circular buffer size
-static const double trainingDataMinValue = 0.0;
-static const double trainingDataMaxValue = 150.0;
-```
+### State Management - Riverpod Patterns
+- **Controllers**: Use `riverpod_annotation` with `@riverpod` for code generation
+- **Providers**: Generate with `@riverpod` annotation, avoid manual provider creation
+- **In Build Methods**: Use `ref.watch()` for reactive state listening
+- **In Event Handlers**: Use `ref.read()` for one-time state access
+- **State Updates**: Use `copyWith()` on Freezed entities, never direct mutation
+- **Async States**: Handle loading/error states consistently across controllers
 
-Remember: **Real-time BLE streaming requires careful performance management.** Always buffer data, limit UI updates, and validate binary data to maintain smooth user experience.
+### Key Features
+- **auth/**: OTP-based email authentication with Supabase
+- **device/**: BLE device management and connectivity (flutter_blue_plus)
+- **profile/**: User profile management with onboarding flow
+- **home/**: Main dashboard with device connection status
+- **train/**: Training session management
+- **history/**: Training history and analytics
+- **schedule/**: Training scheduling
+- **social/**: Social features and sharing
+
+## Technology Stack
+
+### Core Dependencies
+- **Flutter SDK**: ^3.4.0
+- **State Management**: flutter_riverpod ^2.4.9, riverpod_annotation ^2.3.3
+- **Backend**: Supabase (supabase_flutter ^2.0.1)
+- **Offline Sync**: PowerSync ^1.13.1 for offline-first data synchronization
+- **BLE**: flutter_blue_plus ^1.32.12 for Bluetooth Low Energy devices
+- **UI Theming**: flex_color_scheme ^8.0.0 with Outfit font family
+- **Data Models**: freezed ^2.4.6, json_annotation ^4.8.1
+- **Error Tracking**: sentry_flutter ^8.9.0
+
+### Code Generation
+Always run after modifying:
+- Riverpod providers (`@riverpod` annotations)
+- Freezed entities (`@freezed` annotations) 
+- JSON serialization (`@JsonSerializable` annotations)
+
+## BLE Device Integration
+
+### Device Management Pattern
+1. **Discovery**: BLE device scanning via `flutter_blue_plus`
+2. **Connection**: Establish and maintain device connections
+3. **Services**: Discover and interact with device characteristics
+4. **Calibration**: Device-specific calibration procedures
+5. **Testing**: Comprehensive BLE testing interface for debugging
+
+### Recent Changes
+- **Authentication Removal**: Completely removed BLE authentication infrastructure
+- **Calibration System**: New calibration functionality added
+- **State Management**: Cleaned up Riverpod patterns throughout
+
+## Data Management
+
+### PowerSync Integration
+- **Offline-First**: Local SQLite database with automatic Supabase synchronization
+- **Real-time Sync**: Bi-directional data sync when online
+- **Attachments**: File upload/download capabilities
+- **Migrations**: Database schema versioning and updates
+
+### Authentication Flow
+- **OTP Email**: Email-based one-time password authentication
+- **Session Persistence**: Automatic session restoration on app restart
+- **Profile Integration**: Seamless profile creation after successful authentication
+
+## Theme System
+
+### FlexColorScheme Implementation
+- **Design Tokens**: Centralized spacing, borders, icons, durations, component heights
+- **Theme Provider**: Riverpod-based theme management with persistence
+- **Outfit Font**: Complete weight range (100-900) with proper font loading
+- **Color Schemes**: Multiple predefined color schemes with dark/light mode support
+
+## Development Guidelines
+
+### Clean Architecture Compliance
+- **NO direct infrastructure access** in presentation layer (no `Supabase.instance` in widgets)
+- **NO business logic** in widgets - use controllers and use cases
+- **NO API calls** directly in `build()` methods
+- **NO hardcoded values** - use theme tokens and configuration
+- **NO `ref.read()`** in build methods - use `ref.watch()` for reactive updates
+- **ALWAYS use `copyWith()`** for state mutations on Freezed entities
+
+### Error Handling
+- **Centralized Error Management**: Use LoggerService with Sentry integration
+- **Async Error States**: Consistent error handling in controllers
+- **User-Friendly Messages**: Provide contextual error messages in UI
+
+### Testing Strategy
+- **Current State**: No test files exist (testing infrastructure needed)
+- **BLE Testing**: Built-in BLE testing interface for device validation
+- **Manual Testing**: Use device settings page for BLE functionality verification
+
+## File Structure Exclusions
+- **Ignore**: `/lib/widgets/` and `/lib/models/` (legacy todo feature being removed)
+- **Focus**: Clean architecture compliance in `/lib/features/*/presentation/`
+
+## Common Issues
+- **WSL Environment**: Use full Windows cmd path for Flutter commands
+- **Code Generation**: Run build_runner after modifying annotated classes
+- **BLE Permissions**: Ensure proper permission handling for device connectivity
+- **State Persistence**: Use SharedPreferences through proper service layer abstraction
