@@ -18,7 +18,15 @@ class TrainingModeController extends _$TrainingModeController {
   @override
   TrainingModeState build() {
     ref.onDispose(() {
-      LoggerService.info('TrainingModeController: Disposing controller');
+      LoggerService.logSystemAction(
+        action: 'training_controller_disposed',
+        feature: 'training',
+        result: 'cleanup_initiated',
+        context: {
+          'active_session': state.currentSession?.sessionId,
+          'was_training_active': state.isTrainingActive,
+        },
+      );
       _cleanup();
     });
     
@@ -27,7 +35,14 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Initialize training mode with connected device
   Future<void> initializeWithDevice(String deviceId) async {
-    LoggerService.info('TrainingModeController: Initializing with device $deviceId');
+    final stopwatch = LoggerService.startPerformanceTracking('training_initialization', feature: 'training');
+    
+    LoggerService.logSystemAction(
+      action: 'training_initialization',
+      feature: 'training',
+      context: {'device_id': deviceId},
+      result: 'initiated',
+    );
     
     try {
       // Check if device is connected
@@ -41,12 +56,18 @@ class TrainingModeController extends _$TrainingModeController {
         throw Exception('Device not connected');
       }
 
-      LoggerService.info('TrainingModeController: Found connected device: ${connectedDevice.name}');
+      LoggerService.logSystemAction(
+        action: 'training_device_validation',
+        feature: 'training',
+        context: {
+          'device_id': deviceId,
+          'device_name': connectedDevice.name,
+        },
+        result: 'device_found',
+      );
 
       // Check if training characteristics are available
       final hasCharacteristics = await _checkTrainingCharacteristics(deviceId);
-      
-      LoggerService.info('TrainingModeController: Training characteristics available: $hasCharacteristics');
       
       state = state.copyWith(
         isConnected: true,
@@ -54,10 +75,51 @@ class TrainingModeController extends _$TrainingModeController {
         errorMessage: null,
       );
       
-      LoggerService.info('TrainingModeController: Initialization completed - hasCharacteristics: $hasCharacteristics');
+      LoggerService.endPerformanceTracking(
+        stopwatch,
+        'training_initialization',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'device_id': deviceId,
+          'device_name': connectedDevice.name,
+          'has_characteristics': hasCharacteristics,
+        },
+      );
+      
+      LoggerService.logBusinessEvent(
+        event: 'training_device_initialized',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'device_id': deviceId,
+          'device_name': connectedDevice.name,
+          'training_capable': hasCharacteristics,
+        },
+      );
       
     } catch (e) {
-      LoggerService.error('TrainingModeController: Initialization failed - $e');
+      LoggerService.endPerformanceTracking(
+        stopwatch,
+        'training_initialization',
+        feature: 'training',
+        result: 'failed',
+        context: {
+          'device_id': deviceId,
+          'error_message': e.toString(),
+        },
+      );
+      
+      LoggerService.logError(
+        action: 'training_initialization',
+        feature: 'training',
+        errorMessage: 'Failed to initialize training with device',
+        error: e,
+        context: {
+          'device_id': deviceId,
+        },
+      );
+      
       state = state.copyWith(
         isConnected: false,
         hasCharacteristics: false,
@@ -69,11 +131,34 @@ class TrainingModeController extends _$TrainingModeController {
   /// Start training mode
   Future<void> startTrainingMode(String deviceId) async {
     if (state.isTrainingActive || state.isStarting) {
-      LoggerService.warning('TrainingModeController: Training already active or starting');
+      LoggerService.logBusinessEvent(
+        event: 'training_start_rejected',
+        feature: 'training',
+        result: 'already_active',
+        context: {
+          'device_id': deviceId,
+          'is_training_active': state.isTrainingActive,
+          'is_starting': state.isStarting,
+        },
+      );
       return;
     }
 
-    LoggerService.info('TrainingModeController: Starting training mode');
+    // Generate correlation ID for this training session
+    final correlationId = LoggerService.generateCorrelationId();
+    LoggerService.setCorrelationId(correlationId);
+    
+    final stopwatch = LoggerService.startPerformanceTracking('training_session_start', feature: 'training');
+    
+    LoggerService.logBusinessEvent(
+      event: 'training_session_start_requested',
+      feature: 'training',
+      result: 'initiated',
+      context: {
+        'device_id': deviceId,
+        'correlation_id': correlationId,
+      },
+    );
     
     try {
       state = state.copyWith(
@@ -83,7 +168,17 @@ class TrainingModeController extends _$TrainingModeController {
 
       // Ensure BLE testing data source is initialized
       if (!state.isConnected || !state.hasCharacteristics) {
-        LoggerService.info('TrainingModeController: Initializing device connection...');
+        LoggerService.logSystemAction(
+          action: 'training_device_reinitialization',
+          feature: 'training',
+          context: {
+            'device_id': deviceId,
+            'is_connected': state.isConnected,
+            'has_characteristics': state.hasCharacteristics,
+          },
+          result: 'initiated',
+        );
+        
         await initializeWithDevice(deviceId);
         if (!state.hasCharacteristics) {
           throw Exception('Training characteristics not available on device');
@@ -93,7 +188,13 @@ class TrainingModeController extends _$TrainingModeController {
       // Double-check that we can access the data source
       final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
       if (!bleTestingDataSource.hasTrainingCharacteristics()) {
-        LoggerService.warning('TrainingModeController: Data source missing characteristics, re-initializing...');
+        LoggerService.logSystemAction(
+          action: 'training_characteristics_recovery',
+          feature: 'training',
+          context: {'device_id': deviceId},
+          result: 'initiated',
+        );
+        
         await ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(deviceId);
         await Future.delayed(const Duration(milliseconds: 1000)); // Give more time for init
         
@@ -117,6 +218,10 @@ class TrainingModeController extends _$TrainingModeController {
         status: TrainingSessionStatus.starting,
       );
 
+      // Set session context for correlation
+      LoggerService.setSessionContext('training_session_id', sessionId);
+      LoggerService.setSessionContext('training_device_id', deviceId);
+
       // Enable notifications for data stream
       await _enableDataStreamNotifications();
 
@@ -131,10 +236,54 @@ class TrainingModeController extends _$TrainingModeController {
       // Start UI update timer
       _startUiUpdateTimer();
 
-      LoggerService.info('TrainingModeController: Training mode started successfully');
+      LoggerService.endPerformanceTracking(
+        stopwatch,
+        'training_session_start',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'device_id': deviceId,
+          'session_id': sessionId,
+          'correlation_id': correlationId,
+        },
+      );
+
+      LoggerService.logBusinessEvent(
+        event: 'training_session_started',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'session_id': sessionId,
+          'device_id': deviceId,
+          'start_time': session.startTime.toIso8601String(),
+          'data_rate_hz': BleConstants.trainingDataFrequency,
+          'correlation_id': correlationId,
+        },
+      );
       
     } catch (e) {
-      LoggerService.error('TrainingModeController: Failed to start training mode - $e');
+      LoggerService.endPerformanceTracking(
+        stopwatch,
+        'training_session_start',
+        feature: 'training',
+        result: 'failed',
+        context: {
+          'device_id': deviceId,
+          'error_message': e.toString(),
+        },
+      );
+      
+      LoggerService.logError(
+        action: 'training_session_start',
+        feature: 'training',
+        errorMessage: 'Failed to start training session',
+        error: e,
+        context: {
+          'device_id': deviceId,
+          'correlation_id': correlationId,
+        },
+      );
+      
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: false,

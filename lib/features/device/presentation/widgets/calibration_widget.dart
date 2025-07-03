@@ -148,7 +148,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -292,7 +292,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
             const SizedBox(height: 16),
             LinearProgressIndicator(
               value: calibrationState.progress,
-              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               valueColor: AlwaysStoppedAnimation<Color>(
                 Theme.of(context).colorScheme.primary,
               ),
@@ -314,7 +314,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
     final data = calibrationState.calibrationData!;
     
     return Card(
-      color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -345,7 +345,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceVariant,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -385,7 +385,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
     if (calibrationState.errorMessage == null) return const SizedBox.shrink();
     
     return Card(
-      color: Theme.of(context).colorScheme.error.withOpacity(0.1),
+      color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Row(

@@ -15,39 +15,99 @@ class BleTestingDataSource {
 
   /// Initialize testing session with a connected device
   Future<void> initializeWithDevice(String deviceId) async {
-    LoggerService.info('BleTestingDataSource: Initializing with device $deviceId');
+    final stopwatch = LoggerService.startPerformanceTracking('ble_testing_init', feature: 'device');
+    
+    LoggerService.logAction(
+      action: 'ble_testing_init',
+      feature: 'device',
+      result: 'initiated',
+      context: {'device_id': deviceId},
+    );
     
     try {
       // Get the actual connected BluetoothDevice from the system
       _connectedDevice = _getConnectedBluetoothDevice(deviceId);
       
       if (_connectedDevice == null) {
+        LoggerService.logError(
+          action: 'ble_testing_init',
+          feature: 'device',
+          errorMessage: 'Device not found in connected devices',
+          context: {
+            'device_id': deviceId,
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw Exception('Device $deviceId not found in connected devices');
       }
       
       if (!_connectedDevice!.isConnected) {
+        LoggerService.logError(
+          action: 'ble_testing_init',
+          feature: 'device',
+          errorMessage: 'Device is not connected',
+          context: {
+            'device_id': deviceId,
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw Exception('Device $deviceId is not connected');
       }
       
       // Discover all services and characteristics
       await _discoverAllCharacteristics();
       
-      LoggerService.info('BleTestingDataSource: Initialization completed');
+      LoggerService.logAction(
+        action: 'ble_testing_init',
+        feature: 'device',
+        result: 'success',
+        context: {
+          'device_id': deviceId,
+          'characteristics_count': _characteristics.length,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       
     } catch (e) {
-      LoggerService.error('BleTestingDataSource: Initialization failed - $e');
+      LoggerService.logError(
+        action: 'ble_testing_init',
+        feature: 'device',
+        errorMessage: 'Initialization failed',
+        error: e,
+        context: {
+          'device_id': deviceId,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       throw Exception('Failed to initialize testing: ${e.toString()}');
     }
   }
 
   /// Read a characteristic by UUID
   Future<BleOperationResult> readCharacteristic(String uuid) async {
-    LoggerService.info('BleTestingDataSource: Reading characteristic $uuid');
-    LoggerService.info('BleTestingDataSource: _connectedDevice is null: ${_connectedDevice == null}');
-    LoggerService.info('BleTestingDataSource: Available characteristics: ${_characteristics.length}');
+    final stopwatch = LoggerService.startPerformanceTracking('ble_read_characteristic', feature: 'device');
+    
+    LoggerService.logAction(
+      action: 'ble_read_characteristic',
+      feature: 'device',
+      result: 'initiated',
+      context: {
+        'uuid': uuid,
+        'device_connected': _connectedDevice != null,
+        'characteristics_available': _characteristics.length,
+      },
+    );
     
     if (_connectedDevice == null) {
-      LoggerService.error('BleTestingDataSource: _connectedDevice is null - device was lost after initialization');
+      LoggerService.logError(
+        action: 'ble_read_characteristic',
+        feature: 'device',
+        errorMessage: 'No device connected',
+        context: {
+          'uuid': uuid,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       return BleOperationResult.error(
         uuid: uuid,
         message: 'No device connected',
@@ -55,6 +115,15 @@ class BleTestingDataSource {
     }
     
     if (!_connectedDevice!.isConnected) {
+      LoggerService.logError(
+        action: 'ble_read_characteristic',
+        feature: 'device',
+        errorMessage: 'Device not connected',
+        context: {
+          'uuid': uuid,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       return BleOperationResult.error(
         uuid: uuid,
         message: 'Device is not connected',
@@ -65,11 +134,35 @@ class BleTestingDataSource {
       // Find characteristic
       final characteristic = _characteristics[uuid.toUpperCase()];
       if (characteristic == null) {
+        LoggerService.logError(
+          action: 'ble_read_characteristic',
+          feature: 'device',
+          errorMessage: 'Characteristic not found',
+          context: {
+            'uuid': uuid,
+            'available_uuids': _characteristics.keys.toList(),
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw Exception('Characteristic $uuid not found on device');
       }
       
       // Check if characteristic supports reading
       if (!characteristic.properties.read) {
+        LoggerService.logError(
+          action: 'ble_read_characteristic',
+          feature: 'device',
+          errorMessage: 'Characteristic does not support reading',
+          context: {
+            'uuid': uuid,
+            'properties': {
+              'read': characteristic.properties.read,
+              'write': characteristic.properties.write,
+              'notify': characteristic.properties.notify,
+            },
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw Exception('Characteristic $uuid does not support reading');
       }
       
@@ -79,7 +172,17 @@ class BleTestingDataSource {
       // Convert data to appropriate format based on characteristic type
       final displayValue = _formatCharacteristicValue(uuid, data);
       
-      LoggerService.info('BleTestingDataSource: Read $uuid successfully: $displayValue');
+      LoggerService.logAction(
+        action: 'ble_read_characteristic',
+        feature: 'device',
+        result: 'success',
+        context: {
+          'uuid': uuid,
+          'value': displayValue,
+          'data_length': data.length,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       
       return BleOperationResult.success(
         uuid: uuid,
@@ -87,7 +190,16 @@ class BleTestingDataSource {
       );
       
     } catch (e) {
-      LoggerService.error('BleTestingDataSource: Failed to read $uuid - $e');
+      LoggerService.logError(
+        action: 'ble_read_characteristic',
+        feature: 'device',
+        errorMessage: 'Read operation failed',
+        error: e,
+        context: {
+          'uuid': uuid,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       
       return BleOperationResult.error(
         uuid: uuid,
@@ -98,9 +210,30 @@ class BleTestingDataSource {
 
   /// Write to a characteristic by UUID
   Future<BleOperationResult> writeCharacteristic(String uuid, String value) async {
-    LoggerService.info('BleTestingDataSource: Writing to characteristic $uuid: $value');
+    final stopwatch = LoggerService.startPerformanceTracking('ble_write_characteristic', feature: 'device');
+    
+    LoggerService.logAction(
+      action: 'ble_write_characteristic',
+      feature: 'device',
+      result: 'initiated',
+      context: {
+        'uuid': uuid,
+        'value': value,
+        'device_connected': _connectedDevice != null,
+      },
+    );
     
     if (_connectedDevice == null) {
+      LoggerService.logError(
+        action: 'ble_write_characteristic',
+        feature: 'device',
+        errorMessage: 'No device connected',
+        context: {
+          'uuid': uuid,
+          'value': value,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       return BleOperationResult.error(
         uuid: uuid,
         message: 'No device connected',
@@ -108,6 +241,16 @@ class BleTestingDataSource {
     }
     
     if (!_connectedDevice!.isConnected) {
+      LoggerService.logError(
+        action: 'ble_write_characteristic',
+        feature: 'device',
+        errorMessage: 'Device not connected',
+        context: {
+          'uuid': uuid,
+          'value': value,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       return BleOperationResult.error(
         uuid: uuid,
         message: 'Device is not connected',
@@ -118,11 +261,36 @@ class BleTestingDataSource {
       // Find characteristic
       final characteristic = _characteristics[uuid.toUpperCase()];
       if (characteristic == null) {
+        LoggerService.logError(
+          action: 'ble_write_characteristic',
+          feature: 'device',
+          errorMessage: 'Characteristic not found',
+          context: {
+            'uuid': uuid,
+            'value': value,
+            'available_uuids': _characteristics.keys.toList(),
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw Exception('Characteristic $uuid not found on device');
       }
       
       // Check if characteristic supports writing
       if (!characteristic.properties.write && !characteristic.properties.writeWithoutResponse) {
+        LoggerService.logError(
+          action: 'ble_write_characteristic',
+          feature: 'device',
+          errorMessage: 'Characteristic does not support writing',
+          context: {
+            'uuid': uuid,
+            'value': value,
+            'properties': {
+              'write': characteristic.properties.write,
+              'writeWithoutResponse': characteristic.properties.writeWithoutResponse,
+            },
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw Exception('Characteristic $uuid does not support writing');
       }
       
@@ -132,12 +300,32 @@ class BleTestingDataSource {
       // Write to the characteristic
       await characteristic.write(data);
       
-      LoggerService.info('BleTestingDataSource: Write to $uuid completed successfully');
+      LoggerService.logAction(
+        action: 'ble_write_characteristic',
+        feature: 'device',
+        result: 'success',
+        context: {
+          'uuid': uuid,
+          'value': value,
+          'data_length': data.length,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       
       return BleOperationResult.success(uuid: uuid);
       
     } catch (e) {
-      LoggerService.error('BleTestingDataSource: Failed to write to $uuid - $e');
+      LoggerService.logError(
+        action: 'ble_write_characteristic',
+        feature: 'device',
+        errorMessage: 'Write operation failed',
+        error: e,
+        context: {
+          'uuid': uuid,
+          'value': value,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       
       return BleOperationResult.error(
         uuid: uuid,

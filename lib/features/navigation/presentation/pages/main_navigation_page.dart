@@ -24,10 +24,23 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   void initState() {
     super.initState();
     _controller = PersistentTabController(initialIndex: 0);
+    
+    LoggerService.logSystemAction(
+      action: 'main_navigation_initialized',
+      feature: 'navigation',
+      result: 'success',
+      context: {'initial_index': 0, 'initial_tab': AppTab.home.label},
+    );
   }
 
   @override
   void dispose() {
+    LoggerService.logSystemAction(
+      action: 'main_navigation_disposed',
+      feature: 'navigation',
+      result: 'success',
+    );
+    
     _controller.dispose();
     super.dispose();
   }
@@ -125,8 +138,35 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
       screens: _buildScreens(),
       items: _navBarsItems(context),
       onItemSelected: (index) {
-        LoggerService.info('MainNavigationPage: Tab changed to index $index');
+        final stopwatch = LoggerService.startPerformanceTracking('tab_transition', feature: 'navigation');
+        final targetTab = AppTab.values.where((tab) => tab.index == index).firstOrNull;
+        
+        LoggerService.logUserAction(
+          action: 'tab_selected',
+          feature: 'navigation',
+          context: {
+            'selected_index': index,
+            'target_tab': targetTab?.label ?? 'unknown',
+            'current_index': navigationState.currentIndex,
+            'animation_enabled': true,
+          },
+        );
+        
         ref.read(navigationControllerProvider.notifier).changeTabByIndex(index);
+        
+        // End performance tracking after a brief delay to account for animation
+        Future.delayed(const Duration(milliseconds: 300), () {
+          LoggerService.endPerformanceTracking(
+            stopwatch,
+            'tab_transition',
+            feature: 'navigation',
+            result: 'success',
+            context: {
+              'target_tab': targetTab?.label ?? 'unknown',
+              'transition_type': 'fade_in',
+            },
+          );
+        });
       },
       backgroundColor: colorScheme.surface,
       handleAndroidBackButtonPress: true,

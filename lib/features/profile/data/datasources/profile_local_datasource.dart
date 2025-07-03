@@ -15,9 +15,20 @@ abstract class ProfileLocalDataSource {
 class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   @override
   Future<UserProfileModel> createProfile(UserProfileModel profile) async {
+    final stopwatch = LoggerService.startPerformanceTracking('create_profile', feature: 'profile');
+    
+    LoggerService.logAction(
+      action: 'create_profile',
+      feature: 'profile',
+      result: 'initiated',
+      context: {
+        'user_id': profile.userId,
+        'has_climbing_data': profile.climbingType != null && profile.climbingScale != null,
+        'onboard_complete': profile.onboardComplete,
+      },
+    );
+    
     try {
-      LoggerService.info('ProfileLocalDataSource: Creating profile for user ${profile.userId}');
-      
       final results = await db.execute('''
         INSERT INTO $userProfilesTable(
           id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
@@ -39,61 +50,143 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       ]);
       
       if (results.isEmpty) {
+        LoggerService.logError(
+          action: 'create_profile',
+          feature: 'profile',
+          errorMessage: 'Database returned empty results',
+          context: {'user_id': profile.userId},
+        );
         throw const DatabaseFailure('Failed to create profile', 'create_profile_failed');
       }
       
       final createdProfile = UserProfileModelX.fromRow(results.first);
-      LoggerService.info('ProfileLocalDataSource: Profile created successfully with ID ${createdProfile.id}');
+      
+      LoggerService.logBusinessEvent(
+        event: 'profile_created',
+        feature: 'profile',
+        result: 'success',
+        context: {
+          'profile_id': createdProfile.id,
+          'user_id': profile.userId,
+          'climbing_type': profile.climbingType,
+          'onboard_complete': profile.onboardComplete,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       return createdProfile;
     } catch (e) {
-      LoggerService.error('ProfileLocalDataSource: Failed to create profile - $e');
+      LoggerService.logError(
+        action: 'create_profile',
+        feature: 'profile',
+        errorMessage: 'Database operation failed',
+        error: e,
+        context: {
+          'user_id': profile.userId,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       throw const DatabaseFailure('Failed to create profile', 'create_profile_failed');
     }
   }
 
   @override
   Future<UserProfileModel?> getProfile(String userId) async {
+    final stopwatch = LoggerService.startPerformanceTracking('get_profile', feature: 'profile');
+    
+    LoggerService.logAction(
+      action: 'get_profile',
+      feature: 'profile',
+      result: 'initiated',
+      context: {'user_id': userId},
+    );
+    
     try {
-      LoggerService.info('ProfileLocalDataSource: Getting profile for user $userId');
-      
       final results = await db.execute(
         'SELECT * FROM $userProfilesTable WHERE user_id = ?',
         [userId]
       );
       
-      LoggerService.debug('ProfileLocalDataSource: Query results count: ${results.length}');
-      
       if (results.isEmpty) {
-        LoggerService.info('ProfileLocalDataSource: No profile found for user $userId');
+        LoggerService.logAction(
+          action: 'get_profile',
+          feature: 'profile',
+          result: 'not_found',
+          context: {
+            'user_id': userId,
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         return null;
       }
       
       final result = results.first;
-      LoggerService.debug('ProfileLocalDataSource: Row keys: ${result.keys}');
-      LoggerService.debug('ProfileLocalDataSource: Row values: ${result.values}');
       
-      // Safely call fromRow and catch the specific error
       try {
         final profile = UserProfileModelX.fromRow(result);
-        LoggerService.info('ProfileLocalDataSource: Successfully created profile from row');
+        
+        LoggerService.logAction(
+          action: 'get_profile',
+          feature: 'profile',
+          result: 'success',
+          context: {
+            'user_id': userId,
+            'profile_id': profile.id,
+            'onboard_complete': profile.onboardComplete,
+            'has_climbing_data': profile.climbingType != null,
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
+        
         return profile;
       } catch (fromRowError, fromRowStackTrace) {
-        LoggerService.error('ProfileLocalDataSource: Error in UserProfileModelX.fromRow - $fromRowError');
-        LoggerService.error('ProfileLocalDataSource: fromRow stack trace: $fromRowStackTrace');
+        LoggerService.logError(
+          action: 'get_profile',
+          feature: 'profile',
+          errorMessage: 'Failed to parse database row',
+          error: fromRowError,
+          stackTrace: fromRowStackTrace,
+          context: {
+            'user_id': userId,
+            'row_keys': result.keys.toList(),
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         rethrow;
       }
     } catch (e, stackTrace) {
-      LoggerService.error('ProfileLocalDataSource: Failed to get profile - $e');
-      LoggerService.error('ProfileLocalDataSource: Stack trace: $stackTrace');
+      LoggerService.logError(
+        action: 'get_profile',
+        feature: 'profile',
+        errorMessage: 'Database query failed',
+        error: e,
+        stackTrace: stackTrace,
+        context: {
+          'user_id': userId,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       throw const DatabaseFailure('Failed to get profile', 'get_profile_failed');
     }
   }
 
   @override
   Future<UserProfileModel> updateProfile(UserProfileModel profile) async {
+    final stopwatch = LoggerService.startPerformanceTracking('update_profile', feature: 'profile');
+    
+    LoggerService.logAction(
+      action: 'update_profile',
+      feature: 'profile',
+      result: 'initiated',
+      context: {
+        'user_id': profile.userId,
+        'profile_id': profile.id,
+        'onboard_complete_change': profile.onboardComplete,
+        'has_climbing_data': profile.climbingType != null && profile.climbingScale != null,
+      },
+    );
+    
     try {
-      LoggerService.info('ProfileLocalDataSource: Updating profile for user ${profile.userId}');
-      
       final results = await db.execute('''
         UPDATE $userProfilesTable 
         SET name = ?, date_of_birth = ?, gender = ?, weight_kg = ?, height_cm = ?,
@@ -115,72 +208,162 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       ]);
       
       if (results.isEmpty) {
+        LoggerService.logError(
+          action: 'update_profile',
+          feature: 'profile',
+          errorMessage: 'Profile not found for update',
+          context: {
+            'user_id': profile.userId,
+            'profile_id': profile.id,
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         throw const DatabaseFailure('Failed to update profile - profile not found', 'update_profile_not_found');
       }
       
-      // Safe access to first result
       final firstResult = results.first;
       final updatedProfile = UserProfileModelX.fromRow(firstResult);
-      LoggerService.info('ProfileLocalDataSource: Profile updated successfully for user ${profile.userId}');
+      
+      LoggerService.logBusinessEvent(
+        event: 'profile_updated',
+        feature: 'profile',
+        result: 'success',
+        context: {
+          'user_id': profile.userId,
+          'profile_id': updatedProfile.id,
+          'onboard_complete': profile.onboardComplete,
+          'climbing_type': profile.climbingType,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       return updatedProfile;
     } catch (e) {
-      LoggerService.error('ProfileLocalDataSource: Failed to update profile - $e');
+      LoggerService.logError(
+        action: 'update_profile',
+        feature: 'profile',
+        errorMessage: 'Database update operation failed',
+        error: e,
+        context: {
+          'user_id': profile.userId,
+          'profile_id': profile.id,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       throw const DatabaseFailure('Failed to update profile', 'update_profile_failed');
     }
   }
 
   @override
   Future<bool> checkOnboardingComplete(String userId) async {
+    final stopwatch = LoggerService.startPerformanceTracking('check_onboarding_complete', feature: 'profile');
+    
+    LoggerService.logAction(
+      action: 'check_onboarding_complete',
+      feature: 'profile',
+      result: 'initiated',
+      context: {'user_id': userId},
+    );
+    
     try {
-      LoggerService.info('ProfileLocalDataSource: Checking onboarding complete for user $userId');
-      
       final results = await db.execute(
         'SELECT onboard_complete FROM $userProfilesTable WHERE user_id = ?',
         [userId]
       );
       
-      LoggerService.debug('ProfileLocalDataSource: Onboarding check results count: ${results.length}');
-      
       if (results.isEmpty) {
-        LoggerService.info('ProfileLocalDataSource: No profile found for user $userId - onboarding not complete');
+        LoggerService.logAction(
+          action: 'check_onboarding_complete',
+          feature: 'profile',
+          result: 'profile_not_found',
+          context: {
+            'user_id': userId,
+            'onboarding_complete': false,
+            'performance_ms': stopwatch.elapsedMilliseconds,
+          },
+        );
         return false;
       }
       
       final result = results.first;
-      LoggerService.debug('ProfileLocalDataSource: Onboarding check row keys: ${result.keys}');
-      LoggerService.debug('ProfileLocalDataSource: Onboarding check row values: ${result.values}');
-      
       final isComplete = result['onboard_complete'] == 1;
-      LoggerService.info('ProfileLocalDataSource: Onboarding complete status for user $userId: $isComplete');
+      
+      LoggerService.logAction(
+        action: 'check_onboarding_complete',
+        feature: 'profile',
+        result: 'success',
+        context: {
+          'user_id': userId,
+          'onboarding_complete': isComplete,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       return isComplete;
     } catch (e, stackTrace) {
-      LoggerService.error('ProfileLocalDataSource: Failed to check onboarding complete - $e');
-      LoggerService.error('ProfileLocalDataSource: Onboarding check stack trace: $stackTrace');
+      LoggerService.logError(
+        action: 'check_onboarding_complete',
+        feature: 'profile',
+        errorMessage: 'Database query failed',
+        error: e,
+        stackTrace: stackTrace,
+        context: {
+          'user_id': userId,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
       return false;
     }
   }
 
   @override
   Stream<UserProfileModel?> watchProfile(String userId) {
-    LoggerService.info('ProfileLocalDataSource: Setting up watch for profile user $userId');
+    LoggerService.logSystemAction(
+      action: 'setup_profile_watch',
+      feature: 'profile',
+      result: 'initiated',
+      context: {'user_id': userId},
+    );
     
     return db.watch(
       'SELECT * FROM $userProfilesTable WHERE user_id = ?',
       parameters: [userId]
     ).map((results) {
       if (results.isEmpty) {
-        LoggerService.debug('ProfileLocalDataSource: No profile found in watch for user $userId');
+        LoggerService.logAction(
+          action: 'profile_watch_update',
+          feature: 'profile',
+          result: 'no_profile',
+          context: {'user_id': userId},
+        );
         return null;
       }
       
-      // Safe access to first element with additional check
       try {
         final firstResult = results.first;
         final profile = UserProfileModelX.fromRow(firstResult);
-        LoggerService.debug('ProfileLocalDataSource: Profile data updated in watch for user $userId');
+        
+        LoggerService.logAction(
+          action: 'profile_watch_update',
+          feature: 'profile',
+          result: 'profile_updated',
+          context: {
+            'user_id': userId,
+            'profile_id': profile.id,
+            'onboard_complete': profile.onboardComplete,
+            'has_climbing_data': profile.climbingType != null,
+          },
+        );
+        
         return profile;
       } catch (e) {
-        LoggerService.error('ProfileLocalDataSource: Error accessing first result in watch for user $userId - $e');
+        LoggerService.logError(
+          action: 'profile_watch_update',
+          feature: 'profile',
+          errorMessage: 'Failed to parse profile from watch stream',
+          error: e,
+          context: {'user_id': userId},
+        );
         return null;
       }
     });

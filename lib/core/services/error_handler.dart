@@ -62,16 +62,57 @@ class ErrorHandler {
 
   /// Get user-friendly message for error code
   static String getUserFriendlyMessage(String errorCode, [String? fallbackMessage]) {
+    LoggerService.logAction(
+      action: 'get_user_friendly_message',
+      feature: 'error_handling',
+      result: 'initiated',
+      context: {
+        'error_code': errorCode,
+        'has_fallback': fallbackMessage != null,
+      },
+    );
+    
     final message = _errorMessages[errorCode];
-    if (message != null) return message;
+    if (message != null) {
+      LoggerService.logAction(
+        action: 'get_user_friendly_message',
+        feature: 'error_handling',
+        result: 'mapped_message_found',
+        context: {
+          'error_code': errorCode,
+          'message': message,
+        },
+      );
+      return message;
+    }
     
     // If no mapping found, try to clean up the fallback message
     if (fallbackMessage != null && fallbackMessage.isNotEmpty) {
-      return _cleanErrorMessage(fallbackMessage);
+      final cleanedMessage = _cleanErrorMessage(fallbackMessage);
+      LoggerService.logAction(
+        action: 'get_user_friendly_message',
+        feature: 'error_handling',
+        result: 'fallback_message_cleaned',
+        context: {
+          'error_code': errorCode,
+          'original_fallback': fallbackMessage,
+          'cleaned_message': cleanedMessage,
+        },
+      );
+      return cleanedMessage;
     }
     
     // Log unmapped error for debugging
-    LoggerService.warning('ErrorHandler: Unmapped error code: $errorCode');
+    LoggerService.logAction(
+      action: 'get_user_friendly_message',
+      feature: 'error_handling',
+      result: 'unmapped_error_code',
+      context: {
+        'error_code': errorCode,
+        'using_default_message': true,
+      },
+    );
+    
     return _errorMessages['unknown']!;
   }
 
@@ -98,13 +139,39 @@ class ErrorHandler {
 
   /// Handle and display error to user via SnackBar
   static void showErrorSnackBar(BuildContext context, Failure failure) {
+    LoggerService.logUserAction(
+      action: 'show_error_snackbar',
+      feature: 'error_handling',
+      context: {
+        'failure_code': failure.code,
+        'failure_message': failure.message,
+      },
+    );
+    
     final message = getFailureMessage(failure);
     showErrorMessage(context, message);
   }
 
   /// Show error message via SnackBar
   static void showErrorMessage(BuildContext context, String message) {
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      LoggerService.logAction(
+        action: 'show_error_message',
+        feature: 'error_handling',
+        result: 'context_not_mounted',
+        context: {'message': message},
+      );
+      return;
+    }
+    
+    LoggerService.logUserAction(
+      action: 'show_error_message',
+      feature: 'error_handling',
+      context: {
+        'message': message,
+        'message_length': message.length,
+      },
+    );
     
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -138,13 +205,37 @@ class ErrorHandler {
       ),
     );
     
-    // Log the error for debugging
-    LoggerService.warning('ErrorHandler: Displayed error to user: $message');
+    LoggerService.logBusinessEvent(
+      event: 'error_displayed_to_user',
+      feature: 'error_handling',
+      result: 'success',
+      context: {
+        'message': message,
+        'display_duration_seconds': 4,
+      },
+    );
   }
 
   /// Show success message via SnackBar
   static void showSuccessMessage(BuildContext context, String message) {
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      LoggerService.logAction(
+        action: 'show_success_message',
+        feature: 'error_handling',
+        result: 'context_not_mounted',
+        context: {'message': message},
+      );
+      return;
+    }
+    
+    LoggerService.logUserAction(
+      action: 'show_success_message',
+      feature: 'error_handling',
+      context: {
+        'message': message,
+        'message_length': message.length,
+      },
+    );
     
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -177,6 +268,16 @@ class ErrorHandler {
         duration: const Duration(seconds: 3),
       ),
     );
+    
+    LoggerService.logBusinessEvent(
+      event: 'success_displayed_to_user',
+      feature: 'error_handling',
+      result: 'success',
+      context: {
+        'message': message,
+        'display_duration_seconds': 3,
+      },
+    );
   }
 
   /// Handle async operations with comprehensive error handling
@@ -185,33 +286,111 @@ class ErrorHandler {
     String? operationName,
     Function(String errorCode, String message)? onError,
   }) async {
+    final stopwatch = LoggerService.startPerformanceTracking(
+      operationName ?? 'async_operation', 
+      feature: 'error_handling'
+    );
+    
+    LoggerService.logAction(
+      action: 'handle_async_operation',
+      feature: 'error_handling',
+      result: 'initiated',
+      context: {
+        'operation_name': operationName ?? 'unnamed',
+        'has_error_callback': onError != null,
+      },
+    );
+    
     try {
-      LoggerService.info('ErrorHandler: Starting operation${operationName != null ? ' ($operationName)' : ''}');
       final result = await operation;
-      LoggerService.info('ErrorHandler: Operation completed successfully${operationName != null ? ' ($operationName)' : ''}');
+      
+      LoggerService.logAction(
+        action: 'handle_async_operation',
+        feature: 'error_handling',
+        result: 'success',
+        context: {
+          'operation_name': operationName ?? 'unnamed',
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       return result;
     } on SocketException catch (e, stackTrace) {
       const errorCode = 'network_error';
       final message = getUserFriendlyMessage(errorCode);
-      LoggerService.error('ErrorHandler: Network error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      
+      LoggerService.logError(
+        action: 'handle_async_operation',
+        feature: 'error_handling',
+        errorMessage: 'Network error occurred',
+        error: e,
+        stackTrace: stackTrace,
+        context: {
+          'operation_name': operationName ?? 'unnamed',
+          'error_code': errorCode,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       onError?.call(errorCode, message);
       rethrow;
     } on TimeoutException catch (e, stackTrace) {
       const errorCode = 'timeout';
       final message = getUserFriendlyMessage(errorCode);
-      LoggerService.error('ErrorHandler: Timeout error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      
+      LoggerService.logError(
+        action: 'handle_async_operation',
+        feature: 'error_handling',
+        errorMessage: 'Operation timed out',
+        error: e,
+        stackTrace: stackTrace,
+        context: {
+          'operation_name': operationName ?? 'unnamed',
+          'error_code': errorCode,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       onError?.call(errorCode, message);
       rethrow;
     } on AuthException catch (e, stackTrace) {
       final errorCode = _mapSupabaseAuthError(e);
       final message = getUserFriendlyMessage(errorCode, e.message);
-      LoggerService.error('ErrorHandler: Auth error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      
+      LoggerService.logError(
+        action: 'handle_async_operation',
+        feature: 'error_handling',
+        errorMessage: 'Authentication error occurred',
+        error: e,
+        stackTrace: stackTrace,
+        context: {
+          'operation_name': operationName ?? 'unnamed',
+          'error_code': errorCode,
+          'auth_error_message': e.message,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       onError?.call(errorCode, message);
       rethrow;
     } catch (e, stackTrace) {
       const errorCode = 'unknown';
       final message = getUserFriendlyMessage(errorCode, e.toString());
-      LoggerService.error('ErrorHandler: Unexpected error${operationName != null ? ' in $operationName' : ''}', e, stackTrace);
+      
+      LoggerService.logError(
+        action: 'handle_async_operation',
+        feature: 'error_handling',
+        errorMessage: 'Unexpected error occurred',
+        error: e,
+        stackTrace: stackTrace,
+        context: {
+          'operation_name': operationName ?? 'unnamed',
+          'error_code': errorCode,
+          'error_type': e.runtimeType.toString(),
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       onError?.call(errorCode, message);
       rethrow;
     }

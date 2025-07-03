@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/logger_service.dart';
 
 class SchedulePage extends ConsumerWidget {
   const SchedulePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Log user interest in schedule feature for future development analytics
+    LoggerService.logUserAction(
+      action: 'page_accessed',
+      feature: 'schedule',
+      context: {
+        'page_type': 'placeholder',
+        'user_intent': 'feature_discovery',
+        'feature_status': 'coming_soon',
+      },
+    );
+
     return Scaffold(
       body: Center(
         child: Column(

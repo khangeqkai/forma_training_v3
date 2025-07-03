@@ -15,12 +15,25 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
   @override
   Future<Map<ClimbingType, Map<String, List<String>>>> loadClimbingGrades() async {
     if (_cachedGrades != null) {
+      LoggerService.logAction(
+        action: 'load_climbing_grades',
+        feature: 'profile',
+        result: 'cache_hit',
+        context: {'grades_count': _cachedGrades!.length},
+      );
       return _cachedGrades!;
     }
 
-    try {
-      LoggerService.info('ClimbingGradeDataSource: Loading climbing grades from CSV files');
+    final stopwatch = LoggerService.startPerformanceTracking('load_climbing_grades', feature: 'profile');
+    
+    LoggerService.logAction(
+      action: 'load_climbing_grades',
+      feature: 'profile',
+      result: 'initiated',
+      context: {'source': 'csv_files'},
+    );
 
+    try {
       // Load bouldering grades
       final boulderingData = await rootBundle.loadString('bouldering_grades_scales.csv');
       final boulderingGrades = _parseBoulderingGrades(boulderingData);
@@ -34,12 +47,30 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
         const ClimbingType.sportClimbing(): sportClimbingGrades,
       };
 
-      LoggerService.info('ClimbingGradeDataSource: Successfully loaded climbing grades');
+      LoggerService.logAction(
+        action: 'load_climbing_grades',
+        feature: 'profile',
+        result: 'success',
+        context: {
+          'bouldering_scales': boulderingGrades.length,
+          'sport_climbing_scales': sportClimbingGrades.length,
+          'total_types': _cachedGrades!.length,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
       return _cachedGrades!;
     } catch (e) {
-      LoggerService.error('ClimbingGradeDataSource: Failed to load climbing grades - $e');
+      LoggerService.logError(
+        action: 'load_climbing_grades',
+        feature: 'profile',
+        errorMessage: 'Failed to load CSV files',
+        error: e,
+        context: {'performance_ms': stopwatch.elapsedMilliseconds},
+      );
+      
       // Return default structure with "I don't know" options
-      return {
+      final defaultGrades = {
         const ClimbingType.bouldering(): {
           "I don't know": ["I don't know"],
         },
@@ -47,6 +78,15 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
           "I don't know": ["I don't know"],
         },
       };
+      
+      LoggerService.logAction(
+        action: 'load_climbing_grades',
+        feature: 'profile',
+        result: 'fallback_to_default',
+        context: {'performance_ms': stopwatch.elapsedMilliseconds},
+      );
+      
+      return defaultGrades;
     }
   }
 

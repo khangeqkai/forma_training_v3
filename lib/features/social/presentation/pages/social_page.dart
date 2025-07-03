@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/logger_service.dart';
 
 class SocialPage extends ConsumerWidget {
   const SocialPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Log user interest in social feature for future development analytics
+    LoggerService.logUserAction(
+      action: 'page_accessed',
+      feature: 'social',
+      context: {
+        'page_type': 'placeholder',
+        'user_intent': 'feature_discovery',
+        'feature_status': 'coming_soon',
+      },
+    );
+
     return Scaffold(
       body: Center(
         child: Column(
