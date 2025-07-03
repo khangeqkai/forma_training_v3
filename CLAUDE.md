@@ -131,8 +131,10 @@ Always run after modifying:
 - **NO `ref.read()`** in build methods - use `ref.watch()` for reactive updates
 - **ALWAYS use `copyWith()`** for state mutations on Freezed entities
 
-### Error Handling
+### Error Handling & Logging
 - **Centralized Error Management**: Use LoggerService with Sentry integration
+- **Action-Based Logging**: Follow LOGGING_STANDARDS.md for structured logging patterns
+- **Correlation ID Tracking**: Use correlation IDs for user journey analysis
 - **Async Error States**: Consistent error handling in controllers
 - **User-Friendly Messages**: Provide contextual error messages in UI
 
@@ -140,6 +142,10 @@ Always run after modifying:
 - **Current State**: No test files exist (testing infrastructure needed)
 - **BLE Testing**: Built-in BLE testing interface for device validation
 - **Manual Testing**: Use device settings page for BLE functionality verification
+
+## Documentation
+- **LOGGING_STANDARDS.md**: Comprehensive action-based logging guidelines and patterns
+- **CLAUDE.md**: Development environment and architecture guidelines (this file)
 
 ## File Structure Exclusions
 - **Ignore**: `/lib/widgets/` and `/lib/models/` (legacy todo feature being removed)
