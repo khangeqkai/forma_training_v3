@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+# Sentry
+.sentry-native/
+
 # IntelliJ related
 *.iml
 *.ipr
