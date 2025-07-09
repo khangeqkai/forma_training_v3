@@ -230,6 +230,9 @@ class TrainingModeController extends _$TrainingModeController {
         isTrainingActive: true,
         currentSession: session,
         recentDataBuffer: [],
+        lastGestureState: BleConstants.gestureNone,
+        currentGestureState: BleConstants.gestureNone,
+        recentGestureEvents: [],
         lastDataReceived: DateTime.now(),
       );
 
@@ -295,11 +298,27 @@ class TrainingModeController extends _$TrainingModeController {
   /// Stop training mode
   Future<void> stopTrainingMode() async {
     if (!state.isTrainingActive || state.isStopping) {
-      LoggerService.warning('TrainingModeController: Training not active or already stopping');
+      LoggerService.logBusinessEvent(
+        event: 'training_stop_rejected',
+        feature: 'training',
+        result: 'not_active',
+        context: {
+          'is_training_active': state.isTrainingActive,
+          'is_stopping': state.isStopping,
+        },
+      );
       return;
     }
 
-    LoggerService.info('TrainingModeController: Stopping training mode');
+    LoggerService.logBusinessEvent(
+      event: 'training_stop_initiated',
+      feature: 'training',
+      result: 'initiated',
+      context: {
+        'session_id': state.currentSession?.sessionId,
+        'session_duration': state.currentSession?.duration.inSeconds,
+      },
+    );
     
     try {
       state = state.copyWith(
@@ -339,10 +358,29 @@ class TrainingModeController extends _$TrainingModeController {
         recentDataBuffer: [],
       );
 
-      LoggerService.info('TrainingModeController: Training mode stopped successfully');
+      LoggerService.logBusinessEvent(
+        event: 'training_session_stopped',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'session_id': state.currentSession?.sessionId,
+          'session_duration': state.currentSession?.duration.inSeconds,
+          'total_samples': state.currentSession?.totalSamples,
+          'gesture_events': state.currentSession?.totalGestureEvents,
+        },
+      );
       
     } catch (e) {
-      LoggerService.error('TrainingModeController: Failed to stop training mode - $e');
+      LoggerService.logError(
+        action: 'training_stop',
+        feature: 'training',
+        errorMessage: 'Failed to stop training mode',
+        error: e,
+        context: {
+          'session_id': state.currentSession?.sessionId,
+          'session_duration': state.currentSession?.duration.inSeconds,
+        },
+      );
       state = state.copyWith(
         isStopping: false,
         errorMessage: 'Failed to stop training: $e',
@@ -353,21 +391,46 @@ class TrainingModeController extends _$TrainingModeController {
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
     if (data.length != BleConstants.trainingDataLength) {
-      LoggerService.warning('TrainingModeController: Invalid data length: ${data.length}');
+      LoggerService.logSystemAction(
+        action: 'training_data_validation',
+        feature: 'training',
+        result: 'invalid_length',
+        context: {
+          'data_length': data.length,
+          'expected_length': BleConstants.trainingDataLength,
+        },
+      );
       return;
     }
 
     try {
-      // Convert bytes to float (little-endian)
+      // Convert bytes to float (little-endian) - first 4 bytes are weight
       final buffer = Uint8List.fromList(data).buffer;
       final float = ByteData.view(buffer).getFloat32(0, Endian.little);
+      
+      // Extract gesture state from 5th byte
+      final gestureState = data[4];
 
       // Validate data range
       if (float < BleConstants.trainingDataMinValue || 
           float > BleConstants.trainingDataMaxValue) {
-        LoggerService.warning('TrainingModeController: Data out of range: $float');
+        LoggerService.logSystemAction(
+          action: 'training_data_validation',
+          feature: 'training',
+          result: 'out_of_range',
+          context: {
+            'value': float,
+            'min_value': BleConstants.trainingDataMinValue,
+            'max_value': BleConstants.trainingDataMaxValue,
+          },
+        );
         return;
       }
+
+      // Detect gesture edge (0→1 transition)
+      final previousGestureState = state.lastGestureState;
+      final gestureEdgeDetected = previousGestureState == BleConstants.gestureNone && 
+                                 gestureState == BleConstants.gestureFlipDetected;
 
       // Add to buffer
       _dataBuffer.add(float);
@@ -380,10 +443,12 @@ class TrainingModeController extends _$TrainingModeController {
       // Update current session if active
       final currentSession = state.currentSession;
       if (currentSession != null && state.isTrainingActive) {
+        final timestamp = DateTime.now();
         final dataPoint = TrainingDataPointEntity(
           value: float,
-          timestamp: DateTime.now(),
+          timestamp: timestamp,
           sequenceNumber: currentSession.totalSamples + 1,
+          gestureState: gestureState,
         );
 
         final updatedDataPoints = List<TrainingDataPointEntity>.from(currentSession.dataPoints)
@@ -394,23 +459,81 @@ class TrainingModeController extends _$TrainingModeController {
           updatedDataPoints.removeAt(0);
         }
 
+        // Handle gesture event detection
+        List<DateTime> updatedGestureEventTimes = List.from(currentSession.gestureEventTimes);
+        int totalGestureEvents = currentSession.totalGestureEvents;
+        DateTime? lastGestureTime = currentSession.lastGestureTime;
+
+        if (gestureEdgeDetected) {
+          // New gesture detected
+          updatedGestureEventTimes.add(timestamp);
+          totalGestureEvents++;
+          lastGestureTime = timestamp;
+
+          // Keep only recent events (last 10 minutes)
+          final cutoff = timestamp.subtract(const Duration(minutes: 10));
+          updatedGestureEventTimes = updatedGestureEventTimes
+              .where((time) => time.isAfter(cutoff))
+              .toList();
+
+          // Log gesture event
+          LoggerService.logBusinessEvent(
+            event: 'gesture_detected',
+            feature: 'training',
+            result: 'success',
+            context: {
+              'session_id': currentSession.sessionId,
+              'gesture_type': 'flip',
+              'gesture_count': totalGestureEvents,
+              'weight_at_detection': float,
+              'sequence_number': currentSession.totalSamples + 1,
+            },
+          );
+        }
+
         final updatedSession = currentSession.copyWith(
           dataPoints: updatedDataPoints,
           currentValue: float,
+          currentGestureState: gestureState,
+          totalGestureEvents: totalGestureEvents,
+          gestureEventTimes: updatedGestureEventTimes,
+          lastGestureTime: lastGestureTime,
           totalSamples: currentSession.totalSamples + 1,
           status: TrainingSessionStatus.active,
         );
 
+        // Update recent gesture events list for UI
+        List<DateTime> recentGestureEvents = List.from(state.recentGestureEvents);
+        if (gestureEdgeDetected) {
+          recentGestureEvents.add(timestamp);
+          // Keep only last 20 events for UI display
+          if (recentGestureEvents.length > 20) {
+            recentGestureEvents.removeAt(0);
+          }
+        }
+
         state = state.copyWith(
           currentSession: updatedSession,
-          lastDataReceived: DateTime.now(),
+          lastGestureState: previousGestureState,
+          currentGestureState: gestureState,
+          recentGestureEvents: recentGestureEvents,
+          lastDataReceived: timestamp,
         );
       }
 
-      LoggerService.debug('TrainingModeController: Received data: $float');
+      LoggerService.debug('Training data received: weight=$float, gesture=$gestureState');
       
     } catch (e) {
-      LoggerService.error('TrainingModeController: Error processing training data - $e');
+      LoggerService.logError(
+        action: 'training_data_processing',
+        feature: 'training',
+        errorMessage: 'Error processing training data',
+        error: e,
+        context: {
+          'data_length': data.length,
+          'expected_length': BleConstants.trainingDataLength,
+        },
+      );
     }
   }
 
@@ -459,10 +582,25 @@ class TrainingModeController extends _$TrainingModeController {
       // Enable notifications and listen for training data
       await bleTestingDataSource.enableTrainingDataNotifications(_handleTrainingData);
       
-      LoggerService.info('TrainingModeController: Data stream notifications enabled');
+      LoggerService.logSystemAction(
+        action: 'training_notifications_enabled',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'device_id': state.currentSession?.deviceId,
+        },
+      );
       
     } catch (e) {
-      LoggerService.error('TrainingModeController: Failed to enable notifications - $e');
+      LoggerService.logError(
+        action: 'training_notifications_enable',
+        feature: 'training',
+        errorMessage: 'Failed to enable training data notifications',
+        error: e,
+        context: {
+          'device_id': state.currentSession?.deviceId,
+        },
+      );
       rethrow;
     }
   }
@@ -476,10 +614,25 @@ class TrainingModeController extends _$TrainingModeController {
       await _dataStreamSubscription?.cancel();
       _dataStreamSubscription = null;
       
-      LoggerService.info('TrainingModeController: Data stream notifications disabled');
+      LoggerService.logSystemAction(
+        action: 'training_notifications_disabled',
+        feature: 'training',
+        result: 'success',
+        context: {
+          'device_id': state.currentSession?.deviceId,
+        },
+      );
       
     } catch (e) {
-      LoggerService.error('TrainingModeController: Failed to disable notifications - $e');
+      LoggerService.logError(
+        action: 'training_notifications_disable',
+        feature: 'training',
+        errorMessage: 'Failed to disable training data notifications',
+        error: e,
+        context: {
+          'device_id': state.currentSession?.deviceId,
+        },
+      );
     }
   }
 

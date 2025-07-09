@@ -18,6 +18,10 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(0) double maxValue,
     @Default(0) double averageValue,
     @Default(0) int totalSamples,
+    @Default(0) int currentGestureState,
+    @Default(0) int totalGestureEvents,
+    @Default([]) List<DateTime> gestureEventTimes,
+    DateTime? lastGestureTime,
     String? errorMessage,
   }) = _TrainingSessionEntity;
 }
@@ -28,6 +32,7 @@ class TrainingDataPointEntity with _$TrainingDataPointEntity {
     required double value,
     required DateTime timestamp,
     required int sequenceNumber,
+    @Default(0) int gestureState,
   }) = _TrainingDataPointEntity;
 }
 
@@ -41,6 +46,9 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool hasCharacteristics,
     TrainingSessionEntity? currentSession,
     @Default([]) List<double> recentDataBuffer,
+    @Default(0) int lastGestureState,
+    @Default(0) int currentGestureState,
+    @Default([]) List<DateTime> recentGestureEvents,
     String? errorMessage,
     DateTime? lastDataReceived,
   }) = _TrainingModeState;
@@ -94,6 +102,8 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
         standardDeviation: 0.0,
         sampleCount: 0,
         dataRate: 0.0,
+        gestureEventCount: 0,
+        gestureRate: 0.0,
       );
     }
 
@@ -109,6 +119,11 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
         .reduce((a, b) => a + b) / values.length;
     final standardDeviation = math.sqrt(variance);
 
+    // Calculate gesture statistics
+    final gestureRate = totalGestureEvents > 0 && duration.inSeconds > 0
+        ? totalGestureEvents / duration.inSeconds * 60 // gestures per minute
+        : 0.0;
+
     return TrainingSessionStats(
       min: min,
       max: max,
@@ -116,6 +131,9 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
       standardDeviation: standardDeviation,
       sampleCount: values.length,
       dataRate: dataRate,
+      gestureEventCount: totalGestureEvents,
+      gestureRate: gestureRate,
+      lastGestureTime: lastGestureTime,
     );
   }
 
@@ -124,6 +142,24 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
     return value >= BleConstants.trainingDataMinValue &&
            value <= BleConstants.trainingDataMaxValue;
   }
+
+  /// Check if gesture is currently active
+  bool get isGestureActive {
+    return currentGestureState == BleConstants.gestureFlipDetected;
+  }
+
+  /// Get gesture events from the last N seconds
+  List<DateTime> getRecentGestureEvents(int seconds) {
+    final cutoff = DateTime.now().subtract(Duration(seconds: seconds));
+    return gestureEventTimes.where((time) => time.isAfter(cutoff)).toList();
+  }
+
+  /// Calculate current gesture rate (gestures per minute)
+  double get currentGestureRate {
+    final recentEvents = getRecentGestureEvents(60); // Last minute
+    return recentEvents.length.toDouble();
+  }
+
 }
 
 @freezed
@@ -135,5 +171,8 @@ class TrainingSessionStats with _$TrainingSessionStats {
     required double standardDeviation,
     required int sampleCount,
     required double dataRate,
+    @Default(0) int gestureEventCount,
+    @Default(0.0) double gestureRate,
+    DateTime? lastGestureTime,
   }) = _TrainingSessionStats;
 }

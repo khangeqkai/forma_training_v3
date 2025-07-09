@@ -74,6 +74,9 @@ class BleConstants {
   static const String calibrationStatusUuid = "12345678-1234-1234-1234-123456789AC8";
   static const String calibrationDataUuid = "12345678-1234-1234-1234-123456789AC9";
   
+  /// Gesture detection characteristic UUID
+  static const String gestureConfigUuid = "12345678-1234-1234-1234-123456789ACA";
+  
   
   // Timeout Utilities
   /// Calculate retry delay with exponential backoff
@@ -98,10 +101,10 @@ class BleConstants {
   static const int trainingModeStop = 0x00;
   
   /// Training data configuration
-  static const int trainingDataLength = 4; // IEEE 754 float (4 bytes)
+  static const int trainingDataLength = 5; // IEEE 754 float (4 bytes) + gesture state (1 byte)
   static const double trainingDataMinValue = 0.0;
   static const double trainingDataMaxValue = 150.0;
-  static const int trainingDataFrequency = 60; // Hz
+  static const int trainingDataFrequency = 67; // Hz (updated from API spec)
   
   /// Training session limits
   static const int maxTrainingDataPoints = 3600; // 1 minute at 60Hz
@@ -109,6 +112,19 @@ class BleConstants {
   
   /// UI update configuration for training mode
   static const Duration trainingUiUpdateInterval = Duration(milliseconds: 100); // 10Hz UI updates
+  
+  // Gesture Detection Configuration
+  /// Gesture state values
+  static const int gestureNone = 0;
+  static const int gestureFlipDetected = 1;
+  
+  /// Gesture detection parameters
+  static const Duration gesturePersistenceTimeout = Duration(milliseconds: 500);
+  static const Duration gestureDebounceTime = Duration(milliseconds: 250);
+  static const int gestureMinDuration = 25; // milliseconds
+  static const double gestureThresholdHigh = 1800000.0; // degrees/sec
+  static const double gestureThresholdLow = 1500000.0; // degrees/sec
+  
   
   // Calibration Configuration
   /// Calibration command values

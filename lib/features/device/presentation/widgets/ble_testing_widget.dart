@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../controllers/ble_testing_controller.dart';
@@ -28,7 +29,7 @@ class BleTestingWidget extends ConsumerWidget {
           (previous?.connectedDevices.isEmpty ?? true)) {
         // A device just connected, initialize testing
         final device = next.connectedDevices.first;
-        debugPrint('🔄 BleTestingWidget: Auto-initializing with device ${device.name} (${device.id})');
+        LoggerService.debug('BLE testing widget auto-initializing with device ${device.name} (${device.id})');
         ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(device.id);
       }
     });
@@ -38,8 +39,9 @@ class BleTestingWidget extends ConsumerWidget {
     if (connectedDevices.isNotEmpty && !hasTestingDevice) {
       // Schedule initialization for next frame to avoid build-time state changes
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (connectedDevices.isNotEmpty && testingState.connectedDeviceId == null) {
-          debugPrint('🔄 BleTestingWidget: Late initialization for device ${connectedDevices.first.name} (${connectedDevices.first.id})');
+        // Check if widget is still mounted before using ref
+        if (context.mounted && connectedDevices.isNotEmpty && testingState.connectedDeviceId == null) {
+          LoggerService.debug('BLE testing widget late initialization for device ${connectedDevices.first.name} (${connectedDevices.first.id})');
           ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(connectedDevices.first.id);
         }
       });
@@ -165,7 +167,7 @@ class BleTestingWidget extends ConsumerWidget {
                         if (connectedDevices.isNotEmpty)
                           GestureDetector(
                             onTap: () {
-                              debugPrint('🔧 Manual initialization for device ${connectedDevices.first.id}');
+                              LoggerService.debug('BLE testing widget manual initialization for device ${connectedDevices.first.id}');
                               ref.read(bleTestingControllerProvider.notifier).checkInitializationStatus();
                               ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(connectedDevices.first.id);
                             },
