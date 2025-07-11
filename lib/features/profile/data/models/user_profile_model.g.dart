@@ -19,7 +19,7 @@ _$UserProfileModelImpl _$$UserProfileModelImplFromJson(
       climbingType: json['climbing_type'] as String?,
       climbingScale: json['climbing_scale'] as String?,
       climbingGrade: json['climbing_grade'] as String?,
-      onboardComplete: json['onboard_complete'] as bool,
+      onboardComplete: _boolFromIntOrBool(json['onboard_complete']),
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );

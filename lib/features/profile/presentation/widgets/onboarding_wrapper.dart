@@ -53,6 +53,10 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     LoggerService.info('OnboardingWrapper: Checking onboarding status for user ${user.id}');
 
     try {
+      // First try to load the profile to ensure it's in the state
+      await ref.read(profileControllerProvider.notifier).getProfile(user.id);
+      
+      // Then check if it's complete
       final isComplete = await ref
           .read(profileControllerProvider.notifier)
           .checkOnboardingComplete(user.id);
@@ -78,6 +82,9 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
   @override
   Widget build(BuildContext context) {
+    // Watch the profile state to determine navigation
+    final profileState = ref.watch(profileControllerProvider);
+    
     // Listen to profile changes
     ref.listen<ProfileState>(profileControllerProvider, (previous, next) {
       if (previous?.profile == null && next.profile != null && next.profile!.onboardComplete) {
@@ -89,6 +96,19 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         }
       }
     });
+
+    // If we have a profile in state, use that to determine navigation
+    if (profileState.profile != null) {
+      LoggerService.info('OnboardingWrapper: Profile found in state, onboardComplete: ${profileState.profile!.onboardComplete}');
+      return profileState.profile!.onboardComplete 
+          ? const MainNavigationPage() 
+          : const OnboardingPage();
+    }
+
+    // If profile is still loading, show loading screen
+    if (profileState.isLoading) {
+      return _buildLoadingScreen(context);
+    }
 
     // Always show loading screen if we're still checking
     if (_isLoading || _needsOnboarding == null) {

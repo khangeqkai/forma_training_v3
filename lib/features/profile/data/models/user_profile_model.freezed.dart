@@ -37,7 +37,7 @@ mixin _$UserProfileModel {
   String? get climbingScale => throw _privateConstructorUsedError;
   @JsonKey(name: 'climbing_grade')
   String? get climbingGrade => throw _privateConstructorUsedError;
-  @JsonKey(name: 'onboard_complete')
+  @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
   bool get onboardComplete => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -71,7 +71,8 @@ abstract class $UserProfileModelCopyWith<$Res> {
       @JsonKey(name: 'climbing_type') String? climbingType,
       @JsonKey(name: 'climbing_scale') String? climbingScale,
       @JsonKey(name: 'climbing_grade') String? climbingGrade,
-      @JsonKey(name: 'onboard_complete') bool onboardComplete,
+      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+      bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -181,7 +182,8 @@ abstract class _$$UserProfileModelImplCopyWith<$Res>
       @JsonKey(name: 'climbing_type') String? climbingType,
       @JsonKey(name: 'climbing_scale') String? climbingScale,
       @JsonKey(name: 'climbing_grade') String? climbingGrade,
-      @JsonKey(name: 'onboard_complete') bool onboardComplete,
+      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+      bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -284,7 +286,8 @@ class _$UserProfileModelImpl implements _UserProfileModel {
       @JsonKey(name: 'climbing_type') this.climbingType,
       @JsonKey(name: 'climbing_scale') this.climbingScale,
       @JsonKey(name: 'climbing_grade') this.climbingGrade,
-      @JsonKey(name: 'onboard_complete') required this.onboardComplete,
+      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+      required this.onboardComplete,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
 
@@ -319,7 +322,7 @@ class _$UserProfileModelImpl implements _UserProfileModel {
   @JsonKey(name: 'climbing_grade')
   final String? climbingGrade;
   @override
-  @JsonKey(name: 'onboard_complete')
+  @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
   final bool onboardComplete;
   @override
   @JsonKey(name: 'created_at')
@@ -399,20 +402,21 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
 abstract class _UserProfileModel implements UserProfileModel {
   const factory _UserProfileModel(
-      {required final String id,
-      @JsonKey(name: 'user_id') required final String userId,
-      required final String name,
-      @JsonKey(name: 'date_of_birth') required final DateTime dateOfBirth,
-      required final String gender,
-      @JsonKey(name: 'weight_kg') required final double weightKg,
-      @JsonKey(name: 'height_cm') required final double heightCm,
-      @JsonKey(name: 'climbing_type') final String? climbingType,
-      @JsonKey(name: 'climbing_scale') final String? climbingScale,
-      @JsonKey(name: 'climbing_grade') final String? climbingGrade,
-      @JsonKey(name: 'onboard_complete') required final bool onboardComplete,
-      @JsonKey(name: 'created_at') required final DateTime createdAt,
-      @JsonKey(name: 'updated_at')
-      required final DateTime updatedAt}) = _$UserProfileModelImpl;
+          {required final String id,
+          @JsonKey(name: 'user_id') required final String userId,
+          required final String name,
+          @JsonKey(name: 'date_of_birth') required final DateTime dateOfBirth,
+          required final String gender,
+          @JsonKey(name: 'weight_kg') required final double weightKg,
+          @JsonKey(name: 'height_cm') required final double heightCm,
+          @JsonKey(name: 'climbing_type') final String? climbingType,
+          @JsonKey(name: 'climbing_scale') final String? climbingScale,
+          @JsonKey(name: 'climbing_grade') final String? climbingGrade,
+          @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+          required final bool onboardComplete,
+          @JsonKey(name: 'created_at') required final DateTime createdAt,
+          @JsonKey(name: 'updated_at') required final DateTime updatedAt}) =
+      _$UserProfileModelImpl;
 
   factory _UserProfileModel.fromJson(Map<String, dynamic> json) =
       _$UserProfileModelImpl.fromJson;
@@ -445,7 +449,7 @@ abstract class _UserProfileModel implements UserProfileModel {
   @JsonKey(name: 'climbing_grade')
   String? get climbingGrade;
   @override
-  @JsonKey(name: 'onboard_complete')
+  @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
   bool get onboardComplete;
   @override
   @JsonKey(name: 'created_at')

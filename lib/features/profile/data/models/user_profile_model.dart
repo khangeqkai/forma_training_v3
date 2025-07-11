@@ -6,6 +6,14 @@ import '../../domain/entities/climbing_grade_entity.dart';
 part 'user_profile_model.freezed.dart';
 part 'user_profile_model.g.dart';
 
+// Helper function for converting int or bool to bool
+bool _boolFromIntOrBool(dynamic value) {
+  if (value is bool) return value;
+  if (value is int) return value == 1;
+  if (value is String) return value.toLowerCase() == 'true' || value == '1';
+  return false;
+}
+
 @freezed
 class UserProfileModel with _$UserProfileModel {
   const factory UserProfileModel({
@@ -19,7 +27,7 @@ class UserProfileModel with _$UserProfileModel {
     @JsonKey(name: 'climbing_type') String? climbingType,
     @JsonKey(name: 'climbing_scale') String? climbingScale,
     @JsonKey(name: 'climbing_grade') String? climbingGrade,
-    @JsonKey(name: 'onboard_complete') required bool onboardComplete,
+    @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool) required bool onboardComplete,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _UserProfileModel;

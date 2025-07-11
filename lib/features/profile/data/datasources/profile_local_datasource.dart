@@ -6,6 +6,7 @@ import '../models/user_profile_model.dart';
 
 abstract class ProfileLocalDataSource {
   Future<UserProfileModel> createProfile(UserProfileModel profile);
+  Future<UserProfileModel> createProfileWithId(UserProfileModel profile);
   Future<UserProfileModel?> getProfile(String userId);
   Future<UserProfileModel> updateProfile(UserProfileModel profile);
   Future<bool> checkOnboardingComplete(String userId);
@@ -87,6 +88,88 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         },
       );
       throw const DatabaseFailure('Failed to create profile', 'create_profile_failed');
+    }
+  }
+
+  @override
+  Future<UserProfileModel> createProfileWithId(UserProfileModel profile) async {
+    final stopwatch = LoggerService.startPerformanceTracking('create_profile_with_id', feature: 'profile');
+    
+    LoggerService.logAction(
+      action: 'create_profile_with_id',
+      feature: 'profile',
+      result: 'initiated',
+      context: {
+        'user_id': profile.userId,
+        'profile_id': profile.id,
+        'has_climbing_data': profile.climbingType != null && profile.climbingScale != null,
+        'onboard_complete': profile.onboardComplete,
+      },
+    );
+    
+    try {
+      final results = await db.execute('''
+        INSERT INTO $userProfilesTable(
+          id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
+          climbing_type, climbing_scale, climbing_grade, onboard_complete,
+          created_at, updated_at
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING *
+      ''', [
+        profile.id, // Use the provided ID instead of generating a new one
+        profile.userId,
+        profile.name,
+        profile.dateOfBirth.toIso8601String(),
+        profile.gender,
+        profile.weightKg,
+        profile.heightCm,
+        profile.climbingType,
+        profile.climbingScale,
+        profile.climbingGrade,
+        profile.onboardComplete ? 1 : 0,
+        profile.createdAt.toIso8601String(),
+        profile.updatedAt.toIso8601String(),
+      ]);
+      
+      if (results.isEmpty) {
+        LoggerService.logError(
+          action: 'create_profile_with_id',
+          feature: 'profile',
+          errorMessage: 'Database returned empty results',
+          context: {'user_id': profile.userId, 'profile_id': profile.id},
+        );
+        throw const DatabaseFailure('Failed to create profile with ID', 'create_profile_with_id_failed');
+      }
+      
+      final createdProfile = UserProfileModelX.fromRow(results.first);
+      
+      LoggerService.logBusinessEvent(
+        event: 'profile_created_with_id',
+        feature: 'profile',
+        result: 'success',
+        context: {
+          'profile_id': createdProfile.id,
+          'user_id': profile.userId,
+          'climbing_type': profile.climbingType,
+          'onboard_complete': profile.onboardComplete,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      
+      return createdProfile;
+    } catch (e) {
+      LoggerService.logError(
+        action: 'create_profile_with_id',
+        feature: 'profile',
+        errorMessage: 'Database operation failed',
+        error: e,
+        context: {
+          'user_id': profile.userId,
+          'profile_id': profile.id,
+          'performance_ms': stopwatch.elapsedMilliseconds,
+        },
+      );
+      throw const DatabaseFailure('Failed to create profile with ID', 'create_profile_with_id_failed');
     }
   }
 
