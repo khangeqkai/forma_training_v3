@@ -76,7 +76,7 @@ lib/features/[feature_name]/
 - **Backend**: Supabase (supabase_flutter ^2.0.1)
 - **Offline Sync**: PowerSync ^1.13.1 for offline-first data synchronization
 - **BLE**: flutter_blue_plus ^1.32.12 for Bluetooth Low Energy devices
-- **UI Theming**: flex_color_scheme ^8.0.0 with Outfit font family
+- **UI Theming**: flex_color_scheme ^8.0.0 with Montserrat font family
 - **Data Models**: freezed ^2.4.6, json_annotation ^4.8.1
 - **Error Tracking**: sentry_flutter ^8.9.0
 
@@ -85,6 +85,12 @@ Always run after modifying:
 - Riverpod providers (`@riverpod` annotations)
 - Freezed entities (`@freezed` annotations) 
 - JSON serialization (`@JsonSerializable` annotations)
+- Theme providers (when adding new theme-related providers)
+
+```bash
+# Regenerate all generated files
+dart run build_runner build --delete-conflicting-outputs
+```
 
 ## BLE Device Integration
 
@@ -118,8 +124,36 @@ Always run after modifying:
 ### FlexColorScheme Implementation
 - **Design Tokens**: Centralized spacing, borders, icons, durations, component heights
 - **Theme Provider**: Riverpod-based theme management with persistence
-- **Outfit Font**: Complete weight range (100-900) with proper font loading
+- **Montserrat Font**: Complete weight range (100-900) app-wide font system
 - **Color Schemes**: Multiple predefined color schemes with dark/light mode support
+- **Authentication Theming**: Dedicated FlexColorScheme themes for auth/onboarding flow
+
+### Authentication Theme Architecture
+- **Dual Theme System**: Separate themes for authentication flow vs. main app
+- **Smart Theme Switching**: Automatic detection via `isAuthenticationFlow` provider
+- **Semantic Color Mapping**: All auth colors use FlexColorScheme semantic tokens
+- **Theme Transition**: Seamless switch from auth → onboarding → user-chosen themes
+
+### Theme Usage Patterns
+```dart
+// ✅ Use semantic theme colors (not hardcoded)
+color: Theme.of(context).colorScheme.primary          // Auth white text
+color: Theme.of(context).colorScheme.primaryContainer // Auth gradient start  
+color: Theme.of(context).colorScheme.secondary        // Auth gradient end
+color: Theme.of(context).colorScheme.secondaryContainer // Auth error orange
+
+// ✅ Use theme typography (not GoogleFonts directly)  
+style: Theme.of(context).textTheme.headlineMedium
+
+// ✅ Use responsive utilities for authentication UI
+ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+```
+
+### Responsive Design System
+- **ResponsiveUtils**: Comprehensive utilities for device detection and scaling
+- **Breakpoints**: Mobile (600px), Tablet (1024px), Desktop (1440px+)
+- **Responsive Helpers**: Adaptive padding, font scaling, component sizing
+- **Cross-Platform**: Consistent experience across mobile, tablet, desktop
 
 ## Development Guidelines
 
@@ -130,6 +164,13 @@ Always run after modifying:
 - **NO hardcoded values** - use theme tokens and configuration
 - **NO `ref.read()`** in build methods - use `ref.watch()` for reactive updates
 - **ALWAYS use `copyWith()`** for state mutations on Freezed entities
+
+### Theme System Compliance
+- **NO hardcoded colors** - use `Theme.of(context).colorScheme.*` semantic colors
+- **NO hardcoded fonts** - use `Theme.of(context).textTheme.*` or Montserrat via theme
+- **NO direct GoogleFonts calls** - rely on theme typography system
+- **USE ResponsiveUtils** for adaptive sizing instead of hardcoded dimensions
+- **AUTHENTICATION FLOW** automatically uses auth themes, main app uses user themes
 
 ### Error Handling & Logging
 - **Centralized Error Management**: Use LoggerService with Sentry integration
