@@ -148,16 +148,16 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(isAuthenticatedProvider);
     final themeMode = ref.watch(themeControllerProvider);
-    final lightTheme = ref.watch(lightThemeProvider);
-    final darkTheme = ref.watch(darkThemeProvider);
+    final currentLightTheme = ref.watch(currentLightThemeProvider);
+    final currentDarkTheme = ref.watch(currentDarkThemeProvider);
     
     LoggerService.info('MyApp: Building app, authenticated: $isAuthenticated');
     
     return MaterialApp(
       title: 'Forma Training',
       debugShowCheckedModeBanner: false,
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: currentLightTheme,
+      darkTheme: currentDarkTheme,
       themeMode: themeMode,
       home: isAuthenticated ? const OnboardingWrapper() : const AuthPage(),
     );

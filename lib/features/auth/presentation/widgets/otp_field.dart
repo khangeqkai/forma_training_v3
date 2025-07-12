@@ -36,7 +36,7 @@ class OtpField extends ConsumerWidget {
     return Expanded(
       child: Container(
         height: AppComponentHeights.inputFieldLarge,
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs / 2),
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         child: Focus(
           onKeyEvent: (FocusNode node, KeyEvent event) {
             if (event is KeyDownEvent && 
@@ -55,8 +55,8 @@ class OtpField extends ConsumerWidget {
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: authState.isLoading 
-                  ? Theme.of(context).disabledColor 
-                  : null,
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
+                  : Theme.of(context).colorScheme.primary,
             ),
             decoration: InputDecoration(
               counterText: '',
@@ -65,7 +65,7 @@ class OtpField extends ConsumerWidget {
                 borderSide: BorderSide(
                   color: hasValue 
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.outline,
+                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
                   width: hasValue ? 2 : 1,
                 ),
               ),
@@ -81,28 +81,28 @@ class OtpField extends ConsumerWidget {
                 borderSide: BorderSide(
                   color: hasValue 
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.outline,
+                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
                   width: hasValue ? 2 : 1,
                 ),
               ),
               disabledBorder: OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
-                  color: Theme.of(context).disabledColor,
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.error,
+                  color: Theme.of(context).colorScheme.secondaryContainer,
                   width: 2,
                 ),
               ),
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.error,
+                  color: Theme.of(context).colorScheme.secondaryContainer,
                   width: 2,
                 ),
               ),
@@ -111,7 +111,7 @@ class OtpField extends ConsumerWidget {
                 vertical: AppSpacing.sm,
               ),
               fillColor: _getFillColor(context, hasFocus, hasValue, authState.isLoading),
-              filled: hasFocus || hasValue,
+              filled: true, // Always fill to match Figma design
               semanticCounterText: AppStrings.otpFieldAccessibility,
             ),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -136,18 +136,20 @@ class OtpField extends ConsumerWidget {
   }
   
   Color? _getFillColor(BuildContext context, bool hasFocus, bool hasValue, bool isLoading) {
+    // Use auth theme colors for input fill
     if (isLoading) {
-      return Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.3);
+      return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.3);
     }
     
     if (hasFocus) {
-      return Theme.of(context).colorScheme.primary.withValues(alpha: 0.05);
+      return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.4);
     }
     
     if (hasValue) {
-      return Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.1);
+      return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.4);
     }
     
-    return null;
+    // Default state
+    return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.25);
   }
 }

@@ -34,6 +34,8 @@ dependencies:
   permission_handler: ^11.3.1
   connectivity_plus: ^6.0.5
   crypto: ^3.0.3
+  flutter_svg: ^2.0.10+1
+  google_fonts: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -51,25 +53,26 @@ flutter:
   assets:
     - bouldering_grades_scales.csv
     - sport_climbing_grades_scales.csv
+    - assets/Icons/
   
   fonts:
-    - family: Outfit
+    - family: Montserrat
       fonts:
-        - asset: assets/Outfit/static/Outfit-Thin.ttf
+        - asset: assets/fonts/Montserrat-Thin.ttf
           weight: 100
-        - asset: assets/Outfit/static/Outfit-ExtraLight.ttf
+        - asset: assets/fonts/Montserrat-ExtraLight.ttf
           weight: 200
-        - asset: assets/Outfit/static/Outfit-Light.ttf
+        - asset: assets/fonts/Montserrat-Light.ttf
           weight: 300
-        - asset: assets/Outfit/static/Outfit-Regular.ttf
+        - asset: assets/fonts/Montserrat-Regular.ttf
           weight: 400
-        - asset: assets/Outfit/static/Outfit-Medium.ttf
+        - asset: assets/fonts/Montserrat-Medium.ttf
           weight: 500
-        - asset: assets/Outfit/static/Outfit-SemiBold.ttf
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
           weight: 600
-        - asset: assets/Outfit/static/Outfit-Bold.ttf
+        - asset: assets/fonts/Montserrat-Bold.ttf
           weight: 700
-        - asset: assets/Outfit/static/Outfit-ExtraBold.ttf
+        - asset: assets/fonts/Montserrat-ExtraBold.ttf
           weight: 800
-        - asset: assets/Outfit/static/Outfit-Black.ttf
+        - asset: assets/fonts/Montserrat-Black.ttf
           weight: 900

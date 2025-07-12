@@ -2,18 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
-import '../../../../core/utils/form_validators.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/durations.dart';
-import '../../../../core/theme/component_heights.dart';
-import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
 import 'otp_field.dart';
-import 'otp_resend_section.dart';
-import 'otp_navigation_section.dart';
 
 class OtpInputWidget extends ConsumerStatefulWidget {
   const OtpInputWidget({super.key});
@@ -62,49 +56,69 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     final authState = ref.watch(authControllerProvider);
     
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildEmailInfo(context, authState),
-        AppSizedBox.heightXl,
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl * 1.5)),
         _buildOtpFields(),
-        AppSizedBox.heightMd,
-        _buildNavigationSection(),
-        AppSizedBox.heightMd,
-        _buildVerifyButton(context, authState),
-        AppSizedBox.heightLg,
-        _buildResendSection(),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+        if (authState.error != null) _buildErrorMessage(context, authState.error!),
+        // Large spacing to match Figma layout - position help text much lower
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl * 2)),
+        _buildHelpSection(),
       ],
     );
   }
   
   Widget _buildEmailInfo(BuildContext context, authState) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppStrings.enterCodeSentTo,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-          ),
-          textAlign: TextAlign.center,
-        ),
-        AppSizedBox.heightXs,
-        Text(
-          authState.email ?? '',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+          'We\'ve sent a 6 digit code to',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.primary,
+            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                ResponsiveUtils.responsiveFontScale(context),
           ),
-          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              authState.email ?? '',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+            ),
+            if (!ref.watch(authControllerProvider).canResendOtp)
+              Text(
+                'resend code (${ref.watch(authControllerProvider).otpCountdown}s)',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                      ResponsiveUtils.responsiveFontScale(context),
+                ),
+              ),
+          ],
         ),
       ],
     );
   }
   
   Widget _buildOtpFields() {
-    return Padding(
-      padding: AppEdgeInsets.horizontalLg,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: List.generate(6, (index) => _buildOtpField(index)),
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(6, (index) => _buildOtpField(index)),
+        ),
       ),
     );
   }
@@ -121,52 +135,62 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     );
   }
   
-  Widget _buildNavigationSection() {
-    final showClearButton = _controllers.any((controller) => controller.text.isNotEmpty);
-    
-    return OtpNavigationSection(
-      onBackToEmail: _handleBackToEmail,
-      onClearOtp: _clearOtpInputs,
-      showClearButton: showClearButton,
-    );
-  }
   
-  Widget _buildVerifyButton(BuildContext context, authState) {
-    return SizedBox(
-      width: double.infinity,
-      height: AppComponentHeights.buttonLarge,
-      child: ElevatedButton(
-        onPressed: authState.isLoading ? null : _handleVerifyOtp,
-        style: ElevatedButton.styleFrom(
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppBorderRadii.large,
-          ),
-          elevation: 0,
+  
+  Widget _buildErrorMessage(BuildContext context, String error) {
+    return Center(
+      child: Text(
+        'Incorrect, please try again.',
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.secondaryContainer, // Auth error orange
+          fontWeight: FontWeight.w500,
+          fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+              ResponsiveUtils.responsiveFontScale(context),
         ),
-        child: authState.isLoading
-            ? SizedBox(
-                height: AppIconSizes.medium,
-                width: AppIconSizes.medium,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Theme.of(context).colorScheme.onPrimary,
-                  ),
-                ),
-              )
-            : Text(
-                AppStrings.verify,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
       ),
     );
   }
-  
-  Widget _buildResendSection() {
-    return OtpResendSection(
-      onResend: _handleResendOtp,
+
+  Widget _buildHelpSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Didn\'t receive your code?',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Colors.white,
+            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                ResponsiveUtils.responsiveFontScale(context),
+          ),
+        ),
+        Text(
+          'Check your spam folder or try resending.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Colors.white,
+            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                ResponsiveUtils.responsiveFontScale(context),
+          ),
+        ),
+        if (ref.watch(authControllerProvider).canResendOtp)
+          Padding(
+            padding: EdgeInsets.only(
+              top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            ),
+            child: GestureDetector(
+              onTap: _handleResendOtp,
+              child: Text(
+                'Resend code',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                  decoration: TextDecoration.underline,
+                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                      ResponsiveUtils.responsiveFontScale(context),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
   
@@ -266,36 +290,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     );
   }
   
-  void _handleVerifyOtp() {
-    if (_isDisposed) return;
-    
-    LoggerService.info('OtpInputWidget: Verify OTP button pressed');
-    OtpProcessingService.provideHapticFeedback(OtpInputAction.fieldTap);
-    FocusScope.of(context).unfocus();
-    
-    final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
-    
-    // Use centralized validation
-    final validationError = FormValidators.validateOtp(otp);
-    if (validationError != null) {
-      LoggerService.warning('OtpInputWidget: OTP validation failed: $validationError');
-      // Show error feedback or re-focus appropriate field
-      if (otp.isEmpty) {
-        _focusNodes[0].requestFocus();
-      } else if (otp.length < 6) {
-        final emptyIndex = OtpProcessingService.findFirstEmptyFieldIndex(_controllers);
-        if (emptyIndex != null) {
-          _focusNodes[emptyIndex].requestFocus();
-        }
-      } else {
-        // Invalid format - clear and restart
-        _clearOtpInputs();
-      }
-      return;
-    }
-    
-    _performVerification(otp);
-  }
+
   
   void _performVerification(String otp) {
     if (_isVerifying || _isDisposed) {
@@ -361,15 +356,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     });
   }
   
-  void _handleBackToEmail() {
-    if (_isDisposed) return;
-    
-    LoggerService.info('OtpInputWidget: Back to email button pressed');
-    FocusScope.of(context).unfocus();
-    
-    ref.read(authControllerProvider.notifier).resetToEmailInput();
-    _clearOtpInputs();
-  }
+
   
   void _clearOtpInputs() {
     if (_isDisposed) return;
