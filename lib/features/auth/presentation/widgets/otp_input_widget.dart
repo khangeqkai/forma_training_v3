@@ -94,6 +94,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                     ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
+            // Show countdown or resend button in the same location
             if (!ref.watch(authControllerProvider).canResendOtp)
               Text(
                 'resend code (${ref.watch(authControllerProvider).otpCountdown}s)',
@@ -101,6 +102,20 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                   fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
                       ResponsiveUtils.responsiveFontScale(context),
+                ),
+              )
+            else
+              GestureDetector(
+                onTap: _handleResendOtp,
+                child: Text(
+                  'Resend code',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                    fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                        ResponsiveUtils.responsiveFontScale(context),
+                  ),
                 ),
               ),
           ],
@@ -158,7 +173,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
         Text(
           'Didn\'t receive your code?',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.primary,
             fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
                 ResponsiveUtils.responsiveFontScale(context),
           ),
@@ -166,30 +181,11 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
         Text(
           'Check your spam folder or try resending.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.primary,
             fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
                 ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
-        if (ref.watch(authControllerProvider).canResendOtp)
-          Padding(
-            padding: EdgeInsets.only(
-              top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            ),
-            child: GestureDetector(
-              onTap: _handleResendOtp,
-              child: Text(
-                'Resend code',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                  decoration: TextDecoration.underline,
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                      ResponsiveUtils.responsiveFontScale(context),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
