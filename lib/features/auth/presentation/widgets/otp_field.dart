@@ -52,6 +52,7 @@ class OtpField extends ConsumerWidget {
             textAlign: TextAlign.center,
             maxLength: 1,
             enabled: !authState.isLoading,
+            textInputAction: index == 5 ? TextInputAction.done : TextInputAction.next,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: authState.isLoading 
