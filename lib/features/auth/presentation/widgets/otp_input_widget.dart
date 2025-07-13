@@ -26,16 +26,14 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   Timer? _autoVerifyTimer;
   bool _isVerifying = false;
   bool _isDisposed = false;
+  bool _isResending = false;
   
   @override
   void initState() {
     super.initState();
-    // Auto-focus the first field when widget is built
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _focusNodes[0].requestFocus();
-      }
-    });
+    // Don't auto-focus - let user tap to show keyboard
+    // This provides better UX especially on iOS where keyboard
+    // management is more restrictive
   }
   
   @override
@@ -61,7 +59,9 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
         _buildEmailInfo(context, authState),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl * 1.5)),
         _buildOtpFields(),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        _buildKeyboardHint(),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
         if (authState.error != null) _buildErrorMessage(context, authState.error!),
         // Large spacing to match Figma layout - position help text much lower
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl * 2)),
@@ -94,8 +94,33 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                     ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
-            // Show countdown or resend button in the same location
-            if (!ref.watch(authControllerProvider).canResendOtp)
+            // Show countdown, loading, or resend button in the same location
+            if (_isResending)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  Text(
+                    'Sending...',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                      fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                          ResponsiveUtils.responsiveFontScale(context),
+                    ),
+                  ),
+                ],
+              )
+            else if (!ref.watch(authControllerProvider).canResendOtp)
               Text(
                 'resend code (${ref.watch(authControllerProvider).otpCountdown}s)',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -106,13 +131,15 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
               )
             else
               GestureDetector(
-                onTap: _handleResendOtp,
+                onTap: _isResending ? null : _handleResendOtp,
                 child: Text(
                   'Resend code',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
+                    color: _isResending 
+                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
+                        : Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.underline,
+                    decoration: _isResending ? TextDecoration.none : TextDecoration.underline,
                     fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
                         ResponsiveUtils.responsiveFontScale(context),
                   ),
@@ -150,7 +177,32 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     );
   }
   
-  
+  Widget _buildKeyboardHint() {
+    return Focus(
+      child: Builder(
+        builder: (context) {
+          // Check if any OTP field has focus using FocusScope
+          final hasFocus = FocusScope.of(context).hasFocus && 
+                          _focusNodes.any((node) => node.hasFocus);
+          
+          if (hasFocus) {
+            return const SizedBox.shrink();
+          }
+          
+          return Center(
+            child: Text(
+              'Tap any field to enter your code',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
   
   Widget _buildErrorMessage(BuildContext context, String error) {
     return Center(
@@ -258,11 +310,27 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     // Select all text when tapped for easy editing
     OtpProcessingService.selectAllText(_controllers[index]);
     OtpProcessingService.provideHapticFeedback(OtpInputAction.fieldTap);
+    
+    // Ensure field has focus to show keyboard
+    if (!_focusNodes[index].hasFocus) {
+      _focusNodes[index].requestFocus();
+    }
   }
   
   void _handleEditingComplete(int index) {
-    // Move to next field when done editing
-    if (index < 5 && _controllers[index].text.isNotEmpty) {
+    if (_isDisposed) return;
+    
+    // On last field or when current field is empty, dismiss keyboard
+    if (index == 5 || _controllers[index].text.isEmpty) {
+      FocusScope.of(context).unfocus();
+      
+      // Check if all fields are filled for auto-verify
+      final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
+      if (OtpProcessingService.isOtpComplete(otp) && !_isVerifying) {
+        _scheduleAutoVerify();
+      }
+    } else if (_controllers[index].text.isNotEmpty) {
+      // Move to next field when done editing current field
       _focusNodes[index + 1].requestFocus();
     }
   }
@@ -322,9 +390,13 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   }
   
   void _handleResendOtp() {
-    if (_isDisposed) return;
+    if (_isDisposed || _isResending) return;
     
     LoggerService.info('OtpInputWidget: Resend OTP button pressed');
+    setState(() {
+      _isResending = true;
+    });
+    
     FocusScope.of(context).unfocus();
     
     final email = ref.read(authControllerProvider).email;
@@ -334,22 +406,27 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
         operation: ref.read(authControllerProvider.notifier).sendOtp(email),
         timeout: AppDurations.timeout,
         operationName: 'OTP Resend',
-      ).catchError((error) {
+      ).then((_) {
         if (mounted && !_isDisposed) {
+          setState(() {
+            _isResending = false;
+          });
+        }
+      }).catchError((error) {
+        if (mounted && !_isDisposed) {
+          setState(() {
+            _isResending = false;
+          });
           LoggerService.error('OtpInputWidget: Failed to resend OTP', error);
         }
       });
     }
     
-    // Clear existing OTP inputs and focus first field
+    // Clear existing OTP inputs
     _clearOtpInputs();
     
-    // Small delay to ensure keyboard is dismissed before focusing
-    Future.delayed(AppDurations.fast, () {
-      if (mounted && !_isDisposed) {
-        _focusNodes[0].requestFocus();
-      }
-    });
+    // Don't auto-focus after resend - let user tap when ready
+    // This prevents keyboard from popping up unexpectedly
   }
   
 
