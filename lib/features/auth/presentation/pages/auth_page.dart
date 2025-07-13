@@ -222,6 +222,14 @@ class AuthPage extends ConsumerWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
             shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                offset: const Offset(0, 4),
+                blurRadius: 6,
+                spreadRadius: 0,
+              ),
+            ],
           ),
           child: Center(
             child: SvgPicture.asset(
