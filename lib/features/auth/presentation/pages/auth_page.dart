@@ -131,7 +131,7 @@ class AuthPage extends ConsumerWidget {
             ),
           ),
         ),
-        _buildContinueButton(context, ref),
+        _buildBackButton(context, ref),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       ],
     );
@@ -166,7 +166,7 @@ class AuthPage extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              _buildContinueButton(context, ref),
+              _buildBackButton(context, ref),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             ],
           ),
@@ -200,101 +200,42 @@ class AuthPage extends ConsumerWidget {
             ),
           ),
         ),
-        _buildContinueButton(context, ref),
+        _buildBackButton(context, ref),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
       ],
     );
   }
   
-  Widget _buildContinueButton(BuildContext context, WidgetRef ref) {
+  Widget _buildBackButton(BuildContext context, WidgetRef ref) {
     final buttonHeight = ResponsiveUtils.responsiveButtonHeight(context);
     final iconSize = ResponsiveUtils.responsiveIconSize(context, 20);
-    final circleSize = buttonHeight; // Make circles same height as button
     
-    return Row(
-      children: [
-        // Left circular button
-        _buildNavButton(
-          onTap: () {
-            ref.read(authControllerProvider.notifier).resetToEmailInput();
-          },
-          child: Container(
-            width: circleSize,
-            height: circleSize,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/Icons/Arrow_Back.svg',
-                width: iconSize,
-                height: iconSize,
-                colorFilter: ColorFilter.mode(Theme.of(context).colorScheme.primary, BlendMode.srcIn),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: GestureDetector(
+        onTap: () {
+          ref.read(authControllerProvider.notifier).resetToEmailInput();
+        },
+        child: Container(
+          width: buttonHeight,
+          height: buttonHeight,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              'assets/Icons/Arrow_Back.svg',
+              width: iconSize,
+              height: iconSize,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.primary, 
+                BlendMode.srcIn
               ),
             ),
           ),
         ),
-        
-        // Spacing between circular button and rectangle
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        
-        // Center rectangular continue button
-        Expanded(
-          child: GestureDetector(
-            onTap: () => _handleContinue(context, ref),
-            child: Container(
-              height: buttonHeight,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(35),
-              ),
-              child: Center(
-                child: Text(
-                  'continue',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.50),
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        
-        // Spacing between rectangle and circular button
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        
-        // Right circular button
-        _buildNavButton(
-          onTap: () => _handleContinue(context, ref),
-          child: Container(
-            width: circleSize,
-            height: circleSize,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/Icons/Arrow_Forward.svg',
-                width: iconSize,
-                height: iconSize,
-                colorFilter: ColorFilter.mode(Theme.of(context).colorScheme.primary, BlendMode.srcIn),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-  
-  Widget _buildNavButton({required VoidCallback onTap, required Widget child}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: child,
+      ),
     );
   }
   
@@ -335,12 +276,6 @@ class AuthPage extends ConsumerWidget {
     );
   }
   
-  void _handleContinue(BuildContext context, WidgetRef ref) {
-    // This method would need access to the OTP input widget's state
-    // For now, we'll let the OTP input widget handle auto-verification
-    // when all 6 digits are entered
-    FocusScope.of(context).unfocus();
-  }
 
   Widget _buildCurrentStep(AuthStep step) {
     // Removed excessive debug logging that was triggering every rebuild
