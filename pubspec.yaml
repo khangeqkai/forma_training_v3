@@ -26,6 +26,7 @@ dependencies:
   flutter_riverpod: ^2.4.9
   riverpod_annotation: ^2.3.3
   flex_color_scheme: ^8.0.0
+  gradient_borders: ^1.0.1
   persistent_bottom_nav_bar: ^6.2.1
   flutter_advanced_drawer: 1.5.0
   shared_preferences: ^2.2.2
@@ -54,6 +55,10 @@ flutter:
     - bouldering_grades_scales.csv
     - sport_climbing_grades_scales.csv
     - assets/Icons/
+    - assets/hooker_mountain_background.png
+    - assets/forma_logo_white.png
+    - assets/analytics_background.png
+    - assets/social_background.png
   
   fonts:
     - family: Montserrat

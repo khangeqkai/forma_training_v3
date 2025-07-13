@@ -11,6 +11,7 @@ import '../../domain/entities/auth_state.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/email_input_widget.dart';
 import '../widgets/otp_input_widget.dart';
+import '../widgets/landing_carousel_widget.dart';
 
 class AuthPage extends ConsumerWidget {
   const AuthPage({super.key});
@@ -67,6 +68,8 @@ class AuthPage extends ConsumerWidget {
       },
       child: authState.currentStep == AuthStep.otpVerification
           ? _buildOtpScreen(context, ref, authState)
+          : authState.currentStep == AuthStep.emailInput
+          ? const LandingCarouselWidget()
           : _buildDefaultScreen(context, authState),
     );
   }
