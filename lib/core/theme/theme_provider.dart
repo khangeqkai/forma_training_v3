@@ -68,13 +68,13 @@ ThemeData authLightTheme(Ref ref) {
   return FlexThemeData.light(
     scheme: FlexScheme.custom,
     colors: const FlexSchemeColor(
-      // Auth-specific semantic colors
+      // Auth-specific light theme colors - darker again for better white text contrast
       primary: Color(0xFFFFFFFF),           // Auth white text/borders
-      primaryContainer: Color(0xFF282b32),  // Auth gradient start
-      secondary: Color(0xFF443e3b),         // Auth gradient end  
-      secondaryContainer: Color(0xFFFF6B35), // Auth error orange
-      tertiary: Color(0xFF000000),          // Auth input backgrounds
-      tertiaryContainer: Color(0xFF808080), // Auth disabled states
+      primaryContainer: Color(0xFFA3AAB9),  // Darker blue-gray (was #BBC2D1)
+      secondary: Color(0xFFB2A8A1),         // Darker warm beige (was #CAC0B9)
+      secondaryContainer: Color(0xFFFF6B35), // Auth accent orange (unchanged)
+      tertiary: Color(0xFFFFFFFF),          // Light input backgrounds
+      tertiaryContainer: Color(0xFF9A9FA8), // Medium gray for disabled states
     ),
     useMaterial3: true,
     fontFamily: 'Montserrat',
@@ -86,12 +86,12 @@ ThemeData authDarkTheme(Ref ref) {
   return FlexThemeData.dark(
     scheme: FlexScheme.custom,
     colors: const FlexSchemeColor(
-      // Auth-specific semantic colors (same as light for consistent auth branding)
+      // Auth-specific dark theme colors (original design)
       primary: Color(0xFFFFFFFF),           // Auth white text/borders
-      primaryContainer: Color(0xFF282b32),  // Auth gradient start
-      secondary: Color(0xFF443e3b),         // Auth gradient end  
-      secondaryContainer: Color(0xFFFF6B35), // Auth error orange
-      tertiary: Color(0xFF000000),          // Auth input backgrounds
+      primaryContainer: Color(0xFF282b32),  // Auth gradient start (dark blue-gray)
+      secondary: Color(0xFF443e3b),         // Auth gradient end (dark brown)
+      secondaryContainer: Color(0xFFFF6B35), // Auth accent orange
+      tertiary: Color(0xFF000000),          // Dark input backgrounds
       tertiaryContainer: Color(0xFF808080), // Auth disabled states
     ),
     useMaterial3: true,

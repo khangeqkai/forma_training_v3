@@ -58,7 +58,6 @@ flutter:
     - assets/hooker_mountain_background.png
     - assets/forma_logo_white.png
     - assets/analytics_background.png
-    - assets/social_background.png
   
   fonts:
     - family: Montserrat
