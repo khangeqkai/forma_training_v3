@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
-import '../../domain/entities/climbing_grade_entity.dart';
 import '../providers/profile_providers.dart';
 
 part 'profile_controller.g.dart';
@@ -46,9 +45,11 @@ class ProfileController extends _$ProfileController {
     required double height,
     required bool isWeightMetric,
     required bool isHeightMetric,
-    ClimbingType? climbingType,
-    String? climbingScale,
-    String? climbingGrade,
+    // Dual climbing grades support
+    String? boulderingScale,
+    String? boulderingGrade,
+    String? sportClimbingScale,
+    String? sportClimbingGrade,
   }) async {
     LoggerService.info('ProfileController: Creating profile for user $userId');
     
@@ -67,9 +68,11 @@ class ProfileController extends _$ProfileController {
         gender: gender,
         weightKg: weightKg,
         heightCm: heightCm,
-        climbingType: climbingType,
-        climbingScale: climbingScale,
-        climbingGrade: climbingGrade,
+        // Dual climbing grade fields
+        boulderingScale: boulderingScale,
+        boulderingGrade: boulderingGrade,
+        sportClimbingScale: sportClimbingScale,
+        sportClimbingGrade: sportClimbingGrade,
         onboardComplete: true,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
@@ -169,9 +172,11 @@ class ProfileController extends _$ProfileController {
     double? height,
     bool? isWeightMetric,
     bool? isHeightMetric,
-    ClimbingType? climbingType,
-    String? climbingScale,
-    String? climbingGrade,
+    // Dual climbing grades support
+    String? boulderingScale,
+    String? boulderingGrade,
+    String? sportClimbingScale,
+    String? sportClimbingGrade,
   }) async {
     LoggerService.info('ProfileController: Updating profile for user ${profile.userId}');
     
@@ -196,9 +201,11 @@ class ProfileController extends _$ProfileController {
         name: name ?? profile.name,
         weightKg: finalWeight,
         heightCm: finalHeight,
-        climbingType: climbingType ?? profile.climbingType,
-        climbingScale: climbingScale ?? profile.climbingScale,
-        climbingGrade: climbingGrade ?? profile.climbingGrade,
+        // Dual climbing grades
+        boulderingScale: boulderingScale ?? profile.boulderingScale,
+        boulderingGrade: boulderingGrade ?? profile.boulderingGrade,
+        sportClimbingScale: sportClimbingScale ?? profile.sportClimbingScale,
+        sportClimbingGrade: sportClimbingGrade ?? profile.sportClimbingGrade,
         updatedAt: DateTime.now(),
       );
       
@@ -240,7 +247,10 @@ class ProfileController extends _$ProfileController {
   }
 
   void clearError() {
-    state = state.copyWith(error: null);
+    if (state.error != null) {
+      LoggerService.info('ProfileController: Clearing error state');
+      state = state.copyWith(error: null);
+    }
   }
 
   void reset() {

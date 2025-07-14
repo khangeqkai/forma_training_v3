@@ -24,7 +24,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       result: 'initiated',
       context: {
         'user_id': profile.userId,
-        'has_climbing_data': profile.climbingType != null && profile.climbingScale != null,
+        'has_climbing_data': profile.boulderingScale != null || profile.sportClimbingScale != null,
         'onboard_complete': profile.onboardComplete,
       },
     );
@@ -33,9 +33,9 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       final results = await db.execute('''
         INSERT INTO $userProfilesTable(
           id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
-          climbing_type, climbing_scale, climbing_grade, onboard_complete,
+          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade, onboard_complete,
           created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         profile.userId,
@@ -44,9 +44,10 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.gender,
         profile.weightKg,
         profile.heightCm,
-        profile.climbingType,
-        profile.climbingScale,
-        profile.climbingGrade,
+        profile.boulderingScale,
+        profile.boulderingGrade,
+        profile.sportClimbingScale,
+        profile.sportClimbingGrade,
         profile.onboardComplete ? 1 : 0,
       ]);
       
@@ -69,7 +70,8 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         context: {
           'profile_id': createdProfile.id,
           'user_id': profile.userId,
-          'climbing_type': profile.climbingType,
+          'bouldering_scale': profile.boulderingScale,
+          'sport_climbing_scale': profile.sportClimbingScale,
           'onboard_complete': profile.onboardComplete,
           'performance_ms': stopwatch.elapsedMilliseconds,
         },
@@ -102,7 +104,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       context: {
         'user_id': profile.userId,
         'profile_id': profile.id,
-        'has_climbing_data': profile.climbingType != null && profile.climbingScale != null,
+        'has_climbing_data': profile.boulderingScale != null || profile.sportClimbingScale != null,
         'onboard_complete': profile.onboardComplete,
       },
     );
@@ -111,9 +113,9 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       final results = await db.execute('''
         INSERT INTO $userProfilesTable(
           id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
-          climbing_type, climbing_scale, climbing_grade, onboard_complete,
+          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade, onboard_complete,
           created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
       ''', [
         profile.id, // Use the provided ID instead of generating a new one
@@ -123,9 +125,10 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.gender,
         profile.weightKg,
         profile.heightCm,
-        profile.climbingType,
-        profile.climbingScale,
-        profile.climbingGrade,
+        profile.boulderingScale,
+        profile.boulderingGrade,
+        profile.sportClimbingScale,
+        profile.sportClimbingGrade,
         profile.onboardComplete ? 1 : 0,
         profile.createdAt.toIso8601String(),
         profile.updatedAt.toIso8601String(),
@@ -150,7 +153,8 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         context: {
           'profile_id': createdProfile.id,
           'user_id': profile.userId,
-          'climbing_type': profile.climbingType,
+          'bouldering_scale': profile.boulderingScale,
+          'sport_climbing_scale': profile.sportClimbingScale,
           'onboard_complete': profile.onboardComplete,
           'performance_ms': stopwatch.elapsedMilliseconds,
         },
@@ -216,7 +220,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
             'user_id': userId,
             'profile_id': profile.id,
             'onboard_complete': profile.onboardComplete,
-            'has_climbing_data': profile.climbingType != null,
+            'has_climbing_data': profile.boulderingScale != null || profile.sportClimbingScale != null,
             'performance_ms': stopwatch.elapsedMilliseconds,
           },
         );
@@ -265,7 +269,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         'user_id': profile.userId,
         'profile_id': profile.id,
         'onboard_complete_change': profile.onboardComplete,
-        'has_climbing_data': profile.climbingType != null && profile.climbingScale != null,
+        'has_climbing_data': profile.boulderingScale != null || profile.sportClimbingScale != null,
       },
     );
     
@@ -273,7 +277,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       final results = await db.execute('''
         UPDATE $userProfilesTable 
         SET name = ?, date_of_birth = ?, gender = ?, weight_kg = ?, height_cm = ?,
-            climbing_type = ?, climbing_scale = ?, climbing_grade = ?, 
+            bouldering_scale = ?, bouldering_grade = ?, sport_climbing_scale = ?, sport_climbing_grade = ?, 
             onboard_complete = ?, updated_at = datetime()
         WHERE user_id = ?
         RETURNING *
@@ -283,9 +287,10 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.gender,
         profile.weightKg,
         profile.heightCm,
-        profile.climbingType,
-        profile.climbingScale,
-        profile.climbingGrade,
+        profile.boulderingScale,
+        profile.boulderingGrade,
+        profile.sportClimbingScale,
+        profile.sportClimbingGrade,
         profile.onboardComplete ? 1 : 0,
         profile.userId,
       ]);
@@ -315,7 +320,8 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
           'user_id': profile.userId,
           'profile_id': updatedProfile.id,
           'onboard_complete': profile.onboardComplete,
-          'climbing_type': profile.climbingType,
+          'bouldering_scale': profile.boulderingScale,
+          'sport_climbing_scale': profile.sportClimbingScale,
           'performance_ms': stopwatch.elapsedMilliseconds,
         },
       );
@@ -434,7 +440,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
             'user_id': userId,
             'profile_id': profile.id,
             'onboard_complete': profile.onboardComplete,
-            'has_climbing_data': profile.climbingType != null,
+            'has_climbing_data': profile.boulderingScale != null || profile.sportClimbingScale != null,
           },
         );
         

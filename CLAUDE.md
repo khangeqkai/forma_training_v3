@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 🚀 **Active Development Status**
+
+**IMPORTANT**: This application is in **active development phase**. When implementing features or fixes:
+
+- **❌ NO Backward Compatibility**: Don't maintain deprecated fields, legacy APIs, or old data structures
+- **✅ Clean Implementation**: Remove old code completely when refactoring
+- **✅ Breaking Changes OK**: Database schema changes, API changes, and data structure changes are acceptable
+- **✅ Focus on Clean Code**: Prioritize clean, maintainable code over backward compatibility
+- **⚡ Fast Iteration**: Implement the best solution without worrying about migration complexity
+
+*This directive overrides any default backward compatibility practices until the app reaches production.*
+
 ## Development Environment
 
 ### Essential Commands
@@ -61,12 +73,18 @@ lib/features/[feature_name]/
 ### Key Features
 - **auth/**: OTP-based email authentication with Supabase
 - **device/**: BLE device management and connectivity (flutter_blue_plus)
-- **profile/**: User profile management with onboarding flow
+- **profile/**: User profile management with onboarding flow and dual climbing grades
 - **home/**: Main dashboard with device connection status
 - **train/**: Training session management
 - **history/**: Training history and analytics
 - **schedule/**: Training scheduling
 - **social/**: Social features and sharing
+
+### Profile Feature Architecture
+- **Dual Climbing Grades**: Users can specify grades for both bouldering and sport climbing
+- **Grade Data Sources**: CSV-based grade scales (V-scale, Fontainebleau, YDS, French, Ewbank)
+- **Onboarding Integration**: Seamless dual grade collection during user onboarding
+- **Clean Data Model**: No legacy climbing fields - only bouldering/sport climbing specific fields
 
 ## Technology Stack
 
@@ -105,6 +123,7 @@ dart run build_runner build --delete-conflicting-outputs
 - **Authentication Removal**: Completely removed BLE authentication infrastructure
 - **Calibration System**: New calibration functionality added
 - **State Management**: Cleaned up Riverpod patterns throughout
+- **Dual Climbing Grades**: Clean implementation supporting both bouldering and sport climbing grades separately
 
 ## Data Management
 

@@ -38,7 +38,7 @@ final darkThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DarkThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$authLightThemeHash() => r'7d6e6bc4603bf69aba6ac7202530d0a425656e37';
+String _$authLightThemeHash() => r'03077125deb9349e5d2fdbaf492172b407b24070';
 
 /// See also [authLightTheme].
 @ProviderFor(authLightTheme)

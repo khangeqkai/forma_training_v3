@@ -17,9 +17,10 @@ class CreateProfileUsecase {
       feature: 'profile',
       context: {
         'user_id': profile.userId,
-        'climbing_type': profile.climbingType?.displayName,
-        'climbing_scale': profile.climbingScale,
-        'climbing_grade': profile.climbingGrade,
+        'bouldering_scale': profile.boulderingScale,
+        'bouldering_grade': profile.boulderingGrade,
+        'sport_climbing_scale': profile.sportClimbingScale,
+        'sport_climbing_grade': profile.sportClimbingGrade,
         'weight_kg': profile.weightKg,
         'height_cm': profile.heightCm,
       },
@@ -74,8 +75,10 @@ class CreateProfileUsecase {
           context: {
             'user_id': profile.userId,
             'profile_id': createdProfile.id,
-            'climbing_type': createdProfile.climbingType?.displayName,
-            'climbing_grade': createdProfile.climbingGrade,
+            'bouldering_scale': createdProfile.boulderingScale,
+            'bouldering_grade': createdProfile.boulderingGrade,
+            'sport_climbing_scale': createdProfile.sportClimbingScale,
+            'sport_climbing_grade': createdProfile.sportClimbingGrade,
             'onboarding_completed': true,
           },
         );

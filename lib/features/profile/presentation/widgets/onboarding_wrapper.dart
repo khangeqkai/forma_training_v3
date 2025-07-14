@@ -53,15 +53,20 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     LoggerService.info('OnboardingWrapper: Checking onboarding status for user ${user.id}');
 
     try {
-      // First try to load the profile to ensure it's in the state
-      await ref.read(profileControllerProvider.notifier).getProfile(user.id);
-      
-      // Then check if it's complete
+      // Check if onboarding is complete without loading the full profile
       final isComplete = await ref
           .read(profileControllerProvider.notifier)
           .checkOnboardingComplete(user.id);
       
       LoggerService.info('OnboardingWrapper: Onboarding complete: $isComplete');
+      
+      // Only load profile if onboarding is complete
+      if (isComplete) {
+        await ref.read(profileControllerProvider.notifier).getProfile(user.id);
+      } else {
+        // Clear any error state for new users
+        ref.read(profileControllerProvider.notifier).clearError();
+      }
       
       if (mounted) {
         setState(() {

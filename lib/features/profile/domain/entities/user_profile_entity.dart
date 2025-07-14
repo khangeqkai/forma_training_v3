@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'climbing_grade_entity.dart';
 
 part 'user_profile_entity.freezed.dart';
 
@@ -13,9 +12,11 @@ class UserProfileEntity with _$UserProfileEntity {
     required Gender gender,
     required double weightKg,
     required double heightCm,
-    ClimbingType? climbingType,
-    String? climbingScale,
-    String? climbingGrade,
+    // Dual climbing grade fields
+    String? boulderingScale,
+    String? boulderingGrade,
+    String? sportClimbingScale,
+    String? sportClimbingGrade,
     required bool onboardComplete,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -45,6 +46,31 @@ class UserProfileEntity with _$UserProfileEntity {
     final ft = heightFtWhole;
     final inches = heightInches.round();
     return "$ft' $inches\"";
+  }
+
+  /// Returns true if the user has bouldering grade information
+  bool get hasBoulderingGrade => 
+      boulderingScale != null && boulderingGrade != null &&
+      boulderingScale!.isNotEmpty && boulderingGrade!.isNotEmpty;
+
+  /// Returns true if the user has sport climbing grade information
+  bool get hasSportClimbingGrade => 
+      sportClimbingScale != null && sportClimbingGrade != null &&
+      sportClimbingScale!.isNotEmpty && sportClimbingGrade!.isNotEmpty;
+
+  /// Returns true if the user has any climbing grade information
+  bool get hasAnyClimbingGrade => hasBoulderingGrade || hasSportClimbingGrade;
+
+  /// Returns a formatted string for bouldering grade
+  String? get boulderingGradeDisplay {
+    if (!hasBoulderingGrade) return null;
+    return '$boulderingGrade ($boulderingScale)';
+  }
+
+  /// Returns a formatted string for sport climbing grade
+  String? get sportClimbingGradeDisplay {
+    if (!hasSportClimbingGrade) return null;
+    return '$sportClimbingGrade ($sportClimbingScale)';
   }
 
 }

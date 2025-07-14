@@ -7,17 +7,23 @@ import '../../../../core/config/app_strings.dart';
 import '../controllers/profile_controller.dart';
 
 class UnitToggleWidget extends ConsumerWidget {
-  const UnitToggleWidget({super.key});
+  final bool isOnboarding;
+  
+  const UnitToggleWidget({
+    super.key,
+    this.isOnboarding = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileControllerProvider);
     
-    if (profileState.error != null) {
+    // During onboarding, ignore "profile not found" errors as they're expected
+    if (profileState.error != null && !isOnboarding) {
       return _buildErrorState(context, profileState.error!);
     }
     
-    if (profileState.isLoading) {
+    if (profileState.isLoading && !isOnboarding) {
       return _buildLoadingState(context);
     }
     

@@ -13,8 +13,7 @@ import '../widgets/date_of_birth_widget.dart';
 import '../widgets/gender_selector_widget.dart';
 import '../widgets/physical_stats_widget.dart';
 import '../widgets/unit_toggle_widget.dart';
-import '../widgets/climbing_grade_selector_widget.dart';
-import '../../domain/entities/climbing_grade_entity.dart';
+import '../widgets/dual_climbing_grade_selector_widget.dart';
 
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
@@ -33,9 +32,13 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Gender _gender = const Gender.male();
   double _weight = AppDefaults.weightKg;
   double _height = AppDefaults.heightCm;
-  ClimbingType? _climbingType = const ClimbingType.bouldering();
-  String? _climbingScale;
-  String? _climbingGrade;
+  
+  // Dual climbing grades
+  String? _boulderingScale;
+  String? _boulderingGrade;
+  String? _sportClimbingScale;
+  String? _sportClimbingGrade;
+  
 
   final _nameFormKey = GlobalKey<FormState>();
   final _dobFormKey = GlobalKey<FormState>();
@@ -229,7 +232,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ),
             ),
             AppSizedBox.heightXl,
-            const UnitToggleWidget(),
+            const UnitToggleWidget(isOnboarding: true),
           ],
         ),
       ),
@@ -311,27 +314,29 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           children: [
             AppSizedBox.heightLg,
             Text(
-              'Your highest climbing grade',
+              'Your climbing grades',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             AppSizedBox.heightSm,
             Text(
-              'This helps us tailor training to your level.',
+              'Tell us your highest grades in bouldering and sport climbing to help us tailor your training.',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             AppSizedBox.heightXl,
-            ClimbingGradeSelectorWidget(
-              initialClimbingType: _climbingType,
-              initialScale: _climbingScale,
-              initialGrade: _climbingGrade,
-              onClimbingTypeChanged: (type) => setState(() => _climbingType = type),
-              onScaleChanged: (scale) => setState(() => _climbingScale = scale),
-              onGradeChanged: (grade) => setState(() => _climbingGrade = grade),
-              allowUnknown: false, // Consistent with edit mode - no "I don't know" options
+            DualClimbingGradeSelectorWidget(
+              initialBoulderingScale: _boulderingScale,
+              initialBoulderingGrade: _boulderingGrade,
+              initialSportClimbingScale: _sportClimbingScale,
+              initialSportClimbingGrade: _sportClimbingGrade,
+              onBoulderingScaleChanged: (scale) => setState(() => _boulderingScale = scale),
+              onBoulderingGradeChanged: (grade) => setState(() => _boulderingGrade = grade),
+              onSportClimbingScaleChanged: (scale) => setState(() => _sportClimbingScale = scale),
+              onSportClimbingGradeChanged: (grade) => setState(() => _sportClimbingGrade = grade),
+              allowUnknown: false, // No "I don't know" options during onboarding
             ),
             AppSizedBox.heightLg,
           ],
@@ -409,7 +414,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       case 4:
         return _physicalStatsFormKey.currentState?.validate() ?? false;
       case 5:
-        return _climbingType != null; // Must select a climbing type
+        // Must select at least one climbing grade (either bouldering or sport climbing)
+        final hasBoulderingGrade = _boulderingScale != null && _boulderingGrade != null;
+        final hasSportClimbingGrade = _sportClimbingScale != null && _sportClimbingGrade != null;
+        return hasBoulderingGrade || hasSportClimbingGrade;
       default:
         return false;
     }
@@ -445,9 +453,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         height: _height,
         isWeightMetric: isMetric,
         isHeightMetric: isMetric,
-        climbingType: _climbingType,
-        climbingScale: _climbingScale,
-        climbingGrade: _climbingGrade,
+        // Dual climbing grades
+        boulderingScale: _boulderingScale,
+        boulderingGrade: _boulderingGrade,
+        sportClimbingScale: _sportClimbingScale,
+        sportClimbingGrade: _sportClimbingGrade,
       );
       
       LoggerService.info('OnboardingPage: Profile created successfully');

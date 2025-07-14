@@ -18,9 +18,10 @@ class UpdateProfileUsecase {
       context: {
         'user_id': profile.userId,
         'profile_id': profile.id,
-        'climbing_type': profile.climbingType?.displayName,
-        'climbing_scale': profile.climbingScale,
-        'climbing_grade': profile.climbingGrade,
+        'bouldering_scale': profile.boulderingScale,
+        'bouldering_grade': profile.boulderingGrade,
+        'sport_climbing_scale': profile.sportClimbingScale,
+        'sport_climbing_grade': profile.sportClimbingGrade,
         'weight_kg': profile.weightKg,
         'height_cm': profile.heightCm,
       },
@@ -77,8 +78,10 @@ class UpdateProfileUsecase {
           context: {
             'user_id': profile.userId,
             'profile_id': updatedProfile.id,
-            'climbing_type': updatedProfile.climbingType?.displayName,
-            'climbing_grade': updatedProfile.climbingGrade,
+            'bouldering_scale': updatedProfile.boulderingScale,
+            'bouldering_grade': updatedProfile.boulderingGrade,
+            'sport_climbing_scale': updatedProfile.sportClimbingScale,
+            'sport_climbing_grade': updatedProfile.sportClimbingGrade,
           },
         );
         

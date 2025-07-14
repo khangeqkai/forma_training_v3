@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
 import '../../domain/entities/user_profile_entity.dart';
-import '../../domain/entities/climbing_grade_entity.dart';
 
 part 'user_profile_model.freezed.dart';
 part 'user_profile_model.g.dart';
@@ -24,9 +23,11 @@ class UserProfileModel with _$UserProfileModel {
     required String gender,
     @JsonKey(name: 'weight_kg') required double weightKg,
     @JsonKey(name: 'height_cm') required double heightCm,
-    @JsonKey(name: 'climbing_type') String? climbingType,
-    @JsonKey(name: 'climbing_scale') String? climbingScale,
-    @JsonKey(name: 'climbing_grade') String? climbingGrade,
+    // Dual climbing grade fields
+    @JsonKey(name: 'bouldering_scale') String? boulderingScale,
+    @JsonKey(name: 'bouldering_grade') String? boulderingGrade,
+    @JsonKey(name: 'sport_climbing_scale') String? sportClimbingScale,
+    @JsonKey(name: 'sport_climbing_grade') String? sportClimbingGrade,
     @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool) required bool onboardComplete,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
@@ -45,9 +46,11 @@ extension UserProfileModelX on UserProfileModel {
     gender: Gender.fromString(gender),
     weightKg: weightKg,
     heightCm: heightCm,
-    climbingType: climbingType != null ? ClimbingType.fromString(climbingType!) : null,
-    climbingScale: climbingScale,
-    climbingGrade: climbingGrade,
+    // Dual climbing grade fields
+    boulderingScale: boulderingScale,
+    boulderingGrade: boulderingGrade,
+    sportClimbingScale: sportClimbingScale,
+    sportClimbingGrade: sportClimbingGrade,
     onboardComplete: onboardComplete,
     createdAt: createdAt,
     updatedAt: updatedAt,
@@ -61,9 +64,11 @@ extension UserProfileModelX on UserProfileModel {
     gender: entity.gender.value,
     weightKg: entity.weightKg,
     heightCm: entity.heightCm,
-    climbingType: entity.climbingType?.value,
-    climbingScale: entity.climbingScale,
-    climbingGrade: entity.climbingGrade,
+    // Dual climbing grade fields
+    boulderingScale: entity.boulderingScale,
+    boulderingGrade: entity.boulderingGrade,
+    sportClimbingScale: entity.sportClimbingScale,
+    sportClimbingGrade: entity.sportClimbingGrade,
     onboardComplete: entity.onboardComplete,
     createdAt: entity.createdAt,
     updatedAt: entity.updatedAt,
@@ -87,9 +92,11 @@ extension UserProfileModelX on UserProfileModel {
       gender: safeGet<String>('gender') ?? '',
       weightKg: (safeGet<num>('weight_kg') ?? 70.0).toDouble(),
       heightCm: (safeGet<num>('height_cm') ?? 170.0).toDouble(),
-      climbingType: safeGet<String>('climbing_type'),
-      climbingScale: safeGet<String>('climbing_scale'),
-      climbingGrade: safeGet<String>('climbing_grade'),
+      // Dual climbing grade fields
+      boulderingScale: safeGet<String>('bouldering_scale'),
+      boulderingGrade: safeGet<String>('bouldering_grade'),
+      sportClimbingScale: safeGet<String>('sport_climbing_scale'),
+      sportClimbingGrade: safeGet<String>('sport_climbing_grade'),
       onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,
       createdAt: DateTime.parse(safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
       updatedAt: DateTime.parse(safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),

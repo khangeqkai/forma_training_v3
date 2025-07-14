@@ -42,7 +42,7 @@ class GetProfileUsecase {
           context: {
             'user_id': userId,
             'profile_id': profile.id,
-            'has_climbing_data': profile.climbingType != null && profile.climbingGrade != null,
+            'has_climbing_data': profile.boulderingScale != null || profile.sportClimbingScale != null,
             'weight_kg': profile.weightKg,
             'height_cm': profile.heightCm,
           },

@@ -22,10 +22,12 @@ mixin _$UserProfileEntity {
   DateTime get dateOfBirth => throw _privateConstructorUsedError;
   Gender get gender => throw _privateConstructorUsedError;
   double get weightKg => throw _privateConstructorUsedError;
-  double get heightCm => throw _privateConstructorUsedError;
-  ClimbingType? get climbingType => throw _privateConstructorUsedError;
-  String? get climbingScale => throw _privateConstructorUsedError;
-  String? get climbingGrade => throw _privateConstructorUsedError;
+  double get heightCm =>
+      throw _privateConstructorUsedError; // Dual climbing grade fields
+  String? get boulderingScale => throw _privateConstructorUsedError;
+  String? get boulderingGrade => throw _privateConstructorUsedError;
+  String? get sportClimbingScale => throw _privateConstructorUsedError;
+  String? get sportClimbingGrade => throw _privateConstructorUsedError;
   bool get onboardComplete => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
@@ -51,15 +53,15 @@ abstract class $UserProfileEntityCopyWith<$Res> {
       Gender gender,
       double weightKg,
       double heightCm,
-      ClimbingType? climbingType,
-      String? climbingScale,
-      String? climbingGrade,
+      String? boulderingScale,
+      String? boulderingGrade,
+      String? sportClimbingScale,
+      String? sportClimbingGrade,
       bool onboardComplete,
       DateTime createdAt,
       DateTime updatedAt});
 
   $GenderCopyWith<$Res> get gender;
-  $ClimbingTypeCopyWith<$Res>? get climbingType;
 }
 
 /// @nodoc
@@ -84,9 +86,10 @@ class _$UserProfileEntityCopyWithImpl<$Res, $Val extends UserProfileEntity>
     Object? gender = null,
     Object? weightKg = null,
     Object? heightCm = null,
-    Object? climbingType = freezed,
-    Object? climbingScale = freezed,
-    Object? climbingGrade = freezed,
+    Object? boulderingScale = freezed,
+    Object? boulderingGrade = freezed,
+    Object? sportClimbingScale = freezed,
+    Object? sportClimbingGrade = freezed,
     Object? onboardComplete = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -120,17 +123,21 @@ class _$UserProfileEntityCopyWithImpl<$Res, $Val extends UserProfileEntity>
           ? _value.heightCm
           : heightCm // ignore: cast_nullable_to_non_nullable
               as double,
-      climbingType: freezed == climbingType
-          ? _value.climbingType
-          : climbingType // ignore: cast_nullable_to_non_nullable
-              as ClimbingType?,
-      climbingScale: freezed == climbingScale
-          ? _value.climbingScale
-          : climbingScale // ignore: cast_nullable_to_non_nullable
+      boulderingScale: freezed == boulderingScale
+          ? _value.boulderingScale
+          : boulderingScale // ignore: cast_nullable_to_non_nullable
               as String?,
-      climbingGrade: freezed == climbingGrade
-          ? _value.climbingGrade
-          : climbingGrade // ignore: cast_nullable_to_non_nullable
+      boulderingGrade: freezed == boulderingGrade
+          ? _value.boulderingGrade
+          : boulderingGrade // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sportClimbingScale: freezed == sportClimbingScale
+          ? _value.sportClimbingScale
+          : sportClimbingScale // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sportClimbingGrade: freezed == sportClimbingGrade
+          ? _value.sportClimbingGrade
+          : sportClimbingGrade // ignore: cast_nullable_to_non_nullable
               as String?,
       onboardComplete: null == onboardComplete
           ? _value.onboardComplete
@@ -156,20 +163,6 @@ class _$UserProfileEntityCopyWithImpl<$Res, $Val extends UserProfileEntity>
       return _then(_value.copyWith(gender: value) as $Val);
     });
   }
-
-  /// Create a copy of UserProfileEntity
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $ClimbingTypeCopyWith<$Res>? get climbingType {
-    if (_value.climbingType == null) {
-      return null;
-    }
-
-    return $ClimbingTypeCopyWith<$Res>(_value.climbingType!, (value) {
-      return _then(_value.copyWith(climbingType: value) as $Val);
-    });
-  }
 }
 
 /// @nodoc
@@ -188,17 +181,16 @@ abstract class _$$UserProfileEntityImplCopyWith<$Res>
       Gender gender,
       double weightKg,
       double heightCm,
-      ClimbingType? climbingType,
-      String? climbingScale,
-      String? climbingGrade,
+      String? boulderingScale,
+      String? boulderingGrade,
+      String? sportClimbingScale,
+      String? sportClimbingGrade,
       bool onboardComplete,
       DateTime createdAt,
       DateTime updatedAt});
 
   @override
   $GenderCopyWith<$Res> get gender;
-  @override
-  $ClimbingTypeCopyWith<$Res>? get climbingType;
 }
 
 /// @nodoc
@@ -221,9 +213,10 @@ class __$$UserProfileEntityImplCopyWithImpl<$Res>
     Object? gender = null,
     Object? weightKg = null,
     Object? heightCm = null,
-    Object? climbingType = freezed,
-    Object? climbingScale = freezed,
-    Object? climbingGrade = freezed,
+    Object? boulderingScale = freezed,
+    Object? boulderingGrade = freezed,
+    Object? sportClimbingScale = freezed,
+    Object? sportClimbingGrade = freezed,
     Object? onboardComplete = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -257,17 +250,21 @@ class __$$UserProfileEntityImplCopyWithImpl<$Res>
           ? _value.heightCm
           : heightCm // ignore: cast_nullable_to_non_nullable
               as double,
-      climbingType: freezed == climbingType
-          ? _value.climbingType
-          : climbingType // ignore: cast_nullable_to_non_nullable
-              as ClimbingType?,
-      climbingScale: freezed == climbingScale
-          ? _value.climbingScale
-          : climbingScale // ignore: cast_nullable_to_non_nullable
+      boulderingScale: freezed == boulderingScale
+          ? _value.boulderingScale
+          : boulderingScale // ignore: cast_nullable_to_non_nullable
               as String?,
-      climbingGrade: freezed == climbingGrade
-          ? _value.climbingGrade
-          : climbingGrade // ignore: cast_nullable_to_non_nullable
+      boulderingGrade: freezed == boulderingGrade
+          ? _value.boulderingGrade
+          : boulderingGrade // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sportClimbingScale: freezed == sportClimbingScale
+          ? _value.sportClimbingScale
+          : sportClimbingScale // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sportClimbingGrade: freezed == sportClimbingGrade
+          ? _value.sportClimbingGrade
+          : sportClimbingGrade // ignore: cast_nullable_to_non_nullable
               as String?,
       onboardComplete: null == onboardComplete
           ? _value.onboardComplete
@@ -296,9 +293,10 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
       required this.gender,
       required this.weightKg,
       required this.heightCm,
-      this.climbingType,
-      this.climbingScale,
-      this.climbingGrade,
+      this.boulderingScale,
+      this.boulderingGrade,
+      this.sportClimbingScale,
+      this.sportClimbingGrade,
       required this.onboardComplete,
       required this.createdAt,
       required this.updatedAt})
@@ -318,12 +316,15 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
   final double weightKg;
   @override
   final double heightCm;
+// Dual climbing grade fields
   @override
-  final ClimbingType? climbingType;
+  final String? boulderingScale;
   @override
-  final String? climbingScale;
+  final String? boulderingGrade;
   @override
-  final String? climbingGrade;
+  final String? sportClimbingScale;
+  @override
+  final String? sportClimbingGrade;
   @override
   final bool onboardComplete;
   @override
@@ -333,7 +334,7 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
 
   @override
   String toString() {
-    return 'UserProfileEntity(id: $id, userId: $userId, name: $name, dateOfBirth: $dateOfBirth, gender: $gender, weightKg: $weightKg, heightCm: $heightCm, climbingType: $climbingType, climbingScale: $climbingScale, climbingGrade: $climbingGrade, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserProfileEntity(id: $id, userId: $userId, name: $name, dateOfBirth: $dateOfBirth, gender: $gender, weightKg: $weightKg, heightCm: $heightCm, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -351,12 +352,14 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
                 other.weightKg == weightKg) &&
             (identical(other.heightCm, heightCm) ||
                 other.heightCm == heightCm) &&
-            (identical(other.climbingType, climbingType) ||
-                other.climbingType == climbingType) &&
-            (identical(other.climbingScale, climbingScale) ||
-                other.climbingScale == climbingScale) &&
-            (identical(other.climbingGrade, climbingGrade) ||
-                other.climbingGrade == climbingGrade) &&
+            (identical(other.boulderingScale, boulderingScale) ||
+                other.boulderingScale == boulderingScale) &&
+            (identical(other.boulderingGrade, boulderingGrade) ||
+                other.boulderingGrade == boulderingGrade) &&
+            (identical(other.sportClimbingScale, sportClimbingScale) ||
+                other.sportClimbingScale == sportClimbingScale) &&
+            (identical(other.sportClimbingGrade, sportClimbingGrade) ||
+                other.sportClimbingGrade == sportClimbingGrade) &&
             (identical(other.onboardComplete, onboardComplete) ||
                 other.onboardComplete == onboardComplete) &&
             (identical(other.createdAt, createdAt) ||
@@ -375,9 +378,10 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
       gender,
       weightKg,
       heightCm,
-      climbingType,
-      climbingScale,
-      climbingGrade,
+      boulderingScale,
+      boulderingGrade,
+      sportClimbingScale,
+      sportClimbingGrade,
       onboardComplete,
       createdAt,
       updatedAt);
@@ -401,9 +405,10 @@ abstract class _UserProfileEntity extends UserProfileEntity {
       required final Gender gender,
       required final double weightKg,
       required final double heightCm,
-      final ClimbingType? climbingType,
-      final String? climbingScale,
-      final String? climbingGrade,
+      final String? boulderingScale,
+      final String? boulderingGrade,
+      final String? sportClimbingScale,
+      final String? sportClimbingGrade,
       required final bool onboardComplete,
       required final DateTime createdAt,
       required final DateTime updatedAt}) = _$UserProfileEntityImpl;
@@ -422,13 +427,15 @@ abstract class _UserProfileEntity extends UserProfileEntity {
   @override
   double get weightKg;
   @override
-  double get heightCm;
+  double get heightCm; // Dual climbing grade fields
   @override
-  ClimbingType? get climbingType;
+  String? get boulderingScale;
   @override
-  String? get climbingScale;
+  String? get boulderingGrade;
   @override
-  String? get climbingGrade;
+  String? get sportClimbingScale;
+  @override
+  String? get sportClimbingGrade;
   @override
   bool get onboardComplete;
   @override

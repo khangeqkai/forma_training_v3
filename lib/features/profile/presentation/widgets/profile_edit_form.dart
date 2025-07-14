@@ -6,13 +6,13 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
-import '../widgets/climbing_grade_selector_widget.dart';
+import '../providers/profile_providers.dart';
 import '../widgets/name_input_widget.dart';
 
 class ProfileEditForm extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
   final bool isMetricUnits;
-  final Function(String name, double weight, double height, ClimbingType? climbingType, String? climbingScale, String? climbingGrade) onSave;
+  final Function(String name, double weight, double height, String? boulderingScale, String? boulderingGrade, String? sportClimbingScale, String? sportClimbingGrade) onSave;
   final VoidCallback onCancel;
 
   const ProfileEditForm({
@@ -36,9 +36,11 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
   final _feetController = TextEditingController();
   final _inchesController = TextEditingController();
   
-  ClimbingType? _climbingType;
-  String? _climbingScale;
-  String? _climbingGrade;
+  // Dual climbing grades
+  String? _boulderingScale;
+  String? _boulderingGrade;
+  String? _sportClimbingScale;
+  String? _sportClimbingGrade;
 
   @override
   void initState() {
@@ -61,10 +63,11 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
       _inchesController.text = heightImperial.inches.toString();
     }
     
-    // Initialize climbing grade values
-    _climbingType = widget.profile.climbingType;
-    _climbingScale = widget.profile.climbingScale;
-    _climbingGrade = widget.profile.climbingGrade;
+    // Initialize dual climbing grade values
+    _boulderingScale = widget.profile.boulderingScale;
+    _boulderingGrade = widget.profile.boulderingGrade;
+    _sportClimbingScale = widget.profile.sportClimbingScale;
+    _sportClimbingGrade = widget.profile.sportClimbingGrade;
   }
 
   @override
@@ -75,6 +78,11 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
     _feetController.dispose();
     _inchesController.dispose();
     super.dispose();
+  }
+
+  Future<Map<ClimbingType, Map<String, List<String>>>> _loadClimbingGrades() async {
+    final repository = ref.read(climbingGradeRepositoryProvider);
+    return await repository.loadClimbingGrades();
   }
 
   void _handleSave() {
@@ -97,7 +105,7 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
         height = UnitConversionService.feetAndInchesToCm(feet, inches);
       }
 
-      widget.onSave(name, weight, height, _climbingType, _climbingScale, _climbingGrade);
+      widget.onSave(name, weight, height, _boulderingScale, _boulderingGrade, _sportClimbingScale, _sportClimbingGrade);
     }
   }
 
@@ -336,23 +344,175 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Climbing Grade',
+          'Climbing Grades',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.w500,
           ),
         ),
         AppSizedBox.heightSm,
-        ClimbingGradeSelectorWidget(
-          initialClimbingType: _climbingType,
-          initialScale: _climbingScale,
-          initialGrade: _climbingGrade,
-          onClimbingTypeChanged: (type) => setState(() => _climbingType = type),
-          onScaleChanged: (scale) => setState(() => _climbingScale = scale),
-          onGradeChanged: (grade) => setState(() => _climbingGrade = grade),
-          allowUnknown: false, // No "I don't know" option in edit mode
-        ),
+        _buildBoulderingSection(context),
+        AppSizedBox.heightMd,
+        _buildSportClimbingSection(context),
       ],
+    );
+  }
+
+  Widget _buildBoulderingSection(BuildContext context) {
+    final theme = Theme.of(context);
+    
+    return FutureBuilder<Map<ClimbingType, Map<String, List<String>>>>(
+      future: _loadClimbingGrades(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox(
+            height: 60,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        if (snapshot.hasError) {
+          return Text('Error loading climbing grades: ${snapshot.error}');
+        }
+        
+        final gradeData = snapshot.data ?? {};
+        final boulderingScales = gradeData[const ClimbingType.bouldering()]?.keys.toList() ?? [];
+        final boulderingGrades = _boulderingScale != null 
+            ? (gradeData[const ClimbingType.bouldering()]?[_boulderingScale] ?? [])
+            : <String>[];
+        
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Bouldering Grade (Optional)',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            AppSizedBox.heightSm,
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: boulderingScales.contains(_boulderingScale) ? _boulderingScale : null,
+                    decoration: const InputDecoration(
+                      hintText: 'Scale',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: boulderingScales
+                        .map((scale) => DropdownMenuItem(
+                              value: scale,
+                              child: Text(scale),
+                        ))
+                    .toList(),
+                onChanged: (scale) => setState(() {
+                  _boulderingScale = scale;
+                  _boulderingGrade = null; // Reset grade when scale changes
+                }),
+              ),
+            ),
+                AppSizedBox.widthMd,
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: boulderingGrades.contains(_boulderingGrade) ? _boulderingGrade : null,
+                    decoration: const InputDecoration(
+                      hintText: 'Grade',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: boulderingGrades
+                        .map((grade) => DropdownMenuItem(
+                              value: grade,
+                              child: Text(grade),
+                            ))
+                        .toList(),
+                    onChanged: (grade) => setState(() => _boulderingGrade = grade),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSportClimbingSection(BuildContext context) {
+    final theme = Theme.of(context);
+    
+    return FutureBuilder<Map<ClimbingType, Map<String, List<String>>>>(
+      future: _loadClimbingGrades(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox(
+            height: 60,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        
+        if (snapshot.hasError) {
+          return Text('Error loading climbing grades: ${snapshot.error}');
+        }
+        
+        final gradeData = snapshot.data ?? {};
+        final sportClimbingScales = gradeData[const ClimbingType.sportClimbing()]?.keys.toList() ?? [];
+        final sportClimbingGrades = _sportClimbingScale != null 
+            ? (gradeData[const ClimbingType.sportClimbing()]?[_sportClimbingScale] ?? [])
+            : <String>[];
+        
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sport Climbing Grade (Optional)',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            AppSizedBox.heightSm,
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: sportClimbingScales.contains(_sportClimbingScale) ? _sportClimbingScale : null,
+                    decoration: const InputDecoration(
+                      hintText: 'Scale',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: sportClimbingScales
+                        .map((scale) => DropdownMenuItem(
+                              value: scale,
+                          child: Text(scale),
+                        ))
+                    .toList(),
+                onChanged: (scale) => setState(() {
+                  _sportClimbingScale = scale;
+                  _sportClimbingGrade = null; // Reset grade when scale changes
+                }),
+              ),
+            ),
+                AppSizedBox.widthMd,
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: sportClimbingGrades.contains(_sportClimbingGrade) ? _sportClimbingGrade : null,
+                    decoration: const InputDecoration(
+                      hintText: 'Grade',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: sportClimbingGrades
+                        .map((grade) => DropdownMenuItem(
+                              value: grade,
+                              child: Text(grade),
+                            ))
+                        .toList(),
+                    onChanged: (grade) => setState(() => _sportClimbingGrade = grade),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 

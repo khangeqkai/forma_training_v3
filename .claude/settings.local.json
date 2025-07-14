@@ -22,7 +22,9 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter build apk --debug\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/presentation/widgets/climbing_grade_selector_widget.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/presentation/widgets/\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/presentation/widgets/\")",
+      "Bash(dart run:*)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze --no-congratulate\")"
     ],
     "deny": []
   }
