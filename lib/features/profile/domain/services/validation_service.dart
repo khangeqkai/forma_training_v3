@@ -1,0 +1,148 @@
+import '../entities/user_profile_entity.dart';
+
+/// Service for validating onboarding form data
+/// Contains all business rules for form validation
+class ValidationService {
+  /// Validates if the full name is valid
+  static String? validateFullName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your full name';
+    }
+    
+    if (value.trim().length < 2) {
+      return 'Name must be at least 2 characters long';
+    }
+    
+    if (value.trim().length > 50) {
+      return 'Name must be less than 50 characters';
+    }
+    
+    // Check for valid name characters (letters, spaces, hyphens, apostrophes)
+    final nameRegex = RegExp(r"^[a-zA-Z\s\-']+$");
+    if (!nameRegex.hasMatch(value.trim())) {
+      return 'Please enter a valid name';
+    }
+    
+    return null;
+  }
+
+  /// Validates if the birth date is valid
+  static String? validateBirthDate(DateTime? birthDate) {
+    if (birthDate == null) {
+      return 'Please select your birth date';
+    }
+    
+    final now = DateTime.now();
+    final minAge = DateTime(now.year - 120, now.month, now.day);
+    final maxAge = DateTime(now.year - 13, now.month, now.day);
+    
+    if (birthDate.isBefore(minAge)) {
+      return 'Please enter a valid birth date';
+    }
+    
+    if (birthDate.isAfter(maxAge)) {
+      return 'You must be at least 13 years old';
+    }
+    
+    if (birthDate.isAfter(now)) {
+      return 'Birth date cannot be in the future';
+    }
+    
+    return null;
+  }
+
+  /// Validates if the gender is selected
+  static String? validateGender(Gender? gender) {
+    if (gender == null) {
+      return 'Please select your gender';
+    }
+    return null;
+  }
+
+  /// Validates if the height is valid
+  static String? validateHeight(double? height, {bool isMetric = true}) {
+    if (height == null) {
+      return 'Please enter your height';
+    }
+    
+    if (isMetric) {
+      // Height in centimeters
+      if (height < 100 || height > 250) {
+        return 'Please enter a valid height (100-250 cm)';
+      }
+    } else {
+      // Height in centimeters (converted from feet/inches)
+      if (height < 121.92 || height > 243.84) { // 4'0" to 8'0"
+        return 'Please enter a valid height (4\'0" - 8\'0")';
+      }
+    }
+    
+    return null;
+  }
+
+  /// Validates if the weight is valid
+  static String? validateWeight(double? weight, {bool isMetric = true}) {
+    if (weight == null) {
+      return 'Please enter your weight';
+    }
+    
+    if (isMetric) {
+      // Weight in kilograms
+      if (weight < 30 || weight > 300) {
+        return 'Please enter a valid weight (30-300 kg)';
+      }
+    } else {
+      // Weight in kilograms (converted from pounds)
+      if (weight < 13.6 || weight > 136.1) { // 30-300 lbs
+        return 'Please enter a valid weight (30-300 lbs)';
+      }
+    }
+    
+    return null;
+  }
+
+  /// Validates if the climbing grade selection is valid
+  static String? validateClimbingGrade(String? scale, String? grade) {
+    if (scale == null || grade == null) {
+      return null; // Climbing grades are optional
+    }
+    
+    if (scale.isEmpty || grade.isEmpty) {
+      return 'Please select both scale and grade';
+    }
+    
+    return null;
+  }
+
+  /// Validates if the complete onboarding form is valid
+  static bool isOnboardingFormValid({
+    required String? fullName,
+    required DateTime? birthDate,
+    required Gender? gender,
+    required double? height,
+    required double? weight,
+    String? boulderingScale,
+    String? boulderingGrade,
+    String? sportClimbingScale,
+    String? sportClimbingGrade,
+    bool isMetric = true,
+  }) {
+    // Required fields validation
+    if (validateFullName(fullName) != null) return false;
+    if (validateBirthDate(birthDate) != null) return false;
+    if (validateGender(gender) != null) return false;
+    if (validateHeight(height, isMetric: isMetric) != null) return false;
+    if (validateWeight(weight, isMetric: isMetric) != null) return false;
+    
+    // Optional climbing grades validation
+    if (boulderingScale != null && boulderingGrade != null) {
+      if (validateClimbingGrade(boulderingScale, boulderingGrade) != null) return false;
+    }
+    
+    if (sportClimbingScale != null && sportClimbingGrade != null) {
+      if (validateClimbingGrade(sportClimbingScale, sportClimbingGrade) != null) return false;
+    }
+    
+    return true;
+  }
+}

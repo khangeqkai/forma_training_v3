@@ -14,6 +14,7 @@ import '../../domain/usecases/create_profile_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/check_onboarding_complete_usecase.dart';
+import '../../domain/usecases/get_climbing_grades_usecase.dart';
 
 part 'profile_providers.g.dart';
 
@@ -76,4 +77,10 @@ ClimbingGradeDataSource climbingGradeDataSource(Ref ref) {
 ClimbingGradeRepository climbingGradeRepository(Ref ref) {
   final dataSource = ref.watch(climbingGradeDataSourceProvider);
   return ClimbingGradeRepositoryImpl(dataSource: dataSource);
+}
+
+@riverpod
+GetClimbingGradesUseCase getClimbingGradesUseCase(Ref ref) {
+  final repository = ref.watch(climbingGradeRepositoryProvider);
+  return GetClimbingGradesUseCase(repository);
 }

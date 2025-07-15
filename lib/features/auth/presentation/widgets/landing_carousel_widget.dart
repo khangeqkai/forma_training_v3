@@ -318,7 +318,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
               Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.655),
               Theme.of(context).colorScheme.primaryContainer,
             ],
-            stops: [0.0, 0.657, 0.816, 1.0],
+            stops: const [0.0, 0.657, 0.816, 1.0],
           ),
         ),
       ),
@@ -344,7 +344,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                 Colors.transparent,
                 Theme.of(context).colorScheme.primaryContainer,
               ],
-              stops: [0.726, 1.0],
+              stops: const [0.726, 1.0],
             ),
           ),
         ),
@@ -365,7 +365,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             Theme.of(context).colorScheme.secondaryContainer, // Pink equivalent
             Theme.of(context).colorScheme.primaryContainer, // Dark at bottom
           ],
-          stops: [0.0, 0.3, 0.7, 1.0],
+          stops: const [0.0, 0.3, 0.7, 1.0],
         ),
       ),
       child: Container(
@@ -378,7 +378,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
               Colors.transparent,
               const Color(0xFF000000).withValues(alpha: 0.3),
             ],
-            stops: [0.0, 0.6, 1.0],
+            stops: const [0.0, 0.6, 1.0],
           ),
         ),
       ),

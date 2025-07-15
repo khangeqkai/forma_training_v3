@@ -199,5 +199,25 @@ final climbingGradeRepositoryProvider =
 // ignore: unused_element
 typedef ClimbingGradeRepositoryRef
     = AutoDisposeProviderRef<ClimbingGradeRepository>;
+String _$getClimbingGradesUseCaseHash() =>
+    r'f33debc4f8ce4bda0152661f3b61688a1c19dc2c';
+
+/// See also [getClimbingGradesUseCase].
+@ProviderFor(getClimbingGradesUseCase)
+final getClimbingGradesUseCaseProvider =
+    AutoDisposeProvider<GetClimbingGradesUseCase>.internal(
+  getClimbingGradesUseCase,
+  name: r'getClimbingGradesUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$getClimbingGradesUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef GetClimbingGradesUseCaseRef
+    = AutoDisposeProviderRef<GetClimbingGradesUseCase>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
