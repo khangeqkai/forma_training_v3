@@ -13,6 +13,7 @@ Systematically scan the Flutter codebase to identify and fix clean architecture 
 
 ### 1. Systematic Architecture Scanning
 **Find violations in this order of priority**:
+- **Files exceeding 550 lines** - immediate refactoring candidates
 - Direct infrastructure access in presentation layer (e.g., Supabase.instance in widgets)
 - Business logic mixed in widgets instead of controllers
 - API calls directly in build() methods
@@ -23,11 +24,20 @@ Systematically scan the Flutter codebase to identify and fix clean architecture 
 
 ### 2. Fix Each Violation Following Clean Architecture
 **For each violation found**:
+- **For files >550 lines**: Extract widgets, functions, services into separate focused files
 - Move business logic to domain layer (entities, use cases)
 - Move data access to data layer through repositories
 - Ensure presentation layer only handles UI and uses controllers
 - Use proper Riverpod patterns (ref.watch() in build, ref.read() in event handlers)
 - Replace hardcoded values with theme/configuration
+
+### 2.1. File Size Refactoring Guidelines
+**When file exceeds 550 lines**:
+- **Extract custom widgets** into separate widget files
+- **Extract utility functions** into service/utility classes
+- **Extract business logic** into use cases or controllers
+- **Extract data models** into separate entity files
+- **Maintain single responsibility** principle per file
 
 ### 3. Documentation & Testing
 **For each fix**:
@@ -45,6 +55,7 @@ Systematically scan the Flutter codebase to identify and fix clean architecture 
 ### 5. Scanning Strategy
 - **Ignore** `/lib/widgets/` and `/lib/models/` (todo feature being removed)
 - **Focus on** `/lib/features/*/presentation/` layers
+- **PRIORITIZE** files with >550 lines for immediate refactoring
 - **Find ONE violation at a time** before moving to next
 - **Provide specific file paths and line numbers**
 
@@ -56,6 +67,7 @@ Systematically scan the Flutter codebase to identify and fix clean architecture 
 5. Updated CLAUDE.md with architecture guidelines if needed
 
 ## Success Criteria
+- **All files under 550 lines** with proper modular structure
 - All presentation layer code follows clean architecture
 - No direct infrastructure access in widgets
 - All business logic in domain layer

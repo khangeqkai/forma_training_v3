@@ -176,6 +176,12 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 
 ## Development Guidelines
 
+### Code Quality Standards
+- **FILE SIZE LIMIT**: Maximum 550 lines per file - refactor into smaller modules when exceeded
+- **REFACTORING PRIORITY**: Actively look for opportunities to extract widgets, functions, or services
+- **MODULAR DESIGN**: Break large files into focused, single-responsibility components
+- **EXTRACTION PATTERNS**: Extract custom widgets, utility functions, and business logic into separate files
+
 ### Clean Architecture Compliance
 - **NO direct infrastructure access** in presentation layer (no `Supabase.instance` in widgets)
 - **NO business logic** in widgets - use controllers and use cases

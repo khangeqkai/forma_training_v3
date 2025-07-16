@@ -1,64 +1,467 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../widgets/lists_page.dart';
-import '../../../../widgets/list_item_dialog.dart';
+import 'package:table_calendar/table_calendar.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/theme_provider.dart'; // Import for spacing tokens
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 
-void _showAddDialog(BuildContext context) async {
-  LoggerService.logUserAction(
-    action: 'add_list_dialog_opened',
-    feature: 'home',
-    context: {'trigger': 'fab_pressed'},
-  );
-  
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return const ListItemDialog();
-    },
-  );
-}
-
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  DateTime _selectedDay = DateTime.now();
+  DateTime _focusedDay = DateTime.now();
+  bool _calendarError = false;
+  final CalendarFormat _calendarFormat = CalendarFormat.week;
+
+  @override
+  void initState() {
+    super.initState();
+    final today = DateTime.now();
+    _focusedDay = today;
+    _selectedDay = today;
+    
+    // Load user profile when widget initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUserProfile();
+    });
+  }
+
+  void _resetCalendar() {
+    if (mounted) {
+      setState(() {
+        _calendarError = false;
+        final today = DateTime.now();
+        _focusedDay = today;
+        _selectedDay = today;
+      });
+    }
+  }
+
+  Future<void> _loadUserProfile() async {
+    try {
+      final currentUser = ref.read(currentUserProvider);
+      if (currentUser != null && mounted) {
+        await ref.read(profileControllerProvider.notifier).getProfile(currentUser.id);
+      }
+    } catch (e) {
+      // Silently handle profile loading errors
+      // User will see default welcome message
+      LoggerService.logUserAction(
+        action: 'profile_load_error',
+        feature: 'home',
+        context: {
+          'error': e.toString(),
+          'fallback': 'default_welcome_message',
+        },
+      );
+    }
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
     LoggerService.logUserAction(
       action: 'page_accessed',
       feature: 'home',
       context: {
-        'page_type': 'main_home_tab',
-        'user_intent': 'view_home',
-        'access_method': 'bottom_navigation',
+        'page_type': 'main_dashboard',
+        'user_intent': 'daily_overview',
+        'feature_status': 'active',
       },
     );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          'Todo Lists',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.primaryContainer, // #282b32
+              Theme.of(context).colorScheme.secondary,        // #443e3b
+            ],
           ),
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-      ),
-      body: const ListsWidget(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          _showAddDialog(context);
-        },
-        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-        foregroundColor: Theme.of(context).colorScheme.primary,
-        tooltip: 'Create List',
-        child: const Icon(Icons.add),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
+                
+                // Header section with welcome and pair device button
+                _buildHeaderSection(context),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
+                
+                // Calendar section
+                _buildCalendarSection(context),
+                
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 
+  Widget _buildHeaderSection(BuildContext context) {
+    try {
+      final profileState = ref.watch(profileControllerProvider);
+      final currentUser = ref.watch(currentUserProvider);
+      
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Welcome message - give it more space
+          Expanded(
+            child: _buildWelcomeMessage(context, profileState, currentUser),
+          ),
+          
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
+          
+          // Pair Device button - fixed width
+          _buildPairDeviceButton(context),
+        ],
+      );
+    } catch (e) {
+      // Fallback header if provider fails
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              'Welcome back!',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          _buildPairDeviceButton(context),
+        ],
+      );
+    }
+  }
+
+  Widget _buildWelcomeMessage(BuildContext context, ProfileState profileState, dynamic currentUser) {
+    String welcomeText;
+    
+    try {
+      if (profileState.isLoading) {
+        welcomeText = 'Welcome back!';
+      } else if (profileState.profile != null && profileState.profile!.name.isNotEmpty) {
+        welcomeText = 'Welcome back ${profileState.profile!.name}!';
+      } else {
+        welcomeText = 'Welcome back!';
+      }
+    } catch (e) {
+      // Fallback to default message if profile access fails
+      welcomeText = 'Welcome back!';
+      LoggerService.logUserAction(
+        action: 'welcome_message_error',
+        feature: 'home',
+        context: {
+          'error': e.toString(),
+          'fallback': 'default_message',
+        },
+      );
+    }
+    
+    return Text(
+      welcomeText,
+      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+        fontWeight: FontWeight.bold,
+        fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.fade,
+    );
+  }
+
+  Widget _buildPairDeviceButton(BuildContext context) {
+    final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
+    
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(
+          ResponsiveUtils.responsiveBorderRadius(context, 35),
+        ),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.bluetooth,
+            color: Theme.of(context).colorScheme.secondaryContainer, // Orange
+            size: ResponsiveUtils.responsiveIconSize(context, 16),
+          ),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          if (!isSmallScreen || ResponsiveUtils.isTablet(context))
+            Text(
+              'Pair Device',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.secondaryContainer, // Orange
+                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCalendarSection(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+          width: 1,
+        ),
+      ),
+      child: _calendarError ? _buildCalendarErrorState(context) : _buildCalendar(context),
+    );
+  }
+
+  Widget _buildCalendarErrorState(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.calendar_today,
+          size: 48,
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Calendar temporarily unavailable',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _resetCalendar,
+          child: Text(
+            'Retry',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCalendar(BuildContext context) {
+    return TableCalendar<dynamic>(
+      firstDay: DateTime.utc(2020, 1, 1),
+      lastDay: DateTime.utc(2030, 12, 31),
+      focusedDay: _focusedDay,
+      selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+      calendarFormat: _calendarFormat,
+      availableCalendarFormats: const {
+        CalendarFormat.week: 'Week',
+      },
+      startingDayOfWeek: StartingDayOfWeek.monday,
+      calendarStyle: CalendarStyle(
+        outsideDaysVisible: false,
+        weekendTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.normal,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.normal,
+        ),
+        holidayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.normal,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.normal,
+        ),
+        defaultTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.normal,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.normal,
+        ),
+        selectedTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          fontWeight: FontWeight.bold,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          fontWeight: FontWeight.bold,
+        ),
+        todayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w600,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        selectedDecoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.2),
+          shape: BoxShape.rectangle,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            width: 1,
+          ),
+        ),
+        todayDecoration: BoxDecoration(
+          color: Colors.transparent,
+          shape: BoxShape.rectangle,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+            width: 1,
+          ),
+        ),
+        defaultDecoration: const BoxDecoration(
+          color: Colors.transparent,
+          shape: BoxShape.rectangle,
+        ),
+        weekendDecoration: const BoxDecoration(
+          color: Colors.transparent,
+          shape: BoxShape.rectangle,
+        ),
+        holidayDecoration: const BoxDecoration(
+          color: Colors.transparent,
+          shape: BoxShape.rectangle,
+        ),
+        cellMargin: const EdgeInsets.all(4),
+      ),
+      headerStyle: HeaderStyle(
+        formatButtonVisible: false,
+        titleCentered: true,
+        leftChevronIcon: Icon(
+          Icons.chevron_left,
+          color: Theme.of(context).colorScheme.primary,
+          size: 24,
+        ),
+        rightChevronIcon: Icon(
+          Icons.chevron_right,
+          color: Theme.of(context).colorScheme.primary,
+          size: 24,
+        ),
+        titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w500,
+          fontSize: 15,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w500,
+          fontSize: 15,
+        ),
+      ),
+      daysOfWeekStyle: DaysOfWeekStyle(
+        weekdayStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+        weekendStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ) ?? TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      ),
+      onDaySelected: (selectedDay, focusedDay) {
+        if (mounted) {
+          try {
+            setState(() {
+              _selectedDay = selectedDay;
+              _focusedDay = focusedDay;
+            });
+            
+            LoggerService.logUserAction(
+              action: 'date_selected',
+              feature: 'calendar',
+              context: {
+                'selected_date': selectedDay.day,
+                'month': selectedDay.month,
+                'year': selectedDay.year,
+              },
+            );
+          } catch (e) {
+            LoggerService.logUserAction(
+              action: 'date_selection_error',
+              feature: 'calendar',
+              context: {'error': e.toString()},
+            );
+            _handleCalendarError();
+          }
+        }
+      },
+      onPageChanged: (focusedDay) {
+        if (mounted) {
+          try {
+            setState(() {
+              _focusedDay = focusedDay;
+            });
+            
+            LoggerService.logUserAction(
+              action: 'calendar_page_changed',
+              feature: 'calendar',
+              context: {
+                'center_date': focusedDay.day,
+                'month': focusedDay.month,
+                'year': focusedDay.year,
+              },
+            );
+          } catch (e) {
+            LoggerService.logUserAction(
+              action: 'page_change_error',
+              feature: 'calendar',
+              context: {'error': e.toString()},
+            );
+            _handleCalendarError();
+          }
+        }
+      },
+    );
+  }
+
+  void _handleCalendarError() {
+    if (mounted) {
+      setState(() {
+        _calendarError = true;
+      });
+    }
+  }
 }
