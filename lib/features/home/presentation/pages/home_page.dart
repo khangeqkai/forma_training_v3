@@ -41,23 +41,20 @@ class HomePage extends ConsumerWidget {
         title: Text(
           'Todo Lists',
           style: TextStyle(
-            color: Theme.of(context).colorScheme.primary, // White text for auth theme
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.primary, // White icons
-        ),
       ),
       body: const ListsWidget(),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           _showAddDialog(context);
         },
-        backgroundColor: Theme.of(context).colorScheme.secondaryContainer, // Orange accent
-        foregroundColor: Theme.of(context).colorScheme.primary, // White icon
+        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+        foregroundColor: Theme.of(context).colorScheme.primary,
         tooltip: 'Create List',
         child: const Icon(Icons.add),
       ),

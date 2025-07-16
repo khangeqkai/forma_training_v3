@@ -49,18 +49,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(
-          'Profile',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary, // White text for auth theme
-          ),
-        ),
+        title: const Text('Profile'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.primary, // White icons
-        ),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -68,7 +60,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppEdgeInsets.md,
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: 96, // Match navigation area height
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

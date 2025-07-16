@@ -6,7 +6,7 @@ part of 'theme_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$lightThemeHash() => r'ab54c865d7b7841703da4901c9c5db01cf0e17a8';
+String _$lightThemeHash() => r'858de26f8fc37d574c638bd6e06727ca8a451d6b';
 
 /// See also [lightTheme].
 @ProviderFor(lightTheme)
@@ -22,7 +22,7 @@ final lightThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef LightThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$darkThemeHash() => r'954cb196a21a61f00f78806e8877f8eccec9c22e';
+String _$darkThemeHash() => r'cee4e3c7d721d55d194d8c5d18afa9fbcc3c805d';
 
 /// See also [darkTheme].
 @ProviderFor(darkTheme)
@@ -38,40 +38,6 @@ final darkThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DarkThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$authLightThemeHash() => r'03077125deb9349e5d2fdbaf492172b407b24070';
-
-/// See also [authLightTheme].
-@ProviderFor(authLightTheme)
-final authLightThemeProvider = AutoDisposeProvider<ThemeData>.internal(
-  authLightTheme,
-  name: r'authLightThemeProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$authLightThemeHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AuthLightThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$authDarkThemeHash() => r'16123e65810e5797457a3a1201d93c30645669f1';
-
-/// See also [authDarkTheme].
-@ProviderFor(authDarkTheme)
-final authDarkThemeProvider = AutoDisposeProvider<ThemeData>.internal(
-  authDarkTheme,
-  name: r'authDarkThemeProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$authDarkThemeHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AuthDarkThemeRef = AutoDisposeProviderRef<ThemeData>;
 String _$isAuthenticationFlowHash() =>
     r'02295f222e2140651546b375f8b230e5208a7533';
 
@@ -90,7 +56,7 @@ final isAuthenticationFlowProvider = AutoDisposeProvider<bool>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef IsAuthenticationFlowRef = AutoDisposeProviderRef<bool>;
-String _$currentLightThemeHash() => r'b3a51ed32aee58a4856e988541be39f300785cfd';
+String _$currentLightThemeHash() => r'5e4a26226d7bbcbbd5a0a8f69f15d42ec439e4b8';
 
 /// See also [currentLightTheme].
 @ProviderFor(currentLightTheme)
@@ -107,7 +73,7 @@ final currentLightThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef CurrentLightThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$currentDarkThemeHash() => r'9e929ed3ba47baa069e5b17c749859b64f4989fd';
+String _$currentDarkThemeHash() => r'a6e8ba0bc94d5a67275686dd4871fb660a3962e5';
 
 /// See also [currentDarkTheme].
 @ProviderFor(currentDarkTheme)

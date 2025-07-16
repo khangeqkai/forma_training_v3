@@ -45,45 +45,33 @@ class ColorSchemeController extends _$ColorSchemeController {
 
 @riverpod
 ThemeData lightTheme(Ref ref) {
-  final scheme = ref.watch(colorSchemeControllerProvider);
-  return FlexThemeData.light(
-    scheme: scheme,
-    useMaterial3: true,
-    fontFamily: 'Montserrat',
-  );
-}
-
-@riverpod
-ThemeData darkTheme(Ref ref) {
-  final scheme = ref.watch(colorSchemeControllerProvider);
-  return FlexThemeData.dark(
-    scheme: scheme,
-    useMaterial3: true,
-    fontFamily: 'Montserrat',
-  );
-}
-
-@riverpod
-ThemeData authLightTheme(Ref ref) {
-  return FlexThemeData.light(
+  final baseTheme = FlexThemeData.light(
     scheme: FlexScheme.custom,
     colors: const FlexSchemeColor(
-      // Auth-specific light theme colors - darker again for better white text contrast
+      // Auth-specific light theme colors - darker for better white text contrast
       primary: Color(0xFFFFFFFF),           // Auth white text/borders
-      primaryContainer: Color(0xFFA3AAB9),  // Darker blue-gray (was #BBC2D1)
-      secondary: Color(0xFFB2A8A1),         // Darker warm beige (was #CAC0B9)
-      secondaryContainer: Color(0xFFFF6B35), // Auth accent orange (unchanged)
+      primaryContainer: Color(0xFFA3AAB9),  // Darker blue-gray gradient start
+      secondary: Color(0xFFB2A8A1),         // Darker warm beige gradient end
+      secondaryContainer: Color(0xFFFF6B35), // Auth accent orange
       tertiary: Color(0xFFFFFFFF),          // Light input backgrounds
       tertiaryContainer: Color(0xFF9A9FA8), // Medium gray for disabled states
     ),
     useMaterial3: true,
     fontFamily: 'Montserrat',
   );
+  
+  // Extend the theme with custom navigation colors
+  return baseTheme.copyWith(
+    colorScheme: baseTheme.colorScheme.copyWith(
+      surface: const Color(0xFF7D7D7D),     // Navigation background
+      onSurface: const Color(0xFFFFFFFF),   // Navigation icons (white)
+    ),
+  );
 }
 
 @riverpod
-ThemeData authDarkTheme(Ref ref) {
-  return FlexThemeData.dark(
+ThemeData darkTheme(Ref ref) {
+  final baseTheme = FlexThemeData.dark(
     scheme: FlexScheme.custom,
     colors: const FlexSchemeColor(
       // Auth-specific dark theme colors (original design)
@@ -97,7 +85,52 @@ ThemeData authDarkTheme(Ref ref) {
     useMaterial3: true,
     fontFamily: 'Montserrat',
   );
+  
+  // Extend the theme with custom navigation colors
+  return baseTheme.copyWith(
+    colorScheme: baseTheme.colorScheme.copyWith(
+      surface: const Color(0xFF7D7D7D),     // Navigation background
+      onSurface: const Color(0xFFFFFFFF),   // Navigation icons (white)
+    ),
+  );
 }
+
+// Note: Auth-specific themes are now integrated into main themes above
+// These can be removed as they're no longer needed
+
+// @riverpod
+// ThemeData authLightTheme(Ref ref) {
+//   return FlexThemeData.light(
+//     scheme: FlexScheme.custom,
+//     colors: const FlexSchemeColor(
+//       primary: Color(0xFFFFFFFF),           // Auth white text/borders
+//       primaryContainer: Color(0xFFA3AAB9),  // Darker blue-gray
+//       secondary: Color(0xFFB2A8A1),         // Darker warm beige
+//       secondaryContainer: Color(0xFFFF6B35), // Auth accent orange
+//       tertiary: Color(0xFFFFFFFF),          // Light input backgrounds
+//       tertiaryContainer: Color(0xFF9A9FA8), // Medium gray for disabled states
+//     ),
+//     useMaterial3: true,
+//     fontFamily: 'Montserrat',
+//   );
+// }
+
+// @riverpod
+// ThemeData authDarkTheme(Ref ref) {
+//   return FlexThemeData.dark(
+//     scheme: FlexScheme.custom,
+//     colors: const FlexSchemeColor(
+//       primary: Color(0xFFFFFFFF),           // Auth white text/borders
+//       primaryContainer: Color(0xFF282b32),  // Auth gradient start (dark blue-gray)
+//       secondary: Color(0xFF443e3b),         // Auth gradient end (dark brown)
+//       secondaryContainer: Color(0xFFFF6B35), // Auth accent orange
+//       tertiary: Color(0xFF000000),          // Dark input backgrounds
+//       tertiaryContainer: Color(0xFF808080), // Auth disabled states
+//     ),
+//     useMaterial3: true,
+//     fontFamily: 'Montserrat',
+//   );
+// }
 
 @riverpod
 bool isAuthenticationFlow(Ref ref) {
@@ -122,16 +155,12 @@ bool isAuthenticationFlow(Ref ref) {
 
 @riverpod
 ThemeData currentLightTheme(Ref ref) {
-  final isAuthFlow = ref.watch(isAuthenticationFlowProvider);
-  return isAuthFlow 
-    ? ref.watch(authLightThemeProvider)  // Custom auth FlexColorScheme
-    : ref.watch(lightThemeProvider);      // User's chosen FlexColorScheme
+  // Now that main themes are auth themes, we can use them consistently
+  return ref.watch(lightThemeProvider);
 }
 
 @riverpod
 ThemeData currentDarkTheme(Ref ref) {
-  final isAuthFlow = ref.watch(isAuthenticationFlowProvider);
-  return isAuthFlow 
-    ? ref.watch(authDarkThemeProvider)   // Custom auth FlexColorScheme  
-    : ref.watch(darkThemeProvider);       // User's chosen FlexColorScheme
+  // Now that main themes are auth themes, we can use them consistently
+  return ref.watch(darkThemeProvider);
 }

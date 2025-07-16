@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
 
 class SchedulePage extends ConsumerWidget {
   const SchedulePage({super.key});
@@ -40,14 +41,14 @@ class SchedulePage extends ConsumerWidget {
               size: 80,
               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
             ),
-            const SizedBox(height: 16),
+            AppSizedBox.heightMd,
             Text(
               'Schedule',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            const SizedBox(height: 8),
+            AppSizedBox.heightSm,
             Text(
               'Coming Soon',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(

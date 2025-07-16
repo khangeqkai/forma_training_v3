@@ -10,6 +10,7 @@ import '../../../schedule/presentation/pages/schedule_page.dart';
 import '../../../social/presentation/pages/social_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
 
 class MainNavigationPage extends ConsumerStatefulWidget {
   const MainNavigationPage({super.key});
@@ -100,6 +101,8 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
     final navigationState = ref.watch(navigationControllerProvider);
     
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true, // Allow body to extend behind bottom nav
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -111,11 +114,25 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
             ],
           ),
         ),
-        child: _getCurrentScreen(navigationState.currentTab),
-      ),
-      bottomNavigationBar: CustomBottomNavigation(
-        currentTab: navigationState.currentTab,
-        onTabSelected: _onTabSelected,
+        child: Stack(
+          children: [
+            // Main content with proper padding to prevent navigation overlap
+            Padding(
+              padding: const EdgeInsets.only(bottom: 96), // Maximum height of bottom area
+              child: _getCurrentScreen(navigationState.currentTab),
+            ),
+            // Bottom navigation positioned closer to bottom
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: AppSpacing.sm, // Centered in 96px area
+              child: CustomBottomNavigation(
+                currentTab: navigationState.currentTab,
+                onTabSelected: _onTabSelected,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

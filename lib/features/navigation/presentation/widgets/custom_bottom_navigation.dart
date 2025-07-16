@@ -25,15 +25,15 @@ class CustomBottomNavigation extends StatelessWidget {
     
     return Container(
       height: containerHeight,
-      margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing, bottom: 34),
+      margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing),
       child: Stack(
         children: [
           // Left section - circular shape
           Positioned(
             left: 0,
-            top: 15,
-            bottom: 15,
+            top: (containerHeight - circularButtonSize) / 2,
             width: circularButtonSize,
+            height: circularButtonSize,
             child: _buildLeftSection(context, colorScheme),
           ),
           
@@ -41,17 +41,17 @@ class CustomBottomNavigation extends StatelessWidget {
           Positioned(
             left: buttonSpacing,
             right: buttonSpacing,
-            top: 0,
-            bottom: 0,
+            top: (containerHeight - (isSmallScreen ? 45.0 : 50.0)) / 2,
+            height: isSmallScreen ? 45.0 : 50.0,
             child: _buildCenterSection(context, colorScheme),
           ),
           
           // Right section - circular shape
           Positioned(
             right: 0,
-            top: 15,
-            bottom: 15,
+            top: (containerHeight - circularButtonSize) / 2,
             width: circularButtonSize,
+            height: circularButtonSize,
             child: _buildRightSection(context, colorScheme),
           ),
         ],
@@ -63,20 +63,20 @@ class CustomBottomNavigation extends StatelessWidget {
     final isSelected = currentTab == AppTab.add;
     
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.15),
-            blurRadius: 5,
-            offset: const Offset(0, 5),
-            spreadRadius: -1,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.shadow.withValues(alpha: 0.1),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+                spreadRadius: 0,
+              ),
+            ],
           ),
-        ],
-      ),
       child: Material(
         color: Colors.transparent,
         shape: const CircleBorder(),
@@ -88,7 +88,7 @@ class CustomBottomNavigation extends StatelessWidget {
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
               color: isSelected 
-                ? colorScheme.onSurface.withValues(alpha: 0.12) 
+                ? colorScheme.onSurface.withValues(alpha: 0.2) 
                 : Colors.transparent,
               shape: BoxShape.circle,
             ),
@@ -126,16 +126,16 @@ class CustomBottomNavigation extends StatelessWidget {
             width: centerWidth,
             height: centerHeight,
             decoration: ShapeDecoration(
-              color: colorScheme.surfaceContainerHighest,
+              color: colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(35), // Original design value
               ),
               shadows: [
                 BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.15),
-                  blurRadius: 5,
-                  offset: const Offset(0, 5),
-                  spreadRadius: -1,
+                  color: colorScheme.shadow.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                  spreadRadius: 0,
                 ),
               ],
             ),
@@ -180,14 +180,14 @@ class CustomBottomNavigation extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
+        color: colorScheme.surface,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.15),
-            blurRadius: 5,
-            offset: const Offset(0, 5),
-            spreadRadius: -1,
+            color: colorScheme.shadow.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+            spreadRadius: 0,
           ),
         ],
       ),
@@ -202,7 +202,7 @@ class CustomBottomNavigation extends StatelessWidget {
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
               color: isSelected 
-                ? colorScheme.onSurface.withValues(alpha: 0.12) 
+                ? colorScheme.onSurface.withValues(alpha: 0.2) 
                 : Colors.transparent,
               shape: BoxShape.circle,
             ),
@@ -250,12 +250,12 @@ class CustomBottomNavigation extends StatelessWidget {
           margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected 
-              ? colorScheme.onSurface.withValues(alpha: 0.12) 
+              ? colorScheme.onSurface.withValues(alpha: 0.2) 
               : Colors.transparent,
             shape: BoxShape.circle,
           ),
           child: Material(
-            color: Colors.transparent,
+            color: colorScheme.surface,
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
@@ -311,12 +311,12 @@ class CustomBottomNavigation extends StatelessWidget {
           margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected 
-              ? colorScheme.onSurface.withValues(alpha: 0.12) 
+              ? colorScheme.onSurface.withValues(alpha: 0.2) 
               : Colors.transparent,
             shape: BoxShape.circle,
           ),
           child: Material(
-            color: Colors.transparent,
+            color: colorScheme.surface,
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
@@ -332,19 +332,12 @@ class CustomBottomNavigation extends StatelessWidget {
                   height: profileSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: isSelected 
-                      ? Border.all(color: colorScheme.onSurface, width: 2)
-                      : Border.all(color: colorScheme.onSurface.withValues(alpha: 0.5), width: 1),
-                    gradient: LinearGradient(
-                      colors: [colorScheme.primary, colorScheme.secondary],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: colorScheme.surface,
                   ),
                   child: Icon(
                     Icons.person,
                     size: profileIconSize,
-                    color: colorScheme.onPrimary.withValues(alpha: 0.9),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
