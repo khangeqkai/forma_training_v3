@@ -3,11 +3,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'navigation_state.freezed.dart';
 
 enum AppTab {
+  add('Add'),
   home('Home'),
-  history('History'),
-  train('Train'),
-  schedule('Schedule'),
-  social('Social');
+  analytics('Analytics'),
+  social('Social'),
+  profile('Profile'),
+  schedule('Schedule');
 
   const AppTab(this.label);
   

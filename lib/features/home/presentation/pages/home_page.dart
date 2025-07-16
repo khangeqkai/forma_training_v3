@@ -262,50 +262,57 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           AppSizedBox.heightSm,
           // Toggle row
-          Row(
-            children: [
-              const SizedBox(width: AppSpacing.xl + AppSpacing.sm), // Align with text above
-              Text(
-                AppStrings.imperial,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: !isMetricUnits 
-                      ? Theme.of(context).colorScheme.primary 
-                      : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
-                  fontWeight: !isMetricUnits ? FontWeight.bold : FontWeight.normal,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: [
+                const SizedBox(width: AppSpacing.lg), // Reduced from xl + sm
+                Flexible(
+                  child: Text(
+                    AppStrings.imperial,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: !isMetricUnits 
+                          ? Theme.of(context).colorScheme.primary 
+                          : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                      fontWeight: !isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
                 ),
-              ),
-              AppSizedBox.widthSm,
-              Switch.adaptive(
-                value: isMetricUnits,
-                onChanged: (value) {
-                  LoggerService.logUserAction(
-                    action: 'unit_system_toggled',
-                    feature: 'home',
-                    context: {
-                      'from_units': isMetricUnits ? 'metric' : 'imperial',
-                      'to_units': value ? 'metric' : 'imperial',
-                      'trigger_location': 'drawer_menu',
-                    },
-                  );
-                  
-                  ref.read(profileControllerProvider.notifier).toggleUnits();
-                },
-                activeThumbColor: Theme.of(context).colorScheme.primary,
-                inactiveThumbColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
-                inactiveTrackColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.2),
-              ),
-              AppSizedBox.widthSm,
-              Text(
-                AppStrings.metric,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: isMetricUnits 
-                      ? Theme.of(context).colorScheme.primary 
-                      : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
-                  fontWeight: isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                const SizedBox(width: AppSpacing.xs), // Reduced from sm
+                Switch.adaptive(
+                  value: isMetricUnits,
+                  onChanged: (value) {
+                    LoggerService.logUserAction(
+                      action: 'unit_system_toggled',
+                      feature: 'home',
+                      context: {
+                        'from_units': isMetricUnits ? 'metric' : 'imperial',
+                        'to_units': value ? 'metric' : 'imperial',
+                        'trigger_location': 'drawer_menu',
+                      },
+                    );
+                    
+                    ref.read(profileControllerProvider.notifier).toggleUnits();
+                  },
+                  activeThumbColor: Theme.of(context).colorScheme.primary,
+                  inactiveThumbColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                  inactiveTrackColor: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.2),
                 ),
-              ),
-              const Spacer(),
-            ],
+                const SizedBox(width: AppSpacing.xs), // Reduced from sm
+                Flexible(
+                  child: Text(
+                    AppStrings.metric,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: isMetricUnits 
+                          ? Theme.of(context).colorScheme.primary 
+                          : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.6),
+                      fontWeight: isMetricUnits ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
           ),
         ],
       ),

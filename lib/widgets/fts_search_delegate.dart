@@ -39,7 +39,7 @@ class FtsSearchDelegate extends SearchDelegate {
           return ListView.builder(
             itemBuilder: (context, index) {
               return ListTile(
-                title: Text(snapshot.data?[index].name),
+                title: Text(snapshot.data?[index]['name'] ?? ''),
                 onTap: () {
                   close(context, null);
                 },
@@ -58,8 +58,6 @@ class FtsSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    NavigatorState navigator = Navigator.of(context);
-
     return FutureBuilder<List>(
       future: _search(),
       builder: (context, snapshot) {
@@ -69,9 +67,11 @@ class FtsSearchDelegate extends SearchDelegate {
               return ListTile(
                 title: Text(snapshot.data?[index]['name'] ?? ''),
                 onTap: () async {
+                  if (!context.mounted) return;
                   TodoList list =
                       await TodoList.find(snapshot.data![index]['id']);
-                  navigator.push(MaterialPageRoute(
+                  if (!context.mounted) return;
+                  Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) => TodoListPage(list: list),
                   ));
                 },
