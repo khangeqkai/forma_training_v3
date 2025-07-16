@@ -23,8 +23,19 @@ class ProfileEditPage extends ConsumerWidget {
     final profileState = ref.watch(profileControllerProvider);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Edit Profile'),
+        title: Text(
+          'Edit Profile',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.primary, // White text for auth theme
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.primary, // White back button
+        ),
       ),
       body: profileState.profile == null
           ? Center(

@@ -20,8 +20,19 @@ class HelpSupportPage extends ConsumerWidget {
     );
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Help & Support'),
+        title: Text(
+          'Help & Support',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.primary, // White text for auth theme
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.primary, // White back button
+        ),
       ),
       body: SingleChildScrollView(
         padding: AppEdgeInsets.md,

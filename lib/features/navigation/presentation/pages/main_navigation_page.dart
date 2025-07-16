@@ -100,7 +100,19 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
     final navigationState = ref.watch(navigationControllerProvider);
     
     return Scaffold(
-      body: _getCurrentScreen(navigationState.currentTab),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.primaryContainer, // Auth gradient start
+              Theme.of(context).colorScheme.secondary,        // Auth gradient end
+            ],
+          ),
+        ),
+        child: _getCurrentScreen(navigationState.currentTab),
+      ),
       bottomNavigationBar: CustomBottomNavigation(
         currentTab: navigationState.currentTab,
         onTabSelected: _onTabSelected,

@@ -47,9 +47,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final currentUser = ref.watch(currentUserProvider);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(
+          'Profile',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.primary, // White text for auth theme
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         automaticallyImplyLeading: false,
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.primary, // White icons
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
