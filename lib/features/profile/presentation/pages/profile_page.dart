@@ -1,12 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../controllers/profile_controller.dart';
+import '../widgets/profile_info_card.dart';
+import '../widgets/profile_menu_list_widget.dart';
+import 'profile_edit_page.dart';
 
-class ProfilePage extends ConsumerWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends ConsumerState<ProfilePage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadProfile();
+    });
+  }
+
+  void _loadProfile() {
+    final currentUser = ref.read(currentUserProvider);
+    if (currentUser != null) {
+      ref.read(profileControllerProvider.notifier).getProfile(currentUser.id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     LoggerService.logUserAction(
       action: 'page_accessed',
       feature: 'profile',
@@ -17,32 +43,172 @@ class ProfilePage extends ConsumerWidget {
       },
     );
 
+    final profileState = ref.watch(profileControllerProvider);
+    final currentUser = ref.watch(currentUserProvider);
+
     return Scaffold(
-      body: Center(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        automaticallyImplyLeading: false,
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _loadProfile();
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: AppEdgeInsets.md,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (profileState.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: AppEdgeInsets.xl,
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (profileState.error != null)
+                _buildErrorWidget(profileState.error!)
+              else if (profileState.profile != null)
+                ProfileInfoCard(
+                  profile: profileState.profile!,
+                  isMetricUnits: profileState.isMetricUnits,
+                  onEdit: () => _handleEditProfile(),
+                )
+              else if (currentUser != null)
+                _buildNoProfileWidget()
+              else
+                _buildNotSignedInWidget(),
+              
+              AppSizedBox.heightLg,
+              const ProfileMenuListWidget(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorWidget(String error) {
+    return Card(
+      margin: AppEdgeInsets.md,
+      child: Padding(
+        padding: AppEdgeInsets.md,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.person_outline,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+              Icons.error_outline,
+              size: 48,
+              color: Theme.of(context).colorScheme.error,
             ),
-            const SizedBox(height: 16),
+            AppSizedBox.heightMd,
             Text(
-              'Profile',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              'Error loading profile',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
-            const SizedBox(height: 8),
+            AppSizedBox.heightSm,
             Text(
-              'Profile content will be here',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+              error,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
               ),
+              textAlign: TextAlign.center,
+            ),
+            AppSizedBox.heightMd,
+            ElevatedButton(
+              onPressed: _loadProfile,
+              child: const Text('Retry'),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNoProfileWidget() {
+    return Card(
+      margin: AppEdgeInsets.md,
+      child: Padding(
+        padding: AppEdgeInsets.md,
+        child: Column(
+          children: [
+            Icon(
+              Icons.person_add_outlined,
+              size: 48,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            AppSizedBox.heightMd,
+            Text(
+              'Complete Your Profile',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            AppSizedBox.heightSm,
+            Text(
+              'Set up your profile to track your climbing progress',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            AppSizedBox.heightMd,
+            ElevatedButton(
+              onPressed: _handleEditProfile,
+              child: const Text('Set Up Profile'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotSignedInWidget() {
+    return Card(
+      margin: AppEdgeInsets.md,
+      child: Padding(
+        padding: AppEdgeInsets.md,
+        child: Column(
+          children: [
+            Icon(
+              Icons.login_outlined,
+              size: 48,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            AppSizedBox.heightMd,
+            Text(
+              'Sign In Required',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            AppSizedBox.heightSm,
+            Text(
+              'Please sign in to access your profile',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _handleEditProfile() {
+    LoggerService.logUserAction(
+      action: 'edit_profile',
+      feature: 'profile',
+      context: {
+        'access_method': 'profile_page',
+        'trigger': 'edit_button',
+      },
+    );
+    
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ProfileEditPage(),
       ),
     );
   }
