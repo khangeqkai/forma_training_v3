@@ -1,20 +1,28 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/errors/failures.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/usecases/filter_and_sort_devices_usecase.dart';
-import '../providers/device_providers.dart';
 import '../../core/ble_constants.dart';
+import 'managers/ble_permission_manager.dart';
+import 'managers/ble_device_scan_manager.dart';
+import 'managers/ble_device_connection_manager.dart';
+import 'managers/ble_connection_monitoring_manager.dart';
+import 'managers/ble_error_handler.dart';
+import 'managers/ble_connection_retry_manager.dart';
+import 'managers/ble_operation_executor.dart';
 
 part 'device_controller.g.dart';
 
 @riverpod
 class DeviceController extends _$DeviceController {
-  StreamSubscription? _scanSubscription;
-  final Map<String, StreamSubscription> _connectionSubscriptions = {};
-  Timer? _reconnectTimer;
+  late final BlePermissionManager _permissionManager;
+  late final BleDeviceScanManager _scanManager;
+  late final BleDeviceConnectionManager _connectionManager;
+  late final BleConnectionMonitoringManager _monitoringManager;
+  late final BleConnectionRetryManager _retryManager;
+  late final BleOperationExecutor _operationExecutor;
 
   @override
   DeviceConnectionState build() {
@@ -24,49 +32,39 @@ class DeviceController extends _$DeviceController {
       dispose();
     });
     
+    _initializeManagers();
     _initializeController();
     return const DeviceConnectionState();
   }
 
+  void _initializeManagers() {
+    _permissionManager = BlePermissionManager(ref);
+    _scanManager = BleDeviceScanManager(ref);
+    _connectionManager = BleDeviceConnectionManager(ref);
+    _monitoringManager = BleConnectionMonitoringManager(ref);
+    _retryManager = BleConnectionRetryManager();
+    _operationExecutor = BleOperationExecutor();
+  }
+
   void _initializeController() {
     LoggerService.info('DeviceController: Initializing controller');
-    // Check initial Bluetooth state and permissions
     _checkInitialState();
   }
 
   Future<void> _checkInitialState() async {
     LoggerService.info('DeviceController: Checking initial Bluetooth and permissions state');
     
-    final scanUsecase = ref.read(scanForDevicesUsecaseProvider);
-    
-    // Check Bluetooth enabled
-    final bluetoothResult = await scanUsecase.checkBluetoothEnabled();
-    final isBluetoothEnabled = bluetoothResult.fold(
-      (failure) => false,
-      (enabled) => enabled,
-    );
-
-    // Check location permission (Android requirement)
-    final locationResult = await scanUsecase.checkLocationPermission();
-    final hasLocationPermission = locationResult.fold(
-      (failure) => false,
-      (granted) => granted,
-    );
-
-    // Check Bluetooth permissions
-    final bluetoothPermissionsResult = await scanUsecase.checkBluetoothPermissions();
-    final hasBluetoothPermission = bluetoothPermissionsResult.fold(
-      (failure) => false,
-      (granted) => granted,
-    );
-
-    state = state.copyWith(
-      isBluetoothEnabled: isBluetoothEnabled,
-      hasLocationPermission: hasLocationPermission,
-      hasBluetoothPermission: hasBluetoothPermission,
-    );
-
-    LoggerService.info('DeviceController: Initial state - BT: $isBluetoothEnabled, Location: $hasLocationPermission, BT Perms: $hasBluetoothPermission');
+    try {
+      final permissions = await _permissionManager.checkInitialState();
+      
+      state = state.copyWith(
+        isBluetoothEnabled: permissions['isBluetoothEnabled'] ?? false,
+        hasLocationPermission: permissions['hasLocationPermission'] ?? false,
+        hasBluetoothPermission: permissions['hasBluetoothPermission'] ?? false,
+      );
+    } catch (error) {
+      LoggerService.error('DeviceController: Error checking initial state - $error');
+    }
   }
 
   Future<void> startScan({Duration? timeout}) async {
@@ -77,9 +75,8 @@ class DeviceController extends _$DeviceController {
       return;
     }
 
-    // Add timeout wrapper for the entire scan operation
     try {
-      await _executeWithTimeout(
+      await _operationExecutor.executeWithTimeout(
         () => _performScan(timeout),
         timeout ?? BleConstants.scanTimeout,
         'Scan operation timed out',
@@ -90,97 +87,65 @@ class DeviceController extends _$DeviceController {
         isLoading: false,
         isScanning: false,
         scanState: BleScanState.error,
-        error: _getErrorMessage(error),
+        error: BleErrorHandler.getErrorMessage(error),
       );
     }
   }
 
   Future<void> _performScan(Duration? timeout) async {
-    state = state.copyWith(
-      isLoading: true,
-      error: null,
-      scanState: BleScanState.scanning,
-      isScanning: true,
-      discoveredDevices: [],
-      lastScanTime: DateTime.now(),
-    );
-
-    try {
-      // Check and request permissions first
-      final permissionsReady = await _ensurePermissions();
-      if (!permissionsReady) {
-        state = state.copyWith(
-          isLoading: false,
-          isScanning: false,
-          scanState: BleScanState.error,
-          error: 'Required permissions not granted. Please enable Bluetooth and location permissions.',
-        );
-        return;
-      }
-
-      final scanUsecase = ref.read(scanForDevicesUsecaseProvider);
-      
-      // Start listening to scan results
-      _scanSubscription?.cancel();
-      _scanSubscription = scanUsecase.call(timeout: timeout ?? BleConstants.scanTimeout)
-          .listen(
-            (devices) {
-              LoggerService.info('DeviceController: Received ${devices.length} devices from scan');
-              
-              if (devices.isNotEmpty) {
-                state = state.copyWith(
-                  discoveredDevices: devices,
-                  scanState: BleScanState.found,
-                  isLoading: false,
-                );
-              }
-            },
-            onError: (error) {
-              LoggerService.error('DeviceController: Scan error - $error');
-              state = state.copyWith(
-                isLoading: false,
-                isScanning: false,
-                scanState: BleScanState.error,
-                error: _getErrorMessage(error),
-              );
-            },
-            onDone: () {
-              LoggerService.info('DeviceController: Scan completed');
-              state = state.copyWith(
-                isLoading: false,
-                isScanning: false,
-                scanState: state.discoveredDevices.isNotEmpty ? BleScanState.found : BleScanState.idle,
-              );
-            },
-          );
-
-      // Set timeout for scan completion
-      Timer(timeout ?? BleConstants.scanTimeout, () {
-        if (state.isScanning) {
-          stopScan();
-        }
-      });
-
-    } catch (error) {
-      LoggerService.error('DeviceController: Error starting scan - $error');
+    // Check and request permissions first
+    final permissionsReady = await _permissionManager.ensurePermissions();
+    if (!permissionsReady) {
       state = state.copyWith(
         isLoading: false,
         isScanning: false,
         scanState: BleScanState.error,
-        error: _getErrorMessage(error),
+        error: 'Required permissions not granted. Please enable Bluetooth and location permissions.',
       );
+      return;
     }
+
+    await _scanManager.startScan(
+      timeout: timeout,
+      onDevicesFound: (devices) {
+        LoggerService.info('DeviceController: Received ${devices.length} devices from scan');
+        
+        if (devices.isNotEmpty) {
+          state = state.copyWith(
+            discoveredDevices: devices,
+            scanState: BleScanState.found,
+            isLoading: false,
+          );
+        }
+      },
+      onError: (error) {
+        LoggerService.error('DeviceController: Scan error - $error');
+        state = state.copyWith(
+          isLoading: false,
+          isScanning: false,
+          scanState: BleScanState.error,
+          error: BleErrorHandler.getErrorMessage(error),
+        );
+      },
+      onScanComplete: () {
+        LoggerService.info('DeviceController: Scan completed');
+        state = state.copyWith(
+          isLoading: false,
+          isScanning: false,
+          scanState: state.discoveredDevices.isNotEmpty ? BleScanState.found : BleScanState.idle,
+        );
+      },
+      updateState: (newState) {
+        state = newState;
+      },
+    );
   }
 
   Future<void> stopScan() async {
     LoggerService.info('DeviceController: Stopping device scan');
     
     try {
-      final scanUsecase = ref.read(scanForDevicesUsecaseProvider);
-      await scanUsecase.stopScan();
-      
-      _scanSubscription?.cancel();
-      _scanSubscription = null;
+      await _scanManager.stopScan();
       
       state = state.copyWith(
         isLoading: false,
@@ -192,7 +157,7 @@ class DeviceController extends _$DeviceController {
     } catch (error) {
       LoggerService.error('DeviceController: Error stopping scan - $error');
       state = state.copyWith(
-        error: _getErrorMessage(error),
+        error: BleErrorHandler.getErrorMessage(error),
       );
     }
   }
@@ -215,45 +180,61 @@ class DeviceController extends _$DeviceController {
       lastConnectionTime: DateTime.now(),
     );
 
-    // Use enhanced error boundary for connection operation
-    await _executeConnectionOperation(
+    await _operationExecutor.executeConnectionOperation(
       'Connection to ${device.name}',
       () => _performConnection(device),
+      onError: (error) {
+        state = state.copyWith(
+          isLoading: false,
+          connectionStep: BleConnectionStep.error,
+          connectingDevice: null,
+          error: error,
+        );
+      },
     );
   }
 
   Future<void> _performConnection(BleDeviceEntity device) async {
-    final connectUsecase = ref.read(connectToDeviceUsecaseProvider);
-    
-    // Start connection
-    final result = await connectUsecase.call(device.id);
-    
-    result.fold(
-      (failure) {
-        LoggerService.error('DeviceController: Connection failed - ${failure.message} (Code: ${failure.code})');
+    await _connectionManager.connectToDevice(
+      device: device,
+      updateState: (newState) {
+        state = newState;
+      },
+      onError: (error) {
+        final failure = BleErrorHandler.getErrorMessage(error);
         
-        // Auto-retry connection for certain errors
-        if (_shouldRetryConnection(failure) && BleConstants.shouldRetry(state.connectionAttempts)) {
+        // Check if we should retry
+        if (BleErrorHandler.shouldRetryConnection(failure as dynamic) && 
+            _retryManager.shouldRetryConnection(
+              failure: failure as dynamic,
+              connectionAttempts: state.connectionAttempts,
+            )) {
           LoggerService.info('DeviceController: Scheduling connection retry (attempt ${state.connectionAttempts + 1})');
-          _scheduleConnectionRetry(device);
+          _retryManager.scheduleConnectionRetry(
+            device: device,
+            connectionAttempts: state.connectionAttempts,
+            onRetry: (device) => connectToDevice(device),
+          );
         } else {
-          // If not retrying, update state to show error
           state = state.copyWith(
             isLoading: false,
             connectionStep: BleConnectionStep.error,
             connectingDevice: null,
-            error: _getConnectionErrorMessage(failure),
+            error: failure,
           );
         }
       },
-      (_) async {
-        LoggerService.info('DeviceController: Successfully connected to ${device.name}');
+      onSuccess: (device) {
+        // Start monitoring connection state FIRST
+        _monitoringManager.startConnectionMonitoring(
+          deviceId: device.id,
+          onDeviceUpdated: _handleDeviceConnectionUpdate,
+          onError: (error) {
+            LoggerService.error('DeviceController: Connection monitoring error - $error');
+          },
+        );
         
-        // Start monitoring connection state FIRST before updating state
-        // This ensures we don't miss any immediate disconnection events
-        _startConnectionMonitoring(device.id);
-        
-        // Update connected devices list using proper immutable pattern
+        // Update connected devices list
         final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
         if (!updatedConnectedDevices.any((d) => d.id == device.id)) {
           updatedConnectedDevices.add(device.copyWith(isConnected: true));
@@ -269,12 +250,9 @@ class DeviceController extends _$DeviceController {
           error: null,
           connectionAttempts: 0, // Reset attempts on successful connection
         );
-        
-        // Device is now ready for use (no authentication required)
       },
     );
   }
-
 
   Future<void> disconnectDevice(BleDeviceEntity device) async {
     LoggerService.info('DeviceController: Disconnecting device ${device.name} (${device.id})');
@@ -285,301 +263,108 @@ class DeviceController extends _$DeviceController {
       connectionStep: BleConnectionStep.disconnecting,
     );
 
-    try {
-      final disconnectUsecase = ref.read(disconnectDeviceUsecaseProvider);
-      
-      final result = await disconnectUsecase.call(device.id);
-      
-      result.fold(
-        (failure) {
-          LoggerService.error('DeviceController: Disconnection failed - ${failure.message} (Code: ${failure.code})');
-          state = state.copyWith(
-            isLoading: false,
-            connectionStep: BleConnectionStep.error,
-            error: _getErrorMessage(failure),
-          );
-        },
-        (_) {
-          LoggerService.info('DeviceController: Successfully disconnected ${device.name}');
-          
-          // Remove from connected devices
-          final updatedConnectedDevices = state.connectedDevices
-              .where((d) => d.id != device.id)
-              .toList();
-          
-          state = state.copyWith(
-            isLoading: false,
-            connectionStep: BleConnectionStep.disconnected,
-            connectedDevices: updatedConnectedDevices,
-            discoveredDevices: [], // Clear discovered devices on disconnect
-            selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
-            error: null,
-          );
-          
-          // Stop monitoring this device
-          _stopConnectionMonitoring(device.id);
-        },
-      );
-      
-    } catch (error) {
-      LoggerService.error('DeviceController: Unexpected disconnection error - $error');
-      state = state.copyWith(
-        isLoading: false,
-        connectionStep: BleConnectionStep.error,
-        error: 'Unexpected error occurred during disconnection: ${error.toString()}',
-      );
-    }
+    await _connectionManager.disconnectDevice(
+      device: device,
+      updateState: (newState) {
+        state = newState;
+      },
+      onError: (error) {
+        state = state.copyWith(
+          isLoading: false,
+          connectionStep: BleConnectionStep.error,
+          error: BleErrorHandler.getErrorMessage(error),
+        );
+      },
+      onSuccess: (device) {
+        // Remove from connected devices
+        final updatedConnectedDevices = state.connectedDevices
+            .where((d) => d.id != device.id)
+            .toList();
+        
+        state = state.copyWith(
+          isLoading: false,
+          connectionStep: BleConnectionStep.disconnected,
+          connectedDevices: updatedConnectedDevices,
+          discoveredDevices: [],
+          selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
+          error: null,
+        );
+        
+        // Stop monitoring this device
+        _monitoringManager.stopConnectionMonitoring(device.id);
+      },
+    );
   }
 
   Future<void> refreshConnectedDevices() async {
     LoggerService.info('DeviceController: Refreshing connected devices');
     
     try {
-      final connectUsecase = ref.read(connectToDeviceUsecaseProvider);
+      final devices = await _connectionManager.getConnectedDevices();
       
-      final result = await connectUsecase.getConnectedDevices();
-      
-      result.fold(
-        (failure) {
-          LoggerService.error('DeviceController: Failed to get connected devices - ${failure.message}');
-        },
-        (devices) {
-          LoggerService.info('DeviceController: Found ${devices.length} connected devices');
-          state = state.copyWith(
-            connectedDevices: devices,
-            connectionStep: devices.isNotEmpty ? BleConnectionStep.connected : BleConnectionStep.disconnected,
-          );
-          
-          // Start monitoring all connected devices
-          LoggerService.info('DeviceController: Starting monitoring for ${devices.length} connected devices');
-          for (final device in devices) {
-            _startConnectionMonitoring(device.id);
-          }
-        },
+      state = state.copyWith(
+        connectedDevices: devices,
+        connectionStep: devices.isNotEmpty ? BleConnectionStep.connected : BleConnectionStep.disconnected,
       );
       
+      // Start monitoring all connected devices
+      _monitoringManager.startMonitoringForAllDevices(
+        devices: devices,
+        onDeviceUpdated: _handleDeviceConnectionUpdate,
+        onError: (error) {
+          LoggerService.error('DeviceController: Connection monitoring error - $error');
+        },
+      );
     } catch (error) {
       LoggerService.error('DeviceController: Error refreshing connected devices - $error');
     }
   }
 
-  Future<bool> _ensurePermissions() async {
-    LoggerService.info('DeviceController: Ensuring all required permissions');
-    
-    final scanUsecase = ref.read(scanForDevicesUsecaseProvider);
-    
-    // Check and enable Bluetooth
-    if (!state.isBluetoothEnabled) {
-      final enableResult = await scanUsecase.enableBluetooth();
-      final bluetoothEnabled = enableResult.fold(
-        (failure) => false,
-        (enabled) => enabled,
-      );
+  void _handleDeviceConnectionUpdate(BleDeviceEntity device) {
+    if (!device.isConnected) {
+      // Device disconnected
+      final updatedConnectedDevices = state.connectedDevices
+          .where((d) => d.id != device.id)
+          .toList();
       
-      if (!bluetoothEnabled) {
-        LoggerService.warning('DeviceController: Failed to enable Bluetooth');
-        return false;
-      }
-      
-      state = state.copyWith(isBluetoothEnabled: true);
-    }
-
-    // Request Bluetooth permissions
-    if (!state.hasBluetoothPermission) {
-      final permissionResult = await scanUsecase.requestBluetoothPermissions();
-      final bluetoothPermissionGranted = permissionResult.fold(
-        (failure) => false,
-        (granted) => granted,
-      );
-      
-      if (!bluetoothPermissionGranted) {
-        LoggerService.warning('DeviceController: Bluetooth permissions not granted');
-        return false;
-      }
-      
-      state = state.copyWith(hasBluetoothPermission: true);
-    }
-
-    // Request location permission (Android requirement)
-    if (!state.hasLocationPermission) {
-      final locationResult = await scanUsecase.requestLocationPermission();
-      final locationPermissionGranted = locationResult.fold(
-        (failure) => false,
-        (granted) => granted,
-      );
-      
-      if (!locationPermissionGranted) {
-        LoggerService.warning('DeviceController: Location permission not granted');
-        return false;
-      }
-      
-      state = state.copyWith(hasLocationPermission: true);
-    }
-
-    LoggerService.info('DeviceController: All permissions ready');
-    return true;
-  }
-
-  void _startConnectionMonitoring(String deviceId) {
-    LoggerService.info('DeviceController: Starting connection monitoring for device $deviceId');
-    
-    // Cancel existing subscription for this device
-    _connectionSubscriptions[deviceId]?.cancel();
-    
-    final statusUsecase = ref.read(getConnectionStatusUsecaseProvider);
-    LoggerService.info('DeviceController: Creating subscription for device $deviceId');
-    
-    _connectionSubscriptions[deviceId] = statusUsecase.call(deviceId).listen(
-      (device) {
-        LoggerService.info('DeviceController: Received connection state update for ${device.name} - connected: ${device.isConnected}');
-        
-        if (!device.isConnected) {
-          // Device disconnected - update state immediately
-          final updatedConnectedDevices = state.connectedDevices
-              .where((d) => d.id != device.id)
-              .toList();
-          
-          // Also update discovered devices to show correct connection status
-          final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
-            if (d.id == device.id) {
-              return d.copyWith(isConnected: false);
-            }
-            return d;
-          }).toList();
-          
-          LoggerService.info('DeviceController: Device ${device.name} disconnected, updating UI state');
-          LoggerService.info('DeviceController: Before update - connected devices: ${state.connectedDevices.length}');
-          LoggerService.info('DeviceController: After update - connected devices: ${updatedConnectedDevices.length}');
-          
-          state = state.copyWith(
-            connectedDevices: updatedConnectedDevices,
-            discoveredDevices: updatedDiscoveredDevices,
-            connectionStep: updatedConnectedDevices.isEmpty ? BleConnectionStep.disconnected : state.connectionStep,
-            selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
-            error: null, // Clear any previous errors
-          );
-          
-          LoggerService.info('DeviceController: State updated successfully');
-        } else {
-          // Device connected - ensure it's in our connected devices list
-          final isAlreadyInList = state.connectedDevices.any((d) => d.id == device.id);
-          if (!isAlreadyInList) {
-            final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
-            updatedConnectedDevices.add(device.copyWith(isConnected: true));
-            
-            // Also update discovered devices to show correct connection status
-            final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
-              if (d.id == device.id) {
-                return d.copyWith(isConnected: true);
-              }
-              return d;
-            }).toList();
-            
-            LoggerService.info('DeviceController: Device ${device.name} connected, adding to UI state');
-            
-            state = state.copyWith(
-              connectedDevices: updatedConnectedDevices,
-              discoveredDevices: updatedDiscoveredDevices,
-              connectionStep: BleConnectionStep.connected,
-            );
-          }
+      final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
+        if (d.id == device.id) {
+          return d.copyWith(isConnected: false);
         }
-      },
-      onError: (error) {
-        LoggerService.error('DeviceController: Connection monitoring error - $error');
-        // Don't stop monitoring on errors, just log them
-      },
-    );
-  }
-
-  void _stopConnectionMonitoring([String? deviceId]) {
-    if (deviceId != null) {
-      LoggerService.info('DeviceController: Stopping connection monitoring for device $deviceId');
-      _connectionSubscriptions[deviceId]?.cancel();
-      _connectionSubscriptions.remove(deviceId);
+        return d;
+      }).toList();
+      
+      state = state.copyWith(
+        connectedDevices: updatedConnectedDevices,
+        discoveredDevices: updatedDiscoveredDevices,
+        connectionStep: updatedConnectedDevices.isEmpty ? BleConnectionStep.disconnected : state.connectionStep,
+        selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
+        error: null,
+      );
     } else {
-      LoggerService.info('DeviceController: Stopping all connection monitoring');
-      for (final subscription in _connectionSubscriptions.values) {
-        subscription.cancel();
+      // Device connected
+      final isAlreadyInList = state.connectedDevices.any((d) => d.id == device.id);
+      if (!isAlreadyInList) {
+        final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
+        updatedConnectedDevices.add(device.copyWith(isConnected: true));
+        
+        final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
+          if (d.id == device.id) {
+            return d.copyWith(isConnected: true);
+          }
+          return d;
+        }).toList();
+        
+        state = state.copyWith(
+          connectedDevices: updatedConnectedDevices,
+          discoveredDevices: updatedDiscoveredDevices,
+          connectionStep: BleConnectionStep.connected,
+        );
       }
-      _connectionSubscriptions.clear();
-    }
-  }
-
-  void _scheduleConnectionRetry(BleDeviceEntity device) {
-    _reconnectTimer?.cancel();
-    
-    // Use exponential backoff for retry delays
-    final retryDelay = BleConstants.getRetryDelay(state.connectionAttempts);
-    
-    LoggerService.info('DeviceController: Scheduling retry in ${retryDelay.inSeconds} seconds');
-    _reconnectTimer = Timer(retryDelay, () {
-      LoggerService.info('DeviceController: Retrying connection to ${device.name}');
-      connectToDevice(device);
-    });
-  }
-
-  bool _shouldRetryConnection(Failure failure) {
-    // Retry for temporary connection issues
-    const retryableCodes = [
-      'connection_timeout',
-      'device_disconnected',
-      'connection_lost',
-      'bluetooth_unavailable',
-    ];
-    
-    return retryableCodes.contains(failure.code);
-  }
-
-  String _getErrorMessage(dynamic error) {
-    if (error is Failure) {
-      return _getConnectionErrorMessage(error);
-    }
-    
-    return 'An unexpected error occurred: ${error.toString()}';
-  }
-
-  String _getConnectionErrorMessage(Failure failure) {
-    LoggerService.debug('DeviceController: Converting failure to user message - Code: ${failure.code}');
-    
-    switch (failure.code) {
-      case 'device_not_found':
-        return 'Device not found. Please scan for devices first, then connect immediately after the device appears in the list.';
-      case 'connection_timeout':
-        return 'Connection timed out. Move closer to the device and try again.';
-      case 'gatt_error':
-        return 'Connection error. The device may be busy or connected to another phone. Try turning the device off and on, then reconnect.';
-      case 'already_connected':
-        return 'Device is already connected to this or another device. Check if it\'s connected elsewhere.';
-      case 'device_disconnected':
-      case 'connection_lost':
-        return 'Device disconnected during connection. Please check the device battery and try again.';
-      case 'disconnection_error':
-        return 'Failed to disconnect device. The device may have already disconnected or is out of range.';
-      case 'disconnection_timeout':
-        return 'Disconnection timed out. The device may be out of range but should disconnect automatically.';
-      case 'bluetooth_disabled':
-      case 'bluetooth_unavailable':
-        return 'Bluetooth is disabled. Please enable Bluetooth in your phone settings.';
-      case 'permission_denied':
-      case 'permission_request_error':
-        return 'Bluetooth permissions required. Please grant all requested permissions in Settings.';
-      case 'scan_error':
-        return 'Failed to scan for devices. Please enable Bluetooth and location services.';
-      case 'device_busy':
-        return 'Device is busy with another connection. Wait a moment and try again.';
-      case 'pairing_failed':
-        return 'Pairing failed. Reset the device if possible and try again.';
-      case 'connection_verification_failed':
-        return 'Connection established but verification failed. The device may have disconnected immediately after connecting.';
-      case 'connection_error':
-      default:
-        return 'Connection failed. Ensure the Forma device is in pairing mode, nearby (within 3 meters), and not connected to another device.';
     }
   }
 
   /// Get filtered and sorted Forma devices using domain logic
-  /// This replaces the business logic that was in the widget
   List<BleDeviceEntity> get filteredDevices {
     final usecase = FilterAndSortDevicesUsecase();
     return usecase.call(state.discoveredDevices);
@@ -600,84 +385,22 @@ class DeviceController extends _$DeviceController {
     state = state.copyWith(selectedDevice: device);
   }
 
-  /// Execute an operation with a timeout
-  Future<T> _executeWithTimeout<T>(
-    Future<T> Function() operation,
-    Duration timeout,
-    String timeoutMessage,
-  ) async {
-    try {
-      return await operation().timeout(
-        timeout,
-        onTimeout: () {
-          throw TimeoutException(timeoutMessage, timeout);
-        },
-      );
-    } on TimeoutException catch (e) {
-      LoggerService.error('DeviceController: Operation timed out: ${e.message}');
-      rethrow;
-    } catch (error) {
-      LoggerService.error('DeviceController: Operation failed: $error');
-      rethrow;
-    }
-  }
-
-  /// Enhanced error boundary for connection operations
-  Future<void> _executeConnectionOperation(
-    String operationName,
-    Future<void> Function() operation,
-    {Duration? timeout}
-  ) async {
-    final operationTimeout = timeout ?? BleConstants.connectionTimeout;
-    
-    try {
-      LoggerService.info('DeviceController: Starting $operationName with ${operationTimeout.inSeconds}s timeout');
-      
-      await _executeWithTimeout(
-        operation,
-        operationTimeout,
-        '$operationName timed out after ${operationTimeout.inSeconds} seconds',
-      );
-      
-      LoggerService.info('DeviceController: $operationName completed successfully');
-    } on TimeoutException catch (e) {
-      LoggerService.error('DeviceController: $operationName timed out: ${e.message}');
-      state = state.copyWith(
-        isLoading: false,
-        connectionStep: BleConnectionStep.error,
-        connectingDevice: null,
-        error: 'Connection timed out. Please try again.',
-      );
-    } catch (error) {
-      LoggerService.error('DeviceController: $operationName failed: $error');
-      state = state.copyWith(
-        isLoading: false,
-        connectionStep: BleConnectionStep.error,
-        connectingDevice: null,
-        error: _getErrorMessage(error),
-      );
-    }
-  }
-
-  /// Enhanced refresh with error handling and timeout
   Future<void> refreshConnectedDevicesWithTimeout() async {
     try {
-      await _executeWithTimeout(
+      await _operationExecutor.executeRefreshOperation(
+        'Refresh connected devices',
         refreshConnectedDevices,
-        const Duration(seconds: 10),
-        'Refresh connected devices timed out',
       );
     } catch (error) {
       LoggerService.error('DeviceController: Refresh connected devices failed: $error');
-      // Don't update state here since this is typically called on init
-      // Just log the error
     }
   }
 
   void dispose() {
     LoggerService.info('DeviceController: Disposing controller');
-    _scanSubscription?.cancel();
-    _stopConnectionMonitoring(); // Stop all connection monitoring
-    _reconnectTimer?.cancel();
+    _scanManager.dispose();
+    _monitoringManager.dispose();
+    _retryManager.dispose();
+    LoggerService.info('DeviceController: Controller disposed successfully');
   }
 }
