@@ -5,6 +5,10 @@ import '../../domain/entities/user_entity.dart';
 import '../../domain/usecases/send_otp_usecase.dart';
 import '../../domain/usecases/verify_otp_usecase.dart';
 import '../../domain/usecases/sign_out_usecase.dart';
+import '../../domain/services/auth_rate_limiter.dart';
+import '../../domain/services/auth_attempt_tracker.dart';
+import '../../domain/services/otp_countdown_manager.dart';
+import '../../domain/services/auth_logger.dart';
 import '../providers/auth_providers.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/services/error_handler.dart';
@@ -18,7 +22,7 @@ class AuthController extends _$AuthController {
   late final SendOtpUsecase _sendOtpUsecase;
   late final VerifyOtpUsecase _verifyOtpUsecase;
   late final SignOutUsecase _signOutUsecase;
-  Timer? _countdownTimer;
+  final OtpCountdownManager _countdownManager = OtpCountdownManager();
   
   @override
   AuthState build() {
@@ -34,32 +38,16 @@ class AuthController extends _$AuthController {
   }
   
   Future<void> sendOtp(String email) async {
-    // Generate correlation ID for this authentication journey
-    final correlationId = LoggerService.generateCorrelationId();
-    LoggerService.setCorrelationId(correlationId);
-    LoggerService.setSessionContext('auth_email', _sanitizeEmail(email));
-    
-    LoggerService.logUserAction(
-      action: 'otp_request_initiated',
-      feature: 'auth',
-      context: {'email': _sanitizeEmail(email)},
-      correlationId: correlationId,
-    );
+    AuthLogger.logOtpRequestInitiated(email);
     
     // Check if user is rate limited
-    if (_isRateLimited()) {
-      final waitTime = _getRateLimitWaitTime();
+    if (AuthRateLimiter.isRateLimited(state)) {
+      final waitTime = AuthRateLimiter.getRateLimitWaitTime(state);
       
-      LoggerService.logBusinessEvent(
-        event: 'rate_limit_enforced',
-        feature: 'auth',
-        result: 'blocked',
-        context: {
-          'email': _sanitizeEmail(email),
-          'wait_time': waitTime,
-          'failed_attempts': state.failedEmailAttempts,
-          'rate_limit_until': state.rateLimitUntil?.toIso8601String(),
-        },
+      AuthRateLimiter.logRateLimitEnforced(
+        email: AuthLogger.sanitizeEmail(email),
+        state: state,
+        waitTime: waitTime,
       );
       
       state = state.copyWith(
@@ -69,16 +57,7 @@ class AuthController extends _$AuthController {
       return;
     }
     
-    LoggerService.logBusinessEvent(
-      event: 'authentication_flow_started',
-      feature: 'auth',
-      result: 'initiated',
-      context: {
-        'email': _sanitizeEmail(email),
-        'step': 'otp_request',
-        'previous_attempts': state.failedEmailAttempts,
-      },
-    );
+    AuthLogger.logAuthenticationFlowStarted(email, state.failedEmailAttempts);
     
     state = state.copyWith(
       isLoading: true, 
@@ -103,28 +82,24 @@ class AuthController extends _$AuthController {
             errorMessage: 'Failed to send OTP',
             error: failure,
             context: {
-              'email': _sanitizeEmail(email),
+              'email': AuthLogger.sanitizeEmail(email),
               'error_code': failure.code,
               'error_message': failure.message,
               'failed_attempts': state.failedEmailAttempts + 1,
             },
           );
           
-          _trackFailedAttempt('email');
+          state = AuthAttemptTracker.trackFailedAttempt(state, 'email');
           
           // Set rate limit for certain errors
           if (failure.code == 'too_many_requests' || failure.code == 'email_rate_limit_exceeded') {
-            _setRateLimit(failure.message);
+            final rateLimitUntil = AuthRateLimiter.setRateLimit(state, failure.message);
+            state = state.copyWith(rateLimitUntil: rateLimitUntil);
             
-            LoggerService.logBusinessEvent(
-              event: 'rate_limit_triggered',
-              feature: 'auth',
-              result: 'rate_limited',
-              context: {
-                'email': _sanitizeEmail(email),
-                'error_code': failure.code,
-                'rate_limit_duration': _getRateLimitWaitTime(),
-              },
+            AuthRateLimiter.logRateLimitTriggered(
+              email: AuthLogger.sanitizeEmail(email),
+              errorCode: failure.code,
+              waitTime: AuthRateLimiter.getRateLimitWaitTime(state),
             );
           }
           
@@ -134,15 +109,7 @@ class AuthController extends _$AuthController {
           );
         },
         (_) {
-          LoggerService.logBusinessEvent(
-            event: 'otp_request_completed',
-            feature: 'auth',
-            result: 'success',
-            context: {
-              'email': _sanitizeEmail(email),
-              'next_step': 'otp_verification',
-            },
-          );
+          AuthLogger.logOtpRequestCompleted(email);
           
           state = state.copyWith(
             isLoading: false,
@@ -161,13 +128,13 @@ class AuthController extends _$AuthController {
         error: e,
         stackTrace: stackTrace,
         context: {
-          'email': _sanitizeEmail(email),
+          'email': AuthLogger.sanitizeEmail(email),
           'operation': 'network_timeout_or_exception',
         },
       );
       
       final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
-      _trackFailedAttempt('email');
+      state = AuthAttemptTracker.trackFailedAttempt(state, 'email');
       state = state.copyWith(
         isLoading: false,
         error: errorMessage,
@@ -188,15 +155,7 @@ class AuthController extends _$AuthController {
       return;
     }
     
-    LoggerService.logUserAction(
-      action: 'otp_verification_attempted',
-      feature: 'auth',
-      context: {
-        'email': _sanitizeEmail(email),
-        'otp_length': otp.length,
-        'failed_attempts': state.failedOtpAttempts,
-      },
-    );
+    AuthLogger.logOtpVerificationAttempted(email, otp, state.failedOtpAttempts);
     
     state = state.copyWith(isLoading: true, error: null);
     
@@ -210,36 +169,20 @@ class AuthController extends _$AuthController {
       
       result.fold(
         (failure) {
-          LoggerService.logBusinessEvent(
-            event: 'otp_verification_failed',
-            feature: 'auth',
-            result: 'failed',
-            context: {
-              'email': _sanitizeEmail(email),
-              'error_code': failure.code,
-              'error_message': failure.message,
-              'failed_attempts': state.failedOtpAttempts + 1,
-              'otp_length': otp.length,
-            },
-          );
+          AuthLogger.logOtpVerificationFailed(email, failure.code, failure.message, state.failedOtpAttempts + 1, otp.length);
           
           // Get error message before incrementing attempts (for accurate count)
           final errorMessage = ErrorHandler.getFailureMessage(failure);
           
           // Track failed attempt after getting the message
-          _trackFailedAttempt('otp');
+          state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
           
           // Log security event for multiple failed attempts
           if (state.failedOtpAttempts >= 3) {
-            LoggerService.logBusinessEvent(
-              event: 'security_multiple_failed_otp_attempts',
-              feature: 'auth',
-              result: 'security_concern',
-              context: {
-                'email': _sanitizeEmail(email),
-                'failed_attempts': state.failedOtpAttempts,
-                'will_reset_flow': state.failedOtpAttempts >= 5,
-              },
+            AuthAttemptTracker.logMultipleFailedAttempts(
+              email: AuthLogger.sanitizeEmail(email),
+              failedAttempts: state.failedOtpAttempts,
+              willResetFlow: state.failedOtpAttempts >= 5,
             );
           }
           
@@ -249,24 +192,9 @@ class AuthController extends _$AuthController {
           );
         },
         (user) {
-          LoggerService.logBusinessEvent(
-            event: 'authentication_completed',
-            feature: 'auth',
-            result: 'success',
-            context: {
-              'user_id': user.id,
-              'user_email': _sanitizeEmail(user.email),
-              'authentication_method': 'otp',
-              'total_otp_attempts': state.failedOtpAttempts + 1,
-              'email_confirmed_at': user.emailConfirmedAt?.toIso8601String(),
-            },
-          );
+          AuthLogger.logAuthenticationCompleted(user, state.failedOtpAttempts + 1);
           
-          // Set user context for subsequent operations
-          LoggerService.setSessionContext('user_id', user.id);
-          LoggerService.setSessionContext('user_email', _sanitizeEmail(user.email));
-          
-          _cancelCountdownTimer();
+          _countdownManager.cancelCountdown();
           state = state.copyWith(
             isLoading: false,
             isAuthenticated: true,
@@ -287,14 +215,14 @@ class AuthController extends _$AuthController {
         error: e,
         stackTrace: stackTrace,
         context: {
-          'email': _sanitizeEmail(email),
+          'email': AuthLogger.sanitizeEmail(email),
           'otp_length': otp.length,
           'operation': 'network_timeout_or_exception',
         },
       );
       
       final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
-      _trackFailedAttempt('otp');
+      state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
       state = state.copyWith(
         isLoading: false,
         error: errorMessage,
@@ -306,14 +234,7 @@ class AuthController extends _$AuthController {
     final userId = state.user?.id;
     final userEmail = state.user?.email;
     
-    LoggerService.logUserAction(
-      action: 'sign_out_initiated',
-      feature: 'auth',
-      context: {
-        'user_id': userId,
-        'user_email': userEmail != null ? _sanitizeEmail(userEmail) : null,
-      },
-    );
+    AuthLogger.logSignOutInitiated(userId, userEmail);
     
     state = state.copyWith(isLoading: true, error: null);
     
@@ -334,7 +255,7 @@ class AuthController extends _$AuthController {
             error: failure,
             context: {
               'user_id': userId,
-              'user_email': userEmail != null ? _sanitizeEmail(userEmail) : null,
+              'user_email': userEmail != null ? AuthLogger.sanitizeEmail(userEmail) : null,
               'error_code': failure.code,
               'error_message': failure.message,
             },
@@ -346,18 +267,9 @@ class AuthController extends _$AuthController {
           );
         },
         (_) {
-          LoggerService.logBusinessEvent(
-            event: 'user_session_ended',
-            feature: 'auth',
-            result: 'success',
-            context: {
-              'user_id': userId,
-              'user_email': userEmail != null ? _sanitizeEmail(userEmail) : null,
-              'last_sign_in_at': state.user?.lastSignInAt?.toIso8601String(),
-            },
-          );
+          AuthLogger.logUserSessionEnded(userId, userEmail, state.user?.lastSignInAt);
           
-          _cancelCountdownTimer();
+          _countdownManager.cancelCountdown();
           
           // Reset profile controller to clear all user data
           // This prevents stale profile data from being accessible after logout
@@ -389,7 +301,7 @@ class AuthController extends _$AuthController {
         stackTrace: stackTrace,
         context: {
           'user_id': userId,
-          'user_email': userEmail != null ? _sanitizeEmail(userEmail) : null,
+          'user_email': userEmail != null ? AuthLogger.sanitizeEmail(userEmail) : null,
         },
       );
       
@@ -402,24 +314,8 @@ class AuthController extends _$AuthController {
   }
   
   void resetToEmailInput() {
-    LoggerService.logUserAction(
-      action: 'auth_flow_reset',
-      feature: 'auth',
-      context: {
-        'current_step': state.currentStep.name,
-        'failed_otp_attempts': state.failedOtpAttempts,
-        'reason': 'user_requested_reset',
-      },
-    );
-    
-    _cancelCountdownTimer();
-    state = state.copyWith(
-      currentStep: AuthStep.emailInput,
-      error: null,
-      otpCountdown: 60,
-      canResendOtp: false,
-      failedOtpAttempts: 0,
-    );
+    state = AuthAttemptTracker.resetToEmailInput(state);
+    _countdownManager.cancelCountdown();
   }
   
   void clearError() {
@@ -428,140 +324,24 @@ class AuthController extends _$AuthController {
   }
   
   void _startOtpCountdown() {
-    LoggerService.info('AuthController: Starting OTP countdown timer');
-    _cancelCountdownTimer(); // Cancel any existing timer
-    
-    state = state.copyWith(otpCountdown: 60, canResendOtp: false);
-    
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      final newCountdown = state.otpCountdown - 1;
-      
-      if (newCountdown <= 0) {
-        LoggerService.info('AuthController: OTP countdown completed');
-        timer.cancel();
-        state = state.copyWith(otpCountdown: 0, canResendOtp: true);
-      } else {
-        state = state.copyWith(otpCountdown: newCountdown);
-      }
-    });
-  }
-  
-  void _cancelCountdownTimer() {
-    if (_countdownTimer != null) {
-      LoggerService.info('AuthController: Cancelling countdown timer');
-      _countdownTimer!.cancel();
-      _countdownTimer = null;
-    }
+    _countdownManager.startCountdown(
+      onStateUpdate: (newState) => state = newState,
+      initialState: state,
+    );
   }
   
   
   
   
   
-  void _trackFailedAttempt(String attemptType) {
-    final now = DateTime.now();
-    
-    if (attemptType == 'otp') {
-      state = state.copyWith(
-        failedOtpAttempts: state.failedOtpAttempts + 1,
-        lastFailedAttemptTime: now,
-      );
-      
-      // Auto-reset OTP after 5 failed attempts
-      if (state.failedOtpAttempts >= 5) {
-        LoggerService.logBusinessEvent(
-          event: 'auth_flow_auto_reset',
-          feature: 'auth',
-          result: 'security_limit_reached',
-          context: {
-            'failed_otp_attempts': state.failedOtpAttempts,
-            'attempt_type': attemptType,
-            'reason': 'too_many_otp_attempts',
-          },
-        );
-        resetToEmailInput();
-      }
-    } else if (attemptType == 'email') {
-      state = state.copyWith(
-        failedEmailAttempts: state.failedEmailAttempts + 1,
-        lastFailedAttemptTime: now,
-      );
-    }
-  }
   
-  bool _isRateLimited() {
-    final rateLimitUntil = state.rateLimitUntil;
-    if (rateLimitUntil == null) return false;
-    
-    return DateTime.now().isBefore(rateLimitUntil);
-  }
   
-  String _getRateLimitWaitTime() {
-    final rateLimitUntil = state.rateLimitUntil;
-    if (rateLimitUntil == null) return 'a few minutes';
-    
-    final remaining = rateLimitUntil.difference(DateTime.now());
-    if (remaining.inMinutes > 0) {
-      final minutes = remaining.inMinutes;
-      return '$minutes minute${minutes > 1 ? 's' : ''}';
-    } else if (remaining.inSeconds > 0) {
-      final seconds = remaining.inSeconds;
-      return '$seconds second${seconds > 1 ? 's' : ''}';
-    }
-    
-    return 'a few seconds';
-  }
   
-  void _setRateLimit(String? errorMessage) {
-    // Try to extract rate limit duration from error message
-    DateTime rateLimitUntil;
-    
-    if (errorMessage?.toLowerCase().contains('minute') == true) {
-      final minutes = _extractNumberFromMessage(errorMessage!, 'minute');
-      rateLimitUntil = DateTime.now().add(Duration(minutes: minutes ?? 5));
-    } else if (errorMessage?.toLowerCase().contains('second') == true) {
-      final seconds = _extractNumberFromMessage(errorMessage!, 'second');
-      rateLimitUntil = DateTime.now().add(Duration(seconds: seconds ?? 60));
-    } else {
-      // Default rate limit based on attempt count
-      final emailAttempts = state.failedEmailAttempts;
-      if (emailAttempts >= 5) {
-        rateLimitUntil = DateTime.now().add(const Duration(minutes: 15));
-      } else if (emailAttempts >= 3) {
-        rateLimitUntil = DateTime.now().add(const Duration(minutes: 5));
-      } else {
-        rateLimitUntil = DateTime.now().add(const Duration(minutes: 2));
-      }
-    }
-    
-    state = state.copyWith(rateLimitUntil: rateLimitUntil);
-  }
   
-  int? _extractNumberFromMessage(String message, String unit) {
-    final pattern = RegExp('(\\d+)\\s*${unit}s?', caseSensitive: false);
-    final match = pattern.firstMatch(message);
-    return match != null ? int.tryParse(match.group(1)!) : null;
-  }
+  
 
   void restoreAuthenticatedUserEntity(UserEntity user) async {
-    LoggerService.logBusinessEvent(
-      event: 'user_session_restored',
-      feature: 'auth',
-      result: 'success',
-      context: {
-        'user_id': user.id,
-        'user_email': _sanitizeEmail(user.email),
-        'email_confirmed_at': user.emailConfirmedAt?.toIso8601String(),
-      },
-    );
-    
-    // Set session context for restored user
-    final correlationId = LoggerService.generateCorrelationId();
-    LoggerService.setCorrelationId(correlationId);
-    LoggerService.setSessionContext('user_id', user.id);
-    LoggerService.setSessionContext('user_email', _sanitizeEmail(user.email));
-    LoggerService.setSessionContext('session_type', 'restored');
-    
+    AuthLogger.logUserSessionRestored(user);
     await _restoreUserEntity(user);
   }
 
@@ -605,18 +385,7 @@ class AuthController extends _$AuthController {
 
   void dispose() {
     LoggerService.info('AuthController: Disposing controller');
-    _cancelCountdownTimer();
+    _countdownManager.dispose();
   }
   
-  String _sanitizeEmail(String email) {
-    if (email.isEmpty) return '[empty]';
-    final parts = email.split('@');
-    if (parts.length != 2) return '[invalid]';
-    final username = parts[0];
-    final domain = parts[1];
-    final maskedUsername = username.length <= 2 
-        ? '*' * username.length 
-        : '${username.substring(0, 2)}${'*' * (username.length - 2)}';
-    return '$maskedUsername@$domain';
-  }
 }
