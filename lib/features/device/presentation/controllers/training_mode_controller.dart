@@ -4,6 +4,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../domain/services/training_session_manager.dart';
+import '../../domain/services/training_data_processor.dart';
+import '../../domain/services/training_ui_manager.dart';
 import '../providers/ble_testing_providers.dart';
 import 'device_controller.dart';
 
@@ -12,7 +15,9 @@ part 'training_mode_controller.g.dart';
 @riverpod
 class TrainingModeController extends _$TrainingModeController {
   StreamSubscription? _dataStreamSubscription;
-  Timer? _uiUpdateTimer;
+  final TrainingSessionManager _sessionManager = TrainingSessionManager();
+  final TrainingDataProcessor _dataProcessor = TrainingDataProcessor();
+  final TrainingUiManager _uiManager = TrainingUiManager();
   final List<double> _dataBuffer = [];
 
   @override
@@ -210,17 +215,7 @@ class TrainingModeController extends _$TrainingModeController {
       );
 
       // Create new training session
-      final sessionId = DateTime.now().millisecondsSinceEpoch.toString();
-      final session = TrainingSessionEntity(
-        sessionId: sessionId,
-        deviceId: deviceId,
-        startTime: DateTime.now(),
-        status: TrainingSessionStatus.starting,
-      );
-
-      // Set session context for correlation
-      LoggerService.setSessionContext('training_session_id', sessionId);
-      LoggerService.setSessionContext('training_device_id', deviceId);
+      final session = _sessionManager.createSession(deviceId);
 
       // Enable notifications for data stream
       await _enableDataStreamNotifications();
@@ -246,7 +241,7 @@ class TrainingModeController extends _$TrainingModeController {
         result: 'success',
         context: {
           'device_id': deviceId,
-          'session_id': sessionId,
+          'session_id': session.sessionId,
           'correlation_id': correlationId,
         },
       );
@@ -256,7 +251,7 @@ class TrainingModeController extends _$TrainingModeController {
         feature: 'training',
         result: 'success',
         context: {
-          'session_id': sessionId,
+          'session_id': session.sessionId,
           'device_id': deviceId,
           'start_time': session.startTime.toIso8601String(),
           'data_rate_hz': BleConstants.trainingDataFrequency,
@@ -350,7 +345,7 @@ class TrainingModeController extends _$TrainingModeController {
       }
 
       // Stop timers and cleanup
-      _stopUiUpdateTimer();
+      _uiManager.stopUiUpdateTimer();
 
       state = state.copyWith(
         isStopping: false,
@@ -390,29 +385,23 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
-    if (data.length != BleConstants.trainingDataLength) {
-      LoggerService.logSystemAction(
-        action: 'training_data_validation',
+    final processedData = _dataProcessor.processTrainingData(Uint8List.fromList(data));
+    
+    if (processedData.containsKey('error')) {
+      LoggerService.logError(
+        action: 'training_data_processing',
         feature: 'training',
-        result: 'invalid_length',
-        context: {
-          'data_length': data.length,
-          'expected_length': BleConstants.trainingDataLength,
-        },
+        errorMessage: processedData['error'],
+        context: {'data_length': data.length},
       );
       return;
     }
 
     try {
-      // Convert bytes to float (little-endian) - first 4 bytes are weight
-      final buffer = Uint8List.fromList(data).buffer;
-      final float = ByteData.view(buffer).getFloat32(0, Endian.little);
-      
-      // Extract gesture state from 5th byte
-      final gestureState = data[4];
-      
-      // Extract hall sensor state from 6th byte (new in 6-byte format)
-      final hallSensorState = data.length >= 6 ? data[5] : 0x00;
+      final float = processedData['hall_sensor'] as double;
+      final gestureState = processedData['gesture_state'] as int;
+      final buttonState = processedData['button_state'] as int;
+      final hallSensorState = buttonState; // Use button state as hall sensor state
 
       // Validate data range
       if (float < BleConstants.trainingDataMinValue || 
@@ -432,16 +421,13 @@ class TrainingModeController extends _$TrainingModeController {
 
       // Detect gesture edge (0→1 transition)
       final previousGestureState = state.lastGestureState;
-      final gestureEdgeDetected = previousGestureState == BleConstants.gestureNone && 
+      final gestureEdgeDetected = _dataProcessor.isGestureChanged(gestureState, previousGestureState) && 
                                  gestureState == BleConstants.gestureFlipDetected;
 
-      // Add to buffer
-      _dataBuffer.add(float);
-
-      // Limit buffer size
-      if (_dataBuffer.length > BleConstants.maxTrainingDataPoints) {
-        _dataBuffer.removeAt(0);
-      }
+      // Add to buffer using data processor
+      final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, float, maxSize: BleConstants.maxTrainingDataPoints);
+      _dataBuffer.clear();
+      _dataBuffer.addAll(updatedBuffer);
 
       // Update current session if active
       final currentSession = state.currentSession;
@@ -642,16 +628,7 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Start UI update timer
   void _startUiUpdateTimer() {
-    _uiUpdateTimer?.cancel();
-    _uiUpdateTimer = Timer.periodic(BleConstants.trainingUiUpdateInterval, (_) {
-      _updateRecentDataBuffer();
-    });
-  }
-
-  /// Stop UI update timer
-  void _stopUiUpdateTimer() {
-    _uiUpdateTimer?.cancel();
-    _uiUpdateTimer = null;
+    _uiManager.startUiUpdateTimer(() => _updateRecentDataBuffer());
   }
 
   /// Update recent data buffer for UI display
@@ -673,8 +650,7 @@ class TrainingModeController extends _$TrainingModeController {
   void _cleanup() {
     _dataStreamSubscription?.cancel();
     _dataStreamSubscription = null;
-    _uiUpdateTimer?.cancel();
-    _uiUpdateTimer = null;
+    _uiManager.dispose();
     _dataBuffer.clear();
   }
 
