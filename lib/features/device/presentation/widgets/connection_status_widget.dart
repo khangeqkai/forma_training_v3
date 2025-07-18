@@ -20,6 +20,13 @@ class ConnectionStatusWidget extends ConsumerWidget {
     LoggerService.debug('ConnectionStatusWidget: Rebuilding with ${deviceState.connectedDevices.length} connected devices');
     LoggerService.debug('ConnectionStatusWidget: Connection step: ${deviceState.connectionStep}');
     
+    // Validate device data before rendering
+    for (final device in deviceState.connectedDevices) {
+      if (device.name.isEmpty || device.id.isEmpty) {
+        LoggerService.error('ConnectionStatusWidget: Found device with empty data - name: ${device.name}, id: ${device.id}');
+      }
+    }
+    
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
@@ -185,14 +192,14 @@ class ConnectionStatusWidget extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  device.name,
+                  device.name.isNotEmpty ? device.name : 'Unknown Device',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 Text(
-                  'Connected • ${device.id.substring(0, 8)}...',
+                  'Connected • ${device.id.isNotEmpty ? device.id.substring(0, 8) : 'Unknown ID'}...',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
@@ -310,6 +317,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
           ),
           ElevatedButton(
             onPressed: () {
+              LoggerService.info('ConnectionStatusWidget: Disconnect button pressed for device: ${device.name}');
               Navigator.of(context).pop();
               ref.read(deviceControllerProvider.notifier).disconnectDevice(device);
             },

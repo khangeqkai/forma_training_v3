@@ -120,7 +120,7 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
                   AppSizedBox.widthSm,
                   Expanded(
                     child: Text(
-                      deviceState.error!,
+                      deviceState.error ?? 'Unknown error occurred',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onErrorContainer,
                       ),
@@ -322,13 +322,13 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _bestDevice!.name,
+                        _bestDevice?.name ?? 'Unknown Device',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
-                        '${AppStrings.signal}: ${_getSignalStrengthText(_bestDevice!)}',
+                        '${AppStrings.signal}: ${_bestDevice != null ? _getSignalStrengthText(_bestDevice!) : 'N/A'}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
