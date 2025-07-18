@@ -1,37 +1,31 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/logger_service.dart';
-import '../../core/ble_constants.dart';
 import '../../domain/entities/training_session_entity.dart';
-import '../../domain/services/training_session_manager.dart';
-import '../../domain/services/training_data_processor.dart';
+import '../../domain/services/training_ble_manager.dart';
+import '../../domain/services/training_data_handler.dart';
+import '../../domain/services/training_session_controller.dart';
+import '../../domain/services/training_logger.dart';
 import '../../domain/services/training_ui_manager.dart';
-import '../providers/ble_testing_providers.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
 
 @riverpod
 class TrainingModeController extends _$TrainingModeController {
-  StreamSubscription? _dataStreamSubscription;
-  final TrainingSessionManager _sessionManager = TrainingSessionManager();
-  final TrainingDataProcessor _dataProcessor = TrainingDataProcessor();
+  late final TrainingBleManager _bleManager;
+  late final TrainingDataHandler _dataHandler;
+  late final TrainingSessionController _sessionController;
   final TrainingUiManager _uiManager = TrainingUiManager();
-  final List<double> _dataBuffer = [];
 
   @override
   TrainingModeState build() {
+    _bleManager = TrainingBleManager(ref);
+    _dataHandler = TrainingDataHandler();
+    _sessionController = TrainingSessionController();
+    
     ref.onDispose(() {
-      LoggerService.logSystemAction(
-        action: 'training_controller_disposed',
-        feature: 'training',
-        result: 'cleanup_initiated',
-        context: {
-          'active_session': state.currentSession?.sessionId,
-          'was_training_active': state.isTrainingActive,
-        },
-      );
+      TrainingLogger.logControllerDisposal(state.currentSession, state.isTrainingActive);
       _cleanup();
     });
     
@@ -41,13 +35,9 @@ class TrainingModeController extends _$TrainingModeController {
   /// Initialize training mode with connected device
   Future<void> initializeWithDevice(String deviceId) async {
     final stopwatch = LoggerService.startPerformanceTracking('training_initialization', feature: 'training');
+    final correlationId = LoggerService.generateCorrelationId();
     
-    LoggerService.logSystemAction(
-      action: 'training_initialization',
-      feature: 'training',
-      context: {'device_id': deviceId},
-      result: 'initiated',
-    );
+    TrainingLogger.logInitialization(deviceId, correlationId);
     
     try {
       // Check if device is connected
@@ -61,18 +51,10 @@ class TrainingModeController extends _$TrainingModeController {
         throw Exception('Device not connected');
       }
 
-      LoggerService.logSystemAction(
-        action: 'training_device_validation',
-        feature: 'training',
-        context: {
-          'device_id': deviceId,
-          'device_name': connectedDevice.name,
-        },
-        result: 'device_found',
-      );
+      TrainingLogger.logDeviceValidation(deviceId, connectedDevice.name);
 
       // Check if training characteristics are available
-      final hasCharacteristics = await _checkTrainingCharacteristics(deviceId);
+      final hasCharacteristics = await _bleManager.checkTrainingCharacteristics(deviceId);
       
       state = state.copyWith(
         isConnected: true,
@@ -92,16 +74,7 @@ class TrainingModeController extends _$TrainingModeController {
         },
       );
       
-      LoggerService.logBusinessEvent(
-        event: 'training_device_initialized',
-        feature: 'training',
-        result: 'success',
-        context: {
-          'device_id': deviceId,
-          'device_name': connectedDevice.name,
-          'training_capable': hasCharacteristics,
-        },
-      );
+      TrainingLogger.logInitializationSuccess(deviceId, connectedDevice.name, hasCharacteristics, correlationId);
       
     } catch (e) {
       LoggerService.endPerformanceTracking(
@@ -115,15 +88,7 @@ class TrainingModeController extends _$TrainingModeController {
         },
       );
       
-      LoggerService.logError(
-        action: 'training_initialization',
-        feature: 'training',
-        errorMessage: 'Failed to initialize training with device',
-        error: e,
-        context: {
-          'device_id': deviceId,
-        },
-      );
+      TrainingLogger.logInitializationFailure(deviceId, e.toString(), correlationId);
       
       state = state.copyWith(
         isConnected: false,
@@ -136,103 +101,40 @@ class TrainingModeController extends _$TrainingModeController {
   /// Start training mode
   Future<void> startTrainingMode(String deviceId) async {
     if (state.isTrainingActive || state.isStarting) {
-      LoggerService.logBusinessEvent(
-        event: 'training_start_rejected',
-        feature: 'training',
-        result: 'already_active',
-        context: {
-          'device_id': deviceId,
-          'is_training_active': state.isTrainingActive,
-          'is_starting': state.isStarting,
-        },
-      );
+      TrainingLogger.logTrainingStartRejection(deviceId, state.isTrainingActive, state.isStarting);
       return;
     }
 
-    // Generate correlation ID for this training session
     final correlationId = LoggerService.generateCorrelationId();
     LoggerService.setCorrelationId(correlationId);
-    
     final stopwatch = LoggerService.startPerformanceTracking('training_session_start', feature: 'training');
     
-    LoggerService.logBusinessEvent(
-      event: 'training_session_start_requested',
-      feature: 'training',
-      result: 'initiated',
-      context: {
-        'device_id': deviceId,
-        'correlation_id': correlationId,
-      },
-    );
+    TrainingLogger.logTrainingStartRequested(deviceId, correlationId);
     
     try {
-      state = state.copyWith(
-        isStarting: true,
-        errorMessage: null,
-      );
+      state = state.copyWith(isStarting: true, errorMessage: null);
 
-      // Ensure BLE testing data source is initialized
-      if (!state.isConnected || !state.hasCharacteristics) {
-        LoggerService.logSystemAction(
-          action: 'training_device_reinitialization',
-          feature: 'training',
-          context: {
-            'device_id': deviceId,
-            'is_connected': state.isConnected,
-            'has_characteristics': state.hasCharacteristics,
-          },
-          result: 'initiated',
-        );
-        
-        await initializeWithDevice(deviceId);
-        if (!state.hasCharacteristics) {
-          throw Exception('Training characteristics not available on device');
-        }
-      }
-      
-      // Double-check that we can access the data source
-      final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
-      if (!bleTestingDataSource.hasTrainingCharacteristics()) {
-        LoggerService.logSystemAction(
-          action: 'training_characteristics_recovery',
-          feature: 'training',
-          context: {'device_id': deviceId},
-          result: 'initiated',
-        );
-        
-        await ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(deviceId);
-        await Future.delayed(const Duration(milliseconds: 1000)); // Give more time for init
-        
-        if (!bleTestingDataSource.hasTrainingCharacteristics()) {
-          throw Exception('Failed to initialize training characteristics in data source');
-        }
-      }
+      // Ensure device is ready for training
+      await _ensureDeviceReady(deviceId);
 
-      // Send start command to training mode control characteristic
-      await bleTestingDataSource.writeCharacteristic(
-        BleConstants.trainingModeControlUuid,
-        BleConstants.trainingModeStart.toString(),
-      );
+      // Send start command and create session
+      await _bleManager.sendStartCommand();
+      final session = _sessionController.createSession(deviceId, correlationId);
 
-      // Create new training session
-      final session = _sessionManager.createSession(deviceId);
-
-      // Enable notifications for data stream
-      await _enableDataStreamNotifications();
+      // Enable notifications and start UI updates
+      await _bleManager.enableDataStreamNotifications(_handleTrainingData);
+      _startUiUpdateTimer();
 
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: true,
         currentSession: session,
         recentDataBuffer: [],
-        lastGestureState: BleConstants.gestureNone,
-        currentGestureState: BleConstants.gestureNone,
+        lastGestureState: 0,
+        currentGestureState: 0,
         recentGestureEvents: [],
         lastDataReceived: DateTime.now(),
       );
-
-      // Start UI update timer
-      _startUiUpdateTimer();
 
       LoggerService.endPerformanceTracking(
         stopwatch,
@@ -246,18 +148,7 @@ class TrainingModeController extends _$TrainingModeController {
         },
       );
 
-      LoggerService.logBusinessEvent(
-        event: 'training_session_started',
-        feature: 'training',
-        result: 'success',
-        context: {
-          'session_id': session.sessionId,
-          'device_id': deviceId,
-          'start_time': session.startTime.toIso8601String(),
-          'data_rate_hz': BleConstants.trainingDataFrequency,
-          'correlation_id': correlationId,
-        },
-      );
+      TrainingLogger.logTrainingSessionStarted(session, deviceId, correlationId);
       
     } catch (e) {
       LoggerService.endPerformanceTracking(
@@ -271,16 +162,7 @@ class TrainingModeController extends _$TrainingModeController {
         },
       );
       
-      LoggerService.logError(
-        action: 'training_session_start',
-        feature: 'training',
-        errorMessage: 'Failed to start training session',
-        error: e,
-        context: {
-          'device_id': deviceId,
-          'correlation_id': correlationId,
-        },
-      );
+      TrainingLogger.logTrainingStartFailure(deviceId, e.toString(), correlationId);
       
       state = state.copyWith(
         isStarting: false,
@@ -293,55 +175,27 @@ class TrainingModeController extends _$TrainingModeController {
   /// Stop training mode
   Future<void> stopTrainingMode() async {
     if (!state.isTrainingActive || state.isStopping) {
-      LoggerService.logBusinessEvent(
-        event: 'training_stop_rejected',
-        feature: 'training',
-        result: 'not_active',
-        context: {
-          'is_training_active': state.isTrainingActive,
-          'is_stopping': state.isStopping,
-        },
-      );
+      TrainingLogger.logTrainingStopRejection(state.isTrainingActive, state.isStopping);
       return;
     }
 
-    LoggerService.logBusinessEvent(
-      event: 'training_stop_initiated',
-      feature: 'training',
-      result: 'initiated',
-      context: {
-        'session_id': state.currentSession?.sessionId,
-        'session_duration': state.currentSession?.duration.inSeconds,
-      },
+    TrainingLogger.logTrainingStopInitiated(
+      state.currentSession?.sessionId,
+      state.currentSession?.duration.inSeconds,
     );
     
     try {
-      state = state.copyWith(
-        isStopping: true,
-        errorMessage: null,
-      );
+      state = state.copyWith(isStopping: true, errorMessage: null);
 
-      // Disable notifications first
-      await _disableDataStreamNotifications();
+      // Disable notifications and send stop command
+      await _bleManager.disableDataStreamNotifications();
+      await _bleManager.sendStopCommand();
 
-      // Send stop command to training mode control characteristic
-      final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
-      await bleTestingDataSource.writeCharacteristic(
-        BleConstants.trainingModeControlUuid,
-        BleConstants.trainingModeStop.toString(),
-      );
-
-      // Update current session
+      // Complete current session
       final currentSession = state.currentSession;
       if (currentSession != null) {
-        final completedSession = currentSession.copyWith(
-          endTime: DateTime.now(),
-          status: TrainingSessionStatus.completed,
-        );
-
-        state = state.copyWith(
-          currentSession: completedSession,
-        );
+        final completedSession = _sessionController.completeSession(currentSession);
+        state = state.copyWith(currentSession: completedSession);
       }
 
       // Stop timers and cleanup
@@ -353,28 +207,13 @@ class TrainingModeController extends _$TrainingModeController {
         recentDataBuffer: [],
       );
 
-      LoggerService.logBusinessEvent(
-        event: 'training_session_stopped',
-        feature: 'training',
-        result: 'success',
-        context: {
-          'session_id': state.currentSession?.sessionId,
-          'session_duration': state.currentSession?.duration.inSeconds,
-          'total_samples': state.currentSession?.totalSamples,
-          'gesture_events': state.currentSession?.totalGestureEvents,
-        },
-      );
+      TrainingLogger.logTrainingSessionStopped(state.currentSession);
       
     } catch (e) {
-      LoggerService.logError(
-        action: 'training_stop',
-        feature: 'training',
-        errorMessage: 'Failed to stop training mode',
-        error: e,
-        context: {
-          'session_id': state.currentSession?.sessionId,
-          'session_duration': state.currentSession?.duration.inSeconds,
-        },
+      TrainingLogger.logTrainingStopFailure(
+        state.currentSession?.sessionId,
+        state.currentSession?.duration.inSeconds,
+        e.toString(),
       );
       state = state.copyWith(
         isStopping: false,
@@ -385,244 +224,48 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
-    final processedData = _dataProcessor.processTrainingData(Uint8List.fromList(data));
+    final updatedSession = _dataHandler.processTrainingData(
+      data,
+      state.currentSession,
+      state.isTrainingActive,
+      state.lastGestureState,
+    );
+
+    if (updatedSession != null) {
+      final gestureDetected = updatedSession.currentGestureState != state.lastGestureState;
+      final recentGestureEvents = _sessionController.updateRecentGestureEvents(
+        state.recentGestureEvents,
+        gestureDetected,
+        DateTime.now(),
+      );
+
+      state = state.copyWith(
+        currentSession: updatedSession,
+        lastGestureState: state.currentGestureState,
+        currentGestureState: updatedSession.currentGestureState,
+        recentGestureEvents: recentGestureEvents,
+        lastDataReceived: DateTime.now(),
+      );
+    }
+  }
+
+  /// Ensure device is ready for training
+  Future<void> _ensureDeviceReady(String deviceId) async {
+    if (!state.isConnected || !state.hasCharacteristics) {
+      TrainingLogger.logDeviceReinitialization(deviceId, state.isConnected, state.hasCharacteristics);
+      await initializeWithDevice(deviceId);
+      if (!state.hasCharacteristics) {
+        throw Exception('Training characteristics not available on device');
+      }
+    }
     
-    if (processedData.containsKey('error')) {
-      LoggerService.logError(
-        action: 'training_data_processing',
-        feature: 'training',
-        errorMessage: processedData['error'],
-        context: {'data_length': data.length},
-      );
-      return;
-    }
-
-    try {
-      final float = processedData['hall_sensor'] as double;
-      final gestureState = processedData['gesture_state'] as int;
-      final buttonState = processedData['button_state'] as int;
-      final hallSensorState = buttonState; // Use button state as hall sensor state
-
-      // Validate data range
-      if (float < BleConstants.trainingDataMinValue || 
-          float > BleConstants.trainingDataMaxValue) {
-        LoggerService.logSystemAction(
-          action: 'training_data_validation',
-          feature: 'training',
-          result: 'out_of_range',
-          context: {
-            'value': float,
-            'min_value': BleConstants.trainingDataMinValue,
-            'max_value': BleConstants.trainingDataMaxValue,
-          },
-        );
-        return;
+    if (!_bleManager.hasTrainingCharacteristics()) {
+      TrainingLogger.logCharacteristicsRecovery(deviceId);
+      await _bleManager.initializeBleTestingController(deviceId);
+      
+      if (!_bleManager.hasTrainingCharacteristics()) {
+        throw Exception('Failed to initialize training characteristics in data source');
       }
-
-      // Detect gesture edge (0→1 transition)
-      final previousGestureState = state.lastGestureState;
-      final gestureEdgeDetected = _dataProcessor.isGestureChanged(gestureState, previousGestureState) && 
-                                 gestureState == BleConstants.gestureFlipDetected;
-
-      // Add to buffer using data processor
-      final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, float, maxSize: BleConstants.maxTrainingDataPoints);
-      _dataBuffer.clear();
-      _dataBuffer.addAll(updatedBuffer);
-
-      // Update current session if active
-      final currentSession = state.currentSession;
-      if (currentSession != null && state.isTrainingActive) {
-        final timestamp = DateTime.now();
-        final dataPoint = TrainingDataPointEntity(
-          value: float,
-          timestamp: timestamp,
-          sequenceNumber: currentSession.totalSamples + 1,
-          gestureState: gestureState,
-        );
-
-        final updatedDataPoints = List<TrainingDataPointEntity>.from(currentSession.dataPoints)
-          ..add(dataPoint);
-
-        // Limit session data points to prevent memory issues
-        if (updatedDataPoints.length > BleConstants.maxTrainingDataPoints) {
-          updatedDataPoints.removeAt(0);
-        }
-
-        // Handle gesture event detection
-        List<DateTime> updatedGestureEventTimes = List.from(currentSession.gestureEventTimes);
-        int totalGestureEvents = currentSession.totalGestureEvents;
-        DateTime? lastGestureTime = currentSession.lastGestureTime;
-
-        if (gestureEdgeDetected) {
-          // New gesture detected
-          updatedGestureEventTimes.add(timestamp);
-          totalGestureEvents++;
-          lastGestureTime = timestamp;
-
-          // Keep only recent events (last 10 minutes)
-          final cutoff = timestamp.subtract(const Duration(minutes: 10));
-          updatedGestureEventTimes = updatedGestureEventTimes
-              .where((time) => time.isAfter(cutoff))
-              .toList();
-
-          // Log gesture event
-          LoggerService.logBusinessEvent(
-            event: 'gesture_detected',
-            feature: 'training',
-            result: 'success',
-            context: {
-              'session_id': currentSession.sessionId,
-              'gesture_type': 'flip',
-              'gesture_count': totalGestureEvents,
-              'weight_at_detection': float,
-              'sequence_number': currentSession.totalSamples + 1,
-            },
-          );
-        }
-
-        final updatedSession = currentSession.copyWith(
-          dataPoints: updatedDataPoints,
-          currentValue: float,
-          currentGestureState: gestureState,
-          totalGestureEvents: totalGestureEvents,
-          gestureEventTimes: updatedGestureEventTimes,
-          lastGestureTime: lastGestureTime,
-          totalSamples: currentSession.totalSamples + 1,
-          status: TrainingSessionStatus.active,
-        );
-
-        // Update recent gesture events list for UI
-        List<DateTime> recentGestureEvents = List.from(state.recentGestureEvents);
-        if (gestureEdgeDetected) {
-          recentGestureEvents.add(timestamp);
-          // Keep only last 20 events for UI display
-          if (recentGestureEvents.length > 20) {
-            recentGestureEvents.removeAt(0);
-          }
-        }
-
-        state = state.copyWith(
-          currentSession: updatedSession,
-          lastGestureState: previousGestureState,
-          currentGestureState: gestureState,
-          recentGestureEvents: recentGestureEvents,
-          currentHallSensorState: hallSensorState,
-          lastDataReceived: timestamp,
-        );
-      }
-
-      LoggerService.debug('Training data received: weight=$float, gesture=$gestureState, hall=$hallSensorState (0x${hallSensorState.toRadixString(16).toUpperCase()})');
-      
-    } catch (e) {
-      LoggerService.logError(
-        action: 'training_data_processing',
-        feature: 'training',
-        errorMessage: 'Error processing training data',
-        error: e,
-        context: {
-          'data_length': data.length,
-          'expected_length': BleConstants.trainingDataLength,
-        },
-      );
-    }
-  }
-
-  /// Check if training characteristics are available
-  Future<bool> _checkTrainingCharacteristics(String deviceId) async {
-    try {
-      LoggerService.info('TrainingModeController: Checking training characteristics for device $deviceId');
-      
-      // First ensure the BLE testing controller is initialized
-      await ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(deviceId);
-      
-      // Wait a moment for initialization to complete
-      await Future.delayed(const Duration(milliseconds: 1000)); // Increased delay
-      
-      // Check if training characteristics are available
-      final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
-      final hasTrainingChars = bleTestingDataSource.hasTrainingCharacteristics();
-      
-      LoggerService.info('TrainingModeController: BLE data source hasTrainingCharacteristics: $hasTrainingChars');
-      
-      // If not found, let's try to trigger characteristic discovery
-      if (!hasTrainingChars) {
-        LoggerService.info('TrainingModeController: Training characteristics not found, triggering discovery...');
-        await ref.read(bleTestingControllerProvider.notifier).discoverCharacteristics();
-        await Future.delayed(const Duration(milliseconds: 500));
-        
-        final hasTrainingCharsAfterDiscovery = bleTestingDataSource.hasTrainingCharacteristics();
-        LoggerService.info('TrainingModeController: After discovery - hasTrainingCharacteristics: $hasTrainingCharsAfterDiscovery');
-        
-        return hasTrainingCharsAfterDiscovery;
-      }
-      
-      return hasTrainingChars;
-      
-    } catch (e) {
-      LoggerService.warning('TrainingModeController: Training characteristics not available - $e');
-      return false;
-    }
-  }
-
-  /// Enable data stream notifications
-  Future<void> _enableDataStreamNotifications() async {
-    try {
-      final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
-      
-      // Enable notifications and listen for training data
-      await bleTestingDataSource.enableTrainingDataNotifications(_handleTrainingData);
-      
-      LoggerService.logSystemAction(
-        action: 'training_notifications_enabled',
-        feature: 'training',
-        result: 'success',
-        context: {
-          'device_id': state.currentSession?.deviceId,
-        },
-      );
-      
-    } catch (e) {
-      LoggerService.logError(
-        action: 'training_notifications_enable',
-        feature: 'training',
-        errorMessage: 'Failed to enable training data notifications',
-        error: e,
-        context: {
-          'device_id': state.currentSession?.deviceId,
-        },
-      );
-      rethrow;
-    }
-  }
-
-  /// Disable data stream notifications
-  Future<void> _disableDataStreamNotifications() async {
-    try {
-      final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
-      await bleTestingDataSource.disableTrainingDataNotifications();
-      
-      await _dataStreamSubscription?.cancel();
-      _dataStreamSubscription = null;
-      
-      LoggerService.logSystemAction(
-        action: 'training_notifications_disabled',
-        feature: 'training',
-        result: 'success',
-        context: {
-          'device_id': state.currentSession?.deviceId,
-        },
-      );
-      
-    } catch (e) {
-      LoggerService.logError(
-        action: 'training_notifications_disable',
-        feature: 'training',
-        errorMessage: 'Failed to disable training data notifications',
-        error: e,
-        context: {
-          'device_id': state.currentSession?.deviceId,
-        },
-      );
     }
   }
 
@@ -633,25 +276,17 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Update recent data buffer for UI display
   void _updateRecentDataBuffer() {
-    if (_dataBuffer.isNotEmpty) {
-      // Take last 10 seconds of data for UI display
-      const uiBufferSize = BleConstants.trainingDataFrequency * 10; // 10 seconds at 60Hz
-      final recentData = _dataBuffer.length > uiBufferSize
-          ? _dataBuffer.sublist(_dataBuffer.length - uiBufferSize)
-          : List<double>.from(_dataBuffer);
-
-      state = state.copyWith(
-        recentDataBuffer: recentData,
-      );
+    final recentData = _dataHandler.getRecentDataBuffer();
+    if (recentData.isNotEmpty) {
+      state = state.copyWith(recentDataBuffer: recentData);
     }
   }
 
   /// Cleanup resources
   void _cleanup() {
-    _dataStreamSubscription?.cancel();
-    _dataStreamSubscription = null;
+    _bleManager.dispose();
     _uiManager.dispose();
-    _dataBuffer.clear();
+    _dataHandler.clearDataBuffer();
   }
 
   /// Clear error message
@@ -661,7 +296,6 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Get training session statistics
   TrainingSessionStats? getSessionStats() {
-    final session = state.currentSession;
-    return session?.statistics;
+    return _sessionController.getSessionStats(state.currentSession);
   }
 }
