@@ -11,19 +11,20 @@ import '../services/ble_calibration_service.dart';
 /// Data source for BLE testing operations
 /// Orchestrates BLE operations through specialized services
 class BleTestingDataSource {
-  final BleConnectionService _connectionService;
-  final BleCharacteristicOperationsService _operationsService;
-  final BleTrainingModeService _trainingService;
-  final BleCalibrationService _calibrationService;
+  late final BleConnectionService _connectionService;
+  late final BleCharacteristicOperationsService _operationsService;
+  late final BleTrainingModeService _trainingService;
+  late final BleCalibrationService _calibrationService;
 
-  BleTestingDataSource() 
-      : _connectionService = BleConnectionService(),
-        _operationsService = BleCharacteristicOperationsService(
-            BleConnectionService(), 
-            BleDataFormatter(),
-          ),
-        _trainingService = BleTrainingModeService(BleConnectionService()),
-        _calibrationService = BleCalibrationService(BleConnectionService());
+  BleTestingDataSource() {
+    _connectionService = BleConnectionService();
+    _operationsService = BleCharacteristicOperationsService(
+      _connectionService,
+      BleDataFormatter(),
+    );
+    _trainingService = BleTrainingModeService(_connectionService);
+    _calibrationService = BleCalibrationService(_connectionService);
+  }
 
   /// Initialize testing session with a connected device
   Future<void> initializeWithDevice(String deviceId) async {
