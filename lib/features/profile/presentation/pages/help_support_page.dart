@@ -254,9 +254,9 @@ class HelpSupportPage extends ConsumerWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text(content['title']!),
+          title: Text(content['title'] ?? 'Help Topic'),
           content: SingleChildScrollView(
-            child: Text(content['content']!),
+            child: Text(content['content'] ?? 'Content not available'),
           ),
           actions: [
             TextButton(
@@ -328,6 +328,8 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   Map<String, String> _getFAQContent(String faqTopic) {
+    LoggerService.debug('HelpSupportPage: Getting FAQ content for topic: $faqTopic');
+    
     switch (faqTopic) {
       case 'device_connection':
         return {
@@ -413,6 +415,7 @@ To view your progress:
 Regular training and consistent tracking will help you see improvements over time.''',
         };
       default:
+        LoggerService.error('HelpSupportPage: Unknown FAQ topic requested: $faqTopic');
         return {
           'title': 'Help Topic',
           'content': 'Information for this topic will be available soon.',

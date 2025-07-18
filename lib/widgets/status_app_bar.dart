@@ -17,7 +17,10 @@ class StatusAppBar extends StatelessWidget implements PreferredSizeWidget {
       stream: db.statusStream,
       initialData: db.currentStatus,
       builder: (context, snapshot) {
-        final status = snapshot.data!;
+        final status = snapshot.data;
+        if (status == null) {
+          return _makeIcon('Status loading...', Icons.sync);
+        }
         final statusIcon = _getStatusIcon(status);
 
         return AppBar(
@@ -48,9 +51,9 @@ Widget _getStatusIcon(SyncStatus status) {
     // The error message is verbose, could be replaced with something
     // more user-friendly
     if (!status.connected) {
-      return _makeIcon(status.anyError!.toString(), Icons.cloud_off);
+      return _makeIcon(status.anyError?.toString() ?? 'Connection error', Icons.cloud_off);
     } else {
-      return _makeIcon(status.anyError!.toString(), Icons.sync_problem);
+      return _makeIcon(status.anyError?.toString() ?? 'Sync error', Icons.sync_problem);
     }
   } else if (status.connecting) {
     return _makeIcon('Connecting', Icons.cloud_sync_outlined);
