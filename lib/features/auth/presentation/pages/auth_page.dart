@@ -32,7 +32,7 @@ class AuthPage extends ConsumerWidget {
         
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.error!),
+            content: Text(next.error ?? 'An unknown error occurred'),
             backgroundColor: Theme.of(context).colorScheme.error,
             duration: AppDurations.notification,
             behavior: SnackBarBehavior.floating,
