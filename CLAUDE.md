@@ -182,6 +182,34 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 - **MODULAR DESIGN**: Break large files into focused, single-responsibility components
 - **EXTRACTION PATTERNS**: Extract custom widgets, utility functions, and business logic into separate files
 
+### Architecture Violation Detection
+**Priority-based scanning approach for violations**:
+1. **Files exceeding 550 lines** - immediate refactoring candidates
+2. **Direct infrastructure access** in presentation layer (e.g., `Supabase.instance` in widgets)
+3. **Business logic mixed in widgets** instead of controllers
+4. **API calls directly in build() methods** 
+5. **Hardcoded values** (colors, strings) that should use theme/config
+6. **Improper Riverpod usage** (`ref.read()` in build methods)
+7. **Missing error handling** in async operations
+8. **Direct state mutations** without `copyWith()`
+
+### File Size Refactoring Guidelines
+**When file exceeds 550 lines**:
+- **Extract custom widgets** into separate widget files
+- **Extract utility functions** into service/utility classes  
+- **Extract business logic** into use cases or controllers
+- **Extract data models** into separate entity files
+- **Maintain single responsibility** principle per file
+
+### Systematic Refactoring Process
+**For each violation found**:
+- Move business logic to domain layer (entities, use cases)
+- Move data access to data layer through repositories
+- Ensure presentation layer only handles UI and uses controllers
+- Use proper Riverpod patterns (`ref.watch()` in build, `ref.read()` in event handlers)
+- Replace hardcoded values with theme/configuration
+- Run verification after each fix: `flutter analyze` and `dart run build_runner build`
+
 ### Clean Architecture Compliance
 - **NO direct infrastructure access** in presentation layer (no `Supabase.instance` in widgets)
 - **NO business logic** in widgets - use controllers and use cases
@@ -216,6 +244,12 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 ## File Structure Exclusions
 - **Ignore**: `/lib/widgets/` and `/lib/models/` (legacy todo feature being removed)
 - **Focus**: Clean architecture compliance in `/lib/features/*/presentation/`
+
+### Architectural Audit Strategy
+- **Systematic scanning**: Find ONE violation at a time before moving to next
+- **Priority focus**: Files with >550 lines for immediate refactoring
+- **Provide specifics**: Include exact file paths and line numbers for violations
+- **Commit standards**: Clear commit messages with grouped related changes
 
 ## Common Issues
 - **WSL Environment**: Use full Windows cmd path for Flutter commands
