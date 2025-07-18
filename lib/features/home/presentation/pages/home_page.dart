@@ -78,25 +78,14 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer, // #282b32
-              Theme.of(context).colorScheme.secondary,        // #443e3b
-            ],
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
           ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
                 
                 // Header section with welcome and pair device button
@@ -112,7 +101,6 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
         ),
-      ),
     );
   }
 

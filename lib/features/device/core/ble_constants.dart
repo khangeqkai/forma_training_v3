@@ -101,7 +101,7 @@ class BleConstants {
   static const int trainingModeStop = 0x00;
   
   /// Training data configuration
-  static const int trainingDataLength = 5; // IEEE 754 float (4 bytes) + gesture state (1 byte)
+  static const int trainingDataLength = 6; // IEEE 754 float (4 bytes) + gesture state (1 byte) + hall sensor state (1 byte)
   static const double trainingDataMinValue = 0.0;
   static const double trainingDataMaxValue = 150.0;
   static const int trainingDataFrequency = 67; // Hz (updated from API spec)

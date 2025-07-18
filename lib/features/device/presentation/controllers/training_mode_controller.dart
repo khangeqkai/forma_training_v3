@@ -410,6 +410,9 @@ class TrainingModeController extends _$TrainingModeController {
       
       // Extract gesture state from 5th byte
       final gestureState = data[4];
+      
+      // Extract hall sensor state from 6th byte (new in 6-byte format)
+      final hallSensorState = data.length >= 6 ? data[5] : 0x00;
 
       // Validate data range
       if (float < BleConstants.trainingDataMinValue || 
@@ -517,11 +520,12 @@ class TrainingModeController extends _$TrainingModeController {
           lastGestureState: previousGestureState,
           currentGestureState: gestureState,
           recentGestureEvents: recentGestureEvents,
+          currentHallSensorState: hallSensorState,
           lastDataReceived: timestamp,
         );
       }
 
-      LoggerService.debug('Training data received: weight=$float, gesture=$gestureState');
+      LoggerService.debug('Training data received: weight=$float, gesture=$gestureState, hall=$hallSensorState (0x${hallSensorState.toRadixString(16).toUpperCase()})');
       
     } catch (e) {
       LoggerService.logError(

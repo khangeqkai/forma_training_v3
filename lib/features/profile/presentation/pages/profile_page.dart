@@ -64,7 +64,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             left: 16,
             right: 16,
             top: 16,
-            bottom: 96, // Match navigation area height
+            bottom: 0, // Navigation spacing handled by main navigation
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

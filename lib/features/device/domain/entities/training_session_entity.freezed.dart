@@ -716,6 +716,7 @@ mixin _$TrainingModeState {
   int get lastGestureState => throw _privateConstructorUsedError;
   int get currentGestureState => throw _privateConstructorUsedError;
   List<DateTime> get recentGestureEvents => throw _privateConstructorUsedError;
+  int get currentHallSensorState => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
 
@@ -743,6 +744,7 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       int lastGestureState,
       int currentGestureState,
       List<DateTime> recentGestureEvents,
+      int currentHallSensorState,
       String? errorMessage,
       DateTime? lastDataReceived});
 
@@ -774,6 +776,7 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? lastGestureState = null,
     Object? currentGestureState = null,
     Object? recentGestureEvents = null,
+    Object? currentHallSensorState = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
   }) {
@@ -818,6 +821,10 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.recentGestureEvents
           : recentGestureEvents // ignore: cast_nullable_to_non_nullable
               as List<DateTime>,
+      currentHallSensorState: null == currentHallSensorState
+          ? _value.currentHallSensorState
+          : currentHallSensorState // ignore: cast_nullable_to_non_nullable
+              as int,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -864,6 +871,7 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       int lastGestureState,
       int currentGestureState,
       List<DateTime> recentGestureEvents,
+      int currentHallSensorState,
       String? errorMessage,
       DateTime? lastDataReceived});
 
@@ -894,6 +902,7 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? lastGestureState = null,
     Object? currentGestureState = null,
     Object? recentGestureEvents = null,
+    Object? currentHallSensorState = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
   }) {
@@ -938,6 +947,10 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value._recentGestureEvents
           : recentGestureEvents // ignore: cast_nullable_to_non_nullable
               as List<DateTime>,
+      currentHallSensorState: null == currentHallSensorState
+          ? _value.currentHallSensorState
+          : currentHallSensorState // ignore: cast_nullable_to_non_nullable
+              as int,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -964,6 +977,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.lastGestureState = 0,
       this.currentGestureState = 0,
       final List<DateTime> recentGestureEvents = const [],
+      this.currentHallSensorState = 0x00,
       this.errorMessage,
       this.lastDataReceived})
       : _recentDataBuffer = recentDataBuffer,
@@ -1013,13 +1027,16 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   }
 
   @override
+  @JsonKey()
+  final int currentHallSensorState;
+  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
   }
 
   @override
@@ -1047,6 +1064,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.currentGestureState == currentGestureState) &&
             const DeepCollectionEquality()
                 .equals(other._recentGestureEvents, _recentGestureEvents) &&
+            (identical(other.currentHallSensorState, currentHallSensorState) ||
+                other.currentHallSensorState == currentHallSensorState) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -1066,6 +1085,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       lastGestureState,
       currentGestureState,
       const DeepCollectionEquality().hash(_recentGestureEvents),
+      currentHallSensorState,
       errorMessage,
       lastDataReceived);
 
@@ -1091,6 +1111,7 @@ abstract class _TrainingModeState implements TrainingModeState {
       final int lastGestureState,
       final int currentGestureState,
       final List<DateTime> recentGestureEvents,
+      final int currentHallSensorState,
       final String? errorMessage,
       final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
 
@@ -1114,6 +1135,8 @@ abstract class _TrainingModeState implements TrainingModeState {
   int get currentGestureState;
   @override
   List<DateTime> get recentGestureEvents;
+  @override
+  int get currentHallSensorState;
   @override
   String? get errorMessage;
   @override

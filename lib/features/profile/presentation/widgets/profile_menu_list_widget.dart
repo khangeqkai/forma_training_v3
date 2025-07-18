@@ -7,6 +7,7 @@ import '../controllers/profile_controller.dart';
 import '../pages/settings_page.dart';
 import '../pages/help_support_page.dart';
 import '../pages/profile_edit_page.dart';
+import '../../../home/presentation/pages/device_settings_page.dart';
 import 'profile_menu_item_widget.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
@@ -37,6 +38,13 @@ class ProfileMenuListWidget extends ConsumerWidget {
             title: 'Edit Profile',
             subtitle: 'Update your personal information',
             onTap: () => _handleEditProfile(context, ref),
+          ),
+          _buildDivider(context),
+          ProfileMenuItemWidget(
+            icon: Icons.bluetooth_outlined,
+            title: 'Device Settings',
+            subtitle: 'BLE device connection and testing',
+            onTap: () => _handleDeviceSettings(context, ref),
           ),
           _buildDivider(context),
           ProfileMenuItemWidget(
@@ -101,6 +109,24 @@ class ProfileMenuListWidget extends ConsumerWidget {
       context,
       MaterialPageRoute(
         builder: (context) => const ProfileEditPage(),
+      ),
+    );
+  }
+
+  void _handleDeviceSettings(BuildContext context, WidgetRef ref) {
+    LoggerService.logUserAction(
+      action: 'menu_item_tapped',
+      feature: 'profile',
+      context: {
+        'menu_item': 'device_settings',
+        'access_method': 'profile_menu',
+      },
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const DeviceSettingsPage(),
       ),
     );
   }

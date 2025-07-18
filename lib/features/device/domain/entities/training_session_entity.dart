@@ -49,6 +49,7 @@ class TrainingModeState with _$TrainingModeState {
     @Default(0) int lastGestureState,
     @Default(0) int currentGestureState,
     @Default([]) List<DateTime> recentGestureEvents,
+    @Default(0x00) int currentHallSensorState,
     String? errorMessage,
     DateTime? lastDataReceived,
   }) = _TrainingModeState;
