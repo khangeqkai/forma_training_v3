@@ -6,7 +6,7 @@ part of 'device_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$deviceControllerHash() => r'08cf724ec6f48ae689a2a403621c7c5be2a385bb';
+String _$deviceControllerHash() => r'e0ba530043f2155dc61a1c9defd334893479ab7e';
 
 /// See also [DeviceController].
 @ProviderFor(DeviceController)

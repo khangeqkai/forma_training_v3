@@ -12,6 +12,7 @@ import 'managers/ble_connection_monitoring_manager.dart';
 import 'managers/ble_error_handler.dart';
 import 'managers/ble_connection_retry_manager.dart';
 import 'managers/ble_operation_executor.dart';
+import '../providers/ble_testing_providers.dart';
 
 part 'device_controller.g.dart';
 
@@ -250,6 +251,11 @@ class DeviceController extends _$DeviceController {
           error: null,
           connectionAttempts: 0, // Reset attempts on successful connection
         );
+
+        // Initialize BLE testing session and read battery level after successful connection
+        Future.delayed(const Duration(milliseconds: 500), () async {
+          await _initializeBleSessionAndReadBattery(device);
+        });
       },
     );
   }
@@ -393,6 +399,87 @@ class DeviceController extends _$DeviceController {
       );
     } catch (error) {
       LoggerService.error('DeviceController: Refresh connected devices failed: $error');
+    }
+  }
+
+  /// Initialize BLE testing session and read battery level
+  Future<void> _initializeBleSessionAndReadBattery(BleDeviceEntity device) async {
+    LoggerService.info('DeviceController: Initializing BLE session and reading battery for device ${device.name}');
+    
+    try {
+      // Initialize BLE testing session with the device
+      final initializeUseCase = ref.read(initializeBleTestingUseCaseProvider);
+      await initializeUseCase(device.id);
+      
+      LoggerService.info('DeviceController: BLE session initialized, now reading battery level');
+      
+      // Now read the battery level
+      await readBatteryLevel(device);
+      
+    } catch (error) {
+      LoggerService.error('DeviceController: Error initializing BLE session - $error');
+    }
+  }
+
+  /// Read battery level for a connected device
+  Future<void> readBatteryLevel(BleDeviceEntity device) async {
+    LoggerService.info('DeviceController: Reading battery level for device ${device.name}');
+    
+    try {
+      // Use the same use case pattern as BLE testing controller
+      final readUseCase = ref.read(readBleCharacteristicUseCaseProvider);
+      final result = await readUseCase(BleConstants.batteryLevelUuid);
+      
+      result.when(
+        success: (uuid, value) {
+          if (value != null) {
+            // Parse battery level from the formatted result
+            // The value should be in format "XX% (hex: ...)"
+            final batteryMatch = RegExp(r'(\d+)%').firstMatch(value);
+            if (batteryMatch != null) {
+              final batteryLevel = int.parse(batteryMatch.group(1)!);
+              
+              // Update the device in connected devices list
+              final updatedConnectedDevices = state.connectedDevices.map((d) {
+                if (d.id == device.id) {
+                  return d.copyWith(batteryLevel: batteryLevel);
+                }
+                return d;
+              }).toList();
+              
+              state = state.copyWith(connectedDevices: updatedConnectedDevices);
+              
+              LoggerService.logUserAction(
+                action: 'battery_level_read',
+                feature: 'device',
+                context: {
+                  'device_name': device.name,
+                  'battery_level': batteryLevel,
+                  'device_id': device.id,
+                },
+              );
+            }
+          }
+        },
+        error: (uuid, message) {
+          LoggerService.warning('DeviceController: Failed to read battery level: $message');
+        },
+      );
+    } catch (error) {
+      LoggerService.error('DeviceController: Error reading battery level - $error');
+    }
+  }
+
+  /// Manually refresh battery level for connected devices (for testing)
+  Future<void> refreshBatteryLevels() async {
+    LoggerService.info('DeviceController: Manually refreshing battery levels for all connected devices');
+    
+    for (final device in state.connectedDevices) {
+      try {
+        await _initializeBleSessionAndReadBattery(device);
+      } catch (error) {
+        LoggerService.error('DeviceController: Error refreshing battery for ${device.name}: $error');
+      }
     }
   }
 

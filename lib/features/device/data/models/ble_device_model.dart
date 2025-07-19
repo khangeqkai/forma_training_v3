@@ -16,6 +16,7 @@ class BleDeviceModel with _$BleDeviceModel {
     @Default([]) List<String> serviceUuids,
     DateTime? lastSeen,
     Map<String, dynamic>? manufacturerData,
+    int? batteryLevel, // Battery percentage (0-100)
   }) = _BleDeviceModel;
 
   factory BleDeviceModel.fromJson(Map<String, dynamic> json) =>
@@ -34,6 +35,7 @@ extension BleDeviceModelExt on BleDeviceModel {
       serviceUuids: serviceUuids,
       lastSeen: lastSeen,
       manufacturerData: manufacturerData,
+      batteryLevel: batteryLevel,
     );
   }
 }
@@ -50,6 +52,7 @@ extension BleDeviceEntityExt on BleDeviceEntity {
       serviceUuids: serviceUuids,
       lastSeen: lastSeen,
       manufacturerData: manufacturerData,
+      batteryLevel: batteryLevel,
     );
   }
 }

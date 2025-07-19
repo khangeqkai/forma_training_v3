@@ -5,6 +5,9 @@ import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/theme_provider.dart'; // Import for spacing tokens
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/domain/entities/ble_device_entity.dart';
+import '../controllers/home_controller.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -183,40 +186,78 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildPairDeviceButton(BuildContext context) {
     final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
+    final deviceState = ref.watch(deviceControllerProvider);
+    final isConnected = deviceState.connectedDevices.isNotEmpty;
+    final connectedDevice = isConnected ? deviceState.connectedDevices.first : null;
     
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, 35),
+    // Determine button text and battery display
+    String buttonText = 'Pair Device';
+    if (isConnected) {
+      if (connectedDevice?.hasBatteryLevel == true) {
+        buttonText = 'Connected • ${connectedDevice!.batteryLevelText}';
+      } else {
+        buttonText = 'Connected';
+      }
+    }
+    
+    return GestureDetector(
+      onTap: () {
+        if (!isConnected) {
+          ref.read(homeControllerProvider.notifier).showDevicePairingDialog(context);
+        }
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
         ),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.bluetooth,
-            color: Theme.of(context).colorScheme.secondaryContainer, // Orange
-            size: ResponsiveUtils.responsiveIconSize(context, 16),
+        decoration: BoxDecoration(
+          color: isConnected 
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+              : Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(
+            ResponsiveUtils.responsiveBorderRadius(context, 35),
           ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          if (!isSmallScreen || ResponsiveUtils.isTablet(context))
-            Text(
-              'Pair Device',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.secondaryContainer, // Orange
-                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
-              ),
+          border: Border.all(
+            color: isConnected 
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
+                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isConnected ? Icons.check_circle : Icons.bluetooth,
+              color: isConnected 
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.secondaryContainer, // Orange
+              size: ResponsiveUtils.responsiveIconSize(context, 16),
             ),
-        ],
+            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            if (!isSmallScreen || ResponsiveUtils.isTablet(context))
+              Text(
+                buttonText,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: isConnected 
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.secondaryContainer, // Orange
+                  fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                  fontWeight: isConnected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            // Show battery icon if connected and battery level is available
+            if (isConnected && connectedDevice?.hasBatteryLevel == true) ...[
+              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              Icon(
+                Icons.battery_std,
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                size: ResponsiveUtils.responsiveIconSize(context, 14),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

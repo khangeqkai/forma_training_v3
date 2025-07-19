@@ -15,6 +15,7 @@ class BleDeviceEntity with _$BleDeviceEntity {
     @Default([]) List<String> serviceUuids,
     DateTime? lastSeen,
     Map<String, dynamic>? manufacturerData,
+    int? batteryLevel, // Battery percentage (0-100)
   }) = _BleDeviceEntity;
 }
 
@@ -38,6 +39,20 @@ extension BleDeviceEntityX on BleDeviceEntity {
   /// This is business logic for device identification
   bool get isFormaDevice {
     return name.startsWith(BleConstants.formaDevicePrefix);
+  }
+
+  /// Get battery level display text
+  /// This is business logic for battery level presentation
+  String get batteryLevelText {
+    if (batteryLevel == null) {
+      return 'N/A';
+    }
+    return '$batteryLevel%';
+  }
+
+  /// Check if battery level is available
+  bool get hasBatteryLevel {
+    return batteryLevel != null;
   }
 }
 

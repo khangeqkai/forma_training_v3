@@ -26,6 +26,7 @@ mixin _$BleDeviceEntity {
   DateTime? get lastSeen => throw _privateConstructorUsedError;
   Map<String, dynamic>? get manufacturerData =>
       throw _privateConstructorUsedError;
+  int? get batteryLevel => throw _privateConstructorUsedError;
 
   /// Create a copy of BleDeviceEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -49,7 +50,8 @@ abstract class $BleDeviceEntityCopyWith<$Res> {
       bool isConnected,
       List<String> serviceUuids,
       DateTime? lastSeen,
-      Map<String, dynamic>? manufacturerData});
+      Map<String, dynamic>? manufacturerData,
+      int? batteryLevel});
 }
 
 /// @nodoc
@@ -76,6 +78,7 @@ class _$BleDeviceEntityCopyWithImpl<$Res, $Val extends BleDeviceEntity>
     Object? serviceUuids = null,
     Object? lastSeen = freezed,
     Object? manufacturerData = freezed,
+    Object? batteryLevel = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -114,6 +117,10 @@ class _$BleDeviceEntityCopyWithImpl<$Res, $Val extends BleDeviceEntity>
           ? _value.manufacturerData
           : manufacturerData // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>?,
+      batteryLevel: freezed == batteryLevel
+          ? _value.batteryLevel
+          : batteryLevel // ignore: cast_nullable_to_non_nullable
+              as int?,
     ) as $Val);
   }
 }
@@ -135,7 +142,8 @@ abstract class _$$BleDeviceEntityImplCopyWith<$Res>
       bool isConnected,
       List<String> serviceUuids,
       DateTime? lastSeen,
-      Map<String, dynamic>? manufacturerData});
+      Map<String, dynamic>? manufacturerData,
+      int? batteryLevel});
 }
 
 /// @nodoc
@@ -160,6 +168,7 @@ class __$$BleDeviceEntityImplCopyWithImpl<$Res>
     Object? serviceUuids = null,
     Object? lastSeen = freezed,
     Object? manufacturerData = freezed,
+    Object? batteryLevel = freezed,
   }) {
     return _then(_$BleDeviceEntityImpl(
       id: null == id
@@ -198,6 +207,10 @@ class __$$BleDeviceEntityImplCopyWithImpl<$Res>
           ? _value._manufacturerData
           : manufacturerData // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>?,
+      batteryLevel: freezed == batteryLevel
+          ? _value.batteryLevel
+          : batteryLevel // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -214,7 +227,8 @@ class _$BleDeviceEntityImpl implements _BleDeviceEntity {
       required this.isConnected,
       final List<String> serviceUuids = const [],
       this.lastSeen,
-      final Map<String, dynamic>? manufacturerData})
+      final Map<String, dynamic>? manufacturerData,
+      this.batteryLevel})
       : _serviceUuids = serviceUuids,
         _manufacturerData = manufacturerData;
 
@@ -252,8 +266,11 @@ class _$BleDeviceEntityImpl implements _BleDeviceEntity {
   }
 
   @override
+  final int? batteryLevel;
+
+  @override
   String toString() {
-    return 'BleDeviceEntity(id: $id, name: $name, platformName: $platformName, rssi: $rssi, isConnectable: $isConnectable, isConnected: $isConnected, serviceUuids: $serviceUuids, lastSeen: $lastSeen, manufacturerData: $manufacturerData)';
+    return 'BleDeviceEntity(id: $id, name: $name, platformName: $platformName, rssi: $rssi, isConnectable: $isConnectable, isConnected: $isConnected, serviceUuids: $serviceUuids, lastSeen: $lastSeen, manufacturerData: $manufacturerData, batteryLevel: $batteryLevel)';
   }
 
   @override
@@ -275,7 +292,9 @@ class _$BleDeviceEntityImpl implements _BleDeviceEntity {
             (identical(other.lastSeen, lastSeen) ||
                 other.lastSeen == lastSeen) &&
             const DeepCollectionEquality()
-                .equals(other._manufacturerData, _manufacturerData));
+                .equals(other._manufacturerData, _manufacturerData) &&
+            (identical(other.batteryLevel, batteryLevel) ||
+                other.batteryLevel == batteryLevel));
   }
 
   @override
@@ -289,7 +308,8 @@ class _$BleDeviceEntityImpl implements _BleDeviceEntity {
       isConnected,
       const DeepCollectionEquality().hash(_serviceUuids),
       lastSeen,
-      const DeepCollectionEquality().hash(_manufacturerData));
+      const DeepCollectionEquality().hash(_manufacturerData),
+      batteryLevel);
 
   /// Create a copy of BleDeviceEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -311,7 +331,8 @@ abstract class _BleDeviceEntity implements BleDeviceEntity {
       required final bool isConnected,
       final List<String> serviceUuids,
       final DateTime? lastSeen,
-      final Map<String, dynamic>? manufacturerData}) = _$BleDeviceEntityImpl;
+      final Map<String, dynamic>? manufacturerData,
+      final int? batteryLevel}) = _$BleDeviceEntityImpl;
 
   @override
   String get id;
@@ -331,6 +352,8 @@ abstract class _BleDeviceEntity implements BleDeviceEntity {
   DateTime? get lastSeen;
   @override
   Map<String, dynamic>? get manufacturerData;
+  @override
+  int? get batteryLevel;
 
   /// Create a copy of BleDeviceEntity
   /// with the given fields replaced by the non-null parameter values.

@@ -22,6 +22,7 @@ _$BleDeviceModelImpl _$$BleDeviceModelImplFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['lastSeen'] as String),
       manufacturerData: json['manufacturerData'] as Map<String, dynamic>?,
+      batteryLevel: (json['batteryLevel'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$BleDeviceModelImplToJson(
@@ -36,4 +37,5 @@ Map<String, dynamic> _$$BleDeviceModelImplToJson(
       'serviceUuids': instance.serviceUuids,
       'lastSeen': instance.lastSeen?.toIso8601String(),
       'manufacturerData': instance.manufacturerData,
+      'batteryLevel': instance.batteryLevel,
     };
