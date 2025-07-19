@@ -337,64 +337,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                 ),
               ),
             ],
-
-            // Permission status
-            if (!deviceState.isBluetoothEnabled || 
-                !deviceState.hasLocationPermission || 
-                !deviceState.hasBluetoothPermission) ...[
-              AppSizedBox.heightSm,
-              Container(
-                padding: AppEdgeInsets.sm,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  borderRadius: AppBorderRadii.medium,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                          size: AppIconSizes.small,
-                        ),
-                        AppSizedBox.widthSm,
-                        Text(
-                          AppStrings.setupRequired,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSecondaryContainer,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    AppSizedBox.heightSm,
-                    if (!deviceState.isBluetoothEnabled)
-                      Text(
-                        '• ${AppStrings.bluetoothMustBeEnabled}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    if (!deviceState.hasBluetoothPermission)
-                      Text(
-                        '• ${AppStrings.bluetoothPermissionRequired}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    if (!deviceState.hasLocationPermission)
-                      Text(
-                        '• ${AppStrings.locationPermissionRequired}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
       ),
