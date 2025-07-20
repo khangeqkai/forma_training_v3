@@ -16,7 +16,7 @@ import '../providers/ble_testing_providers.dart';
 
 part 'device_controller.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class DeviceController extends _$DeviceController {
   late final BlePermissionManager _permissionManager;
   late final BleDeviceScanManager _scanManager;
