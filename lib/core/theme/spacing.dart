@@ -9,6 +9,9 @@ class AppSpacing {
   /// Small spacing (8.0)
   static const double sm = 8.0;
   
+  /// Small-medium spacing (12.0) - for tight groupings like icon + text
+  static const double smMd = 12.0;
+  
   /// Medium spacing (16.0)
   static const double md = 16.0;
   
