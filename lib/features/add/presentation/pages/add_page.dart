@@ -6,6 +6,7 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
+import '../../../train/presentation/pages/training_session_page.dart';
 
 class AddPage extends ConsumerWidget {
   const AddPage({super.key});
@@ -85,7 +86,7 @@ class AddPage extends ConsumerWidget {
                         title: 'Playground',
                         description: 'Have a muck around.',
                         icon: Icons.accessibility_new,
-                        onTap: () => _handleTrainingSelection(context, 'playground'),
+                        onTap: () => _handleTrainingSelection(context, ref, 'playground'),
                       ),
                       
                       const SizedBox(height: AppSpacing.md),
@@ -96,7 +97,7 @@ class AddPage extends ConsumerWidget {
                         title: 'Max pull',
                         description: 'Test your peak pull force.',
                         icon: Icons.timeline,
-                        onTap: () => _handleTrainingSelection(context, 'max_pull'),
+                        onTap: () => _handleTrainingSelection(context, ref, 'max_pull'),
                       ),
                       
                       const SizedBox(height: AppSpacing.md),
@@ -107,7 +108,7 @@ class AddPage extends ConsumerWidget {
                         title: 'Protocols',
                         description: '3 ways to improve finger density.',
                         icon: Icons.repeat,
-                        onTap: () => _handleTrainingSelection(context, 'protocols'),
+                        onTap: () => _handleTrainingSelection(context, ref, 'protocols'),
                       ),
                       
                       const Spacer(),
@@ -177,8 +178,7 @@ class AddPage extends ConsumerWidget {
                           children: [
                             Text(
                               title,
-                              style: TextStyle(
-                                fontFamily: 'Montserrat',
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 fontSize: ResponsiveUtils.isSmallMobile(context) ? 22 : 25,
                                 color: Colors.white,
@@ -188,8 +188,7 @@ class AddPage extends ConsumerWidget {
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               description,
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.normal,
                                 fontSize: ResponsiveUtils.isSmallMobile(context) ? 11 : 12,
                                 color: Colors.white,
@@ -330,23 +329,52 @@ class AddPage extends ConsumerWidget {
     );
   }
 
-  void _handleTrainingSelection(BuildContext context, String trainingType) {
+  void _handleTrainingSelection(BuildContext context, WidgetRef ref, String trainingType) {
+    final deviceState = ref.read(deviceControllerProvider);
+    final isConnected = deviceState.connectedDevices.isNotEmpty;
+
     LoggerService.logUserAction(
       action: 'training_selected',
       feature: 'add',
       context: {
         'training_type': trainingType,
         'selection_method': 'card_tap',
+        'device_connected': isConnected,
       },
     );
 
-    // TODO: Navigate to specific training screens when implemented
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$trainingType training selected - Coming soon!'),
-        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    if (!isConnected) {
+      // Show device pairing dialog if not connected
+      LoggerService.logUserAction(
+        action: 'device_pairing_required',
+        feature: 'add',
+        context: {
+          'training_type': trainingType,
+          'trigger': 'training_selection',
+        },
+      );
+      
+      showDialog(
+        context: context,
+        builder: (BuildContext context) => const DevicePairingDialog(),
+      );
+    } else {
+      // Navigate to training session if connected
+      LoggerService.logUserAction(
+        action: 'training_session_navigation',
+        feature: 'add',
+        context: {
+          'training_type': trainingType,
+          'device_connected': true,
+        },
+      );
+      
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TrainingSessionPage(trainingType: trainingType),
+        ),
+      );
+    }
   }
 } 
