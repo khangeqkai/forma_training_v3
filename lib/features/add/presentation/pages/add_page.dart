@@ -23,20 +23,8 @@ class AddPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF282b32), // Gradient start
-              Color(0xFF443e3b), // Gradient end
-            ],
-            stops: [0.1032, 1.0265],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
+      body: SafeArea(
+        child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
             ),
@@ -129,7 +117,6 @@ class AddPage extends ConsumerWidget {
             ),
           ),
         ),
-      ),
     );
   }
 

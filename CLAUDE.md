@@ -251,8 +251,17 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 - **Provide specifics**: Include exact file paths and line numbers for violations
 - **Commit standards**: Clear commit messages with grouped related changes
 
+## Navigation & Background Architecture
+
+**CRITICAL**: Pages must use `backgroundColor: Colors.transparent` and NO custom background containers.
+
+- `MainNavigationPage` provides global gradient background
+- Custom page backgrounds cause colored areas behind bottom navigation bar
+- Always follow home page pattern: `Scaffold(backgroundColor: Colors.transparent, body: SafeArea(...))`
+
 ## Common Issues
 - **WSL Environment**: Use full Windows cmd path for Flutter commands
 - **Code Generation**: Run build_runner after modifying annotated classes
 - **BLE Permissions**: Ensure proper permission handling for device connectivity
 - **State Persistence**: Use SharedPreferences through proper service layer abstraction
+- **Bottom Navigation Background**: Pages with custom backgrounds cause colored areas behind navigation bar
