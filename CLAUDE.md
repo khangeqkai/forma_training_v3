@@ -125,6 +125,24 @@ dart run build_runner build --delete-conflicting-outputs
 - **State Management**: Cleaned up Riverpod patterns throughout
 - **Dual Climbing Grades**: Clean implementation supporting both bouldering and sport climbing grades separately
 
+### ⚠️ **BLE Scanning Best Practices**
+**Common Mistake**: Using `FlutterBluePlus.scanResults` causes "ghost devices" - turned-off devices remain in scan results.
+
+**✅ Correct Implementation**:
+```dart
+// Use onScanResults (clears between scans)
+FlutterBluePlus.onScanResults.listen((results) { ... });
+
+// Enable stale device removal
+await FlutterBluePlus.startScan(
+  continuousUpdates: true,           // Required for removeIfGone
+  removeIfGone: Duration(seconds: 3), // Auto-remove inactive devices
+);
+
+// Clear local cache on each scan
+discoveredDevices.clear(); // Reset before processing new results
+```
+
 ## Data Management
 
 ### PowerSync Integration

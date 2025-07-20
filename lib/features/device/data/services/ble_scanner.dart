@@ -26,15 +26,18 @@ class BleScanner {
       _isScanning = true;
       final discoveredDevices = <String, BleDeviceModel>{};
 
-      // Emit empty list initially
+      // Emit empty list initially to clear previous results
       if (!_scanController.isClosed) {
         _scanController.add([]);
-        LoggerService.info('BleScanner: Emitted empty initial list');
+        LoggerService.info('BleScanner: Emitted empty initial list to clear previous results');
       }
 
-      // Listen to scan results
-      FlutterBluePlus.scanResults.listen((results) {
+      // Listen to scan results - onScanResults clears results between scans
+      FlutterBluePlus.onScanResults.listen((results) {
         LoggerService.info('BleScanner: Received ${results.length} scan results');
+        
+        // Clear previous cache and rebuild from current scan results only
+        discoveredDevices.clear();
         final filteredDevices = <BleDeviceModel>[];
         
         for (final result in results) {
@@ -43,7 +46,7 @@ class BleScanner {
           
           LoggerService.debug('BleScanner: Found BLE device: $deviceName');
           
-          // Filter for Forma devices
+          // Filter for Forma devices that are currently advertising
           if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
             final deviceId = device.remoteId.toString();
             final deviceModel = BleDeviceModel(
@@ -60,22 +63,24 @@ class BleScanner {
               ),
             );
             
-            // Store in local discovered devices map
+            // Store only currently advertising devices
             discoveredDevices[deviceId] = deviceModel;
             filteredDevices.add(deviceModel);
             
-            LoggerService.info('BleScanner: Found device $deviceName ($deviceId)');
+            LoggerService.info('BleScanner: Found active device $deviceName ($deviceId)');
           }
         }
         
         if (filteredDevices.isNotEmpty) {
-          LoggerService.info('BleScanner: Found ${filteredDevices.length} Forma devices');
+          LoggerService.info('BleScanner: Found ${filteredDevices.length} active Forma devices');
+        } else {
+          LoggerService.info('BleScanner: No active Forma devices found in current scan');
         }
         
-        // Only add to controller if it's not closed and we're still scanning
+        // Always emit current results (including empty list if no devices found)
         if (!_scanController.isClosed && _isScanning) {
           final deviceList = discoveredDevices.values.toList();
-          LoggerService.info('BleScanner: Emitting ${deviceList.length} devices to stream');
+          LoggerService.info('BleScanner: Emitting ${deviceList.length} active devices to stream');
           _scanController.add(deviceList);
         } else {
           LoggerService.warning('BleScanner: Cannot emit devices - controller closed: ${_scanController.isClosed}, scanning: $_isScanning');
@@ -86,6 +91,8 @@ class BleScanner {
       await FlutterBluePlus.startScan(
         timeout: timeout ?? BleConstants.scanTimeout,
         withServices: serviceUuids?.map((uuid) => Guid(uuid)).toList() ?? [],
+        continuousUpdates: true, // Required for removeIfGone
+        removeIfGone: const Duration(seconds: 3), // Clear devices not seen in 3 seconds
       );
 
       // Set up timeout
