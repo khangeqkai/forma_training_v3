@@ -1,30 +1,9 @@
 import 'package:powersync/powersync.dart';
-import 'package:powersync_attachments_helper/powersync_attachments_helper.dart';
-
-const todosTable = 'todos';
 
 const userProfilesTable = 'user_profiles';
 
-Schema schema = Schema(([
-  const Table(todosTable, [
-    Column.text('list_id'),
-    Column.text('photo_id'),
-    Column.text('created_at'),
-    Column.text('completed_at'),
-    Column.text('description'),
-    Column.integer('completed'),
-    Column.text('created_by'),
-    Column.text('completed_by'),
-  ], indexes: [
-    // Index to allow efficient lookup within a list
-    Index('list', [IndexedColumn('list_id')])
-  ]),
-  const Table('lists', [
-    Column.text('created_at'),
-    Column.text('name'),
-    Column.text('owner_id')
-  ]),
-  const Table(userProfilesTable, [
+Schema schema = const Schema(([
+  Table(userProfilesTable, [
     Column.text('user_id'),
     Column.text('name'),
     Column.text('date_of_birth'),
@@ -43,6 +22,4 @@ Schema schema = Schema(([
     // Index to allow efficient lookup by user_id
     Index('user_id', [IndexedColumn('user_id')])
   ]),
-  AttachmentsQueueTable(
-      attachmentsQueueTableName: defaultAttachmentsQueueTableName)
 ]));

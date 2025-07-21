@@ -26,7 +26,8 @@
       "Bash(dart run:*)",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze --no-congratulate\")",
       "Bash(sed:*)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(flutter packages:*)"
     ],
     "deny": []
   }

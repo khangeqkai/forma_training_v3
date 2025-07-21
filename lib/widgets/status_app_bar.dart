@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:powersync/powersync.dart';
-import 'package:forma_training/widgets/fts_search_delegate.dart';
 import '../powersync.dart';
 
 class StatusAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -26,12 +25,6 @@ class StatusAppBar extends StatelessWidget implements PreferredSizeWidget {
         return AppBar(
           title: title,
           actions: <Widget>[
-            IconButton(
-              onPressed: () {
-                showSearch(context: context, delegate: FtsSearchDelegate());
-              },
-              icon: const Icon(Icons.search),
-            ),
             statusIcon,
           ],
         );

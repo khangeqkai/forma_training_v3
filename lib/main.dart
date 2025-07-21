@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forma_training/app_config.dart';
-import 'package:forma_training/attachments/queue.dart';
 import 'package:forma_training/core/services/network_service.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
@@ -40,9 +38,6 @@ Future<void> _runApp() async {
   
   await openDatabase();
 
-  if (AppConfig.supabaseStorageBucket.isNotEmpty) {
-    initializeAttachmentQueue(db);
-  }
 
   // Initialize network monitoring
   await NetworkService().initialize();
