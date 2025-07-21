@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import '../services/logger_service.dart';
 
 /// Retry helper utility for handling failed operations with various retry strategies
 class RetryHelper {
@@ -19,29 +18,20 @@ class RetryHelper {
     Duration delay = initialDelay;
     final random = Random();
     
-    LoggerService.info('RetryHelper: Starting exponential backoff retry${operationName != null ? ' for $operationName' : ''} (max: $maxRetries)');
-    
     while (attempts < maxRetries) {
       attempts++;
       
       try {
         final result = await operation();
-        if (attempts > 1) {
-          LoggerService.info('RetryHelper: Operation succeeded on attempt $attempts${operationName != null ? ' ($operationName)' : ''}');
-        }
         return result;
-      } catch (e, stackTrace) {
-        LoggerService.warning('RetryHelper: Attempt $attempts failed${operationName != null ? ' ($operationName)' : ''}: ${e.toString()}');
-        
+      } catch (e) {
         // Check if we should retry this error
         if (shouldRetry != null && !shouldRetry(e)) {
-          LoggerService.info('RetryHelper: Error not retryable, giving up${operationName != null ? ' ($operationName)' : ''}');
           rethrow;
         }
         
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
-          LoggerService.error('RetryHelper: All retry attempts exhausted${operationName != null ? ' ($operationName)' : ''}', e, stackTrace);
           rethrow;
         }
         
@@ -53,7 +43,6 @@ class RetryHelper {
         // Ensure delay doesn't exceed maximum
         final actualDelay = jitteredDelay > maxDelay ? maxDelay : jitteredDelay;
         
-        LoggerService.info('RetryHelper: Retrying in ${actualDelay.inSeconds}s${operationName != null ? ' ($operationName)' : ''}');
         await Future.delayed(actualDelay);
         
         // Calculate next delay (exponential backoff)
@@ -77,33 +66,23 @@ class RetryHelper {
   }) async {
     int attempts = 0;
     
-    LoggerService.info('RetryHelper: Starting linear backoff retry${operationName != null ? ' for $operationName' : ''} (max: $maxRetries)');
-    
     while (attempts < maxRetries) {
       attempts++;
       
       try {
         final result = await operation();
-        if (attempts > 1) {
-          LoggerService.info('RetryHelper: Operation succeeded on attempt $attempts${operationName != null ? ' ($operationName)' : ''}');
-        }
         return result;
-      } catch (e, stackTrace) {
-        LoggerService.warning('RetryHelper: Attempt $attempts failed${operationName != null ? ' ($operationName)' : ''}: ${e.toString()}');
-        
+      } catch (e) {
         // Check if we should retry this error
         if (shouldRetry != null && !shouldRetry(e)) {
-          LoggerService.info('RetryHelper: Error not retryable, giving up${operationName != null ? ' ($operationName)' : ''}');
           rethrow;
         }
         
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
-          LoggerService.error('RetryHelper: All retry attempts exhausted${operationName != null ? ' ($operationName)' : ''}', e, stackTrace);
           rethrow;
         }
         
-        LoggerService.info('RetryHelper: Retrying in ${delay.inSeconds}s${operationName != null ? ' ($operationName)' : ''}');
         await Future.delayed(delay);
       }
     }
@@ -120,29 +99,20 @@ class RetryHelper {
   }) async {
     int attempts = 0;
     
-    LoggerService.info('RetryHelper: Starting immediate retry${operationName != null ? ' for $operationName' : ''} (max: $maxRetries)');
-    
     while (attempts < maxRetries) {
       attempts++;
       
       try {
         final result = await operation();
-        if (attempts > 1) {
-          LoggerService.info('RetryHelper: Operation succeeded on attempt $attempts${operationName != null ? ' ($operationName)' : ''}');
-        }
         return result;
-      } catch (e, stackTrace) {
-        LoggerService.warning('RetryHelper: Attempt $attempts failed${operationName != null ? ' ($operationName)' : ''}: ${e.toString()}');
-        
+      } catch (e) {
         // Check if we should retry this error
         if (shouldRetry != null && !shouldRetry(e)) {
-          LoggerService.info('RetryHelper: Error not retryable, giving up${operationName != null ? ' ($operationName)' : ''}');
           rethrow;
         }
         
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
-          LoggerService.error('RetryHelper: All retry attempts exhausted${operationName != null ? ' ($operationName)' : ''}', e, stackTrace);
           rethrow;
         }
       }
@@ -165,35 +135,25 @@ class RetryHelper {
     int attempts = 0;
     final maxRetries = delays.length + 1; // +1 for initial attempt
     
-    LoggerService.info('RetryHelper: Starting custom retry${operationName != null ? ' for $operationName' : ''} (max: $maxRetries)');
-    
     while (attempts < maxRetries) {
       attempts++;
       
       try {
         final result = await operation();
-        if (attempts > 1) {
-          LoggerService.info('RetryHelper: Operation succeeded on attempt $attempts${operationName != null ? ' ($operationName)' : ''}');
-        }
         return result;
-      } catch (e, stackTrace) {
-        LoggerService.warning('RetryHelper: Attempt $attempts failed${operationName != null ? ' ($operationName)' : ''}: ${e.toString()}');
-        
+      } catch (e) {
         // Check if we should retry this error
         if (shouldRetry != null && !shouldRetry(e)) {
-          LoggerService.info('RetryHelper: Error not retryable, giving up${operationName != null ? ' ($operationName)' : ''}');
           rethrow;
         }
         
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
-          LoggerService.error('RetryHelper: All retry attempts exhausted${operationName != null ? ' ($operationName)' : ''}', e, stackTrace);
           rethrow;
         }
         
         // Get delay for this attempt (attempts is 1-indexed, delays is 0-indexed)
         final delay = delays[attempts - 1];
-        LoggerService.info('RetryHelper: Retrying in ${delay.inSeconds}s${operationName != null ? ' ($operationName)' : ''}');
         await Future.delayed(delay);
       }
     }

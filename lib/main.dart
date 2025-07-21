@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:forma_training/app_config.dart';
 import 'package:forma_training/attachments/queue.dart';
-import 'package:forma_training/core/services/logger_service.dart';
 import 'package:forma_training/core/services/network_service.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
@@ -57,24 +56,17 @@ Future<void> _runApp() async {
     }
   });
 
-  LoggerService.info('main: Application starting up');
-  
   WidgetsFlutterBinding
       .ensureInitialized(); //required to get sqlite filepath from path_provider before UI has initialized
   
-  LoggerService.info('main: Opening database');
   await openDatabase();
 
   if (AppConfig.supabaseStorageBucket.isNotEmpty) {
-    LoggerService.info('main: Initializing attachment queue');
     initializeAttachmentQueue(db);
   }
 
   // Initialize network monitoring
-  LoggerService.info('main: Initializing network monitoring');
   await NetworkService().initialize();
-
-  LoggerService.info('main: Starting app with ProviderScope');
   runApp(
     SentryWidget(
       child: const ProviderScope(child: MyApp()),
@@ -102,18 +94,15 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
   
   Future<void> _checkExistingSession() async {
-    LoggerService.info('MyApp: Checking for existing session on startup');
-    
     final getCurrentUserUsecase = GetCurrentUserUsecase(ref.read(authRepositoryProvider));
     final result = await getCurrentUserUsecase();
     
     result.fold(
       (failure) {
-        LoggerService.info('MyApp: No existing session found');
+        // No existing session found
       },
       (user) {
         if (user != null) {
-          LoggerService.info('MyApp: Found existing session, restoring user');
           ref.read(authControllerProvider.notifier).restoreAuthenticatedUserEntity(user);
         }
       },
@@ -132,13 +121,10 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     
     if (state == AppLifecycleState.resumed) {
-      LoggerService.info('MyApp: App resumed - checking auth state consistency');
-      
       // Reset to email input if we're in OTP verification step on resume
       // This prevents the "different signin page" issue
       final authState = ref.read(authControllerProvider);
       if (!authState.isAuthenticated && authState.currentStep == AuthStep.otpVerification) {
-        LoggerService.info('MyApp: Resetting OTP step to email input on app resume');
         ref.read(authControllerProvider.notifier).resetToEmailInput();
       }
     }
@@ -150,8 +136,6 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     final themeMode = ref.watch(themeControllerProvider);
     final currentLightTheme = ref.watch(currentLightThemeProvider);
     final currentDarkTheme = ref.watch(currentDarkThemeProvider);
-    
-    LoggerService.info('MyApp: Building app, authenticated: $isAuthenticated');
     
     return MaterialApp(
       title: 'Forma Training',
