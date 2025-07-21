@@ -243,10 +243,7 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 - **USE ResponsiveUtils** for adaptive sizing instead of hardcoded dimensions
 - **AUTHENTICATION FLOW** automatically uses auth themes, main app uses user themes
 
-### Error Handling & Logging
-- **Centralized Error Management**: Use LoggerService with Sentry integration
-- **Action-Based Logging**: Follow LOGGING_STANDARDS.md for structured logging patterns
-- **Correlation ID Tracking**: Use correlation IDs for user journey analysis
+### Error Handling
 - **Async Error States**: Consistent error handling in controllers
 - **User-Friendly Messages**: Provide contextual error messages in UI
 
@@ -256,7 +253,6 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 - **Manual Testing**: Use device settings page for BLE functionality verification
 
 ## Documentation
-- **LOGGING_STANDARDS.md**: Comprehensive action-based logging guidelines and patterns
 - **CLAUDE.md**: Development environment and architecture guidelines (this file)
 
 ## File Structure Exclusions
