@@ -4,7 +4,6 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:powersync/powersync.dart';
-import 'package:forma_training/migrations/fts_setup.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import './app_config.dart';
@@ -193,9 +192,6 @@ Future<void> openDatabase() async {
     }
   });
 
-  // Demo using SQLite Full-Text Search with PowerSync.
-  // See https://docs.powersync.com/usage-examples/full-text-search for more details
-  await configureFts(db);
 }
 
 /// Force reset the local PowerSync database to pick up schema changes
