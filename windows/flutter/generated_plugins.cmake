@@ -7,7 +7,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   permission_handler_windows
   powersync_flutter_libs
-  sentry_flutter
   sqlite3_flutter_libs
   url_launcher_windows
 )

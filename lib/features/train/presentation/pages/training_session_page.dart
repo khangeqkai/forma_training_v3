@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
 
-class TrainingSessionPage extends ConsumerWidget {
+class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
   
   const TrainingSessionPage({
@@ -12,9 +14,91 @@ class TrainingSessionPage extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainingSessionPage> createState() => _TrainingSessionPageState();
+}
 
-    return Scaffold(
+class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
+  bool _trainingStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Start training mode for playground after widget is built
+    if (widget.trainingType == 'playground') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _startTrainingMode();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    // Stop training mode when leaving the page
+    if (_trainingStarted) {
+      _stopTrainingMode();
+    }
+    super.dispose();
+  }
+
+  Future<void> _startTrainingMode() async {
+    final deviceState = ref.read(deviceControllerProvider);
+    final connectedDevice = deviceState.connectedDevices.isNotEmpty 
+        ? deviceState.connectedDevices.first 
+        : null;
+    
+    if (connectedDevice != null) {
+      try {
+        debugPrint('Starting training mode for device: ${connectedDevice.id}');
+        final trainingController = ref.read(trainingModeControllerProvider.notifier);
+        await trainingController.initializeWithDevice(connectedDevice.id);
+        await trainingController.startTrainingMode(connectedDevice.id);
+        _trainingStarted = true;
+        
+        // Verify state is updated
+        final trainingState = ref.read(trainingModeControllerProvider);
+        debugPrint('Training mode started successfully - isActive: ${trainingState.isTrainingActive}');
+      } catch (e) {
+        // Handle error silently or show error message
+        debugPrint('Failed to start training mode: $e');
+      }
+    } else {
+      debugPrint('No connected device found');
+    }
+  }
+
+  Future<void> _stopTrainingMode() async {
+    try {
+      debugPrint('Stopping training mode...');
+      final trainingState = ref.read(trainingModeControllerProvider);
+      debugPrint('Current training state - isActive: ${trainingState.isTrainingActive}, isStopping: ${trainingState.isStopping}');
+      
+      // Always try to stop, even if state says it's not active
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.stopTrainingMode(force: true);
+      _trainingStarted = false;
+      debugPrint('Training mode stopped successfully');
+    } catch (e) {
+      // Handle error silently
+      debugPrint('Failed to stop training mode: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (!didPop) {
+          // Stop training mode before allowing pop
+          if (_trainingStarted) {
+            await _stopTrainingMode();
+          }
+          if (context.mounted) {
+            Navigator.of(context).pop();
+          }
+        }
+      },
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Padding(
@@ -32,8 +116,14 @@ class TrainingSessionPage extends ConsumerWidget {
                 children: [
                   // Back button
                   GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).pop();
+                    onTap: () async {
+                      // Stop training mode before navigation
+                      if (_trainingStarted) {
+                        await _stopTrainingMode();
+                      }
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
                     },
                     child: Container(
                       width: 30,
@@ -54,7 +144,7 @@ class TrainingSessionPage extends ConsumerWidget {
                   // Training type title
                   Expanded(
                     child: Text(
-                      _getTrainingTitle(trainingType),
+                      _getTrainingTitle(widget.trainingType),
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.bold,
@@ -76,7 +166,7 @@ class TrainingSessionPage extends ConsumerWidget {
                     children: [
                       // Training type icon
                       Icon(
-                        _getTrainingIcon(trainingType),
+                        _getTrainingIcon(widget.trainingType),
                         size: 80,
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
                       ),
@@ -84,7 +174,7 @@ class TrainingSessionPage extends ConsumerWidget {
                       
                       // Training type title
                       Text(
-                        _getTrainingTitle(trainingType),
+                        _getTrainingTitle(widget.trainingType),
                         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         ),
@@ -93,7 +183,7 @@ class TrainingSessionPage extends ConsumerWidget {
                       
                       // Description
                       Text(
-                        _getTrainingDescription(trainingType),
+                        _getTrainingDescription(widget.trainingType),
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
                         ),
@@ -115,6 +205,7 @@ class TrainingSessionPage extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

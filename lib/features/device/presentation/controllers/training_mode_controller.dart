@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../../domain/services/training_ble_manager.dart';
@@ -110,8 +111,17 @@ class TrainingModeController extends _$TrainingModeController {
   }
 
   /// Stop training mode
-  Future<void> stopTrainingMode() async {
-    if (!state.isTrainingActive || state.isStopping) {
+  Future<void> stopTrainingMode({bool force = false}) async {
+    debugPrint('stopTrainingMode called - isTrainingActive: ${state.isTrainingActive}, isStopping: ${state.isStopping}, force: $force');
+    if (!force && (!state.isTrainingActive || state.isStopping)) {
+      debugPrint('Early return - training not active or already stopping');
+      // Even if state says not active, try to send stop command as a safety measure
+      try {
+        await _bleManager.sendStopCommand();
+        debugPrint('Sent stop command as safety measure');
+      } catch (e) {
+        debugPrint('Failed to send safety stop command: $e');
+      }
       return;
     }
 
@@ -119,8 +129,11 @@ class TrainingModeController extends _$TrainingModeController {
       state = state.copyWith(isStopping: true, errorMessage: null);
 
       // Disable notifications and send stop command
+      debugPrint('Disabling notifications...');
       await _bleManager.disableDataStreamNotifications();
+      debugPrint('Sending stop command...');
       await _bleManager.sendStopCommand();
+      debugPrint('Stop command sent');
 
       // Complete current session
       final currentSession = state.currentSession;
