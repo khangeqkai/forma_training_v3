@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import '../../../../core/errors/failures.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/utils/either.dart';
 import '../../domain/entities/auth_state.dart';
 import '../../domain/entities/user_entity.dart';
@@ -20,28 +19,22 @@ class AuthRepositoryImpl implements AuthRepository {
   
   @override
   Future<Either<Failure, void>> sendOtp(String email) async {
-    LoggerService.info('AuthRepository: Sending OTP to $email');
     try {
       await _remoteDataSource.sendOtp(email);
-      LoggerService.info('AuthRepository: OTP sent successfully');
       return const Right(null);
-    } on AuthException catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Auth error occurred', e, stackTrace);
+    } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
       return Left(AuthFailure(e.message, errorCode));
-    } catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Unexpected error occurred', e, stackTrace);
+    } catch (e) {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
   
   @override
   Future<Either<Failure, UserEntity>> verifyOtp(String email, String otp) async {
-    LoggerService.info('AuthRepository: Verifying OTP for $email');
     try {
       final userModel = await _remoteDataSource.verifyOtp(email, otp);
       final userEntity = userModel.toEntity();
-      LoggerService.info('AuthRepository: OTP verified successfully');
       
       // Update auth state stream
       _authStateController.add(const AuthState(
@@ -50,22 +43,18 @@ class AuthRepositoryImpl implements AuthRepository {
       ));
       
       return Right(userEntity);
-    } on AuthException catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Auth error during OTP verification', e, stackTrace);
+    } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
       return Left(AuthFailure(e.message, errorCode));
-    } catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Unexpected error during OTP verification', e, stackTrace);
+    } catch (e) {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
   
   @override
   Future<Either<Failure, void>> signOut() async {
-    LoggerService.info('AuthRepository: Signing out user');
     try {
       await _remoteDataSource.signOut();
-      LoggerService.info('AuthRepository: User signed out successfully');
       
       // Update auth state stream
       _authStateController.add(const AuthState(
@@ -74,35 +63,28 @@ class AuthRepositoryImpl implements AuthRepository {
       ));
       
       return const Right(null);
-    } on AuthException catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Auth error during sign out', e, stackTrace);
+    } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
       return Left(AuthFailure(e.message, errorCode));
-    } catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Unexpected error during sign out', e, stackTrace);
+    } catch (e) {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
   
   @override
   Future<Either<Failure, UserEntity?>> getCurrentUser() async {
-    LoggerService.info('AuthRepository: Getting current user');
     try {
       final userModel = await _remoteDataSource.getCurrentUser();
       if (userModel == null) {
-        LoggerService.debug('AuthRepository: No current user found');
         return const Right(null);
       }
       
       final userEntity = userModel.toEntity();
-      LoggerService.info('AuthRepository: Current user retrieved successfully');
       return Right(userEntity);
-    } on AuthException catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Auth error getting current user', e, stackTrace);
+    } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
       return Left(AuthFailure(e.message, errorCode));
-    } catch (e, stackTrace) {
-      LoggerService.error('AuthRepository: Unexpected error getting current user', e, stackTrace);
+    } catch (e) {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
@@ -110,10 +92,6 @@ class AuthRepositoryImpl implements AuthRepository {
   String _mapSupabaseErrorCode(String message, String? statusCode) {
     final lowerMessage = message.toLowerCase();
     
-    // Debug logging for the problematic case
-    if (lowerMessage.contains('token has expired or is invalid')) {
-      LoggerService.debug('AuthRepository: Specific mapping for "Token has expired or is invalid" -> invalid_otp');
-    }
     
     // Email validation errors - expanded patterns
     if (lowerMessage.contains('invalid email') || 
@@ -232,8 +210,6 @@ class AuthRepositoryImpl implements AuthRepository {
       return 'session_expired';
     }
     
-    // Log unmapped error messages for debugging
-    LoggerService.warning('AuthRepository: Unmapped Supabase error - Message: "$message", StatusCode: "$statusCode"');
     
     // Default to status code or unknown
     return statusCode ?? 'unknown';

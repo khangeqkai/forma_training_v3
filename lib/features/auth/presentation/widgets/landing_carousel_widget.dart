@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/utils/form_validators.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
@@ -388,8 +387,6 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
   void _handleSendOtp() {
     if (_isDisposed) return;
     
-    LoggerService.info('LandingCarouselWidget: Send OTP button pressed');
-    
     // Dismiss keyboard
     FocusScope.of(context).unfocus();
     
@@ -403,7 +400,6 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
           _emailError = validationError;
         });
       }
-      LoggerService.info('LandingCarouselWidget: Email validation failed: $validationError');
       return;
     }
     
@@ -413,8 +409,6 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
         _emailError = null;
       });
     }
-    
-    LoggerService.info('LandingCarouselWidget: Sending OTP to $email with timeout handling');
       
       // Add timeout handling for send OTP operation
       OtpProcessingService.withTimeout(
@@ -423,11 +417,8 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
         operationName: 'Send OTP',
       ).catchError((error) {
         if (mounted && !_isDisposed) {
-          LoggerService.error('LandingCarouselWidget: Failed to send OTP', error);
-          
           // Handle timeout specifically
           if (error is TimeoutException) {
-            LoggerService.warning('LandingCarouselWidget: Send OTP request timed out');
             // The controller will handle showing the timeout error message
           }
         }

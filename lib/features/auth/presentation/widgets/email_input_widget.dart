@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/utils/form_validators.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
@@ -139,14 +138,11 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
   void _handleSendOtp() {
     if (_isDisposed) return;
     
-    LoggerService.info('EmailInputWidget: Send OTP button pressed');
-    
     // Dismiss keyboard
     FocusScope.of(context).unfocus();
     
     if (_formKey.currentState?.validate() == true) {
       final email = _emailController.text.trim();
-      LoggerService.info('EmailInputWidget: Sending OTP to $email with timeout handling');
       
       // Add timeout handling for send OTP operation
       OtpProcessingService.withTimeout(
@@ -155,17 +151,12 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
         operationName: 'Send OTP',
       ).catchError((error) {
         if (mounted && !_isDisposed) {
-          LoggerService.error('EmailInputWidget: Failed to send OTP', error);
-          
           // Handle timeout specifically
           if (error is TimeoutException) {
-            LoggerService.warning('EmailInputWidget: Send OTP request timed out');
             // The controller will handle showing the timeout error message
           }
         }
       });
-    } else {
-      LoggerService.info('EmailInputWidget: Email validation failed');
     }
   }
 }

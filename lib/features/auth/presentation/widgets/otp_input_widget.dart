@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/durations.dart';
 import '../../../../core/theme/responsive_helpers.dart';
@@ -358,12 +357,10 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   
   void _performVerification(String otp) {
     if (_isVerifying || _isDisposed) {
-      LoggerService.debug('OtpInputWidget: Verification already in progress or widget disposed, skipping');
       return;
     }
     
     _isVerifying = true;
-    LoggerService.info('OtpInputWidget: Starting OTP verification with timeout handling');
     
     // Add timeout handling using the service
     OtpProcessingService.withTimeout(
@@ -373,17 +370,14 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     ).then((_) {
       if (mounted && !_isDisposed) {
         _isVerifying = false;
-        LoggerService.info('OtpInputWidget: OTP verification completed successfully');
       }
     }).catchError((error) {
       if (mounted && !_isDisposed) {
         _isVerifying = false;
-        LoggerService.error('OtpInputWidget: OTP verification failed', error);
         
         // Handle timeout specifically
         if (error is TimeoutException) {
           // The controller will handle showing the timeout error message
-          LoggerService.warning('OtpInputWidget: OTP verification timed out');
         }
       }
     });
@@ -392,7 +386,6 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   void _handleResendOtp() {
     if (_isDisposed || _isResending) return;
     
-    LoggerService.info('OtpInputWidget: Resend OTP button pressed');
     setState(() {
       _isResending = true;
     });
@@ -417,7 +410,6 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
           setState(() {
             _isResending = false;
           });
-          LoggerService.error('OtpInputWidget: Failed to resend OTP', error);
         }
       });
     }
@@ -433,8 +425,6 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   
   void _clearOtpInputs() {
     if (_isDisposed) return;
-    
-    LoggerService.info('OtpInputWidget: Clear OTP inputs');
     
     // Use service to clear all fields
     OtpProcessingService.clearAllFields(_controllers, _previousValues);

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/utils/form_validators.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
@@ -251,8 +250,6 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
   void _handleSendOtp() {
     if (_isDisposed) return;
     
-    LoggerService.info('LandingSigninWidget: Send OTP button pressed');
-    
     // Dismiss keyboard
     FocusScope.of(context).unfocus();
     
@@ -266,7 +263,6 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
           _emailError = validationError;
         });
       }
-      LoggerService.info('LandingSigninWidget: Email validation failed: $validationError');
       return;
     }
     
@@ -276,8 +272,6 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
         _emailError = null;
       });
     }
-    
-    LoggerService.info('LandingSigninWidget: Sending OTP to $email with timeout handling');
       
       // Add timeout handling for send OTP operation
       OtpProcessingService.withTimeout(
@@ -286,11 +280,8 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
         operationName: 'Send OTP',
       ).catchError((error) {
         if (mounted && !_isDisposed) {
-          LoggerService.error('LandingSigninWidget: Failed to send OTP', error);
-          
           // Handle timeout specifically
           if (error is TimeoutException) {
-            LoggerService.warning('LandingSigninWidget: Send OTP request timed out');
             // The controller will handle showing the timeout error message
           }
         }

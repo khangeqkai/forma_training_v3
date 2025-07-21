@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -78,13 +77,11 @@ class OtpNavigationSection extends ConsumerWidget {
   }
 
   void _handleClearOtp() {
-    LoggerService.info('OtpNavigationSection: Clear OTP inputs');
     HapticFeedback.vibrate();
     onClearOtp();
   }
 
   void _handleBackToEmail() {
-    LoggerService.info('OtpNavigationSection: Back to email button pressed');
     HapticFeedback.selectionClick();
     onBackToEmail();
   }

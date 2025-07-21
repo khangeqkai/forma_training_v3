@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/durations.dart';
@@ -25,7 +24,6 @@ class AuthPage extends ConsumerWidget {
       if (next.error != null && 
           context.mounted && 
           (previous?.error != next.error)) {
-        LoggerService.warning('AuthPage: Showing error to user - ${next.error}');
         
         // Clear any existing SnackBars first
         ScaffoldMessenger.of(context).clearSnackBars();
@@ -62,7 +60,6 @@ class AuthPage extends ConsumerWidget {
             ref.read(authControllerProvider.notifier).resetToEmailInput();
           } else {
             // On email input step, do nothing - prevent app from minimizing
-            LoggerService.info('AuthPage: Back button pressed on email input - ignoring to prevent app minimize');
           }
         }
       },

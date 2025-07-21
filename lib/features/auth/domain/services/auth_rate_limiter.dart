@@ -1,5 +1,4 @@
 import '../../domain/entities/auth_state.dart';
-import '../../../../core/services/logger_service.dart';
 
 class AuthRateLimiter {
   static bool isRateLimited(AuthState state) {
@@ -56,38 +55,4 @@ class AuthRateLimiter {
     return match != null ? int.tryParse(match.group(1)!) : null;
   }
 
-  static void logRateLimitEnforced({
-    required String email,
-    required AuthState state,
-    required String waitTime,
-  }) {
-    LoggerService.logBusinessEvent(
-      event: 'rate_limit_enforced',
-      feature: 'auth',
-      result: 'blocked',
-      context: {
-        'email': email,
-        'wait_time': waitTime,
-        'failed_attempts': state.failedEmailAttempts,
-        'rate_limit_until': state.rateLimitUntil?.toIso8601String(),
-      },
-    );
-  }
-
-  static void logRateLimitTriggered({
-    required String email,
-    required String errorCode,
-    required String waitTime,
-  }) {
-    LoggerService.logBusinessEvent(
-      event: 'rate_limit_triggered',
-      feature: 'auth',
-      result: 'rate_limited',
-      context: {
-        'email': email,
-        'error_code': errorCode,
-        'rate_limit_duration': waitTime,
-      },
-    );
-  }
 }

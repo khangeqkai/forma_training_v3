@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/durations.dart';
 
 /// Service responsible for OTP input processing and validation logic
@@ -63,11 +62,8 @@ class OtpProcessingService {
     required VoidCallback onVerify,
     Duration delay = const Duration(milliseconds: 500),
   }) {
-    LoggerService.info('OtpProcessingService: Scheduling auto-verification with ${delay.inMilliseconds}ms delay');
-    
     return Timer(delay, () {
       if (isOtpComplete(otp)) {
-        LoggerService.info('OtpProcessingService: Executing auto-verification');
         onVerify();
       }
     });
@@ -106,8 +102,6 @@ class OtpProcessingService {
   
   /// Clears all OTP input fields
   static void clearAllFields(List<dynamic> controllers, List<String> previousValues) {
-    LoggerService.info('OtpProcessingService: Clearing all OTP fields');
-    
     for (int i = 0; i < controllers.length; i++) {
       controllers[i].clear();
       if (i < previousValues.length) {
@@ -132,15 +126,11 @@ class OtpProcessingService {
     Duration timeout = AppDurations.timeout,
     required String operationName,
   }) async {
-    LoggerService.info('OtpProcessingService: Starting $operationName with ${timeout.inSeconds}s timeout');
-    
     try {
       return await operation.timeout(timeout);
     } on TimeoutException {
-      LoggerService.warning('OtpProcessingService: $operationName timed out after ${timeout.inSeconds}s');
       throw TimeoutException('Operation timed out', timeout);
     } catch (e) {
-      LoggerService.error('OtpProcessingService: $operationName failed', e);
       rethrow;
     }
   }

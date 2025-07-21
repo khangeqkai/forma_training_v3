@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/icon_sizes.dart';
@@ -67,7 +66,6 @@ class OtpResendSection extends ConsumerWidget {
   }
 
   void _handleResendOtp() {
-    LoggerService.info('OtpResendSection: Resend OTP button pressed');
     HapticFeedback.selectionClick();
     onResend();
   }
