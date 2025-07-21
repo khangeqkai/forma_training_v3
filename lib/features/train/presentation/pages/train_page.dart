@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 
 class TrainPage extends ConsumerWidget {
@@ -8,16 +7,6 @@ class TrainPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Log user interest in train feature for future development analytics
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'train',
-      context: {
-        'page_type': 'placeholder',
-        'user_intent': 'feature_discovery',
-        'feature_status': 'coming_soon',
-      },
-    );
 
     return Scaffold(
       body: Center(

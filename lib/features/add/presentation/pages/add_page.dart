@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
@@ -13,15 +12,6 @@ class AddPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'add',
-      context: {
-        'page_type': 'training_selection',
-        'user_intent': 'training_start',
-        'feature_status': 'active',
-      },
-    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -333,26 +323,9 @@ class AddPage extends ConsumerWidget {
     final deviceState = ref.read(deviceControllerProvider);
     final isConnected = deviceState.connectedDevices.isNotEmpty;
 
-    LoggerService.logUserAction(
-      action: 'training_selected',
-      feature: 'add',
-      context: {
-        'training_type': trainingType,
-        'selection_method': 'card_tap',
-        'device_connected': isConnected,
-      },
-    );
 
     if (!isConnected) {
       // Show device pairing dialog if not connected
-      LoggerService.logUserAction(
-        action: 'device_pairing_required',
-        feature: 'add',
-        context: {
-          'training_type': trainingType,
-          'trigger': 'training_selection',
-        },
-      );
       
       showDialog(
         context: context,
@@ -360,14 +333,6 @@ class AddPage extends ConsumerWidget {
       );
     } else {
       // Navigate to training session if connected
-      LoggerService.logUserAction(
-        action: 'training_session_navigation',
-        feature: 'add',
-        context: {
-          'training_type': trainingType,
-          'device_connected': true,
-        },
-      );
       
       Navigator.push(
         context,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../../core/config/defaults.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -28,12 +27,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
 
   Future<void> _completeOnboarding() async {
-    LoggerService.info('OnboardingPage: Completing onboarding process');
-    
     try {
       final user = ref.read(currentUserProvider);
       if (user == null) {
-        LoggerService.error('OnboardingPage: No current user found');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -64,10 +60,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         sportClimbingScale: onboardingState.sportClimbingScale,
         sportClimbingGrade: onboardingState.sportClimbingGrade,
       );
-      
-      LoggerService.info('OnboardingPage: Profile created successfully');
     } catch (e) {
-      LoggerService.error('OnboardingPage: Failed to complete onboarding - $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

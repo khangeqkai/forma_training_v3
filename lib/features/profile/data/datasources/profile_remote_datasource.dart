@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/errors/failures.dart';
-import '../../../../core/services/logger_service.dart';
 import '../models/user_profile_model.dart';
 
 abstract class ProfileRemoteDataSource {
@@ -18,8 +17,6 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<UserProfileModel> createProfile(UserProfileModel profile) async {
     try {
-      LoggerService.info('ProfileRemoteDataSource: Creating profile for user ${profile.userId}');
-      
       // Create a map without the id field for insertion
       final insertData = profile.toJson();
       insertData.remove('id'); // Remove id so database can auto-generate it
@@ -30,13 +27,10 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .select()
           .single();
 
-      LoggerService.info('ProfileRemoteDataSource: Profile created successfully');
       return UserProfileModel.fromJson(response);
     } on PostgrestException catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: PostgrestException creating profile - ${e.message}');
       throw _mapPostgrestException(e);
     } catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: Unexpected error creating profile - $e');
       throw const NetworkFailure(
         'Failed to create profile. Please try again.',
         'create_profile_failed',
@@ -47,21 +41,16 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<UserProfileModel> getProfile(String userId) async {
     try {
-      LoggerService.info('ProfileRemoteDataSource: Getting profile for user $userId');
-      
       final response = await _supabaseClient
           .from('user_profiles')
           .select()
           .eq('user_id', userId)
           .single();
 
-      LoggerService.info('ProfileRemoteDataSource: Profile retrieved successfully');
       return UserProfileModel.fromJson(response);
     } on PostgrestException catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: PostgrestException getting profile - ${e.message}');
       throw _mapPostgrestException(e);
     } catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: Unexpected error getting profile - $e');
       throw const NetworkFailure(
         'Failed to get profile. Please try again.',
         'get_profile_failed',
@@ -72,8 +61,6 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<UserProfileModel> updateProfile(UserProfileModel profile) async {
     try {
-      LoggerService.info('ProfileRemoteDataSource: Updating profile for user ${profile.userId}');
-      
       final response = await _supabaseClient
           .from('user_profiles')
           .update(profile.toJson())
@@ -81,13 +68,10 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .select()
           .single();
 
-      LoggerService.info('ProfileRemoteDataSource: Profile updated successfully');
       return UserProfileModel.fromJson(response);
     } on PostgrestException catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: PostgrestException updating profile - ${e.message}');
       throw _mapPostgrestException(e);
     } catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: Unexpected error updating profile - $e');
       throw const NetworkFailure(
         'Failed to update profile. Please try again.',
         'update_profile_failed',
@@ -98,8 +82,6 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<bool> checkOnboardingComplete(String userId) async {
     try {
-      LoggerService.info('ProfileRemoteDataSource: Checking onboarding status for user $userId');
-      
       final response = await _supabaseClient
           .from('user_profiles')
           .select('onboard_complete')
@@ -107,18 +89,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .maybeSingle();
 
       if (response == null) {
-        LoggerService.info('ProfileRemoteDataSource: No profile found, onboarding not complete');
         return false;
       }
 
       final isComplete = response['onboard_complete'] as bool;
-      LoggerService.info('ProfileRemoteDataSource: Onboarding complete status: $isComplete');
       return isComplete;
     } on PostgrestException catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: PostgrestException checking onboarding - ${e.message}');
       throw _mapPostgrestException(e);
     } catch (e) {
-      LoggerService.error('ProfileRemoteDataSource: Unexpected error checking onboarding - $e');
       throw const NetworkFailure(
         'Failed to check onboarding status. Please try again.',
         'check_onboarding_failed',

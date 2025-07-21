@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -40,7 +39,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     final user = ref.read(currentUserProvider);
     
     if (user == null) {
-      LoggerService.error('OnboardingWrapper: No current user found in auth state');
       if (mounted) {
         setState(() {
           _needsOnboarding = true;
@@ -50,7 +48,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       return;
     }
 
-    LoggerService.info('OnboardingWrapper: Checking onboarding status for user ${user.id}');
 
     try {
       // Check if onboarding is complete without loading the full profile
@@ -58,7 +55,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
           .read(profileControllerProvider.notifier)
           .checkOnboardingComplete(user.id);
       
-      LoggerService.info('OnboardingWrapper: Onboarding complete: $isComplete');
       
       // Only load profile if onboarding is complete
       if (isComplete) {
@@ -75,7 +71,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         });
       }
     } catch (e) {
-      LoggerService.error('OnboardingWrapper: Error checking onboarding status - $e');
       if (mounted) {
         setState(() {
           _needsOnboarding = true; // Default to showing onboarding on error
@@ -93,7 +88,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     // Listen to profile changes
     ref.listen<ProfileState>(profileControllerProvider, (previous, next) {
       if (previous?.profile == null && next.profile != null && next.profile!.onboardComplete) {
-        LoggerService.info('OnboardingWrapper: Profile created, navigating to main app');
         if (mounted) {
           setState(() {
             _needsOnboarding = false;
@@ -104,7 +98,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
     // If we have a profile in state, use that to determine navigation
     if (profileState.profile != null) {
-      LoggerService.info('OnboardingWrapper: Profile found in state, onboardComplete: ${profileState.profile!.onboardComplete}');
       return profileState.profile!.onboardComplete 
           ? const MainNavigationPage() 
           : const OnboardingPage();

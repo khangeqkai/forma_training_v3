@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/border_radius.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../providers/profile_providers.dart';
@@ -100,7 +99,6 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
         });
       }
     } catch (e) {
-      LoggerService.error('ClimbingGradeSelectorWidget: Failed to load climbing grades - $e');
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -111,30 +109,23 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
   }
 
   void _initializeScaleAndGrade() {
-    LoggerService.info('ClimbingGradeSelector: Initializing with scale: ${widget.initialScale}, grade: ${widget.initialGrade}');
-    LoggerService.info('ClimbingGradeSelector: Available scales: $_availableScales');
     
     // Set the selected scale
     if (widget.initialScale != null && _availableScales.contains(widget.initialScale)) {
       _selectedScale = widget.initialScale;
-      LoggerService.info('ClimbingGradeSelector: Setting scale to initial value: $_selectedScale');
     } else if (_availableScales.isNotEmpty) {
       _selectedScale = _availableScales[0];
-      LoggerService.info('ClimbingGradeSelector: Setting scale to first available: $_selectedScale');
     }
     
     // Update available grades for the selected scale
     _updateAvailableGrades();
     
-    LoggerService.info('ClimbingGradeSelector: Available grades: $_availableGrades');
     
     // Set the selected grade
     if (widget.initialGrade != null && _availableGrades.contains(widget.initialGrade)) {
       _selectedGrade = widget.initialGrade;
-      LoggerService.info('ClimbingGradeSelector: Setting grade to initial value: $_selectedGrade');
     } else if (_availableGrades.isNotEmpty) {
       _selectedGrade = _availableGrades[0];
-      LoggerService.info('ClimbingGradeSelector: Setting grade to first available: $_selectedGrade');
     }
     
     // Notify parent of current selections
@@ -159,7 +150,6 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
       if (_selectedScale == null || !_availableScales.contains(_selectedScale)) {
         if (_availableScales.isNotEmpty) {
           _selectedScale = _availableScales[0];
-          LoggerService.info('ClimbingGradeSelector: Auto-selecting first scale: $_selectedScale');
         } else {
           _selectedScale = null;
         }
@@ -186,7 +176,6 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
       if (_selectedGrade == null || !_availableGrades.contains(_selectedGrade)) {
         if (_availableGrades.isNotEmpty) {
           _selectedGrade = _availableGrades[0];
-          LoggerService.info('ClimbingGradeSelector: Auto-selecting first grade: $_selectedGrade');
         } else {
           _selectedGrade = null;
         }
@@ -400,7 +389,6 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
     int initialIndex = 0;
     if (widget.initialScale != null && _availableScales.contains(widget.initialScale)) {
       initialIndex = _availableScales.indexOf(widget.initialScale!);
-      LoggerService.info('ClimbingGradeSelector: Creating scale controller with index $initialIndex for scale: ${widget.initialScale}');
     }
     return FixedExtentScrollController(initialItem: initialIndex);
   }
@@ -409,7 +397,6 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
     int initialIndex = 0;
     if (widget.initialGrade != null && _availableGrades.contains(widget.initialGrade)) {
       initialIndex = _availableGrades.indexOf(widget.initialGrade!);
-      LoggerService.info('ClimbingGradeSelector: Creating grade controller with index $initialIndex for grade: ${widget.initialGrade}');
     }
     return FixedExtentScrollController(initialItem: initialIndex);
   }

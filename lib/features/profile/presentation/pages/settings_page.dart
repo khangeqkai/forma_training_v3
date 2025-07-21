@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_menu_item_widget.dart';
@@ -10,15 +9,6 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'profile',
-      context: {
-        'page_type': 'settings',
-        'user_intent': 'view_settings',
-        'access_method': 'profile_menu',
-      },
-    );
 
     final profileState = ref.watch(profileControllerProvider);
 
@@ -188,79 +178,31 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _handleToggleUnits(WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'unit_system_toggled',
-      feature: 'profile',
-      context: {
-        'current_unit': ref.read(profileControllerProvider).isMetricUnits ? 'metric' : 'imperial',
-        'access_method': 'settings_page',
-      },
-    );
 
     ref.read(profileControllerProvider.notifier).toggleUnits();
   }
 
   void _handleNotifications(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'notifications',
-        'access_method': 'settings_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Notification settings');
   }
 
   void _handleTheme(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'theme',
-        'access_method': 'settings_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Theme selection');
   }
 
   void _handleLanguage(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'language',
-        'access_method': 'settings_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Language selection');
   }
 
   void _handleExportData(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'export_data',
-        'access_method': 'settings_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Data export');
   }
 
   void _handleClearCache(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'clear_cache',
-        'access_method': 'settings_page',
-      },
-    );
 
     showDialog<void>(
       context: context,
@@ -289,27 +231,11 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _handlePrivacyPolicy(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'privacy_policy',
-        'access_method': 'settings_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Privacy policy');
   }
 
   void _handleAppInfo(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'app_info',
-        'access_method': 'settings_page',
-      },
-    );
 
     showDialog<void>(
       context: context,
@@ -339,14 +265,6 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _handleReportBug(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'settings_item_tapped',
-      feature: 'profile',
-      context: {
-        'setting_item': 'report_bug',
-        'access_method': 'settings_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Bug reporting');
   }

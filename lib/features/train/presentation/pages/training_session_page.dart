@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 
@@ -14,16 +13,6 @@ class TrainingSessionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'training_session_started',
-      feature: 'train',
-      context: {
-        'training_type': trainingType,
-        'page_type': 'training_session',
-        'user_intent': 'training_execution',
-        'feature_status': 'active',
-      },
-    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -44,14 +33,6 @@ class TrainingSessionPage extends ConsumerWidget {
                   // Back button
                   GestureDetector(
                     onTap: () {
-                      LoggerService.logUserAction(
-                        action: 'training_session_exited',
-                        feature: 'train',
-                        context: {
-                          'training_type': trainingType,
-                          'exit_method': 'back_button',
-                        },
-                      );
                       Navigator.of(context).pop();
                     },
                     child: Container(

@@ -1,6 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
@@ -51,8 +50,6 @@ class ProfileController extends _$ProfileController {
     String? sportClimbingScale,
     String? sportClimbingGrade,
   }) async {
-    LoggerService.info('ProfileController: Creating profile for user $userId');
-    
     state = state.copyWith(isLoading: true, error: null);
     
     try {
@@ -83,14 +80,12 @@ class ProfileController extends _$ProfileController {
       
       result.fold(
         (failure) {
-          LoggerService.warning('ProfileController: Failed to create profile - ${failure.message}');
           state = state.copyWith(
             isLoading: false,
             error: failure.message,
           );
         },
         (createdProfile) {
-          LoggerService.info('ProfileController: Profile created successfully');
           state = state.copyWith(
             isLoading: false,
             profile: createdProfile,
@@ -99,7 +94,6 @@ class ProfileController extends _$ProfileController {
         },
       );
     } catch (e) {
-      LoggerService.error('ProfileController: Unexpected error creating profile - $e');
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to create profile. Please try again.',
@@ -108,8 +102,6 @@ class ProfileController extends _$ProfileController {
   }
 
   Future<void> getProfile(String userId) async {
-    LoggerService.info('ProfileController: Getting profile for user $userId');
-    
     state = state.copyWith(isLoading: true, error: null);
     
     try {
@@ -118,14 +110,12 @@ class ProfileController extends _$ProfileController {
       
       result.fold(
         (failure) {
-          LoggerService.warning('ProfileController: Failed to get profile - ${failure.message}');
           state = state.copyWith(
             isLoading: false,
             error: failure.message,
           );
         },
         (profile) {
-          LoggerService.info('ProfileController: Profile retrieved successfully');
           state = state.copyWith(
             isLoading: false,
             profile: profile,
@@ -134,7 +124,6 @@ class ProfileController extends _$ProfileController {
         },
       );
     } catch (e) {
-      LoggerService.error('ProfileController: Unexpected error getting profile - $e');
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to get profile. Please try again.',
@@ -143,24 +132,19 @@ class ProfileController extends _$ProfileController {
   }
 
   Future<bool> checkOnboardingComplete(String userId) async {
-    LoggerService.info('ProfileController: Checking onboarding status for user $userId');
-    
     try {
       final usecase = ref.read(checkOnboardingCompleteUsecaseProvider);
       final result = await usecase(userId);
       
       return result.fold(
         (failure) {
-          LoggerService.warning('ProfileController: Failed to check onboarding - ${failure.message}');
           return false; // Default to false if check fails
         },
         (isComplete) {
-          LoggerService.info('ProfileController: Onboarding complete status: $isComplete');
           return isComplete;
         },
       );
     } catch (e) {
-      LoggerService.error('ProfileController: Unexpected error checking onboarding - $e');
       return false;
     }
   }
@@ -178,8 +162,6 @@ class ProfileController extends _$ProfileController {
     String? sportClimbingScale,
     String? sportClimbingGrade,
   }) async {
-    LoggerService.info('ProfileController: Updating profile for user ${profile.userId}');
-    
     state = state.copyWith(isLoading: true, error: null);
     
     try {
@@ -214,14 +196,12 @@ class ProfileController extends _$ProfileController {
       
       result.fold(
         (failure) {
-          LoggerService.warning('ProfileController: Failed to update profile - ${failure.message}');
           state = state.copyWith(
             isLoading: false,
             error: failure.message,
           );
         },
         (updatedProfile) {
-          LoggerService.info('ProfileController: Profile updated successfully');
           state = state.copyWith(
             isLoading: false,
             profile: updatedProfile,
@@ -230,7 +210,6 @@ class ProfileController extends _$ProfileController {
         },
       );
     } catch (e) {
-      LoggerService.error('ProfileController: Unexpected error updating profile - $e');
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to update profile. Please try again.',
@@ -239,7 +218,6 @@ class ProfileController extends _$ProfileController {
   }
 
   Future<void> toggleUnits() async {
-    LoggerService.info('ProfileController: Toggling unit system');
     final newIsMetric = !state.isMetricUnits;
     state = state.copyWith(isMetricUnits: newIsMetric);
     final settingsRepository = ref.read(settingsRepositoryProvider);
@@ -248,13 +226,11 @@ class ProfileController extends _$ProfileController {
 
   void clearError() {
     if (state.error != null) {
-      LoggerService.info('ProfileController: Clearing error state');
       state = state.copyWith(error: null);
     }
   }
 
   void reset() {
-    LoggerService.info('ProfileController: Resetting state');
     state = const ProfileState(isMetricUnits: true);
   }
 }

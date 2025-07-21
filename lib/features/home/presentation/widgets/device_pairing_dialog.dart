@@ -4,7 +4,6 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 
@@ -36,14 +35,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       _foundDevices.clear();
     });
 
-    LoggerService.logUserAction(
-      action: 'scan_started',
-      feature: 'device_pairing_dialog',
-      context: {
-        'initiated_from': 'home_page_dialog',
-        'user_intent': 'device_discovery',
-      },
-    );
 
     ref.read(deviceControllerProvider.notifier).startScan();
   }
@@ -53,14 +44,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       _isScanning = false;
     });
 
-    LoggerService.logUserAction(
-      action: 'scan_stopped',
-      feature: 'device_pairing_dialog',
-      context: {
-        'user_initiated': true,
-        'devices_found': _foundDevices.length,
-      },
-    );
 
     ref.read(deviceControllerProvider.notifier).stopScan();
   }
@@ -73,16 +56,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     Navigator.of(context).pop();
     ref.read(deviceControllerProvider.notifier).connectToDevice(device);
     
-    LoggerService.logUserAction(
-      action: 'device_connection_initiated',
-      feature: 'device_pairing_dialog',
-      context: {
-        'device_name': device.name,
-        'device_signal_strength': device.rssi,
-        'connection_source': 'home_page_dialog',
-        'connection_type': 'direct',
-      },
-    );
   }
 
   @override
@@ -348,14 +321,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
             }
             Navigator.of(context).pop();
             
-            LoggerService.logUserAction(
-              action: 'dialog_dismissed',
-              feature: 'device_pairing_dialog',
-              context: {
-                'was_scanning': _isScanning,
-                'devices_found': _foundDevices.length,
-              },
-            );
           },
           child: const Text(AppStrings.close),
         ),

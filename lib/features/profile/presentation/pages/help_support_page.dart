@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
@@ -9,15 +8,6 @@ class HelpSupportPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'profile',
-      context: {
-        'page_type': 'help_support',
-        'user_intent': 'view_help',
-        'access_method': 'profile_menu',
-      },
-    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -240,14 +230,6 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _handleFAQ(BuildContext context, String faqTopic) {
-    LoggerService.logUserAction(
-      action: 'faq_viewed',
-      feature: 'profile',
-      context: {
-        'faq_topic': faqTopic,
-        'access_method': 'help_support_page',
-      },
-    );
 
     final content = _getFAQContent(faqTopic);
     showDialog<void>(
@@ -270,27 +252,11 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _handleGuide(BuildContext context, String guideTopic) {
-    LoggerService.logUserAction(
-      action: 'guide_viewed',
-      feature: 'profile',
-      context: {
-        'guide_topic': guideTopic,
-        'access_method': 'help_support_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Training guide');
   }
 
   void _handleContact(BuildContext context, String contactMethod) {
-    LoggerService.logUserAction(
-      action: 'contact_method_selected',
-      feature: 'profile',
-      context: {
-        'contact_method': contactMethod,
-        'access_method': 'help_support_page',
-      },
-    );
 
     switch (contactMethod) {
       case 'email':
@@ -306,14 +272,6 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _handleCommunity(BuildContext context, String communityType) {
-    LoggerService.logUserAction(
-      action: 'community_link_tapped',
-      feature: 'profile',
-      context: {
-        'community_type': communityType,
-        'access_method': 'help_support_page',
-      },
-    );
 
     _showComingSoonSnackBar(context, 'Community features');
   }
@@ -328,7 +286,6 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   Map<String, String> _getFAQContent(String faqTopic) {
-    LoggerService.debug('HelpSupportPage: Getting FAQ content for topic: $faqTopic');
     
     switch (faqTopic) {
       case 'device_connection':
@@ -415,7 +372,6 @@ To view your progress:
 Regular training and consistent tracking will help you see improvements over time.''',
         };
       default:
-        LoggerService.error('HelpSupportPage: Unknown FAQ topic requested: $faqTopic');
         return {
           'title': 'Help Topic',
           'content': 'Information for this topic will be available soon.',

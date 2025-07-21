@@ -9,7 +9,6 @@ import '../../../analytics/presentation/pages/analytics_page.dart';
 import '../../../schedule/presentation/pages/schedule_page.dart';
 import '../../../social/presentation/pages/social_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 
 class MainNavigationPage extends ConsumerStatefulWidget {
@@ -26,21 +25,10 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   void initState() {
     super.initState();
     
-    LoggerService.logSystemAction(
-      action: 'main_navigation_initialized',
-      feature: 'navigation',
-      result: 'success',
-      context: {'initial_index': 0, 'initial_tab': AppTab.home.label},
-    );
   }
 
   @override
   void dispose() {
-    LoggerService.logSystemAction(
-      action: 'main_navigation_disposed',
-      feature: 'navigation',
-      result: 'success',
-    );
     
     _pageController.dispose();
     super.dispose();
@@ -65,35 +53,7 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   }
 
   void _onTabSelected(AppTab tab) {
-    final stopwatch = LoggerService.startPerformanceTracking('tab_transition', feature: 'navigation');
-    final currentIndex = ref.read(navigationControllerProvider).currentIndex;
-    
-    LoggerService.logUserAction(
-      action: 'tab_selected',
-      feature: 'navigation',
-      context: {
-        'selected_tab': tab.label,
-        'target_tab': tab.label,
-        'current_index': currentIndex,
-        'animation_enabled': true,
-      },
-    );
-    
     ref.read(navigationControllerProvider.notifier).changeTab(tab);
-    
-    // End performance tracking after a brief delay to account for animation
-    Future.delayed(const Duration(milliseconds: 300), () {
-      LoggerService.endPerformanceTracking(
-        stopwatch,
-        'tab_transition',
-        feature: 'navigation',
-        result: 'success',
-        context: {
-          'target_tab': tab.label,
-          'transition_type': 'fade_in',
-        },
-      );
-    });
   }
 
   @override

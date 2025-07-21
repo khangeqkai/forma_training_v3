@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/theme_provider.dart'; // Import for spacing tokens
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
@@ -55,29 +54,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     } catch (e) {
       // Silently handle profile loading errors
       // User will see default welcome message
-      LoggerService.logUserAction(
-        action: 'profile_load_error',
-        feature: 'home',
-        context: {
-          'error': e.toString(),
-          'fallback': 'default_welcome_message',
-        },
-      );
     }
   }
 
 
   @override
   Widget build(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'home',
-      context: {
-        'page_type': 'main_dashboard',
-        'user_intent': 'daily_overview',
-        'feature_status': 'active',
-      },
-    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -162,14 +144,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     } catch (e) {
       // Fallback to default message if profile access fails
       welcomeText = 'Welcome back!';
-      LoggerService.logUserAction(
-        action: 'welcome_message_error',
-        feature: 'home',
-        context: {
-          'error': e.toString(),
-          'fallback': 'default_message',
-        },
-      );
     }
     
     return Text(
@@ -466,21 +440,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               _focusedDay = focusedDay;
             });
             
-            LoggerService.logUserAction(
-              action: 'date_selected',
-              feature: 'calendar',
-              context: {
-                'selected_date': selectedDay.day,
-                'month': selectedDay.month,
-                'year': selectedDay.year,
-              },
-            );
           } catch (e) {
-            LoggerService.logUserAction(
-              action: 'date_selection_error',
-              feature: 'calendar',
-              context: {'error': e.toString()},
-            );
             _handleCalendarError();
           }
         }
@@ -492,21 +452,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               _focusedDay = focusedDay;
             });
             
-            LoggerService.logUserAction(
-              action: 'calendar_page_changed',
-              feature: 'calendar',
-              context: {
-                'center_date': focusedDay.day,
-                'month': focusedDay.month,
-                'year': focusedDay.year,
-              },
-            );
           } catch (e) {
-            LoggerService.logUserAction(
-              action: 'page_change_error',
-              feature: 'calendar',
-              context: {'error': e.toString()},
-            );
             _handleCalendarError();
           }
         }

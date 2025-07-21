@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_edit_form.dart';
@@ -10,15 +9,6 @@ class ProfileEditPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'profile',
-      context: {
-        'page_type': 'profile_edit',
-        'user_intent': 'edit_profile',
-        'access_method': 'profile_menu',
-      },
-    );
 
     final profileState = ref.watch(profileControllerProvider);
 
@@ -105,18 +95,6 @@ class ProfileEditPage extends ConsumerWidget {
     String? sportClimbingScale,
     String? sportClimbingGrade,
   ) async {
-    LoggerService.logUserAction(
-      action: 'profile_save_initiated',
-      feature: 'profile',
-      context: {
-        'access_method': 'profile_edit_page',
-        'has_name_change': name != ref.read(profileControllerProvider).profile?.name,
-        'has_weight_change': weight != ref.read(profileControllerProvider).profile?.weightKg,
-        'has_height_change': height != ref.read(profileControllerProvider).profile?.heightCm,
-        'has_bouldering_grade': boulderingGrade != null,
-        'has_sport_grade': sportClimbingGrade != null,
-      },
-    );
 
     final currentProfile = ref.read(profileControllerProvider).profile;
     if (currentProfile == null) return;
@@ -159,13 +137,6 @@ class ProfileEditPage extends ConsumerWidget {
 
       final updatedState = ref.read(profileControllerProvider);
       if (updatedState.error != null) {
-        LoggerService.logError(
-          action: 'profile_save_failed',
-          feature: 'profile',
-          errorMessage: 'Failed to save profile',
-          error: updatedState.error,
-        );
-
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: ${updatedState.error}'),
@@ -173,15 +144,6 @@ class ProfileEditPage extends ConsumerWidget {
           ),
         );
       } else {
-        LoggerService.logBusinessEvent(
-          event: 'profile_saved_success',
-          feature: 'profile',
-          result: 'success',
-          context: {
-            'access_method': 'profile_edit_page',
-          },
-        );
-
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Profile saved successfully'),
@@ -195,14 +157,6 @@ class ProfileEditPage extends ConsumerWidget {
   }
 
   void _handleCancel(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'profile_edit_cancelled',
-      feature: 'profile',
-      context: {
-        'access_method': 'profile_edit_page',
-      },
-    );
-
     Navigator.of(context).pop();
   }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
@@ -33,16 +32,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'profile',
-      context: {
-        'page_type': 'main_profile_tab',
-        'user_intent': 'view_profile',
-        'access_method': 'bottom_navigation',
-      },
-    );
-
     final profileState = ref.watch(profileControllerProvider);
     final currentUser = ref.watch(currentUserProvider);
 
@@ -204,15 +193,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   void _handleEditProfile() {
-    LoggerService.logUserAction(
-      action: 'edit_profile',
-      feature: 'profile',
-      context: {
-        'access_method': 'profile_page',
-        'trigger': 'edit_button',
-      },
-    );
-    
     Navigator.push(
       context,
       MaterialPageRoute(

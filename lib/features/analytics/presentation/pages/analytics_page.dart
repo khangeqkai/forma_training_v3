@@ -1,21 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 
 class AnalyticsPage extends ConsumerWidget {
   const AnalyticsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    LoggerService.logUserAction(
-      action: 'page_accessed',
-      feature: 'analytics',
-      context: {
-        'page_type': 'placeholder',
-        'user_intent': 'feature_discovery',
-        'feature_status': 'coming_soon',
-      },
-    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
