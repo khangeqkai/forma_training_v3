@@ -1,5 +1,4 @@
 import 'dart:async';
-import '../../../../core/services/logger_service.dart';
 
 class TrainingUiManager {
   Timer? _uiUpdateTimer;
@@ -9,28 +8,12 @@ class TrainingUiManager {
     _uiUpdateTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
       onUpdate();
     });
-    
-    LoggerService.logSystemAction(
-      action: 'training_ui_timer_started',
-      feature: 'training',
-      result: 'success',
-      context: {
-        'update_interval_ms': 100,
-      },
-    );
   }
   
   /// Stop UI update timer
   void stopUiUpdateTimer() {
     _uiUpdateTimer?.cancel();
     _uiUpdateTimer = null;
-    
-    LoggerService.logSystemAction(
-      action: 'training_ui_timer_stopped',
-      feature: 'training',
-      result: 'success',
-      context: {},
-    );
   }
   
   /// Update recent data buffer for UI display

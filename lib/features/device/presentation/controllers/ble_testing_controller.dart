@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/ble_testing_state.dart';
 import '../providers/ble_testing_providers.dart';
 
@@ -12,7 +11,6 @@ class BleTestingController extends _$BleTestingController {
   BleTestingState build() {
     // Set up disposal to prevent memory leaks
     ref.onDispose(() {
-      LoggerService.info('BleTestingController: Disposing controller');
       _cleanup();
     });
     
@@ -21,8 +19,6 @@ class BleTestingController extends _$BleTestingController {
 
   /// Initialize testing session with a connected device
   Future<void> initializeWithDevice(String deviceId) async {
-    LoggerService.info('BleTestingController: ===== STARTING INITIALIZATION with device $deviceId =====');
-    
     try {
       state = state.copyWith(
         isLoading: true,
@@ -42,11 +38,7 @@ class BleTestingController extends _$BleTestingController {
       // Automatically discover characteristics after successful initialization
       _discoverCharacteristics(deviceId);
       
-      LoggerService.info('BleTestingController: ===== INITIALIZATION COMPLETED SUCCESSFULLY =====');
-      
     } catch (e) {
-      LoggerService.error('BleTestingController: ===== INITIALIZATION FAILED - $e =====');
-      
       state = state.copyWith(
         isLoading: false,
         connectionError: 'Failed to initialize testing: ${e.toString()}',
@@ -56,11 +48,7 @@ class BleTestingController extends _$BleTestingController {
 
   /// Read a characteristic by UUID
   Future<void> readCharacteristic(String uuid, String name) async {
-    LoggerService.info('BleTestingController: Reading characteristic $name ($uuid)');
-    LoggerService.info('BleTestingController: Current state - connectedDeviceId: ${state.connectedDeviceId}, isLoading: ${state.isLoading}');
-    
     if (state.connectedDeviceId == null) {
-      LoggerService.error('BleTestingController: Cannot read characteristic - no device connected in state');
       _setOperationError(uuid, 'No device connected');
       return;
     }
@@ -96,8 +84,6 @@ class BleTestingController extends _$BleTestingController {
             readingStates: newReadingStates2,
             lastOperationTime: DateTime.now(),
           );
-          
-          LoggerService.info('BleTestingController: Read $name successfully: $value');
         },
         error: (uuid, message) {
           state = state.copyWith(
@@ -105,13 +91,10 @@ class BleTestingController extends _$BleTestingController {
           );
           
           _setOperationError(uuid, message);
-          LoggerService.error('BleTestingController: Failed to read $name - $message');
         },
       );
       
     } catch (e) {
-      LoggerService.error('BleTestingController: Failed to read $name - $e');
-      
       // Update state with error
       final newReadingStates = Map<String, bool>.from(state.readingStates);
       newReadingStates[uuid] = false;
@@ -126,8 +109,6 @@ class BleTestingController extends _$BleTestingController {
 
   /// Write to a characteristic by UUID
   Future<void> writeCharacteristic(String uuid, String name, String value) async {
-    LoggerService.info('BleTestingController: Writing to characteristic $name ($uuid): $value');
-    
     if (state.connectedDeviceId == null) {
       _setOperationError(uuid, 'No device connected');
       return;
@@ -160,8 +141,6 @@ class BleTestingController extends _$BleTestingController {
             writingStates: newWritingStates2,
             lastOperationTime: DateTime.now(),
           );
-          
-          LoggerService.info('BleTestingController: Write to $name completed successfully');
         },
         error: (uuid, message) {
           state = state.copyWith(
@@ -169,13 +148,10 @@ class BleTestingController extends _$BleTestingController {
           );
           
           _setOperationError(uuid, message);
-          LoggerService.error('BleTestingController: Failed to write to $name - $message');
         },
       );
       
     } catch (e) {
-      LoggerService.error('BleTestingController: Failed to write to $name - $e');
-      
       // Update state with error
       final newWritingStates = Map<String, bool>.from(state.writingStates);
       newWritingStates[uuid] = false;
@@ -219,7 +195,6 @@ class BleTestingController extends _$BleTestingController {
   /// Discover all available characteristics on the connected device
   Future<void> discoverCharacteristics() async {
     if (state.connectedDeviceId == null) {
-      LoggerService.warning('BleTestingController: Cannot discover characteristics - no device connected');
       return;
     }
     
@@ -228,8 +203,6 @@ class BleTestingController extends _$BleTestingController {
 
   /// Internal method to discover characteristics
   Future<void> _discoverCharacteristics(String deviceId) async {
-    LoggerService.info('BleTestingController: Starting characteristic discovery for device $deviceId');
-    
     try {
       state = state.copyWith(
         isDiscovering: true,
@@ -244,12 +217,8 @@ class BleTestingController extends _$BleTestingController {
         discoveredCharacteristics: discoveredCharacteristics,
         lastOperationTime: DateTime.now(),
       );
-
-      LoggerService.info('BleTestingController: Discovery completed - found ${discoveredCharacteristics.length} characteristics');
       
     } catch (e) {
-      LoggerService.error('BleTestingController: Characteristic discovery failed - $e');
-      
       state = state.copyWith(
         isDiscovering: false,
         discoveryError: 'Failed to discover characteristics: ${e.toString()}',
@@ -259,15 +228,7 @@ class BleTestingController extends _$BleTestingController {
 
   /// Check initialization status (for debugging)
   void checkInitializationStatus() {
-    LoggerService.info('BleTestingController: === INITIALIZATION STATUS CHECK ===');
-    LoggerService.info('BleTestingController: connectedDeviceId: ${state.connectedDeviceId}');
-    LoggerService.info('BleTestingController: isLoading: ${state.isLoading}');
-    LoggerService.info('BleTestingController: isDiscovering: ${state.isDiscovering}');
-    LoggerService.info('BleTestingController: connectionError: ${state.connectionError}');
-    LoggerService.info('BleTestingController: discoveryError: ${state.discoveryError}');
-    LoggerService.info('BleTestingController: discoveredCharacteristics: ${state.discoveredCharacteristics.length}');
-    LoggerService.info('BleTestingController: lastOperationTime: ${state.lastOperationTime}');
-    LoggerService.info('BleTestingController: === END STATUS CHECK ===');
+    // Status check method - no longer logs
   }
 
   /// Helper methods
@@ -297,7 +258,7 @@ class BleTestingController extends _$BleTestingController {
       final repository = ref.read(bleTestingRepositoryProvider);
       await repository.cleanup();
     } catch (e) {
-      LoggerService.error('BleTestingController: Cleanup failed - $e');
+      // Silently handle cleanup errors
     }
   }
 }

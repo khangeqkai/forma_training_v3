@@ -1,4 +1,3 @@
-import '../../../../../core/services/logger_service.dart';
 import '../../../../../core/errors/failures.dart';
 
 class BleErrorHandler {
@@ -11,8 +10,6 @@ class BleErrorHandler {
   }
 
   static String getConnectionErrorMessage(Failure failure) {
-    LoggerService.debug('BleErrorHandler: Converting failure to user message - Code: ${failure.code}');
-    
     switch (failure.code) {
       case 'device_not_found':
         return 'Device not found. Please scan for devices first, then connect immediately after the device appears in the list.';

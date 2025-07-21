@@ -1,5 +1,4 @@
 import 'dart:async';
-import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import 'ble_connection_service.dart';
 
@@ -11,13 +10,8 @@ class BleTrainingModeService {
 
   /// Enable notifications for training data stream
   Future<void> enableTrainingDataNotifications(Function(List<int>) onDataReceived) async {
-    LoggerService.info('BleTrainingModeService: Attempting to enable training data notifications');
-    LoggerService.info('BleTrainingModeService: Device connected: ${_connectionService.isConnected}');
-    LoggerService.info('BleTrainingModeService: Available characteristics: ${_connectionService.characteristicsCount}');
-    
     // If no device connected, try to reconnect to a Forma device
     if (!_connectionService.isConnected) {
-      LoggerService.info('BleTrainingModeService: No device connected, searching for Forma devices...');
       await _connectionService.reconnectToFormaDevice();
     }
     
@@ -28,7 +22,6 @@ class BleTrainingModeService {
 
     final characteristic = _connectionService.getCharacteristic(BleConstants.trainingDataStreamUuid);
     if (characteristic == null) {
-      LoggerService.error('BleTrainingModeService: Training data stream characteristic not found');
       throw Exception('Training data stream characteristic not found');
     }
 
@@ -47,9 +40,7 @@ class BleTrainingModeService {
         }
       });
 
-      LoggerService.info('BleTrainingModeService: Training data notifications enabled');
     } catch (e) {
-      LoggerService.error('BleTrainingModeService: Failed to enable training data notifications - $e');
       rethrow;
     }
   }
@@ -67,9 +58,7 @@ class BleTrainingModeService {
 
     try {
       await characteristic.setNotifyValue(false);
-      LoggerService.info('BleTrainingModeService: Training data notifications disabled');
     } catch (e) {
-      LoggerService.error('BleTrainingModeService: Failed to disable training data notifications - $e');
       rethrow;
     }
   }
@@ -81,11 +70,6 @@ class BleTrainingModeService {
     
     final hasControl = _connectionService.isCharacteristicAvailable(controlUuid);
     final hasData = _connectionService.isCharacteristicAvailable(dataUuid);
-    
-    LoggerService.info('BleTrainingModeService: hasTrainingCharacteristics check:');
-    LoggerService.info('BleTrainingModeService: - Control UUID ($controlUuid): $hasControl');
-    LoggerService.info('BleTrainingModeService: - Data UUID ($dataUuid): $hasData');
-    LoggerService.info('BleTrainingModeService: - Total characteristics: ${_connectionService.characteristicsCount}');
     
     return hasControl && hasData;
   }

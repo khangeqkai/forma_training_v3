@@ -4,7 +4,6 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../controllers/device_controller.dart';
@@ -15,17 +14,6 @@ class ConnectionStatusWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final deviceState = ref.watch(deviceControllerProvider);
-    
-    // Debug logging
-    LoggerService.debug('ConnectionStatusWidget: Rebuilding with ${deviceState.connectedDevices.length} connected devices');
-    LoggerService.debug('ConnectionStatusWidget: Connection step: ${deviceState.connectionStep}');
-    
-    // Validate device data before rendering
-    for (final device in deviceState.connectedDevices) {
-      if (device.name.isEmpty || device.id.isEmpty) {
-        LoggerService.error('ConnectionStatusWidget: Found device with empty data - name: ${device.name}, id: ${device.id}');
-      }
-    }
     
     return Container(
       padding: AppEdgeInsets.md,
@@ -317,7 +305,6 @@ class ConnectionStatusWidget extends ConsumerWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              LoggerService.info('ConnectionStatusWidget: Disconnect button pressed for device: ${device.name}');
               Navigator.of(context).pop();
               ref.read(deviceControllerProvider.notifier).disconnectDevice(device);
             },

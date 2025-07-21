@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../controllers/ble_testing_controller.dart';
 
 class BleTestingHeaderWidget extends ConsumerWidget {
@@ -130,7 +129,6 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                 if (connectedDevices.isNotEmpty)
                   GestureDetector(
                     onTap: () {
-                      LoggerService.debug('BLE testing widget manual initialization for device ${connectedDevices.first.id}');
                       ref.read(bleTestingControllerProvider.notifier).checkInitializationStatus();
                       ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(connectedDevices.first.id);
                     },

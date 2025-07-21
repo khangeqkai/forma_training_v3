@@ -1,5 +1,4 @@
 import 'dart:async';
-import '../../../../../core/services/logger_service.dart';
 import '../../../core/ble_constants.dart';
 
 class BleOperationExecutor {
@@ -17,11 +16,9 @@ class BleOperationExecutor {
           throw TimeoutException(timeoutMessage, timeout);
         },
       );
-    } on TimeoutException catch (e) {
-      LoggerService.error('BleOperationExecutor: Operation timed out: ${e.message}');
+    } on TimeoutException {
       rethrow;
     } catch (error) {
-      LoggerService.error('BleOperationExecutor: Operation failed: $error');
       rethrow;
     }
   }
@@ -38,20 +35,14 @@ class BleOperationExecutor {
     final operationTimeout = timeout ?? BleConstants.connectionTimeout;
     
     try {
-      LoggerService.info('BleOperationExecutor: Starting $operationName with ${operationTimeout.inSeconds}s timeout');
-      
       await executeWithTimeout(
         operation,
         operationTimeout,
         '$operationName timed out after ${operationTimeout.inSeconds} seconds',
       );
-      
-      LoggerService.info('BleOperationExecutor: $operationName completed successfully');
-    } on TimeoutException catch (e) {
-      LoggerService.error('BleOperationExecutor: $operationName timed out: ${e.message}');
+    } on TimeoutException {
       onError('Connection timed out. Please try again.');
     } catch (error) {
-      LoggerService.error('BleOperationExecutor: $operationName failed: $error');
       onError(error.toString());
     }
   }
@@ -69,7 +60,6 @@ class BleOperationExecutor {
         '$operationName timed out',
       );
     } catch (error) {
-      LoggerService.error('BleOperationExecutor: $operationName failed: $error');
       rethrow;
     }
   }

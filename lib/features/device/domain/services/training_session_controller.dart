@@ -1,4 +1,3 @@
-import '../../../../core/services/logger_service.dart';
 import '../entities/training_session_entity.dart';
 import 'training_session_manager.dart';
 
@@ -9,17 +8,6 @@ class TrainingSessionController {
   TrainingSessionEntity createSession(String deviceId, String correlationId) {
     final session = _sessionManager.createSession(deviceId);
     
-    LoggerService.logBusinessEvent(
-      event: 'training_session_created',
-      feature: 'training',
-      result: 'success',
-      context: {
-        'session_id': session.sessionId,
-        'device_id': deviceId,
-        'correlation_id': correlationId,
-      },
-    );
-    
     return session;
   }
 
@@ -28,18 +16,6 @@ class TrainingSessionController {
     final completedSession = session.copyWith(
       endTime: DateTime.now(),
       status: TrainingSessionStatus.completed,
-    );
-
-    LoggerService.logBusinessEvent(
-      event: 'training_session_completed',
-      feature: 'training',
-      result: 'success',
-      context: {
-        'session_id': session.sessionId,
-        'session_duration': completedSession.duration.inSeconds,
-        'total_samples': completedSession.totalSamples,
-        'gesture_events': completedSession.totalGestureEvents,
-      },
     );
 
     return completedSession;

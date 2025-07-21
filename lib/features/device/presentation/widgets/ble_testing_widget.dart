@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
@@ -28,7 +27,6 @@ class BleTestingWidget extends ConsumerWidget {
           (previous?.connectedDevices.isEmpty ?? true)) {
         // A device just connected, initialize testing
         final device = next.connectedDevices.first;
-        LoggerService.debug('BLE testing widget auto-initializing with device ${device.name} (${device.id})');
         ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(device.id);
       }
     });
@@ -40,7 +38,6 @@ class BleTestingWidget extends ConsumerWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         // Check if widget is still mounted before using ref
         if (context.mounted && connectedDevices.isNotEmpty && testingState.connectedDeviceId == null) {
-          LoggerService.debug('BLE testing widget late initialization for device ${connectedDevices.first.name} (${connectedDevices.first.id})');
           ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(connectedDevices.first.id);
         }
       });

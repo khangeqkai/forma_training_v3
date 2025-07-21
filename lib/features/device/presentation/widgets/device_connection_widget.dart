@@ -4,7 +4,6 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/services/logger_service.dart';
 import '../controllers/device_controller.dart';
 import 'device_scanning_widget.dart';
 import 'connection_status_widget.dart';
@@ -25,17 +24,14 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
   @override
   void initState() {
     super.initState();
-    LoggerService.info('DeviceConnectionWidget: initState called');
     // Refresh connected devices on widget initialization with timeout handling
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      LoggerService.info('DeviceConnectionWidget: Post-frame callback executing');
       ref.read(deviceControllerProvider.notifier).refreshConnectedDevicesWithTimeout();
     });
   }
 
   @override
   void dispose() {
-    LoggerService.info('DeviceConnectionWidget: dispose called');
     super.dispose();
   }
 
@@ -43,11 +39,8 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
   Widget build(BuildContext context) {
     super.build(context);
     
-    LoggerService.debug('DeviceConnectionWidget: build called');
-    
     return RefreshIndicator(
       onRefresh: () async {
-        LoggerService.info('DeviceConnectionWidget: Pull-to-refresh triggered');
         await ref.read(deviceControllerProvider.notifier).refreshConnectedDevices();
       },
       child: SingleChildScrollView(

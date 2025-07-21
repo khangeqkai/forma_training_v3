@@ -1,4 +1,3 @@
-import '../../../../../core/services/logger_service.dart';
 import '../../providers/device_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,8 +7,6 @@ class BlePermissionManager {
   BlePermissionManager(this._ref);
 
   Future<Map<String, bool>> checkInitialState() async {
-    LoggerService.info('BlePermissionManager: Checking initial Bluetooth and permissions state');
-    
     final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
     
     // Check Bluetooth enabled
@@ -32,8 +29,6 @@ class BlePermissionManager {
       (failure) => false,
       (granted) => granted,
     );
-
-    LoggerService.info('BlePermissionManager: Initial state - BT: $isBluetoothEnabled, Location: $hasLocationPermission, BT Perms: $hasBluetoothPermission');
     
     return {
       'isBluetoothEnabled': isBluetoothEnabled,
@@ -43,8 +38,6 @@ class BlePermissionManager {
   }
 
   Future<bool> ensurePermissions() async {
-    LoggerService.info('BlePermissionManager: Ensuring all required permissions');
-    
     final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
     
     // Check and enable Bluetooth
@@ -59,7 +52,6 @@ class BlePermissionManager {
     final locationPermissionGranted = await _ensureLocationPermission(scanUsecase);
     if (!locationPermissionGranted) return false;
 
-    LoggerService.info('BlePermissionManager: All permissions ready');
     return true;
   }
 
@@ -71,7 +63,6 @@ class BlePermissionManager {
     );
     
     if (!bluetoothEnabled) {
-      LoggerService.warning('BlePermissionManager: Failed to enable Bluetooth');
       return false;
     }
     
@@ -87,7 +78,6 @@ class BlePermissionManager {
     );
     
     if (!bluetoothPermissionGranted) {
-      LoggerService.warning('BlePermissionManager: Bluetooth permissions not granted');
       return false;
     }
     
@@ -103,7 +93,6 @@ class BlePermissionManager {
     );
     
     if (!locationPermissionGranted) {
-      LoggerService.warning('BlePermissionManager: Location permission not granted');
       return false;
     }
     

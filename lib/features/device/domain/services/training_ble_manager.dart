@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../../presentation/providers/ble_testing_providers.dart';
 
@@ -13,8 +12,6 @@ class TrainingBleManager {
   /// Check if training characteristics are available
   Future<bool> checkTrainingCharacteristics(String deviceId) async {
     try {
-      LoggerService.info('TrainingBleManager: Checking training characteristics for device $deviceId');
-      
       // First ensure the BLE testing controller is initialized
       await ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(deviceId);
       
@@ -25,16 +22,12 @@ class TrainingBleManager {
       final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
       final hasTrainingChars = bleTestingDataSource.hasTrainingCharacteristics();
       
-      LoggerService.info('TrainingBleManager: BLE data source hasTrainingCharacteristics: $hasTrainingChars');
-      
       // If not found, let's try to trigger characteristic discovery
       if (!hasTrainingChars) {
-        LoggerService.info('TrainingBleManager: Training characteristics not found, triggering discovery...');
         await ref.read(bleTestingControllerProvider.notifier).discoverCharacteristics();
         await Future.delayed(const Duration(milliseconds: 500));
         
         final hasTrainingCharsAfterDiscovery = bleTestingDataSource.hasTrainingCharacteristics();
-        LoggerService.info('TrainingBleManager: After discovery - hasTrainingCharacteristics: $hasTrainingCharsAfterDiscovery');
         
         return hasTrainingCharsAfterDiscovery;
       }
@@ -42,7 +35,6 @@ class TrainingBleManager {
       return hasTrainingChars;
       
     } catch (e) {
-      LoggerService.warning('TrainingBleManager: Training characteristics not available - $e');
       return false;
     }
   }
@@ -73,19 +65,7 @@ class TrainingBleManager {
       // Enable notifications and listen for training data
       await bleTestingDataSource.enableTrainingDataNotifications(onDataReceived);
       
-      LoggerService.logSystemAction(
-        action: 'training_notifications_enabled',
-        feature: 'training',
-        result: 'success',
-      );
-      
     } catch (e) {
-      LoggerService.logError(
-        action: 'training_notifications_enable',
-        feature: 'training',
-        errorMessage: 'Failed to enable training data notifications',
-        error: e,
-      );
       rethrow;
     }
   }
@@ -99,19 +79,8 @@ class TrainingBleManager {
       await _dataStreamSubscription?.cancel();
       _dataStreamSubscription = null;
       
-      LoggerService.logSystemAction(
-        action: 'training_notifications_disabled',
-        feature: 'training',
-        result: 'success',
-      );
-      
     } catch (e) {
-      LoggerService.logError(
-        action: 'training_notifications_disable',
-        feature: 'training',
-        errorMessage: 'Failed to disable training data notifications',
-        error: e,
-      );
+      // Silently handle errors
     }
   }
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/calibration_entity.dart';
 import '../../data/datasources/ble_testing_datasource.dart';
@@ -26,8 +25,6 @@ class CalibrationController extends _$CalibrationController {
   /// Initialize calibration with connected device
   Future<void> initializeCalibration(String deviceId) async {
     try {
-      LoggerService.info('CalibrationController: Initializing calibration for device $deviceId');
-      
       state = state.copyWith(
         errorMessage: null,
         lastUpdated: DateTime.now(),
@@ -52,10 +49,7 @@ class CalibrationController extends _$CalibrationController {
         lastUpdated: DateTime.now(),
       );
 
-      LoggerService.info('CalibrationController: Calibration initialized successfully');
-
     } catch (e) {
-      LoggerService.error('CalibrationController: Failed to initialize calibration - $e');
       state = state.copyWith(
         isConnected: false,
         errorMessage: 'Failed to initialize calibration: ${e.toString()}',
@@ -82,13 +76,10 @@ class CalibrationController extends _$CalibrationController {
   /// Start tare calibration phase (empty scale)
   Future<void> startTare() async {
     if (!state.canStartTare) {
-      LoggerService.warning('CalibrationController: Cannot start tare - conditions not met');
       return;
     }
 
     try {
-      LoggerService.info('CalibrationController: Starting tare calibration');
-
       // Check if data source is available
       if (_dataSource == null) {
         throw Exception('No device connection available. Please reconnect and try again.');
@@ -110,7 +101,6 @@ class CalibrationController extends _$CalibrationController {
       _startProgressTimer();
 
     } catch (e) {
-      LoggerService.error('CalibrationController: Failed to start tare - $e');
       state = state.copyWith(
         status: CalibrationStatus.error,
         errorMessage: 'Failed to start tare: ${e.toString()}',
@@ -122,13 +112,10 @@ class CalibrationController extends _$CalibrationController {
   /// Start calibration phase with known weight
   Future<void> startCalibration() async {
     if (!state.canStartCalibration) {
-      LoggerService.warning('CalibrationController: Cannot start calibration - conditions not met');
       return;
     }
 
     try {
-      LoggerService.info('CalibrationController: Starting weight calibration with ${state.knownWeight}kg');
-
       // Check if data source is available
       if (_dataSource == null) {
         throw Exception('No device connection available. Please reconnect and try again.');
@@ -150,7 +137,6 @@ class CalibrationController extends _$CalibrationController {
       _startProgressTimer();
 
     } catch (e) {
-      LoggerService.error('CalibrationController: Failed to start calibration - $e');
       state = state.copyWith(
         status: CalibrationStatus.error,
         errorMessage: 'Failed to start calibration: ${e.toString()}',
@@ -161,8 +147,6 @@ class CalibrationController extends _$CalibrationController {
 
   /// Retry calibration from beginning
   Future<void> retryCalibration() async {
-    LoggerService.info('CalibrationController: Retrying calibration');
-    
     // FIRST: Reset UI state immediately
     state = state.copyWith(
       phase: CalibrationPhase.none,
@@ -189,13 +173,12 @@ class CalibrationController extends _$CalibrationController {
           if (state.phase == CalibrationPhase.none && 
               state.status == CalibrationStatus.idle && 
               newStatus == CalibrationStatus.calibrationComplete) {
-            LoggerService.info('CalibrationController: Ignoring stale calibrationComplete status during retry');
             return;
           }
           _onStatusChanged(newStatus);
         });
       } catch (e) {
-        LoggerService.error('CalibrationController: Failed to re-subscribe to status - $e');
+        // Silently handle error
       }
     }
   }
@@ -203,13 +186,10 @@ class CalibrationController extends _$CalibrationController {
   /// Read final calibration data after successful completion
   Future<void> readCalibrationData() async {
     if (state.status != CalibrationStatus.calibrationComplete) {
-      LoggerService.warning('CalibrationController: Cannot read data - calibration not completed');
       return;
     }
 
     try {
-      LoggerService.info('CalibrationController: Reading calibration data');
-
       // Check if data source is available
       if (_dataSource == null) {
         throw Exception('No device connection available. Please reconnect and try again.');
@@ -223,10 +203,7 @@ class CalibrationController extends _$CalibrationController {
         lastUpdated: DateTime.now(),
       );
 
-      LoggerService.info('CalibrationController: Calibration data read successfully: ${calibrationData.summary}');
-
     } catch (e) {
-      LoggerService.error('CalibrationController: Failed to read calibration data - $e');
       state = state.copyWith(
         errorMessage: 'Failed to read calibration data: ${e.toString()}',
         lastUpdated: DateTime.now(),
@@ -236,8 +213,6 @@ class CalibrationController extends _$CalibrationController {
 
   /// Handle status updates from device notifications
   void _onStatusChanged(CalibrationStatus newStatus) {
-    LoggerService.info('CalibrationController: Status changed to ${newStatus.name}');
-
     final now = DateTime.now();
 
     // Handle status transitions
@@ -316,7 +291,7 @@ class CalibrationController extends _$CalibrationController {
       }
     });
 
-    LoggerService.info('CalibrationController: Progress timer started for ${totalSeconds}s');
+    // Progress timer started
   }
 
   /// Stop progress timer
@@ -327,8 +302,6 @@ class CalibrationController extends _$CalibrationController {
 
   /// Clean up resources
   void _cleanup() {
-    LoggerService.info('CalibrationController: Cleaning up resources');
-    
     _stopProgressTimer();
     
     _statusSubscription?.cancel();

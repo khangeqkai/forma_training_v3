@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../entities/training_session_entity.dart';
 import 'training_data_processor.dart';
@@ -18,12 +17,6 @@ class TrainingDataHandler {
     final processedData = _dataProcessor.processTrainingData(Uint8List.fromList(data));
     
     if (processedData.containsKey('error')) {
-      LoggerService.logError(
-        action: 'training_data_processing',
-        feature: 'training',
-        errorMessage: processedData['error'],
-        context: {'data_length': data.length},
-      );
       return null;
     }
 
@@ -36,16 +29,6 @@ class TrainingDataHandler {
       // Validate data range
       if (float < BleConstants.trainingDataMinValue || 
           float > BleConstants.trainingDataMaxValue) {
-        LoggerService.logSystemAction(
-          action: 'training_data_validation',
-          feature: 'training',
-          result: 'out_of_range',
-          context: {
-            'value': float,
-            'min_value': BleConstants.trainingDataMinValue,
-            'max_value': BleConstants.trainingDataMaxValue,
-          },
-        );
         return null;
       }
 
@@ -63,20 +46,9 @@ class TrainingDataHandler {
         return _updateSession(currentSession, float, gestureState, gestureEdgeDetected, hallSensorState);
       }
 
-      LoggerService.debug('Training data received: weight=$float, gesture=$gestureState, hall=$hallSensorState (0x${hallSensorState.toRadixString(16).toUpperCase()})');
       return null;
       
     } catch (e) {
-      LoggerService.logError(
-        action: 'training_data_processing',
-        feature: 'training',
-        errorMessage: 'Error processing training data',
-        error: e,
-        context: {
-          'data_length': data.length,
-          'expected_length': BleConstants.trainingDataLength,
-        },
-      );
       return null;
     }
   }
@@ -122,19 +94,6 @@ class TrainingDataHandler {
           .where((time) => time.isAfter(cutoff))
           .toList();
 
-      // Log gesture event
-      LoggerService.logBusinessEvent(
-        event: 'gesture_detected',
-        feature: 'training',
-        result: 'success',
-        context: {
-          'session_id': session.sessionId,
-          'gesture_type': 'flip',
-          'gesture_count': totalGestureEvents,
-          'weight_at_detection': value,
-          'sequence_number': session.totalSamples + 1,
-        },
-      );
     }
 
     return session.copyWith(

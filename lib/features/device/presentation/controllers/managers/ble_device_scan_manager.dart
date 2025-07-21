@@ -1,5 +1,4 @@
 import 'dart:async';
-import '../../../../../core/services/logger_service.dart';
 import '../../../domain/entities/device_connection_state.dart';
 import '../../../domain/entities/ble_device_entity.dart';
 import '../../providers/device_providers.dart';
@@ -19,8 +18,6 @@ class BleDeviceScanManager {
     required Function() onScanComplete,
     required Function(DeviceConnectionState) updateState,
   }) async {
-    LoggerService.info('BleDeviceScanManager: Starting device scan');
-    
     // Update state to scanning
     updateState(DeviceConnectionState(
       isLoading: true,
@@ -39,18 +36,14 @@ class BleDeviceScanManager {
       _scanSubscription = scanUsecase.call(timeout: timeout ?? BleConstants.scanTimeout)
           .listen(
             (devices) {
-              LoggerService.info('BleDeviceScanManager: Received ${devices.length} devices from scan');
-              
               if (devices.isNotEmpty) {
                 onDevicesFound(devices);
               }
             },
             onError: (error) {
-              LoggerService.error('BleDeviceScanManager: Scan error - $error');
               onError(error.toString());
             },
             onDone: () {
-              LoggerService.info('BleDeviceScanManager: Scan completed');
               onScanComplete();
             },
           );
@@ -64,30 +57,23 @@ class BleDeviceScanManager {
       });
 
     } catch (error) {
-      LoggerService.error('BleDeviceScanManager: Error starting scan - $error');
       onError(error.toString());
     }
   }
 
   Future<void> stopScan() async {
-    LoggerService.info('BleDeviceScanManager: Stopping device scan');
-    
     try {
       final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
       await scanUsecase.stopScan();
       
       _scanSubscription?.cancel();
       _scanSubscription = null;
-      
-      LoggerService.info('BleDeviceScanManager: Scan stopped successfully');
     } catch (error) {
-      LoggerService.error('BleDeviceScanManager: Error stopping scan - $error');
       rethrow;
     }
   }
 
   void dispose() {
-    LoggerService.info('BleDeviceScanManager: Disposing scan manager');
     _scanSubscription?.cancel();
     _scanSubscription = null;
   }

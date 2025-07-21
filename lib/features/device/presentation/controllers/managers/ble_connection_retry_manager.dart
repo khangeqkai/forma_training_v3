@@ -1,5 +1,4 @@
 import 'dart:async';
-import '../../../../../core/services/logger_service.dart';
 import '../../../../../core/errors/failures.dart';
 import '../../../domain/entities/ble_device_entity.dart';
 import '../../../core/ble_constants.dart';
@@ -17,9 +16,7 @@ class BleConnectionRetryManager {
     // Use exponential backoff for retry delays
     final retryDelay = BleConstants.getRetryDelay(connectionAttempts);
     
-    LoggerService.info('BleConnectionRetryManager: Scheduling retry in ${retryDelay.inSeconds} seconds');
     _reconnectTimer = Timer(retryDelay, () {
-      LoggerService.info('BleConnectionRetryManager: Retrying connection to ${device.name}');
       onRetry(device);
     });
   }
@@ -50,13 +47,11 @@ class BleConnectionRetryManager {
   }
 
   void cancelRetry() {
-    LoggerService.info('BleConnectionRetryManager: Cancelling scheduled retry');
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
   }
 
   void dispose() {
-    LoggerService.info('BleConnectionRetryManager: Disposing retry manager');
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
   }

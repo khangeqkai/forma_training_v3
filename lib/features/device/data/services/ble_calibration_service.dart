@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:typed_data';
-import '../../../../core/services/logger_service.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/calibration_entity.dart';
 import 'ble_connection_service.dart';
@@ -13,8 +12,6 @@ class BleCalibrationService {
 
   /// Start tare calibration phase (remove all weight)
   Future<void> startTareCalibration() async {
-    LoggerService.info('BleCalibrationService: Starting tare calibration');
-    
     if (!_connectionService.isConnected) {
       throw Exception('Device not connected for calibration');
     }
@@ -31,17 +28,13 @@ class BleCalibrationService {
     try {
       // Send tare command [0x01]
       await characteristic.write([BleConstants.calibrationStartTare]);
-      LoggerService.info('BleCalibrationService: Tare calibration command sent successfully');
     } catch (e) {
-      LoggerService.error('BleCalibrationService: Failed to start tare calibration - $e');
       rethrow;
     }
   }
   
   /// Start calibration phase with known weight
   Future<void> startWeightCalibration(double weightKg) async {
-    LoggerService.info('BleCalibrationService: Starting weight calibration with ${weightKg}kg');
-    
     if (!_connectionService.isConnected) {
       throw Exception('Device not connected for calibration');
     }
@@ -70,9 +63,7 @@ class BleCalibrationService {
       final command = [BleConstants.calibrationStartCalibration, ...weightBytes];
       
       await characteristic.write(command);
-      LoggerService.info('BleCalibrationService: Weight calibration command sent successfully');
     } catch (e) {
-      LoggerService.error('BleCalibrationService: Failed to start weight calibration - $e');
       rethrow;
     }
   }
@@ -81,8 +72,6 @@ class BleCalibrationService {
   Future<StreamSubscription<List<int>>> subscribeToCalibrationStatus(
     Function(CalibrationStatus) onStatusChanged
   ) async {
-    LoggerService.info('BleCalibrationService: Subscribing to calibration status');
-    
     if (!_connectionService.isConnected) {
       throw Exception('Device not connected for calibration status');
     }
@@ -105,24 +94,19 @@ class BleCalibrationService {
         if (data.isNotEmpty) {
           final statusCode = data[0];
           final status = CalibrationStatus.fromCode(statusCode);
-          LoggerService.info('BleCalibrationService: Calibration status update: ${status.name} (0x${statusCode.toRadixString(16).padLeft(2, '0')})');
           onStatusChanged(status);
         }
       });
       
-      LoggerService.info('BleCalibrationService: Calibration status notifications enabled');
       return subscription;
       
     } catch (e) {
-      LoggerService.error('BleCalibrationService: Failed to subscribe to calibration status - $e');
       rethrow;
     }
   }
   
   /// Read calibration data (16-byte packet)
   Future<CalibrationData> readCalibrationData() async {
-    LoggerService.info('BleCalibrationService: Reading calibration data');
-    
     if (!_connectionService.isConnected) {
       throw Exception('Device not connected for calibration data');
     }
@@ -165,11 +149,9 @@ class BleCalibrationService {
         calibrationFactor: calibrationFactor,
       );
       
-      LoggerService.info('BleCalibrationService: Calibration data read successfully: ${calibrationData.summary}');
       return calibrationData;
       
     } catch (e) {
-      LoggerService.error('BleCalibrationService: Failed to read calibration data - $e');
       rethrow;
     }
   }
@@ -183,11 +165,6 @@ class BleCalibrationService {
     final hasCommand = _connectionService.isCharacteristicAvailable(commandUuid);
     final hasStatus = _connectionService.isCharacteristicAvailable(statusUuid);
     final hasData = _connectionService.isCharacteristicAvailable(dataUuid);
-    
-    LoggerService.info('BleCalibrationService: hasCalibrationCharacteristics check:');
-    LoggerService.info('BleCalibrationService: - Command UUID ($commandUuid): $hasCommand');
-    LoggerService.info('BleCalibrationService: - Status UUID ($statusUuid): $hasStatus');
-    LoggerService.info('BleCalibrationService: - Data UUID ($dataUuid): $hasData');
     
     return hasCommand && hasStatus && hasData;
   }

@@ -7,7 +7,7 @@ part of 'calibration_controller.dart';
 // **************************************************************************
 
 String _$calibrationControllerHash() =>
-    r'd2a0111b7937677bc0602523a0e2b40b5f85213d';
+    r'f28acc42d64f42245f2adde4a8cb8fde625a6012';
 
 /// See also [CalibrationController].
 @ProviderFor(CalibrationController)

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import '../../../../core/services/logger_service.dart';
 import '../models/ble_device_model.dart';
 import '../services/ble_scanner.dart';
 import '../services/ble_connection_manager.dart';
@@ -47,7 +46,6 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
   Future<void> connectToDevice(String deviceId) async {
     // Stop scanning before connecting
     await _scanner.stopScan();
-    LoggerService.info('BleRemoteDataSource: Stopped scanning before connection');
     
     await _connectionManager.connectToDevice(deviceId);
   }
@@ -118,11 +116,9 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
         }
       }
       
-      LoggerService.info('BleRemoteDataSource: Found ${deviceModels.length} connected Forma devices');
       return deviceModels;
       
     } catch (e) {
-      LoggerService.error('BleRemoteDataSource: Error getting connected devices - $e');
       return [];
     }
   }
@@ -134,8 +130,6 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
 
 
   void dispose() {
-    LoggerService.info('BleRemoteDataSource: Disposing data source');
-    
     _scanner.dispose();
     _connectionManager.dispose();
   }

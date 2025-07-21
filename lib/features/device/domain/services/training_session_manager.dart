@@ -1,4 +1,3 @@
-import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class TrainingSessionManager {
@@ -12,20 +11,6 @@ class TrainingSessionManager {
       status: TrainingSessionStatus.starting,
     );
     
-    // Set session context for correlation
-    LoggerService.setSessionContext('training_session_id', sessionId);
-    LoggerService.setSessionContext('training_device_id', deviceId);
-    
-    LoggerService.logBusinessEvent(
-      event: 'training_session_created',
-      feature: 'training',
-      result: 'success',
-      context: {
-        'session_id': sessionId,
-        'device_id': deviceId,
-      },
-    );
-    
     return session;
   }
   
@@ -37,18 +22,6 @@ class TrainingSessionManager {
     final updatedSession = session.copyWith(
       status: status,
       endTime: status == TrainingSessionStatus.completed ? DateTime.now() : null,
-    );
-    
-    LoggerService.logBusinessEvent(
-      event: 'training_session_status_updated',
-      feature: 'training',
-      result: 'success',
-      context: {
-        'session_id': session.sessionId,
-        'device_id': session.deviceId,
-        'old_status': session.status.name,
-        'new_status': status.name,
-      },
     );
     
     return updatedSession;
@@ -71,44 +44,4 @@ class TrainingSessionManager {
     };
   }
   
-  /// Log session start event
-  void logSessionStart(TrainingSessionEntity session) {
-    LoggerService.logBusinessEvent(
-      event: 'training_session_started',
-      feature: 'training',
-      result: 'success',
-      context: {
-        'session_id': session.sessionId,
-        'device_id': session.deviceId,
-        'start_time': session.startTime.toIso8601String(),
-      },
-    );
-  }
-  
-  /// Log session completion event
-  void logSessionComplete(TrainingSessionEntity session) {
-    final stats = calculateSessionStats(session);
-    
-    LoggerService.logBusinessEvent(
-      event: 'training_session_completed',
-      feature: 'training',
-      result: 'success',
-      context: stats,
-    );
-  }
-  
-  /// Log session error event
-  void logSessionError(TrainingSessionEntity session, String error) {
-    LoggerService.logBusinessEvent(
-      event: 'training_session_error',
-      feature: 'training',
-      result: 'error',
-      context: {
-        'session_id': session.sessionId,
-        'device_id': session.deviceId,
-        'error_message': error,
-        'duration_seconds': DateTime.now().difference(session.startTime).inSeconds,
-      },
-    );
-  }
 }

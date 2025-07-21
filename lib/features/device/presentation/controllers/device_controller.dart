@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/usecases/filter_and_sort_devices_usecase.dart';
@@ -29,7 +28,6 @@ class DeviceController extends _$DeviceController {
   DeviceConnectionState build() {
     // Set up disposal to prevent memory leaks
     ref.onDispose(() {
-      LoggerService.info('DeviceController: Riverpod disposing controller');
       dispose();
     });
     
@@ -48,13 +46,10 @@ class DeviceController extends _$DeviceController {
   }
 
   void _initializeController() {
-    LoggerService.info('DeviceController: Initializing controller');
     _checkInitialState();
   }
 
   Future<void> _checkInitialState() async {
-    LoggerService.info('DeviceController: Checking initial Bluetooth and permissions state');
-    
     try {
       final permissions = await _permissionManager.checkInitialState();
       
@@ -64,15 +59,12 @@ class DeviceController extends _$DeviceController {
         hasBluetoothPermission: permissions['hasBluetoothPermission'] ?? false,
       );
     } catch (error) {
-      LoggerService.error('DeviceController: Error checking initial state - $error');
+      // Silently handle error
     }
   }
 
   Future<void> startScan({Duration? timeout}) async {
-    LoggerService.info('DeviceController: Starting device scan');
-    
     if (state.isScanning) {
-      LoggerService.warning('DeviceController: Scan already in progress');
       return;
     }
 
@@ -83,7 +75,6 @@ class DeviceController extends _$DeviceController {
         'Scan operation timed out',
       );
     } catch (error) {
-      LoggerService.error('DeviceController: Scan operation failed with timeout or error: $error');
       state = state.copyWith(
         isLoading: false,
         isScanning: false,
@@ -109,8 +100,6 @@ class DeviceController extends _$DeviceController {
     await _scanManager.startScan(
       timeout: timeout,
       onDevicesFound: (devices) {
-        LoggerService.info('DeviceController: Received ${devices.length} devices from scan');
-        
         if (devices.isNotEmpty) {
           state = state.copyWith(
             discoveredDevices: devices,
@@ -120,7 +109,6 @@ class DeviceController extends _$DeviceController {
         }
       },
       onError: (error) {
-        LoggerService.error('DeviceController: Scan error - $error');
         state = state.copyWith(
           isLoading: false,
           isScanning: false,
@@ -129,7 +117,6 @@ class DeviceController extends _$DeviceController {
         );
       },
       onScanComplete: () {
-        LoggerService.info('DeviceController: Scan completed');
         state = state.copyWith(
           isLoading: false,
           isScanning: false,
@@ -143,8 +130,6 @@ class DeviceController extends _$DeviceController {
   }
 
   Future<void> stopScan() async {
-    LoggerService.info('DeviceController: Stopping device scan');
-    
     try {
       await _scanManager.stopScan();
       
@@ -154,9 +139,7 @@ class DeviceController extends _$DeviceController {
         scanState: state.discoveredDevices.isNotEmpty ? BleScanState.found : BleScanState.idle,
       );
       
-      LoggerService.info('DeviceController: Scan stopped successfully');
     } catch (error) {
-      LoggerService.error('DeviceController: Error stopping scan - $error');
       state = state.copyWith(
         error: BleErrorHandler.getErrorMessage(error),
       );
@@ -164,10 +147,7 @@ class DeviceController extends _$DeviceController {
   }
 
   Future<void> connectToDevice(BleDeviceEntity device) async {
-    LoggerService.info('DeviceController: Attempting to connect to device ${device.name} (${device.id})');
-    
     if (state.connectionStep == BleConnectionStep.connecting) {
-      LoggerService.warning('DeviceController: Connection already in progress');
       return;
     }
 
@@ -210,7 +190,6 @@ class DeviceController extends _$DeviceController {
               failure: failure as dynamic,
               connectionAttempts: state.connectionAttempts,
             )) {
-          LoggerService.info('DeviceController: Scheduling connection retry (attempt ${state.connectionAttempts + 1})');
           _retryManager.scheduleConnectionRetry(
             device: device,
             connectionAttempts: state.connectionAttempts,
@@ -231,7 +210,7 @@ class DeviceController extends _$DeviceController {
           deviceId: device.id,
           onDeviceUpdated: _handleDeviceConnectionUpdate,
           onError: (error) {
-            LoggerService.error('DeviceController: Connection monitoring error - $error');
+            // Silently handle error
           },
         );
         
@@ -261,8 +240,6 @@ class DeviceController extends _$DeviceController {
   }
 
   Future<void> disconnectDevice(BleDeviceEntity device) async {
-    LoggerService.info('DeviceController: Disconnecting device ${device.name} (${device.id})');
-    
     state = state.copyWith(
       isLoading: true,
       error: null,
@@ -303,8 +280,6 @@ class DeviceController extends _$DeviceController {
   }
 
   Future<void> refreshConnectedDevices() async {
-    LoggerService.info('DeviceController: Refreshing connected devices');
-    
     try {
       final devices = await _connectionManager.getConnectedDevices();
       
@@ -318,11 +293,11 @@ class DeviceController extends _$DeviceController {
         devices: devices,
         onDeviceUpdated: _handleDeviceConnectionUpdate,
         onError: (error) {
-          LoggerService.error('DeviceController: Connection monitoring error - $error');
+          // Silently handle error
         },
       );
     } catch (error) {
-      LoggerService.error('DeviceController: Error refreshing connected devices - $error');
+      // Silently handle error
     }
   }
 
@@ -387,7 +362,6 @@ class DeviceController extends _$DeviceController {
   }
 
   void selectDevice(BleDeviceEntity? device) {
-    LoggerService.info('DeviceController: Selected device: ${device?.name ?? 'none'}');
     state = state.copyWith(selectedDevice: device);
   }
 
@@ -398,33 +372,27 @@ class DeviceController extends _$DeviceController {
         refreshConnectedDevices,
       );
     } catch (error) {
-      LoggerService.error('DeviceController: Refresh connected devices failed: $error');
+      // Silently handle error
     }
   }
 
   /// Initialize BLE testing session and read battery level
   Future<void> _initializeBleSessionAndReadBattery(BleDeviceEntity device) async {
-    LoggerService.info('DeviceController: Initializing BLE session and reading battery for device ${device.name}');
-    
     try {
       // Initialize BLE testing session with the device
       final initializeUseCase = ref.read(initializeBleTestingUseCaseProvider);
       await initializeUseCase(device.id);
       
-      LoggerService.info('DeviceController: BLE session initialized, now reading battery level');
-      
       // Now read the battery level
       await readBatteryLevel(device);
       
     } catch (error) {
-      LoggerService.error('DeviceController: Error initializing BLE session - $error');
+      // Silently handle error
     }
   }
 
   /// Read battery level for a connected device
   Future<void> readBatteryLevel(BleDeviceEntity device) async {
-    LoggerService.info('DeviceController: Reading battery level for device ${device.name}');
-    
     try {
       // Use the same use case pattern as BLE testing controller
       final readUseCase = ref.read(readBleCharacteristicUseCaseProvider);
@@ -448,46 +416,32 @@ class DeviceController extends _$DeviceController {
               }).toList();
               
               state = state.copyWith(connectedDevices: updatedConnectedDevices);
-              
-              LoggerService.logUserAction(
-                action: 'battery_level_read',
-                feature: 'device',
-                context: {
-                  'device_name': device.name,
-                  'battery_level': batteryLevel,
-                  'device_id': device.id,
-                },
-              );
             }
           }
         },
         error: (uuid, message) {
-          LoggerService.warning('DeviceController: Failed to read battery level: $message');
+          // Silently handle error
         },
       );
     } catch (error) {
-      LoggerService.error('DeviceController: Error reading battery level - $error');
+      // Silently handle error
     }
   }
 
   /// Manually refresh battery level for connected devices (for testing)
   Future<void> refreshBatteryLevels() async {
-    LoggerService.info('DeviceController: Manually refreshing battery levels for all connected devices');
-    
     for (final device in state.connectedDevices) {
       try {
         await _initializeBleSessionAndReadBattery(device);
       } catch (error) {
-        LoggerService.error('DeviceController: Error refreshing battery for ${device.name}: $error');
+        // Silently handle error
       }
     }
   }
 
   void dispose() {
-    LoggerService.info('DeviceController: Disposing controller');
     _scanManager.dispose();
     _monitoringManager.dispose();
     _retryManager.dispose();
-    LoggerService.info('DeviceController: Controller disposed successfully');
   }
 }
