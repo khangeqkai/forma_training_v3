@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:forma_training/app_config.dart';
 import 'package:forma_training/attachments/queue.dart';
 import 'package:forma_training/core/services/network_service.dart';
@@ -17,27 +16,7 @@ import 'package:forma_training/core/theme/theme_provider.dart';
 import './powersync.dart';
 
 Future<void> main() async {
-  await SentryFlutter.init(
-    (options) {
-      options.dsn = 'https://a47ac8a485fed6a69fe357ead49409c8@o4509523730104320.ingest.us.sentry.io/4509523731808256'; // Replace with your actual Sentry DSN from project settings
-      
-      // Performance monitoring
-      options.tracesSampleRate = 1.0;
-      
-      // Profiling 
-      options.profilesSampleRate = 1.0;
-      
-      // Diagnostic logging
-      options.diagnosticLevel = SentryLevel.info;
-      
-      // User context
-      options.sendDefaultPii = true;
-      
-      // Debug mode
-      options.debug = kDebugMode;
-    },
-    appRunner: () => _runApp(),
-  );
+  await _runApp();
 }
 
 Future<void> _runApp() async {
@@ -68,9 +47,7 @@ Future<void> _runApp() async {
   // Initialize network monitoring
   await NetworkService().initialize();
   runApp(
-    SentryWidget(
-      child: const ProviderScope(child: MyApp()),
-    ),
+    const ProviderScope(child: MyApp()),
   );
 }
 

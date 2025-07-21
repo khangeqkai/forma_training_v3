@@ -96,7 +96,6 @@ lib/features/[feature_name]/
 - **BLE**: flutter_blue_plus ^1.32.12 for Bluetooth Low Energy devices
 - **UI Theming**: flex_color_scheme ^8.0.0 with Montserrat font family
 - **Data Models**: freezed ^2.4.6, json_annotation ^4.8.1
-- **Error Tracking**: sentry_flutter ^8.9.0
 
 ### Code Generation
 Always run after modifying:
