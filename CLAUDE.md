@@ -279,6 +279,22 @@ For consistent back button positioning across all sub-pages:
 - Place inside Stack with main content: `Stack([SafeArea(child: content), StandardizedBackButton()])`
 - Already implemented in: Profile Edit, Device Settings, Settings, Help & Support pages
 
+#### Back Button Center Alignment (Critical for UI positioning)
+**Complex calculation required due to coordinate system differences:**
+```dart
+// Back button center from SafeArea bottom:
+final buttonSize = isSmallScreen ? 45.0 : 50.0;
+const backButtonBottomFromSafeArea = 8.0 + 15.0; // AppSpacing.sm + offset
+final backButtonGeometricCenter = backButtonBottomFromSafeArea + (buttonSize / 2);
+final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0;
+// Adjustments: -4px (shadow offset) -16px (content internal padding)
+```
+**Key Issues:**
+- StandardizedBackButton uses full screen coordinates, content uses SafeArea coordinates
+- Button has 4px shadow offset making it appear visually lower
+- Chart/content widgets often have internal padding that shifts actual content higher
+- Always calculate visual center, not just geometric center
+
 ## Common Issues
 - **WSL Environment**: Use full Windows cmd path for Flutter commands
 - **Code Generation**: Run build_runner after modifying annotated classes

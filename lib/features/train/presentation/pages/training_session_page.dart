@@ -5,6 +5,7 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../widgets/real_time_force_chart.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -100,84 +101,59 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         }
       },
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          // Main content
-          SafeArea(
+        backgroundColor: Colors.transparent,
+        body: Container(
+          decoration: widget.trainingType == 'playground'
+              ? const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF282B32), // Top color #282B32
+                      Color(0xFFFF5449), // Bottom color #FF5449
+                    ],
+                  ),
+                )
+              : null,
+          child: Stack(
+            children: [
+              // Main content
+              SafeArea(
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
-                  
-                  // Header section - adjusted for back button space
-                  Padding(
-                    padding: EdgeInsets.only(
-                      left: ResponsiveUtils.responsiveSpacing(context, 55), // Space for back button
+              child: widget.trainingType == 'playground'
+                  ? _buildPlaygroundContent()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
+                        
+                        // Header section - adjusted for back button space
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: ResponsiveUtils.responsiveSpacing(context, 55), // Space for back button
+                          ),
+                          child: Text(
+                            _getTrainingTitle(widget.trainingType),
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
+                              height: 1.0,
+                            ),
+                          ),
+                        ),
+                    
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
+                    
+                    // Main content area
+                    Expanded(
+                      child: _buildComingSoonContent(),
                     ),
-                    child: Text(
-                      _getTrainingTitle(widget.trainingType),
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
-                        height: 1.0,
-                      ),
+                      ],
                     ),
-                  ),
-              
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
-              
-              // Main content area
-              Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Training type icon
-                      Icon(
-                        _getTrainingIcon(widget.trainingType),
-                        size: 80,
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                      ),
-                      AppSizedBox.heightMd,
-                      
-                      // Training type title
-                      Text(
-                        _getTrainingTitle(widget.trainingType),
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                      AppSizedBox.heightSm,
-                      
-                      // Description
-                      Text(
-                        _getTrainingDescription(widget.trainingType),
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      AppSizedBox.heightLg,
-                      
-                      // Coming soon message
-                      Text(
-                        'Training interface coming soon',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-                ],
-              ),
             ),
           ),
           // Standardized back button
@@ -192,9 +168,79 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               }
             },
             iconColor: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ),
+      ),
+      ),
+    );
+  }
+
+  Widget _buildPlaygroundContent() {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final buttonSize = isSmallScreen ? 45.0 : 50.0;
+    
+    // Calculate back button VISUAL center from SafeArea bottom
+    // Back button bottom edge is at: 8.0 + 15.0 from SafeArea bottom
+    // Button geometric center: bottom edge + (buttonSize / 2)
+    // Button has shadow offset of 4px down, so visual center is 4px lower
+    const backButtonBottomFromSafeArea = 8.0 + 15.0;
+    final backButtonGeometricCenter = backButtonBottomFromSafeArea + (buttonSize / 2);
+    final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0; // Adjust for shadow offset + chart internal padding
+    
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: backButtonVisualCenter),
+            child: const RealTimeForceChart(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildComingSoonContent() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Training type icon
+          Icon(
+            _getTrainingIcon(widget.trainingType),
+            size: 80,
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+          ),
+          AppSizedBox.heightMd,
+          
+          // Training type title
+          Text(
+            _getTrainingTitle(widget.trainingType),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+          AppSizedBox.heightSm,
+          
+          // Description
+          Text(
+            _getTrainingDescription(widget.trainingType),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          AppSizedBox.heightLg,
+          
+          // Coming soon message
+          Text(
+            'Training interface coming soon',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+            ),
           ),
         ],
-      ),
       ),
     );
   }
