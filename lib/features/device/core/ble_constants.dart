@@ -107,7 +107,7 @@ class BleConstants {
   static const int trainingDataFrequency = 67; // Hz (updated from API spec)
   
   /// Training session limits
-  static const int maxTrainingDataPoints = 3600; // 1 minute at 60Hz
+  static const int maxTrainingDataPoints = 300; // 5 seconds at 60Hz - sufficient for chart display
   static const Duration trainingSessionTimeout = Duration(minutes: 30);
   
   /// UI update configuration for training mode

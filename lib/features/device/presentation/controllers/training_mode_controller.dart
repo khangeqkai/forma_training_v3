@@ -150,6 +150,7 @@ class TrainingModeController extends _$TrainingModeController {
         isStopping: false,
         isTrainingActive: false,
         recentDataBuffer: [],
+        currentSession: null, // Clear the session to release memory
       );
 
 
@@ -231,9 +232,13 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Cleanup resources
   void _cleanup() {
+    debugPrint('🧹 [TrainingController] Cleanup called - clearing all resources');
     _bleManager.dispose();
     _uiManager.dispose();
     _dataHandler.clearDataBuffer();
+    
+    // Clear all state data
+    state = const TrainingModeState();
   }
 
   /// Clear error message
