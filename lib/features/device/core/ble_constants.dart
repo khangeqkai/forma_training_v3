@@ -111,7 +111,7 @@ class BleConstants {
   static const Duration trainingSessionTimeout = Duration(minutes: 30);
   
   /// UI update configuration for training mode
-  static const Duration trainingUiUpdateInterval = Duration(milliseconds: 100); // 10Hz UI updates
+  static const Duration trainingUiUpdateInterval = Duration(milliseconds: 200); // Reduced to 5Hz UI updates to prevent chart jitter
   
   // Gesture Detection Configuration
   /// Gesture state values

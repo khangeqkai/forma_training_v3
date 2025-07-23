@@ -16,6 +16,7 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingDataHandler _dataHandler;
   late final TrainingSessionController _sessionController;
   final TrainingUiManager _uiManager = TrainingUiManager();
+  int _uiUpdateCount = 0;
 
   @override
   TrainingModeState build() {
@@ -217,7 +218,14 @@ class TrainingModeController extends _$TrainingModeController {
   void _updateRecentDataBuffer() {
     final recentData = _dataHandler.getRecentDataBuffer();
     if (recentData.isNotEmpty) {
+      final prevSize = state.recentDataBuffer.length;
       state = state.copyWith(recentDataBuffer: recentData);
+      
+      // Debug log occasionally for UI buffer updates  
+      _uiUpdateCount++;
+      if (_uiUpdateCount % 50 == 0) { // Every 50 updates (~5 seconds at 10Hz)
+        debugPrint('⚡ [TrainingController] UI Buffer updated #$_uiUpdateCount - Size: $prevSize → ${recentData.length}');
+      }
     }
   }
 
