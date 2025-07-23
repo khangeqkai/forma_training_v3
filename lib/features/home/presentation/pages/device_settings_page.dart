@@ -40,24 +40,24 @@ class DeviceSettingsPage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        TabBar(
+                        const TabBar(
                           tabs: [
-                            const Tab(
+                            Tab(
                               icon: Icon(Icons.settings),
                               text: 'Production',
                             ),
                             if (showDebugTabs)
-                              const Tab(
+                              Tab(
                                 icon: Icon(Icons.developer_mode),
                                 text: 'Testing',
                               ),
                             if (showDebugTabs)
-                              const Tab(
+                              Tab(
                                 icon: Icon(Icons.fitness_center),
                                 text: 'Training Test',
                               ),
                             if (showDebugTabs)
-                              const Tab(
+                              Tab(
                                 icon: Icon(Icons.scale),
                                 text: 'Calibration',
                               ),
@@ -67,13 +67,13 @@ class DeviceSettingsPage extends ConsumerWidget {
                     ),
                   ),
                   // Tab content
-                  Expanded(
+                  const Expanded(
                     child: TabBarView(
                       children: [
-                        const DeviceConnectionWidget(),
-                        if (showDebugTabs) const BleTestingWidget(),
-                        if (showDebugTabs) const TrainingTestWidget(),
-                        if (showDebugTabs) const CalibrationWidget(),
+                        DeviceConnectionWidget(),
+                        if (showDebugTabs) BleTestingWidget(),
+                        if (showDebugTabs) TrainingTestWidget(),
+                        if (showDebugTabs) CalibrationWidget(),
                       ],
                     ),
                   ),
