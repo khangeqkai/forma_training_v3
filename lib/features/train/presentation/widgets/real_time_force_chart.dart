@@ -41,8 +41,13 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
 
   @override
   void dispose() {
-    debugPrint('📊 [RealTimeChart] Disposing chart widget - Total updates: $_updateCount, Data changes: $_dataChangeCount');
+    debugPrint('📊 [RealTimeChart] Disposing chart widget - Total updates: $_updateCount, Data changes: $_dataChangeCount, FlSpots: ${_chartData.length}');
     _updateTimer?.cancel();
+    
+    // Clear chart data to prevent memory leaks
+    _chartData.clear();
+    _lastChartData.clear();
+    
     super.dispose();
   }
 
@@ -64,7 +69,7 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
     
     // Log every 60 updates (~1 second at 60fps)
     if (_updateCount % 60 == 0) {
-      debugPrint('📊 [RealTimeChart] Update #$_updateCount - Avg interval: ${timeSinceLastUpdate}ms');
+      debugPrint('📊 [RealTimeChart] Update #$_updateCount - Avg interval: ${timeSinceLastUpdate}ms - FlSpots: ${_chartData.length}');
     }
     
     final trainingState = ref.read(trainingModeControllerProvider);
@@ -108,7 +113,7 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
       final timeSinceLastDataChange = _lastDataChangeTime != null && _dataChangeCount > 1
           ? now.difference(_lastDataChangeTime!).inMilliseconds / 5
           : 0;
-      debugPrint('📊 [RealTimeChart] Chart update #$_dataChangeCount - Buffer: ${recentData.length}, Skipped: $_updatesSkipped, Avg interval: ${timeSinceLastDataChange.toStringAsFixed(1)}ms');
+      debugPrint('📊 [RealTimeChart] Chart update #$_dataChangeCount - Buffer: ${recentData.length}, Skipped: $_updatesSkipped, Avg interval: ${timeSinceLastDataChange.toStringAsFixed(1)}ms - FlSpots: ${_chartData.length}');
       
       if (recentData.length >= 5) {
         final last5 = recentData.sublist(recentData.length - 5);
@@ -125,18 +130,39 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
     final newData = recentData.sublist(startIndex);
     
     setState(() {
-      _chartData.clear();
+      // Reuse existing FlSpot instances where possible to reduce object creation
+      const targetLength = _maxDataPoints;
       
-      // Create chart spots with proper x-axis indexing
-      for (int i = 0; i < newData.length; i++) {
-        final xValue = (_maxDataPoints - newData.length + i).toDouble();
-        _chartData.add(FlSpot(xValue, newData[i]));
+      // Resize _chartData list if needed
+      if (_chartData.length > targetLength) {
+        _chartData.removeRange(targetLength, _chartData.length);
+      } else if (_chartData.length < targetLength) {
+        // Add missing FlSpots
+        while (_chartData.length < targetLength) {
+          _chartData.add(const FlSpot(0.0, 0.0));
+        }
       }
       
-      // Ensure we always have exactly _maxDataPoints for consistent display
-      while (_chartData.length < _maxDataPoints) {
-        final xValue = (_maxDataPoints - _chartData.length - 1).toDouble();
-        _chartData.insert(0, FlSpot(xValue, 0.0));
+      // Update existing FlSpot instances instead of creating new ones
+      final dataStartIndex = targetLength - newData.length;
+      
+      // Fill with zeros for padding
+      for (int i = 0; i < dataStartIndex; i++) {
+        final xValue = i.toDouble();
+        if (i < _chartData.length) {
+          // Reuse existing FlSpot by updating its values
+          _chartData[i] = FlSpot(xValue, 0.0);
+        }
+      }
+      
+      // Fill with actual data
+      for (int i = 0; i < newData.length; i++) {
+        final chartIndex = dataStartIndex + i;
+        final xValue = chartIndex.toDouble();
+        if (chartIndex < _chartData.length) {
+          // Reuse existing FlSpot by updating its values
+          _chartData[chartIndex] = FlSpot(xValue, newData[i]);
+        }
       }
     });
   }
@@ -212,28 +238,10 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
   Widget build(BuildContext context) {
     final trainingState = ref.watch(trainingModeControllerProvider);
     
-    return Column(
+    return Stack(
       children: [
-        // Current value display
-        if (trainingState.currentSession?.currentValue != null)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: ResponsiveUtils.responsiveSpacing(context, 16.0),
-            ),
-            child: Text(
-              '${trainingState.currentSession!.currentValue.toStringAsFixed(1)} kg',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineLarge?.fontSize ?? 32) * 
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
-            ),
-          ),
-        
-        // Chart with mobile-responsive wrapper
-        Expanded(
+        // Chart positioned to fill the available space
+        Positioned.fill(
           child: Padding(
             padding: MobileAlignmentUtils.getChartPadding(context),
             child: AspectRatio(
@@ -256,9 +264,113 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
             ),
           ),
         ),
+        
+        // Helper function to build reading display with dynamic KG positioning
+        ...(_buildReadingDisplay(context, trainingState)),
       ],
     );
   }
+
+  // Helper function to build reading displays with range-based centering
+  List<Widget> _buildReadingDisplay(BuildContext context, dynamic trainingState) {
+    if (trainingState.currentSession?.currentValue == null) return [];
+    
+    final currentValue = trainingState.currentSession!.currentValue;
+    final valueString = currentValue.toStringAsFixed(1);
+    
+    // Determine the digit range and get the maximum width string for that range
+    final integerPart = currentValue.floor();
+    String maxWidthString;
+    
+    if (integerPart < 10) {
+      // Range 0.0 - 9.9: Maximum width is "9.9 KG"
+      maxWidthString = "9.9 KG";
+    } else if (integerPart < 100) {
+      // Range 10.0 - 99.9: Maximum width is "99.9 KG"
+      maxWidthString = "99.9 KG";
+    } else if (integerPart < 1000) {
+      // Range 100.0 - 999.9: Maximum width is "999.9 KG"
+      maxWidthString = "999.9 KG";
+    } else {
+      // Range 1000.0+: Maximum width is "9999.9 KG" (or extend as needed)
+      maxWidthString = "9999.9 KG";
+    }
+    
+    final availableHeight = MediaQuery.of(context).size.height - 
+        MediaQuery.of(context).padding.top - 
+        MediaQuery.of(context).padding.bottom;
+    final topPosition = availableHeight / 3;
+    
+    // Calculate dimensions
+    final totalBlockWidth = _calculateTextWidth(context, maxWidthString);
+    final kgWidth = _calculateTextWidth(context, "KG");
+    final spacingWidth = ResponsiveUtils.responsiveSpacing(context, 16.0);
+    final numberWidth = _calculateTextWidth(context, valueString);
+    
+    // KG position: fixed at right edge of centered block
+    final kgOffset = (totalBlockWidth / 2) - (kgWidth / 2);
+    
+    // Number position: positioned so there's spacing between number and KG
+    final numberOffset = kgOffset - (kgWidth / 2) - spacingWidth - (numberWidth / 2);
+
+    return [
+      // Current value display with fixed KG positioning
+      Positioned(
+        top: topPosition,
+        left: 0,
+        right: 0,
+        child: Transform.translate(
+          offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)), // Vertical centering
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Number part - positioned with proper spacing
+              Transform.translate(
+                offset: Offset(numberOffset, 0),
+                child: Text(
+                  valueString,
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+                  ),
+                ),
+              ),
+              // KG text - fixed position
+              Transform.translate(
+                offset: Offset(kgOffset, 0),
+                child: Text(
+                  'KG',
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+  
+  // Helper to calculate exact text width
+  double _calculateTextWidth(BuildContext context, String text) {
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+          fontWeight: FontWeight.bold,
+          fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    return textPainter.width;
+  }
+  
 
   LineChartData _createChartData() {
     return LineChartData(
