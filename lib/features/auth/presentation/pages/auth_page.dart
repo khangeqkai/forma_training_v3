@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/durations.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/widgets/consistent_back_button.dart';
 import '../../domain/entities/auth_state.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/email_input_widget.dart';
@@ -84,23 +84,35 @@ class AuthPage extends ConsumerWidget {
             ],
           ),
         ),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: ResponsiveUtils.getMaxContentWidth(context),
-              ),
-              child: Padding(
-                padding: ResponsiveUtils.responsivePadding(context),
-                child: ResponsiveUtils.responsiveLayout(
-                  context,
-                  mobile: _buildMobileOtpLayout(context, ref, authState),
-                  mobileLandscape: _buildLandscapeOtpLayout(context, ref, authState),
-                  tablet: _buildTabletOtpLayout(context, ref, authState),
+        child: Stack(
+          children: [
+            // Main content
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: ResponsiveUtils.getMaxContentWidth(context),
+                  ),
+                  child: Padding(
+                    padding: ResponsiveUtils.responsivePadding(context),
+                    child: ResponsiveUtils.responsiveLayout(
+                      context,
+                      mobile: _buildMobileOtpLayout(context, ref, authState),
+                      mobileLandscape: _buildLandscapeOtpLayout(context, ref, authState),
+                      tablet: _buildTabletOtpLayout(context, ref, authState),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            // Standardized back button
+            StandardizedBackButton(
+              onPressed: () {
+                ref.read(authControllerProvider.notifier).resetToEmailInput();
+              },
+              iconColor: Theme.of(context).colorScheme.primary,
+            ),
+          ],
         ),
       ),
     );
@@ -131,8 +143,6 @@ class AuthPage extends ConsumerWidget {
             ),
           ),
         ),
-        _buildBackButton(context, ref),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       ],
     );
   }
@@ -161,13 +171,12 @@ class AuthPage extends ConsumerWidget {
           ),
         ),
         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-        Expanded(
+        const Expanded(
           flex: 1,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              _buildBackButton(context, ref),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              // Back button handled by Stack overlay
             ],
           ),
         ),
@@ -200,52 +209,11 @@ class AuthPage extends ConsumerWidget {
             ),
           ),
         ),
-        _buildBackButton(context, ref),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        // Back button handled by Stack overlay
       ],
     );
   }
   
-  Widget _buildBackButton(BuildContext context, WidgetRef ref) {
-    final buttonHeight = ResponsiveUtils.responsiveButtonHeight(context);
-    final iconSize = ResponsiveUtils.responsiveIconSize(context, 20);
-    
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
-        onTap: () {
-          ref.read(authControllerProvider.notifier).resetToEmailInput();
-        },
-        child: Container(
-          width: buttonHeight,
-          height: buttonHeight,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                offset: const Offset(0, 4),
-                blurRadius: 6,
-                spreadRadius: 0,
-              ),
-            ],
-          ),
-          child: Center(
-            child: SvgPicture.asset(
-              'assets/Icons/Arrow_Back.svg',
-              width: iconSize,
-              height: iconSize,
-              colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.primary, 
-                BlendMode.srcIn
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
   
   Widget _buildDefaultScreen(BuildContext context, AuthState authState) {
     return Scaffold(

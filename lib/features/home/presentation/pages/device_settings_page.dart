@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
+import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../device/presentation/widgets/device_connection_widget.dart';
 import '../../../device/presentation/widgets/ble_testing_widget.dart';
 import '../../../device/presentation/widgets/training_test_widget.dart';
@@ -19,39 +20,68 @@ class DeviceSettingsPage extends ConsumerWidget {
     return DefaultTabController(
       length: tabCount,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(AppStrings.deviceSettings),
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          bottom: const TabBar(
-            tabs: [
-              Tab(
-                icon: Icon(Icons.settings),
-                text: 'Production',
-              ),
-              if (showDebugTabs)
-                Tab(
-                  icon: Icon(Icons.developer_mode),
-                  text: 'Testing',
-                ),
-              if (showDebugTabs)
-                Tab(
-                  icon: Icon(Icons.fitness_center),
-                  text: 'Training Test',
-                ),
-              if (showDebugTabs)
-                Tab(
-                  icon: Icon(Icons.scale),
-                  text: 'Calibration',
-                ),
-            ],
-          ),
-        ),
-        body: const TabBarView(
+        backgroundColor: Colors.transparent,
+        body: Stack(
           children: [
-            DeviceConnectionWidget(),
-            if (showDebugTabs) BleTestingWidget(),
-            if (showDebugTabs) TrainingTestWidget(),
-            if (showDebugTabs) CalibrationWidget(),
+            // Main content
+            SafeArea(
+              child: Column(
+                children: [
+                  // Custom header with tabs
+                  Container(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Column(
+                      children: [
+                        Text(
+                          AppStrings.deviceSettings,
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TabBar(
+                          tabs: [
+                            const Tab(
+                              icon: Icon(Icons.settings),
+                              text: 'Production',
+                            ),
+                            if (showDebugTabs)
+                              const Tab(
+                                icon: Icon(Icons.developer_mode),
+                                text: 'Testing',
+                              ),
+                            if (showDebugTabs)
+                              const Tab(
+                                icon: Icon(Icons.fitness_center),
+                                text: 'Training Test',
+                              ),
+                            if (showDebugTabs)
+                              const Tab(
+                                icon: Icon(Icons.scale),
+                                text: 'Calibration',
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Tab content
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        const DeviceConnectionWidget(),
+                        if (showDebugTabs) const BleTestingWidget(),
+                        if (showDebugTabs) const TrainingTestWidget(),
+                        if (showDebugTabs) const CalibrationWidget(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Standardized back button
+            const StandardizedBackButton(),
           ],
         ),
       ),

@@ -272,6 +272,13 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 - Custom page backgrounds cause colored areas behind bottom navigation bar
 - Always follow home page pattern: `Scaffold(backgroundColor: Colors.transparent, body: SafeArea(...))`
 
+### Standardized Back Button
+For consistent back button positioning across all sub-pages:
+- Use `StandardizedBackButton()` widget positioned at bottom-left
+- Matches exact location of bottom navigation's Add button
+- Place inside Stack with main content: `Stack([SafeArea(child: content), StandardizedBackButton()])`
+- Already implemented in: Profile Edit, Device Settings, Settings, Help & Support pages
+
 ## Common Issues
 - **WSL Environment**: Use full Windows cmd path for Flutter commands
 - **Code Generation**: Run build_runner after modifying annotated classes

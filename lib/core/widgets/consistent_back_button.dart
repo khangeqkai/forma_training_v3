@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'circular_icon_button.dart';
+
+class ConsistentBackButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final Color? iconColor;
+  final Color? backgroundColor;
+  final double? size;
+  final IconData icon;
+
+  const ConsistentBackButton({
+    super.key,
+    this.onPressed,
+    this.iconColor,
+    this.backgroundColor,
+    this.size,
+    this.icon = Icons.arrow_back,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CircularIconButton(
+      icon: icon,
+      onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+      iconColor: iconColor,
+      backgroundColor: backgroundColor,
+      size: size,
+      isSelected: false,
+      enableHapticFeedback: true,
+    );
+  }
+}
+
+// Positioned variant for absolute positioning scenarios
+class PositionedBackButton extends StatelessWidget {
+  final double? left;
+  final double? top;
+  final double? right;
+  final double? bottom;
+  final VoidCallback? onPressed;
+  final Color? iconColor;
+  final Color? backgroundColor;
+  final double? size;
+  final IconData icon;
+
+  const PositionedBackButton({
+    super.key,
+    this.left,
+    this.top,
+    this.right,
+    this.bottom,
+    this.onPressed,
+    this.iconColor,
+    this.backgroundColor,
+    this.size,
+    this.icon = Icons.arrow_back,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final sideSpacing = isSmallScreen ? 12.0 : 16.0;
+    
+    return Positioned(
+      left: left ?? sideSpacing,
+      top: top,
+      right: right,
+      bottom: bottom,
+      child: ConsistentBackButton(
+        onPressed: onPressed,
+        iconColor: iconColor,
+        backgroundColor: backgroundColor,
+        size: size,
+        icon: icon,
+      ),
+    );
+  }
+}
+
+// Standardized back button that matches bottom navigation bar positioning exactly
+// Place this inside a Stack widget to position it like the bottom nav Add button
+class StandardizedBackButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final Color? iconColor;
+  final Color? backgroundColor;
+  final IconData icon;
+
+  const StandardizedBackButton({
+    super.key,
+    this.onPressed,
+    this.iconColor,
+    this.backgroundColor,
+    this.icon = Icons.arrow_back,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final sideSpacing = isSmallScreen ? 12.0 : 16.0;
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    
+    // Match bottom navigation exact positioning
+    // This creates a positioned widget at the bottom left, matching the nav bar Add button
+    return Positioned(
+      left: sideSpacing,
+      bottom: bottomPadding + 8.0 + (isSmallScreen ? 15.0 : 15.0), // AppSpacing.sm + vertical center offset
+      child: CircularIconButton(
+        icon: icon,
+        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+        iconColor: iconColor ?? Theme.of(context).colorScheme.onSurface,
+        backgroundColor: backgroundColor ?? Theme.of(context).colorScheme.surface,
+        isSelected: false,
+        enableHapticFeedback: true,
+      ),
+    );
+  }
+}

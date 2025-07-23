@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/widgets/consistent_back_button.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
@@ -14,126 +15,147 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          'Settings',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary, // White text for auth theme
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.primary, // White back button
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: AppEdgeInsets.md,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSection(
-              context: context,
-              title: 'Units & Display',
+      body: Stack(
+        children: [
+          // Main content
+          SafeArea(
+            child: Column(
               children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.straighten,
-                  title: 'Unit System',
-                  subtitle: profileState.isMetricUnits 
-                    ? 'Metric (kg, cm)' 
-                    : 'Imperial (lbs, ft)',
-                  onTap: () => _handleToggleUnits(ref),
-                  showTrailingIcon: false,
-                  trailing: Switch(
-                    value: profileState.isMetricUnits,
-                    onChanged: (_) => _handleToggleUnits(ref),
+                // Header
+                Padding(
+                  padding: AppEdgeInsets.md,
+                  child: Text(
+                    'Settings',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                // Content
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: AppEdgeInsets.md,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildSection(
+                          context: context,
+                          title: 'Units & Display',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.straighten,
+                              title: 'Unit System',
+                              subtitle: profileState.isMetricUnits 
+                                ? 'Metric (kg, cm)' 
+                                : 'Imperial (lbs, ft)',
+                              onTap: () => _handleToggleUnits(ref),
+                              showTrailingIcon: false,
+                              trailing: Switch(
+                                value: profileState.isMetricUnits,
+                                onChanged: (_) => _handleToggleUnits(ref),
+                              ),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.notifications_outlined,
+                              title: 'Notifications',
+                              subtitle: 'Manage app notifications',
+                              onTap: () => _handleNotifications(context),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.palette_outlined,
+                              title: 'Theme',
+                              subtitle: 'Appearance and theme settings',
+                              onTap: () => _handleTheme(context),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.language_outlined,
+                              title: 'Language',
+                              subtitle: 'Change app language',
+                              onTap: () => _handleLanguage(context),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightLg,
+                        
+                        _buildSection(
+                          context: context,
+                          title: 'Data & Storage',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.download_outlined,
+                              title: 'Export Data',
+                              subtitle: 'Download your training data',
+                              onTap: () => _handleExportData(context),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.delete_outline,
+                              title: 'Clear Cache',
+                              subtitle: 'Free up storage space',
+                              onTap: () => _handleClearCache(context),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightLg,
+                        
+                        _buildSection(
+                          context: context,
+                          title: 'Legal',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.description_outlined,
+                              title: 'Terms of Service',
+                              subtitle: 'View our terms of service',
+                              onTap: () => _handleTermsOfService(context),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.privacy_tip_outlined,
+                              title: 'Privacy Policy',
+                              subtitle: 'View our privacy policy',
+                              onTap: () => _handlePrivacyPolicy(context),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightLg,
+                        
+                        _buildSection(
+                          context: context,
+                          title: 'About',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.info_outline,
+                              title: 'App Version',
+                              subtitle: '1.0.0 (Beta)',
+                              onTap: () => _handleAppInfo(context),
+                              showTrailingIcon: false,
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.bug_report_outlined,
+                              title: 'Report a Bug',
+                              subtitle: 'Help us improve the app',
+                              onTap: () => _handleReportBug(context),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
-            
-            AppSizedBox.heightLg,
-            
-            _buildSection(
-              context: context,
-              title: 'App Preferences',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.notifications_outlined,
-                  title: 'Notifications',
-                  subtitle: 'Manage notification preferences',
-                  onTap: () => _handleNotifications(context),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.dark_mode_outlined,
-                  title: 'Theme',
-                  subtitle: 'Choose your preferred theme',
-                  onTap: () => _handleTheme(context),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.language_outlined,
-                  title: 'Language',
-                  subtitle: 'Select your language',
-                  onTap: () => _handleLanguage(context),
-                ),
-              ],
-            ),
-            
-            AppSizedBox.heightLg,
-            
-            _buildSection(
-              context: context,
-              title: 'Data & Privacy',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.download_outlined,
-                  title: 'Export Data',
-                  subtitle: 'Download your training data',
-                  onTap: () => _handleExportData(context),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.delete_outline,
-                  title: 'Clear Cache',
-                  subtitle: 'Free up storage space',
-                  onTap: () => _handleClearCache(context),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.privacy_tip_outlined,
-                  title: 'Privacy Policy',
-                  subtitle: 'View our privacy policy',
-                  onTap: () => _handlePrivacyPolicy(context),
-                ),
-              ],
-            ),
-            
-            AppSizedBox.heightLg,
-            
-            _buildSection(
-              context: context,
-              title: 'About',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.info_outline,
-                  title: 'App Version',
-                  subtitle: '1.0.0 (Beta)',
-                  onTap: () => _handleAppInfo(context),
-                  showTrailingIcon: false,
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.bug_report_outlined,
-                  title: 'Report a Bug',
-                  subtitle: 'Help us improve the app',
-                  onTap: () => _handleReportBug(context),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          // Standardized back button
+          const StandardizedBackButton(),
+        ],
       ),
     );
   }
@@ -228,6 +250,11 @@ class SettingsPage extends ConsumerWidget {
         );
       },
     );
+  }
+
+  void _handleTermsOfService(BuildContext context) {
+
+    _showComingSoonSnackBar(context, 'Terms of service');
   }
 
   void _handlePrivacyPolicy(BuildContext context) {

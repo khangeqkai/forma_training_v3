@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 
@@ -100,49 +101,24 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       },
       child: Scaffold(
       backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
-              
-              // Header section with back button
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+      body: Stack(
+        children: [
+          // Main content
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Back button
-                  GestureDetector(
-                    onTap: () async {
-                      // Stop training mode before navigation
-                      if (_trainingStarted) {
-                        await _stopTrainingMode();
-                      }
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: Colors.transparent,
-                      ),
-                      child: Icon(
-                        Icons.arrow_back,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 24,
-                      ),
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
+                  
+                  // Header section - adjusted for back button space
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: ResponsiveUtils.responsiveSpacing(context, 55), // Space for back button
                     ),
-                  ),
-                  
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
-                  
-                  // Training type title
-                  Expanded(
                     child: Text(
                       _getTrainingTitle(widget.trainingType),
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -153,8 +129,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                       ),
                     ),
                   ),
-                ],
-              ),
               
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
               
@@ -202,9 +176,24 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   ),
                 ),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
-        ),
+          // Standardized back button
+          StandardizedBackButton(
+            onPressed: () async {
+              // Stop training mode before navigation
+              if (_trainingStarted) {
+                await _stopTrainingMode();
+              }
+              if (context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+            iconColor: Theme.of(context).colorScheme.primary,
+          ),
+        ],
       ),
       ),
     );

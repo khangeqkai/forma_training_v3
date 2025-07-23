@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/widgets/consistent_back_button.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
 class HelpSupportPage extends ConsumerWidget {
@@ -11,150 +12,164 @@ class HelpSupportPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          'Help & Support',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary, // White text for auth theme
+      body: Stack(
+        children: [
+          // Main content
+          SafeArea(
+            child: Column(
+              children: [
+                // Header
+                Padding(
+                  padding: AppEdgeInsets.md,
+                  child: Text(
+                    'Help & Support',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                // Content
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: AppEdgeInsets.md,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildSection(
+                          context: context,
+                          title: 'Frequently Asked Questions',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.device_hub_outlined,
+                              title: 'Connecting to Devices',
+                              subtitle: 'How to pair with your climbing training device',
+                              onTap: () => _handleFAQ(context, 'device_connection'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.fitness_center_outlined,
+                              title: 'Training Sessions',
+                              subtitle: 'Setting up and tracking your workouts',
+                              onTap: () => _handleFAQ(context, 'training_sessions'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.terrain_outlined,
+                              title: 'Climbing Grades',
+                              subtitle: 'Understanding the grading system',
+                              onTap: () => _handleFAQ(context, 'climbing_grades'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.analytics_outlined,
+                              title: 'Progress Tracking',
+                              subtitle: 'How to view and analyze your progress',
+                              onTap: () => _handleFAQ(context, 'progress_tracking'),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightLg,
+                        
+                        _buildSection(
+                          context: context,
+                          title: 'Getting Started',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.play_circle_outline,
+                              title: 'Quick Start Guide',
+                              subtitle: 'Get up and running in minutes',
+                              onTap: () => _handleGuide(context, 'quick_start'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.school_outlined,
+                              title: 'Training Basics',
+                              subtitle: 'Learn the fundamentals of climbing training',
+                              onTap: () => _handleGuide(context, 'training_basics'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.tips_and_updates_outlined,
+                              title: 'Best Practices',
+                              subtitle: 'Tips for effective training',
+                              onTap: () => _handleGuide(context, 'best_practices'),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightLg,
+                        
+                        _buildSection(
+                          context: context,
+                          title: 'Contact Support',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.email_outlined,
+                              title: 'Email Support',
+                              subtitle: 'support@formaclimbing.com',
+                              onTap: () => _handleContact(context, 'email'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.chat_bubble_outline,
+                              title: 'Live Chat',
+                              subtitle: 'Chat with our support team',
+                              onTap: () => _handleContact(context, 'chat'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.bug_report_outlined,
+                              title: 'Report a Bug',
+                              subtitle: 'Help us improve the app',
+                              onTap: () => _handleContact(context, 'bug_report'),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightLg,
+                        
+                        _buildSection(
+                          context: context,
+                          title: 'Community',
+                          children: [
+                            ProfileMenuItemWidget(
+                              icon: Icons.forum_outlined,
+                              title: 'Community Forum',
+                              subtitle: 'Connect with other climbers',
+                              onTap: () => _handleCommunity(context, 'forum'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.facebook_outlined,
+                              title: 'Social Media',
+                              subtitle: 'Follow us for updates and tips',
+                              onTap: () => _handleCommunity(context, 'social_media'),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.article_outlined,
+                              title: 'Blog',
+                              subtitle: 'Training articles and insights',
+                              onTap: () => _handleCommunity(context, 'blog'),
+                            ),
+                          ],
+                        ),
+                        
+                        AppSizedBox.heightXl,
+                        
+                        _buildEmergencyNote(context),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.primary, // White back button
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: AppEdgeInsets.md,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSection(
-              context: context,
-              title: 'Frequently Asked Questions',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.device_hub_outlined,
-                  title: 'Connecting to Devices',
-                  subtitle: 'How to pair with your climbing training device',
-                  onTap: () => _handleFAQ(context, 'device_connection'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.fitness_center_outlined,
-                  title: 'Training Sessions',
-                  subtitle: 'Setting up and tracking your workouts',
-                  onTap: () => _handleFAQ(context, 'training_sessions'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.terrain_outlined,
-                  title: 'Climbing Grades',
-                  subtitle: 'Understanding the grading system',
-                  onTap: () => _handleFAQ(context, 'climbing_grades'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.analytics_outlined,
-                  title: 'Progress Tracking',
-                  subtitle: 'How to view and analyze your progress',
-                  onTap: () => _handleFAQ(context, 'progress_tracking'),
-                ),
-              ],
-            ),
-            
-            AppSizedBox.heightLg,
-            
-            _buildSection(
-              context: context,
-              title: 'Getting Started',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.play_circle_outline,
-                  title: 'Quick Start Guide',
-                  subtitle: 'Get up and running in minutes',
-                  onTap: () => _handleGuide(context, 'quick_start'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.school_outlined,
-                  title: 'Training Basics',
-                  subtitle: 'Learn the fundamentals of climbing training',
-                  onTap: () => _handleGuide(context, 'training_basics'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.tips_and_updates_outlined,
-                  title: 'Best Practices',
-                  subtitle: 'Tips for effective training',
-                  onTap: () => _handleGuide(context, 'best_practices'),
-                ),
-              ],
-            ),
-            
-            AppSizedBox.heightLg,
-            
-            _buildSection(
-              context: context,
-              title: 'Contact Support',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.email_outlined,
-                  title: 'Email Support',
-                  subtitle: 'support@formaclimbing.com',
-                  onTap: () => _handleContact(context, 'email'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.chat_bubble_outline,
-                  title: 'Live Chat',
-                  subtitle: 'Chat with our support team',
-                  onTap: () => _handleContact(context, 'chat'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.bug_report_outlined,
-                  title: 'Report a Bug',
-                  subtitle: 'Help us improve the app',
-                  onTap: () => _handleContact(context, 'bug_report'),
-                ),
-              ],
-            ),
-            
-            AppSizedBox.heightLg,
-            
-            _buildSection(
-              context: context,
-              title: 'Community',
-              children: [
-                ProfileMenuItemWidget(
-                  icon: Icons.forum_outlined,
-                  title: 'Community Forum',
-                  subtitle: 'Connect with other climbers',
-                  onTap: () => _handleCommunity(context, 'forum'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.facebook_outlined,
-                  title: 'Social Media',
-                  subtitle: 'Follow us for updates and tips',
-                  onTap: () => _handleCommunity(context, 'social_media'),
-                ),
-                _buildDivider(context),
-                ProfileMenuItemWidget(
-                  icon: Icons.article_outlined,
-                  title: 'Blog',
-                  subtitle: 'Training articles and insights',
-                  onTap: () => _handleCommunity(context, 'blog'),
-                ),
-              ],
-            ),
-            
-            AppSizedBox.heightXl,
-            
-            _buildEmergencyNote(context),
-          ],
-        ),
+          // Standardized back button
+          const StandardizedBackButton(),
+        ],
       ),
     );
   }

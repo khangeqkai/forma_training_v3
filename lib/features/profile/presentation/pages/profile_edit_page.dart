@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/widgets/consistent_back_button.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_edit_form.dart';
 
@@ -14,73 +15,87 @@ class ProfileEditPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          'Edit Profile',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.primary, // White text for auth theme
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.primary, // White back button
-        ),
-      ),
-      body: profileState.profile == null
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.person_outline,
-                    size: 64,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No profile found',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
+      body: Stack(
+        children: [
+          // Main content
+          SafeArea(
+            child: Column(
+              children: [
+                // Header
+                Padding(
+                  padding: AppEdgeInsets.md,
+                  child: Text(
+                    'Edit Profile',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Please create a profile first',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : SingleChildScrollView(
-              padding: AppEdgeInsets.md,
-              child: profileState.isLoading
-                  ? const Center(
-                      child: Padding(
-                        padding: AppEdgeInsets.xl,
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
-                  : ProfileEditForm(
-                      profile: profileState.profile!,
-                      isMetricUnits: profileState.isMetricUnits,
-                      onSave: (name, weight, height, boulderingScale, boulderingGrade, sportClimbingScale, sportClimbingGrade) =>
-                          _handleSave(
-                        context,
-                        ref,
-                        name,
-                        weight,
-                        height,
-                        boulderingScale,
-                        boulderingGrade,
-                        sportClimbingScale,
-                        sportClimbingGrade,
-                      ),
-                      onCancel: () => _handleCancel(context),
-                    ),
+                ),
+                // Content
+                Expanded(
+                  child: profileState.profile == null
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.person_outline,
+                                size: 64,
+                                color: Theme.of(context).colorScheme.outline,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'No profile found',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Please create a profile first',
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          padding: AppEdgeInsets.md,
+                          child: profileState.isLoading
+                              ? const Center(
+                                  child: Padding(
+                                    padding: AppEdgeInsets.xl,
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                )
+                              : ProfileEditForm(
+                                  profile: profileState.profile!,
+                                  isMetricUnits: profileState.isMetricUnits,
+                                  onSave: (name, weight, height, boulderingScale, boulderingGrade, sportClimbingScale, sportClimbingGrade) =>
+                                      _handleSave(
+                                    context,
+                                    ref,
+                                    name,
+                                    weight,
+                                    height,
+                                    boulderingScale,
+                                    boulderingGrade,
+                                    sportClimbingScale,
+                                    sportClimbingGrade,
+                                  ),
+                                  onCancel: () => _handleCancel(context),
+                                ),
+                        ),
+                ),
+              ],
             ),
+          ),
+          // Standardized back button
+          const StandardizedBackButton(),
+        ],
+      ),
     );
   }
 

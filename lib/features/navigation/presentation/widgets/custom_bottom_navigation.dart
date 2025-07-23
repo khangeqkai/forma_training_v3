@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/circular_icon_button.dart';
 import '../../domain/entities/navigation_state.dart';
 
 class CustomBottomNavigation extends StatelessWidget {
@@ -62,50 +63,12 @@ class CustomBottomNavigation extends StatelessWidget {
   Widget _buildLeftSection(BuildContext context, ColorScheme colorScheme) {
     final isSelected = currentTab == AppTab.add;
     
-    return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-                spreadRadius: 0,
-              ),
-            ],
-          ),
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: () => onTabSelected(AppTab.add),
-          borderRadius: BorderRadius.circular(25), // Original design value
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isSelected 
-                ? colorScheme.onSurface.withValues(alpha: 0.2) 
-                : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Icon(
-                  Icons.add,
-                  key: ValueKey(isSelected),
-                  size: 24,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return CircularIconButton(
+      icon: Icons.add,
+      onPressed: () => onTabSelected(AppTab.add),
+      isSelected: isSelected,
+      iconColor: colorScheme.onSurface,
+      backgroundColor: colorScheme.surface,
     );
   }
 
@@ -176,50 +139,12 @@ class CustomBottomNavigation extends StatelessWidget {
   Widget _buildRightSection(BuildContext context, ColorScheme colorScheme) {
     final isSelected = currentTab == AppTab.schedule;
     
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: () => onTabSelected(AppTab.schedule),
-          borderRadius: BorderRadius.circular(25), // Original design value
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isSelected 
-                ? colorScheme.onSurface.withValues(alpha: 0.2) 
-                : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Icon(
-                  Icons.calendar_month_outlined,
-                  key: ValueKey(isSelected),
-                  size: 24,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return CircularIconButton(
+      icon: Icons.calendar_month_outlined,
+      onPressed: () => onTabSelected(AppTab.schedule),
+      isSelected: isSelected,
+      iconColor: colorScheme.onSurface,
+      backgroundColor: colorScheme.surface,
     );
   }
 
