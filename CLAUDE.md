@@ -30,6 +30,10 @@ dart run build_runner build --delete-conflicting-outputs
 # Format code
 dart format .
 
+# Commit local settings (when adding new tools/permissions)
+git add .claude/settings.local.json
+git commit -m "config: update Claude Code tool permissions"
+
 # Run app (debug mode)
 flutter run
 
