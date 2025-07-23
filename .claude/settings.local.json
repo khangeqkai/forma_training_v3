@@ -27,7 +27,13 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze --no-congratulate\")",
       "Bash(sed:*)",
       "Bash(rm:*)",
-      "Bash(flutter packages:*)"
+      "Bash(flutter packages:*)",
+      "Bash(mv:*)",
+      "mcp__context-7__resolve-library-id",
+      "mcp__context-7__get-library-docs",
+      "WebFetch(domain:pub.dev)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:blog.logrocket.com)"
     ],
     "deny": []
   }
