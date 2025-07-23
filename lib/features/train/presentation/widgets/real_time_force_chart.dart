@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
@@ -314,41 +315,62 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
     final numberOffset = kgOffset - (kgWidth / 2) - spacingWidth - (numberWidth / 2);
 
     return [
-      // Current value display with fixed KG positioning
+      // Current value display with fixed KG positioning and gradient border
       Positioned(
         top: topPosition,
         left: 0,
         right: 0,
         child: Transform.translate(
           offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)), // Vertical centering
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Number part - positioned with proper spacing
-              Transform.translate(
-                offset: Offset(numberOffset, 0),
-                child: Text(
-                  valueString,
-                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(context, 24.0),
+              vertical: ResponsiveUtils.responsiveSpacing(context, 16.0),
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20.0),
+              border: GradientBoxBorder(
+                gradient: LinearGradient(
+                  colors: [
+                    Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
+                    Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.33),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                width: 2,
+              ),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Number part - positioned with proper spacing
+                Transform.translate(
+                  offset: Offset(numberOffset, 0),
+                  child: Text(
+                    valueString,
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+                    ),
                   ),
                 ),
-              ),
-              // KG text - fixed position
-              Transform.translate(
-                offset: Offset(kgOffset, 0),
-                child: Text(
-                  'KG',
-                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+                // KG text - fixed position
+                Transform.translate(
+                  offset: Offset(kgOffset, 0),
+                  child: Text(
+                    'KG',
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 70 * ResponsiveUtils.responsiveFontScale(context),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
