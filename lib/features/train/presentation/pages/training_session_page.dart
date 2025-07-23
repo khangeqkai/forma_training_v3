@@ -181,12 +181,45 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     // Use mobile alignment utility for consistent calculation
     final backButtonVisualCenter = MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
     
-    return Column(
+    // Account for full line thickness (3.0px barWidth) to align visual baseline
+    const lineThickness = 3.0;
+    final adjustedPadding = backButtonVisualCenter + lineThickness;
+    
+    return Stack(
       children: [
-        Expanded(
+        // Chart takes full available space
+        Padding(
+          padding: EdgeInsets.only(bottom: adjustedPadding),
+          child: const RealTimeForceChart(),
+        ),
+        // Title overlaid on top
+        Positioned(
+          top: ResponsiveUtils.responsiveSpacing(context, 17),
+          left: 0,
+          right: 0,
           child: Padding(
-            padding: EdgeInsets.only(bottom: backButtonVisualCenter),
-            child: const RealTimeForceChart(),
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(context, 17),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.accessibility_new,
+                  color: Colors.white,
+                  size: ResponsiveUtils.responsiveIconSize(context, 28),
+                ),
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
+                Text(
+                  'Playground',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: (ResponsiveUtils.isSmallMobile(context) ? 22 : 24) * ResponsiveUtils.responsiveFontScale(context),
+                    height: 1.0,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -201,10 +234,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           // Training type icon
           Icon(
             _getTrainingIcon(widget.trainingType),
-            size: 80,
+            size: ResponsiveUtils.responsiveIconSize(context, 80),
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
           ),
-          AppSizedBox.heightMd,
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           
           // Training type title
           Text(
@@ -213,7 +246,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
-          AppSizedBox.heightSm,
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           
           // Description
           Text(
@@ -223,7 +256,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             ),
             textAlign: TextAlign.center,
           ),
-          AppSizedBox.heightLg,
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
           
           // Coming soon message
           Text(

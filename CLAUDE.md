@@ -305,6 +305,9 @@ For consistent back button positioning across all sub-pages:
 - Place inside Stack with main content: `Stack([SafeArea(child: content), StandardizedBackButton()])`
 - Already implemented in: Profile Edit, Device Settings, Settings, Help & Support pages
 
+### Training Page Titles
+Use overlay titles with `Stack` + `Positioned` to preserve chart/content positioning
+
 #### Back Button Center Alignment (Critical for UI positioning)
 **Complex calculation required due to coordinate system differences:**
 ```dart
@@ -320,6 +323,7 @@ final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0;
 - Button has 4px shadow offset making it appear visually lower
 - Chart/content widgets often have internal padding that shifts actual content higher
 - Always calculate visual center, not just geometric center
+- **Chart baselines**: Add stroke width (3px) to padding to align line bottom with button center
 
 ## Common Issues
 - **WSL Environment**: Use full Windows cmd path for Flutter commands

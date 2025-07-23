@@ -79,7 +79,7 @@ class AddPage extends ConsumerWidget {
                         onTap: () => _handleTrainingSelection(context, ref, 'playground'),
                       ),
                       
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       
                       // Max pull card
                       _buildTrainingCard(
@@ -90,7 +90,7 @@ class AddPage extends ConsumerWidget {
                         onTap: () => _handleTrainingSelection(context, ref, 'max_pull'),
                       ),
                       
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       
                       // Protocols card
                       _buildTrainingCard(
@@ -170,7 +170,7 @@ class AddPage extends ConsumerWidget {
                               title,
                               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                fontSize: ResponsiveUtils.isSmallMobile(context) ? 22 : 25,
+                                fontSize: (ResponsiveUtils.isSmallMobile(context) ? 22 : 25) * ResponsiveUtils.responsiveFontScale(context),
                                 color: Colors.white,
                                 height: 1.0,
                               ),
@@ -180,7 +180,7 @@ class AddPage extends ConsumerWidget {
                               description,
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.normal,
-                                fontSize: ResponsiveUtils.isSmallMobile(context) ? 11 : 12,
+                                fontSize: (ResponsiveUtils.isSmallMobile(context) ? 11 : 12) * ResponsiveUtils.responsiveFontScale(context),
                                 color: Colors.white,
                                 height: 1.2,
                               ),
@@ -190,13 +190,13 @@ class AddPage extends ConsumerWidget {
                       ),
                       
                       // Info icon
-                      const SizedBox(
-                        width: 24,
-                        height: 24,
+                      SizedBox(
+                        width: ResponsiveUtils.responsiveIconSize(context, 24),
+                        height: ResponsiveUtils.responsiveIconSize(context, 24),
                         child: Icon(
                           Icons.info_outline,
                           color: Colors.white,
-                          size: 20,
+                          size: ResponsiveUtils.responsiveIconSize(context, 20),
                         ),
                       ),
                     ],
