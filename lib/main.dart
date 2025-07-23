@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forma_training/core/services/network_service.dart';
+import 'package:forma_training/core/providers/app_lifecycle_provider.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
@@ -92,13 +93,37 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     
-    if (state == AppLifecycleState.resumed) {
-      // Reset to email input if we're in OTP verification step on resume
-      // This prevents the "different signin page" issue
-      final authState = ref.read(authControllerProvider);
-      if (!authState.isAuthenticated && authState.currentStep == AuthStep.otpVerification) {
-        ref.read(authControllerProvider.notifier).resetToEmailInput();
-      }
+    // Get the app lifecycle manager instance
+    final lifecycleManager = ref.read(appLifecycleManagerProvider);
+    
+    // Handle training mode lifecycle changes
+    switch (state) {
+      case AppLifecycleState.resumed:
+        // Handle authentication state
+        final authState = ref.read(authControllerProvider);
+        if (!authState.isAuthenticated && authState.currentStep == AuthStep.otpVerification) {
+          ref.read(authControllerProvider.notifier).resetToEmailInput();
+        }
+        
+        // Handle training mode resume
+        lifecycleManager.onAppResumed();
+        break;
+        
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+        // Handle training mode pause when app goes to background or becomes inactive
+        lifecycleManager.onAppPaused();
+        break;
+        
+      case AppLifecycleState.detached:
+        // App is being terminated
+        lifecycleManager.onAppPaused();
+        break;
+        
+      case AppLifecycleState.hidden:
+        // App is hidden (iOS/Android specific)
+        lifecycleManager.onAppPaused();
+        break;
     }
   }
 
