@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 
 class SchedulePage extends ConsumerWidget {
   const SchedulePage({super.key});
@@ -14,7 +15,9 @@ class SchedulePage extends ConsumerWidget {
         title: Text(
           'Schedule',
           style: TextStyle(
-            color: Theme.of(context).colorScheme.primary, // White text for auth theme
+            color: Theme.of(context).colorScheme.primary,
+            fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 22) *
+                ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -27,7 +30,7 @@ class SchedulePage extends ConsumerWidget {
           children: [
             Icon(
               Icons.schedule,
-              size: 80,
+              size: ResponsiveUtils.responsiveIconSize(context, 80),
               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
             ),
             AppSizedBox.heightMd,
@@ -35,6 +38,8 @@ class SchedulePage extends ConsumerWidget {
               'Schedule',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
+                fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
+                    ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
             AppSizedBox.heightSm,
@@ -42,6 +47,8 @@ class SchedulePage extends ConsumerWidget {
               'Coming Soon',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                fontSize: (Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16) *
+                    ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
           ],

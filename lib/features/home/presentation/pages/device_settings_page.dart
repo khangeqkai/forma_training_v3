@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../device/presentation/widgets/device_connection_widget.dart';
 import '../../../device/presentation/widgets/ble_testing_widget.dart';
@@ -29,7 +30,9 @@ class DeviceSettingsPage extends ConsumerWidget {
                 children: [
                   // Custom header with tabs
                   Container(
-                    padding: const EdgeInsets.only(top: 16),
+                    padding: EdgeInsets.only(
+                      top: ResponsiveUtils.responsiveSpacing(context, 16),
+                    ),
                     child: Column(
                       children: [
                         Text(
@@ -37,9 +40,11 @@ class DeviceSettingsPage extends ConsumerWidget {
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
+                                ResponsiveUtils.responsiveFontScale(context),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16)),
                         const TabBar(
                           tabs: [
                             Tab(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_info_card.dart';
@@ -38,7 +39,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(
+          'Profile',
+          style: TextStyle(
+            fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 22) *
+                ResponsiveUtils.responsiveFontScale(context),
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
@@ -49,10 +56,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 16,
+          padding: EdgeInsets.only(
+            left: ResponsiveUtils.responsiveSpacing(context, 16),
+            right: ResponsiveUtils.responsiveSpacing(context, 16),
+            top: ResponsiveUtils.responsiveSpacing(context, 16),
             bottom: 0, // Navigation spacing handled by main navigation
           ),
           child: Column(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
@@ -20,19 +21,21 @@ class HelpSupportPage extends ConsumerWidget {
               children: [
                 // Header
                 Padding(
-                  padding: AppEdgeInsets.md,
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   child: Text(
                     'Help & Support',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.bold,
+                      fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
+                          ResponsiveUtils.responsiveFontScale(context),
                     ),
                   ),
                 ),
                 // Content
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: AppEdgeInsets.md,
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_edit_form.dart';
@@ -23,12 +24,14 @@ class ProfileEditPage extends ConsumerWidget {
               children: [
                 // Header
                 Padding(
-                  padding: AppEdgeInsets.md,
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   child: Text(
                     'Edit Profile',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.bold,
+                      fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
+                          ResponsiveUtils.responsiveFontScale(context),
                     ),
                   ),
                 ),

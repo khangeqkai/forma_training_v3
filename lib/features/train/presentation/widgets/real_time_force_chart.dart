@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
+import '../../../../core/theme/mobile_alignment_constants.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 
 class RealTimeForceChart extends ConsumerStatefulWidget {
@@ -215,23 +217,27 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
         // Current value display
         if (trainingState.currentSession?.currentValue != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
+            padding: EdgeInsets.only(
+              bottom: ResponsiveUtils.responsiveSpacing(context, 16.0),
+            ),
             child: Text(
               '${trainingState.currentSession!.currentValue.toStringAsFixed(1)} kg',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.bold,
+                fontSize: (Theme.of(context).textTheme.headlineLarge?.fontSize ?? 32) * 
+                    ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
           ),
         
-        // Chart with proper fl_chart wrapper
+        // Chart with mobile-responsive wrapper
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: MobileAlignmentUtils.getChartPadding(context),
             child: AspectRatio(
-              aspectRatio: 2.0, // 2:1 width to height ratio
+              aspectRatio: MobileAlignmentUtils.getChartAspectRatio(context),
               child: trainingState.isTrainingActive
                   ? LineChart(
                       _createChartData(),
@@ -242,6 +248,8 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
                         'Start training to see live data',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                          fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) * 
+                              ResponsiveUtils.responsiveFontScale(context),
                         ),
                       ),
                     ),
@@ -304,9 +312,11 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
                 '${spot.y.toStringAsFixed(1)} kg\n${secondsAgo.toStringAsFixed(1)}s ago',
                 Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) * 
+                      ResponsiveUtils.responsiveFontScale(context),
                 ) ?? TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 12,
+                  fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
                 ),
               );
             }).toList();

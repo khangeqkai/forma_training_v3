@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -177,17 +178,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Widget _buildPlaygroundContent() {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-    final buttonSize = isSmallScreen ? 45.0 : 50.0;
-    
-    // Calculate back button VISUAL center from SafeArea bottom
-    // Back button bottom edge is at: 8.0 + 15.0 from SafeArea bottom
-    // Button geometric center: bottom edge + (buttonSize / 2)
-    // Button has shadow offset of 4px down, so visual center is 4px lower
-    const backButtonBottomFromSafeArea = 8.0 + 15.0;
-    final backButtonGeometricCenter = backButtonBottomFromSafeArea + (buttonSize / 2);
-    final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0; // Adjust for shadow offset + chart internal padding
+    // Use mobile alignment utility for consistent calculation
+    final backButtonVisualCenter = MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
     
     return Column(
       children: [

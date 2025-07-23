@@ -195,6 +195,28 @@ ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 - **Responsive Helpers**: Adaptive padding, font scaling, component sizing
 - **Cross-Platform**: Consistent experience across mobile, tablet, desktop
 
+## Mobile Responsiveness
+
+### Implementation Standards
+**Source of Truth**: Playground page (`training_session_page.dart`) - all pages follow these patterns.
+
+**Required Usage**:
+```dart
+// ✅ Always use responsive utilities
+ResponsiveUtils.responsiveSpacing(context, baseValue)    // All spacing
+ResponsiveUtils.responsiveFontScale(context)             // All fonts  
+ResponsiveUtils.responsiveIconSize(context, baseSize)    // All icons
+MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button alignment
+```
+
+**Mobile Breakpoints**:
+- Small mobile (<360px): 45px buttons, 0.85x spacing, 1.8 aspect ratio
+- Standard mobile (360px-600px): 50px buttons, 1.0x spacing, 2.0 aspect ratio
+
+**Key Files**:
+- `mobile_alignment_constants.dart` - Mobile alignment utilities
+- `responsive_helpers.dart` - Core responsive functions
+
 ## Development Guidelines
 
 ### Code Quality Standards
