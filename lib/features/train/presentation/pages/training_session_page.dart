@@ -4,6 +4,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../widgets/real_time_force_chart.dart';
@@ -38,6 +39,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   void dispose() {
     // Stop training mode when leaving the page
     if (_trainingStarted) {
+      // Reset lifecycle flag since this is manual stop
+      final lifecycleManager = ref.read(appLifecycleManagerProvider);
+      lifecycleManager.resetLifecyclePauseFlag();
       _stopTrainingMode();
     }
     super.dispose();
@@ -51,49 +55,41 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     
     if (connectedDevice != null) {
       try {
-        debugPrint('Starting training mode for device: ${connectedDevice.id}');
         final trainingController = ref.read(trainingModeControllerProvider.notifier);
         await trainingController.initializeWithDevice(connectedDevice.id);
         await trainingController.startTrainingMode(connectedDevice.id);
         _trainingStarted = true;
-        
-        // Verify state is updated
-        final trainingState = ref.read(trainingModeControllerProvider);
-        debugPrint('Training mode started successfully - isActive: ${trainingState.isTrainingActive}');
       } catch (e) {
-        // Handle error silently or show error message
-        debugPrint('Failed to start training mode: $e');
+        // Handle error silently
       }
-    } else {
-      debugPrint('No connected device found');
     }
   }
 
   Future<void> _stopTrainingMode() async {
     try {
-      debugPrint('Stopping training mode...');
-      final trainingState = ref.read(trainingModeControllerProvider);
-      debugPrint('Current training state - isActive: ${trainingState.isTrainingActive}, isStopping: ${trainingState.isStopping}');
-      
       // Always try to stop, even if state says it's not active
       final trainingController = ref.read(trainingModeControllerProvider.notifier);
       await trainingController.stopTrainingMode(force: true);
       _trainingStarted = false;
-      debugPrint('Training mode stopped successfully');
     } catch (e) {
       // Handle error silently
-      debugPrint('Failed to stop training mode: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Watch training state for reactive UI updates (currently used for future enhancements)
+    ref.watch(trainingModeControllerProvider);
+    
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (!didPop) {
           // Stop training mode before allowing pop
           if (_trainingStarted) {
+            // Reset lifecycle flag since this is manual stop
+            final lifecycleManager = ref.read(appLifecycleManagerProvider);
+            lifecycleManager.resetLifecyclePauseFlag();
             await _stopTrainingMode();
           }
           if (context.mounted) {
@@ -162,6 +158,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             onPressed: () async {
               // Stop training mode before navigation
               if (_trainingStarted) {
+                // Reset lifecycle flag since this is manual stop
+                final lifecycleManager = ref.read(appLifecycleManagerProvider);
+                lifecycleManager.resetLifecyclePauseFlag();
                 await _stopTrainingMode();
               }
               if (context.mounted) {
