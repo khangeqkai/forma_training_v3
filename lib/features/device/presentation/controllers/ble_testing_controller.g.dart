@@ -7,7 +7,7 @@ part of 'ble_testing_controller.dart';
 // **************************************************************************
 
 String _$bleTestingControllerHash() =>
-    r'7923beb725a4c6abb27256ff0b35aec73ac537cd';
+    r'ee8617d03462e7350d15a57774a3515129cce70b';
 
 /// See also [BleTestingController].
 @ProviderFor(BleTestingController)

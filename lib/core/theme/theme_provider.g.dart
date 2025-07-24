@@ -6,7 +6,7 @@ part of 'theme_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$lightThemeHash() => r'858de26f8fc37d574c638bd6e06727ca8a451d6b';
+String _$lightThemeHash() => r'a185cd5671fc5f514d0be21957c565b37fa64c4d';
 
 /// See also [lightTheme].
 @ProviderFor(lightTheme)
@@ -22,7 +22,7 @@ final lightThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef LightThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$darkThemeHash() => r'cee4e3c7d721d55d194d8c5d18afa9fbcc3c805d';
+String _$darkThemeHash() => r'389ef0ae8392115aed103f2bacd68412abfcac55';
 
 /// See also [darkTheme].
 @ProviderFor(darkTheme)

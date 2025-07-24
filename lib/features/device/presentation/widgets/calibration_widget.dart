@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/calibration_entity.dart';
+import '../../domain/services/calibration_ui_service.dart';
 import '../controllers/calibration_controller.dart';
 import '../controllers/device_controller.dart';
 
@@ -16,6 +17,7 @@ class CalibrationWidget extends ConsumerStatefulWidget {
 
 class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
   final TextEditingController _weightController = TextEditingController();
+  final CalibrationUIService _uiService = CalibrationUIService();
 
   @override
   void initState() {
@@ -51,7 +53,10 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
     final weightText = _weightController.text;
     final weight = double.tryParse(weightText);
 
-    if (weight != null) {
+    // Validate weight using the UI service
+    final validation = _uiService.validateWeight(weight);
+    
+    if (validation.isValid && weight != null) {
       final controller = ref.read(calibrationControllerProvider.notifier);
       controller.setKnownWeight(weight);
     }
@@ -483,38 +488,43 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
   }
 
   bool _getButtonEnabled(CalibrationEntity calibrationState) {
-    if (!calibrationState.isConnected) return false;
-    if (calibrationState.isProcessing) return false;
-    if (calibrationState.canStartTare) return true;
-    if (calibrationState.canStartCalibration) return true;
-    if (calibrationState.hasError) return true;
-    if (calibrationState.isCompleted) {
-      return true; // Allow new calibration after completion
-    }
-    return false;
+    return _uiService.shouldEnableActionButton(calibrationState);
   }
 
   Color? _getButtonColor(
       BuildContext context, CalibrationEntity calibrationState) {
-    if (calibrationState.hasError) {
-      return Theme.of(context).colorScheme.secondary;
+    final colorType = _uiService.getButtonColorType(calibrationState);
+    
+    switch (colorType) {
+      case CalibrationButtonColor.error:
+        return Theme.of(context).colorScheme.secondary;
+      case CalibrationButtonColor.success:
+        return Theme.of(context).colorScheme.primary;
+      case CalibrationButtonColor.primary:
+        return null; // Use default theme color
     }
-    if (calibrationState.isCompleted) {
-      return Theme.of(context).colorScheme.primary;
-    }
-    return null; // Use default theme color
   }
 
   void _handleButtonPress(CalibrationController controller,
       CalibrationEntity calibrationState) async {
-    if (!calibrationState.isConnected) {
-      _initializeCalibration();
-    } else if (calibrationState.canStartTare) {
-      await controller.startTare();
-    } else if (calibrationState.canStartCalibration) {
-      await controller.startCalibration();
-    } else if (calibrationState.hasError || calibrationState.isCompleted) {
-      await controller.retryCalibration();
+    final action = _uiService.getNextAction(calibrationState);
+    
+    switch (action) {
+      case CalibrationAction.initialize:
+        _initializeCalibration();
+        break;
+      case CalibrationAction.startTare:
+        await controller.startTare();
+        break;
+      case CalibrationAction.startCalibration:
+        await controller.startCalibration();
+        break;
+      case CalibrationAction.retry:
+        await controller.retryCalibration();
+        break;
+      case CalibrationAction.none:
+        // No action needed
+        break;
     }
   }
 }
