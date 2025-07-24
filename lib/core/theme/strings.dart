@@ -21,6 +21,10 @@ class AppStrings {
   // Training page overlay text
   static const String playgroundOverlay = 'Playground';
   
+  // Device pairing
+  static const String pairDevice = 'Pair Device';
+  static const String connected = 'Connected';
+  
   // Private constructor to prevent instantiation
   const AppStrings._();
 }

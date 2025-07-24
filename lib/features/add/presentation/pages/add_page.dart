@@ -54,7 +54,6 @@ class AddPage extends ConsumerWidget {
                           .headlineSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.bold,
                             fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
                                 ResponsiveUtils.responsiveFontScale(context),
                             height: 1.0,
@@ -69,7 +68,7 @@ class AddPage extends ConsumerWidget {
                 ],
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
 
               // Training cards section
               Expanded(
@@ -78,8 +77,8 @@ class AddPage extends ConsumerWidget {
                     // Playground card
                     _buildTrainingCard(
                       context: context,
-                      title: 'Playground',
-                      description: 'Have a muck around.',
+                      title: AppStrings.playground,
+                      description: AppStrings.playgroundDescription,
                       icon: Icons.accessibility_new,
                       onTap: () =>
                           _handleTrainingSelection(context, ref, 'playground'),
@@ -92,8 +91,8 @@ class AddPage extends ConsumerWidget {
                     // Max pull card
                     _buildTrainingCard(
                       context: context,
-                      title: 'Max pull',
-                      description: 'Test your peak pull force.',
+                      title: AppStrings.maxPull,
+                      description: AppStrings.maxPullDescription,
                       icon: Icons.timeline,
                       onTap: () =>
                           _handleTrainingSelection(context, ref, 'max_pull'),
@@ -106,8 +105,8 @@ class AddPage extends ConsumerWidget {
                     // Protocols card
                     _buildTrainingCard(
                       context: context,
-                      title: 'Protocols',
-                      description: '3 ways to improve finger density.',
+                      title: AppStrings.protocols,
+                      description: AppStrings.protocolsDescription,
                       icon: Icons.repeat,
                       onTap: () =>
                           _handleTrainingSelection(context, ref, 'protocols'),
@@ -132,20 +131,20 @@ class AddPage extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return SizedBox(
-      height: ResponsiveUtils.isSmallMobile(context) ? 95 : 103,
+      height: ResponsiveUtils.isSmallMobile(context) ? AppComponentHeights.trainingCardSmall : AppComponentHeights.trainingCardStandard,
       width: double.infinity,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, 20)),
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, 20)),
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 width: 0.5,
               ),
             ),
@@ -154,7 +153,7 @@ class AddPage extends ConsumerWidget {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, 20)),
+                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: ResponsiveUtils.isMobile(context)
@@ -173,7 +172,7 @@ class AddPage extends ConsumerWidget {
                             ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
                         child: Icon(
                           icon,
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.primary,
                           size:
                               ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
                         ),
@@ -196,14 +195,13 @@ class AddPage extends ConsumerWidget {
                                   .textTheme
                                   .headlineSmall
                                   ?.copyWith(
-                                    fontWeight: FontWeight.bold,
                                     fontSize:
                                         (ResponsiveUtils.isSmallMobile(context)
                                                 ? 22
                                                 : 25) *
                                             ResponsiveUtils.responsiveFontScale(
                                                 context),
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.primary,
                                     height: 1.0,
                                   ),
                             ),
@@ -214,14 +212,13 @@ class AddPage extends ConsumerWidget {
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(
-                                    fontWeight: FontWeight.normal,
                                     fontSize:
                                         (ResponsiveUtils.isSmallMobile(context)
                                                 ? 11
                                                 : 12) *
                                             ResponsiveUtils.responsiveFontScale(
                                                 context),
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.primary,
                                     height: 1.2,
                                   ),
                             ),
@@ -235,7 +232,7 @@ class AddPage extends ConsumerWidget {
                         height: ResponsiveUtils.responsiveIconSize(context, 24),
                         child: Icon(
                           Icons.info_outline,
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.primary,
                           size: ResponsiveUtils.responsiveIconSize(context, 20),
                         ),
                       ),
@@ -258,7 +255,7 @@ class AddPage extends ConsumerWidget {
         isConnected ? deviceState.connectedDevices.first : null;
 
     // Determine button text and battery display
-    String buttonText = 'Pair Device';
+    String buttonText = AppStrings.pairDevice;
 
     return GestureDetector(
       onTap: () {
@@ -279,7 +276,7 @@ class AddPage extends ConsumerWidget {
               ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
               : Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, 35),
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
           ),
           border: Border.all(
             color: isConnected
@@ -321,7 +318,7 @@ class AddPage extends ConsumerWidget {
                                 width: ResponsiveUtils.responsiveSpacing(
                                     context, AppSpacing.xs)),
                             Text(
-                              'Connected',
+                              AppStrings.connected,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
@@ -331,7 +328,6 @@ class AddPage extends ConsumerWidget {
                                     fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
                                         ResponsiveUtils.responsiveFontScale(
                                             context),
-                                    fontWeight: FontWeight.bold,
                                   ),
                             ),
                           ],
@@ -363,7 +359,6 @@ class AddPage extends ConsumerWidget {
                                       fontSize: Theme.of(context).textTheme.labelSmall!.fontSize! *
                                           ResponsiveUtils.responsiveFontScale(
                                               context),
-                                      fontWeight: FontWeight.normal,
                                     ),
                               ),
                             ],
@@ -378,7 +373,6 @@ class AddPage extends ConsumerWidget {
                                 .secondaryContainer, // Orange
                             fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
                                 ResponsiveUtils.responsiveFontScale(context),
-                            fontWeight: FontWeight.normal,
                           ),
                     ),
           ],

@@ -60,7 +60,7 @@ class CalibrationUIService {
     const double maxWeight = BleConstants.calibrationRecommendedMax;
 
     if (weight < minWeight || weight > maxWeight) {
-      return CalibrationWeightValidation(
+      return const CalibrationWeightValidation(
         isValid: false,
         errorMessage: 'Weight must be between ${minWeight}kg and ${maxWeight}kg',
       );

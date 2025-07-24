@@ -66,17 +66,17 @@ class _HomePageState extends ConsumerState<HomePage> {
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, 17.0),
+            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
 
               // Header section with welcome and pair device button
               _buildHeaderSection(context),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
 
               // Calendar section
               _buildCalendarSection(context),
@@ -118,7 +118,6 @@ class _HomePageState extends ConsumerState<HomePage> {
               'Welcome back!',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
                     fontSize: Theme.of(context).textTheme.titleMedium!.fontSize,
                   ),
             ),
@@ -152,7 +151,6 @@ class _HomePageState extends ConsumerState<HomePage> {
       welcomeText,
       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
             fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
           ),
       maxLines: 2,

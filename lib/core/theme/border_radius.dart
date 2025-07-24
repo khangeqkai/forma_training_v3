@@ -18,8 +18,14 @@ class AppBorderRadius {
   /// Extra large border radius (16.0)
   static const double extraLarge = 16.0;
 
+  /// Card border radius (20.0) - used for training cards
+  static const double card = 20.0;
+
   /// Double extra large border radius (24.0)
   static const double xxLarge = 24.0;
+
+  /// Button border radius (35.0) - used for rounded buttons
+  static const double button = 35.0;
 
   /// Triple extra large border radius (32.0)
   static const double xxxLarge = 32.0;
@@ -53,9 +59,17 @@ class AppBorderRadii {
   static const BorderRadius extraLarge =
       BorderRadius.all(Radius.circular(AppBorderRadius.extraLarge));
 
+  /// Card border radius
+  static const BorderRadius card =
+      BorderRadius.all(Radius.circular(AppBorderRadius.card));
+
   /// Double extra large border radius
   static const BorderRadius xxLarge =
       BorderRadius.all(Radius.circular(AppBorderRadius.xxLarge));
+
+  /// Button border radius
+  static const BorderRadius button =
+      BorderRadius.all(Radius.circular(AppBorderRadius.button));
 
   /// Triple extra large border radius
   static const BorderRadius xxxLarge =
