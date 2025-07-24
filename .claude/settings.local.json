@@ -33,7 +33,8 @@
       "mcp__context-7__get-library-docs",
       "WebFetch(domain:pub.dev)",
       "WebFetch(domain:github.com)",
-      "WebFetch(domain:blog.logrocket.com)"
+      "WebFetch(domain:blog.logrocket.com)",
+      "Bash(mkdir:*)"
     ],
     "deny": []
   }
