@@ -1,12 +1,22 @@
 import 'package:powersync/powersync.dart';
 
 const userProfilesTable = 'user_profiles';
+const climbingMetricsTable = 'climbing_metrics';
 
 Schema schema = const Schema(([
   Table(userProfilesTable, [
     Column.text('user_id'),
     Column.text('name'),
     Column.text('date_of_birth'),
+    Column.integer('onboard_complete'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ], indexes: [
+    // Index to allow efficient lookup by user_id
+    Index('user_id', [IndexedColumn('user_id')])
+  ]),
+  Table(climbingMetricsTable, [
+    Column.text('user_id'),
     Column.text('gender'),
     Column.real('weight_kg'),
     Column.real('height_cm'),
@@ -15,7 +25,6 @@ Schema schema = const Schema(([
     Column.text('bouldering_grade'),
     Column.text('sport_climbing_scale'),
     Column.text('sport_climbing_grade'),
-    Column.integer('onboard_complete'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [

@@ -18,22 +18,14 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
     try {
       final results = await db.execute('''
         INSERT INTO $userProfilesTable(
-          id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
-          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade, onboard_complete,
+          id, user_id, name, date_of_birth, onboard_complete,
           created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+        ) VALUES(uuid(), ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         profile.userId,
         profile.name,
         profile.dateOfBirth.toIso8601String(),
-        profile.gender,
-        profile.weightKg,
-        profile.heightCm,
-        profile.boulderingScale,
-        profile.boulderingGrade,
-        profile.sportClimbingScale,
-        profile.sportClimbingGrade,
         profile.onboardComplete ? 1 : 0,
       ]);
       
@@ -54,23 +46,15 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
     try {
       final results = await db.execute('''
         INSERT INTO $userProfilesTable(
-          id, user_id, name, date_of_birth, gender, weight_kg, height_cm,
-          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade, onboard_complete,
+          id, user_id, name, date_of_birth, onboard_complete,
           created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES(?, ?, ?, ?, ?, ?, ?)
         RETURNING *
       ''', [
         profile.id, // Use the provided ID instead of generating a new one
         profile.userId,
         profile.name,
         profile.dateOfBirth.toIso8601String(),
-        profile.gender,
-        profile.weightKg,
-        profile.heightCm,
-        profile.boulderingScale,
-        profile.boulderingGrade,
-        profile.sportClimbingScale,
-        profile.sportClimbingGrade,
         profile.onboardComplete ? 1 : 0,
         profile.createdAt.toIso8601String(),
         profile.updatedAt.toIso8601String(),
@@ -119,21 +103,12 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
     try {
       final results = await db.execute('''
         UPDATE $userProfilesTable 
-        SET name = ?, date_of_birth = ?, gender = ?, weight_kg = ?, height_cm = ?,
-            bouldering_scale = ?, bouldering_grade = ?, sport_climbing_scale = ?, sport_climbing_grade = ?, 
-            onboard_complete = ?, updated_at = datetime()
+        SET name = ?, date_of_birth = ?, onboard_complete = ?, updated_at = datetime()
         WHERE user_id = ?
         RETURNING *
       ''', [
         profile.name,
         profile.dateOfBirth.toIso8601String(),
-        profile.gender,
-        profile.weightKg,
-        profile.heightCm,
-        profile.boulderingScale,
-        profile.boulderingGrade,
-        profile.sportClimbingScale,
-        profile.sportClimbingGrade,
         profile.onboardComplete ? 1 : 0,
         profile.userId,
       ]);

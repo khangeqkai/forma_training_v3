@@ -26,20 +26,6 @@ mixin _$UserProfileModel {
   String get name => throw _privateConstructorUsedError;
   @JsonKey(name: 'date_of_birth')
   DateTime get dateOfBirth => throw _privateConstructorUsedError;
-  String get gender => throw _privateConstructorUsedError;
-  @JsonKey(name: 'weight_kg')
-  double get weightKg => throw _privateConstructorUsedError;
-  @JsonKey(name: 'height_cm')
-  double get heightCm =>
-      throw _privateConstructorUsedError; // Dual climbing grade fields
-  @JsonKey(name: 'bouldering_scale')
-  String? get boulderingScale => throw _privateConstructorUsedError;
-  @JsonKey(name: 'bouldering_grade')
-  String? get boulderingGrade => throw _privateConstructorUsedError;
-  @JsonKey(name: 'sport_climbing_scale')
-  String? get sportClimbingScale => throw _privateConstructorUsedError;
-  @JsonKey(name: 'sport_climbing_grade')
-  String? get sportClimbingGrade => throw _privateConstructorUsedError;
   @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
   bool get onboardComplete => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
@@ -68,13 +54,6 @@ abstract class $UserProfileModelCopyWith<$Res> {
       @JsonKey(name: 'user_id') String userId,
       String name,
       @JsonKey(name: 'date_of_birth') DateTime dateOfBirth,
-      String gender,
-      @JsonKey(name: 'weight_kg') double weightKg,
-      @JsonKey(name: 'height_cm') double heightCm,
-      @JsonKey(name: 'bouldering_scale') String? boulderingScale,
-      @JsonKey(name: 'bouldering_grade') String? boulderingGrade,
-      @JsonKey(name: 'sport_climbing_scale') String? sportClimbingScale,
-      @JsonKey(name: 'sport_climbing_grade') String? sportClimbingGrade,
       @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
       bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
@@ -100,13 +79,6 @@ class _$UserProfileModelCopyWithImpl<$Res, $Val extends UserProfileModel>
     Object? userId = null,
     Object? name = null,
     Object? dateOfBirth = null,
-    Object? gender = null,
-    Object? weightKg = null,
-    Object? heightCm = null,
-    Object? boulderingScale = freezed,
-    Object? boulderingGrade = freezed,
-    Object? sportClimbingScale = freezed,
-    Object? sportClimbingGrade = freezed,
     Object? onboardComplete = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -128,34 +100,6 @@ class _$UserProfileModelCopyWithImpl<$Res, $Val extends UserProfileModel>
           ? _value.dateOfBirth
           : dateOfBirth // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      gender: null == gender
-          ? _value.gender
-          : gender // ignore: cast_nullable_to_non_nullable
-              as String,
-      weightKg: null == weightKg
-          ? _value.weightKg
-          : weightKg // ignore: cast_nullable_to_non_nullable
-              as double,
-      heightCm: null == heightCm
-          ? _value.heightCm
-          : heightCm // ignore: cast_nullable_to_non_nullable
-              as double,
-      boulderingScale: freezed == boulderingScale
-          ? _value.boulderingScale
-          : boulderingScale // ignore: cast_nullable_to_non_nullable
-              as String?,
-      boulderingGrade: freezed == boulderingGrade
-          ? _value.boulderingGrade
-          : boulderingGrade // ignore: cast_nullable_to_non_nullable
-              as String?,
-      sportClimbingScale: freezed == sportClimbingScale
-          ? _value.sportClimbingScale
-          : sportClimbingScale // ignore: cast_nullable_to_non_nullable
-              as String?,
-      sportClimbingGrade: freezed == sportClimbingGrade
-          ? _value.sportClimbingGrade
-          : sportClimbingGrade // ignore: cast_nullable_to_non_nullable
-              as String?,
       onboardComplete: null == onboardComplete
           ? _value.onboardComplete
           : onboardComplete // ignore: cast_nullable_to_non_nullable
@@ -185,13 +129,6 @@ abstract class _$$UserProfileModelImplCopyWith<$Res>
       @JsonKey(name: 'user_id') String userId,
       String name,
       @JsonKey(name: 'date_of_birth') DateTime dateOfBirth,
-      String gender,
-      @JsonKey(name: 'weight_kg') double weightKg,
-      @JsonKey(name: 'height_cm') double heightCm,
-      @JsonKey(name: 'bouldering_scale') String? boulderingScale,
-      @JsonKey(name: 'bouldering_grade') String? boulderingGrade,
-      @JsonKey(name: 'sport_climbing_scale') String? sportClimbingScale,
-      @JsonKey(name: 'sport_climbing_grade') String? sportClimbingGrade,
       @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
       bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
@@ -215,13 +152,6 @@ class __$$UserProfileModelImplCopyWithImpl<$Res>
     Object? userId = null,
     Object? name = null,
     Object? dateOfBirth = null,
-    Object? gender = null,
-    Object? weightKg = null,
-    Object? heightCm = null,
-    Object? boulderingScale = freezed,
-    Object? boulderingGrade = freezed,
-    Object? sportClimbingScale = freezed,
-    Object? sportClimbingGrade = freezed,
     Object? onboardComplete = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -243,34 +173,6 @@ class __$$UserProfileModelImplCopyWithImpl<$Res>
           ? _value.dateOfBirth
           : dateOfBirth // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      gender: null == gender
-          ? _value.gender
-          : gender // ignore: cast_nullable_to_non_nullable
-              as String,
-      weightKg: null == weightKg
-          ? _value.weightKg
-          : weightKg // ignore: cast_nullable_to_non_nullable
-              as double,
-      heightCm: null == heightCm
-          ? _value.heightCm
-          : heightCm // ignore: cast_nullable_to_non_nullable
-              as double,
-      boulderingScale: freezed == boulderingScale
-          ? _value.boulderingScale
-          : boulderingScale // ignore: cast_nullable_to_non_nullable
-              as String?,
-      boulderingGrade: freezed == boulderingGrade
-          ? _value.boulderingGrade
-          : boulderingGrade // ignore: cast_nullable_to_non_nullable
-              as String?,
-      sportClimbingScale: freezed == sportClimbingScale
-          ? _value.sportClimbingScale
-          : sportClimbingScale // ignore: cast_nullable_to_non_nullable
-              as String?,
-      sportClimbingGrade: freezed == sportClimbingGrade
-          ? _value.sportClimbingGrade
-          : sportClimbingGrade // ignore: cast_nullable_to_non_nullable
-              as String?,
       onboardComplete: null == onboardComplete
           ? _value.onboardComplete
           : onboardComplete // ignore: cast_nullable_to_non_nullable
@@ -295,13 +197,6 @@ class _$UserProfileModelImpl implements _UserProfileModel {
       @JsonKey(name: 'user_id') required this.userId,
       required this.name,
       @JsonKey(name: 'date_of_birth') required this.dateOfBirth,
-      required this.gender,
-      @JsonKey(name: 'weight_kg') required this.weightKg,
-      @JsonKey(name: 'height_cm') required this.heightCm,
-      @JsonKey(name: 'bouldering_scale') this.boulderingScale,
-      @JsonKey(name: 'bouldering_grade') this.boulderingGrade,
-      @JsonKey(name: 'sport_climbing_scale') this.sportClimbingScale,
-      @JsonKey(name: 'sport_climbing_grade') this.sportClimbingGrade,
       @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
       required this.onboardComplete,
       @JsonKey(name: 'created_at') required this.createdAt,
@@ -321,27 +216,6 @@ class _$UserProfileModelImpl implements _UserProfileModel {
   @JsonKey(name: 'date_of_birth')
   final DateTime dateOfBirth;
   @override
-  final String gender;
-  @override
-  @JsonKey(name: 'weight_kg')
-  final double weightKg;
-  @override
-  @JsonKey(name: 'height_cm')
-  final double heightCm;
-// Dual climbing grade fields
-  @override
-  @JsonKey(name: 'bouldering_scale')
-  final String? boulderingScale;
-  @override
-  @JsonKey(name: 'bouldering_grade')
-  final String? boulderingGrade;
-  @override
-  @JsonKey(name: 'sport_climbing_scale')
-  final String? sportClimbingScale;
-  @override
-  @JsonKey(name: 'sport_climbing_grade')
-  final String? sportClimbingGrade;
-  @override
   @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
   final bool onboardComplete;
   @override
@@ -353,7 +227,7 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
   @override
   String toString() {
-    return 'UserProfileModel(id: $id, userId: $userId, name: $name, dateOfBirth: $dateOfBirth, gender: $gender, weightKg: $weightKg, heightCm: $heightCm, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserProfileModel(id: $id, userId: $userId, name: $name, dateOfBirth: $dateOfBirth, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -366,19 +240,6 @@ class _$UserProfileModelImpl implements _UserProfileModel {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.dateOfBirth, dateOfBirth) ||
                 other.dateOfBirth == dateOfBirth) &&
-            (identical(other.gender, gender) || other.gender == gender) &&
-            (identical(other.weightKg, weightKg) ||
-                other.weightKg == weightKg) &&
-            (identical(other.heightCm, heightCm) ||
-                other.heightCm == heightCm) &&
-            (identical(other.boulderingScale, boulderingScale) ||
-                other.boulderingScale == boulderingScale) &&
-            (identical(other.boulderingGrade, boulderingGrade) ||
-                other.boulderingGrade == boulderingGrade) &&
-            (identical(other.sportClimbingScale, sportClimbingScale) ||
-                other.sportClimbingScale == sportClimbingScale) &&
-            (identical(other.sportClimbingGrade, sportClimbingGrade) ||
-                other.sportClimbingGrade == sportClimbingGrade) &&
             (identical(other.onboardComplete, onboardComplete) ||
                 other.onboardComplete == onboardComplete) &&
             (identical(other.createdAt, createdAt) ||
@@ -389,22 +250,8 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      userId,
-      name,
-      dateOfBirth,
-      gender,
-      weightKg,
-      heightCm,
-      boulderingScale,
-      boulderingGrade,
-      sportClimbingScale,
-      sportClimbingGrade,
-      onboardComplete,
-      createdAt,
-      updatedAt);
+  int get hashCode => Object.hash(runtimeType, id, userId, name, dateOfBirth,
+      onboardComplete, createdAt, updatedAt);
 
   /// Create a copy of UserProfileModel
   /// with the given fields replaced by the non-null parameter values.
@@ -425,22 +272,15 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
 abstract class _UserProfileModel implements UserProfileModel {
   const factory _UserProfileModel(
-      {required final String id,
-      @JsonKey(name: 'user_id') required final String userId,
-      required final String name,
-      @JsonKey(name: 'date_of_birth') required final DateTime dateOfBirth,
-      required final String gender,
-      @JsonKey(name: 'weight_kg') required final double weightKg,
-      @JsonKey(name: 'height_cm') required final double heightCm,
-      @JsonKey(name: 'bouldering_scale') final String? boulderingScale,
-      @JsonKey(name: 'bouldering_grade') final String? boulderingGrade,
-      @JsonKey(name: 'sport_climbing_scale') final String? sportClimbingScale,
-      @JsonKey(name: 'sport_climbing_grade') final String? sportClimbingGrade,
-      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
-      required final bool onboardComplete,
-      @JsonKey(name: 'created_at') required final DateTime createdAt,
-      @JsonKey(name: 'updated_at')
-      required final DateTime updatedAt}) = _$UserProfileModelImpl;
+          {required final String id,
+          @JsonKey(name: 'user_id') required final String userId,
+          required final String name,
+          @JsonKey(name: 'date_of_birth') required final DateTime dateOfBirth,
+          @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+          required final bool onboardComplete,
+          @JsonKey(name: 'created_at') required final DateTime createdAt,
+          @JsonKey(name: 'updated_at') required final DateTime updatedAt}) =
+      _$UserProfileModelImpl;
 
   factory _UserProfileModel.fromJson(Map<String, dynamic> json) =
       _$UserProfileModelImpl.fromJson;
@@ -455,26 +295,6 @@ abstract class _UserProfileModel implements UserProfileModel {
   @override
   @JsonKey(name: 'date_of_birth')
   DateTime get dateOfBirth;
-  @override
-  String get gender;
-  @override
-  @JsonKey(name: 'weight_kg')
-  double get weightKg;
-  @override
-  @JsonKey(name: 'height_cm')
-  double get heightCm; // Dual climbing grade fields
-  @override
-  @JsonKey(name: 'bouldering_scale')
-  String? get boulderingScale;
-  @override
-  @JsonKey(name: 'bouldering_grade')
-  String? get boulderingGrade;
-  @override
-  @JsonKey(name: 'sport_climbing_scale')
-  String? get sportClimbingScale;
-  @override
-  @JsonKey(name: 'sport_climbing_grade')
-  String? get sportClimbingGrade;
   @override
   @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
   bool get onboardComplete;
