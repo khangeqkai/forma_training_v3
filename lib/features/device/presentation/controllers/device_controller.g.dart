@@ -6,6 +6,27 @@ part of 'device_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+String _$filteredDevicesHash() => r'c88915cf825c09ded788ca740b3229e6503b3dd0';
+
+/// Provider for filtered and sorted Forma devices
+/// Watches device state and automatically updates when discovered devices change
+///
+/// Copied from [filteredDevices].
+@ProviderFor(filteredDevices)
+final filteredDevicesProvider =
+    AutoDisposeProvider<List<BleDeviceEntity>>.internal(
+  filteredDevices,
+  name: r'filteredDevicesProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$filteredDevicesHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef FilteredDevicesRef = AutoDisposeProviderRef<List<BleDeviceEntity>>;
 String _$deviceControllerHash() => r'fc7cfde5526d9da4e0e68ab785d06caf8e1757a8';
 
 /// See also [DeviceController].

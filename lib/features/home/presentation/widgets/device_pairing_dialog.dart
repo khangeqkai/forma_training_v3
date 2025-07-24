@@ -71,9 +71,8 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       });
     }
 
-    // Update found devices - get filtered devices through controller
-    final controller = ref.watch(deviceControllerProvider.notifier);
-    final filteredDevices = controller.filteredDevices;
+    // Update found devices - get filtered devices through provider
+    final filteredDevices = ref.watch(filteredDevicesProvider);
     if (filteredDevices.length != _foundDevices.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {

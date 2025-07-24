@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/device_connection_state.dart';
 import '../../domain/entities/ble_device_entity.dart';
@@ -456,4 +457,13 @@ class DeviceController extends _$DeviceController {
     _monitoringManager.dispose();
     _retryManager.dispose();
   }
+}
+
+/// Provider for filtered and sorted Forma devices
+/// Watches device state and automatically updates when discovered devices change
+@riverpod
+List<BleDeviceEntity> filteredDevices(Ref ref) {
+  final deviceState = ref.watch(deviceControllerProvider);
+  final usecase = FilterAndSortDevicesUsecase();
+  return usecase.call(deviceState.discoveredDevices);
 }

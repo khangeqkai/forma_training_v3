@@ -232,7 +232,7 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 3. **Business logic mixed in widgets** instead of controllers
 4. **API calls directly in build() methods** 
 5. **Hardcoded values** (colors, strings) that should use theme/config
-6. **Improper Riverpod usage** (`ref.read()` in build methods)
+6. **Improper Riverpod usage** (`ref.read()` in build methods - OK in helper methods for controllers)
 7. **Missing error handling** in async operations
 8. **Direct state mutations** without `copyWith()`
 
