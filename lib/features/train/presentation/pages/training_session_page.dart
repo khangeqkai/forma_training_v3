@@ -78,6 +78,19 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
   }
 
+  Future<void> _handleBackNavigation() async {
+    // Stop training mode before allowing pop
+    if (_trainingStarted) {
+      // Reset lifecycle flag since this is manual stop
+      final lifecycleManager = ref.read(appLifecycleManagerProvider);
+      lifecycleManager.resetLifecyclePauseFlag();
+      await _stopTrainingMode();
+    }
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Watch training state for reactive UI updates (currently used for future enhancements)
@@ -87,16 +100,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (!didPop) {
-          // Stop training mode before allowing pop
-          if (_trainingStarted) {
-            // Reset lifecycle flag since this is manual stop
-            final lifecycleManager = ref.read(appLifecycleManagerProvider);
-            lifecycleManager.resetLifecyclePauseFlag();
-            await _stopTrainingMode();
-          }
-          if (context.mounted) {
-            Navigator.of(context).pop();
-          }
+          await _handleBackNavigation();
         }
       },
       child: Scaffold(
@@ -169,19 +173,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ),
               // Standardized back button
               StandardizedBackButton(
-                onPressed: () async {
-                  // Stop training mode before navigation
-                  if (_trainingStarted) {
-                    // Reset lifecycle flag since this is manual stop
-                    final lifecycleManager =
-                        ref.read(appLifecycleManagerProvider);
-                    lifecycleManager.resetLifecyclePauseFlag();
-                    await _stopTrainingMode();
-                  }
-                  if (context.mounted) {
-                    Navigator.of(context).pop();
-                  }
-                },
+                onPressed: _handleBackNavigation,
                 iconColor: widget.trainingType == 'playground' 
                     ? Theme.of(context).colorScheme.onInverseSurface
                     : Theme.of(context).colorScheme.primary,
