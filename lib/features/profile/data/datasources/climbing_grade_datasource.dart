@@ -12,25 +12,28 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
   static Map<ClimbingType, Map<String, List<String>>>? _cachedGrades;
 
   @override
-  Future<Map<ClimbingType, Map<String, List<String>>>> loadClimbingGrades() async {
+  Future<Map<ClimbingType, Map<String, List<String>>>>
+      loadClimbingGrades() async {
     if (_cachedGrades != null) {
       return _cachedGrades!;
     }
 
     try {
       // Load bouldering grades
-      final boulderingData = await rootBundle.loadString('bouldering_grades_scales.csv');
+      final boulderingData =
+          await rootBundle.loadString('bouldering_grades_scales.csv');
       final boulderingGrades = _parseBoulderingGrades(boulderingData);
 
-      // Load sport climbing grades  
-      final sportClimbingData = await rootBundle.loadString('sport_climbing_grades_scales.csv');
+      // Load sport climbing grades
+      final sportClimbingData =
+          await rootBundle.loadString('sport_climbing_grades_scales.csv');
       final sportClimbingGrades = _parseSportClimbingGrades(sportClimbingData);
 
       _cachedGrades = {
         const ClimbingType.bouldering(): boulderingGrades,
         const ClimbingType.sportClimbing(): sportClimbingGrades,
       };
-      
+
       return _cachedGrades!;
     } catch (e) {
       // Return default structure with "I don't know" options
@@ -42,7 +45,7 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
           "I don't know": ["I don't know"],
         },
       };
-      
+
       return defaultGrades;
     }
   }
@@ -50,15 +53,15 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
   Map<String, List<String>> _parseBoulderingGrades(String csvData) {
     final lines = const LineSplitter().convert(csvData);
     final Map<String, List<String>> gradesByScale = {};
-    
+
     // Parse header to get scale names
     if (lines.isEmpty) return {};
-    
+
     final headers = lines[0].split(',');
     for (var header in headers) {
       gradesByScale[header.trim()] = [];
     }
-    
+
     // Parse grades
     for (var i = 1; i < lines.length; i++) {
       final values = lines[i].split(',');
@@ -69,22 +72,22 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
         }
       }
     }
-    
+
     return gradesByScale;
   }
 
   Map<String, List<String>> _parseSportClimbingGrades(String csvData) {
     final lines = const LineSplitter().convert(csvData);
     final Map<String, List<String>> gradesByScale = {};
-    
+
     // Parse header to get scale names
     if (lines.isEmpty) return {};
-    
+
     final headers = lines[0].split(',');
     for (var header in headers) {
       gradesByScale[header.trim()] = [];
     }
-    
+
     // Parse grades
     for (var i = 1; i < lines.length; i++) {
       final values = lines[i].split(',');
@@ -95,7 +98,7 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
         }
       }
     }
-    
+
     return gradesByScale;
   }
 }

@@ -11,7 +11,6 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     final profileState = ref.watch(profileControllerProvider);
 
     return Scaffold(
@@ -24,21 +23,27 @@ class SettingsPage extends ConsumerWidget {
               children: [
                 // Header
                 Padding(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.md)),
                   child: Text(
                     'Settings',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.fontSize ??
+                                  28) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
                   ),
                 ),
                 // Content
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -49,9 +54,9 @@ class SettingsPage extends ConsumerWidget {
                             ProfileMenuItemWidget(
                               icon: Icons.straighten,
                               title: 'Unit System',
-                              subtitle: profileState.isMetricUnits 
-                                ? 'Metric (kg, cm)' 
-                                : 'Imperial (lbs, ft)',
+                              subtitle: profileState.isMetricUnits
+                                  ? 'Metric (kg, cm)'
+                                  : 'Imperial (lbs, ft)',
                               onTap: () => _handleToggleUnits(ref),
                               showTrailingIcon: false,
                               trailing: Switch(
@@ -82,9 +87,7 @@ class SettingsPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightLg,
-                        
                         _buildSection(
                           context: context,
                           title: 'Data & Storage',
@@ -104,9 +107,7 @@ class SettingsPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightLg,
-                        
                         _buildSection(
                           context: context,
                           title: 'Legal',
@@ -126,9 +127,7 @@ class SettingsPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightLg,
-                        
                         _buildSection(
                           context: context,
                           title: 'About',
@@ -176,9 +175,9 @@ class SettingsPage extends ConsumerWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-            ),
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.bold,
+                ),
           ),
         ),
         AppSizedBox.heightSm,
@@ -203,32 +202,26 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _handleToggleUnits(WidgetRef ref) {
-
     ref.read(profileControllerProvider.notifier).toggleUnits();
   }
 
   void _handleNotifications(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Notification settings');
   }
 
   void _handleTheme(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Theme selection');
   }
 
   void _handleLanguage(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Language selection');
   }
 
   void _handleExportData(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Data export');
   }
 
   void _handleClearCache(BuildContext context) {
-
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
@@ -256,17 +249,14 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _handleTermsOfService(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Terms of service');
   }
 
   void _handlePrivacyPolicy(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Privacy policy');
   }
 
   void _handleAppInfo(BuildContext context) {
-
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
@@ -295,7 +285,6 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _handleReportBug(BuildContext context) {
-
     _showComingSoonSnackBar(context, 'Bug reporting');
   }
 

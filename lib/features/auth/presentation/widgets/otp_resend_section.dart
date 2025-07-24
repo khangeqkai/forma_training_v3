@@ -18,13 +18,16 @@ class OtpResendSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
-    
+
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
-        color: authState.canResendOtp 
+        color: authState.canResendOtp
             ? Theme.of(context).colorScheme.surfaceContainer
-            : Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.5),
+            : Theme.of(context)
+                .colorScheme
+                .surfaceContainer
+                .withValues(alpha: 0.5),
         borderRadius: AppBorderRadii.medium,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
@@ -36,9 +39,12 @@ class OtpResendSection extends ConsumerWidget {
           Icon(
             authState.canResendOtp ? Icons.refresh : Icons.timer,
             size: AppIconSizes.small,
-            color: authState.canResendOtp 
+            color: authState.canResendOtp
                 ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                : Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.6),
           ),
           AppSizedBox.widthSm,
           TextButton(
@@ -53,11 +59,14 @@ class OtpResendSection extends ConsumerWidget {
                   ? AppStrings.resendCode
                   : '${AppStrings.resendIn} ${authState.otpCountdown}${AppStrings.seconds}',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-                color: authState.canResendOtp 
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
+                    fontWeight: FontWeight.w500,
+                    color: authState.canResendOtp
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.6),
+                  ),
             ),
           ),
         ],

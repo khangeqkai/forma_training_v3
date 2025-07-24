@@ -17,10 +17,10 @@ class RetryHelper {
     int attempts = 0;
     Duration delay = initialDelay;
     final random = Random();
-    
+
     while (attempts < maxRetries) {
       attempts++;
-      
+
       try {
         final result = await operation();
         return result;
@@ -29,33 +29,36 @@ class RetryHelper {
         if (shouldRetry != null && !shouldRetry(e)) {
           rethrow;
         }
-        
+
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
           rethrow;
         }
-        
+
         // Calculate delay with jitter
         final jitterAmount = delay.inMilliseconds * jitter;
-        final jitterOffset = random.nextDouble() * jitterAmount * 2 - jitterAmount;
-        final jitteredDelay = Duration(milliseconds: (delay.inMilliseconds + jitterOffset).round());
-        
+        final jitterOffset =
+            random.nextDouble() * jitterAmount * 2 - jitterAmount;
+        final jitteredDelay = Duration(
+            milliseconds: (delay.inMilliseconds + jitterOffset).round());
+
         // Ensure delay doesn't exceed maximum
         final actualDelay = jitteredDelay > maxDelay ? maxDelay : jitteredDelay;
-        
+
         await Future.delayed(actualDelay);
-        
+
         // Calculate next delay (exponential backoff)
-        delay = Duration(milliseconds: min(
+        delay = Duration(
+            milliseconds: min(
           (delay.inMilliseconds * backoffMultiplier).round(),
           maxDelay.inMilliseconds,
         ));
       }
     }
-    
+
     throw StateError('Retry logic failed unexpectedly');
   }
-  
+
   /// Execute operation with linear backoff retry
   static Future<T> linearBackoff<T>(
     Future<T> Function() operation, {
@@ -65,10 +68,10 @@ class RetryHelper {
     bool Function(dynamic error)? shouldRetry,
   }) async {
     int attempts = 0;
-    
+
     while (attempts < maxRetries) {
       attempts++;
-      
+
       try {
         final result = await operation();
         return result;
@@ -77,19 +80,19 @@ class RetryHelper {
         if (shouldRetry != null && !shouldRetry(e)) {
           rethrow;
         }
-        
+
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
           rethrow;
         }
-        
+
         await Future.delayed(delay);
       }
     }
-    
+
     throw StateError('Retry logic failed unexpectedly');
   }
-  
+
   /// Execute operation with immediate retry (no delay)
   static Future<T> immediate<T>(
     Future<T> Function() operation, {
@@ -98,10 +101,10 @@ class RetryHelper {
     bool Function(dynamic error)? shouldRetry,
   }) async {
     int attempts = 0;
-    
+
     while (attempts < maxRetries) {
       attempts++;
-      
+
       try {
         final result = await operation();
         return result;
@@ -110,17 +113,17 @@ class RetryHelper {
         if (shouldRetry != null && !shouldRetry(e)) {
           rethrow;
         }
-        
+
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
           rethrow;
         }
       }
     }
-    
+
     throw StateError('Retry logic failed unexpectedly');
   }
-  
+
   /// Execute operation with custom retry strategy
   static Future<T> custom<T>(
     Future<T> Function() operation, {
@@ -131,13 +134,13 @@ class RetryHelper {
     if (delays.isEmpty) {
       throw ArgumentError('Delays list cannot be empty');
     }
-    
+
     int attempts = 0;
     final maxRetries = delays.length + 1; // +1 for initial attempt
-    
+
     while (attempts < maxRetries) {
       attempts++;
-      
+
       try {
         final result = await operation();
         return result;
@@ -146,25 +149,25 @@ class RetryHelper {
         if (shouldRetry != null && !shouldRetry(e)) {
           rethrow;
         }
-        
+
         // If this was the last attempt, rethrow the error
         if (attempts >= maxRetries) {
           rethrow;
         }
-        
+
         // Get delay for this attempt (attempts is 1-indexed, delays is 0-indexed)
         final delay = delays[attempts - 1];
         await Future.delayed(delay);
       }
     }
-    
+
     throw StateError('Retry logic failed unexpectedly');
   }
-  
+
   /// Check if error is retryable based on common patterns
   static bool isRetryableError(dynamic error) {
     final errorString = error.toString().toLowerCase();
-    
+
     // Network-related errors
     if (errorString.contains('socket') ||
         errorString.contains('timeout') ||
@@ -172,7 +175,7 @@ class RetryHelper {
         errorString.contains('network')) {
       return true;
     }
-    
+
     // Server errors (5xx)
     if (errorString.contains('500') ||
         errorString.contains('502') ||
@@ -180,28 +183,28 @@ class RetryHelper {
         errorString.contains('504')) {
       return true;
     }
-    
+
     // Rate limiting
     if (errorString.contains('429') ||
         errorString.contains('rate limit') ||
         errorString.contains('too many requests')) {
       return true;
     }
-    
+
     // Temporary server issues
     if (errorString.contains('server error') ||
         errorString.contains('service unavailable') ||
         errorString.contains('temporarily unavailable')) {
       return true;
     }
-    
+
     return false;
   }
-  
+
   /// Check if error is a client error that should not be retried
   static bool isClientError(dynamic error) {
     final errorString = error.toString().toLowerCase();
-    
+
     // Client errors (4xx) - don't retry these
     if (errorString.contains('400') ||
         errorString.contains('401') ||
@@ -210,7 +213,7 @@ class RetryHelper {
         errorString.contains('422')) {
       return true;
     }
-    
+
     // Authentication/authorization errors
     if (errorString.contains('unauthorized') ||
         errorString.contains('forbidden') ||
@@ -218,17 +221,17 @@ class RetryHelper {
         errorString.contains('access denied')) {
       return true;
     }
-    
+
     // Validation errors
     if (errorString.contains('validation') ||
         errorString.contains('invalid format') ||
         errorString.contains('malformed')) {
       return true;
     }
-    
+
     return false;
   }
-  
+
   /// Get appropriate retry strategy based on operation type
   static RetryStrategy getStrategyForOperation(String operationType) {
     switch (operationType.toLowerCase()) {
@@ -251,7 +254,7 @@ class RetryHelper {
         return RetryStrategy.exponentialBackoff;
     }
   }
-  
+
   /// Execute operation with recommended strategy
   static Future<T> withRecommendedStrategy<T>(
     Future<T> Function() operation, {
@@ -261,7 +264,7 @@ class RetryHelper {
   }) async {
     final strategy = getStrategyForOperation(operationType);
     shouldRetry ??= (error) => isRetryableError(error) && !isClientError(error);
-    
+
     switch (strategy) {
       case RetryStrategy.exponentialBackoff:
         return exponentialBackoff(

@@ -56,7 +56,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
           ProfileMenuItemWidget(
             icon: Icons.straighten,
             title: 'Unit System',
-            subtitle: profileState.isMetricUnits ? 'Metric (kg, cm)' : 'Imperial (lbs, ft)',
+            subtitle: profileState.isMetricUnits
+                ? 'Metric (kg, cm)'
+                : 'Imperial (lbs, ft)',
             onTap: () => _handleToggleUnits(ref),
             showTrailingIcon: false,
             trailing: Switch(
@@ -95,7 +97,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }
 
   void _handleEditProfile(BuildContext context, WidgetRef ref) {
-
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -105,7 +106,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }
 
   void _handleDeviceSettings(BuildContext context, WidgetRef ref) {
-
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -115,7 +115,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }
 
   void _handleSettings(BuildContext context, WidgetRef ref) {
-
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -125,12 +124,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }
 
   void _handleToggleUnits(WidgetRef ref) {
-
     ref.read(profileControllerProvider.notifier).toggleUnits();
   }
 
   void _handleHelpSupport(BuildContext context, WidgetRef ref) {
-
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -140,7 +137,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }
 
   void _handleSignOut(BuildContext context, WidgetRef ref) {
-
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
@@ -201,7 +197,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
         if (authState.error != null) {
-
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to sign out: ${authState.error}'),
@@ -209,10 +204,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
             ),
           );
         } else {
-
           // Reset profile state
           ref.read(profileControllerProvider.notifier).reset();
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Successfully signed out'),
@@ -221,7 +215,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
         }
       }
     } catch (e) {
-
       if (context.mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(

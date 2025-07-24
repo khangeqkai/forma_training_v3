@@ -4,14 +4,14 @@ class AuthRateLimiter {
   static bool isRateLimited(AuthState state) {
     final rateLimitUntil = state.rateLimitUntil;
     if (rateLimitUntil == null) return false;
-    
+
     return DateTime.now().isBefore(rateLimitUntil);
   }
-  
+
   static String getRateLimitWaitTime(AuthState state) {
     final rateLimitUntil = state.rateLimitUntil;
     if (rateLimitUntil == null) return 'a few minutes';
-    
+
     final remaining = rateLimitUntil.difference(DateTime.now());
     if (remaining.inMinutes > 0) {
       final minutes = remaining.inMinutes;
@@ -20,14 +20,14 @@ class AuthRateLimiter {
       final seconds = remaining.inSeconds;
       return '$seconds second${seconds > 1 ? 's' : ''}';
     }
-    
+
     return 'a few seconds';
   }
-  
+
   static DateTime setRateLimit(AuthState state, String? errorMessage) {
     // Try to extract rate limit duration from error message
     DateTime rateLimitUntil;
-    
+
     if (errorMessage?.toLowerCase().contains('minute') == true) {
       final minutes = _extractNumberFromMessage(errorMessage!, 'minute');
       rateLimitUntil = DateTime.now().add(Duration(minutes: minutes ?? 5));
@@ -45,14 +45,13 @@ class AuthRateLimiter {
         rateLimitUntil = DateTime.now().add(const Duration(minutes: 2));
       }
     }
-    
+
     return rateLimitUntil;
   }
-  
+
   static int? _extractNumberFromMessage(String message, String unit) {
     final pattern = RegExp('(\\d+)\\s*${unit}s?', caseSensitive: false);
     final match = pattern.firstMatch(message);
     return match != null ? int.tryParse(match.group(1)!) : null;
   }
-
 }

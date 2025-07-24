@@ -12,12 +12,12 @@ class DeviceConnectionWidget extends ConsumerStatefulWidget {
   const DeviceConnectionWidget({super.key});
 
   @override
-  ConsumerState<DeviceConnectionWidget> createState() => _DeviceConnectionWidgetState();
+  ConsumerState<DeviceConnectionWidget> createState() =>
+      _DeviceConnectionWidgetState();
 }
 
-class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget> 
+class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
     with AutomaticKeepAliveClientMixin {
-  
   @override
   bool get wantKeepAlive => true;
 
@@ -26,7 +26,9 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
     super.initState();
     // Refresh connected devices on widget initialization with timeout handling
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(deviceControllerProvider.notifier).refreshConnectedDevicesWithTimeout();
+      ref
+          .read(deviceControllerProvider.notifier)
+          .refreshConnectedDevicesWithTimeout();
     });
   }
 
@@ -38,10 +40,12 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    
+
     return RefreshIndicator(
       onRefresh: () async {
-        await ref.read(deviceControllerProvider.notifier).refreshConnectedDevices();
+        await ref
+            .read(deviceControllerProvider.notifier)
+            .refreshConnectedDevices();
       },
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -53,35 +57,38 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
             Text(
               AppStrings.formaDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-              ),
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
             ),
-            
+
             AppSizedBox.heightSm,
-            
+
             Text(
               AppStrings.deviceConnectionDescription,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
             ),
-            
+
             AppSizedBox.heightLg,
-            
+
             // Connection status section
             const ConnectionStatusWidget(),
-            
+
             AppSizedBox.heightMd,
-            
+
             // Device scanning section (now includes found devices and connection)
             const DeviceScanningWidget(),
-            
+
             AppSizedBox.heightLg,
-            
+
             // Tips and troubleshooting
             _buildTipsSection(context),
-            
+
             // Add some bottom padding for better scrolling experience
             AppSizedBox.heightXl,
           ],
@@ -94,7 +101,10 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.3),
+        color: Theme.of(context)
+            .colorScheme
+            .secondaryContainer
+            .withValues(alpha: 0.3),
         borderRadius: AppBorderRadii.large,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
@@ -114,44 +124,48 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
               Text(
                 AppStrings.connectionTips,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
-                  fontWeight: FontWeight.bold,
-                ),
+                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
             ],
           ),
-          
+
           AppSizedBox.heightSm,
-          
+
           ..._getTips().map((tip) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 4,
-                  height: 4,
-                  margin: const EdgeInsets.only(top: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    borderRadius: BorderRadius.circular(AppBorderRadius.small / 3),
-                  ),
-                ),
-                AppSizedBox.widthSm,
-                Expanded(
-                  child: Text(
-                    tip,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 4,
+                      margin: const EdgeInsets.only(top: AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color:
+                            Theme.of(context).colorScheme.onSecondaryContainer,
+                        borderRadius:
+                            BorderRadius.circular(AppBorderRadius.small / 3),
+                      ),
                     ),
-                  ),
+                    AppSizedBox.widthSm,
+                    Expanded(
+                      child: Text(
+                        tip,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSecondaryContainer,
+                            ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          )),
-          
+              )),
+
           AppSizedBox.heightSm,
-          
+
           // Troubleshooting button
           Align(
             alignment: Alignment.centerLeft,
@@ -169,7 +183,8 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
                 ),
               ),
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -219,9 +234,7 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
                   AppStrings.deviceNotFoundTip4,
                 ],
               ),
-              
               AppSizedBox.heightMd,
-              
               _buildTroubleshootingItem(
                 context,
                 AppStrings.connectionFailingTitle,
@@ -232,9 +245,7 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
                   AppStrings.connectionFailingTip4,
                 ],
               ),
-              
               AppSizedBox.heightMd,
-              
               _buildTroubleshootingItem(
                 context,
                 AppStrings.permissionsIssuesTitle,
@@ -257,24 +268,26 @@ class _DeviceConnectionWidgetState extends ConsumerState<DeviceConnectionWidget>
     );
   }
 
-  Widget _buildTroubleshootingItem(BuildContext context, String title, List<String> solutions) {
+  Widget _buildTroubleshootingItem(
+      BuildContext context, String title, List<String> solutions) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+                fontWeight: FontWeight.bold,
+              ),
         ),
         AppSizedBox.heightSm,
         ...solutions.map((solution) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xs, left: AppSpacing.md),
-          child: Text(
-            '• $solution',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        )),
+              padding: const EdgeInsets.only(
+                  bottom: AppSpacing.xs, left: AppSpacing.md),
+              child: Text(
+                '• $solution',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            )),
       ],
     );
   }

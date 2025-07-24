@@ -5,7 +5,8 @@ import '../models/ble_device_model.dart';
 import '../../core/ble_constants.dart';
 
 class BleScanner {
-  final StreamController<List<BleDeviceModel>> _scanController = StreamController.broadcast();
+  final StreamController<List<BleDeviceModel>> _scanController =
+      StreamController.broadcast();
   Timer? _scanTimer;
   bool _isScanning = false;
 
@@ -32,11 +33,13 @@ class BleScanner {
         // Clear previous cache and rebuild from current scan results only
         discoveredDevices.clear();
         final filteredDevices = <BleDeviceModel>[];
-        
+
         for (final result in results) {
           final device = result.device;
-          final deviceName = device.platformName.isNotEmpty ? device.platformName : 'Unknown Device';
-          
+          final deviceName = device.platformName.isNotEmpty
+              ? device.platformName
+              : 'Unknown Device';
+
           // Filter for Forma devices that are currently advertising
           if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
             final deviceId = device.remoteId.toString();
@@ -47,19 +50,21 @@ class BleScanner {
               rssi: result.rssi,
               isConnectable: result.advertisementData.connectable,
               isConnected: device.isConnected,
-              serviceUuids: result.advertisementData.serviceUuids.map((uuid) => uuid.toString()).toList(),
+              serviceUuids: result.advertisementData.serviceUuids
+                  .map((uuid) => uuid.toString())
+                  .toList(),
               lastSeen: DateTime.now(),
               manufacturerData: result.advertisementData.manufacturerData.map(
                 (key, value) => MapEntry(key.toString(), value),
               ),
             );
-            
+
             // Store only currently advertising devices
             discoveredDevices[deviceId] = deviceModel;
             filteredDevices.add(deviceModel);
           }
         }
-        
+
         // Always emit current results (including empty list if no devices found)
         if (!_scanController.isClosed && _isScanning) {
           final deviceList = discoveredDevices.values.toList();
@@ -72,7 +77,8 @@ class BleScanner {
         timeout: timeout ?? BleConstants.scanTimeout,
         withServices: serviceUuids?.map((uuid) => Guid(uuid)).toList() ?? [],
         continuousUpdates: true, // Required for removeIfGone
-        removeIfGone: const Duration(seconds: 3), // Clear devices not seen in 3 seconds
+        removeIfGone:
+            const Duration(seconds: 3), // Clear devices not seen in 3 seconds
       );
 
       // Set up timeout
@@ -81,7 +87,6 @@ class BleScanner {
       });
 
       yield* _scanController.stream;
-      
     } catch (e) {
       _isScanning = false;
       throw DeviceFailure('Failed to scan for devices: $e', 'scan_error');
@@ -92,7 +97,7 @@ class BleScanner {
     try {
       if (_isScanning) {
         _isScanning = false; // Set this first to stop new events
-        
+
         await FlutterBluePlus.stopScan();
         _scanTimer?.cancel();
         _scanTimer = null;
@@ -106,7 +111,7 @@ class BleScanner {
     // Stop scanning first to prevent new events
     _isScanning = false;
     _scanTimer?.cancel();
-    
+
     // Close scan controller if not already closed
     if (!_scanController.isClosed) {
       _scanController.close();

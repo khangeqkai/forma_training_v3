@@ -36,9 +36,8 @@ Future<void> _runApp() async {
 
   WidgetsFlutterBinding
       .ensureInitialized(); //required to get sqlite filepath from path_provider before UI has initialized
-  
-  await openDatabase();
 
+  await openDatabase();
 
   // Initialize network monitoring
   await NetworkService().initialize();
@@ -59,24 +58,27 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    
+
     // Check for existing session on app start
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkExistingSession();
     });
   }
-  
+
   Future<void> _checkExistingSession() async {
-    final getCurrentUserUsecase = GetCurrentUserUsecase(ref.read(authRepositoryProvider));
+    final getCurrentUserUsecase =
+        GetCurrentUserUsecase(ref.read(authRepositoryProvider));
     final result = await getCurrentUserUsecase();
-    
+
     result.fold(
       (failure) {
         // No existing session found
       },
       (user) {
         if (user != null) {
-          ref.read(authControllerProvider.notifier).restoreAuthenticatedUserEntity(user);
+          ref
+              .read(authControllerProvider.notifier)
+              .restoreAuthenticatedUserEntity(user);
         }
       },
     );
@@ -92,34 +94,35 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
+
     // Get the app lifecycle manager instance
     final lifecycleManager = ref.read(appLifecycleManagerProvider);
-    
+
     // Handle training mode lifecycle changes
     switch (state) {
       case AppLifecycleState.resumed:
         // Handle authentication state
         final authState = ref.read(authControllerProvider);
-        if (!authState.isAuthenticated && authState.currentStep == AuthStep.otpVerification) {
+        if (!authState.isAuthenticated &&
+            authState.currentStep == AuthStep.otpVerification) {
           ref.read(authControllerProvider.notifier).resetToEmailInput();
         }
-        
+
         // Handle training mode resume
         lifecycleManager.onAppResumed();
         break;
-        
+
       case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
         // Handle training mode pause when app goes to background or becomes inactive
         lifecycleManager.onAppPaused();
         break;
-        
+
       case AppLifecycleState.detached:
         // App is being terminated
         lifecycleManager.onAppPaused();
         break;
-        
+
       case AppLifecycleState.hidden:
         // App is hidden (iOS/Android specific)
         lifecycleManager.onAppPaused();
@@ -133,7 +136,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     final themeMode = ref.watch(themeControllerProvider);
     final currentLightTheme = ref.watch(currentLightThemeProvider);
     final currentDarkTheme = ref.watch(currentDarkThemeProvider);
-    
+
     return MaterialApp(
       title: 'Forma Training',
       debugShowCheckedModeBanner: false,
@@ -144,4 +147,3 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     );
   }
 }
-

@@ -27,7 +27,8 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
     super.initState();
     // Load climbing metrics after the first frame is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(climbingMetricsControllerProvider.notifier)
+      ref
+          .read(climbingMetricsControllerProvider.notifier)
           .getClimbingMetrics(widget.profile.userId);
     });
   }
@@ -36,7 +37,7 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
   Widget build(BuildContext context) {
     final climbingMetricsState = ref.watch(climbingMetricsControllerProvider);
     final theme = Theme.of(context);
-    
+
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -91,14 +92,18 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
               _buildInfoRow(
                 context,
                 'Weight',
-                UnitConverter.formatWeight(climbingMetricsState.metrics!.weightKg, widget.isMetricUnits),
+                UnitConverter.formatWeight(
+                    climbingMetricsState.metrics!.weightKg,
+                    widget.isMetricUnits),
                 Icons.monitor_weight,
               ),
               const SizedBox(height: 12),
               _buildInfoRow(
                 context,
                 'Height',
-                UnitConverter.formatHeight(climbingMetricsState.metrics!.heightCm, widget.isMetricUnits),
+                UnitConverter.formatHeight(
+                    climbingMetricsState.metrics!.heightCm,
+                    widget.isMetricUnits),
                 Icons.height,
               ),
               if (climbingMetricsState.metrics!.hasAnyClimbingGrade) ...[
@@ -120,9 +125,10 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, String label, String value, IconData icon) {
+  Widget _buildInfoRow(
+      BuildContext context, String label, String value, IconData icon) {
     final theme = Theme.of(context);
-    
+
     return Row(
       children: [
         Icon(
@@ -157,19 +163,19 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
 
   String _formatClimbingGrades(ClimbingMetricsEntity metrics) {
     final List<String> grades = [];
-    
+
     if (metrics.hasBoulderingGrade) {
       grades.add('Bouldering: ${metrics.boulderingGradeDisplay}');
     }
-    
+
     if (metrics.hasSportClimbingGrade) {
       grades.add('Sport: ${metrics.sportClimbingGradeDisplay}');
     }
-    
+
     if (grades.isEmpty) {
       return "Not set";
     }
-    
+
     return grades.join('\n');
   }
 }

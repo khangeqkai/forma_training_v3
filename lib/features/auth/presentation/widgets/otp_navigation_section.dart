@@ -21,7 +21,7 @@ class OtpNavigationSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
-    
+
     return Column(
       children: [
         // Clear OTP button - only show if there's any input
@@ -31,13 +31,19 @@ class OtpNavigationSection extends ConsumerWidget {
             icon: Icon(
               Icons.clear_all,
               size: AppIconSizes.small,
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.6),
             ),
             label: Text(
               AppStrings.clear,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
+                  ),
             ),
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(
@@ -48,14 +54,15 @@ class OtpNavigationSection extends ConsumerWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
-        
+
         AppSizedBox.heightMd,
-        
+
         // Back to email button
         TextButton(
           onPressed: authState.isLoading ? null : _handleBackToEmail,
           style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            foregroundColor:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

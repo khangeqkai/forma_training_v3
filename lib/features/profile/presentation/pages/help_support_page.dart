@@ -10,7 +10,6 @@ class HelpSupportPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
@@ -21,21 +20,27 @@ class HelpSupportPage extends ConsumerWidget {
               children: [
                 // Header
                 Padding(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.md)),
                   child: Text(
                     'Help & Support',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.fontSize ??
+                                  28) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
                   ),
                 ),
                 // Content
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -46,35 +51,38 @@ class HelpSupportPage extends ConsumerWidget {
                             ProfileMenuItemWidget(
                               icon: Icons.device_hub_outlined,
                               title: 'Connecting to Devices',
-                              subtitle: 'How to pair with your climbing training device',
-                              onTap: () => _handleFAQ(context, 'device_connection'),
+                              subtitle:
+                                  'How to pair with your climbing training device',
+                              onTap: () =>
+                                  _handleFAQ(context, 'device_connection'),
                             ),
                             _buildDivider(context),
                             ProfileMenuItemWidget(
                               icon: Icons.fitness_center_outlined,
                               title: 'Training Sessions',
                               subtitle: 'Setting up and tracking your workouts',
-                              onTap: () => _handleFAQ(context, 'training_sessions'),
+                              onTap: () =>
+                                  _handleFAQ(context, 'training_sessions'),
                             ),
                             _buildDivider(context),
                             ProfileMenuItemWidget(
                               icon: Icons.terrain_outlined,
                               title: 'Climbing Grades',
                               subtitle: 'Understanding the grading system',
-                              onTap: () => _handleFAQ(context, 'climbing_grades'),
+                              onTap: () =>
+                                  _handleFAQ(context, 'climbing_grades'),
                             ),
                             _buildDivider(context),
                             ProfileMenuItemWidget(
                               icon: Icons.analytics_outlined,
                               title: 'Progress Tracking',
                               subtitle: 'How to view and analyze your progress',
-                              onTap: () => _handleFAQ(context, 'progress_tracking'),
+                              onTap: () =>
+                                  _handleFAQ(context, 'progress_tracking'),
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightLg,
-                        
                         _buildSection(
                           context: context,
                           title: 'Getting Started',
@@ -89,21 +97,22 @@ class HelpSupportPage extends ConsumerWidget {
                             ProfileMenuItemWidget(
                               icon: Icons.school_outlined,
                               title: 'Training Basics',
-                              subtitle: 'Learn the fundamentals of climbing training',
-                              onTap: () => _handleGuide(context, 'training_basics'),
+                              subtitle:
+                                  'Learn the fundamentals of climbing training',
+                              onTap: () =>
+                                  _handleGuide(context, 'training_basics'),
                             ),
                             _buildDivider(context),
                             ProfileMenuItemWidget(
                               icon: Icons.tips_and_updates_outlined,
                               title: 'Best Practices',
                               subtitle: 'Tips for effective training',
-                              onTap: () => _handleGuide(context, 'best_practices'),
+                              onTap: () =>
+                                  _handleGuide(context, 'best_practices'),
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightLg,
-                        
                         _buildSection(
                           context: context,
                           title: 'Contact Support',
@@ -126,13 +135,12 @@ class HelpSupportPage extends ConsumerWidget {
                               icon: Icons.bug_report_outlined,
                               title: 'Report a Bug',
                               subtitle: 'Help us improve the app',
-                              onTap: () => _handleContact(context, 'bug_report'),
+                              onTap: () =>
+                                  _handleContact(context, 'bug_report'),
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightLg,
-                        
                         _buildSection(
                           context: context,
                           title: 'Community',
@@ -148,7 +156,8 @@ class HelpSupportPage extends ConsumerWidget {
                               icon: Icons.facebook_outlined,
                               title: 'Social Media',
                               subtitle: 'Follow us for updates and tips',
-                              onTap: () => _handleCommunity(context, 'social_media'),
+                              onTap: () =>
+                                  _handleCommunity(context, 'social_media'),
                             ),
                             _buildDivider(context),
                             ProfileMenuItemWidget(
@@ -159,9 +168,7 @@ class HelpSupportPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        
                         AppSizedBox.heightXl,
-                        
                         _buildEmergencyNote(context),
                       ],
                     ),
@@ -190,9 +197,9 @@ class HelpSupportPage extends ConsumerWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-            ),
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.bold,
+                ),
           ),
         ),
         AppSizedBox.heightSm,
@@ -220,7 +227,8 @@ class HelpSupportPage extends ConsumerWidget {
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
+        color:
+            Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: Theme.of(context).colorScheme.error.withValues(alpha: 0.2),
@@ -238,8 +246,8 @@ class HelpSupportPage extends ConsumerWidget {
             child: Text(
               'For training-related injuries or emergencies, please contact your healthcare provider or emergency services immediately.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
+                    color: Theme.of(context).colorScheme.error,
+                  ),
             ),
           ),
         ],
@@ -248,7 +256,6 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _handleFAQ(BuildContext context, String faqTopic) {
-
     final content = _getFAQContent(faqTopic);
     showDialog<void>(
       context: context,
@@ -270,12 +277,10 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _handleGuide(BuildContext context, String guideTopic) {
-
     _showComingSoonSnackBar(context, 'Training guide');
   }
 
   void _handleContact(BuildContext context, String contactMethod) {
-
     switch (contactMethod) {
       case 'email':
         _showComingSoonSnackBar(context, 'Email support');
@@ -290,7 +295,6 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _handleCommunity(BuildContext context, String communityType) {
-
     _showComingSoonSnackBar(context, 'Community features');
   }
 
@@ -304,7 +308,6 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   Map<String, String> _getFAQContent(String faqTopic) {
-    
     switch (faqTopic) {
       case 'device_connection':
         return {

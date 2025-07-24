@@ -35,13 +35,14 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                 Text(
                   'Hall Effect Sensors',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const Spacer(),
                 // Current state indicator
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: isBothReleased
                         ? Theme.of(context).colorScheme.surfaceContainerHighest
@@ -51,18 +52,20 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                   child: Text(
                     'State: 0x${currentHallState.toRadixString(16).toUpperCase().padLeft(2, '0')}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: isBothReleased
-                          ? Theme.of(context).colorScheme.onSurfaceVariant
-                          : Theme.of(context).colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'monospace',
-                    ),
+                          color: isBothReleased
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
+                              : Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                        ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            
+
             // Visual representation of sensors
             Row(
               children: [
@@ -82,10 +85,14 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                   width: 60,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .outline
+                          .withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
@@ -100,8 +107,10 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                       Text(
                         'Forma',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
                     ],
                   ),
@@ -119,9 +128,9 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Position tracking info
             Container(
               padding: const EdgeInsets.all(12),
@@ -135,25 +144,31 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                   Text(
                     'Position Tracking',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                   const SizedBox(height: 8),
-                  _buildPositionInfo(context, 'Current Position', _getPositionDescription(currentHallState)),
+                  _buildPositionInfo(context, 'Current Position',
+                      _getPositionDescription(currentHallState)),
                   const SizedBox(height: 4),
-                  _buildPositionInfo(context, 'Data Format', '6 bytes (weight + gesture + hall)'),
+                  _buildPositionInfo(context, 'Data Format',
+                      '6 bytes (weight + gesture + hall)'),
                   const SizedBox(height: 4),
-                  _buildPositionInfo(context, 'Sampling Rate', '60Hz synchronized'),
+                  _buildPositionInfo(
+                      context, 'Sampling Rate', '60Hz synchronized'),
                 ],
               ),
             ),
-            
+
             // Configuration info
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primaryContainer
+                    .withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
@@ -169,8 +184,10 @@ class HallSensorVisualizationWidget extends StatelessWidget {
                       'Hall sensors detect magnetic field changes. Place magnets near sensors to trigger position detection. '
                       'Use for form analysis, range of motion tracking, and checkpoint detection.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      ),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                          ),
                     ),
                   ),
                 ],
@@ -216,22 +233,22 @@ class HallSensorVisualizationWidget extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: isTriggered
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: isTriggered ? FontWeight.bold : FontWeight.normal,
-            ),
+                  color: isTriggered
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: isTriggered ? FontWeight.bold : FontWeight.normal,
+                ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
             isTriggered ? 'TRIGGERED' : 'RELEASED',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: isTriggered
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.bold,
-            ),
+                  color: isTriggered
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
+                ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -247,8 +264,8 @@ class HallSensorVisualizationWidget extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
         ),
         const SizedBox(width: 8),
@@ -257,10 +274,10 @@ class HallSensorVisualizationWidget extends StatelessWidget {
           child: Text(
             value,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'monospace',
-            ),
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'monospace',
+                ),
             textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
           ),

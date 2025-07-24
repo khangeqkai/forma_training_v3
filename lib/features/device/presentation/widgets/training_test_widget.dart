@@ -24,10 +24,12 @@ class TrainingTestWidget extends ConsumerWidget {
 
     // Auto-initialize with first connected device
     ref.listen(deviceControllerProvider, (previous, next) {
-      if (next.connectedDevices.isNotEmpty && 
+      if (next.connectedDevices.isNotEmpty &&
           (previous?.connectedDevices.isEmpty ?? true)) {
         final device = next.connectedDevices.first;
-        ref.read(trainingModeControllerProvider.notifier).initializeWithDevice(device.id);
+        ref
+            .read(trainingModeControllerProvider.notifier)
+            .initializeWithDevice(device.id);
       }
     });
 
@@ -36,7 +38,8 @@ class TrainingTestWidget extends ConsumerWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         // Check if widget is still mounted before using ref
         if (context.mounted && connectedDevices.isNotEmpty) {
-          ref.read(trainingModeControllerProvider.notifier)
+          ref
+              .read(trainingModeControllerProvider.notifier)
               .initializeWithDevice(connectedDevices.first.id);
         }
       });
@@ -93,7 +96,8 @@ class TrainingTestWidget extends ConsumerWidget {
             ],
 
             // Training Statistics
-            if (trainingState.currentSession != null && trainingState.currentSession!.hasData) ...[
+            if (trainingState.currentSession != null &&
+                trainingState.currentSession!.hasData) ...[
               TrainingStatisticsWidget(trainingState: trainingState),
             ],
           ],

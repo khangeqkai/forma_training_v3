@@ -13,7 +13,7 @@ import '../controllers/auth_controller.dart';
 
 class EmailInputWidget extends ConsumerStatefulWidget {
   const EmailInputWidget({super.key});
-  
+
   @override
   ConsumerState<EmailInputWidget> createState() => _EmailInputWidgetState();
 }
@@ -22,18 +22,18 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isDisposed = false;
-  
+
   @override
   void dispose() {
     _isDisposed = true;
     _emailController.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
-    
+
     return Form(
       key: _formKey,
       child: Column(
@@ -124,8 +124,8 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
                   : Text(
                       AppStrings.sendCode,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
             ),
           ),
@@ -133,17 +133,16 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
       ),
     );
   }
-  
-  
+
   void _handleSendOtp() {
     if (_isDisposed) return;
-    
+
     // Dismiss keyboard
     FocusScope.of(context).unfocus();
-    
+
     if (_formKey.currentState?.validate() == true) {
       final email = _emailController.text.trim();
-      
+
       // Add timeout handling for send OTP operation
       OtpProcessingService.withTimeout(
         operation: ref.read(authControllerProvider.notifier).sendOtp(email),

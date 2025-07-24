@@ -11,9 +11,10 @@ import '../../../../core/theme/responsive_helpers.dart';
 
 class LandingCarouselWidget extends ConsumerStatefulWidget {
   const LandingCarouselWidget({super.key});
-  
+
   @override
-  ConsumerState<LandingCarouselWidget> createState() => _LandingCarouselWidgetState();
+  ConsumerState<LandingCarouselWidget> createState() =>
+      _LandingCarouselWidgetState();
 }
 
 class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
@@ -24,13 +25,13 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
   int _currentPage = 0;
   Timer? _autoScrollTimer;
   String? _emailError;
-  
+
   @override
   void initState() {
     super.initState();
     _startAutoScroll();
   }
-  
+
   @override
   void dispose() {
     _isDisposed = true;
@@ -39,7 +40,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
     _pageController.dispose();
     super.dispose();
   }
-  
+
   void _startAutoScroll() {
     _autoScrollTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (!_isDisposed && mounted) {
@@ -52,7 +53,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       }
     });
   }
-  
+
   void _onPageChanged(int page) {
     if (mounted) {
       setState(() {
@@ -60,7 +61,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       });
     }
   }
-  
+
   String _getPageText() {
     switch (_currentPage) {
       case 0:
@@ -73,11 +74,11 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
         return 'Track your training.\nAnywhere, anytime.';
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
-    
+
     return Scaffold(
       body: Stack(
         children: [
@@ -91,12 +92,13 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
               _buildPage3(),
             ],
           ),
-          
+
           // Fixed UI elements
           SafeArea(
             child: Column(
               children: [
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 50)),
+                SizedBox(
+                    height: ResponsiveUtils.responsiveSpacing(context, 50)),
                 // Forma Logo
                 Container(
                   width: ResponsiveUtils.responsiveSpacing(context, 185),
@@ -116,12 +118,15 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                     children: List.generate(3, (index) {
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        margin: EdgeInsets.only(right: index < 2 ? ResponsiveUtils.responsiveSpacing(context, 14) : 0),
+                        margin: EdgeInsets.only(
+                            right: index < 2
+                                ? ResponsiveUtils.responsiveSpacing(context, 14)
+                                : 0),
                         width: ResponsiveUtils.responsiveSpacing(context, 50),
                         height: ResponsiveUtils.responsiveSpacing(context, 10),
                         decoration: BoxDecoration(
-                          color: _currentPage == index 
-                              ? Theme.of(context).colorScheme.secondaryContainer 
+                          color: _currentPage == index
+                              ? Theme.of(context).colorScheme.secondaryContainer
                               : Theme.of(context).colorScheme.tertiaryContainer,
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -129,7 +134,8 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                     }),
                   ),
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 27)),
+                SizedBox(
+                    height: ResponsiveUtils.responsiveSpacing(context, 27)),
                 // Dynamic text based on current page
                 SizedBox(
                   width: ResponsiveUtils.responsiveSpacing(context, 343),
@@ -139,49 +145,78 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                       _getPageText(),
                       key: ValueKey(_currentPage),
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                        height: 1.2,
-                        fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) * ResponsiveUtils.responsiveFontScale(context),
-                      ),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                            height: 1.2,
+                            fontSize: (Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.fontSize ??
+                                    20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
                     ),
                   ),
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 74)),
+                SizedBox(
+                    height: ResponsiveUtils.responsiveSpacing(context, 74)),
                 // Email validation error display
                 if (_emailError != null)
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: ResponsiveUtils.responsiveSpacing(context, 43)),
+                    padding: EdgeInsets.symmetric(
+                        horizontal:
+                            ResponsiveUtils.responsiveSpacing(context, 43)),
                     child: Container(
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveUtils.responsiveSpacing(context, 20),
-                        vertical: ResponsiveUtils.responsiveSpacing(context, 12),
+                        horizontal:
+                            ResponsiveUtils.responsiveSpacing(context, 20),
+                        vertical:
+                            ResponsiveUtils.responsiveSpacing(context, 12),
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 12)),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .secondaryContainer
+                            .withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(
+                            ResponsiveUtils.responsiveBorderRadius(
+                                context, 12)),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.secondaryContainer,
+                          color:
+                              Theme.of(context).colorScheme.secondaryContainer,
                           width: 1,
                         ),
                       ),
                       child: Text(
                         _emailError!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.secondaryContainer,
-                          fontWeight: FontWeight.w500,
-                          fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 16) * ResponsiveUtils.responsiveFontScale(context),
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .secondaryContainer,
+                              fontWeight: FontWeight.w500,
+                              fontSize: (Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.fontSize ??
+                                      16) *
+                                  ResponsiveUtils.responsiveFontScale(context),
+                            ),
                       ),
                     ),
                   ),
                 if (_emailError != null)
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16)),
+                  SizedBox(
+                      height: ResponsiveUtils.responsiveSpacing(context, 16)),
                 // Email input section
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: ResponsiveUtils.responsiveSpacing(context, 43)),
+                  padding: EdgeInsets.symmetric(
+                      horizontal:
+                          ResponsiveUtils.responsiveSpacing(context, 43)),
                   child: Form(
                     key: _formKey,
                     child: ClipRRect(
@@ -189,15 +224,23 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 7.5, sigmaY: 7.5),
                         child: Container(
-                          height: ResponsiveUtils.responsiveButtonHeight(context),
+                          height:
+                              ResponsiveUtils.responsiveButtonHeight(context),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 20)),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer
+                                .withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(
+                                ResponsiveUtils.responsiveBorderRadius(
+                                    context, 20)),
                             border: GradientBoxBorder(
                               gradient: LinearGradient(
                                 colors: [
                                   Theme.of(context).colorScheme.primary,
-                                  Theme.of(context).colorScheme.secondaryContainer,
+                                  Theme.of(context)
+                                      .colorScheme
+                                      .secondaryContainer,
                                 ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
@@ -216,25 +259,54 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                                     alignment: Alignment.centerLeft,
                                     child: IntrinsicWidth(
                                       child: SizedBox(
-                                        width: ResponsiveUtils.responsiveSpacing(context, 340),
+                                        width:
+                                            ResponsiveUtils.responsiveSpacing(
+                                                context, 340),
                                         child: TextFormField(
                                           controller: _emailController,
-                                          keyboardType: TextInputType.emailAddress,
+                                          keyboardType:
+                                              TextInputType.emailAddress,
                                           textInputAction: TextInputAction.done,
-                                          onFieldSubmitted: (_) => _handleSendOtp(),
+                                          onFieldSubmitted: (_) =>
+                                              _handleSendOtp(),
                                           maxLines: 1,
-                                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: Theme.of(context).colorScheme.primary,
-                                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 26) * ResponsiveUtils.responsiveFontScale(context),
-                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headlineSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
+                                                fontSize: (Theme.of(context)
+                                                            .textTheme
+                                                            .headlineSmall
+                                                            ?.fontSize ??
+                                                        26) *
+                                                    ResponsiveUtils
+                                                        .responsiveFontScale(
+                                                            context),
+                                              ),
                                           decoration: InputDecoration(
                                             hintText: 'email',
-                                            hintStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                              fontWeight: FontWeight.w500,
-                                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                              fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 26) * ResponsiveUtils.responsiveFontScale(context),
-                                            ),
+                                            hintStyle: Theme.of(context)
+                                                .textTheme
+                                                .headlineSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .primary
+                                                      .withValues(alpha: 0.7),
+                                                  fontSize: (Theme.of(context)
+                                                              .textTheme
+                                                              .headlineSmall
+                                                              ?.fontSize ??
+                                                          26) *
+                                                      ResponsiveUtils
+                                                          .responsiveFontScale(
+                                                              context),
+                                                ),
                                             border: InputBorder.none,
                                             contentPadding: EdgeInsets.zero,
                                             isDense: true,
@@ -244,7 +316,8 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                                           onChanged: (value) {
                                             if (mounted) {
                                               setState(() {
-                                                _emailError = null; // Clear error when user types
+                                                _emailError =
+                                                    null; // Clear error when user types
                                               });
                                             }
                                           },
@@ -256,27 +329,48 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                               ),
                               // Let's go button
                               GestureDetector(
-                                onTap: authState.isLoading ? null : _handleSendOtp,
+                                onTap:
+                                    authState.isLoading ? null : _handleSendOtp,
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: ResponsiveUtils.responsiveSpacing(context, 12)),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal:
+                                          ResponsiveUtils.responsiveSpacing(
+                                              context, 12)),
                                   child: authState.isLoading
                                       ? SizedBox(
-                                          width: ResponsiveUtils.responsiveIconSize(context, 18),
-                                          height: ResponsiveUtils.responsiveIconSize(context, 18),
+                                          width: ResponsiveUtils
+                                              .responsiveIconSize(context, 18),
+                                          height: ResponsiveUtils
+                                              .responsiveIconSize(context, 18),
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            valueColor: AlwaysStoppedAnimation<Color>(
-                                              Theme.of(context).colorScheme.secondaryContainer,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                              Theme.of(context)
+                                                  .colorScheme
+                                                  .secondaryContainer,
                                             ),
                                           ),
                                         )
                                       : Text(
                                           'lets go!',
-                                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: Theme.of(context).colorScheme.secondaryContainer,
-                                            fontSize: (Theme.of(context).textTheme.labelLarge?.fontSize ?? 16) * ResponsiveUtils.responsiveFontScale(context),
-                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondaryContainer,
+                                                fontSize: (Theme.of(context)
+                                                            .textTheme
+                                                            .labelLarge
+                                                            ?.fontSize ??
+                                                        16) *
+                                                    ResponsiveUtils
+                                                        .responsiveFontScale(
+                                                            context),
+                                              ),
                                         ),
                                 ),
                               ),
@@ -287,7 +381,8 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                     ),
                   ),
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 26.761)),
+                SizedBox(
+                    height: ResponsiveUtils.responsiveSpacing(context, 26.761)),
               ],
             ),
           ),
@@ -295,7 +390,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       ),
     );
   }
-  
+
   Widget _buildPage1() {
     return Container(
       width: double.infinity,
@@ -314,7 +409,10 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             colors: [
               Colors.transparent,
               Colors.transparent,
-              Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.655),
+              Theme.of(context)
+                  .colorScheme
+                  .primaryContainer
+                  .withValues(alpha: 0.655),
               Theme.of(context).colorScheme.primaryContainer,
             ],
             stops: const [0.0, 0.657, 0.816, 1.0],
@@ -323,7 +421,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       ),
     );
   }
-  
+
   Widget _buildPage2() {
     return Container(
       width: double.infinity,
@@ -334,22 +432,22 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
           fit: BoxFit.cover,
         ),
       ),
-              child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                Theme.of(context).colorScheme.primaryContainer,
-              ],
-              stops: const [0.726, 1.0],
-            ),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.transparent,
+              Theme.of(context).colorScheme.primaryContainer,
+            ],
+            stops: const [0.726, 1.0],
           ),
         ),
+      ),
     );
   }
-  
+
   Widget _buildPage3() {
     return Container(
       width: double.infinity,
@@ -359,7 +457,9 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Theme.of(context).colorScheme.primaryContainer, // Purple-blue equivalent
+            Theme.of(context)
+                .colorScheme
+                .primaryContainer, // Purple-blue equivalent
             Theme.of(context).colorScheme.secondary, // Purple equivalent
             Theme.of(context).colorScheme.secondaryContainer, // Pink equivalent
             Theme.of(context).colorScheme.primaryContainer, // Dark at bottom
@@ -375,7 +475,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             colors: [
               Colors.transparent,
               Colors.transparent,
-              const Color(0xFF000000).withValues(alpha: 0.3),
+              Theme.of(context).colorScheme.scrim.withValues(alpha: 0.3),
             ],
             stops: const [0.0, 0.6, 1.0],
           ),
@@ -383,17 +483,17 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       ),
     );
   }
-  
+
   void _handleSendOtp() {
     if (_isDisposed) return;
-    
+
     // Dismiss keyboard
     FocusScope.of(context).unfocus();
-    
+
     // Custom email validation
     final email = _emailController.text.trim();
     final validationError = FormValidators.validateEmail(email);
-    
+
     if (validationError != null) {
       if (mounted) {
         setState(() {
@@ -402,26 +502,26 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       }
       return;
     }
-    
+
     // Clear any existing error
     if (mounted) {
       setState(() {
         _emailError = null;
       });
     }
-      
-      // Add timeout handling for send OTP operation
-      OtpProcessingService.withTimeout(
-        operation: ref.read(authControllerProvider.notifier).sendOtp(email),
-        timeout: AppDurations.timeout,
-        operationName: 'Send OTP',
-      ).catchError((error) {
-        if (mounted && !_isDisposed) {
-          // Handle timeout specifically
-          if (error is TimeoutException) {
-            // The controller will handle showing the timeout error message
-          }
+
+    // Add timeout handling for send OTP operation
+    OtpProcessingService.withTimeout(
+      operation: ref.read(authControllerProvider.notifier).sendOtp(email),
+      timeout: AppDurations.timeout,
+      operationName: 'Send OTP',
+    ).catchError((error) {
+      if (mounted && !_isDisposed) {
+        // Handle timeout specifically
+        if (error is TimeoutException) {
+          // The controller will handle showing the timeout error message
         }
-      });
+      }
+    });
   }
-} 
+}

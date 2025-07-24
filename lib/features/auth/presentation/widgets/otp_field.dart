@@ -32,14 +32,14 @@ class OtpField extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     final hasFocus = focusNode.hasFocus;
     final hasValue = controller.text.isNotEmpty;
-    
+
     return Expanded(
       child: Container(
         height: AppComponentHeights.inputFieldLarge,
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         child: Focus(
           onKeyEvent: (FocusNode node, KeyEvent event) {
-            if (event is KeyDownEvent && 
+            if (event is KeyDownEvent &&
                 event.logicalKey == LogicalKeyboardKey.backspace) {
               return _handleBackspaceKey();
             }
@@ -52,21 +52,28 @@ class OtpField extends ConsumerWidget {
             textAlign: TextAlign.center,
             maxLength: 1,
             enabled: !authState.isLoading,
-            textInputAction: index == 5 ? TextInputAction.done : TextInputAction.next,
+            textInputAction:
+                index == 5 ? TextInputAction.done : TextInputAction.next,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: authState.isLoading 
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
-                  : Theme.of(context).colorScheme.primary,
-            ),
+                  fontWeight: FontWeight.bold,
+                  color: authState.isLoading
+                      ? Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.5)
+                      : Theme.of(context).colorScheme.primary,
+                ),
             decoration: InputDecoration(
               counterText: '',
               border: OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
-                  color: hasValue 
+                  color: hasValue
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                      : Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.3),
                   width: hasValue ? 2 : 1,
                 ),
               ),
@@ -80,16 +87,22 @@ class OtpField extends ConsumerWidget {
               enabledBorder: OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
-                  color: hasValue 
+                  color: hasValue
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                      : Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.3),
                   width: hasValue ? 2 : 1,
                 ),
               ),
               disabledBorder: OutlineInputBorder(
                 borderRadius: AppBorderRadii.medium,
                 borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
@@ -111,7 +124,8 @@ class OtpField extends ConsumerWidget {
                 horizontal: AppSpacing.sm,
                 vertical: AppSpacing.sm,
               ),
-              fillColor: _getFillColor(context, hasFocus, hasValue, authState.isLoading),
+              fillColor: _getFillColor(
+                  context, hasFocus, hasValue, authState.isLoading),
               filled: true, // Always fill to match Figma design
               semanticCounterText: AppStrings.otpFieldAccessibility,
             ),
@@ -127,7 +141,7 @@ class OtpField extends ConsumerWidget {
       ),
     );
   }
-  
+
   KeyEventResult _handleBackspaceKey() {
     if (controller.text.isEmpty && index > 0) {
       onBackspace(index);
@@ -135,21 +149,22 @@ class OtpField extends ConsumerWidget {
     }
     return KeyEventResult.ignored;
   }
-  
-  Color? _getFillColor(BuildContext context, bool hasFocus, bool hasValue, bool isLoading) {
+
+  Color? _getFillColor(
+      BuildContext context, bool hasFocus, bool hasValue, bool isLoading) {
     // Use auth theme colors for input fill
     if (isLoading) {
       return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.3);
     }
-    
+
     if (hasFocus) {
       return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.4);
     }
-    
+
     if (hasValue) {
       return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.4);
     }
-    
+
     // Default state
     return Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.25);
   }

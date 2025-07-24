@@ -26,11 +26,11 @@ class ClimbingMetricsController extends _$ClimbingMetricsController {
 
   Future<void> getClimbingMetrics(String userId) async {
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       final usecase = ref.read(getClimbingMetricsUsecaseProvider);
       final result = await usecase(userId);
-      
+
       result.fold(
         (failure) {
           state = state.copyWith(
@@ -67,34 +67,40 @@ class ClimbingMetricsController extends _$ClimbingMetricsController {
     String? sportClimbingGrade,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       // Convert to metric if needed
       double finalWeight = currentMetrics.weightKg;
       double finalHeight = currentMetrics.heightCm;
-      
+
       if (weight != null) {
-        finalWeight = (isWeightMetric ?? true) ? weight : UnitConversionService.lbsToKg(weight);
+        finalWeight = (isWeightMetric ?? true)
+            ? weight
+            : UnitConversionService.lbsToKg(weight);
       }
-      
+
       if (height != null) {
-        finalHeight = (isHeightMetric ?? true) ? height : UnitConversionService.inchesToCm(height);
+        finalHeight = (isHeightMetric ?? true)
+            ? height
+            : UnitConversionService.inchesToCm(height);
       }
-      
+
       final updatedMetrics = currentMetrics.copyWith(
         gender: gender ?? currentMetrics.gender,
         weightKg: finalWeight,
         heightCm: finalHeight,
         boulderingScale: boulderingScale ?? currentMetrics.boulderingScale,
         boulderingGrade: boulderingGrade ?? currentMetrics.boulderingGrade,
-        sportClimbingScale: sportClimbingScale ?? currentMetrics.sportClimbingScale,
-        sportClimbingGrade: sportClimbingGrade ?? currentMetrics.sportClimbingGrade,
+        sportClimbingScale:
+            sportClimbingScale ?? currentMetrics.sportClimbingScale,
+        sportClimbingGrade:
+            sportClimbingGrade ?? currentMetrics.sportClimbingGrade,
         updatedAt: DateTime.now(),
       );
-      
+
       final repository = ref.read(climbingMetricsRepositoryProvider);
       final result = await repository.updateClimbingMetrics(updatedMetrics);
-      
+
       result.fold(
         (failure) {
           state = state.copyWith(

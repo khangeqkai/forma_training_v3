@@ -23,14 +23,15 @@ class ClimbingGradePickerWidget extends StatefulWidget {
   });
 
   @override
-  State<ClimbingGradePickerWidget> createState() => _ClimbingGradePickerWidgetState();
+  State<ClimbingGradePickerWidget> createState() =>
+      _ClimbingGradePickerWidgetState();
 }
 
 class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
   // Current selections
   String? _selectedScale;
   String? _selectedGrade;
-  
+
   // Available options
   List<String> _availableScales = [];
   List<String> _availableGrades = [];
@@ -56,7 +57,7 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
 
   void _updateAvailableScales() {
     _availableScales = widget.scaleData.keys.toList();
-    
+
     if (widget.allowUnknown) {
       // Add "I don't know" option first if not already present
       const unknownOption = "I don't know";
@@ -64,7 +65,7 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
         _availableScales.insert(0, unknownOption);
       }
     }
-    
+
     // Reset grade when scales change
     _availableGrades = [];
     _selectedGrade = null;
@@ -72,17 +73,19 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
 
   void _initializeScaleAndGrade() {
     // Set initial scale
-    if (widget.initialScale != null && _availableScales.contains(widget.initialScale)) {
+    if (widget.initialScale != null &&
+        _availableScales.contains(widget.initialScale)) {
       _selectedScale = widget.initialScale;
     } else if (_availableScales.isNotEmpty) {
       _selectedScale = _availableScales.first;
     }
-    
+
     // Update available grades
     _updateAvailableGrades();
-    
+
     // Set initial grade
-    if (widget.initialGrade != null && _availableGrades.contains(widget.initialGrade)) {
+    if (widget.initialGrade != null &&
+        _availableGrades.contains(widget.initialGrade)) {
       _selectedGrade = widget.initialGrade;
     } else if (_availableGrades.isNotEmpty) {
       _selectedGrade = _availableGrades.first;
@@ -94,7 +97,7 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
       _availableGrades = widget.allowUnknown ? ["I don't know"] : [];
     } else {
       _availableGrades = widget.scaleData[_selectedScale] ?? [];
-      
+
       if (widget.allowUnknown) {
         // Add "I don't know" option first if not already present
         const unknownOption = "I don't know";
@@ -103,20 +106,23 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
         }
       }
     }
-    
+
     // Reset selected grade if it's not in available grades
     if (_selectedGrade != null && !_availableGrades.contains(_selectedGrade)) {
-      _selectedGrade = _availableGrades.isNotEmpty ? _availableGrades.first : null;
+      _selectedGrade =
+          _availableGrades.isNotEmpty ? _availableGrades.first : null;
     }
   }
 
   FixedExtentScrollController _createScaleController() {
-    final index = _selectedScale != null ? _availableScales.indexOf(_selectedScale!) : 0;
+    final index =
+        _selectedScale != null ? _availableScales.indexOf(_selectedScale!) : 0;
     return FixedExtentScrollController(initialItem: index >= 0 ? index : 0);
   }
 
   FixedExtentScrollController _createGradeController() {
-    final index = _selectedGrade != null ? _availableGrades.indexOf(_selectedGrade!) : 0;
+    final index =
+        _selectedGrade != null ? _availableGrades.indexOf(_selectedGrade!) : 0;
     return FixedExtentScrollController(initialItem: index >= 0 ? index : 0);
   }
 
@@ -143,7 +149,7 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     if (widget.scaleData.isEmpty) {
       return Container(
         height: 120,
@@ -185,7 +191,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                     ),
                   )
                 : CupertinoPicker(
-                    key: ValueKey('scale_${widget.scaleData.keys.join('_')}_${_availableScales.length}'),
+                    key: ValueKey(
+                        'scale_${widget.scaleData.keys.join('_')}_${_availableScales.length}'),
                     scrollController: _createScaleController(),
                     itemExtent: 40,
                     onSelectedItemChanged: _onScaleChanged,
@@ -202,14 +209,14 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                     }).toList(),
                   ),
           ),
-          
+
           // Divider
           Container(
             width: 1,
             height: 80,
             color: colorScheme.outline.withValues(alpha: 0.3),
           ),
-          
+
           // Grade Column
           Expanded(
             flex: 2,
@@ -224,7 +231,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                     ),
                   )
                 : CupertinoPicker(
-                    key: ValueKey('grade_${_selectedScale}_${_availableGrades.length}'),
+                    key: ValueKey(
+                        'grade_${_selectedScale}_${_availableGrades.length}'),
                     scrollController: _createGradeController(),
                     itemExtent: 40,
                     onSelectedItemChanged: _onGradeChanged,

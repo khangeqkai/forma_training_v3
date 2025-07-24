@@ -6,25 +6,26 @@ import '../entities/discovered_characteristic_entity.dart';
 abstract class BleTestingRepository {
   /// Initialize testing session with a connected device
   Future<void> initializeWithDevice(String deviceId);
-  
+
   /// Read a characteristic by UUID
   Future<BleOperationResult> readCharacteristic(String uuid);
-  
+
   /// Write to a characteristic by UUID
   Future<BleOperationResult> writeCharacteristic(String uuid, String value);
-  
+
   /// Get available characteristics for the connected device
   Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics();
-  
+
   /// Check if a characteristic is available on the connected device
   Future<bool> isCharacteristicAvailable(String uuid);
-  
+
   /// Get the actual capabilities of a characteristic from the device
   Future<Map<String, bool>> getCharacteristicCapabilities(String uuid);
-  
+
   /// Discover all available characteristics on the connected device
-  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(String deviceId);
-  
+  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(
+      String deviceId);
+
   /// Cleanup testing session
   Future<void> cleanup();
 }

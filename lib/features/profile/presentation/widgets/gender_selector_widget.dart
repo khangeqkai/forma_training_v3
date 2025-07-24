@@ -47,20 +47,20 @@ class GenderSelectorWidget extends StatelessWidget {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final isSelected = selectedGender == gender;
-    
+
     return GestureDetector(
       onTap: () => onGenderChanged(gender),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? colorScheme.primaryContainer 
+          color: isSelected
+              ? colorScheme.primaryContainer
               : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected 
-                ? colorScheme.primary 
+            color: isSelected
+                ? colorScheme.primary
                 : colorScheme.outline.withValues(alpha: 0.5),
             width: isSelected ? 2 : 1,
           ),
@@ -69,8 +69,8 @@ class GenderSelectorWidget extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: isSelected 
-                  ? colorScheme.onPrimaryContainer 
+              color: isSelected
+                  ? colorScheme.onPrimaryContainer
                   : colorScheme.onSurfaceVariant,
               size: 24,
             ),
@@ -78,11 +78,12 @@ class GenderSelectorWidget extends StatelessWidget {
             Text(
               label,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: isSelected 
-                    ? colorScheme.onPrimaryContainer 
-                    : colorScheme.onSurfaceVariant,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
+                    color: isSelected
+                        ? colorScheme.onPrimaryContainer
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                  ),
             ),
             const Spacer(),
             if (isSelected)

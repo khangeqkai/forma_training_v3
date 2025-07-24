@@ -12,60 +12,75 @@ class BleConnectionService {
   Future<void> initializeWithDevice(String deviceId) async {
     try {
       _connectedDevice = _getConnectedBluetoothDevice(deviceId);
-      
+
       if (_connectedDevice == null) {
         throw Exception('Device $deviceId not found in connected devices');
       }
-      
+
       if (!_connectedDevice!.isConnected) {
         throw Exception('Device $deviceId is not connected');
       }
-      
+
       await _discoverAllCharacteristics();
-      
     } catch (e) {
       throw Exception('Failed to initialize connection: ${e.toString()}');
     }
   }
 
   /// Discover all available characteristics on the connected device
-  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(String deviceId) async {
-    if (_connectedDevice == null || _connectedDevice!.remoteId.toString() != deviceId) {
+  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(
+      String deviceId) async {
+    if (_connectedDevice == null ||
+        _connectedDevice!.remoteId.toString() != deviceId) {
       throw Exception('Device $deviceId not connected or not initialized');
     }
-    
+
     final discoveredCharacteristics = <DiscoveredCharacteristicEntity>[];
-    
+
     try {
       final services = await _connectedDevice!.discoverServices();
-      
+
       for (final service in services) {
         final serviceUuid = service.serviceUuid.toString().toUpperCase();
-        
+
         for (final characteristic in service.characteristics) {
-          final charUuid = characteristic.characteristicUuid.toString().toUpperCase();
-          
+          final charUuid =
+              characteristic.characteristicUuid.toString().toUpperCase();
+
           final properties = <CharacteristicProperty>[];
-          if (characteristic.properties.read) properties.add(const CharacteristicProperty.read());
-          if (characteristic.properties.write) properties.add(const CharacteristicProperty.write());
-          if (characteristic.properties.writeWithoutResponse) properties.add(const CharacteristicProperty.writeWithoutResponse());
-          if (characteristic.properties.notify) properties.add(const CharacteristicProperty.notify());
-          if (characteristic.properties.indicate) properties.add(const CharacteristicProperty.indicate());
-          if (characteristic.properties.broadcast) properties.add(const CharacteristicProperty.broadcast());
-          if (characteristic.properties.extendedProperties) properties.add(const CharacteristicProperty.extendedProperties());
-          
+          if (characteristic.properties.read) {
+            properties.add(const CharacteristicProperty.read());
+          }
+          if (characteristic.properties.write) {
+            properties.add(const CharacteristicProperty.write());
+          }
+          if (characteristic.properties.writeWithoutResponse) {
+            properties.add(const CharacteristicProperty.writeWithoutResponse());
+          }
+          if (characteristic.properties.notify) {
+            properties.add(const CharacteristicProperty.notify());
+          }
+          if (characteristic.properties.indicate) {
+            properties.add(const CharacteristicProperty.indicate());
+          }
+          if (characteristic.properties.broadcast) {
+            properties.add(const CharacteristicProperty.broadcast());
+          }
+          if (characteristic.properties.extendedProperties) {
+            properties.add(const CharacteristicProperty.extendedProperties());
+          }
+
           final discoveredChar = DiscoveredCharacteristicEntity(
             uuid: charUuid,
             serviceUuid: serviceUuid,
             properties: properties,
           );
-          
+
           discoveredCharacteristics.add(discoveredChar);
         }
       }
-      
+
       return discoveredCharacteristics;
-      
     } catch (e) {
       throw Exception('Failed to discover device characteristics: $e');
     }
@@ -82,11 +97,13 @@ class BleConnectionService {
     if (characteristic == null) {
       return {'read': false, 'write': false, 'notify': false};
     }
-    
+
     return {
       'read': characteristic.properties.read,
-      'write': characteristic.properties.write || characteristic.properties.writeWithoutResponse,
-      'notify': characteristic.properties.notify || characteristic.properties.indicate,
+      'write': characteristic.properties.write ||
+          characteristic.properties.writeWithoutResponse,
+      'notify': characteristic.properties.notify ||
+          characteristic.properties.indicate,
     };
   }
 
@@ -108,17 +125,16 @@ class BleConnectionService {
   Future<void> reconnectToFormaDevice() async {
     try {
       final connectedDevices = FlutterBluePlus.connectedDevices;
-      
+
       for (final device in connectedDevices) {
         if (device.platformName.startsWith(BleConstants.formaDevicePrefix)) {
           _connectedDevice = device;
-          
+
           await _discoverAllCharacteristics();
-          
+
           return;
         }
       }
-      
     } catch (e) {
       // Silently fail
     }
@@ -135,11 +151,11 @@ class BleConnectionService {
   /// Discover all available characteristics on the device
   Future<void> _discoverAllCharacteristics() async {
     if (_connectedDevice == null) return;
-    
+
     final services = await _connectedDevice!.discoverServices();
-    
+
     _characteristics.clear();
-    
+
     for (final service in services) {
       for (final characteristic in service.characteristics) {
         final uuid = characteristic.characteristicUuid.toString().toUpperCase();
@@ -152,23 +168,22 @@ class BleConnectionService {
   BluetoothDevice? _getConnectedBluetoothDevice(String deviceId) {
     try {
       final connectedDevices = FlutterBluePlus.connectedDevices;
-      
+
       for (final device in connectedDevices) {
         final currentDeviceId = device.remoteId.toString();
-        
+
         if (currentDeviceId == deviceId) {
           return device;
         }
       }
-      
+
       final fallbackDevice = BluetoothDevice.fromId(deviceId);
-      
+
       if (fallbackDevice.isConnected) {
         return fallbackDevice;
       }
-      
+
       return null;
-      
     } catch (e) {
       return null;
     }

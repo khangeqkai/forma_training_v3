@@ -37,13 +37,14 @@ class GestureVisualizationWidget extends StatelessWidget {
                 Text(
                   'Gesture Detection',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const Spacer(),
                 // Live gesture indicator
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: isGestureActive
                         ? Theme.of(context).colorScheme.error
@@ -64,11 +65,13 @@ class GestureVisualizationWidget extends StatelessWidget {
                       Text(
                         isGestureActive ? 'ACTIVE' : 'IDLE',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: isGestureActive
-                              ? Theme.of(context).colorScheme.onError
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.bold,
-                        ),
+                              color: isGestureActive
+                                  ? Theme.of(context).colorScheme.onError
+                                  : Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                     ],
                   ),
@@ -76,7 +79,7 @@ class GestureVisualizationWidget extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            
+
             // Gesture Statistics
             Row(
               children: [
@@ -99,7 +102,7 @@ class GestureVisualizationWidget extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             // Last gesture time
             if (lastGestureTime != null) ...[
               Row(
@@ -123,15 +126,15 @@ class GestureVisualizationWidget extends StatelessWidget {
                 ],
               ),
             ],
-            
+
             // Recent gesture events timeline
             if (recentEvents.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(
                 'Recent Gesture Events',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                      fontWeight: FontWeight.w600,
+                    ),
               ),
               const SizedBox(height: 8),
               Container(
@@ -145,13 +148,16 @@ class GestureVisualizationWidget extends StatelessWidget {
                 child: _buildGestureTimeline(context, recentEvents),
               ),
             ],
-            
+
             // Gesture detection help
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primaryContainer
+                    .withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
@@ -167,8 +173,10 @@ class GestureVisualizationWidget extends StatelessWidget {
                       'Perform flip gestures (rapid rotation) to test detection. '
                       'Minimum 1800°/sec rotation required.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      ),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                          ),
                     ),
                   ),
                 ],
@@ -180,7 +188,8 @@ class GestureVisualizationWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildGestureStatItem(BuildContext context, String label, String value, IconData icon) {
+  Widget _buildGestureStatItem(
+      BuildContext context, String label, String value, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -198,16 +207,16 @@ class GestureVisualizationWidget extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              fontFamily: 'monospace',
-            ),
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
           ),
         ],
       ),
@@ -220,14 +229,14 @@ class GestureVisualizationWidget extends StatelessWidget {
         child: Text(
           'No recent gestures',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
         ),
       );
     }
 
     final now = DateTime.now();
-    
+
     return ListView.builder(
       scrollDirection: Axis.horizontal,
       reverse: true, // Show most recent first
@@ -235,7 +244,7 @@ class GestureVisualizationWidget extends StatelessWidget {
       itemBuilder: (context, index) {
         final event = events[events.length - 1 - index]; // Reverse order
         final secondsAgo = now.difference(event).inSeconds;
-        
+
         return Container(
           margin: const EdgeInsets.only(right: 4),
           child: Column(
@@ -253,9 +262,9 @@ class GestureVisualizationWidget extends StatelessWidget {
               Text(
                 '${secondsAgo}s',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 10,
-                ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 10,
+                    ),
               ),
             ],
           ),
@@ -266,7 +275,7 @@ class GestureVisualizationWidget extends StatelessWidget {
 
   String _formatTime(DateTime dateTime) {
     return '${dateTime.hour.toString().padLeft(2, '0')}:'
-           '${dateTime.minute.toString().padLeft(2, '0')}:'
-           '${dateTime.second.toString().padLeft(2, '0')}';
+        '${dateTime.minute.toString().padLeft(2, '0')}:'
+        '${dateTime.second.toString().padLeft(2, '0')}';
   }
 }

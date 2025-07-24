@@ -7,7 +7,7 @@ import '../datasources/ble_testing_datasource.dart';
 /// Delegates to BLE testing data source for actual bluetooth operations
 class BleTestingRepositoryImpl implements BleTestingRepository {
   final BleTestingDataSource _dataSource;
-  
+
   const BleTestingRepositoryImpl(this._dataSource);
 
   @override
@@ -21,12 +21,14 @@ class BleTestingRepositoryImpl implements BleTestingRepository {
   }
 
   @override
-  Future<BleOperationResult> writeCharacteristic(String uuid, String value) async {
+  Future<BleOperationResult> writeCharacteristic(
+      String uuid, String value) async {
     return await _dataSource.writeCharacteristic(uuid, value);
   }
 
   @override
-  Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics() async {
+  Future<Map<String, Map<String, dynamic>>>
+      getAvailableCharacteristics() async {
     return await _dataSource.getAvailableCharacteristics();
   }
 
@@ -41,7 +43,8 @@ class BleTestingRepositoryImpl implements BleTestingRepository {
   }
 
   @override
-  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(String deviceId) async {
+  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(
+      String deviceId) async {
     return await _dataSource.discoverCharacteristics(deviceId);
   }
 

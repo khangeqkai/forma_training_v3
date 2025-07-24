@@ -33,7 +33,8 @@ ClimbingMetricsRepository climbingMetricsRepository(Ref ref) {
 // Use cases
 @riverpod
 CreateClimbingMetricsUsecase createClimbingMetricsUsecase(Ref ref) {
-  return CreateClimbingMetricsUsecase(ref.read(climbingMetricsRepositoryProvider));
+  return CreateClimbingMetricsUsecase(
+      ref.read(climbingMetricsRepositoryProvider));
 }
 
 @riverpod

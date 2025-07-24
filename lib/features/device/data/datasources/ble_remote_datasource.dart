@@ -11,7 +11,7 @@ abstract class BleRemoteDataSource {
     Duration? timeout,
     List<String>? serviceUuids,
   });
-  
+
   Future<void> connectToDevice(String deviceId);
   Future<void> disconnectDevice(String deviceId);
   Stream<BleDeviceModel> watchConnectionState(String deviceId);
@@ -46,7 +46,7 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
   Future<void> connectToDevice(String deviceId) async {
     // Stop scanning before connecting
     await _scanner.stopScan();
-    
+
     await _connectionManager.connectToDevice(deviceId);
   }
 
@@ -95,14 +95,16 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
     try {
       final connectedDevices = FlutterBluePlus.connectedDevices;
       final deviceModels = <BleDeviceModel>[];
-      
+
       for (final device in connectedDevices) {
-        final deviceName = device.platformName.isNotEmpty ? device.platformName : 'Unknown Device';
-        
+        final deviceName = device.platformName.isNotEmpty
+            ? device.platformName
+            : 'Unknown Device';
+
         // Only return Forma devices
         if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
           final deviceId = device.remoteId.toString();
-          
+
           deviceModels.add(BleDeviceModel(
             id: deviceId,
             name: deviceName,
@@ -115,9 +117,8 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
           ));
         }
       }
-      
+
       return deviceModels;
-      
     } catch (e) {
       return [];
     }
@@ -127,7 +128,6 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
   Future<void> stopScan() async {
     await _scanner.stopScan();
   }
-
 
   void dispose() {
     _scanner.dispose();

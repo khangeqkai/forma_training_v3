@@ -12,7 +12,7 @@ class TrainingStatisticsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = trainingState.currentSession!.statistics;
-    
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -29,23 +29,25 @@ class TrainingStatisticsWidget extends StatelessWidget {
                 Text(
                   'Session Statistics',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            
             Row(
               children: [
                 Expanded(
-                  child: _buildStatItem(context, 'Min', stats.min.toStringAsFixed(2)),
+                  child: _buildStatItem(
+                      context, 'Min', stats.min.toStringAsFixed(2)),
                 ),
                 Expanded(
-                  child: _buildStatItem(context, 'Max', stats.max.toStringAsFixed(2)),
+                  child: _buildStatItem(
+                      context, 'Max', stats.max.toStringAsFixed(2)),
                 ),
                 Expanded(
-                  child: _buildStatItem(context, 'Avg', stats.average.toStringAsFixed(2)),
+                  child: _buildStatItem(
+                      context, 'Avg', stats.average.toStringAsFixed(2)),
                 ),
               ],
             ),
@@ -53,13 +55,16 @@ class TrainingStatisticsWidget extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _buildStatItem(context, 'Gestures', stats.gestureEventCount.toString()),
+                  child: _buildStatItem(
+                      context, 'Gestures', stats.gestureEventCount.toString()),
                 ),
                 Expanded(
-                  child: _buildStatItem(context, 'G/Min', stats.gestureRate.toStringAsFixed(1)),
+                  child: _buildStatItem(
+                      context, 'G/Min', stats.gestureRate.toStringAsFixed(1)),
                 ),
                 Expanded(
-                  child: _buildStatItem(context, 'Samples', stats.sampleCount.toString()),
+                  child: _buildStatItem(
+                      context, 'Samples', stats.sampleCount.toString()),
                 ),
               ],
             ),
@@ -81,16 +86,16 @@ class TrainingStatisticsWidget extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              fontFamily: 'monospace',
-            ),
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
           ),
         ],
       ),

@@ -9,19 +9,19 @@ class TrainingDataProcessor {
       if (data.length < 6) {
         return {'error': 'Invalid data length: ${data.length}'};
       }
-      
+
       // Parse 6-byte data format
       final byteData = ByteData.sublistView(data);
-      
+
       // Extract hall sensor data (first 4 bytes as float32)
       final hallSensorValue = byteData.getFloat32(0, Endian.little);
-      
+
       // Extract gesture state (byte 4)
       final gestureState = data[4];
-      
+
       // Extract button state (byte 5)
       final buttonState = data[5];
-      
+
       final processedData = {
         'hall_sensor': hallSensorValue,
         'gesture_state': gestureState,
@@ -29,32 +29,32 @@ class TrainingDataProcessor {
         'timestamp': DateTime.now().millisecondsSinceEpoch,
         'raw_data': data.toList(),
       };
-      
+
       return processedData;
-      
     } catch (e) {
       return {'error': 'Processing failed: $e'};
     }
   }
-  
+
   /// Update data buffer with new values
-  List<double> updateDataBuffer(List<double> buffer, double newValue, {int maxSize = 100}) {
+  List<double> updateDataBuffer(List<double> buffer, double newValue,
+      {int maxSize = 100}) {
     final updatedBuffer = List<double>.from(buffer);
     updatedBuffer.add(newValue);
-    
+
     // Keep buffer size manageable
     if (updatedBuffer.length > maxSize) {
       updatedBuffer.removeRange(0, updatedBuffer.length - maxSize);
     }
-    
+
     return updatedBuffer;
   }
-  
+
   /// Detect gesture changes
   bool isGestureChanged(int currentGesture, int previousGesture) {
     return currentGesture != previousGesture;
   }
-  
+
   /// Get gesture name from state
   String getGestureName(int gestureState) {
     switch (gestureState) {
@@ -70,8 +70,7 @@ class TrainingDataProcessor {
         return 'Unknown ($gestureState)';
     }
   }
-  
-  
+
   /// Calculate data statistics
   Map<String, dynamic> calculateDataStats(List<double> buffer) {
     if (buffer.isEmpty) {
@@ -82,11 +81,11 @@ class TrainingDataProcessor {
         'average': 0.0,
       };
     }
-    
+
     final min = buffer.reduce((a, b) => a < b ? a : b);
     final max = buffer.reduce((a, b) => a > b ? a : b);
     final average = buffer.reduce((a, b) => a + b) / buffer.length;
-    
+
     return {
       'count': buffer.length,
       'min': min,

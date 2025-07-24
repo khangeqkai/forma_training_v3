@@ -44,9 +44,11 @@ Widget _getStatusIcon(SyncStatus status) {
     // The error message is verbose, could be replaced with something
     // more user-friendly
     if (!status.connected) {
-      return _makeIcon(status.anyError?.toString() ?? 'Connection error', Icons.cloud_off);
+      return _makeIcon(
+          status.anyError?.toString() ?? 'Connection error', Icons.cloud_off);
     } else {
-      return _makeIcon(status.anyError?.toString() ?? 'Sync error', Icons.sync_problem);
+      return _makeIcon(
+          status.anyError?.toString() ?? 'Sync error', Icons.sync_problem);
     }
   } else if (status.connecting) {
     return _makeIcon('Connecting', Icons.cloud_sync_outlined);

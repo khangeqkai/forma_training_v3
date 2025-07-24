@@ -37,14 +37,24 @@ class DeviceSettingsPage extends ConsumerWidget {
                       children: [
                         Text(
                           AppStrings.deviceSettings,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: (Theme.of(context)
+                                            .textTheme
+                                            .headlineMedium
+                                            ?.fontSize ??
+                                        28) *
+                                    ResponsiveUtils.responsiveFontScale(
+                                        context),
+                              ),
                         ),
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16)),
+                        SizedBox(
+                            height:
+                                ResponsiveUtils.responsiveSpacing(context, 16)),
                         const TabBar(
                           tabs: [
                             Tab(

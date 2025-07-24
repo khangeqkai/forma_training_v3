@@ -16,7 +16,8 @@ class ClimbingMetricsRepositoryImpl implements ClimbingMetricsRepository {
   });
 
   @override
-  Future<Either<Failure, ClimbingMetricsEntity>> createClimbingMetrics(ClimbingMetricsEntity metrics) async {
+  Future<Either<Failure, ClimbingMetricsEntity>> createClimbingMetrics(
+      ClimbingMetricsEntity metrics) async {
     try {
       final model = ClimbingMetricsModelX.fromEntity(metrics);
       // Use local data source for offline-first approach
@@ -34,14 +35,15 @@ class ClimbingMetricsRepositoryImpl implements ClimbingMetricsRepository {
   }
 
   @override
-  Future<Either<Failure, ClimbingMetricsEntity>> getClimbingMetrics(String userId) async {
+  Future<Either<Failure, ClimbingMetricsEntity>> getClimbingMetrics(
+      String userId) async {
     try {
       // Try local data source first for offline-first approach
       final localResult = await localDataSource.getClimbingMetrics(userId);
       if (localResult != null) {
         return Right(localResult.toEntity());
       }
-      
+
       // If not found locally, try remote data source (e.g., after sign-in when local DB was cleared)
       try {
         final remoteResult = await remoteDataSource.getClimbingMetrics(userId);
@@ -57,7 +59,7 @@ class ClimbingMetricsRepositoryImpl implements ClimbingMetricsRepository {
       } catch (e) {
         // Continue to return metrics not found instead of throwing
       }
-      
+
       return const Left(NetworkFailure(
         'Climbing metrics not found. Please complete profile setup first.',
         'climbing_metrics_not_found',
@@ -73,7 +75,8 @@ class ClimbingMetricsRepositoryImpl implements ClimbingMetricsRepository {
   }
 
   @override
-  Future<Either<Failure, ClimbingMetricsEntity>> updateClimbingMetrics(ClimbingMetricsEntity metrics) async {
+  Future<Either<Failure, ClimbingMetricsEntity>> updateClimbingMetrics(
+      ClimbingMetricsEntity metrics) async {
     try {
       final model = ClimbingMetricsModelX.fromEntity(metrics);
       // Use local data source for offline-first approach
@@ -108,11 +111,12 @@ class ClimbingMetricsRepositoryImpl implements ClimbingMetricsRepository {
   }
 
   /// Upsert climbing metrics locally to avoid conflicts when syncing from remote
-  Future<void> _upsertClimbingMetricsLocally(ClimbingMetricsModel metrics) async {
+  Future<void> _upsertClimbingMetricsLocally(
+      ClimbingMetricsModel metrics) async {
     try {
       // Check if climbing metrics already exist locally
       final existing = await localDataSource.getClimbingMetrics(metrics.userId);
-      
+
       if (existing != null) {
         // Metrics exist, update them
         await localDataSource.updateClimbingMetrics(metrics);

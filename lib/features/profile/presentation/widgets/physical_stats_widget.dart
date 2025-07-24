@@ -26,7 +26,8 @@ class PhysicalStatsWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<PhysicalStatsWidget> createState() => _PhysicalStatsWidgetState();
+  ConsumerState<PhysicalStatsWidget> createState() =>
+      _PhysicalStatsWidgetState();
 }
 
 class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
@@ -46,7 +47,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
     // Initialize with provided values or defaults
     _currentWeight = widget.initialWeight ?? AppDefaults.weightKg;
     _currentHeight = widget.initialHeight ?? AppDefaults.heightCm;
-    
+
     // Set initial metric state and update display
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final profileState = ref.read(profileControllerProvider);
@@ -110,22 +111,24 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         if (value == null || value.isEmpty) {
           return 'Weight is required';
         }
-        
+
         final inputWeight = double.tryParse(value);
         if (inputWeight == null) {
           return 'Please enter a valid weight';
         }
-        
+
         // Convert to kg for centralized validation
-        final weightKg = isMetric ? inputWeight : UnitConversionService.lbsToKg(inputWeight);
+        final weightKg =
+            isMetric ? inputWeight : UnitConversionService.lbsToKg(inputWeight);
         return FormValidators.validateWeight(weightKg.toString());
       },
       onChanged: (value) {
         if (_isUpdatingControllers) return;
-        
+
         final weight = double.tryParse(value);
         if (weight != null) {
-          _currentWeight = isMetric ? weight : UnitConversionService.lbsToKg(weight);
+          _currentWeight =
+              isMetric ? weight : UnitConversionService.lbsToKg(weight);
           widget.onWeightChanged(_currentWeight);
         }
       },
@@ -153,18 +156,18 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
           if (value == null || value.isEmpty) {
             return 'Height is required';
           }
-          
+
           final height = double.tryParse(value);
           if (height == null) {
             return 'Please enter a valid height';
           }
-          
+
           // Height is already in cm for metric, use centralized validation
           return FormValidators.validateHeight(height.toString());
         },
         onChanged: (value) {
           if (_isUpdatingControllers) return;
-          
+
           final height = double.tryParse(value);
           if (height != null) {
             _currentHeight = height;
@@ -179,8 +182,8 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
           Text(
             AppStrings.height,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           AppSizedBox.heightSm,
           Row(
@@ -251,7 +254,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
 
   void _updateDisplayValues() {
     _isUpdatingControllers = true;
-    
+
     final profileState = ref.read(profileControllerProvider);
     final isMetric = profileState.isMetricUnits;
 
@@ -259,7 +262,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
       // Only update if controller text differs from expected value
       final expectedWeight = _currentWeight.toStringAsFixed(1);
       final expectedHeight = _currentHeight.toStringAsFixed(0);
-      
+
       if (_weightController.text != expectedWeight) {
         _weightController.text = expectedWeight;
       }
@@ -269,15 +272,15 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
     } else {
       final weightLbs = UnitConversionService.kgToLbs(_currentWeight);
       final expectedWeight = weightLbs.toStringAsFixed(1);
-      
+
       if (_weightController.text != expectedWeight) {
         _weightController.text = expectedWeight;
       }
-      
+
       final imperial = UnitConversionService.cmToFeetAndInches(_currentHeight);
       final expectedFeet = imperial.feet.toString();
       final expectedInches = imperial.inches.toString();
-      
+
       if (_feetController.text != expectedFeet) {
         _feetController.text = expectedFeet;
       }
@@ -285,7 +288,7 @@ class _PhysicalStatsWidgetState extends ConsumerState<PhysicalStatsWidget> {
         _inchesController.text = expectedInches;
       }
     }
-    
+
     _isUpdatingControllers = false;
   }
 

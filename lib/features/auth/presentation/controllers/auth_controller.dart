@@ -21,39 +21,39 @@ class AuthController extends _$AuthController {
   late final VerifyOtpUsecase _verifyOtpUsecase;
   late final SignOutUsecase _signOutUsecase;
   final OtpCountdownManager _countdownManager = OtpCountdownManager();
-  
+
   @override
   AuthState build() {
     _initUseCases();
     return const AuthState();
   }
-  
+
   void _initUseCases() {
     final repository = ref.read(authRepositoryProvider);
     _sendOtpUsecase = SendOtpUsecase(repository);
     _verifyOtpUsecase = VerifyOtpUsecase(repository);
     _signOutUsecase = SignOutUsecase(repository);
   }
-  
+
   Future<void> sendOtp(String email) async {
     // Check if user is rate limited
     if (AuthRateLimiter.isRateLimited(state)) {
       final waitTime = AuthRateLimiter.getRateLimitWaitTime(state);
-      
+
       state = state.copyWith(
         isLoading: false,
         error: 'Too many attempts. Please wait $waitTime before trying again',
       );
       return;
     }
-    
+
     state = state.copyWith(
-      isLoading: true, 
-      error: null, 
+      isLoading: true,
+      error: null,
       email: email,
       failedOtpAttempts: 0, // Reset OTP attempts on new email
     );
-    
+
     try {
       // Execute with timeout handling
       final result = await NetworkService.withTimeout(
@@ -61,17 +61,19 @@ class AuthController extends _$AuthController {
         timeout: const Duration(seconds: 30),
         operationName: 'Send OTP',
       );
-      
+
       result.fold(
         (failure) {
           state = AuthAttemptTracker.trackFailedAttempt(state, 'email');
-          
+
           // Set rate limit for certain errors
-          if (failure.code == 'too_many_requests' || failure.code == 'email_rate_limit_exceeded') {
-            final rateLimitUntil = AuthRateLimiter.setRateLimit(state, failure.message);
+          if (failure.code == 'too_many_requests' ||
+              failure.code == 'email_rate_limit_exceeded') {
+            final rateLimitUntil =
+                AuthRateLimiter.setRateLimit(state, failure.message);
             state = state.copyWith(rateLimitUntil: rateLimitUntil);
           }
-          
+
           state = state.copyWith(
             isLoading: false,
             error: ErrorHandler.getFailureMessage(failure),
@@ -88,7 +90,8 @@ class AuthController extends _$AuthController {
         },
       );
     } catch (e) {
-      final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
+      final errorMessage =
+          ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
       state = AuthAttemptTracker.trackFailedAttempt(state, 'email');
       state = state.copyWith(
         isLoading: false,
@@ -96,16 +99,16 @@ class AuthController extends _$AuthController {
       );
     }
   }
-  
+
   Future<void> verifyOtp(String otp) async {
     final email = state.email;
     if (email == null) {
       state = state.copyWith(error: 'Email is required for OTP verification');
       return;
     }
-    
+
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       // Execute with timeout handling
       final result = await NetworkService.withTimeout(
@@ -113,15 +116,15 @@ class AuthController extends _$AuthController {
         timeout: const Duration(seconds: 20),
         operationName: 'Verify OTP',
       );
-      
+
       result.fold(
         (failure) {
           // Get error message before incrementing attempts (for accurate count)
           final errorMessage = ErrorHandler.getFailureMessage(failure);
-          
+
           // Track failed attempt after getting the message
           state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
-          
+
           state = state.copyWith(
             isLoading: false,
             error: errorMessage,
@@ -142,7 +145,8 @@ class AuthController extends _$AuthController {
         },
       );
     } catch (e) {
-      final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
+      final errorMessage =
+          ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
       state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
       state = state.copyWith(
         isLoading: false,
@@ -150,11 +154,10 @@ class AuthController extends _$AuthController {
       );
     }
   }
-  
+
   Future<void> signOut() async {
-    
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       // Execute with timeout handling
       final result = await NetworkService.withTimeout(
@@ -162,7 +165,7 @@ class AuthController extends _$AuthController {
         timeout: const Duration(seconds: 15),
         operationName: 'Sign Out',
       );
-      
+
       result.fold(
         (failure) {
           state = state.copyWith(
@@ -172,11 +175,11 @@ class AuthController extends _$AuthController {
         },
         (_) {
           _countdownManager.cancelCountdown();
-          
+
           // Reset profile controller to clear all user data
           // This prevents stale profile data from being accessible after logout
           ref.read(profileControllerProvider.notifier).reset();
-          
+
           // Explicitly reset auth state to initial values with all defaults
           state = const AuthState(
             isLoading: false,
@@ -195,40 +198,31 @@ class AuthController extends _$AuthController {
         },
       );
     } catch (e) {
-      final errorMessage = ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
+      final errorMessage =
+          ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
       state = state.copyWith(
         isLoading: false,
         error: errorMessage,
       );
     }
   }
-  
+
   void resetToEmailInput() {
     state = AuthAttemptTracker.resetToEmailInput(state);
     _countdownManager.cancelCountdown();
   }
-  
+
   void clearError() {
     // Clear error state without verbose logging
     state = state.copyWith(error: null);
   }
-  
+
   void _startOtpCountdown() {
     _countdownManager.startCountdown(
       onStateUpdate: (newState) => state = newState,
       initialState: state,
     );
   }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
 
   void restoreAuthenticatedUserEntity(UserEntity user) async {
     await _restoreUserEntity(user);
@@ -243,7 +237,7 @@ class AuthController extends _$AuthController {
       isLoading: false,
       error: null,
     );
-    
+
     // Also load the user's profile to restore profile state
     try {
       await ref.read(profileControllerProvider.notifier).getProfile(user.id);
@@ -255,5 +249,4 @@ class AuthController extends _$AuthController {
   void dispose() {
     _countdownManager.dispose();
   }
-  
 }

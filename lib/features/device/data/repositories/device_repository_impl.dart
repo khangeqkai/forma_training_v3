@@ -17,10 +17,12 @@ class DeviceRepositoryImpl implements DeviceRepository {
     Duration? timeout,
     List<String>? serviceUuids,
   }) {
-    return remoteDataSource.scanForDevices(
-      timeout: timeout,
-      serviceUuids: serviceUuids,
-    ).map((models) => models.map((model) => model.toEntity()).toList());
+    return remoteDataSource
+        .scanForDevices(
+          timeout: timeout,
+          serviceUuids: serviceUuids,
+        )
+        .map((models) => models.map((model) => model.toEntity()).toList());
   }
 
   @override
@@ -32,8 +34,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       if (e is Failure) {
         return Left(e);
       }
-      
-      return Left(DeviceFailure('Failed to connect to device: ${e.toString()}', 'connection_error'));
+
+      return Left(DeviceFailure(
+          'Failed to connect to device: ${e.toString()}', 'connection_error'));
     }
   }
 
@@ -46,14 +49,16 @@ class DeviceRepositoryImpl implements DeviceRepository {
       if (e is Failure) {
         return Left(e);
       }
-      
-      return Left(DeviceFailure('Failed to disconnect device: ${e.toString()}', 'disconnection_error'));
+
+      return Left(DeviceFailure('Failed to disconnect device: ${e.toString()}',
+          'disconnection_error'));
     }
   }
 
   @override
   Stream<BleDeviceEntity> watchConnectionState(String deviceId) {
-    return remoteDataSource.watchConnectionState(deviceId)
+    return remoteDataSource
+        .watchConnectionState(deviceId)
         .map((model) => model.toEntity());
   }
 
@@ -63,7 +68,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final isEnabled = await remoteDataSource.isBluetoothEnabled();
       return Right(isEnabled);
     } catch (e) {
-      return Left(DeviceFailure('Failed to check Bluetooth state: ${e.toString()}', 'bluetooth_check_error'));
+      return Left(DeviceFailure(
+          'Failed to check Bluetooth state: ${e.toString()}',
+          'bluetooth_check_error'));
     }
   }
 
@@ -73,7 +80,8 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final enabled = await remoteDataSource.enableBluetooth();
       return Right(enabled);
     } catch (e) {
-      return Left(DeviceFailure('Failed to enable Bluetooth: ${e.toString()}', 'bluetooth_enable_error'));
+      return Left(DeviceFailure('Failed to enable Bluetooth: ${e.toString()}',
+          'bluetooth_enable_error'));
     }
   }
 
@@ -83,7 +91,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final hasPermission = await remoteDataSource.hasLocationPermission();
       return Right(hasPermission);
     } catch (e) {
-      return Left(DeviceFailure('Failed to check location permission: ${e.toString()}', 'permission_check_error'));
+      return Left(DeviceFailure(
+          'Failed to check location permission: ${e.toString()}',
+          'permission_check_error'));
     }
   }
 
@@ -93,7 +103,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final granted = await remoteDataSource.requestLocationPermission();
       return Right(granted);
     } catch (e) {
-      return Left(DeviceFailure('Failed to request location permission: ${e.toString()}', 'permission_request_error'));
+      return Left(DeviceFailure(
+          'Failed to request location permission: ${e.toString()}',
+          'permission_request_error'));
     }
   }
 
@@ -103,7 +115,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final hasPermissions = await remoteDataSource.hasBluetoothPermissions();
       return Right(hasPermissions);
     } catch (e) {
-      return Left(DeviceFailure('Failed to check Bluetooth permissions: ${e.toString()}', 'permission_check_error'));
+      return Left(DeviceFailure(
+          'Failed to check Bluetooth permissions: ${e.toString()}',
+          'permission_check_error'));
     }
   }
 
@@ -113,7 +127,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final granted = await remoteDataSource.requestBluetoothPermissions();
       return Right(granted);
     } catch (e) {
-      return Left(DeviceFailure('Failed to request Bluetooth permissions: ${e.toString()}', 'permission_request_error'));
+      return Left(DeviceFailure(
+          'Failed to request Bluetooth permissions: ${e.toString()}',
+          'permission_request_error'));
     }
   }
 
@@ -124,7 +140,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final entities = models.map((model) => model.toEntity()).toList();
       return Right(entities);
     } catch (e) {
-      return Left(DeviceFailure('Failed to get connected devices: ${e.toString()}', 'get_connected_error'));
+      return Left(DeviceFailure(
+          'Failed to get connected devices: ${e.toString()}',
+          'get_connected_error'));
     }
   }
 
@@ -134,7 +152,8 @@ class DeviceRepositoryImpl implements DeviceRepository {
       await remoteDataSource.stopScan();
       return const Right(null);
     } catch (e) {
-      return Left(DeviceFailure('Failed to stop scan: ${e.toString()}', 'stop_scan_error'));
+      return Left(DeviceFailure(
+          'Failed to stop scan: ${e.toString()}', 'stop_scan_error'));
     }
   }
 }

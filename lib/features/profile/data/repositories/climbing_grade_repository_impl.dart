@@ -12,7 +12,8 @@ class ClimbingGradeRepositoryImpl implements ClimbingGradeRepository {
   });
 
   @override
-  Future<Map<ClimbingType, Map<String, List<String>>>> loadClimbingGrades() async {
+  Future<Map<ClimbingType, Map<String, List<String>>>>
+      loadClimbingGrades() async {
     return await dataSource.loadClimbingGrades();
   }
 

@@ -11,7 +11,8 @@ class DevicePairingDialog extends ConsumerStatefulWidget {
   const DevicePairingDialog({super.key});
 
   @override
-  ConsumerState<DevicePairingDialog> createState() => _DevicePairingDialogState();
+  ConsumerState<DevicePairingDialog> createState() =>
+      _DevicePairingDialogState();
 }
 
 class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
@@ -35,7 +36,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       _foundDevices.clear();
     });
 
-
     ref.read(deviceControllerProvider.notifier).startScan();
   }
 
@@ -43,7 +43,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     setState(() {
       _isScanning = false;
     });
-
 
     ref.read(deviceControllerProvider.notifier).stopScan();
   }
@@ -55,13 +54,12 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     // Close pairing dialog and connect directly
     Navigator.of(context).pop();
     ref.read(deviceControllerProvider.notifier).connectToDevice(device);
-    
   }
 
   @override
   Widget build(BuildContext context) {
     final deviceState = ref.watch(deviceControllerProvider);
-    
+
     // Update local state based on device state
     if (deviceState.isScanning != _isScanning) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -73,8 +71,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       });
     }
 
-    // Update found devices
-    final filteredDevices = ref.read(deviceControllerProvider.notifier).filteredDevices;
+    // Update found devices - get filtered devices through controller
+    final controller = ref.watch(deviceControllerProvider.notifier);
+    final filteredDevices = controller.filteredDevices;
     if (filteredDevices.length != _foundDevices.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -128,8 +127,11 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
             Text(
               'Discover and connect to your Forma training device.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
             ),
             AppSizedBox.heightMd,
 
@@ -142,12 +144,14 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                   _isScanning ? Icons.stop : Icons.search,
                   size: AppIconSizes.medium,
                 ),
-                label: Text(_isScanning ? AppStrings.stopScanning : AppStrings.scanForDevicesButton),
+                label: Text(_isScanning
+                    ? AppStrings.stopScanning
+                    : AppStrings.scanForDevicesButton),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _isScanning 
+                  backgroundColor: _isScanning
                       ? Theme.of(context).colorScheme.error
                       : Theme.of(context).colorScheme.primary,
-                  foregroundColor: _isScanning 
+                  foregroundColor: _isScanning
                       ? Theme.of(context).colorScheme.onError
                       : Theme.of(context).colorScheme.onPrimary,
                   padding: AppEdgeInsets.verticalSm,
@@ -179,8 +183,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                       child: Text(
                         _error!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onErrorContainer,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onErrorContainer,
+                            ),
                       ),
                     ),
                     IconButton(
@@ -188,7 +194,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         setState(() {
                           _error = null;
                         });
-                        ref.read(deviceControllerProvider.notifier).clearError();
+                        ref
+                            .read(deviceControllerProvider.notifier)
+                            .clearError();
                       },
                       icon: Icon(
                         Icons.close,
@@ -196,7 +204,8 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         size: AppIconSizes.small,
                       ),
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                      constraints:
+                          const BoxConstraints(minWidth: 24, minHeight: 24),
                     ),
                   ],
                 ),
@@ -217,8 +226,8 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                   Text(
                     AppStrings.scanningForDevices,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                   ),
                 ],
               ),
@@ -230,9 +239,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
               Text(
                 '${_foundDevices.length} ${_foundDevices.length == 1 ? AppStrings.deviceFoundSingle : AppStrings.devicesFoundMultiple}',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
               AppSizedBox.heightSm,
               ConstrainedBox(
@@ -249,7 +258,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: AppBorderRadii.medium,
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outline
+                              .withValues(alpha: 0.2),
                         ),
                       ),
                       child: Row(
@@ -257,7 +269,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                           Container(
                             padding: AppEdgeInsets.sm,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primary
+                                  .withValues(alpha: 0.1),
                               borderRadius: AppBorderRadii.small,
                             ),
                             child: Icon(
@@ -273,15 +288,24 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                               children: [
                                 Text(
                                   device.name,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
                                 Text(
                                   '${AppStrings.signal}: ${device.signalStrengthText}',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withValues(alpha: 0.7),
+                                      ),
                                 ),
                               ],
                             ),
@@ -290,8 +314,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                           ElevatedButton(
                             onPressed: () => _connectToDevice(device),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.primary,
+                              foregroundColor:
+                                  Theme.of(context).colorScheme.onPrimary,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.md,
                                 vertical: AppSpacing.sm,
@@ -320,7 +346,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
               _stopScan();
             }
             Navigator.of(context).pop();
-            
           },
           child: const Text(AppStrings.close),
         ),

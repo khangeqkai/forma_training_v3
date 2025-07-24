@@ -8,9 +8,10 @@ class CreateClimbingMetricsUsecase {
 
   CreateClimbingMetricsUsecase(this.repository);
 
-  Future<Either<Failure, ClimbingMetricsEntity>> call(ClimbingMetricsEntity metrics) async {
+  Future<Either<Failure, ClimbingMetricsEntity>> call(
+      ClimbingMetricsEntity metrics) async {
     final result = await repository.createClimbingMetrics(metrics);
-    
+
     return result.fold(
       (failure) {
         return Left(failure);

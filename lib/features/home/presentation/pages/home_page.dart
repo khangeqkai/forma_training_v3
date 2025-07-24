@@ -27,7 +27,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final today = DateTime.now();
     _focusedDay = today;
     _selectedDay = today;
-    
+
     // Load user profile when widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserProfile();
@@ -49,7 +49,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     try {
       final currentUser = ref.read(currentUserProvider);
       if (currentUser != null && mounted) {
-        await ref.read(profileControllerProvider.notifier).getProfile(currentUser.id);
+        await ref
+            .read(profileControllerProvider.notifier)
+            .getProfile(currentUser.id);
       }
     } catch (e) {
       // Silently handle profile loading errors
@@ -57,10 +59,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -71,21 +71,21 @@ class _HomePageState extends ConsumerState<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
-                
-                // Header section with welcome and pair device button
-                _buildHeaderSection(context),
-                
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
-                
-                // Calendar section
-                _buildCalendarSection(context),
-                
-                const Spacer(),
-              ],
-            ),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 17)),
+
+              // Header section with welcome and pair device button
+              _buildHeaderSection(context),
+
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 40)),
+
+              // Calendar section
+              _buildCalendarSection(context),
+
+              const Spacer(),
+            ],
           ),
         ),
+      ),
     );
   }
 
@@ -93,7 +93,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     try {
       final profileState = ref.watch(profileControllerProvider);
       final currentUser = ref.watch(currentUserProvider);
-      
+
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -101,9 +101,9 @@ class _HomePageState extends ConsumerState<HomePage> {
           Expanded(
             child: _buildWelcomeMessage(context, profileState, currentUser),
           ),
-          
+
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
-          
+
           // Pair Device button - fixed width
           _buildPairDeviceButton(context),
         ],
@@ -117,26 +117,28 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Text(
               'Welcome back!',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: Theme.of(context).textTheme.titleMedium!.fontSize,
+                  ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
           _buildPairDeviceButton(context),
         ],
       );
     }
   }
 
-  Widget _buildWelcomeMessage(BuildContext context, ProfileState profileState, dynamic currentUser) {
+  Widget _buildWelcomeMessage(
+      BuildContext context, ProfileState profileState, dynamic currentUser) {
     String welcomeText;
-    
+
     try {
       if (profileState.isLoading) {
         welcomeText = 'Welcome back!';
-      } else if (profileState.profile != null && profileState.profile!.name.isNotEmpty) {
+      } else if (profileState.profile != null &&
+          profileState.profile!.name.isNotEmpty) {
         welcomeText = 'Welcome back ${profileState.profile!.name}!';
       } else {
         welcomeText = 'Welcome back!';
@@ -145,14 +147,14 @@ class _HomePageState extends ConsumerState<HomePage> {
       // Fallback to default message if profile access fails
       welcomeText = 'Welcome back!';
     }
-    
+
     return Text(
       welcomeText,
       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.bold,
-        fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
-      ),
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.bold,
+            fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+          ),
       maxLines: 2,
       overflow: TextOverflow.fade,
     );
@@ -162,15 +164,18 @@ class _HomePageState extends ConsumerState<HomePage> {
     final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
     final deviceState = ref.watch(deviceControllerProvider);
     final isConnected = deviceState.connectedDevices.isNotEmpty;
-    final connectedDevice = isConnected ? deviceState.connectedDevices.first : null;
-    
+    final connectedDevice =
+        isConnected ? deviceState.connectedDevices.first : null;
+
     // Determine button text and battery display
     String buttonText = 'Pair Device';
-    
+
     return GestureDetector(
       onTap: () {
         if (!isConnected) {
-          ref.read(homeControllerProvider.notifier).showDevicePairingDialog(context);
+          ref
+              .read(homeControllerProvider.notifier)
+              .showDevicePairingDialog(context);
         }
       },
       child: Container(
@@ -179,14 +184,14 @@ class _HomePageState extends ConsumerState<HomePage> {
           vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
         ),
         decoration: BoxDecoration(
-          color: isConnected 
+          color: isConnected
               ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
               : Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(
             ResponsiveUtils.responsiveBorderRadius(context, 35),
           ),
           border: Border.all(
-            color: isConnected 
+            color: isConnected
                 ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
                 : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
             width: 1,
@@ -198,66 +203,93 @@ class _HomePageState extends ConsumerState<HomePage> {
             if (!isConnected) ...[
               Icon(
                 Icons.bluetooth,
-                color: Theme.of(context).colorScheme.secondaryContainer, // Orange
+                color:
+                    Theme.of(context).colorScheme.secondaryContainer, // Orange
                 size: ResponsiveUtils.responsiveIconSize(context, 16),
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              SizedBox(
+                  width: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.sm)),
             ],
             if (!isSmallScreen || ResponsiveUtils.isTablet(context))
-              isConnected 
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: Theme.of(context).colorScheme.primary,
-                            size: ResponsiveUtils.responsiveIconSize(context, 16),
-                          ),
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                          Text(
-                            'Connected',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (connectedDevice?.hasBatteryLevel == true)
+              isConnected
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.battery_std,
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                              size: ResponsiveUtils.responsiveIconSize(context, 14),
+                              Icons.check_circle,
+                              color: Theme.of(context).colorScheme.primary,
+                              size: ResponsiveUtils.responsiveIconSize(
+                                  context, 16),
                             ),
-                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                            SizedBox(
+                                width: ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.xs)),
                             Text(
-                              connectedDevice!.batteryLevelText,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
-                                fontWeight: FontWeight.normal,
-                              ),
+                              'Connected',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
+                                        ResponsiveUtils.responsiveFontScale(
+                                            context),
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
                           ],
                         ),
-                    ],
-                  )
-                : Text(
-                    buttonText,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.secondaryContainer, // Orange
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
-                      fontWeight: FontWeight.normal,
+                        if (connectedDevice?.hasBatteryLevel == true)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.battery_std,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.7),
+                                size: ResponsiveUtils.responsiveIconSize(
+                                    context, 14),
+                              ),
+                              SizedBox(
+                                  width: ResponsiveUtils.responsiveSpacing(
+                                      context, AppSpacing.xs)),
+                              Text(
+                                connectedDevice!.batteryLevelText,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                      fontSize: Theme.of(context).textTheme.labelSmall!.fontSize! *
+                                          ResponsiveUtils.responsiveFontScale(
+                                              context),
+                                      fontWeight: FontWeight.normal,
+                                    ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    )
+                  : Text(
+                      buttonText,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .secondaryContainer, // Orange
+                            fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
+                                ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.normal,
+                          ),
                     ),
-                  ),
           ],
         ),
       ),
@@ -266,7 +298,8 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildCalendarSection(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: EdgeInsets.all(
+          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(15),
@@ -275,7 +308,9 @@ class _HomePageState extends ConsumerState<HomePage> {
           width: 1,
         ),
       ),
-      child: _calendarError ? _buildCalendarErrorState(context) : _buildCalendar(context),
+      child: _calendarError
+          ? _buildCalendarErrorState(context)
+          : _buildCalendar(context),
     );
   }
 
@@ -292,8 +327,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         Text(
           'Calendar temporarily unavailable',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-          ),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.7),
+              ),
         ),
         const SizedBox(height: 8),
         TextButton(
@@ -323,42 +361,50 @@ class _HomePageState extends ConsumerState<HomePage> {
       calendarStyle: CalendarStyle(
         outsideDaysVisible: false,
         weekendTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.normal,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.normal,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.normal,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.normal,
+            ),
         holidayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.normal,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.normal,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.normal,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.normal,
+            ),
         defaultTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.normal,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.normal,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.normal,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.normal,
+            ),
         selectedTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.secondaryContainer,
-          fontWeight: FontWeight.bold,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.secondaryContainer,
-          fontWeight: FontWeight.bold,
-        ),
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  fontWeight: FontWeight.bold,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              fontWeight: FontWeight.bold,
+            ),
         todayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w600,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w600,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
         selectedDecoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.2),
+          color: Theme.of(context)
+              .colorScheme
+              .secondaryContainer
+              .withValues(alpha: 0.2),
           shape: BoxShape.rectangle,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
@@ -403,34 +449,37 @@ class _HomePageState extends ConsumerState<HomePage> {
           size: 24,
         ),
         titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w500,
-          fontSize: 15,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w500,
-          fontSize: 15,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
+            ),
       ),
       daysOfWeekStyle: DaysOfWeekStyle(
         weekdayStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+            ),
         weekendStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ) ?? TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                ) ??
+            TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+            ),
       ),
       onDaySelected: (selectedDay, focusedDay) {
         if (mounted) {
@@ -439,7 +488,6 @@ class _HomePageState extends ConsumerState<HomePage> {
               _selectedDay = selectedDay;
               _focusedDay = focusedDay;
             });
-            
           } catch (e) {
             _handleCalendarError();
           }
@@ -451,7 +499,6 @@ class _HomePageState extends ConsumerState<HomePage> {
             setState(() {
               _focusedDay = focusedDay;
             });
-            
           } catch (e) {
             _handleCalendarError();
           }

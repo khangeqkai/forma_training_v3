@@ -12,9 +12,8 @@ class BlePermissionsManager {
 
       final adapterState = await FlutterBluePlus.adapterState.first;
       final isEnabled = adapterState == BluetoothAdapterState.on;
-      
+
       return isEnabled;
-      
     } catch (e) {
       return false;
     }
@@ -76,7 +75,7 @@ class BlePermissionsManager {
           Permission.bluetoothScan,
           Permission.bluetoothConnect,
         ];
-        
+
         final statuses = await permissions.request();
         return statuses.values.every((status) => status.isGranted);
       }

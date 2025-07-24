@@ -30,25 +30,33 @@ class SocialPage extends ConsumerWidget {
             Icon(
               Icons.people,
               size: ResponsiveUtils.responsiveIconSize(context, 80),
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
             ),
             AppSizedBox.heightMd,
             Text(
               'Social',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontSize:
+                        (Theme.of(context).textTheme.headlineMedium?.fontSize ??
+                                28) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
             ),
             AppSizedBox.heightSm,
             Text(
               'Coming Soon',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.8),
+                    fontSize:
+                        (Theme.of(context).textTheme.bodyLarge?.fontSize ??
+                                16) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
             ),
           ],
         ),

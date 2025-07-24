@@ -30,14 +30,14 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
   Future<void> _checkOnboardingStatus() async {
     if (!mounted) return;
-    
+
     setState(() {
       _isLoading = true;
     });
 
     // Get user from auth state only - no direct Supabase access
     final user = ref.read(currentUserProvider);
-    
+
     if (user == null) {
       if (mounted) {
         setState(() {
@@ -48,14 +48,12 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       return;
     }
 
-
     try {
       // Check if onboarding is complete without loading the full profile
       final isComplete = await ref
           .read(profileControllerProvider.notifier)
           .checkOnboardingComplete(user.id);
-      
-      
+
       // Only load profile if onboarding is complete
       if (isComplete) {
         await ref.read(profileControllerProvider.notifier).getProfile(user.id);
@@ -63,7 +61,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         // Clear any error state for new users
         ref.read(profileControllerProvider.notifier).clearError();
       }
-      
+
       if (mounted) {
         setState(() {
           _needsOnboarding = !isComplete;
@@ -84,10 +82,12 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   Widget build(BuildContext context) {
     // Watch the profile state to determine navigation
     final profileState = ref.watch(profileControllerProvider);
-    
+
     // Listen to profile changes
     ref.listen<ProfileState>(profileControllerProvider, (previous, next) {
-      if (previous?.profile == null && next.profile != null && next.profile!.onboardComplete) {
+      if (previous?.profile == null &&
+          next.profile != null &&
+          next.profile!.onboardComplete) {
         if (mounted) {
           setState(() {
             _needsOnboarding = false;
@@ -98,8 +98,8 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
     // If we have a profile in state, use that to determine navigation
     if (profileState.profile != null) {
-      return profileState.profile!.onboardComplete 
-          ? const MainNavigationPage() 
+      return profileState.profile!.onboardComplete
+          ? const MainNavigationPage()
           : const OnboardingPage();
     }
 
@@ -135,8 +135,8 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
             Text(
               AppStrings.loading,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
           ],
         ),

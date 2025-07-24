@@ -11,37 +11,51 @@ class ErrorHandler {
     // Authentication errors
     'email_address_invalid': 'Please enter a valid email address',
     'invalid_otp': 'The verification code is incorrect. Please try again',
-    'otp_expired': 'The verification code has expired. Please request a new one',
-    'otp_used': 'This verification code has already been used. Please request a new one',
-    'email_rate_limit_exceeded': 'Too many email requests. Please wait before trying again',
-    'too_many_requests': 'Too many requests. Please wait a moment and try again',
-    'account_locked': 'Your account has been temporarily locked. Please contact support',
-    'email_not_confirmed': 'Please check your email and click the confirmation link',
+    'otp_expired':
+        'The verification code has expired. Please request a new one',
+    'otp_used':
+        'This verification code has already been used. Please request a new one',
+    'email_rate_limit_exceeded':
+        'Too many email requests. Please wait before trying again',
+    'too_many_requests':
+        'Too many requests. Please wait a moment and try again',
+    'account_locked':
+        'Your account has been temporarily locked. Please contact support',
+    'email_not_confirmed':
+        'Please check your email and click the confirmation link',
     'signup_disabled': 'New account registration is currently disabled',
     'session_expired': 'Your session has expired. Please sign in again',
-    'email_delivery_failed': 'Failed to send email. Please check your email address and try again',
-    
+    'email_delivery_failed':
+        'Failed to send email. Please check your email address and try again',
+
     // Network errors
-    'network_error': 'Network connection failed. Please check your internet connection',
+    'network_error':
+        'Network connection failed. Please check your internet connection',
     'timeout': 'Request timed out. Please check your connection and try again',
     'server_error': 'Server error occurred. Please try again later',
-    'service_unavailable': 'Service is temporarily unavailable. Please try again later',
-    
+    'service_unavailable':
+        'Service is temporarily unavailable. Please try again later',
+
     // Device errors
-    'bluetooth_disabled': 'Bluetooth is disabled. Please enable Bluetooth to connect devices',
-    'location_disabled': 'Location services are disabled. Please enable location to scan for devices',
-    'permission_denied': 'Permission denied. Please grant the required permissions',
-    'device_not_found': 'Device not found. Please ensure the device is nearby and turned on',
+    'bluetooth_disabled':
+        'Bluetooth is disabled. Please enable Bluetooth to connect devices',
+    'location_disabled':
+        'Location services are disabled. Please enable location to scan for devices',
+    'permission_denied':
+        'Permission denied. Please grant the required permissions',
+    'device_not_found':
+        'Device not found. Please ensure the device is nearby and turned on',
     'connection_failed': 'Failed to connect to device. Please try again',
     'connection_lost': 'Connection to device was lost. Please reconnect',
-    
+
     // Profile errors
-    'profile_not_found': 'Profile not found. Please complete your profile setup',
+    'profile_not_found':
+        'Profile not found. Please complete your profile setup',
     'invalid_age': 'Please enter a valid age between 13 and 120 years',
     'invalid_weight': 'Please enter a valid weight',
     'invalid_height': 'Please enter a valid height',
     'profile_update_failed': 'Failed to update profile. Please try again',
-    
+
     // Form validation errors
     'field_required': 'This field is required',
     'invalid_email_format': 'Please enter a valid email address',
@@ -50,7 +64,7 @@ class ErrorHandler {
     'value_too_short': 'Value is too short',
     'value_too_long': 'Value is too long',
     'invalid_number_range': 'Please enter a number within the valid range',
-    
+
     // General errors
     'unknown': 'An unexpected error occurred. Please try again',
     'operation_cancelled': 'Operation was cancelled',
@@ -60,18 +74,19 @@ class ErrorHandler {
   };
 
   /// Get user-friendly message for error code
-  static String getUserFriendlyMessage(String errorCode, [String? fallbackMessage]) {
+  static String getUserFriendlyMessage(String errorCode,
+      [String? fallbackMessage]) {
     final message = _errorMessages[errorCode];
     if (message != null) {
       return message;
     }
-    
+
     // If no mapping found, try to clean up the fallback message
     if (fallbackMessage != null && fallbackMessage.isNotEmpty) {
       final cleanedMessage = _cleanErrorMessage(fallbackMessage);
       return cleanedMessage;
     }
-    
+
     return _errorMessages['unknown']!;
   }
 
@@ -87,12 +102,12 @@ class ErrorHandler {
         .replaceAll(RegExp(r'^Exception:\s*'), '')
         .replaceAll(RegExp(r'^Failure:\s*'), '')
         .trim();
-    
+
     // Capitalize first letter
     if (cleaned.isNotEmpty) {
       return cleaned[0].toUpperCase() + cleaned.substring(1);
     }
-    
+
     return cleaned;
   }
 
@@ -107,7 +122,7 @@ class ErrorHandler {
     if (!context.mounted) {
       return;
     }
-    
+
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -146,7 +161,7 @@ class ErrorHandler {
     if (!context.mounted) {
       return;
     }
-    
+
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -215,8 +230,9 @@ class ErrorHandler {
   /// Map Supabase AuthException to error codes
   static String _mapSupabaseAuthError(AuthException e) {
     final message = e.message.toLowerCase();
-    
-    if (message.contains('invalid email') || message.contains('email not valid')) {
+
+    if (message.contains('invalid email') ||
+        message.contains('email not valid')) {
       return 'email_address_invalid';
     }
     if (message.contains('invalid otp') || message.contains('invalid token')) {
@@ -225,19 +241,22 @@ class ErrorHandler {
     if (message.contains('expired') && message.contains('token')) {
       return 'otp_expired';
     }
-    if (message.contains('too many requests') || message.contains('rate limit')) {
+    if (message.contains('too many requests') ||
+        message.contains('rate limit')) {
       return 'too_many_requests';
     }
     if (message.contains('email not confirmed')) {
       return 'email_not_confirmed';
     }
-    if (message.contains('user disabled') || message.contains('account disabled')) {
+    if (message.contains('user disabled') ||
+        message.contains('account disabled')) {
       return 'account_locked';
     }
-    if (message.contains('session expired') || message.contains('invalid session')) {
+    if (message.contains('session expired') ||
+        message.contains('invalid session')) {
       return 'session_expired';
     }
-    
+
     return 'unknown';
   }
 
@@ -252,7 +271,7 @@ class ErrorHandler {
       'invalid_weight',
       'invalid_height',
     };
-    
+
     return !nonRecoverableErrors.contains(errorCode);
   }
 

@@ -13,7 +13,7 @@ class BleTestingController extends _$BleTestingController {
     ref.onDispose(() {
       _cleanup();
     });
-    
+
     return const BleTestingState();
   }
 
@@ -28,16 +28,15 @@ class BleTestingController extends _$BleTestingController {
       // Use the initialize use case
       final initializeUseCase = ref.read(initializeBleTestingUseCaseProvider);
       await initializeUseCase(deviceId);
-      
+
       state = state.copyWith(
         isLoading: false,
         connectedDeviceId: deviceId,
         lastOperationTime: DateTime.now(),
       );
-      
+
       // Automatically discover characteristics after successful initialization
       _discoverCharacteristics(deviceId);
-      
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -52,12 +51,12 @@ class BleTestingController extends _$BleTestingController {
       _setOperationError(uuid, 'No device connected');
       return;
     }
-    
+
     try {
       // Set reading state
       final newReadingStates = Map<String, bool>.from(state.readingStates);
       newReadingStates[uuid] = true;
-      
+
       state = state.copyWith(
         readingStates: newReadingStates,
         lastOperationTime: DateTime.now(),
@@ -65,20 +64,21 @@ class BleTestingController extends _$BleTestingController {
 
       // Clear any previous error
       _clearOperationError(uuid);
-      
+
       // Use the read use case
       final readUseCase = ref.read(readBleCharacteristicUseCaseProvider);
       final result = await readUseCase(uuid);
-      
+
       // Update state with result
       final newReadingStates2 = Map<String, bool>.from(state.readingStates);
       newReadingStates2[uuid] = false;
-      
+
       result.when(
         success: (uuid, value) {
-          final newValues = Map<String, String>.from(state.characteristicValues);
+          final newValues =
+              Map<String, String>.from(state.characteristicValues);
           newValues[uuid] = value ?? 'Empty';
-          
+
           state = state.copyWith(
             characteristicValues: newValues,
             readingStates: newReadingStates2,
@@ -89,36 +89,36 @@ class BleTestingController extends _$BleTestingController {
           state = state.copyWith(
             readingStates: newReadingStates2,
           );
-          
+
           _setOperationError(uuid, message);
         },
       );
-      
     } catch (e) {
       // Update state with error
       final newReadingStates = Map<String, bool>.from(state.readingStates);
       newReadingStates[uuid] = false;
-      
+
       state = state.copyWith(
         readingStates: newReadingStates,
       );
-      
+
       _setOperationError(uuid, e.toString());
     }
   }
 
   /// Write to a characteristic by UUID
-  Future<void> writeCharacteristic(String uuid, String name, String value) async {
+  Future<void> writeCharacteristic(
+      String uuid, String name, String value) async {
     if (state.connectedDeviceId == null) {
       _setOperationError(uuid, 'No device connected');
       return;
     }
-    
+
     try {
       // Set writing state
       final newWritingStates = Map<String, bool>.from(state.writingStates);
       newWritingStates[uuid] = true;
-      
+
       state = state.copyWith(
         writingStates: newWritingStates,
         lastOperationTime: DateTime.now(),
@@ -126,15 +126,15 @@ class BleTestingController extends _$BleTestingController {
 
       // Clear any previous error
       _clearOperationError(uuid);
-      
+
       // Use the write use case
       final writeUseCase = ref.read(writeBleCharacteristicUseCaseProvider);
       final result = await writeUseCase(uuid, value);
-      
+
       // Update state with result
       final newWritingStates2 = Map<String, bool>.from(state.writingStates);
       newWritingStates2[uuid] = false;
-      
+
       result.when(
         success: (uuid, _) {
           state = state.copyWith(
@@ -146,40 +146,55 @@ class BleTestingController extends _$BleTestingController {
           state = state.copyWith(
             writingStates: newWritingStates2,
           );
-          
+
           _setOperationError(uuid, message);
         },
       );
-      
     } catch (e) {
       // Update state with error
       final newWritingStates = Map<String, bool>.from(state.writingStates);
       newWritingStates[uuid] = false;
-      
+
       state = state.copyWith(
         writingStates: newWritingStates,
       );
-      
+
       _setOperationError(uuid, e.toString());
     }
   }
 
   /// Get all known characteristics and their capabilities
   Future<Map<String, Map<String, dynamic>>> getKnownCharacteristics() async {
-    final getCharacteristicsUseCase = ref.read(getBleCharacteristicsUseCaseProvider);
-    return await getCharacteristicsUseCase();
+    try {
+      final getCharacteristicsUseCase =
+          ref.read(getBleCharacteristicsUseCaseProvider);
+      return await getCharacteristicsUseCase();
+    } catch (e) {
+      // Return empty map on error
+      return <String, Map<String, dynamic>>{};
+    }
   }
 
   /// Check if a characteristic is available on the connected device
   Future<bool> isCharacteristicAvailable(String uuid) async {
-    final repository = ref.read(bleTestingRepositoryProvider);
-    return await repository.isCharacteristicAvailable(uuid);
+    try {
+      final repository = ref.read(bleTestingRepositoryProvider);
+      return await repository.isCharacteristicAvailable(uuid);
+    } catch (e) {
+      // Return false on error - characteristic assumed unavailable
+      return false;
+    }
   }
 
   /// Get the actual capabilities of a characteristic from the device
   Future<Map<String, bool>> getCharacteristicCapabilities(String uuid) async {
-    final repository = ref.read(bleTestingRepositoryProvider);
-    return await repository.getCharacteristicCapabilities(uuid);
+    try {
+      final repository = ref.read(bleTestingRepositoryProvider);
+      return await repository.getCharacteristicCapabilities(uuid);
+    } catch (e) {
+      // Return empty capabilities on error
+      return <String, bool>{};
+    }
   }
 
   /// Clear all operation states
@@ -197,7 +212,7 @@ class BleTestingController extends _$BleTestingController {
     if (state.connectedDeviceId == null) {
       return;
     }
-    
+
     await _discoverCharacteristics(state.connectedDeviceId!);
   }
 
@@ -209,7 +224,8 @@ class BleTestingController extends _$BleTestingController {
         discoveryError: null,
       );
 
-      final discoverUseCase = ref.read(discoverBleCharacteristicsUseCaseProvider);
+      final discoverUseCase =
+          ref.read(discoverBleCharacteristicsUseCaseProvider);
       final discoveredCharacteristics = await discoverUseCase(deviceId);
 
       state = state.copyWith(
@@ -217,7 +233,6 @@ class BleTestingController extends _$BleTestingController {
         discoveredCharacteristics: discoveredCharacteristics,
         lastOperationTime: DateTime.now(),
       );
-      
     } catch (e) {
       state = state.copyWith(
         isDiscovering: false,
@@ -235,7 +250,7 @@ class BleTestingController extends _$BleTestingController {
   void _setOperationError(String uuid, String error) {
     final newErrors = Map<String, String>.from(state.operationErrors);
     newErrors[uuid] = error;
-    
+
     state = state.copyWith(
       operationErrors: newErrors,
       lastOperationTime: DateTime.now(),
@@ -246,7 +261,7 @@ class BleTestingController extends _$BleTestingController {
     if (state.operationErrors.containsKey(uuid)) {
       final newErrors = Map<String, String>.from(state.operationErrors);
       newErrors.remove(uuid);
-      
+
       state = state.copyWith(
         operationErrors: newErrors,
       );

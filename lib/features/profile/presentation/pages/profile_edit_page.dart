@@ -28,7 +28,8 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final profileState = ref.read(profileControllerProvider);
       if (profileState.profile != null) {
-        ref.read(climbingMetricsControllerProvider.notifier)
+        ref
+            .read(climbingMetricsControllerProvider.notifier)
             .getClimbingMetrics(profileState.profile!.userId);
       }
     });
@@ -49,15 +50,20 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
               children: [
                 // Header
                 Padding(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.md)),
                   child: Text(
                     'Edit Profile',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.fontSize ??
+                                  28) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
                   ),
                 ),
                 // Content
@@ -75,16 +81,24 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
                               const SizedBox(height: 16),
                               Text(
                                 'No profile found',
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.outline,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.outline,
+                                    ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Please create a profile first',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.outline,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.outline,
+                                    ),
                               ),
                             ],
                           ),
@@ -128,7 +142,6 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     String name,
     ClimbingMetricsEntity? updatedMetrics,
   ) async {
-
     final currentProfile = ref.read(profileControllerProvider).profile;
     if (currentProfile == null) return;
 
@@ -160,11 +173,13 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
 
     // Update climbing metrics if provided
     if (updatedMetrics != null) {
-      final climbingMetricsRepository = ref.read(climbingMetricsRepositoryProvider);
+      final climbingMetricsRepository =
+          ref.read(climbingMetricsRepositoryProvider);
       await climbingMetricsRepository.updateClimbingMetrics(updatedMetrics);
-      
+
       // Refresh climbing metrics state
-      ref.read(climbingMetricsControllerProvider.notifier)
+      ref
+          .read(climbingMetricsControllerProvider.notifier)
           .getClimbingMetrics(updatedMetrics.userId);
     }
 

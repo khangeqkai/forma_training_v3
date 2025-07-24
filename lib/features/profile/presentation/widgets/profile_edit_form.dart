@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../domain/entities/climbing_grade_entity.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../widgets/name_input_widget.dart';
-import '../widgets/gender_selector_widget.dart';
-import '../widgets/dual_climbing_grade_selector_widget.dart';
+import '../widgets/onboarding_form_field.dart';
+import '../widgets/modals/gender_picker_modal.dart';
+import '../widgets/modals/climbing_grade_picker_modal.dart';
+import '../widgets/modals/height_weight_picker_modal.dart';
+import '../providers/profile_providers.dart';
 
 class ProfileEditForm extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
@@ -34,17 +39,19 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameFormKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _weightController = TextEditingController();
-  final _heightController = TextEditingController();
-  final _feetController = TextEditingController();
-  final _inchesController = TextEditingController();
 
   // Climbing metrics state
   Gender? _gender;
+  double? _height; // in cm
+  double? _weight; // in kg
   String? _boulderingScale;
   String? _boulderingGrade;
   String? _sportClimbingScale;
   String? _sportClimbingGrade;
+
+  // Modal state and climbing grades data
+  bool _isModalOpen = false;
+  Map<ClimbingType, Map<String, List<String>>>? _climbingGrades;
 
   @override
   void initState() {
@@ -54,68 +61,52 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
 
   void _initializeControllers() {
     _nameController.text = widget.profile.name;
-    
+
     if (widget.climbingMetrics != null) {
       final metrics = widget.climbingMetrics!;
       _gender = metrics.gender;
+      _height = metrics.heightCm;
+      _weight = metrics.weightKg;
       _boulderingScale = metrics.boulderingScale;
       _boulderingGrade = metrics.boulderingGrade;
       _sportClimbingScale = metrics.sportClimbingScale;
       _sportClimbingGrade = metrics.sportClimbingGrade;
-      
-      if (widget.isMetricUnits) {
-        _weightController.text = metrics.weightKg.toStringAsFixed(1);
-        _heightController.text = metrics.heightCm.toStringAsFixed(0);
-      } else {
-        final weightLbs = UnitConversionService.kgToLbs(metrics.weightKg);
-        _weightController.text = weightLbs.toStringAsFixed(1);
-        
-        final heightImperial = UnitConversionService.cmToFeetAndInches(metrics.heightCm);
-        _feetController.text = heightImperial.feet.toString();
-        _inchesController.text = heightImperial.inches.toString();
+    }
+
+    // Load climbing grades
+    _loadClimbingGrades();
+  }
+
+  Future<void> _loadClimbingGrades() async {
+    try {
+      final repository = ref.read(climbingGradeRepositoryProvider);
+      _climbingGrades = await repository.loadClimbingGrades();
+      if (mounted) {
+        setState(() {});
       }
+    } catch (e) {
+      // Handle error silently or show error message
     }
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _weightController.dispose();
-    _heightController.dispose();
-    _feetController.dispose();
-    _inchesController.dispose();
     super.dispose();
   }
 
-
   void _handleSave() {
-    if ((_formKey.currentState?.validate() ?? false) && 
+    if ((_formKey.currentState?.validate() ?? false) &&
         (_nameFormKey.currentState?.validate() ?? false)) {
       final name = _nameController.text.trim();
-      
+
       ClimbingMetricsEntity? updatedMetrics;
-      
+
       if (widget.climbingMetrics != null) {
-        // Calculate weight and height
-        double weight;
-        double height;
-
-        if (widget.isMetricUnits) {
-          weight = double.tryParse(_weightController.text) ?? widget.climbingMetrics!.weightKg;
-          height = double.tryParse(_heightController.text) ?? widget.climbingMetrics!.heightCm;
-        } else {
-          final weightLbs = double.tryParse(_weightController.text) ?? UnitConversionService.kgToLbs(widget.climbingMetrics!.weightKg);
-          weight = UnitConversionService.lbsToKg(weightLbs);
-          
-          final feet = int.tryParse(_feetController.text) ?? 0;
-          final inches = int.tryParse(_inchesController.text) ?? 0;
-          height = UnitConversionService.feetAndInchesToCm(feet, inches);
-        }
-
         updatedMetrics = widget.climbingMetrics!.copyWith(
           gender: _gender ?? widget.climbingMetrics!.gender,
-          weightKg: weight,
-          heightCm: height,
+          weightKg: _weight ?? widget.climbingMetrics!.weightKg,
+          heightCm: _height ?? widget.climbingMetrics!.heightCm,
           boulderingScale: _boulderingScale,
           boulderingGrade: _boulderingGrade,
           sportClimbingScale: _sportClimbingScale,
@@ -123,15 +114,246 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
           updatedAt: DateTime.now(),
         );
       }
-      
+
       widget.onSave(name, updatedMetrics);
     }
+  }
+
+  // Display methods
+  String _getGenderDisplay() {
+    if (_gender == null) return '';
+    return _gender!.when(
+      male: () => 'Male',
+      female: () => 'Female',
+      other: () => 'Other',
+    );
+  }
+
+  String _getBoulderingDisplay() {
+    if (_boulderingScale == null || _boulderingGrade == null) return '';
+    return '$_boulderingScale - $_boulderingGrade';
+  }
+
+  String _getSportClimbingDisplay() {
+    if (_sportClimbingScale == null || _sportClimbingGrade == null) return '';
+    return '$_sportClimbingScale - $_sportClimbingGrade';
+  }
+  
+  String _getHeightWeightDisplay() {
+    if (_height == null || _weight == null) return '';
+    
+    if (widget.isMetricUnits) {
+      return '${_height!.toStringAsFixed(0)} cm, ${_weight!.toStringAsFixed(1)} kg';
+    } else {
+      final weightLbs = UnitConversionService.kgToLbs(_weight!);
+      final heightImperial = UnitConversionService.cmToFeetAndInches(_height!);
+      return '${heightImperial.feet}\'${heightImperial.inches}", ${weightLbs.toStringAsFixed(1)} lbs';
+    }
+  }
+
+  // Modal methods
+  void _showGenderPicker(BuildContext context) async {
+    if (_isModalOpen) return;
+    _isModalOpen = true;
+
+    await Future.delayed(const Duration(milliseconds: 200));
+
+    if (!mounted) {
+      _isModalOpen = false;
+      return;
+    }
+
+    // Set default if no value exists
+    if (_gender == null) {
+      setState(() {
+        _gender = const Gender.male();
+      });
+    }
+
+    if (!context.mounted) {
+      _isModalOpen = false;
+      return;
+    }
+
+    await showCupertinoModalPopup(
+      context: context,
+      builder: (modalContext) => GenderPickerModal(
+        initialGender: _gender,
+        onGenderChanged: (gender) {
+          setState(() {
+            _gender = gender;
+          });
+        },
+      ),
+    );
+
+    _isModalOpen = false;
+  }
+
+  void _showBoulderingPicker(BuildContext context) async {
+    if (_isModalOpen || _climbingGrades == null) return;
+    _isModalOpen = true;
+
+    await Future.delayed(const Duration(milliseconds: 200));
+
+    if (!mounted) {
+      _isModalOpen = false;
+      return;
+    }
+
+    const boulderingType = ClimbingType.bouldering();
+    final availableGrades = _climbingGrades![boulderingType] ?? {};
+
+    // Set defaults if no values exist
+    if (_boulderingScale == null && availableGrades.isNotEmpty) {
+      final defaultScale = availableGrades.keys.first;
+      final defaultGrade = availableGrades[defaultScale]?.first;
+      setState(() {
+        _boulderingScale = defaultScale;
+        _boulderingGrade = defaultGrade;
+      });
+    }
+
+    if (!context.mounted) {
+      _isModalOpen = false;
+      return;
+    }
+
+    await showCupertinoModalPopup(
+      context: context,
+      builder: (modalContext) => ClimbingGradePickerModal(
+        climbingType: boulderingType,
+        initialScale: _boulderingScale,
+        initialGrade: _boulderingGrade,
+        availableGrades: availableGrades,
+        onScaleChanged: (scale) {
+          setState(() {
+            _boulderingScale = scale;
+            _boulderingGrade = null; // Reset grade when scale changes
+          });
+        },
+        onGradeChanged: (grade) {
+          setState(() {
+            _boulderingGrade = grade;
+          });
+        },
+      ),
+    );
+
+    _isModalOpen = false;
+  }
+
+  void _showSportClimbingPicker(BuildContext context) async {
+    if (_isModalOpen || _climbingGrades == null) return;
+    _isModalOpen = true;
+
+    await Future.delayed(const Duration(milliseconds: 200));
+
+    if (!mounted) {
+      _isModalOpen = false;
+      return;
+    }
+
+    const sportClimbingType = ClimbingType.sportClimbing();
+    final availableGrades = _climbingGrades![sportClimbingType] ?? {};
+
+    // Set defaults if no values exist
+    if (_sportClimbingScale == null && availableGrades.isNotEmpty) {
+      final defaultScale = availableGrades.keys.first;
+      final defaultGrade = availableGrades[defaultScale]?.first;
+      setState(() {
+        _sportClimbingScale = defaultScale;
+        _sportClimbingGrade = defaultGrade;
+      });
+    }
+
+    if (!context.mounted) {
+      _isModalOpen = false;
+      return;
+    }
+
+    await showCupertinoModalPopup(
+      context: context,
+      builder: (modalContext) => ClimbingGradePickerModal(
+        climbingType: sportClimbingType,
+        initialScale: _sportClimbingScale,
+        initialGrade: _sportClimbingGrade,
+        availableGrades: availableGrades,
+        onScaleChanged: (scale) {
+          setState(() {
+            _sportClimbingScale = scale;
+            _sportClimbingGrade = null; // Reset grade when scale changes
+          });
+        },
+        onGradeChanged: (grade) {
+          setState(() {
+            _sportClimbingGrade = grade;
+          });
+        },
+      ),
+    );
+
+    _isModalOpen = false;
+  }
+  
+  void _showHeightWeightPicker(BuildContext context) async {
+    if (_isModalOpen) return;
+    _isModalOpen = true;
+    
+    await Future.delayed(const Duration(milliseconds: 200));
+    
+    if (!mounted) {
+      _isModalOpen = false;
+      return;
+    }
+    
+    // Set defaults if no values exist
+    if (_height == null) {
+      setState(() {
+        _height = 170.0;
+      });
+    }
+    if (_weight == null) {
+      setState(() {
+        _weight = 70.0;
+      });
+    }
+    
+    if (!context.mounted) {
+      _isModalOpen = false;
+      return;
+    }
+    
+    await showCupertinoModalPopup(
+      context: context,
+      builder: (modalContext) => HeightWeightPickerModal(
+        initialHeight: _height,
+        initialWeight: _weight,
+        isMetric: widget.isMetricUnits,
+        onHeightChanged: (height) {
+          setState(() {
+            _height = height;
+          });
+        },
+        onWeightChanged: (weight) {
+          setState(() {
+            _weight = weight;
+          });
+        },
+        onToggleUnits: () {
+          // Units are controlled by profile settings, not within this modal
+          // We could potentially add this functionality later if needed
+        },
+      ),
+    );
+    
+    _isModalOpen = false;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Card(
       margin: AppEdgeInsets.md,
       child: Padding(
@@ -144,20 +366,27 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    AppStrings.editProfile,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      AppStrings.editProfile,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: (theme.textTheme.titleLarge?.fontSize ?? 22) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
                     ),
                   ),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       TextButton(
                         onPressed: widget.onCancel,
                         child: Text(
                           AppStrings.cancel,
-                          style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
+                          style: TextStyle(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.7)),
                         ),
                       ),
                       AppSizedBox.widthSm,
@@ -175,11 +404,11 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                 AppSizedBox.heightMd,
                 _buildGenderField(context),
                 AppSizedBox.heightMd,
-                _buildWeightField(context),
+                _buildHeightWeightField(context),
                 AppSizedBox.heightMd,
-                _buildHeightField(context),
-                AppSizedBox.heightLg,
-                _buildClimbingGradeSection(context),
+                _buildBoulderingField(context),
+                AppSizedBox.heightMd,
+                _buildSportClimbingField(context),
               ],
             ],
           ),
@@ -201,194 +430,86 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
   }
 
   Widget _buildGenderField(BuildContext context) {
-    return GenderSelectorWidget(
-      selectedGender: _gender ?? const Gender.male(),
-      onGenderChanged: (gender) => setState(() => _gender = gender),
-    );
-  }
-
-  Widget _buildWeightField(BuildContext context) {
-    final theme = Theme.of(context);
-    final unit = widget.isMetricUnits ? AppStrings.kg : AppStrings.lbs;
-    final minWeight = UnitConversionService.getMinWeight(widget.isMetricUnits);
-    final maxWeight = UnitConversionService.getMaxWeight(widget.isMetricUnits);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${AppStrings.weight} ($unit)',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w500,
-          ),
+          'Gender',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
         ),
         AppSizedBox.heightSm,
-        TextFormField(
-          controller: _weightController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-          ],
-          decoration: InputDecoration(
-            suffixText: unit,
-            border: const OutlineInputBorder(),
-            hintText: AppStrings.enterWeight,
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return AppStrings.weightRequired;
-            }
-            final weight = double.tryParse(value);
-            if (weight == null) {
-              return AppStrings.weightInvalid;
-            }
-            if (weight < minWeight || weight > maxWeight) {
-              return 'Weight must be between $minWeight and $maxWeight $unit';
-            }
-            return null;
-          },
+        OnboardingFormField(
+          hint: 'gender',
+          value: _getGenderDisplay(),
+          onTap: () => _showGenderPicker(context),
         ),
       ],
     );
   }
 
-  Widget _buildHeightField(BuildContext context) {
-    final theme = Theme.of(context);
-    
-    if (widget.isMetricUnits) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${AppStrings.height} (${AppStrings.cm})',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
+  Widget _buildHeightWeightField(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Height & Weight',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.w500,
           ),
-          AppSizedBox.heightSm,
-          TextFormField(
-            controller: _heightController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-            ],
-            decoration: const InputDecoration(
-              suffixText: 'cm',
-              border: OutlineInputBorder(),
-              hintText: AppStrings.enterHeight,
-            ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return AppStrings.heightRequired;
-              }
-              final height = double.tryParse(value);
-              if (height == null) {
-                return AppStrings.heightInvalid;
-              }
-              if (height < 100 || height > 250) {
-                return 'Height must be between 100 and 250 cm';
-              }
-              return null;
-            },
-          ),
-        ],
-      );
-    } else {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${AppStrings.height} (${AppStrings.ftIn})',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          AppSizedBox.heightSm,
-          Row(
-            children: [
-              Expanded(
-                child: TextFormField(
-                  controller: _feetController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  decoration: const InputDecoration(
-                    suffixText: 'ft',
-                    border: OutlineInputBorder(),
-                    hintText: 'Feet',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Required';
-                    }
-                    final feet = int.tryParse(value);
-                    if (feet == null || feet < 3 || feet > 8) {
-                      return 'Invalid';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  controller: _inchesController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  decoration: const InputDecoration(
-                    suffixText: 'in',
-                    border: OutlineInputBorder(),
-                    hintText: 'Inches',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Required';
-                    }
-                    final inches = int.tryParse(value);
-                    if (inches == null || inches < 0 || inches >= 12) {
-                      return 'Invalid';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-    }
+        ),
+        AppSizedBox.heightSm,
+        OnboardingFormField(
+          hint: 'height & weight',
+          value: _getHeightWeightDisplay(),
+          onTap: () => _showHeightWeightPicker(context),
+        ),
+      ],
+    );
   }
 
-  Widget _buildClimbingGradeSection(BuildContext context) {
-    return DualClimbingGradeSelectorWidget(
-      initialBoulderingScale: _boulderingScale,
-      initialBoulderingGrade: _boulderingGrade,
-      initialSportClimbingScale: _sportClimbingScale,
-      initialSportClimbingGrade: _sportClimbingGrade,
-      onBoulderingScaleChanged: (scale) {
-        setState(() {
-          _boulderingScale = scale;
-          _boulderingGrade = null; // Reset grade when scale changes
-        });
-      },
-      onBoulderingGradeChanged: (grade) {
-        setState(() => _boulderingGrade = grade);
-      },
-      onSportClimbingScaleChanged: (scale) {
-        setState(() {
-          _sportClimbingScale = scale;
-          _sportClimbingGrade = null; // Reset grade when scale changes
-        });
-      },
-      onSportClimbingGradeChanged: (grade) {
-        setState(() => _sportClimbingGrade = grade);
-      },
+  Widget _buildBoulderingField(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Bouldering Grade',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+        ),
+        AppSizedBox.heightSm,
+        OnboardingFormField(
+          hint: 'bouldering',
+          value: _getBoulderingDisplay(),
+          onTap: () => _showBoulderingPicker(context),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSportClimbingField(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Sport Climbing Grade',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+        ),
+        AppSizedBox.heightSm,
+        OnboardingFormField(
+          hint: 'sport',
+          value: _getSportClimbingDisplay(),
+          onTap: () => _showSportClimbingPicker(context),
+        ),
+      ],
     );
   }
 }

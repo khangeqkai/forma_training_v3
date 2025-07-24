@@ -40,7 +40,8 @@ class CalibrationController extends _$CalibrationController {
       }
 
       // Subscribe to status notifications
-      _statusSubscription = await _dataSource!.subscribeToCalibrationStatus(_onStatusChanged);
+      _statusSubscription =
+          await _dataSource!.subscribeToCalibrationStatus(_onStatusChanged);
 
       state = state.copyWith(
         isConnected: true,
@@ -48,7 +49,6 @@ class CalibrationController extends _$CalibrationController {
         status: CalibrationStatus.idle,
         lastUpdated: DateTime.now(),
       );
-
     } catch (e) {
       state = state.copyWith(
         isConnected: false,
@@ -60,9 +60,11 @@ class CalibrationController extends _$CalibrationController {
 
   /// Set the known weight for calibration phase
   void setKnownWeight(double weightKg) {
-    if (weightKg < BleConstants.calibrationMinWeight || weightKg > BleConstants.calibrationMaxWeight) {
+    if (weightKg < BleConstants.calibrationMinWeight ||
+        weightKg > BleConstants.calibrationMaxWeight) {
       state = state.copyWith(
-        errorMessage: 'Weight must be between ${BleConstants.calibrationMinWeight} and ${BleConstants.calibrationMaxWeight} kg',
+        errorMessage:
+            'Weight must be between ${BleConstants.calibrationMinWeight} and ${BleConstants.calibrationMaxWeight} kg',
       );
       return;
     }
@@ -82,7 +84,8 @@ class CalibrationController extends _$CalibrationController {
     try {
       // Check if data source is available
       if (_dataSource == null) {
-        throw Exception('No device connection available. Please reconnect and try again.');
+        throw Exception(
+            'No device connection available. Please reconnect and try again.');
       }
 
       state = state.copyWith(
@@ -99,7 +102,6 @@ class CalibrationController extends _$CalibrationController {
 
       // Start progress timer for UI updates
       _startProgressTimer();
-
     } catch (e) {
       state = state.copyWith(
         status: CalibrationStatus.error,
@@ -118,7 +120,8 @@ class CalibrationController extends _$CalibrationController {
     try {
       // Check if data source is available
       if (_dataSource == null) {
-        throw Exception('No device connection available. Please reconnect and try again.');
+        throw Exception(
+            'No device connection available. Please reconnect and try again.');
       }
 
       state = state.copyWith(
@@ -135,7 +138,6 @@ class CalibrationController extends _$CalibrationController {
 
       // Start progress timer for UI updates
       _startProgressTimer();
-
     } catch (e) {
       state = state.copyWith(
         status: CalibrationStatus.error,
@@ -157,21 +159,22 @@ class CalibrationController extends _$CalibrationController {
       errorMessage: null,
       lastUpdated: DateTime.now(),
     );
-    
+
     // SECOND: Clean up timers and subscriptions but keep data source connected
     _stopProgressTimer();
     _statusSubscription?.cancel();
     _statusSubscription = null;
-    
+
     // THIRD: Re-subscribe to status notifications if we have a data source
     // Note: This sends a BLE setNotifyValue(true) command to enable status notifications
     // The device will immediately send its current status, but we ignore it during retry
     if (_dataSource != null) {
       try {
-        _statusSubscription = await _dataSource!.subscribeToCalibrationStatus((newStatus) {
+        _statusSubscription =
+            await _dataSource!.subscribeToCalibrationStatus((newStatus) {
           // Ignore status updates that would revert us back to completed state during retry
-          if (state.phase == CalibrationPhase.none && 
-              state.status == CalibrationStatus.idle && 
+          if (state.phase == CalibrationPhase.none &&
+              state.status == CalibrationStatus.idle &&
               newStatus == CalibrationStatus.calibrationComplete) {
             return;
           }
@@ -192,7 +195,8 @@ class CalibrationController extends _$CalibrationController {
     try {
       // Check if data source is available
       if (_dataSource == null) {
-        throw Exception('No device connection available. Please reconnect and try again.');
+        throw Exception(
+            'No device connection available. Please reconnect and try again.');
       }
 
       final calibrationData = await _dataSource!.readCalibrationData();
@@ -202,7 +206,6 @@ class CalibrationController extends _$CalibrationController {
         phase: CalibrationPhase.completed,
         lastUpdated: DateTime.now(),
       );
-
     } catch (e) {
       state = state.copyWith(
         errorMessage: 'Failed to read calibration data: ${e.toString()}',
@@ -219,7 +222,8 @@ class CalibrationController extends _$CalibrationController {
     switch (newStatus) {
       case CalibrationStatus.idle:
         // In API v3, idle status after tare processing means tare is complete
-        if (state.phase == CalibrationPhase.tare && state.status == CalibrationStatus.tareProcessing) {
+        if (state.phase == CalibrationPhase.tare &&
+            state.status == CalibrationStatus.tareProcessing) {
           _stopProgressTimer();
           state = state.copyWith(
             status: newStatus,
@@ -274,9 +278,10 @@ class CalibrationController extends _$CalibrationController {
     int elapsedSeconds = 0;
     final totalSeconds = BleConstants.calibrationSamplingDuration.inSeconds;
 
-    _progressTimer = Timer.periodic(BleConstants.calibrationProgressInterval, (timer) {
+    _progressTimer =
+        Timer.periodic(BleConstants.calibrationProgressInterval, (timer) {
       elapsedSeconds++;
-      
+
       final progress = elapsedSeconds / totalSeconds;
       final remaining = totalSeconds - elapsedSeconds;
 
@@ -303,10 +308,10 @@ class CalibrationController extends _$CalibrationController {
   /// Clean up resources
   void _cleanup() {
     _stopProgressTimer();
-    
+
     _statusSubscription?.cancel();
     _statusSubscription = null;
-    
+
     _dataSource?.cleanup();
     _dataSource = null;
   }

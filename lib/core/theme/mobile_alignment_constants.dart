@@ -9,14 +9,14 @@ class MobileAlignmentConstants {
   static const double backButtonExtraSpacing = 15.0;
   static const double backButtonShadowOffset = 4.0;
   static const double chartInternalPadding = 16.0;
-  
+
   /// Total back button bottom from SafeArea
-  static const double backButtonBottomFromSafeArea = 
+  static const double backButtonBottomFromSafeArea =
       backButtonBottomSpacing + backButtonExtraSpacing; // 23.0
-  
+
   /// Mobile screen size thresholds (following playground pattern)
   static const double smallScreenThreshold = 360.0;
-  
+
   /// Button sizes for mobile devices
   static const double smallScreenButtonSize = 45.0;
   static const double standardButtonSize = 50.0;
@@ -31,31 +31,31 @@ class MobileAlignmentUtils {
         ? MobileAlignmentConstants.smallScreenButtonSize
         : MobileAlignmentConstants.standardButtonSize;
   }
-  
+
   /// Calculate back button visual center from SafeArea bottom
   /// This matches the playground page calculation exactly
   static double calculateBackButtonVisualCenter(BuildContext context) {
     final buttonSize = getButtonSize(context);
-    
+
     // Calculate geometric center
-    final geometricCenter = MobileAlignmentConstants.backButtonBottomFromSafeArea + 
-        (buttonSize / 2);
-    
+    final geometricCenter =
+        MobileAlignmentConstants.backButtonBottomFromSafeArea +
+            (buttonSize / 2);
+
     // Adjust for visual appearance (shadow offset + chart internal padding)
-    final visualCenter = geometricCenter - 
-        MobileAlignmentConstants.backButtonShadowOffset - 
+    final visualCenter = geometricCenter -
+        MobileAlignmentConstants.backButtonShadowOffset -
         MobileAlignmentConstants.chartInternalPadding;
-    
+
     return visualCenter;
   }
-  
+
   /// Get mobile-optimized chart padding
   static EdgeInsets getChartPadding(BuildContext context) {
-    return EdgeInsets.all(
-      ResponsiveUtils.responsiveSpacing(context, MobileAlignmentConstants.chartInternalPadding)
-    );
+    return EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
+        context, MobileAlignmentConstants.chartInternalPadding));
   }
-  
+
   /// Get mobile-optimized aspect ratio for charts
   static double getChartAspectRatio(BuildContext context) {
     if (ResponsiveUtils.isSmallMobile(context)) {
@@ -63,9 +63,10 @@ class MobileAlignmentUtils {
     }
     return 2.0; // Standard 2:1 ratio
   }
-  
+
   /// Check if screen should use small mobile layout
   static bool isSmallMobileScreen(BuildContext context) {
-    return MediaQuery.of(context).size.width < MobileAlignmentConstants.smallScreenThreshold;
+    return MediaQuery.of(context).size.width <
+        MobileAlignmentConstants.smallScreenThreshold;
   }
 }

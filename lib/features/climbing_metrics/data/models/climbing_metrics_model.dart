@@ -23,40 +23,41 @@ class ClimbingMetricsModel with _$ClimbingMetricsModel {
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _ClimbingMetricsModel;
 
-  factory ClimbingMetricsModel.fromJson(Map<String, dynamic> json) => 
+  factory ClimbingMetricsModel.fromJson(Map<String, dynamic> json) =>
       _$ClimbingMetricsModelFromJson(json);
 }
 
 extension ClimbingMetricsModelX on ClimbingMetricsModel {
   ClimbingMetricsEntity toEntity() => ClimbingMetricsEntity(
-    id: id,
-    userId: userId,
-    gender: Gender.fromString(gender),
-    weightKg: weightKg,
-    heightCm: heightCm,
-    // Dual climbing grade fields
-    boulderingScale: boulderingScale,
-    boulderingGrade: boulderingGrade,
-    sportClimbingScale: sportClimbingScale,
-    sportClimbingGrade: sportClimbingGrade,
-    createdAt: createdAt,
-    updatedAt: updatedAt,
-  );
+        id: id,
+        userId: userId,
+        gender: Gender.fromString(gender),
+        weightKg: weightKg,
+        heightCm: heightCm,
+        // Dual climbing grade fields
+        boulderingScale: boulderingScale,
+        boulderingGrade: boulderingGrade,
+        sportClimbingScale: sportClimbingScale,
+        sportClimbingGrade: sportClimbingGrade,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
 
-  static ClimbingMetricsModel fromEntity(ClimbingMetricsEntity entity) => ClimbingMetricsModel(
-    id: entity.id,
-    userId: entity.userId,
-    gender: entity.gender.value,
-    weightKg: entity.weightKg,
-    heightCm: entity.heightCm,
-    // Dual climbing grade fields
-    boulderingScale: entity.boulderingScale,
-    boulderingGrade: entity.boulderingGrade,
-    sportClimbingScale: entity.sportClimbingScale,
-    sportClimbingGrade: entity.sportClimbingGrade,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
-  );
+  static ClimbingMetricsModel fromEntity(ClimbingMetricsEntity entity) =>
+      ClimbingMetricsModel(
+        id: entity.id,
+        userId: entity.userId,
+        gender: entity.gender.value,
+        weightKg: entity.weightKg,
+        heightCm: entity.heightCm,
+        // Dual climbing grade fields
+        boulderingScale: entity.boulderingScale,
+        boulderingGrade: entity.boulderingGrade,
+        sportClimbingScale: entity.sportClimbingScale,
+        sportClimbingGrade: entity.sportClimbingGrade,
+        createdAt: entity.createdAt,
+        updatedAt: entity.updatedAt,
+      );
 
   static ClimbingMetricsModel fromRow(sqlite.Row row) {
     // Helper function to safely get values from row
@@ -64,10 +65,11 @@ extension ClimbingMetricsModelX on ClimbingMetricsModel {
       try {
         return row[key] as T?;
       } catch (e) {
-        throw Exception('Missing or invalid column "$key" in climbing_metrics row. Available columns: ${row.keys.toList()}');
+        throw Exception(
+            'Missing or invalid column "$key" in climbing_metrics row. Available columns: ${row.keys.toList()}');
       }
     }
-    
+
     return ClimbingMetricsModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
@@ -79,8 +81,10 @@ extension ClimbingMetricsModelX on ClimbingMetricsModel {
       boulderingGrade: safeGet<String>('bouldering_grade'),
       sportClimbingScale: safeGet<String>('sport_climbing_scale'),
       sportClimbingGrade: safeGet<String>('sport_climbing_grade'),
-      createdAt: DateTime.parse(safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      createdAt: DateTime.parse(
+          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
+      updatedAt: DateTime.parse(
+          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
     );
   }
 }

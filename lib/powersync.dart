@@ -52,7 +52,7 @@ class SupabaseConnector extends PowerSyncBackendConnector {
     final expiresAt = session.expiresAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000);
-        
+
     return PowerSyncCredentials(
         endpoint: AppConfig.powersyncUrl,
         token: token,
@@ -77,10 +77,10 @@ class SupabaseConnector extends PowerSyncBackendConnector {
         .refreshSession()
         .timeout(const Duration(seconds: 5))
         .then((response) {
-          return null;
-        }, onError: (error) {
-          return null;
-        });
+      return null;
+    }, onError: (error) {
+      return null;
+    });
   }
 
   // Upload pending changes to Supabase.
@@ -177,7 +177,7 @@ Future<void> openDatabase() async {
 
   Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
     final AuthChangeEvent event = data.event;
-    
+
     if (event == AuthChangeEvent.signedIn) {
       // Connect to PowerSync when the user is signed in
       currentConnector = SupabaseConnector();
@@ -191,7 +191,6 @@ Future<void> openDatabase() async {
       currentConnector?.prefetchCredentials();
     }
   });
-
 }
 
 /// Force reset the local PowerSync database to pick up schema changes
@@ -199,13 +198,13 @@ Future<void> resetDatabase() async {
   try {
     // Disconnect from PowerSync but keep user logged in
     await db.disconnect();
-    
+
     // Clear the local database to force schema recreation
     await db.disconnectAndClear();
-    
+
     // Reinitialize with new schema
     await db.initialize();
-    
+
     // Reconnect if user is still logged in
     if (isLoggedIn()) {
       final connector = SupabaseConnector();

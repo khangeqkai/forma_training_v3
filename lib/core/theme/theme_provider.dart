@@ -12,6 +12,7 @@ export 'icon_sizes.dart';
 export 'durations.dart';
 export 'component_heights.dart';
 export 'responsive_helpers.dart';
+export 'strings.dart';
 
 part 'theme_provider.g.dart';
 
@@ -49,22 +50,28 @@ ThemeData lightTheme(Ref ref) {
     scheme: FlexScheme.custom,
     colors: const FlexSchemeColor(
       // Auth-specific light theme colors - darker for better white text contrast
-      primary: Color(0xFFFFFFFF),           // Auth white text/borders
-      primaryContainer: Color(0xFFA3AAB9),  // Darker blue-gray gradient start
-      secondary: Color(0xFFB2A8A1),         // Darker warm beige gradient end
+      primary: Color(0xFFFFFFFF), // Auth white text/borders
+      primaryContainer: Color(0xFFA3AAB9), // Darker blue-gray gradient start
+      secondary: Color(0xFFB2A8A1), // Darker warm beige gradient end
       secondaryContainer: Color(0xFFFF6B35), // Auth accent orange
-      tertiary: Color(0xFFFFFFFF),          // Light input backgrounds
+      tertiary: Color(0xFFFFFFFF), // Light input backgrounds
       tertiaryContainer: Color(0xFF9A9FA8), // Medium gray for disabled states
     ),
     useMaterial3: true,
     fontFamily: 'Montserrat',
   );
-  
-  // Extend the theme with custom navigation colors
+
+  // Extend the theme with custom navigation and playground colors
   return baseTheme.copyWith(
     colorScheme: baseTheme.colorScheme.copyWith(
-      surface: const Color(0xFF7D7D7D),     // Navigation background
-      onSurface: const Color(0xFFFFFFFF),   // Navigation icons (white)
+      surface: const Color(0xFF7D7D7D), // Navigation background
+      onSurface: const Color(0xFFFFFFFF), // Navigation icons (white)
+      // Add playground gradient colors for light theme
+      inversePrimary: const Color(0xFFA3AAB9), // Playground gradient start (lighter)
+      inverseSurface: const Color(0xFFFF5449), // Playground gradient end (red)
+      onInverseSurface: const Color(0xFFFFFFFF), // Playground overlay text
+      // Add shadow/overlay colors
+      scrim: const Color(0xFF000000), // Base shadow color
     ),
   );
 }
@@ -75,22 +82,29 @@ ThemeData darkTheme(Ref ref) {
     scheme: FlexScheme.custom,
     colors: const FlexSchemeColor(
       // Auth-specific dark theme colors (original design)
-      primary: Color(0xFFFFFFFF),           // Auth white text/borders
-      primaryContainer: Color(0xFF282b32),  // Auth gradient start (dark blue-gray)
-      secondary: Color(0xFF443e3b),         // Auth gradient end (dark brown)
+      primary: Color(0xFFFFFFFF), // Auth white text/borders
+      primaryContainer:
+          Color(0xFF282b32), // Auth gradient start (dark blue-gray)
+      secondary: Color(0xFF443e3b), // Auth gradient end (dark brown)
       secondaryContainer: Color(0xFFFF6B35), // Auth accent orange
-      tertiary: Color(0xFF000000),          // Dark input backgrounds
+      tertiary: Color(0xFF000000), // Dark input backgrounds
       tertiaryContainer: Color(0xFF808080), // Auth disabled states
     ),
     useMaterial3: true,
     fontFamily: 'Montserrat',
   );
-  
-  // Extend the theme with custom navigation colors
+
+  // Extend the theme with custom navigation and playground colors
   return baseTheme.copyWith(
     colorScheme: baseTheme.colorScheme.copyWith(
-      surface: const Color(0xFF7D7D7D),     // Navigation background
-      onSurface: const Color(0xFFFFFFFF),   // Navigation icons (white)
+      surface: const Color(0xFF7D7D7D), // Navigation background
+      onSurface: const Color(0xFFFFFFFF), // Navigation icons (white)
+      // Add playground gradient colors for dark theme  
+      inversePrimary: const Color(0xFF282B32), // Playground gradient start (dark blue-gray)
+      inverseSurface: const Color(0xFFFF5449), // Playground gradient end (red)
+      onInverseSurface: const Color(0xFFFFFFFF), // Playground overlay text
+      // Add shadow/overlay colors
+      scrim: const Color(0xFF000000), // Base shadow color
     ),
   );
 }
@@ -135,20 +149,20 @@ ThemeData darkTheme(Ref ref) {
 @riverpod
 bool isAuthenticationFlow(Ref ref) {
   final isAuthenticated = ref.watch(isAuthenticatedProvider);
-  
+
   // If not authenticated, definitely in auth flow
   if (!isAuthenticated) {
     return true;
   }
-  
+
   // If authenticated, check if onboarding is complete
   final profileState = ref.watch(profileControllerProvider);
-  
+
   // If we have a profile, check if onboarding is complete
   if (profileState.profile != null) {
     return !profileState.profile!.onboardComplete;
   }
-  
+
   // If profile is loading or null, assume we're still in auth flow
   return true;
 }

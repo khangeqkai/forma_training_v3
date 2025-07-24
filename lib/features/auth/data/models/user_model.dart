@@ -13,16 +13,17 @@ class UserModel with _$UserModel {
     DateTime? emailConfirmedAt,
     DateTime? lastSignInAt,
   }) = _UserModel;
-  
-  factory UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
+
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(json);
 }
 
 extension UserModelX on UserModel {
   UserEntity toEntity() => UserEntity(
-    id: id,
-    email: email,
-    phone: phone,
-    emailConfirmedAt: emailConfirmedAt,
-    lastSignInAt: lastSignInAt,
-  );
+        id: id,
+        email: email,
+        phone: phone,
+        emailConfirmedAt: emailConfirmedAt,
+        lastSignInAt: lastSignInAt,
+      );
 }

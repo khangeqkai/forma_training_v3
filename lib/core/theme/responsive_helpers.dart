@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 class ResponsiveBreakpoints {
   /// Mobile breakpoint (up to 600px)
   static const double mobile = 600;
-  
+
   /// Tablet breakpoint (600px - 1024px)
   static const double tablet = 1024;
-  
+
   /// Desktop breakpoint (1024px+)
   static const double desktop = 1440;
-  
+
   /// Small mobile breakpoint (up to 360px)
   static const double smallMobile = 360;
-  
+
   /// Large mobile breakpoint (up to 480px)
   static const double largeMobile = 480;
 }
@@ -24,28 +24,31 @@ class ResponsiveUtils {
   static bool isMobile(BuildContext context) {
     return MediaQuery.of(context).size.width < ResponsiveBreakpoints.mobile;
   }
-  
+
   /// Check if screen is tablet size
   static bool isTablet(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    return width >= ResponsiveBreakpoints.mobile && width < ResponsiveBreakpoints.tablet;
+    return width >= ResponsiveBreakpoints.mobile &&
+        width < ResponsiveBreakpoints.tablet;
   }
-  
+
   /// Check if screen is desktop size
   static bool isDesktop(BuildContext context) {
     return MediaQuery.of(context).size.width >= ResponsiveBreakpoints.tablet;
   }
-  
+
   /// Check if screen is small mobile
   static bool isSmallMobile(BuildContext context) {
-    return MediaQuery.of(context).size.width < ResponsiveBreakpoints.smallMobile;
+    return MediaQuery.of(context).size.width <
+        ResponsiveBreakpoints.smallMobile;
   }
-  
+
   /// Check if screen is large mobile
   static bool isLargeMobile(BuildContext context) {
-    return MediaQuery.of(context).size.width >= ResponsiveBreakpoints.largeMobile;
+    return MediaQuery.of(context).size.width >=
+        ResponsiveBreakpoints.largeMobile;
   }
-  
+
   /// Get responsive padding based on screen size
   static EdgeInsets responsivePadding(BuildContext context) {
     if (isDesktop(context)) {
@@ -58,7 +61,7 @@ class ResponsiveUtils {
       return const EdgeInsets.all(20.0);
     }
   }
-  
+
   /// Get responsive button height based on screen size
   static double responsiveButtonHeight(BuildContext context) {
     if (isDesktop(context)) {
@@ -71,16 +74,17 @@ class ResponsiveUtils {
       return 60.0;
     }
   }
-  
+
   /// Get responsive icon size based on screen size
   static double responsiveIconSize(BuildContext context, double baseSize) {
     final screenWidth = MediaQuery.of(context).size.width;
     final scaleFactor = screenWidth / ResponsiveBreakpoints.mobile;
     return (baseSize * scaleFactor).clamp(baseSize * 0.8, baseSize * 1.5);
   }
-  
+
   /// Get responsive border radius based on screen size
-  static double responsiveBorderRadius(BuildContext context, double baseRadius) {
+  static double responsiveBorderRadius(
+      BuildContext context, double baseRadius) {
     if (isDesktop(context)) {
       return baseRadius * 1.2;
     } else if (isTablet(context)) {
@@ -91,7 +95,7 @@ class ResponsiveUtils {
       return baseRadius;
     }
   }
-  
+
   /// Get responsive font size multiplier
   static double responsiveFontScale(BuildContext context) {
     if (isDesktop(context)) {
@@ -104,7 +108,7 @@ class ResponsiveUtils {
       return 1.0;
     }
   }
-  
+
   /// Get responsive spacing based on screen size
   static double responsiveSpacing(BuildContext context, double baseSpacing) {
     if (isDesktop(context)) {
@@ -117,7 +121,7 @@ class ResponsiveUtils {
       return baseSpacing;
     }
   }
-  
+
   /// Get max width for content on large screens
   static double getMaxContentWidth(BuildContext context) {
     if (isDesktop(context)) {
@@ -128,12 +132,12 @@ class ResponsiveUtils {
       return double.infinity;
     }
   }
-  
+
   /// Check if device is in landscape mode
   static bool isLandscape(BuildContext context) {
     return MediaQuery.of(context).orientation == Orientation.landscape;
   }
-  
+
   /// Get appropriate layout for screen size and orientation
   static Widget responsiveLayout(
     BuildContext context, {
@@ -145,7 +149,7 @@ class ResponsiveUtils {
     if (isLandscape(context) && mobileLandscape != null) {
       return mobileLandscape;
     }
-    
+
     if (isDesktop(context) && desktop != null) {
       return desktop;
     } else if (isTablet(context) && tablet != null) {
@@ -154,4 +158,4 @@ class ResponsiveUtils {
       return mobile;
     }
   }
-} 
+}

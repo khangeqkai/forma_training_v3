@@ -28,25 +28,28 @@ class ClimbingGradeSelectorWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ClimbingGradeSelectorWidget> createState() => _ClimbingGradeSelectorWidgetState();
+  ConsumerState<ClimbingGradeSelectorWidget> createState() =>
+      _ClimbingGradeSelectorWidgetState();
 }
 
-class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelectorWidget> {
+class _ClimbingGradeSelectorWidgetState
+    extends ConsumerState<ClimbingGradeSelectorWidget> {
   Map<ClimbingType, Map<String, List<String>>> _climbingGrades = {};
-  
+
   // Picker controllers
-  final FixedExtentScrollController _typeController = FixedExtentScrollController();
-  
+  final FixedExtentScrollController _typeController =
+      FixedExtentScrollController();
+
   // Current selections
   ClimbingType? _selectedType;
   String? _selectedScale;
   String? _selectedGrade;
-  
+
   // Available options - will be set based on allowUnknown
   List<ClimbingType?> _climbingTypes = [];
   List<String> _availableScales = [];
   List<String> _availableGrades = [];
-  
+
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -79,9 +82,10 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
         setState(() {
           _climbingGrades = grades;
           _isLoading = false;
-          
+
           // Initialize with provided values or default to Bouldering
-          _selectedType = widget.initialClimbingType ?? const ClimbingType.bouldering();
+          _selectedType =
+              widget.initialClimbingType ?? const ClimbingType.bouldering();
           final typeIndex = _climbingTypes.indexOf(_selectedType);
           if (typeIndex != -1) {
             _typeController.jumpToItem(typeIndex);
@@ -90,10 +94,10 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
             _selectedType = _climbingTypes[0]; // Bouldering
             _typeController.jumpToItem(0);
           }
-          
+
           // Update available scales first
           _updateAvailableScales();
-          
+
           // Then try to set the initial scale and grade
           _initializeScaleAndGrade();
         });
@@ -109,25 +113,25 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
   }
 
   void _initializeScaleAndGrade() {
-    
     // Set the selected scale
-    if (widget.initialScale != null && _availableScales.contains(widget.initialScale)) {
+    if (widget.initialScale != null &&
+        _availableScales.contains(widget.initialScale)) {
       _selectedScale = widget.initialScale;
     } else if (_availableScales.isNotEmpty) {
       _selectedScale = _availableScales[0];
     }
-    
+
     // Update available grades for the selected scale
     _updateAvailableGrades();
-    
-    
+
     // Set the selected grade
-    if (widget.initialGrade != null && _availableGrades.contains(widget.initialGrade)) {
+    if (widget.initialGrade != null &&
+        _availableGrades.contains(widget.initialGrade)) {
       _selectedGrade = widget.initialGrade;
     } else if (_availableGrades.isNotEmpty) {
       _selectedGrade = _availableGrades[0];
     }
-    
+
     // Notify parent of current selections
     widget.onClimbingTypeChanged(_selectedType);
     widget.onScaleChanged(_selectedScale);
@@ -142,12 +146,13 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
     } else {
       final repository = ref.read(climbingGradeRepositoryProvider);
       _availableScales = repository.getScalesForType(
-        _climbingGrades, 
+        _climbingGrades,
         _selectedType!,
         allowUnknown: widget.allowUnknown,
       );
       // If no scale is selected or current scale is invalid, auto-select first available
-      if (_selectedScale == null || !_availableScales.contains(_selectedScale)) {
+      if (_selectedScale == null ||
+          !_availableScales.contains(_selectedScale)) {
         if (_availableScales.isNotEmpty) {
           _selectedScale = _availableScales[0];
         } else {
@@ -166,14 +171,15 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
     } else {
       final repository = ref.read(climbingGradeRepositoryProvider);
       _availableGrades = repository.getGradesForScale(
-        _climbingGrades, 
-        _selectedType!, 
+        _climbingGrades,
+        _selectedType!,
         _selectedScale!,
         allowUnknown: widget.allowUnknown,
       );
-      
+
       // If no grade is selected or current grade is invalid, auto-select first available
-      if (_selectedGrade == null || !_availableGrades.contains(_selectedGrade)) {
+      if (_selectedGrade == null ||
+          !_availableGrades.contains(_selectedGrade)) {
         if (_availableGrades.isNotEmpty) {
           _selectedGrade = _availableGrades[0];
         } else {
@@ -217,7 +223,7 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     if (_isLoading) {
       return Container(
         height: 250,
@@ -228,7 +234,7 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
         child: const Center(child: CircularProgressIndicator()),
       );
     }
-    
+
     if (_errorMessage != null) {
       return Container(
         height: 250,
@@ -302,14 +308,14 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
               }).toList(),
             ),
           ),
-          
+
           // Divider
           Container(
             width: 1,
             height: 150,
             color: colorScheme.outline.withValues(alpha: 0.3),
           ),
-          
+
           // Scale Column
           Expanded(
             flex: 2,
@@ -324,7 +330,8 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
                     ),
                   )
                 : CupertinoPicker(
-                    key: ValueKey('scale_${_selectedType?.value}_${_availableScales.length}'),
+                    key: ValueKey(
+                        'scale_${_selectedType?.value}_${_availableScales.length}'),
                     scrollController: _createScaleController(),
                     itemExtent: 40,
                     onSelectedItemChanged: _onScaleChanged,
@@ -341,14 +348,14 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
                     }).toList(),
                   ),
           ),
-          
+
           // Divider
           Container(
             width: 1,
             height: 150,
             color: colorScheme.outline.withValues(alpha: 0.3),
           ),
-          
+
           // Grade Column
           Expanded(
             flex: 2,
@@ -363,7 +370,8 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
                     ),
                   )
                 : CupertinoPicker(
-                    key: ValueKey('grade_${_selectedType?.value}_${_selectedScale}_${_availableGrades.length}'),
+                    key: ValueKey(
+                        'grade_${_selectedType?.value}_${_selectedScale}_${_availableGrades.length}'),
                     scrollController: _createGradeController(),
                     itemExtent: 40,
                     onSelectedItemChanged: _onGradeChanged,
@@ -387,7 +395,8 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
 
   FixedExtentScrollController _createScaleController() {
     int initialIndex = 0;
-    if (widget.initialScale != null && _availableScales.contains(widget.initialScale)) {
+    if (widget.initialScale != null &&
+        _availableScales.contains(widget.initialScale)) {
       initialIndex = _availableScales.indexOf(widget.initialScale!);
     }
     return FixedExtentScrollController(initialItem: initialIndex);
@@ -395,7 +404,8 @@ class _ClimbingGradeSelectorWidgetState extends ConsumerState<ClimbingGradeSelec
 
   FixedExtentScrollController _createGradeController() {
     int initialIndex = 0;
-    if (widget.initialGrade != null && _availableGrades.contains(widget.initialGrade)) {
+    if (widget.initialGrade != null &&
+        _availableGrades.contains(widget.initialGrade)) {
       initialIndex = _availableGrades.indexOf(widget.initialGrade!);
     }
     return FixedExtentScrollController(initialItem: initialIndex);

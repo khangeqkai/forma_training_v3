@@ -19,7 +19,8 @@ class GetClimbingGradesUseCase {
     ClimbingType type, {
     bool allowUnknown = true,
   }) {
-    return repository.getScalesForType(grades, type, allowUnknown: allowUnknown);
+    return repository.getScalesForType(grades, type,
+        allowUnknown: allowUnknown);
   }
 
   /// Gets available grades for a specific type and scale
@@ -29,6 +30,7 @@ class GetClimbingGradesUseCase {
     String scale, {
     bool allowUnknown = true,
   }) {
-    return repository.getGradesForScale(grades, type, scale, allowUnknown: allowUnknown);
+    return repository.getGradesForScale(grades, type, scale,
+        allowUnknown: allowUnknown);
   }
 }

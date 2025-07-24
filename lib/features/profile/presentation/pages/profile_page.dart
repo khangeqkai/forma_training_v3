@@ -84,7 +84,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 _buildNoProfileWidget()
               else
                 _buildNotSignedInWidget(),
-              
               AppSizedBox.heightLg,
               const ProfileMenuListWidget(),
             ],
@@ -110,15 +109,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Text(
               'Error loading profile',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
+                    color: Theme.of(context).colorScheme.error,
+                  ),
             ),
             AppSizedBox.heightSm,
             Text(
               error,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
               textAlign: TextAlign.center,
             ),
             AppSizedBox.heightMd,
@@ -153,8 +155,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Text(
               'Set up your profile to track your climbing progress',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
               textAlign: TextAlign.center,
             ),
             AppSizedBox.heightMd,
@@ -189,8 +194,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Text(
               'Please sign in to access your profile',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -207,4 +215,4 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ),
     );
   }
-} 
+}

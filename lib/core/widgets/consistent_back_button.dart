@@ -61,7 +61,7 @@ class PositionedBackButton extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
     final sideSpacing = isSmallScreen ? 12.0 : 16.0;
-    
+
     return Positioned(
       left: left ?? sideSpacing,
       top: top,
@@ -100,17 +100,22 @@ class StandardizedBackButton extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
     final sideSpacing = isSmallScreen ? 12.0 : 16.0;
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    
+
     // Match bottom navigation exact positioning
     // This creates a positioned widget at the bottom left, matching the nav bar Add button
     return Positioned(
       left: sideSpacing,
-      bottom: bottomPadding + 8.0 + (isSmallScreen ? 15.0 : 15.0), // AppSpacing.sm + vertical center offset
+      bottom: bottomPadding +
+          8.0 +
+          (isSmallScreen
+              ? 15.0
+              : 15.0), // AppSpacing.sm + vertical center offset
       child: CircularIconButton(
         icon: icon,
         onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
         iconColor: iconColor ?? Theme.of(context).colorScheme.onSurface,
-        backgroundColor: backgroundColor ?? Theme.of(context).colorScheme.surface,
+        backgroundColor:
+            backgroundColor ?? Theme.of(context).colorScheme.surface,
         isSelected: false,
         enableHapticFeedback: true,
       ),

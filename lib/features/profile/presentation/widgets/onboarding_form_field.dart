@@ -5,7 +5,7 @@ class OnboardingFormField extends StatelessWidget {
   final String? value;
   final VoidCallback? onTap;
   final Widget? child;
-  
+
   const OnboardingFormField({
     super.key,
     required this.hint,
@@ -18,12 +18,12 @@ class OnboardingFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final hasValue = value != null && value!.isNotEmpty;
-    
+
     // If child is provided, use it as is
     if (child != null) {
       return child!;
     }
-    
+
     // Otherwise, create a tappable field
     return GestureDetector(
       onTap: onTap,
@@ -37,11 +37,11 @@ class OnboardingFormField extends StatelessWidget {
         child: Text(
           hasValue ? value! : hint,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: hasValue 
-                ? colorScheme.primary 
-                : colorScheme.primary.withValues(alpha: 0.6),
-            fontSize: 16,
-          ),
+                color: hasValue
+                    ? colorScheme.primary
+                    : colorScheme.primary.withValues(alpha: 0.6),
+                fontSize: 16,
+              ),
         ),
       ),
     );
@@ -54,7 +54,7 @@ class OnboardingTextFormField extends StatelessWidget {
   final FocusNode focusNode;
   final Function(String)? onChanged;
   final TextCapitalization textCapitalization;
-  
+
   const OnboardingTextFormField({
     super.key,
     required this.hint,
@@ -67,11 +67,11 @@ class OnboardingTextFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha:0.1),
+        color: colorScheme.surface.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: TextFormField(
@@ -79,17 +79,18 @@ class OnboardingTextFormField extends StatelessWidget {
         focusNode: focusNode,
         textCapitalization: textCapitalization,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: colorScheme.primary,
-          fontSize: 16,
-        ),
+              color: colorScheme.primary,
+              fontSize: 16,
+            ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: colorScheme.primary.withValues(alpha:0.6),
-            fontSize: 16,
-          ),
+                color: colorScheme.primary.withValues(alpha: 0.6),
+                fontSize: 16,
+              ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         ),
         onChanged: onChanged,
       ),

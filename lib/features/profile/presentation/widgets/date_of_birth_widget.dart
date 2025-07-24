@@ -62,7 +62,7 @@ class _DateOfBirthWidgetState extends State<DateOfBirthWidget> {
           if (_selectedDate == null) {
             return AppStrings.dateOfBirthRequired;
           }
-          
+
           return AgeCalculator.getAgeValidationError(_selectedDate!);
         },
         onTap: () => _selectDate(context),
@@ -72,8 +72,9 @@ class _DateOfBirthWidgetState extends State<DateOfBirthWidget> {
 
   Future<void> _selectDate(BuildContext context) async {
     final now = DateTime.now();
-    final initialDate = _selectedDate ?? DateTime(now.year - AppDefaults.defaultAgeYears, now.month, now.day);
-    
+    final initialDate = _selectedDate ??
+        DateTime(now.year - AppDefaults.defaultAgeYears, now.month, now.day);
+
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -95,11 +96,20 @@ class _DateOfBirthWidgetState extends State<DateOfBirthWidget> {
 
   String _formatDate(DateTime date) {
     final months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
-    
+
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
-
 }

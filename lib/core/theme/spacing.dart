@@ -5,28 +5,38 @@ import 'package:flutter/material.dart';
 class AppSpacing {
   /// Extra small spacing (4.0)
   static const double xs = 4.0;
-  
+
   /// Small spacing (8.0)
   static const double sm = 8.0;
-  
+
   /// Small-medium spacing (12.0) - for tight groupings like icon + text
   static const double smMd = 12.0;
-  
+
   /// Medium spacing (16.0)
   static const double md = 16.0;
-  
+
   /// Large spacing (24.0)
   static const double lg = 24.0;
-  
+
   /// Extra large spacing (32.0)
   static const double xl = 32.0;
-  
+
   /// Double extra large spacing (48.0)
   static const double xxl = 48.0;
-  
+
   /// Triple extra large spacing (64.0)
   static const double xxxl = 64.0;
+
+  // Custom spacing values found in source of truth pages
+  /// Page content spacing (17.0) - used for consistent page padding
+  static const double pageContent = 17.0;
   
+  /// Button space offset (55.0) - space reserved for back button placement
+  static const double buttonSpace = 55.0;
+  
+  /// Chart baseline adjustment (40.0) - spacing for chart alignment
+  static const double chartBaseline = 40.0;
+
   // Private constructor to prevent instantiation
   const AppSpacing._();
 }
@@ -35,37 +45,43 @@ class AppSpacing {
 class AppEdgeInsets {
   /// All sides extra small padding
   static const EdgeInsets xs = EdgeInsets.all(AppSpacing.xs);
-  
+
   /// All sides small padding
   static const EdgeInsets sm = EdgeInsets.all(AppSpacing.sm);
-  
+
   /// All sides medium padding
   static const EdgeInsets md = EdgeInsets.all(AppSpacing.md);
-  
+
   /// All sides large padding
   static const EdgeInsets lg = EdgeInsets.all(AppSpacing.lg);
-  
+
   /// All sides extra large padding
   static const EdgeInsets xl = EdgeInsets.all(AppSpacing.xl);
-  
+
   /// Horizontal small padding
-  static const EdgeInsets horizontalSm = EdgeInsets.symmetric(horizontal: AppSpacing.sm);
-  
+  static const EdgeInsets horizontalSm =
+      EdgeInsets.symmetric(horizontal: AppSpacing.sm);
+
   /// Horizontal medium padding
-  static const EdgeInsets horizontalMd = EdgeInsets.symmetric(horizontal: AppSpacing.md);
-  
+  static const EdgeInsets horizontalMd =
+      EdgeInsets.symmetric(horizontal: AppSpacing.md);
+
   /// Horizontal large padding
-  static const EdgeInsets horizontalLg = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
-  
+  static const EdgeInsets horizontalLg =
+      EdgeInsets.symmetric(horizontal: AppSpacing.lg);
+
   /// Vertical small padding
-  static const EdgeInsets verticalSm = EdgeInsets.symmetric(vertical: AppSpacing.sm);
-  
+  static const EdgeInsets verticalSm =
+      EdgeInsets.symmetric(vertical: AppSpacing.sm);
+
   /// Vertical medium padding
-  static const EdgeInsets verticalMd = EdgeInsets.symmetric(vertical: AppSpacing.md);
-  
+  static const EdgeInsets verticalMd =
+      EdgeInsets.symmetric(vertical: AppSpacing.md);
+
   /// Vertical large padding
-  static const EdgeInsets verticalLg = EdgeInsets.symmetric(vertical: AppSpacing.lg);
-  
+  static const EdgeInsets verticalLg =
+      EdgeInsets.symmetric(vertical: AppSpacing.lg);
+
   // Private constructor to prevent instantiation
   const AppEdgeInsets._();
 }
@@ -74,34 +90,34 @@ class AppEdgeInsets {
 class AppSizedBox {
   /// Extra small height spacing
   static const SizedBox heightXs = SizedBox(height: AppSpacing.xs);
-  
+
   /// Small height spacing
   static const SizedBox heightSm = SizedBox(height: AppSpacing.sm);
-  
+
   /// Medium height spacing
   static const SizedBox heightMd = SizedBox(height: AppSpacing.md);
-  
+
   /// Large height spacing
   static const SizedBox heightLg = SizedBox(height: AppSpacing.lg);
-  
+
   /// Extra large height spacing
   static const SizedBox heightXl = SizedBox(height: AppSpacing.xl);
-  
+
   /// Extra small width spacing
   static const SizedBox widthXs = SizedBox(width: AppSpacing.xs);
-  
+
   /// Small width spacing
   static const SizedBox widthSm = SizedBox(width: AppSpacing.sm);
-  
+
   /// Medium width spacing
   static const SizedBox widthMd = SizedBox(width: AppSpacing.md);
-  
+
   /// Large width spacing
   static const SizedBox widthLg = SizedBox(width: AppSpacing.lg);
-  
+
   /// Extra large width spacing
   static const SizedBox widthXl = SizedBox(width: AppSpacing.xl);
-  
+
   // Private constructor to prevent instantiation
   const AppSizedBox._();
 }

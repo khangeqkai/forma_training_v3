@@ -8,21 +8,21 @@ class ValidationService {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your full name';
     }
-    
+
     if (value.trim().length < 2) {
       return 'Name must be at least 2 characters long';
     }
-    
+
     if (value.trim().length > 50) {
       return 'Name must be less than 50 characters';
     }
-    
+
     // Check for valid name characters (letters, spaces, hyphens, apostrophes)
     final nameRegex = RegExp(r"^[a-zA-Z\s\-']+$");
     if (!nameRegex.hasMatch(value.trim())) {
       return 'Please enter a valid name';
     }
-    
+
     return null;
   }
 
@@ -31,23 +31,23 @@ class ValidationService {
     if (birthDate == null) {
       return 'Please select your birth date';
     }
-    
+
     final now = DateTime.now();
     final minAge = DateTime(now.year - 120, now.month, now.day);
     final maxAge = DateTime(now.year - 13, now.month, now.day);
-    
+
     if (birthDate.isBefore(minAge)) {
       return 'Please enter a valid birth date';
     }
-    
+
     if (birthDate.isAfter(maxAge)) {
       return 'You must be at least 13 years old';
     }
-    
+
     if (birthDate.isAfter(now)) {
       return 'Birth date cannot be in the future';
     }
-    
+
     return null;
   }
 
@@ -64,7 +64,7 @@ class ValidationService {
     if (height == null) {
       return 'Please enter your height';
     }
-    
+
     if (isMetric) {
       // Height in centimeters
       if (height < 100 || height > 250) {
@@ -72,11 +72,12 @@ class ValidationService {
       }
     } else {
       // Height in centimeters (converted from feet/inches)
-      if (height < 121.92 || height > 243.84) { // 4'0" to 8'0"
+      if (height < 121.92 || height > 243.84) {
+        // 4'0" to 8'0"
         return 'Please enter a valid height (4\'0" - 8\'0")';
       }
     }
-    
+
     return null;
   }
 
@@ -85,7 +86,7 @@ class ValidationService {
     if (weight == null) {
       return 'Please enter your weight';
     }
-    
+
     if (isMetric) {
       // Weight in kilograms
       if (weight < 30 || weight > 300) {
@@ -93,11 +94,12 @@ class ValidationService {
       }
     } else {
       // Weight in kilograms (converted from pounds)
-      if (weight < 13.6 || weight > 136.1) { // 30-300 lbs
+      if (weight < 13.6 || weight > 136.1) {
+        // 30-300 lbs
         return 'Please enter a valid weight (30-300 lbs)';
       }
     }
-    
+
     return null;
   }
 
@@ -106,11 +108,11 @@ class ValidationService {
     if (scale == null || grade == null) {
       return null; // Climbing grades are optional
     }
-    
+
     if (scale.isEmpty || grade.isEmpty) {
       return 'Please select both scale and grade';
     }
-    
+
     return null;
   }
 
@@ -133,16 +135,20 @@ class ValidationService {
     if (validateGender(gender) != null) return false;
     if (validateHeight(height, isMetric: isMetric) != null) return false;
     if (validateWeight(weight, isMetric: isMetric) != null) return false;
-    
+
     // Optional climbing grades validation
     if (boulderingScale != null && boulderingGrade != null) {
-      if (validateClimbingGrade(boulderingScale, boulderingGrade) != null) return false;
+      if (validateClimbingGrade(boulderingScale, boulderingGrade) != null) {
+        return false;
+      }
     }
-    
+
     if (sportClimbingScale != null && sportClimbingGrade != null) {
-      if (validateClimbingGrade(sportClimbingScale, sportClimbingGrade) != null) return false;
+      if (validateClimbingGrade(sportClimbingScale, sportClimbingGrade) != null) {
+        return false;
+      }
     }
-    
+
     return true;
   }
 }

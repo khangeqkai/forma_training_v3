@@ -16,7 +16,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
   });
 
   @override
-  Future<Either<Failure, UserProfileEntity>> createProfile(UserProfileEntity profile) async {
+  Future<Either<Failure, UserProfileEntity>> createProfile(
+      UserProfileEntity profile) async {
     try {
       final model = UserProfileModelX.fromEntity(profile);
       // Use local data source for offline-first approach
@@ -41,7 +42,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       if (localResult != null) {
         return Right(localResult.toEntity());
       }
-      
+
       // If not found locally, try remote data source (e.g., after sign-in when local DB was cleared)
       try {
         final remoteResult = await remoteDataSource.getProfile(userId);
@@ -57,7 +58,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       } catch (e) {
         // Continue to return profile not found instead of throwing
       }
-      
+
       return const Left(NetworkFailure(
         'Profile not found. Please complete onboarding first.',
         'profile_not_found',
@@ -73,7 +74,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Either<Failure, UserProfileEntity>> updateProfile(UserProfileEntity profile) async {
+  Future<Either<Failure, UserProfileEntity>> updateProfile(
+      UserProfileEntity profile) async {
     try {
       final model = UserProfileModelX.fromEntity(profile);
       // Use local data source for offline-first approach
@@ -98,7 +100,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       if (localResult) {
         return Right(localResult);
       }
-      
+
       // If not found locally, try to get full profile from remote source
       try {
         final remoteResult = await remoteDataSource.getProfile(userId);
@@ -114,7 +116,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       } catch (e) {
         // Continue to return false instead of throwing
       }
-      
+
       return const Right(false);
     } on Failure catch (failure) {
       return Left(failure);
@@ -131,7 +133,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
     try {
       // Check if profile already exists locally
       final existing = await localDataSource.getProfile(profile.userId);
-      
+
       if (existing != null) {
         // Profile exists, update it
         await localDataSource.updateProfile(profile);

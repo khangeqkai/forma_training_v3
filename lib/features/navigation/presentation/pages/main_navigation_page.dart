@@ -24,16 +24,13 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   @override
   void initState() {
     super.initState();
-    
   }
 
   @override
   void dispose() {
-    
     _pageController.dispose();
     super.dispose();
   }
-
 
   Widget _getCurrentScreen(AppTab currentTab) {
     switch (currentTab) {
@@ -60,19 +57,22 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationControllerProvider);
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBody: true, // Allow body to extend behind bottom nav
-      resizeToAvoidBottomInset: false, // Prevent keyboard from resizing the body
+      resizeToAvoidBottomInset:
+          false, // Prevent keyboard from resizing the body
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).colorScheme.primaryContainer, // Auth gradient start
-              Theme.of(context).colorScheme.secondary,        // Auth gradient end
+              Theme.of(context)
+                  .colorScheme
+                  .primaryContainer, // Auth gradient start
+              Theme.of(context).colorScheme.secondary, // Auth gradient end
             ],
           ),
         ),
@@ -80,14 +80,16 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
           children: [
             // Main content with proper padding to prevent navigation overlap
             Padding(
-              padding: EdgeInsets.only(bottom: 96 + bottomPadding), // Account for Android navigation
+              padding: EdgeInsets.only(
+                  bottom: 96 + bottomPadding), // Account for Android navigation
               child: _getCurrentScreen(navigationState.currentTab),
             ),
             // Bottom navigation positioned above Android navigation
             Positioned(
               left: 0,
               right: 0,
-              bottom: bottomPadding + AppSpacing.sm, // Position above system navigation
+              bottom: bottomPadding +
+                  AppSpacing.sm, // Position above system navigation
               child: CustomBottomNavigation(
                 currentTab: navigationState.currentTab,
                 onTabSelected: _onTabSelected,

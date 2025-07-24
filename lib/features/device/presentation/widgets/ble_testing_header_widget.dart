@@ -38,31 +38,38 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                 ),
                 // Connection Status Indicator
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: hasConnectedDevice 
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : Theme.of(context).colorScheme.errorContainer,
+                    color: hasConnectedDevice
+                        ? Theme.of(context).colorScheme.primaryContainer
+                        : Theme.of(context).colorScheme.errorContainer,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        hasConnectedDevice ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
+                        hasConnectedDevice
+                            ? Icons.bluetooth_connected
+                            : Icons.bluetooth_disabled,
                         size: 16,
                         color: hasConnectedDevice
-                          ? Theme.of(context).colorScheme.onPrimaryContainer
-                          : Theme.of(context).colorScheme.onErrorContainer,
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
+                            : Theme.of(context).colorScheme.onErrorContainer,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         hasConnectedDevice ? 'Connected' : 'No Device',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: hasConnectedDevice
-                            ? Theme.of(context).colorScheme.onPrimaryContainer
-                            : Theme.of(context).colorScheme.onErrorContainer,
-                        ),
+                              color: hasConnectedDevice
+                                  ? Theme.of(context)
+                                      .colorScheme
+                                      .onPrimaryContainer
+                                  : Theme.of(context)
+                                      .colorScheme
+                                      .onErrorContainer,
+                            ),
                       ),
                     ],
                   ),
@@ -73,8 +80,8 @@ class BleTestingHeaderWidget extends ConsumerWidget {
             Text(
               'Test all BLE characteristics for Forma devices. This interface allows you to read and write individual characteristics for debugging and development.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -82,7 +89,8 @@ class BleTestingHeaderWidget extends ConsumerWidget {
               runSpacing: 4,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.errorContainer,
                     borderRadius: BorderRadius.circular(4),
@@ -90,13 +98,14 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                   child: Text(
                     'Development Only',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onErrorContainer,
-                    ),
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
                   ),
                 ),
-                if (hasConnectedDevice) 
+                if (hasConnectedDevice)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.secondaryContainer,
                       borderRadius: BorderRadius.circular(4),
@@ -106,15 +115,18 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                       child: Text(
                         'Device: ${connectedDevices.first.name}',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSecondaryContainer,
+                            ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                 if (connectedDevices.isNotEmpty && !hasTestingDevice)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.tertiaryContainer,
                       borderRadius: BorderRadius.circular(4),
@@ -122,18 +134,25 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                     child: Text(
                       'Initializing...',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onTertiaryContainer,
-                      ),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onTertiaryContainer,
+                          ),
                     ),
                   ),
                 if (connectedDevices.isNotEmpty)
                   GestureDetector(
                     onTap: () {
-                      ref.read(bleTestingControllerProvider.notifier).checkInitializationStatus();
-                      ref.read(bleTestingControllerProvider.notifier).initializeWithDevice(connectedDevices.first.id);
+                      ref
+                          .read(bleTestingControllerProvider.notifier)
+                          .checkInitializationStatus();
+                      ref
+                          .read(bleTestingControllerProvider.notifier)
+                          .initializeWithDevice(connectedDevices.first.id);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.secondaryContainer,
                         borderRadius: BorderRadius.circular(4),
@@ -141,24 +160,32 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                       child: Text(
                         'Retry Init',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSecondaryContainer,
+                            ),
                       ),
                     ),
                   ),
               ],
             ),
-            
+
             // No Device Warning
             if (connectedDevices.isEmpty) ...[
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.3),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .errorContainer
+                      .withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .error
+                        .withValues(alpha: 0.5),
                   ),
                 ),
                 child: Row(
@@ -174,17 +201,23 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                         children: [
                           Text(
                             'No Device Connected',
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.error,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Connect to a Forma device in the Production tab to begin BLE testing.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onErrorContainer,
-                            ),
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onErrorContainer,
+                                    ),
                           ),
                         ],
                       ),

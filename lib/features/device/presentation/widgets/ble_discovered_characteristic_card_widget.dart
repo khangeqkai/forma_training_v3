@@ -21,7 +21,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
     final isWriting = testingState.writingStates[characteristic.uuid] ?? false;
     final currentValue = testingState.characteristicValues[characteristic.uuid];
     final operationError = testingState.operationErrors[characteristic.uuid];
-    
+
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
@@ -41,55 +41,69 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                   child: Text(
                     characteristic.displayName,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ),
                 Row(
                   children: [
                     if (characteristic.canRead)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           'R',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer,
+                                  ),
                         ),
                       ),
                     if (characteristic.canRead && characteristic.canWrite)
                       const SizedBox(width: 4),
                     if (characteristic.canWrite)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.secondaryContainer,
+                          color:
+                              Theme.of(context).colorScheme.secondaryContainer,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           'W',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSecondaryContainer,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer,
+                                  ),
                         ),
                       ),
                     if (characteristic.canNotify)
                       Container(
                         margin: const EdgeInsets.only(left: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.tertiaryContainer,
+                          color:
+                              Theme.of(context).colorScheme.tertiaryContainer,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           'N',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onTertiaryContainer,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onTertiaryContainer,
+                                  ),
                         ),
                       ),
                   ],
@@ -100,8 +114,8 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
             Text(
               characteristic.displayDescription,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             const SizedBox(height: 8),
             _buildUuidRow(context, 'UUID', characteristic.uuid),
@@ -118,14 +132,16 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                   children: [
                     if (characteristic.canRead)
                       ElevatedButton.icon(
-                        onPressed: (!hasConnectedDevice || isReading) ? null : () => _readCharacteristic(ref),
-                        icon: isReading 
-                          ? const SizedBox(
-                              width: 16, 
-                              height: 16, 
-                              child: CircularProgressIndicator(strokeWidth: 2)
-                            )
-                          : const Icon(Icons.download, size: 16),
+                        onPressed: (!hasConnectedDevice || isReading)
+                            ? null
+                            : () => _readCharacteristic(ref),
+                        icon: isReading
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.download, size: 16),
                         label: Text(isReading ? 'Reading...' : 'Read'),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(80, 32),
@@ -133,14 +149,16 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                       ),
                     if (characteristic.canWrite)
                       ElevatedButton.icon(
-                        onPressed: (!hasConnectedDevice || isWriting) ? null : () => _showWriteDialog(context, ref),
-                        icon: isWriting 
-                          ? const SizedBox(
-                              width: 16, 
-                              height: 16, 
-                              child: CircularProgressIndicator(strokeWidth: 2)
-                            )
-                          : const Icon(Icons.upload, size: 16),
+                        onPressed: (!hasConnectedDevice || isWriting)
+                            ? null
+                            : () => _showWriteDialog(context, ref),
+                        icon: isWriting
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.upload, size: 16),
                         label: Text(isWriting ? 'Writing...' : 'Write'),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(80, 32),
@@ -148,7 +166,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                       ),
                   ],
                 ),
-                
+
                 // Value Display
                 if (currentValue != null) ...[
                   const SizedBox(height: 8),
@@ -156,10 +174,14 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .outline
+                            .withValues(alpha: 0.2),
                       ),
                     ),
                     child: Column(
@@ -167,24 +189,30 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                       children: [
                         Text(
                           'Value:',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           currentValue,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontFamily: 'monospace',
-                          ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontFamily: 'monospace',
+                              ),
                         ),
                       ],
                     ),
                   ),
                 ],
-                
+
                 // Error Display
                 if (operationError != null) ...[
                   const SizedBox(height: 8),
@@ -206,20 +234,26 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             operationError,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onErrorContainer,
-                            ),
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onErrorContainer,
+                                    ),
                           ),
                         ),
                         IconButton(
                           onPressed: () {
                             // Clear the error for this characteristic
-                            ref.read(bleTestingControllerProvider.notifier).clearStates();
+                            ref
+                                .read(bleTestingControllerProvider.notifier)
+                                .clearStates();
                           },
                           icon: Icon(
                             Icons.close,
                             size: 16,
-                            color: Theme.of(context).colorScheme.onErrorContainer,
+                            color:
+                                Theme.of(context).colorScheme.onErrorContainer,
                           ),
                         ),
                       ],
@@ -254,16 +288,16 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
             Text(
               '$label: ',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             Expanded(
               child: Text(
                 uuid,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontFamily: 'monospace',
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                      fontFamily: 'monospace',
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -274,7 +308,9 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
   }
 
   void _readCharacteristic(WidgetRef ref) {
-    ref.read(bleTestingControllerProvider.notifier).readCharacteristic(characteristic.uuid, characteristic.displayName);
+    ref
+        .read(bleTestingControllerProvider.notifier)
+        .readCharacteristic(characteristic.uuid, characteristic.displayName);
   }
 
   void _showWriteDialog(BuildContext context, WidgetRef ref) {
@@ -308,9 +344,9 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
               Text(
                 'UUID: ${characteristic.uuid}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontFamily: 'monospace',
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                      fontFamily: 'monospace',
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
               ),
             ],
           ),
@@ -325,8 +361,10 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
               onPressed: () {
                 if (inputValue.trim().isNotEmpty) {
                   Navigator.of(dialogContext).pop();
-                  ref.read(bleTestingControllerProvider.notifier)
-                    .writeCharacteristic(characteristic.uuid, characteristic.displayName, inputValue.trim());
+                  ref
+                      .read(bleTestingControllerProvider.notifier)
+                      .writeCharacteristic(characteristic.uuid,
+                          characteristic.displayName, inputValue.trim());
                 }
               },
               child: const Text('Write'),

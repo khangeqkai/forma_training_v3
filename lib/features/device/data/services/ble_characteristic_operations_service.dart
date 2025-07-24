@@ -21,25 +21,24 @@ class BleCharacteristicOperationsService {
         message: 'Device is not connected',
       );
     }
-    
+
     try {
       final characteristic = _connectionService.getCharacteristic(uuid);
       if (characteristic == null) {
         throw Exception('Characteristic $uuid not found on device');
       }
-      
+
       if (!characteristic.properties.read) {
         throw Exception('Characteristic $uuid does not support reading');
       }
-      
+
       final data = await characteristic.read();
       final displayValue = _dataFormatter.formatCharacteristicValue(uuid, data);
-      
+
       return BleOperationResult.success(
         uuid: uuid,
         value: displayValue,
       );
-      
     } catch (e) {
       return BleOperationResult.error(
         uuid: uuid,
@@ -49,29 +48,30 @@ class BleCharacteristicOperationsService {
   }
 
   /// Write to a characteristic by UUID
-  Future<BleOperationResult> writeCharacteristic(String uuid, String value) async {
+  Future<BleOperationResult> writeCharacteristic(
+      String uuid, String value) async {
     if (!_connectionService.isConnected) {
       return BleOperationResult.error(
         uuid: uuid,
         message: 'Device is not connected',
       );
     }
-    
+
     try {
       final characteristic = _connectionService.getCharacteristic(uuid);
       if (characteristic == null) {
         throw Exception('Characteristic $uuid not found on device');
       }
-      
-      if (!characteristic.properties.write && !characteristic.properties.writeWithoutResponse) {
+
+      if (!characteristic.properties.write &&
+          !characteristic.properties.writeWithoutResponse) {
         throw Exception('Characteristic $uuid does not support writing');
       }
-      
+
       final data = _dataFormatter.parseWriteValue(uuid, value);
       await characteristic.write(data);
-      
+
       return BleOperationResult.success(uuid: uuid);
-      
     } catch (e) {
       return BleOperationResult.error(
         uuid: uuid,
@@ -81,7 +81,8 @@ class BleCharacteristicOperationsService {
   }
 
   /// Get all known characteristics and their capabilities
-  Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics() async {
+  Future<Map<String, Map<String, dynamic>>>
+      getAvailableCharacteristics() async {
     return {
       // Standard BLE
       '2A19': {
@@ -98,7 +99,7 @@ class BleCharacteristicOperationsService {
         'canWrite': true,
         'service': 'Standard BLE',
       },
-      
+
       // Custom Management
       'namechange': {
         'name': 'Name Change',

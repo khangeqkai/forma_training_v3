@@ -54,21 +54,23 @@ class BleServiceSectionWidget extends ConsumerWidget {
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     '${characteristics.length} characteristics',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                   ),
                 ),
               ],
@@ -77,11 +79,11 @@ class BleServiceSectionWidget extends ConsumerWidget {
             Text(
               description,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             const SizedBox(height: 16),
-            
+
             // Service UUID
             Container(
               padding: const EdgeInsets.all(8),
@@ -100,16 +102,16 @@ class BleServiceSectionWidget extends ConsumerWidget {
                   Text(
                     'Service UUID: ',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                   ),
                   Expanded(
                     child: Text(
                       serviceUuid,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontFamily: 'monospace',
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                            fontFamily: 'monospace',
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -117,20 +119,22 @@ class BleServiceSectionWidget extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Characteristics
             Column(
-              children: characteristics.map((characteristic) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: BleCharacteristicCardWidget(
-                  uuid: characteristic.uuid,
-                  name: characteristic.name,
-                  description: characteristic.description,
-                  canRead: characteristic.canRead,
-                  canWrite: characteristic.canWrite,
-                  hasConnectedDevice: hasConnectedDevice,
-                ),
-              )).toList(),
+              children: characteristics
+                  .map((characteristic) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: BleCharacteristicCardWidget(
+                          uuid: characteristic.uuid,
+                          name: characteristic.name,
+                          description: characteristic.description,
+                          canRead: characteristic.canRead,
+                          canWrite: characteristic.canWrite,
+                          hasConnectedDevice: hasConnectedDevice,
+                        ),
+                      ))
+                  .toList(),
             ),
           ],
         ),

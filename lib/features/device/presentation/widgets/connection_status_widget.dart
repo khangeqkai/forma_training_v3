@@ -14,7 +14,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final deviceState = ref.watch(deviceControllerProvider);
-    
+
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
@@ -33,30 +33,29 @@ class ConnectionStatusWidget extends ConsumerWidget {
               Text(
                 AppStrings.connectionStatus,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
               _buildConnectionIndicator(context, deviceState),
             ],
           ),
-          
+
           AppSizedBox.heightMd,
-          
+
           if (deviceState.connectedDevices.isEmpty) ...[
             _buildNoConnectionState(context),
           ] else ...[
-            ...deviceState.connectedDevices.map((device) => 
-              _buildConnectedDeviceItem(context, ref, device)
-            ),
+            ...deviceState.connectedDevices.map(
+                (device) => _buildConnectedDeviceItem(context, ref, device)),
           ],
-          
+
           // Connection progress
           if (deviceState.connectionStep == BleConnectionStep.connecting) ...[
             AppSizedBox.heightMd,
             _buildConnectionProgress(context, deviceState),
           ],
-          
+
           // Last connection attempt info
           if (deviceState.lastConnectionTime != null) ...[
             AppSizedBox.heightSm,
@@ -67,7 +66,8 @@ class ConnectionStatusWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildConnectionIndicator(BuildContext context, DeviceConnectionState deviceState) {
+  Widget _buildConnectionIndicator(
+      BuildContext context, DeviceConnectionState deviceState) {
     Color indicatorColor;
     IconData indicatorIcon;
     String tooltip;
@@ -97,7 +97,8 @@ class ConnectionStatusWidget extends ConsumerWidget {
         break;
       case BleConnectionStep.disconnected:
       default:
-        indicatorColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
+        indicatorColor =
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
         indicatorIcon = Icons.bluetooth_disabled;
         tooltip = 'Disconnected';
         break;
@@ -132,27 +133,37 @@ class ConnectionStatusWidget extends ConsumerWidget {
         Text(
           AppStrings.noDevicesConnected,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-          ),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.6),
+              ),
         ),
         AppSizedBox.heightXs,
         Text(
           AppStrings.scanForDevices,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-          ),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.5),
+              ),
         ),
       ],
     );
   }
 
-  Widget _buildConnectedDeviceItem(BuildContext context, WidgetRef ref, BleDeviceEntity device) {
+  Widget _buildConnectedDeviceItem(
+      BuildContext context, WidgetRef ref, BleDeviceEntity device) {
     return Container(
       padding: AppEdgeInsets.sm,
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+        color: Theme.of(context)
+            .colorScheme
+            .primaryContainer
+            .withValues(alpha: 0.3),
         borderRadius: AppBorderRadii.medium,
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
@@ -172,9 +183,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
               size: AppIconSizes.small,
             ),
           ),
-          
           AppSizedBox.widthSm,
-          
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,20 +191,22 @@ class ConnectionStatusWidget extends ConsumerWidget {
                 Text(
                   device.name.isNotEmpty ? device.name : 'Unknown Device',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                 ),
                 Text(
                   'Connected • ${device.id.isNotEmpty ? device.id.substring(0, 8) : 'Unknown ID'}...',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.7),
+                      ),
                 ),
               ],
             ),
           ),
-          
           IconButton(
             onPressed: () => _showDisconnectDialog(context, ref, device),
             icon: Icon(
@@ -211,14 +222,18 @@ class ConnectionStatusWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildConnectionProgress(BuildContext context, DeviceConnectionState deviceState) {
+  Widget _buildConnectionProgress(
+      BuildContext context, DeviceConnectionState deviceState) {
     final connectingDevice = deviceState.connectingDevice;
     if (connectingDevice == null) return const SizedBox.shrink();
 
     return Container(
       padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.3),
+        color: Theme.of(context)
+            .colorScheme
+            .secondaryContainer
+            .withValues(alpha: 0.3),
         borderRadius: AppBorderRadii.medium,
       ),
       child: Row(
@@ -233,9 +248,7 @@ class ConnectionStatusWidget extends ConsumerWidget {
               ),
             ),
           ),
-          
           AppSizedBox.widthSm,
-          
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,15 +256,18 @@ class ConnectionStatusWidget extends ConsumerWidget {
                 Text(
                   'Connecting to ${connectingDevice.name}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
                 if (deviceState.connectionAttempts > 1)
                   Text(
                     '${AppStrings.attempt} ${deviceState.connectionAttempts}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.7),
+                        ),
                   ),
               ],
             ),
@@ -261,12 +277,13 @@ class ConnectionStatusWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildLastConnectionInfo(BuildContext context, DeviceConnectionState deviceState) {
+  Widget _buildLastConnectionInfo(
+      BuildContext context, DeviceConnectionState deviceState) {
     final lastConnection = deviceState.lastConnectionTime;
     if (lastConnection == null) return const SizedBox.shrink();
 
     final timeDifference = DateTime.now().difference(lastConnection);
-    final timeAgo = timeDifference.inMinutes < 1 
+    final timeAgo = timeDifference.inMinutes < 1
         ? AppStrings.justNow
         : timeDifference.inHours < 1
             ? '${timeDifference.inMinutes}m ago'
@@ -275,12 +292,14 @@ class ConnectionStatusWidget extends ConsumerWidget {
     return Text(
       '${AppStrings.lastConnectionAttempt}: $timeAgo',
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-      ),
+            color:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+          ),
     );
   }
 
-  void _showDisconnectDialog(BuildContext context, WidgetRef ref, BleDeviceEntity device) {
+  void _showDisconnectDialog(
+      BuildContext context, WidgetRef ref, BleDeviceEntity device) {
     showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
@@ -306,7 +325,9 @@ class ConnectionStatusWidget extends ConsumerWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              ref.read(deviceControllerProvider.notifier).disconnectDevice(device);
+              ref
+                  .read(deviceControllerProvider.notifier)
+                  .disconnectDevice(device);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,

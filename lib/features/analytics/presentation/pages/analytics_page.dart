@@ -7,7 +7,6 @@ class AnalyticsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
@@ -30,29 +29,37 @@ class AnalyticsPage extends ConsumerWidget {
             Icon(
               Icons.query_stats,
               size: ResponsiveUtils.responsiveIconSize(context, 80),
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16)),
             Text(
               'Analytics',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontSize: (Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontSize:
+                        (Theme.of(context).textTheme.headlineMedium?.fontSize ??
+                                28) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 8)),
             Text(
               'Coming Soon',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.8),
+                    fontSize:
+                        (Theme.of(context).textTheme.bodyLarge?.fontSize ??
+                                16) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
             ),
           ],
         ),
       ),
     );
   }
-} 
+}

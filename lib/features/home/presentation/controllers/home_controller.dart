@@ -14,7 +14,6 @@ class HomeController extends _$HomeController {
 
   /// Shows the device pairing dialog
   void showDevicePairingDialog(BuildContext context) {
-
     showDialog(
       context: context,
       barrierDismissible: true,

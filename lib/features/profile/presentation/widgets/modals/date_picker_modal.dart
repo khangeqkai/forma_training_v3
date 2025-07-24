@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'dart:ui';
 import 'package:gradient_borders/gradient_borders.dart';
+import '../../../../../core/theme/responsive_helpers.dart';
+import '../../../../../core/theme/spacing.dart';
 
 class DatePickerModal extends StatefulWidget {
   final DateTime? initialDate;
   final Function(DateTime) onDateChanged;
-  
+
   const DatePickerModal({
     super.key,
     this.initialDate,
@@ -23,99 +25,124 @@ class _DatePickerModalState extends State<DatePickerModal> {
   @override
   void initState() {
     super.initState();
-    
+
     // Set default date if none provided (25 years old)
-    _selectedDate = widget.initialDate ?? DateTime.now().subtract(const Duration(days: 365 * 25));
+    _selectedDate = widget.initialDate ??
+        DateTime.now().subtract(const Duration(days: 365 * 25));
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(25),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          height: 373,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFF443e3b).withValues(alpha: 0.5),
-                const Color(0xFF282b32).withValues(alpha: 0.5),
+    final mediaQuery = MediaQuery.of(context);
+    final screenHeight = mediaQuery.size.height;
+    final bottomPadding = mediaQuery.padding.bottom;
+    final topPadding = mediaQuery.padding.top;
+
+    // Calculate modal height dynamically - ensure it doesn't exceed screen bounds
+    // Leave space for: top safe area + some margin + bottom safe area + margin
+    final maxModalHeight = screenHeight - topPadding - bottomPadding - 40;
+    final modalHeight = (373 + bottomPadding).clamp(300.0, maxModalHeight);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+          child: Container(
+            height: modalHeight,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  colorScheme.surface.withValues(alpha: 0.5),
+                  colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(25),
+              border: GradientBoxBorder(
+                gradient: LinearGradient(
+                  colors: [
+                    colorScheme.primary,
+                    colorScheme.secondaryContainer,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                width: 2,
+              ),
+            ),
+            child: Column(
+              children: [
+                // Header with title
+                Container(
+                  height: ResponsiveUtils.responsiveSpacing(context, 60),
+                  padding: EdgeInsets.only(
+                    top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                    left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                    right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                  ),
+                  child: Text(
+                    'Select your birthdate',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.bold,
+                          fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
+                  ),
+                ),
+                // Date picker
+                Expanded(
+                  child: CupertinoDatePicker(
+                    mode: CupertinoDatePickerMode.date,
+                    initialDateTime: _selectedDate,
+                    maximumDate:
+                        DateTime.now().subtract(const Duration(days: 365 * 13)),
+                    minimumDate: DateTime.now()
+                        .subtract(const Duration(days: 365 * 120)),
+                    onDateTimeChanged: (date) {
+                      setState(() {
+                        _selectedDate = date;
+                      });
+                      widget.onDateChanged(date);
+                    },
+                  ),
+                ),
+                // Continue button
+                Container(
+                  height: ResponsiveUtils.responsiveSpacing(context, 60),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      child: Text(
+                        'continue',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
+                                      ResponsiveUtils.responsiveFontScale(context),
+                                ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-            borderRadius: BorderRadius.circular(25),
-            border: GradientBoxBorder(
-              gradient: LinearGradient(
-                colors: [
-                  colorScheme.primary,
-                  colorScheme.secondaryContainer,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              width: 2,
-            ),
-          ),
-          child: Column(
-            children: [
-              // Header with title
-              Container(
-                height: 60,
-                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-                child: Text(
-                  'Select your birthdate',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
-                ),
-              ),
-              // Date picker
-              Expanded(
-                child: CupertinoDatePicker(
-                  mode: CupertinoDatePickerMode.date,
-                  initialDateTime: _selectedDate,
-                  maximumDate: DateTime.now().subtract(const Duration(days: 365 * 13)),
-                  minimumDate: DateTime.now().subtract(const Duration(days: 365 * 120)),
-                  onDateTimeChanged: (date) {
-                    setState(() {
-                      _selectedDate = date;
-                    });
-                    widget.onDateChanged(date);
-                  },
-                ),
-              ),
-              // Continue button
-              Container(
-                height: 60,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: TextButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                    child: Text(
-                      'continue',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),

@@ -30,7 +30,7 @@ class DeviceController extends _$DeviceController {
     ref.onDispose(() {
       dispose();
     });
-    
+
     _initializeManagers();
     _initializeController();
     return const DeviceConnectionState();
@@ -52,7 +52,7 @@ class DeviceController extends _$DeviceController {
   Future<void> _checkInitialState() async {
     try {
       final permissions = await _permissionManager.checkInitialState();
-      
+
       state = state.copyWith(
         isBluetoothEnabled: permissions['isBluetoothEnabled'] ?? false,
         hasLocationPermission: permissions['hasLocationPermission'] ?? false,
@@ -92,7 +92,8 @@ class DeviceController extends _$DeviceController {
         isLoading: false,
         isScanning: false,
         scanState: BleScanState.error,
-        error: 'Required permissions not granted. Please enable Bluetooth and location permissions.',
+        error:
+            'Required permissions not granted. Please enable Bluetooth and location permissions.',
       );
       return;
     }
@@ -120,7 +121,9 @@ class DeviceController extends _$DeviceController {
         state = state.copyWith(
           isLoading: false,
           isScanning: false,
-          scanState: state.discoveredDevices.isNotEmpty ? BleScanState.found : BleScanState.idle,
+          scanState: state.discoveredDevices.isNotEmpty
+              ? BleScanState.found
+              : BleScanState.idle,
         );
       },
       updateState: (newState) {
@@ -132,13 +135,14 @@ class DeviceController extends _$DeviceController {
   Future<void> stopScan() async {
     try {
       await _scanManager.stopScan();
-      
+
       state = state.copyWith(
         isLoading: false,
         isScanning: false,
-        scanState: state.discoveredDevices.isNotEmpty ? BleScanState.found : BleScanState.idle,
+        scanState: state.discoveredDevices.isNotEmpty
+            ? BleScanState.found
+            : BleScanState.idle,
       );
-      
     } catch (error) {
       state = state.copyWith(
         error: BleErrorHandler.getErrorMessage(error),
@@ -183,9 +187,9 @@ class DeviceController extends _$DeviceController {
       },
       onError: (error) {
         final failure = BleErrorHandler.getErrorMessage(error);
-        
+
         // Check if we should retry
-        if (BleErrorHandler.shouldRetryConnection(failure as dynamic) && 
+        if (BleErrorHandler.shouldRetryConnection(failure as dynamic) &&
             _retryManager.shouldRetryConnection(
               failure: failure as dynamic,
               connectionAttempts: state.connectionAttempts,
@@ -213,13 +217,14 @@ class DeviceController extends _$DeviceController {
             // Silently handle error
           },
         );
-        
+
         // Update connected devices list
-        final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
+        final updatedConnectedDevices =
+            List<BleDeviceEntity>.from(state.connectedDevices);
         if (!updatedConnectedDevices.any((d) => d.id == device.id)) {
           updatedConnectedDevices.add(device.copyWith(isConnected: true));
         }
-        
+
         state = state.copyWith(
           isLoading: false,
           connectionStep: BleConnectionStep.connected,
@@ -260,19 +265,20 @@ class DeviceController extends _$DeviceController {
       },
       onSuccess: (device) {
         // Remove from connected devices
-        final updatedConnectedDevices = state.connectedDevices
-            .where((d) => d.id != device.id)
-            .toList();
-        
+        final updatedConnectedDevices =
+            state.connectedDevices.where((d) => d.id != device.id).toList();
+
         state = state.copyWith(
           isLoading: false,
           connectionStep: BleConnectionStep.disconnected,
           connectedDevices: updatedConnectedDevices,
           discoveredDevices: [],
-          selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
+          selectedDevice: state.selectedDevice?.id == device.id
+              ? null
+              : state.selectedDevice,
           error: null,
         );
-        
+
         // Stop monitoring this device
         _monitoringManager.stopConnectionMonitoring(device.id);
       },
@@ -282,12 +288,14 @@ class DeviceController extends _$DeviceController {
   Future<void> refreshConnectedDevices() async {
     try {
       final devices = await _connectionManager.getConnectedDevices();
-      
+
       state = state.copyWith(
         connectedDevices: devices,
-        connectionStep: devices.isNotEmpty ? BleConnectionStep.connected : BleConnectionStep.disconnected,
+        connectionStep: devices.isNotEmpty
+            ? BleConnectionStep.connected
+            : BleConnectionStep.disconnected,
       );
-      
+
       // Start monitoring all connected devices
       _monitoringManager.startMonitoringForAllDevices(
         devices: devices,
@@ -304,38 +312,42 @@ class DeviceController extends _$DeviceController {
   void _handleDeviceConnectionUpdate(BleDeviceEntity device) {
     if (!device.isConnected) {
       // Device disconnected
-      final updatedConnectedDevices = state.connectedDevices
-          .where((d) => d.id != device.id)
-          .toList();
-      
+      final updatedConnectedDevices =
+          state.connectedDevices.where((d) => d.id != device.id).toList();
+
       final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
         if (d.id == device.id) {
           return d.copyWith(isConnected: false);
         }
         return d;
       }).toList();
-      
+
       state = state.copyWith(
         connectedDevices: updatedConnectedDevices,
         discoveredDevices: updatedDiscoveredDevices,
-        connectionStep: updatedConnectedDevices.isEmpty ? BleConnectionStep.disconnected : state.connectionStep,
-        selectedDevice: state.selectedDevice?.id == device.id ? null : state.selectedDevice,
+        connectionStep: updatedConnectedDevices.isEmpty
+            ? BleConnectionStep.disconnected
+            : state.connectionStep,
+        selectedDevice:
+            state.selectedDevice?.id == device.id ? null : state.selectedDevice,
         error: null,
       );
     } else {
       // Device connected
-      final isAlreadyInList = state.connectedDevices.any((d) => d.id == device.id);
+      final isAlreadyInList =
+          state.connectedDevices.any((d) => d.id == device.id);
       if (!isAlreadyInList) {
-        final updatedConnectedDevices = List<BleDeviceEntity>.from(state.connectedDevices);
+        final updatedConnectedDevices =
+            List<BleDeviceEntity>.from(state.connectedDevices);
         updatedConnectedDevices.add(device.copyWith(isConnected: true));
-        
+
         final updatedDiscoveredDevices = state.discoveredDevices.map((d) {
           if (d.id == device.id) {
             return d.copyWith(isConnected: true);
           }
           return d;
         }).toList();
-        
+
         state = state.copyWith(
           connectedDevices: updatedConnectedDevices,
           discoveredDevices: updatedDiscoveredDevices,
@@ -377,15 +389,15 @@ class DeviceController extends _$DeviceController {
   }
 
   /// Initialize BLE testing session and read battery level
-  Future<void> _initializeBleSessionAndReadBattery(BleDeviceEntity device) async {
+  Future<void> _initializeBleSessionAndReadBattery(
+      BleDeviceEntity device) async {
     try {
       // Initialize BLE testing session with the device
       final initializeUseCase = ref.read(initializeBleTestingUseCaseProvider);
       await initializeUseCase(device.id);
-      
+
       // Now read the battery level
       await readBatteryLevel(device);
-      
     } catch (error) {
       // Silently handle error
     }
@@ -397,7 +409,7 @@ class DeviceController extends _$DeviceController {
       // Use the same use case pattern as BLE testing controller
       final readUseCase = ref.read(readBleCharacteristicUseCaseProvider);
       final result = await readUseCase(BleConstants.batteryLevelUuid);
-      
+
       result.when(
         success: (uuid, value) {
           if (value != null) {
@@ -406,7 +418,7 @@ class DeviceController extends _$DeviceController {
             final batteryMatch = RegExp(r'(\d+)%').firstMatch(value);
             if (batteryMatch != null) {
               final batteryLevel = int.parse(batteryMatch.group(1)!);
-              
+
               // Update the device in connected devices list
               final updatedConnectedDevices = state.connectedDevices.map((d) {
                 if (d.id == device.id) {
@@ -414,7 +426,7 @@ class DeviceController extends _$DeviceController {
                 }
                 return d;
               }).toList();
-              
+
               state = state.copyWith(connectedDevices: updatedConnectedDevices);
             }
           }

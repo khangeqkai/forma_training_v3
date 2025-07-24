@@ -3,24 +3,28 @@ import '../../../../core/errors/failures.dart';
 import '../models/climbing_metrics_model.dart';
 
 abstract class ClimbingMetricsRemoteDataSource {
-  Future<ClimbingMetricsModel> createClimbingMetrics(ClimbingMetricsModel metrics);
+  Future<ClimbingMetricsModel> createClimbingMetrics(
+      ClimbingMetricsModel metrics);
   Future<ClimbingMetricsModel> getClimbingMetrics(String userId);
-  Future<ClimbingMetricsModel> updateClimbingMetrics(ClimbingMetricsModel metrics);
+  Future<ClimbingMetricsModel> updateClimbingMetrics(
+      ClimbingMetricsModel metrics);
   Future<void> deleteClimbingMetrics(String userId);
 }
 
-class ClimbingMetricsRemoteDataSourceImpl implements ClimbingMetricsRemoteDataSource {
+class ClimbingMetricsRemoteDataSourceImpl
+    implements ClimbingMetricsRemoteDataSource {
   final SupabaseClient _supabaseClient;
 
   ClimbingMetricsRemoteDataSourceImpl(this._supabaseClient);
 
   @override
-  Future<ClimbingMetricsModel> createClimbingMetrics(ClimbingMetricsModel metrics) async {
+  Future<ClimbingMetricsModel> createClimbingMetrics(
+      ClimbingMetricsModel metrics) async {
     try {
       // Create a map without the id field for insertion
       final insertData = metrics.toJson();
       insertData.remove('id'); // Remove id so database can auto-generate it
-      
+
       final response = await _supabaseClient
           .from('climbing_metrics')
           .insert(insertData)
@@ -59,7 +63,8 @@ class ClimbingMetricsRemoteDataSourceImpl implements ClimbingMetricsRemoteDataSo
   }
 
   @override
-  Future<ClimbingMetricsModel> updateClimbingMetrics(ClimbingMetricsModel metrics) async {
+  Future<ClimbingMetricsModel> updateClimbingMetrics(
+      ClimbingMetricsModel metrics) async {
     try {
       final response = await _supabaseClient
           .from('climbing_metrics')

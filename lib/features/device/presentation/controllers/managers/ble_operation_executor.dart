@@ -2,7 +2,6 @@ import 'dart:async';
 import '../../../core/ble_constants.dart';
 
 class BleOperationExecutor {
-  
   /// Execute an operation with a timeout
   Future<T> executeWithTimeout<T>(
     Future<T> Function() operation,
@@ -26,14 +25,12 @@ class BleOperationExecutor {
   /// Enhanced error boundary for connection operations
   Future<void> executeConnectionOperation(
     String operationName,
-    Future<void> Function() operation,
-    {
-      Duration? timeout,
-      required Function(String) onError,
-    }
-  ) async {
+    Future<void> Function() operation, {
+    Duration? timeout,
+    required Function(String) onError,
+  }) async {
     final operationTimeout = timeout ?? BleConstants.connectionTimeout;
-    
+
     try {
       await executeWithTimeout(
         operation,
@@ -49,10 +46,8 @@ class BleOperationExecutor {
 
   /// Execute a refresh operation with timeout
   Future<T> executeRefreshOperation<T>(
-    String operationName,
-    Future<T> Function() operation,
-    {Duration? timeout}
-  ) async {
+      String operationName, Future<T> Function() operation,
+      {Duration? timeout}) async {
     try {
       return await executeWithTimeout(
         operation,

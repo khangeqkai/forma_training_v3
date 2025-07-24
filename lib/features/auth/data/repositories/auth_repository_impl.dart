@@ -11,12 +11,13 @@ import '../models/user_model.dart';
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._remoteDataSource);
   final AuthRemoteDataSource _remoteDataSource;
-  
-  final StreamController<AuthState> _authStateController = StreamController<AuthState>.broadcast();
-  
+
+  final StreamController<AuthState> _authStateController =
+      StreamController<AuthState>.broadcast();
+
   @override
   Stream<AuthState> get authStateStream => _authStateController.stream;
-  
+
   @override
   Future<Either<Failure, void>> sendOtp(String email) async {
     try {
@@ -29,19 +30,20 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
-  
+
   @override
-  Future<Either<Failure, UserEntity>> verifyOtp(String email, String otp) async {
+  Future<Either<Failure, UserEntity>> verifyOtp(
+      String email, String otp) async {
     try {
       final userModel = await _remoteDataSource.verifyOtp(email, otp);
       final userEntity = userModel.toEntity();
-      
+
       // Update auth state stream
       _authStateController.add(const AuthState(
         isAuthenticated: true,
         currentStep: AuthStep.authenticated,
       ));
-      
+
       return Right(userEntity);
     } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
@@ -50,18 +52,18 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
-  
+
   @override
   Future<Either<Failure, void>> signOut() async {
     try {
       await _remoteDataSource.signOut();
-      
+
       // Update auth state stream
       _authStateController.add(const AuthState(
         isAuthenticated: false,
         currentStep: AuthStep.emailInput,
       ));
-      
+
       return const Right(null);
     } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
@@ -70,7 +72,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
-  
+
   @override
   Future<Either<Failure, UserEntity?>> getCurrentUser() async {
     try {
@@ -78,7 +80,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (userModel == null) {
         return const Right(null);
       }
-      
+
       final userEntity = userModel.toEntity();
       return Right(userEntity);
     } on AuthException catch (e) {
@@ -88,13 +90,12 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
     }
   }
-  
+
   String _mapSupabaseErrorCode(String message, String? statusCode) {
     final lowerMessage = message.toLowerCase();
-    
-    
+
     // Email validation errors - expanded patterns
-    if (lowerMessage.contains('invalid email') || 
+    if (lowerMessage.contains('invalid email') ||
         lowerMessage.contains('email not valid') ||
         lowerMessage.contains('email address invalid') ||
         lowerMessage.contains('email validation failed') ||
@@ -113,7 +114,7 @@ class AuthRepositoryImpl implements AuthRepository {
         lowerMessage.contains('invalid format')) {
       return 'email_address_invalid';
     }
-    
+
     // Rate limiting errors
     if (lowerMessage.contains('too many requests') ||
         lowerMessage.contains('rate limit') ||
@@ -123,7 +124,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       return 'too_many_requests';
     }
-    
+
     // OTP specific errors
     if (lowerMessage.contains('invalid otp') ||
         lowerMessage.contains('invalid token') ||
@@ -131,7 +132,7 @@ class AuthRepositoryImpl implements AuthRepository {
         lowerMessage.contains('token not found')) {
       return 'invalid_otp';
     }
-    
+
     // Handle the ambiguous "Token has expired or is invalid" message FIRST
     // Must check this before the more general "token has expired" pattern
     if (lowerMessage.contains('has expired or is invalid')) {
@@ -139,7 +140,7 @@ class AuthRepositoryImpl implements AuthRepository {
       // since expired tokens usually have more specific error messages
       return 'invalid_otp';
     }
-    
+
     if (lowerMessage.contains('expired otp') ||
         lowerMessage.contains('expired token') ||
         lowerMessage.contains('otp expired') ||
@@ -147,42 +148,42 @@ class AuthRepositoryImpl implements AuthRepository {
         lowerMessage.contains('token has expired')) {
       return 'otp_expired';
     }
-    
+
     if (lowerMessage.contains('otp already used') ||
         lowerMessage.contains('token already used') ||
         lowerMessage.contains('already been used')) {
       return 'otp_used';
     }
-    
+
     // Account status errors
     if (lowerMessage.contains('email not confirmed') ||
         lowerMessage.contains('email confirmation')) {
       return 'email_not_confirmed';
     }
-    
+
     if (lowerMessage.contains('user disabled') ||
         lowerMessage.contains('account disabled') ||
         lowerMessage.contains('account locked')) {
       return 'account_locked';
     }
-    
+
     if (lowerMessage.contains('signup disabled') ||
         lowerMessage.contains('registration disabled')) {
       return 'signup_disabled';
     }
-    
+
     // Network and server errors
     if (lowerMessage.contains('network error') ||
         lowerMessage.contains('connection failed') ||
         lowerMessage.contains('no internet')) {
       return 'network_error';
     }
-    
+
     if (lowerMessage.contains('timeout') ||
         lowerMessage.contains('request timeout')) {
       return 'timeout';
     }
-    
+
     if (lowerMessage.contains('server error') ||
         lowerMessage.contains('internal error') ||
         statusCode == '500' ||
@@ -190,27 +191,25 @@ class AuthRepositoryImpl implements AuthRepository {
         statusCode == '503') {
       return 'server_error';
     }
-    
-    if (lowerMessage.contains('service unavailable') ||
-        statusCode == '503') {
+
+    if (lowerMessage.contains('service unavailable') || statusCode == '503') {
       return 'service_unavailable';
     }
-    
+
     // Email delivery issues
     if (lowerMessage.contains('email delivery failed') ||
         lowerMessage.contains('failed to send email') ||
         lowerMessage.contains('email send failed')) {
       return 'email_delivery_failed';
     }
-    
+
     // Session errors
     if (lowerMessage.contains('session expired') ||
         lowerMessage.contains('invalid session') ||
         lowerMessage.contains('session not found')) {
       return 'session_expired';
     }
-    
-    
+
     // Default to status code or unknown
     return statusCode ?? 'unknown';
   }

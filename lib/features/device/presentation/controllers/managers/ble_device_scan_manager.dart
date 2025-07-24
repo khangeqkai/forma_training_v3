@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class BleDeviceScanManager {
   final Ref _ref;
   StreamSubscription? _scanSubscription;
-  
+
   BleDeviceScanManager(this._ref);
 
   Future<void> startScan({
@@ -30,23 +30,23 @@ class BleDeviceScanManager {
 
     try {
       final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
-      
+
       // Start listening to scan results
       _scanSubscription?.cancel();
-      _scanSubscription = scanUsecase.call(timeout: timeout ?? BleConstants.scanTimeout)
-          .listen(
-            (devices) {
-              if (devices.isNotEmpty) {
-                onDevicesFound(devices);
-              }
-            },
-            onError: (error) {
-              onError(error.toString());
-            },
-            onDone: () {
-              onScanComplete();
-            },
-          );
+      _scanSubscription =
+          scanUsecase.call(timeout: timeout ?? BleConstants.scanTimeout).listen(
+        (devices) {
+          if (devices.isNotEmpty) {
+            onDevicesFound(devices);
+          }
+        },
+        onError: (error) {
+          onError(error.toString());
+        },
+        onDone: () {
+          onScanComplete();
+        },
+      );
 
       // Set timeout for scan completion
       Timer(timeout ?? BleConstants.scanTimeout, () {
@@ -55,7 +55,6 @@ class BleDeviceScanManager {
           onScanComplete();
         }
       });
-
     } catch (error) {
       onError(error.toString());
     }
@@ -65,7 +64,7 @@ class BleDeviceScanManager {
     try {
       final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
       await scanUsecase.stopScan();
-      
+
       _scanSubscription?.cancel();
       _scanSubscription = null;
     } catch (error) {

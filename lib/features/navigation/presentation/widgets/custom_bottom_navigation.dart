@@ -16,14 +16,14 @@ class CustomBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
-    
+
     // Smart responsive dimensions that preserve design intent
     final isSmallScreen = screenWidth < 360;
     final circularButtonSize = isSmallScreen ? 45.0 : 50.0;
     final containerHeight = isSmallScreen ? 75.0 : 80.0;
     final sideSpacing = isSmallScreen ? 12.0 : 16.0;
     final buttonSpacing = isSmallScreen ? 50.0 : 55.0;
-    
+
     return Container(
       height: containerHeight,
       margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing),
@@ -37,7 +37,7 @@ class CustomBottomNavigation extends StatelessWidget {
             height: circularButtonSize,
             child: _buildLeftSection(context, colorScheme),
           ),
-          
+
           // Center section - with proper constraints
           Positioned(
             left: buttonSpacing,
@@ -46,7 +46,7 @@ class CustomBottomNavigation extends StatelessWidget {
             height: isSmallScreen ? 45.0 : 50.0,
             child: _buildCenterSection(context, colorScheme),
           ),
-          
+
           // Right section - circular shape
           Positioned(
             right: 0,
@@ -62,7 +62,7 @@ class CustomBottomNavigation extends StatelessWidget {
 
   Widget _buildLeftSection(BuildContext context, ColorScheme colorScheme) {
     final isSelected = currentTab == AppTab.add;
-    
+
     return CircularIconButton(
       icon: Icons.add,
       onPressed: () => onTabSelected(AppTab.add),
@@ -76,22 +76,24 @@ class CustomBottomNavigation extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
     final centerHeight = isSmallScreen ? 45.0 : 50.0;
-    
+
     return Center(
       child: LayoutBuilder(
         builder: (context, constraints) {
           // Ensure the center section doesn't exceed available space
           final maxWidth = constraints.maxWidth;
           final preferredWidth = isSmallScreen ? 170.0 : 187.0;
-          final centerWidth = maxWidth > preferredWidth ? preferredWidth : maxWidth;
-          
+          final centerWidth =
+              maxWidth > preferredWidth ? preferredWidth : maxWidth;
+
           return Container(
             width: centerWidth,
             height: centerHeight,
             decoration: ShapeDecoration(
               color: colorScheme.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(35), // Original design value
+                borderRadius:
+                    BorderRadius.circular(35), // Original design value
               ),
               shadows: [
                 BoxShadow(
@@ -138,7 +140,7 @@ class CustomBottomNavigation extends StatelessWidget {
 
   Widget _buildRightSection(BuildContext context, ColorScheme colorScheme) {
     final isSelected = currentTab == AppTab.schedule;
-    
+
     return CircularIconButton(
       icon: Icons.calendar_month_outlined,
       onPressed: () => onTabSelected(AppTab.schedule),
@@ -158,12 +160,12 @@ class CustomBottomNavigation extends StatelessWidget {
     final isSelected = currentTab == tab;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
-    
+
     // Slightly smaller containers on small screens
     final containerSize = isSmallScreen ? 32.0 : 34.0;
     final iconSize = isSmallScreen ? 24.0 : 26.0;
     final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
-    
+
     return Expanded(
       child: AnimatedScale(
         scale: isSelected ? 1.05 : 1.0,
@@ -172,11 +174,12 @@ class CustomBottomNavigation extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
-          margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
+          margin:
+              EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected 
-              ? colorScheme.onSurface.withValues(alpha: 0.2) 
-              : Colors.transparent,
+            color: isSelected
+                ? colorScheme.onSurface.withValues(alpha: 0.2)
+                : Colors.transparent,
             shape: BoxShape.circle,
           ),
           child: Material(
@@ -191,7 +194,8 @@ class CustomBottomNavigation extends StatelessWidget {
                 alignment: Alignment.center,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
-                  transitionBuilder: (Widget child, Animation<double> animation) {
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) {
                     return ScaleTransition(
                       scale: animation,
                       child: child,
@@ -201,9 +205,9 @@ class CustomBottomNavigation extends StatelessWidget {
                     isSelected ? selectedIcon : icon,
                     key: ValueKey('${tab.name}_$isSelected'),
                     size: iconSize,
-                    color: isSelected 
-                      ? colorScheme.onSurface
-                      : colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: isSelected
+                        ? colorScheme.onSurface
+                        : colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
               ),
@@ -218,13 +222,13 @@ class CustomBottomNavigation extends StatelessWidget {
     final isSelected = currentTab == AppTab.profile;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
-    
+
     // Responsive sizing for profile item
     final containerSize = isSmallScreen ? 32.0 : 34.0;
     final profileSize = isSmallScreen ? 26.0 : 28.0;
     final profileIconSize = isSmallScreen ? 14.0 : 16.0;
     final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
-    
+
     return Expanded(
       child: AnimatedScale(
         scale: isSelected ? 1.05 : 1.0,
@@ -233,11 +237,12 @@ class CustomBottomNavigation extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
-          margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
+          margin:
+              EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected 
-              ? colorScheme.onSurface.withValues(alpha: 0.2) 
-              : Colors.transparent,
+            color: isSelected
+                ? colorScheme.onSurface.withValues(alpha: 0.2)
+                : Colors.transparent,
             shape: BoxShape.circle,
           ),
           child: Material(
@@ -272,4 +277,4 @@ class CustomBottomNavigation extends StatelessWidget {
       ),
     );
   }
-} 
+}

@@ -10,10 +10,10 @@ class TrainingSessionManager {
       startTime: DateTime.now(),
       status: TrainingSessionStatus.starting,
     );
-    
+
     return session;
   }
-  
+
   /// Update session status
   TrainingSessionEntity updateSessionStatus(
     TrainingSessionEntity session,
@@ -21,18 +21,19 @@ class TrainingSessionManager {
   ) {
     final updatedSession = session.copyWith(
       status: status,
-      endTime: status == TrainingSessionStatus.completed ? DateTime.now() : null,
+      endTime:
+          status == TrainingSessionStatus.completed ? DateTime.now() : null,
     );
-    
+
     return updatedSession;
   }
-  
+
   /// Calculate session statistics
   Map<String, dynamic> calculateSessionStats(TrainingSessionEntity session) {
     final now = DateTime.now();
-    final duration = session.endTime?.difference(session.startTime) ?? 
-                    now.difference(session.startTime);
-    
+    final duration = session.endTime?.difference(session.startTime) ??
+        now.difference(session.startTime);
+
     return {
       'session_id': session.sessionId,
       'device_id': session.deviceId,
@@ -43,5 +44,4 @@ class TrainingSessionManager {
       'end_time': session.endTime?.toIso8601String(),
     };
   }
-  
 }

@@ -6,32 +6,35 @@ import '../../../../core/theme/durations.dart';
 /// This service extracts business logic from the presentation layer widgets
 class OtpProcessingService {
   static const int _otpLength = 6;
-  
+
   /// Validates if the OTP string is complete and valid
   static bool isOtpComplete(String otp) {
     return otp.length == _otpLength && otp.trim().isNotEmpty;
   }
-  
+
   /// Validates if individual OTP digit is numeric
   static bool isValidOtpDigit(String digit) {
     if (digit.isEmpty) return true; // Empty is valid for clearing
     return RegExp(r'^[0-9]$').hasMatch(digit);
   }
-  
+
   /// Combines individual controller values into a complete OTP string
   static String combineOtpFromControllers(List<dynamic> controllers) {
     return controllers.map((controller) => controller.text).join();
   }
-  
+
   /// Determines the next focus index based on input changes
-  static int? getNextFocusIndex(int currentIndex, String newValue, String previousValue) {
+  static int? getNextFocusIndex(
+      int currentIndex, String newValue, String previousValue) {
     // If new value entered and field was empty, move to next
-    if (newValue.isNotEmpty && previousValue.isEmpty && currentIndex < _otpLength - 1) {
+    if (newValue.isNotEmpty &&
+        previousValue.isEmpty &&
+        currentIndex < _otpLength - 1) {
       return currentIndex + 1;
     }
     return null;
   }
-  
+
   /// Determines the previous focus index for backspace handling
   static int? getPreviousFocusIndex(int currentIndex) {
     if (currentIndex > 0) {
@@ -39,7 +42,7 @@ class OtpProcessingService {
     }
     return null;
   }
-  
+
   /// Provides haptic feedback for different OTP input actions
   static void provideHapticFeedback(OtpInputAction action) {
     switch (action) {
@@ -55,7 +58,7 @@ class OtpProcessingService {
         break;
     }
   }
-  
+
   /// Schedules auto-verification with debounce to prevent multiple calls
   static Timer scheduleAutoVerification({
     required String otp,
@@ -68,7 +71,7 @@ class OtpProcessingService {
       }
     });
   }
-  
+
   /// Finds the first empty field index for focus management
   static int? findFirstEmptyFieldIndex(List<dynamic> controllers) {
     for (int i = 0; i < controllers.length; i++) {
@@ -78,30 +81,31 @@ class OtpProcessingService {
     }
     return null;
   }
-  
+
   /// Validates OTP format and content
   static OtpValidationResult validateOtp(String otp) {
     if (otp.isEmpty) {
       return OtpValidationResult.empty;
     }
-    
+
     if (otp.length < _otpLength) {
       return OtpValidationResult.incomplete;
     }
-    
+
     if (otp.length > _otpLength) {
       return OtpValidationResult.tooLong;
     }
-    
+
     if (!RegExp(r'^[0-9]+$').hasMatch(otp)) {
       return OtpValidationResult.invalidFormat;
     }
-    
+
     return OtpValidationResult.valid;
   }
-  
+
   /// Clears all OTP input fields
-  static void clearAllFields(List<dynamic> controllers, List<String> previousValues) {
+  static void clearAllFields(
+      List<dynamic> controllers, List<String> previousValues) {
     for (int i = 0; i < controllers.length; i++) {
       controllers[i].clear();
       if (i < previousValues.length) {
@@ -109,7 +113,7 @@ class OtpProcessingService {
       }
     }
   }
-  
+
   /// Handles field selection for easy editing
   static void selectAllText(dynamic controller) {
     if (controller.text.isNotEmpty) {
@@ -119,7 +123,7 @@ class OtpProcessingService {
       );
     }
   }
-  
+
   /// Adds timeout handling for OTP operations
   static Future<T> withTimeout<T>({
     required Future<T> operation,
@@ -139,7 +143,7 @@ class OtpProcessingService {
 /// Enum for different OTP input actions for haptic feedback
 enum OtpInputAction {
   digitEntered,
-  backspace, 
+  backspace,
   clear,
   complete,
   fieldTap,

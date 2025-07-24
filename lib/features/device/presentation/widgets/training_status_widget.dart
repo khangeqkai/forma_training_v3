@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class TrainingStatusWidget extends StatelessWidget {
@@ -12,10 +13,10 @@ class TrainingStatusWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = trainingState.currentSession!;
-    
+
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -29,13 +30,13 @@ class TrainingStatusWidget extends StatelessWidget {
                 Text(
                   'Training Session',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            
+
             // Session Info
             Row(
               children: [
@@ -78,15 +79,18 @@ class TrainingStatusWidget extends StatelessWidget {
                 ),
               ],
             ),
-            
+
             // Current Value (if active)
             if (trainingState.isTrainingActive) ...[
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer
+                      .withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -94,17 +98,19 @@ class TrainingStatusWidget extends StatelessWidget {
                     Text(
                       'Current Value',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       session.currentValue.toStringAsFixed(2),
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'monospace',
-                      ),
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'monospace',
+                              ),
                     ),
                   ],
                 ),
@@ -116,9 +122,10 @@ class TrainingStatusWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoItem(BuildContext context, String label, String value, IconData icon) {
+  Widget _buildInfoItem(
+      BuildContext context, String label, String value, IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(6),
@@ -134,15 +141,15 @@ class TrainingStatusWidget extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+                  fontWeight: FontWeight.bold,
+                ),
           ),
         ],
       ),

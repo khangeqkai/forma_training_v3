@@ -116,8 +116,9 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
 
     // Calculate standard deviation
     final variance = values
-        .map((value) => (value - average) * (value - average))
-        .reduce((a, b) => a + b) / values.length;
+            .map((value) => (value - average) * (value - average))
+            .reduce((a, b) => a + b) /
+        values.length;
     final standardDeviation = math.sqrt(variance);
 
     // Calculate gesture statistics
@@ -141,7 +142,7 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
   /// Validate if data point is within expected range
   bool isValidDataPoint(double value) {
     return value >= BleConstants.trainingDataMinValue &&
-           value <= BleConstants.trainingDataMaxValue;
+        value <= BleConstants.trainingDataMaxValue;
   }
 
   /// Check if gesture is currently active
@@ -160,7 +161,6 @@ extension TrainingSessionEntityX on TrainingSessionEntity {
     final recentEvents = getRecentGestureEvents(60); // Last minute
     return recentEvents.length.toDouble();
   }
-
 }
 
 @freezed

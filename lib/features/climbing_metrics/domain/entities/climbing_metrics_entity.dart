@@ -37,14 +37,18 @@ class ClimbingMetricsEntity with _$ClimbingMetricsEntity {
   }
 
   /// Returns true if the user has bouldering grade information
-  bool get hasBoulderingGrade => 
-      boulderingScale != null && boulderingGrade != null &&
-      boulderingScale!.isNotEmpty && boulderingGrade!.isNotEmpty;
+  bool get hasBoulderingGrade =>
+      boulderingScale != null &&
+      boulderingGrade != null &&
+      boulderingScale!.isNotEmpty &&
+      boulderingGrade!.isNotEmpty;
 
   /// Returns true if the user has sport climbing grade information
-  bool get hasSportClimbingGrade => 
-      sportClimbingScale != null && sportClimbingGrade != null &&
-      sportClimbingScale!.isNotEmpty && sportClimbingGrade!.isNotEmpty;
+  bool get hasSportClimbingGrade =>
+      sportClimbingScale != null &&
+      sportClimbingGrade != null &&
+      sportClimbingScale!.isNotEmpty &&
+      sportClimbingGrade!.isNotEmpty;
 
   /// Returns true if the user has any climbing grade information
   bool get hasAnyClimbingGrade => hasBoulderingGrade || hasSportClimbingGrade;

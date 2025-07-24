@@ -25,7 +25,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     );
   }
 
-
   Future<void> _completeOnboarding() async {
     try {
       final user = ref.read(currentUserProvider);
@@ -46,20 +45,20 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       final isMetric = profileState.isMetricUnits;
 
       await ref.read(profileControllerProvider.notifier).createProfile(
-        userId: user.id,
-        name: onboardingState.fullName,
-        dateOfBirth: onboardingState.birthDate!,
-        gender: onboardingState.gender ?? const Gender.male(),
-        weight: onboardingState.weight ?? AppDefaults.weightKg,
-        height: onboardingState.height ?? AppDefaults.heightCm,
-        isWeightMetric: isMetric,
-        isHeightMetric: isMetric,
-        // Dual climbing grades
-        boulderingScale: onboardingState.boulderingScale,
-        boulderingGrade: onboardingState.boulderingGrade,
-        sportClimbingScale: onboardingState.sportClimbingScale,
-        sportClimbingGrade: onboardingState.sportClimbingGrade,
-      );
+            userId: user.id,
+            name: onboardingState.fullName,
+            dateOfBirth: onboardingState.birthDate!,
+            gender: onboardingState.gender ?? const Gender.male(),
+            weight: onboardingState.weight ?? AppDefaults.weightKg,
+            height: onboardingState.height ?? AppDefaults.heightCm,
+            isWeightMetric: isMetric,
+            isHeightMetric: isMetric,
+            // Dual climbing grades
+            boulderingScale: onboardingState.boulderingScale,
+            boulderingGrade: onboardingState.boulderingGrade,
+            sportClimbingScale: onboardingState.sportClimbingScale,
+            sportClimbingGrade: onboardingState.sportClimbingGrade,
+          );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

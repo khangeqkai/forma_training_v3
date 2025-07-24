@@ -20,35 +20,37 @@ class UserProfileModel with _$UserProfileModel {
     @JsonKey(name: 'user_id') required String userId,
     required String name,
     @JsonKey(name: 'date_of_birth') required DateTime dateOfBirth,
-    @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool) required bool onboardComplete,
+    @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+    required bool onboardComplete,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _UserProfileModel;
 
-  factory UserProfileModel.fromJson(Map<String, dynamic> json) => 
+  factory UserProfileModel.fromJson(Map<String, dynamic> json) =>
       _$UserProfileModelFromJson(json);
 }
 
 extension UserProfileModelX on UserProfileModel {
   UserProfileEntity toEntity() => UserProfileEntity(
-    id: id,
-    userId: userId,
-    name: name,
-    dateOfBirth: dateOfBirth,
-    onboardComplete: onboardComplete,
-    createdAt: createdAt,
-    updatedAt: updatedAt,
-  );
+        id: id,
+        userId: userId,
+        name: name,
+        dateOfBirth: dateOfBirth,
+        onboardComplete: onboardComplete,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
 
-  static UserProfileModel fromEntity(UserProfileEntity entity) => UserProfileModel(
-    id: entity.id,
-    userId: entity.userId,
-    name: entity.name,
-    dateOfBirth: entity.dateOfBirth,
-    onboardComplete: entity.onboardComplete,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
-  );
+  static UserProfileModel fromEntity(UserProfileEntity entity) =>
+      UserProfileModel(
+        id: entity.id,
+        userId: entity.userId,
+        name: entity.name,
+        dateOfBirth: entity.dateOfBirth,
+        onboardComplete: entity.onboardComplete,
+        createdAt: entity.createdAt,
+        updatedAt: entity.updatedAt,
+      );
 
   static UserProfileModel fromRow(sqlite.Row row) {
     // Helper function to safely get values from row
@@ -56,18 +58,22 @@ extension UserProfileModelX on UserProfileModel {
       try {
         return row[key] as T?;
       } catch (e) {
-        throw Exception('Missing or invalid column "$key" in profile row. Available columns: ${row.keys.toList()}');
+        throw Exception(
+            'Missing or invalid column "$key" in profile row. Available columns: ${row.keys.toList()}');
       }
     }
-    
+
     return UserProfileModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
       name: safeGet<String>('name') ?? '',
-      dateOfBirth: DateTime.parse(safeGet<String>('date_of_birth') ?? DateTime.now().toIso8601String()),
+      dateOfBirth: DateTime.parse(
+          safeGet<String>('date_of_birth') ?? DateTime.now().toIso8601String()),
       onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,
-      createdAt: DateTime.parse(safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      createdAt: DateTime.parse(
+          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
+      updatedAt: DateTime.parse(
+          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
     );
   }
 }

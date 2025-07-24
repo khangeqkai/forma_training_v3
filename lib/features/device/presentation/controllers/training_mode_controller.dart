@@ -22,51 +22,46 @@ class TrainingModeController extends _$TrainingModeController {
     _bleManager = TrainingBleManager(ref);
     _dataHandler = TrainingDataHandler();
     _sessionController = TrainingSessionController();
-    
+
     // Use the same AppLifecycleManager instance from the provider
     final lifecycleManager = ref.read(appLifecycleManagerProvider);
-    
+
     // Set up callbacks to avoid circular dependencies
     lifecycleManager.setCallbacks(
       onResumeTraining: (deviceId) async => await startTrainingMode(deviceId),
       onPauseTraining: () async => await stopTrainingMode(force: true),
     );
-    
+
     ref.onDispose(() {
       _cleanup();
     });
-    
+
     return const TrainingModeState();
   }
 
   /// Initialize training mode with connected device
   Future<void> initializeWithDevice(String deviceId) async {
-    
-
-    
     try {
       // Check if device is connected
       final deviceState = ref.read(deviceControllerProvider);
-      
+
       final connectedDevice = deviceState.connectedDevices
           .where((device) => device.id == deviceId)
           .firstOrNull;
-      
+
       if (connectedDevice == null) {
         throw Exception('Device not connected');
       }
 
-
-
       // Check if training characteristics are available
-      final hasCharacteristics = await _bleManager.checkTrainingCharacteristics(deviceId);
-      
+      final hasCharacteristics =
+          await _bleManager.checkTrainingCharacteristics(deviceId);
+
       state = state.copyWith(
         isConnected: true,
         hasCharacteristics: hasCharacteristics,
         errorMessage: null,
       );
-      
     } catch (e) {
       state = state.copyWith(
         isConnected: false,
@@ -83,7 +78,7 @@ class TrainingModeController extends _$TrainingModeController {
     }
 
     final correlationId = DateTime.now().millisecondsSinceEpoch.toString();
-    
+
     try {
       state = state.copyWith(isStarting: true, errorMessage: null);
 
@@ -112,7 +107,6 @@ class TrainingModeController extends _$TrainingModeController {
       // Notify lifecycle manager that training started
       final lifecycleManager = ref.read(appLifecycleManagerProvider);
       await lifecycleManager.onTrainingStarted(deviceId);
-
     } catch (e) {
       state = state.copyWith(
         isStarting: false,
@@ -144,7 +138,8 @@ class TrainingModeController extends _$TrainingModeController {
       // Complete current session
       final currentSession = state.currentSession;
       if (currentSession != null) {
-        final completedSession = _sessionController.completeSession(currentSession);
+        final completedSession =
+            _sessionController.completeSession(currentSession);
         state = state.copyWith(currentSession: completedSession);
       }
 
@@ -161,8 +156,6 @@ class TrainingModeController extends _$TrainingModeController {
       // Notify lifecycle manager that training stopped
       final lifecycleManager = ref.read(appLifecycleManagerProvider);
       await lifecycleManager.onTrainingStopped();
-      
-    
     } catch (e) {
       state = state.copyWith(
         isStopping: false,
@@ -181,7 +174,8 @@ class TrainingModeController extends _$TrainingModeController {
     );
 
     if (updatedSession != null) {
-      final gestureDetected = updatedSession.currentGestureState != state.lastGestureState;
+      final gestureDetected =
+          updatedSession.currentGestureState != state.lastGestureState;
       final recentGestureEvents = _sessionController.updateRecentGestureEvents(
         state.recentGestureEvents,
         gestureDetected,
@@ -201,19 +195,18 @@ class TrainingModeController extends _$TrainingModeController {
   /// Ensure device is ready for training
   Future<void> _ensureDeviceReady(String deviceId) async {
     if (!state.isConnected || !state.hasCharacteristics) {
-
       await initializeWithDevice(deviceId);
       if (!state.hasCharacteristics) {
         throw Exception('Training characteristics not available on device');
       }
     }
-    
-    if (!_bleManager.hasTrainingCharacteristics()) {
 
+    if (!_bleManager.hasTrainingCharacteristics()) {
       await _bleManager.initializeBleTestingController(deviceId);
-      
+
       if (!_bleManager.hasTrainingCharacteristics()) {
-        throw Exception('Failed to initialize training characteristics in data source');
+        throw Exception(
+            'Failed to initialize training characteristics in data source');
       }
     }
   }
@@ -236,7 +229,7 @@ class TrainingModeController extends _$TrainingModeController {
     _bleManager.dispose();
     _uiManager.dispose();
     _dataHandler.clearDataBuffer();
-    
+
     // Clear all state data
     state = const TrainingModeState();
   }

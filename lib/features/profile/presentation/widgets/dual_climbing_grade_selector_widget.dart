@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../providers/profile_providers.dart';
 import 'climbing_grade_picker_widget.dart';
@@ -32,13 +33,12 @@ class DualClimbingGradeSelectorWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<DualClimbingGradeSelectorWidget> createState() => 
+  ConsumerState<DualClimbingGradeSelectorWidget> createState() =>
       _DualClimbingGradeSelectorWidgetState();
 }
 
-class _DualClimbingGradeSelectorWidgetState 
+class _DualClimbingGradeSelectorWidgetState
     extends ConsumerState<DualClimbingGradeSelectorWidget> {
-  
   String? _boulderingScale;
   String? _boulderingGrade;
   String? _sportClimbingScale;
@@ -53,7 +53,8 @@ class _DualClimbingGradeSelectorWidgetState
     _sportClimbingGrade = widget.initialSportClimbingGrade;
   }
 
-  Future<Map<ClimbingType, Map<String, List<String>>>> _loadClimbingGrades() async {
+  Future<Map<ClimbingType, Map<String, List<String>>>>
+      _loadClimbingGrades() async {
     final repository = ref.read(climbingGradeRepositoryProvider);
     return await repository.loadClimbingGrades();
   }
@@ -66,18 +67,18 @@ class _DualClimbingGradeSelectorWidgetState
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        
+
         if (snapshot.hasError) {
           return Center(
             child: Text(
               'Failed to load climbing grades: ${snapshot.error}',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
+                    color: Theme.of(context).colorScheme.error,
+                  ),
             ),
           );
         }
-        
+
         final gradeData = snapshot.data ?? {};
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,10 +94,8 @@ class _DualClimbingGradeSelectorWidgetState
     );
   }
 
-  Widget _buildBoulderingSection(
-    BuildContext context, 
-    Map<ClimbingType, Map<String, List<String>>> gradeData
-  ) {
+  Widget _buildBoulderingSection(BuildContext context,
+      Map<ClimbingType, Map<String, List<String>>> gradeData) {
     final colorScheme = Theme.of(context).colorScheme;
     final boulderingData = gradeData[const ClimbingType.bouldering()] ?? {};
 
@@ -120,11 +119,17 @@ class _DualClimbingGradeSelectorWidgetState
                 size: 24,
               ),
               AppSizedBox.widthSm,
-              Text(
-                'Bouldering Grade',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  'Bouldering Grade',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                        fontSize:
+                            (Theme.of(context).textTheme.titleLarge?.fontSize ??
+                                    22) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                      ),
                 ),
               ),
             ],
@@ -133,8 +138,8 @@ class _DualClimbingGradeSelectorWidgetState
           Text(
             'Select your highest bouldering grade',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
           ),
           AppSizedBox.heightMd,
           ClimbingGradePickerWidget(
@@ -162,12 +167,11 @@ class _DualClimbingGradeSelectorWidgetState
     );
   }
 
-  Widget _buildSportClimbingSection(
-    BuildContext context, 
-    Map<ClimbingType, Map<String, List<String>>> gradeData
-  ) {
+  Widget _buildSportClimbingSection(BuildContext context,
+      Map<ClimbingType, Map<String, List<String>>> gradeData) {
     final colorScheme = Theme.of(context).colorScheme;
-    final sportClimbingData = gradeData[const ClimbingType.sportClimbing()] ?? {};
+    final sportClimbingData =
+        gradeData[const ClimbingType.sportClimbing()] ?? {};
 
     return Container(
       padding: AppEdgeInsets.lg,
@@ -189,11 +193,17 @@ class _DualClimbingGradeSelectorWidgetState
                 size: 24,
               ),
               AppSizedBox.widthSm,
-              Text(
-                'Sport Climbing Grade',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  'Sport Climbing Grade',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                        fontSize:
+                            (Theme.of(context).textTheme.titleLarge?.fontSize ??
+                                    22) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                      ),
                 ),
               ),
             ],
@@ -202,8 +212,8 @@ class _DualClimbingGradeSelectorWidgetState
           Text(
             'Select your highest sport climbing grade',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
           ),
           AppSizedBox.heightMd,
           ClimbingGradePickerWidget(
@@ -232,15 +242,19 @@ class _DualClimbingGradeSelectorWidgetState
   }
 
   Widget _buildValidationMessage(BuildContext context) {
-    final hasAnyGrade = (_boulderingScale != null && _boulderingGrade != null) ||
-                       (_sportClimbingScale != null && _sportClimbingGrade != null);
+    final hasAnyGrade =
+        (_boulderingScale != null && _boulderingGrade != null) ||
+            (_sportClimbingScale != null && _sportClimbingGrade != null);
 
     if (hasAnyGrade) return const SizedBox.shrink();
 
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+        color: Theme.of(context)
+            .colorScheme
+            .primaryContainer
+            .withValues(alpha: 0.3),
         borderRadius: AppBorderRadii.large,
       ),
       child: Row(
@@ -255,8 +269,8 @@ class _DualClimbingGradeSelectorWidgetState
             child: Text(
               'Please select at least one climbing grade to continue',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-              ),
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
             ),
           ),
         ],
@@ -265,7 +279,7 @@ class _DualClimbingGradeSelectorWidgetState
   }
 
   /// Returns true if at least one grade is selected
-  bool get isValid => 
+  bool get isValid =>
       (_boulderingScale != null && _boulderingGrade != null) ||
       (_sportClimbingScale != null && _sportClimbingGrade != null);
 }

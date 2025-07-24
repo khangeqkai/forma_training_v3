@@ -33,7 +33,7 @@ class OnboardingState with _$OnboardingState {
   /// Gets display text for height and weight
   String? getHeightWeightDisplay() {
     if (height == null || weight == null) return null;
-    
+
     if (isMetric) {
       return '${height!.toInt()} cm, ${weight!.toInt()} kg';
     } else {
@@ -82,8 +82,9 @@ class OnboardingController extends _$OnboardingController {
 
   /// Loads climbing grades data
   Future<void> loadClimbingGrades() async {
-    final useCase = GetClimbingGradesUseCase(ref.read(climbingGradeRepositoryProvider));
-    
+    final useCase =
+        GetClimbingGradesUseCase(ref.read(climbingGradeRepositoryProvider));
+
     try {
       final grades = await useCase.call();
       state = state.copyWith(climbingGrades: grades);
@@ -195,17 +196,21 @@ class OnboardingController extends _$OnboardingController {
   /// Gets available scales for a climbing type
   List<String> getScalesForType(ClimbingType type) {
     if (state.climbingGrades == null) return [];
-    
-    final useCase = GetClimbingGradesUseCase(ref.read(climbingGradeRepositoryProvider));
-    return useCase.getScalesForType(state.climbingGrades!, type, allowUnknown: false);
+
+    final useCase =
+        GetClimbingGradesUseCase(ref.read(climbingGradeRepositoryProvider));
+    return useCase.getScalesForType(state.climbingGrades!, type,
+        allowUnknown: false);
   }
 
   /// Gets available grades for a climbing type and scale
   List<String> getGradesForScale(ClimbingType type, String scale) {
     if (state.climbingGrades == null) return [];
-    
-    final useCase = GetClimbingGradesUseCase(ref.read(climbingGradeRepositoryProvider));
-    return useCase.getGradesForScale(state.climbingGrades!, type, scale, allowUnknown: false);
+
+    final useCase =
+        GetClimbingGradesUseCase(ref.read(climbingGradeRepositoryProvider));
+    return useCase.getGradesForScale(state.climbingGrades!, type, scale,
+        allowUnknown: false);
   }
 
   /// Validates the entire form
@@ -240,10 +245,12 @@ class OnboardingController extends _$OnboardingController {
   }
 
   String? validateHeight() {
-    return ValidationService.validateHeight(state.height, isMetric: state.isMetric);
+    return ValidationService.validateHeight(state.height,
+        isMetric: state.isMetric);
   }
 
   String? validateWeight() {
-    return ValidationService.validateWeight(state.weight, isMetric: state.isMetric);
+    return ValidationService.validateWeight(state.weight,
+        isMetric: state.isMetric);
   }
 }

@@ -37,12 +37,14 @@ class BleTestingDataSource {
   }
 
   /// Write to a characteristic by UUID
-  Future<BleOperationResult> writeCharacteristic(String uuid, String value) async {
+  Future<BleOperationResult> writeCharacteristic(
+      String uuid, String value) async {
     return _operationsService.writeCharacteristic(uuid, value);
   }
 
   /// Get all known characteristics and their capabilities
-  Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics() async {
+  Future<Map<String, Map<String, dynamic>>>
+      getAvailableCharacteristics() async {
     return _operationsService.getAvailableCharacteristics();
   }
 
@@ -57,7 +59,8 @@ class BleTestingDataSource {
   }
 
   /// Discover all available characteristics on the connected device
-  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(String deviceId) async {
+  Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(
+      String deviceId) async {
     return _connectionService.discoverCharacteristics(deviceId);
   }
 
@@ -66,9 +69,9 @@ class BleTestingDataSource {
     await _connectionService.cleanup();
   }
 
-
   /// Enable notifications for training data stream
-  Future<void> enableTrainingDataNotifications(Function(List<int>) onDataReceived) async {
+  Future<void> enableTrainingDataNotifications(
+      Function(List<int>) onDataReceived) async {
     return _trainingService.enableTrainingDataNotifications(onDataReceived);
   }
 
@@ -82,34 +85,31 @@ class BleTestingDataSource {
     return _trainingService.hasTrainingCharacteristics();
   }
 
-
   // Calibration-specific methods
-  
+
   /// Start tare calibration phase (remove all weight)
   Future<void> startTareCalibration() async {
     return _calibrationService.startTareCalibration();
   }
-  
+
   /// Start calibration phase with known weight
   Future<void> startWeightCalibration(double weightKg) async {
     return _calibrationService.startWeightCalibration(weightKg);
   }
-  
+
   /// Subscribe to calibration status notifications
   Future<StreamSubscription<List<int>>> subscribeToCalibrationStatus(
-    Function(CalibrationStatus) onStatusChanged
-  ) async {
+      Function(CalibrationStatus) onStatusChanged) async {
     return _calibrationService.subscribeToCalibrationStatus(onStatusChanged);
   }
-  
+
   /// Read calibration data (16-byte packet)
   Future<CalibrationData> readCalibrationData() async {
     return _calibrationService.readCalibrationData();
   }
-  
+
   /// Check if device has calibration characteristics
   bool hasCalibrationCharacteristics() {
     return _calibrationService.hasCalibrationCharacteristics();
   }
-
 }

@@ -28,16 +28,18 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.dateOfBirth.toIso8601String(),
         profile.onboardComplete ? 1 : 0,
       ]);
-      
+
       if (results.isEmpty) {
-        throw const DatabaseFailure('Failed to create profile', 'create_profile_failed');
+        throw const DatabaseFailure(
+            'Failed to create profile', 'create_profile_failed');
       }
-      
+
       final createdProfile = UserProfileModelX.fromRow(results.first);
-      
+
       return createdProfile;
     } catch (e) {
-      throw const DatabaseFailure('Failed to create profile', 'create_profile_failed');
+      throw const DatabaseFailure(
+          'Failed to create profile', 'create_profile_failed');
     }
   }
 
@@ -59,16 +61,18 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.createdAt.toIso8601String(),
         profile.updatedAt.toIso8601String(),
       ]);
-      
+
       if (results.isEmpty) {
-        throw const DatabaseFailure('Failed to create profile with ID', 'create_profile_with_id_failed');
+        throw const DatabaseFailure('Failed to create profile with ID',
+            'create_profile_with_id_failed');
       }
-      
+
       final createdProfile = UserProfileModelX.fromRow(results.first);
-      
+
       return createdProfile;
     } catch (e) {
-      throw const DatabaseFailure('Failed to create profile with ID', 'create_profile_with_id_failed');
+      throw const DatabaseFailure(
+          'Failed to create profile with ID', 'create_profile_with_id_failed');
     }
   }
 
@@ -76,25 +80,24 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   Future<UserProfileModel?> getProfile(String userId) async {
     try {
       final results = await db.execute(
-        'SELECT * FROM $userProfilesTable WHERE user_id = ?',
-        [userId]
-      );
-      
+          'SELECT * FROM $userProfilesTable WHERE user_id = ?', [userId]);
+
       if (results.isEmpty) {
         return null;
       }
-      
+
       final result = results.first;
-      
+
       try {
         final profile = UserProfileModelX.fromRow(result);
-        
+
         return profile;
       } catch (fromRowError) {
         rethrow;
       }
     } catch (e) {
-      throw const DatabaseFailure('Failed to get profile', 'get_profile_failed');
+      throw const DatabaseFailure(
+          'Failed to get profile', 'get_profile_failed');
     }
   }
 
@@ -112,17 +115,20 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.onboardComplete ? 1 : 0,
         profile.userId,
       ]);
-      
+
       if (results.isEmpty) {
-        throw const DatabaseFailure('Failed to update profile - profile not found', 'update_profile_not_found');
+        throw const DatabaseFailure(
+            'Failed to update profile - profile not found',
+            'update_profile_not_found');
       }
-      
+
       final firstResult = results.first;
       final updatedProfile = UserProfileModelX.fromRow(firstResult);
-      
+
       return updatedProfile;
     } catch (e) {
-      throw const DatabaseFailure('Failed to update profile', 'update_profile_failed');
+      throw const DatabaseFailure(
+          'Failed to update profile', 'update_profile_failed');
     }
   }
 
@@ -130,17 +136,16 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   Future<bool> checkOnboardingComplete(String userId) async {
     try {
       final results = await db.execute(
-        'SELECT onboard_complete FROM $userProfilesTable WHERE user_id = ?',
-        [userId]
-      );
-      
+          'SELECT onboard_complete FROM $userProfilesTable WHERE user_id = ?',
+          [userId]);
+
       if (results.isEmpty) {
         return false;
       }
-      
+
       final result = results.first;
       final isComplete = result['onboard_complete'] == 1;
-      
+
       return isComplete;
     } catch (e) {
       return false;
@@ -149,18 +154,16 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
 
   @override
   Stream<UserProfileModel?> watchProfile(String userId) {
-    return db.watch(
-      'SELECT * FROM $userProfilesTable WHERE user_id = ?',
-      parameters: [userId]
-    ).map((results) {
+    return db.watch('SELECT * FROM $userProfilesTable WHERE user_id = ?',
+        parameters: [userId]).map((results) {
       if (results.isEmpty) {
         return null;
       }
-      
+
       try {
         final firstResult = results.first;
         final profile = UserProfileModelX.fromRow(firstResult);
-        
+
         return profile;
       } catch (e) {
         return null;

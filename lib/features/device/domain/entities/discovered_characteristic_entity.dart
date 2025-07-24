@@ -21,26 +21,29 @@ class CharacteristicProperty with _$CharacteristicProperty {
   const factory CharacteristicProperty.write() = _Write;
   const factory CharacteristicProperty.notify() = _Notify;
   const factory CharacteristicProperty.indicate() = _Indicate;
-  const factory CharacteristicProperty.writeWithoutResponse() = _WriteWithoutResponse;
+  const factory CharacteristicProperty.writeWithoutResponse() =
+      _WriteWithoutResponse;
   const factory CharacteristicProperty.broadcast() = _Broadcast;
-  const factory CharacteristicProperty.extendedProperties() = _ExtendedProperties;
+  const factory CharacteristicProperty.extendedProperties() =
+      _ExtendedProperties;
 }
 
 extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
   bool get canRead => properties.any((p) => p is _Read);
-  bool get canWrite => properties.any((p) => p is _Write || p is _WriteWithoutResponse);
+  bool get canWrite =>
+      properties.any((p) => p is _Write || p is _WriteWithoutResponse);
   bool get canNotify => properties.any((p) => p is _Notify);
   bool get canIndicate => properties.any((p) => p is _Indicate);
-  
+
   String get displayName {
     if (characteristicName != null) return characteristicName!;
-    
+
     // Known standard GATT UUIDs
     switch (uuid.toUpperCase()) {
       // Battery Service (0x180F)
       case BleConstants.batteryLevelUuid:
         return 'Battery Level';
-      
+
       // Generic Access Profile (0x1800)
       case BleConstants.deviceNameUuid:
         return 'Device Name';
@@ -52,11 +55,11 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Reconnection Address';
       case '2A04':
         return 'Peripheral Preferred Connection Parameters';
-      
+
       // Generic Attribute Profile (0x1801)
       case '2A05':
         return 'Service Changed';
-      
+
       // Device Information Service (0x180A)
       case BleConstants.systemIdUuid:
         return 'System ID';
@@ -76,7 +79,7 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'IEEE 11073-20601 Regulatory Certification Data List';
       case BleConstants.pnpIdUuid:
         return 'PnP ID';
-      
+
       // Heart Rate Service (0x180D)
       case '2A37':
         return 'Heart Rate Measurement';
@@ -84,7 +87,7 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Body Sensor Location';
       case '2A39':
         return 'Heart Rate Control Point';
-      
+
       // Current Time Service (0x1805)
       case '2A2B':
         return 'Current Time';
@@ -92,7 +95,7 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Local Time Information';
       case '2A14':
         return 'Reference Time Information';
-      
+
       // Environmental Sensing Service (0x181A)
       case '2A6E':
         return 'Temperature';
@@ -100,34 +103,33 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Humidity';
       case '2A76':
         return 'UV Index';
-      
+
       // Nordic UART Service
       case '6E400002-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART TX';
       case '6E400003-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART RX';
-      
-      
+
       // Forma Custom Management Characteristics
       case BleConstants.nameChangeUuid:
         return 'Name Change';
       case BleConstants.sleepTimeUuid:
         return 'Sleep Time';
-      
+
       default:
         return 'Unknown Characteristic';
     }
   }
-  
+
   String get displayDescription {
     if (descriptiveText != null) return descriptiveText!;
-    
+
     // Known standard GATT UUIDs descriptions
     switch (uuid.toUpperCase()) {
       // Battery Service (0x180F)
       case BleConstants.batteryLevelUuid:
         return 'Device battery level percentage (0-100%)';
-      
+
       // Generic Access Profile (0x1800)
       case BleConstants.deviceNameUuid:
         return 'BLE device name identifier';
@@ -139,11 +141,11 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Device reconnection address';
       case '2A04':
         return 'Preferred connection parameters';
-      
+
       // Generic Attribute Profile (0x1801)
       case '2A05':
         return 'Indication when services have changed';
-      
+
       // Device Information Service (0x180A)
       case BleConstants.systemIdUuid:
         return 'Structure containing unique device identifiers';
@@ -163,7 +165,7 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'IEEE 11073-20601 regulatory certification data';
       case BleConstants.pnpIdUuid:
         return 'Plug and Play ID information';
-      
+
       // Heart Rate Service (0x180D)
       case '2A37':
         return 'Heart rate measurement value';
@@ -171,7 +173,7 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Body location of heart rate sensor';
       case '2A39':
         return 'Control point for heart rate service';
-      
+
       // Current Time Service (0x1805)
       case '2A2B':
         return 'Current time with date and timezone';
@@ -179,7 +181,7 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Local time zone and DST information';
       case '2A14':
         return 'Reference time information';
-      
+
       // Environmental Sensing Service (0x181A)
       case '2A6E':
         return 'Temperature measurement in Celsius';
@@ -187,25 +189,24 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
         return 'Humidity percentage measurement';
       case '2A76':
         return 'UV index measurement';
-      
+
       // Nordic UART Service
       case '6E400002-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART transmit characteristic';
       case '6E400003-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART receive characteristic';
-      
-      
+
       // Forma Custom Management Characteristics
       case BleConstants.nameChangeUuid:
         return 'Change device display name';
       case BleConstants.sleepTimeUuid:
         return 'Configure device sleep/idle timeout in seconds';
-      
+
       default:
         return 'Custom characteristic - properties: ${_propertiesToString()}';
     }
   }
-  
+
   String _propertiesToString() {
     final propStrings = <String>[];
     if (canRead) propStrings.add('Read');
@@ -214,10 +215,10 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
     if (canIndicate) propStrings.add('Indicate');
     return propStrings.join(', ');
   }
-  
+
   String get serviceDisplayName {
     if (serviceName != null) return serviceName!;
-    
+
     // Known standard GATT service UUIDs
     switch (serviceUuid.toUpperCase()) {
       // Standard 16-bit UUIDs (these can appear as short or full UUID format)
@@ -335,12 +336,11 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
       case '1828':
       case '00001828-0000-1000-8000-00805F9B34FB':
         return 'Mesh Proxy';
-      
+
       // Nordic UART Service
       case '6E400001-B5A3-F393-E0A9-E50E24DCCA9E':
         return 'Nordic UART Service';
-      
-      
+
       default:
         return 'Custom Service';
     }

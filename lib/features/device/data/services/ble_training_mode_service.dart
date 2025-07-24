@@ -9,37 +9,39 @@ class BleTrainingModeService {
   BleTrainingModeService(this._connectionService);
 
   /// Enable notifications for training data stream
-  Future<void> enableTrainingDataNotifications(Function(List<int>) onDataReceived) async {
+  Future<void> enableTrainingDataNotifications(
+      Function(List<int>) onDataReceived) async {
     // If no device connected, try to reconnect to a Forma device
     if (!_connectionService.isConnected) {
       await _connectionService.reconnectToFormaDevice();
     }
-    
+
     // Double-check device connection
     if (!_connectionService.isConnected) {
       throw Exception('No Forma device connected for notifications');
     }
 
-    final characteristic = _connectionService.getCharacteristic(BleConstants.trainingDataStreamUuid);
+    final characteristic = _connectionService
+        .getCharacteristic(BleConstants.trainingDataStreamUuid);
     if (characteristic == null) {
       throw Exception('Training data stream characteristic not found');
     }
 
     if (!characteristic.properties.notify) {
-      throw Exception('Training data stream characteristic does not support notifications');
+      throw Exception(
+          'Training data stream characteristic does not support notifications');
     }
 
     try {
       // Enable notifications
       await characteristic.setNotifyValue(true);
-      
+
       // Listen for data
       characteristic.lastValueStream.listen((data) {
         if (data.isNotEmpty) {
           onDataReceived(data);
         }
       });
-
     } catch (e) {
       rethrow;
     }
@@ -51,7 +53,8 @@ class BleTrainingModeService {
       throw Exception('No device connected');
     }
 
-    final characteristic = _connectionService.getCharacteristic(BleConstants.trainingDataStreamUuid);
+    final characteristic = _connectionService
+        .getCharacteristic(BleConstants.trainingDataStreamUuid);
     if (characteristic == null) {
       throw Exception('Training data stream characteristic not found');
     }
@@ -67,10 +70,11 @@ class BleTrainingModeService {
   bool hasTrainingCharacteristics() {
     final controlUuid = BleConstants.trainingModeControlUuid.toUpperCase();
     final dataUuid = BleConstants.trainingDataStreamUuid.toUpperCase();
-    
-    final hasControl = _connectionService.isCharacteristicAvailable(controlUuid);
+
+    final hasControl =
+        _connectionService.isCharacteristicAvailable(controlUuid);
     final hasData = _connectionService.isCharacteristicAvailable(dataUuid);
-    
+
     return hasControl && hasData;
   }
 }
