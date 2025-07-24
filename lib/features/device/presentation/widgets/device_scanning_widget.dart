@@ -17,21 +17,11 @@ class DeviceScanningWidget extends ConsumerStatefulWidget {
 }
 
 class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
-  List<BleDeviceEntity> _filteredDevices = [];
-  BleDeviceEntity? _bestDevice;
-
-  void _updateFilteredDevices() {
-    final controller = ref.read(deviceControllerProvider.notifier);
-    _filteredDevices = controller.filteredDevices;
-    _bestDevice = controller.bestDevice;
-  }
 
   @override
   Widget build(BuildContext context) {
     final deviceState = ref.watch(deviceControllerProvider);
-
-    // Update filtered devices when device state changes
-    _updateFilteredDevices();
+    final filteredDevices = ref.watch(filteredDevicesProvider);
 
     return Container(
       padding: AppEdgeInsets.md,
@@ -150,7 +140,7 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
           ],
 
           // Found devices section
-          if (_filteredDevices.isNotEmpty) ...[
+          if (filteredDevices.isNotEmpty) ...[
             AppSizedBox.heightMd,
             _buildFoundDevicesSection(context, deviceState),
           ],
@@ -186,7 +176,8 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
         statusIcon = Icons.bluetooth_searching;
         break;
       case BleScanState.found:
-        final deviceCount = _filteredDevices.length;
+        final filteredDevices = ref.watch(filteredDevicesProvider);
+        final deviceCount = filteredDevices.length;
         statusText =
             '$deviceCount ${deviceCount == 1 ? AppStrings.deviceFoundSingle : AppStrings.devicesFoundMultiple}';
         statusColor = Theme.of(context).colorScheme.primary;
@@ -277,7 +268,10 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
 
   Widget _buildFoundDevicesSection(
       BuildContext context, DeviceConnectionState deviceState) {
-    if (_filteredDevices.isEmpty || _bestDevice == null) {
+    final filteredDevices = ref.watch(filteredDevicesProvider);
+    final bestDevice = ref.watch(bestDeviceProvider);
+    
+    if (filteredDevices.isEmpty || bestDevice == null) {
       return const SizedBox.shrink();
     }
 
@@ -343,13 +337,13 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _bestDevice?.name ?? 'Unknown Device',
+                        bestDevice.name,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                       ),
                       Text(
-                        '${AppStrings.signal}: ${_bestDevice != null ? _getSignalStrengthText(_bestDevice!) : 'N/A'}',
+                        '${AppStrings.signal}: ${_getSignalStrengthText(bestDevice)}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
@@ -361,14 +355,14 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
                   ),
                 ),
                 AppSizedBox.widthSm,
-                _buildConnectButton(context, ref, _bestDevice!, deviceState),
+                _buildConnectButton(context, ref, bestDevice, deviceState),
               ],
             ),
           ),
-          if (_filteredDevices.length > 1) ...[
+          if (filteredDevices.length > 1) ...[
             AppSizedBox.heightSm,
             Text(
-              '${_filteredDevices.length - 1} ${_filteredDevices.length > 2 ? AppStrings.otherDevicesFoundMultiple : AppStrings.otherDevicesFound}',
+              '${filteredDevices.length - 1} ${filteredDevices.length > 2 ? AppStrings.otherDevicesFoundMultiple : AppStrings.otherDevicesFound}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context)
                         .colorScheme

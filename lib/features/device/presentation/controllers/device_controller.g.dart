@@ -27,6 +27,25 @@ final filteredDevicesProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef FilteredDevicesRef = AutoDisposeProviderRef<List<BleDeviceEntity>>;
+String _$bestDeviceHash() => r'42025bd8e21f34050b1ec22359c9e596c8448c2e';
+
+/// Provider for the best device (strongest signal)
+/// Watches device state and automatically updates when discovered devices change
+///
+/// Copied from [bestDevice].
+@ProviderFor(bestDevice)
+final bestDeviceProvider = AutoDisposeProvider<BleDeviceEntity?>.internal(
+  bestDevice,
+  name: r'bestDeviceProvider',
+  debugGetCreateSourceHash:
+      const bool.fromEnvironment('dart.vm.product') ? null : _$bestDeviceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef BestDeviceRef = AutoDisposeProviderRef<BleDeviceEntity?>;
 String _$deviceControllerHash() => r'fc7cfde5526d9da4e0e68ab785d06caf8e1757a8';
 
 /// See also [DeviceController].

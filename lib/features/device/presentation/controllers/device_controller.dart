@@ -467,3 +467,12 @@ List<BleDeviceEntity> filteredDevices(Ref ref) {
   final usecase = FilterAndSortDevicesUsecase();
   return usecase.call(deviceState.discoveredDevices);
 }
+
+/// Provider for the best device (strongest signal)
+/// Watches device state and automatically updates when discovered devices change
+@riverpod
+BleDeviceEntity? bestDevice(Ref ref) {
+  final deviceState = ref.watch(deviceControllerProvider);
+  final usecase = FilterAndSortDevicesUsecase();
+  return usecase.getBestDevice(deviceState.discoveredDevices);
+}
