@@ -4,15 +4,40 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../controllers/profile_controller.dart';
+import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
+import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
+import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../widgets/profile_edit_form.dart';
 
-class ProfileEditPage extends ConsumerWidget {
+class ProfileEditPage extends ConsumerStatefulWidget {
   const ProfileEditPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileEditPage> createState() => _ProfileEditPageState();
+}
 
+class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
+  @override
+  void initState() {
+    super.initState();
+    _loadClimbingMetrics();
+  }
+
+  void _loadClimbingMetrics() {
+    // Load climbing metrics after the first frame is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final profileState = ref.read(profileControllerProvider);
+      if (profileState.profile != null) {
+        ref.read(climbingMetricsControllerProvider.notifier)
+            .getClimbingMetrics(profileState.profile!.userId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final profileState = ref.watch(profileControllerProvider);
+    final climbingMetricsState = ref.watch(climbingMetricsControllerProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -75,18 +100,13 @@ class ProfileEditPage extends ConsumerWidget {
                                 )
                               : ProfileEditForm(
                                   profile: profileState.profile!,
+                                  climbingMetrics: climbingMetricsState.metrics,
                                   isMetricUnits: profileState.isMetricUnits,
-                                  onSave: (name, weight, height, boulderingScale, boulderingGrade, sportClimbingScale, sportClimbingGrade) =>
-                                      _handleSave(
+                                  onSave: (name, updatedMetrics) => _handleSave(
                                     context,
                                     ref,
                                     name,
-                                    weight,
-                                    height,
-                                    boulderingScale,
-                                    boulderingGrade,
-                                    sportClimbingScale,
-                                    sportClimbingGrade,
+                                    updatedMetrics,
                                   ),
                                   onCancel: () => _handleCancel(context),
                                 ),
@@ -106,12 +126,7 @@ class ProfileEditPage extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     String name,
-    double weight,
-    double height,
-    String? boulderingScale,
-    String? boulderingGrade,
-    String? sportClimbingScale,
-    String? sportClimbingGrade,
+    ClimbingMetricsEntity? updatedMetrics,
   ) async {
 
     final currentProfile = ref.read(profileControllerProvider).profile;
@@ -137,18 +152,21 @@ class ProfileEditPage extends ConsumerWidget {
       );
     }
 
+    // Update profile name
     await ref.read(profileControllerProvider.notifier).updateProfile(
           profile: currentProfile,
           name: name,
-          weight: weight,
-          height: height,
-          isWeightMetric: ref.read(profileControllerProvider).isMetricUnits,
-          isHeightMetric: ref.read(profileControllerProvider).isMetricUnits,
-          boulderingScale: boulderingScale,
-          boulderingGrade: boulderingGrade,
-          sportClimbingScale: sportClimbingScale,
-          sportClimbingGrade: sportClimbingGrade,
         );
+
+    // Update climbing metrics if provided
+    if (updatedMetrics != null) {
+      final climbingMetricsRepository = ref.read(climbingMetricsRepositoryProvider);
+      await climbingMetricsRepository.updateClimbingMetrics(updatedMetrics);
+      
+      // Refresh climbing metrics state
+      ref.read(climbingMetricsControllerProvider.notifier)
+          .getClimbingMetrics(updatedMetrics.userId);
+    }
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();

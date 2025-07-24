@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/unit_converter.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
+import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 
-class ProfileInfoCard extends ConsumerWidget {
+class ProfileInfoCard extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
   final bool isMetricUnits;
   final VoidCallback onEdit;
@@ -16,7 +18,23 @@ class ProfileInfoCard extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileInfoCard> createState() => _ProfileInfoCardState();
+}
+
+class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
+  @override
+  void initState() {
+    super.initState();
+    // Load climbing metrics after the first frame is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(climbingMetricsControllerProvider.notifier)
+          .getClimbingMetrics(widget.profile.userId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final climbingMetricsState = ref.watch(climbingMetricsControllerProvider);
     final theme = Theme.of(context);
     
     return Card(
@@ -37,7 +55,7 @@ class ProfileInfoCard extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: onEdit,
+                  onPressed: widget.onEdit,
                   icon: Icon(
                     Icons.edit,
                     color: theme.colorScheme.primary,
@@ -50,46 +68,52 @@ class ProfileInfoCard extends ConsumerWidget {
             _buildInfoRow(
               context,
               'Name',
-              profile.name,
+              widget.profile.name,
               Icons.person,
             ),
             const SizedBox(height: 12),
             _buildInfoRow(
               context,
               'Age',
-              '${profile.age} years old',
+              '${widget.profile.age} years old',
               Icons.cake,
             ),
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              context,
-              'Gender',
-              profile.gender.displayName,
-              Icons.wc,
-            ),
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              context,
-              'Weight',
-              UnitConverter.formatWeight(profile.weightKg, isMetricUnits),
-              Icons.monitor_weight,
-            ),
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              context,
-              'Height',
-              UnitConverter.formatHeight(profile.heightCm, isMetricUnits),
-              Icons.height,
-            ),
-            if (profile.hasAnyClimbingGrade) ...[
+            // Display climbing metrics if available
+            if (climbingMetricsState.metrics != null) ...[
               const SizedBox(height: 12),
               _buildInfoRow(
                 context,
-                'Climbing Grades',
-                _formatClimbingGrades(profile),
-                Icons.terrain,
+                'Gender',
+                climbingMetricsState.metrics!.gender.displayName,
+                Icons.wc,
               ),
-            ],
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                context,
+                'Weight',
+                UnitConverter.formatWeight(climbingMetricsState.metrics!.weightKg, widget.isMetricUnits),
+                Icons.monitor_weight,
+              ),
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                context,
+                'Height',
+                UnitConverter.formatHeight(climbingMetricsState.metrics!.heightCm, widget.isMetricUnits),
+                Icons.height,
+              ),
+              if (climbingMetricsState.metrics!.hasAnyClimbingGrade) ...[
+                const SizedBox(height: 12),
+                _buildInfoRow(
+                  context,
+                  'Climbing Grades',
+                  _formatClimbingGrades(climbingMetricsState.metrics!),
+                  Icons.terrain,
+                ),
+              ],
+            ] else if (climbingMetricsState.isLoading) ...[
+              const SizedBox(height: 12),
+              const Center(child: CircularProgressIndicator()),
+            ]
           ],
         ),
       ),
@@ -131,15 +155,15 @@ class ProfileInfoCard extends ConsumerWidget {
     );
   }
 
-  String _formatClimbingGrades(UserProfileEntity profile) {
+  String _formatClimbingGrades(ClimbingMetricsEntity metrics) {
     final List<String> grades = [];
     
-    if (profile.hasBoulderingGrade) {
-      grades.add('Bouldering: ${profile.boulderingGradeDisplay}');
+    if (metrics.hasBoulderingGrade) {
+      grades.add('Bouldering: ${metrics.boulderingGradeDisplay}');
     }
     
-    if (profile.hasSportClimbingGrade) {
-      grades.add('Sport: ${profile.sportClimbingGradeDisplay}');
+    if (metrics.hasSportClimbingGrade) {
+      grades.add('Sport: ${metrics.sportClimbingGradeDisplay}');
     }
     
     if (grades.isEmpty) {
