@@ -5,9 +5,9 @@ import 'package:fl_chart/fl_chart.dart';
 /// logic from the presentation layer to maintain clean architecture.
 class ChartDataOptimizationService {
   // Configuration constants (these could be moved to a config class later)
-  static const double _significantValueThreshold = 0.1;
+  static const double _significantValueThreshold = 0.05; // Match original for max responsiveness
   static const int _maxDataPoints = 60;
-  static const Duration _minUpdateInterval = Duration(milliseconds: 200);
+  static const Duration _minUpdateInterval = Duration(milliseconds: 16); // Match original 60Hz
 
   /// Determines if the current data represents a significant change from the last data
   /// that warrants a chart update. Implements sophisticated visual change detection

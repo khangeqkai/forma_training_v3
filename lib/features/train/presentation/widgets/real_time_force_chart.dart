@@ -54,7 +54,7 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
     });
   }
 
-  void _updateChartData() async {
+  void _updateChartData() {
     final trainingState = ref.read(trainingModeControllerProvider);
     
     // Create parameters for chart processing
@@ -67,20 +67,39 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
       lastChartUpdateTime: _lastChartUpdateTime,
     );
     
-    // Process chart data using the use case
-    final result = await _chartUseCase.call(params);
+    // Process chart data using the use case (synchronous for performance)
+    final result = _chartUseCase.callSync(params);
     
     // Update state only if chart should be updated
     if (result.shouldUpdate) {
       setState(() {
-        _chartData.clear();
-        _chartData.addAll(result.chartData);
+        // Preserve original optimization: reuse existing FlSpots instead of clear+addAll
+        _updateChartDataInPlace(result.chartData);
       });
       
       // Update tracking variables
       _lastChartData = result.lastChartData;
       _lastChartValue = result.lastChartValue;
       _lastChartUpdateTime = DateTime.now();
+    }
+  }
+  
+  /// Updates chart data in place to preserve performance optimization
+  void _updateChartDataInPlace(List<FlSpot> newChartData) {
+    // Ensure _chartData has the correct length
+    if (_chartData.length > newChartData.length) {
+      // Remove excess items
+      _chartData.removeRange(newChartData.length, _chartData.length);
+    } else if (_chartData.length < newChartData.length) {
+      // Add missing items with placeholder values
+      while (_chartData.length < newChartData.length) {
+        _chartData.add(const FlSpot(0.0, 0.0));
+      }
+    }
+    
+    // Update existing FlSpots in place to minimize object creation
+    for (int i = 0; i < newChartData.length; i++) {
+      _chartData[i] = newChartData[i];
     }
   }
 

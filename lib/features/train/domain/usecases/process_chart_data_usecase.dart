@@ -23,6 +23,17 @@ class ProcessChartDataUseCase {
   /// Processes chart data update request and returns comprehensive result.
   /// Handles the complete workflow from data validation to performance monitoring.
   Future<ChartProcessingResult> call(ChartProcessingParams params) async {
+    return _processChartData(params);
+  }
+
+  /// Synchronous version for real-time performance-critical operations.
+  /// Avoids async overhead that can cause jittery behavior in 60Hz updates.
+  ChartProcessingResult callSync(ChartProcessingParams params) {
+    return _processChartData(params);
+  }
+
+  /// Internal method that performs the actual chart processing logic
+  ChartProcessingResult _processChartData(ChartProcessingParams params) {
     // Validate training state
     if (!params.isTrainingActive) {
       final metrics = _performanceMonitor.recordUpdate(
