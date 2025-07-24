@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/border_radius.dart';
+import '../../domain/services/climbing_grade_management_service.dart';
 
 /// Widget for selecting climbing grade scale and grade for a specific climbing type
 class ClimbingGradePickerWidget extends StatefulWidget {
@@ -35,6 +36,9 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
   // Available options
   List<String> _availableScales = [];
   List<String> _availableGrades = [];
+  
+  // Business logic service
+  final ClimbingGradeManagementService _gradeService = ClimbingGradeManagementService();
 
   @override
   void initState() {
@@ -56,15 +60,10 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
   }
 
   void _updateAvailableScales() {
-    _availableScales = widget.scaleData.keys.toList();
-
-    if (widget.allowUnknown) {
-      // Add "I don't know" option first if not already present
-      const unknownOption = "I don't know";
-      if (!_availableScales.contains(unknownOption)) {
-        _availableScales.insert(0, unknownOption);
-      }
-    }
+    _availableScales = _gradeService.processAvailableScales(
+      scaleData: widget.scaleData,
+      allowUnknown: widget.allowUnknown,
+    );
 
     // Reset grade when scales change
     _availableGrades = [];
@@ -72,46 +71,17 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
   }
 
   void _initializeScaleAndGrade() {
-    // Set initial scale
-    if (widget.initialScale != null &&
-        _availableScales.contains(widget.initialScale)) {
-      _selectedScale = widget.initialScale;
-    } else if (_availableScales.isNotEmpty) {
-      _selectedScale = _availableScales.first;
-    }
-
-    // Update available grades
-    _updateAvailableGrades();
-
-    // Set initial grade
-    if (widget.initialGrade != null &&
-        _availableGrades.contains(widget.initialGrade)) {
-      _selectedGrade = widget.initialGrade;
-    } else if (_availableGrades.isNotEmpty) {
-      _selectedGrade = _availableGrades.first;
-    }
-  }
-
-  void _updateAvailableGrades() {
-    if (_selectedScale == null || _selectedScale == "I don't know") {
-      _availableGrades = widget.allowUnknown ? ["I don't know"] : [];
-    } else {
-      _availableGrades = widget.scaleData[_selectedScale] ?? [];
-
-      if (widget.allowUnknown) {
-        // Add "I don't know" option first if not already present
-        const unknownOption = "I don't know";
-        if (!_availableGrades.contains(unknownOption)) {
-          _availableGrades.insert(0, unknownOption);
-        }
-      }
-    }
-
-    // Reset selected grade if it's not in available grades
-    if (_selectedGrade != null && !_availableGrades.contains(_selectedGrade)) {
-      _selectedGrade =
-          _availableGrades.isNotEmpty ? _availableGrades.first : null;
-    }
+    final initResult = _gradeService.initializeClimbingGradeState(
+      scaleData: widget.scaleData,
+      allowUnknown: widget.allowUnknown,
+      requestedInitialScale: widget.initialScale,
+      requestedInitialGrade: widget.initialGrade,
+    );
+    
+    _availableScales = initResult.availableScales;
+    _selectedScale = initResult.selectedScale;
+    _availableGrades = initResult.availableGrades;
+    _selectedGrade = initResult.selectedGrade;
   }
 
   FixedExtentScrollController _createScaleController() {
@@ -129,10 +99,20 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
   void _onScaleChanged(int index) {
     if (_availableScales.isEmpty) return;
     HapticFeedback.lightImpact();
+    
+    final newScale = _availableScales[index];
+    final updateResult = _gradeService.handleScaleChange(
+      newScale: newScale,
+      scaleData: widget.scaleData,
+      allowUnknown: widget.allowUnknown,
+    );
+    
     setState(() {
-      _selectedScale = _availableScales[index];
-      _updateAvailableGrades();
+      _selectedScale = updateResult.selectedScale;
+      _selectedGrade = updateResult.selectedGrade;
+      _availableGrades = updateResult.availableGrades;
     });
+    
     widget.onScaleChanged(_selectedScale);
     widget.onGradeChanged(_selectedGrade);
   }
