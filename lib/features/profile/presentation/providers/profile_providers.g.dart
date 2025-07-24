@@ -219,5 +219,23 @@ final getClimbingGradesUseCaseProvider =
 // ignore: unused_element
 typedef GetClimbingGradesUseCaseRef
     = AutoDisposeProviderRef<GetClimbingGradesUseCase>;
+String _$autoLoadUserProfileHash() =>
+    r'031e6c5e7d020c835a27e3126d22baf8a8122364';
+
+/// See also [autoLoadUserProfile].
+@ProviderFor(autoLoadUserProfile)
+final autoLoadUserProfileProvider = AutoDisposeFutureProvider<void>.internal(
+  autoLoadUserProfile,
+  name: r'autoLoadUserProfileProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$autoLoadUserProfileHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef AutoLoadUserProfileRef = AutoDisposeFutureProviderRef<void>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

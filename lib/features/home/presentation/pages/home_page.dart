@@ -4,6 +4,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../../../core/theme/theme_provider.dart'; // Import for spacing tokens
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
 import '../controllers/home_controller.dart';
@@ -27,11 +28,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     final today = DateTime.now();
     _focusedDay = today;
     _selectedDay = today;
-
-    // Load user profile when widget initializes
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadUserProfile();
-    });
   }
 
   void _resetCalendar() {
@@ -45,22 +41,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
   }
 
-  Future<void> _loadUserProfile() async {
-    try {
-      final currentUser = ref.read(currentUserProvider);
-      if (currentUser != null && mounted) {
-        await ref
-            .read(profileControllerProvider.notifier)
-            .getProfile(currentUser.id);
-      }
-    } catch (e) {
-      // Silently handle profile loading errors
-      // User will see default welcome message
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    // Watch the auto-load provider to trigger profile loading when user is available
+    ref.watch(autoLoadUserProfileProvider);
+    
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(

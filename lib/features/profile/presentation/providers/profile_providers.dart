@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/infrastructure_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/datasources/profile_local_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
@@ -15,6 +16,7 @@ import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/check_onboarding_complete_usecase.dart';
 import '../../domain/usecases/get_climbing_grades_usecase.dart';
+import '../controllers/profile_controller.dart';
 
 part 'profile_providers.g.dart';
 
@@ -83,4 +85,13 @@ ClimbingGradeRepository climbingGradeRepository(Ref ref) {
 GetClimbingGradesUseCase getClimbingGradesUseCase(Ref ref) {
   final repository = ref.watch(climbingGradeRepositoryProvider);
   return GetClimbingGradesUseCase(repository);
+}
+
+@riverpod
+Future<void> autoLoadUserProfile(Ref ref) async {
+  final currentUser = ref.watch(currentUserProvider);
+  
+  if (currentUser != null) {
+    await ref.read(profileControllerProvider.notifier).getProfile(currentUser.id);
+  }
 }
