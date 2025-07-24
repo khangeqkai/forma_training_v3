@@ -6,6 +6,7 @@ import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../domain/usecases/process_chart_data_usecase.dart';
 
 class RealTimeForceChart extends ConsumerStatefulWidget {
   const RealTimeForceChart({super.key});
@@ -15,23 +16,16 @@ class RealTimeForceChart extends ConsumerStatefulWidget {
 }
 
 class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
-  static const int _maxDataPoints = 60;
   static const Duration _updateInterval = Duration(milliseconds: 16); // 60Hz
-  static const double _significantValueThreshold = 0.05; // 0.05kg threshold for max responsiveness
-  static const Duration _minUpdateInterval = Duration(milliseconds: 16); // 60Hz minimum interval
   
   final List<FlSpot> _chartData = [];
   Timer? _updateTimer;
   
-  // Value-based update tracking with time throttling
-  DateTime? _lastUpdateTime;
-  DateTime? _lastDataChangeTime;
-  DateTime? _lastChartUpdateTime;
-  int _updateCount = 0;
-  int _dataChangeCount = 0;
+  // Chart processing service and state
+  final ProcessChartDataUseCase _chartUseCase = ProcessChartDataUseCase.withDefaults();
   double _lastChartValue = 0.0;
   List<double> _lastChartData = [];
-  int _updatesSkipped = 0;
+  DateTime? _lastChartUpdateTime;
 
   @override
   void initState() {
@@ -42,7 +36,8 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
 
   @override
   void dispose() {
-    debugPrint('📊 [RealTimeChart] Disposing chart widget - Total updates: $_updateCount, Data changes: $_dataChangeCount, FlSpots: ${_chartData.length}');
+    final stats = _chartUseCase.getPerformanceStats();
+    debugPrint('📊 [RealTimeChart] Disposing chart widget - Total updates: ${stats.totalUpdates}, Data changes: ${stats.totalChartUpdates}, FlSpots: ${_chartData.length}');
     _updateTimer?.cancel();
     
     // Clear chart data to prevent memory leaks
@@ -59,180 +54,34 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
     });
   }
 
-  void _updateChartData() {
-    final now = DateTime.now();
-    final timeSinceLastUpdate = _lastUpdateTime != null 
-        ? now.difference(_lastUpdateTime!).inMilliseconds 
-        : 0;
-    
-    _updateCount++;
-    _lastUpdateTime = now;
-    
-    // Log every 60 updates (~1 second at 60fps)
-    if (_updateCount % 60 == 0) {
-      debugPrint('📊 [RealTimeChart] Update #$_updateCount - Avg interval: ${timeSinceLastUpdate}ms - FlSpots: ${_chartData.length}');
-    }
-    
+  void _updateChartData() async {
     final trainingState = ref.read(trainingModeControllerProvider);
     
-    if (!trainingState.isTrainingActive) {
-      if (_updateCount % 120 == 0) { // Log every 2 seconds when inactive
-        debugPrint('📊 [RealTimeChart] Training inactive - skipping update');
-      }
-      return;
-    }
+    // Create parameters for chart processing
+    final params = ChartProcessingParams(
+      isTrainingActive: trainingState.isTrainingActive,
+      recentDataBuffer: trainingState.recentDataBuffer,
+      currentChartData: _chartData,
+      lastChartData: _lastChartData,
+      lastChartValue: _lastChartValue,
+      lastChartUpdateTime: _lastChartUpdateTime,
+    );
     
-    if (trainingState.recentDataBuffer.isEmpty) {
-      if (_updateCount % 120 == 0) { // Log every 2 seconds when no data
-        debugPrint('📊 [RealTimeChart] No data in buffer - skipping update');
-      }
-      return;
-    }
-
-    final recentData = trainingState.recentDataBuffer;
+    // Process chart data using the use case
+    final result = await _chartUseCase.call(params);
     
-    // Value-based + time-throttled update logic
-    final shouldUpdate = _hasSignificantDataChange(recentData) && _hasEnoughTimePassed();
-    if (!shouldUpdate) {
-      _updatesSkipped++;
-      // Log occasionally when updates are skipped
-      if (_updateCount % 50 == 0) { // Every ~5 seconds at 10fps
-        final timeSinceLastChart = _lastChartUpdateTime != null 
-            ? now.difference(_lastChartUpdateTime!).inMilliseconds 
-            : 0;
-        debugPrint('📊 [RealTimeChart] Update skipped #$_updatesSkipped - Buffer: ${recentData.length}, Last value: ${recentData.isNotEmpty ? recentData.last.toStringAsFixed(2) : "N/A"}, Time since last: ${timeSinceLastChart}ms');
-      }
-      return; // Skip this update cycle
-    }
-    
-    _dataChangeCount++;
-    _lastDataChangeTime = now;
-    _lastChartUpdateTime = now; // Track when we actually updated the chart
-    
-    // Log meaningful updates (only when chart actually updates)
-    if (_dataChangeCount % 5 == 0) { // Every 5 chart updates
-      final timeSinceLastDataChange = _lastDataChangeTime != null && _dataChangeCount > 1
-          ? now.difference(_lastDataChangeTime!).inMilliseconds / 5
-          : 0;
-      debugPrint('📊 [RealTimeChart] Chart update #$_dataChangeCount - Buffer: ${recentData.length}, Skipped: $_updatesSkipped, Avg interval: ${timeSinceLastDataChange.toStringAsFixed(1)}ms - FlSpots: ${_chartData.length}');
+    // Update state only if chart should be updated
+    if (result.shouldUpdate) {
+      setState(() {
+        _chartData.clear();
+        _chartData.addAll(result.chartData);
+      });
       
-      if (recentData.length >= 5) {
-        final last5 = recentData.sublist(recentData.length - 5);
-        debugPrint('📊 [RealTimeChart] Chart values: ${last5.map((v) => v.toStringAsFixed(2)).join(', ')}');
-      }
-      _updatesSkipped = 0; // Reset skip counter
+      // Update tracking variables
+      _lastChartData = result.lastChartData;
+      _lastChartValue = result.lastChartValue;
+      _lastChartUpdateTime = DateTime.now();
     }
-    
-    // Take the latest values from the buffer
-    final int startIndex = recentData.length > _maxDataPoints 
-        ? recentData.length - _maxDataPoints 
-        : 0;
-    
-    final newData = recentData.sublist(startIndex);
-    
-    setState(() {
-      // Reuse existing FlSpot instances where possible to reduce object creation
-      const targetLength = _maxDataPoints;
-      
-      // Resize _chartData list if needed
-      if (_chartData.length > targetLength) {
-        _chartData.removeRange(targetLength, _chartData.length);
-      } else if (_chartData.length < targetLength) {
-        // Add missing FlSpots
-        while (_chartData.length < targetLength) {
-          _chartData.add(const FlSpot(0.0, 0.0));
-        }
-      }
-      
-      // Update existing FlSpot instances instead of creating new ones
-      final dataStartIndex = targetLength - newData.length;
-      
-      // Fill with zeros for padding
-      for (int i = 0; i < dataStartIndex; i++) {
-        final xValue = i.toDouble();
-        if (i < _chartData.length) {
-          // Reuse existing FlSpot by updating its values
-          _chartData[i] = FlSpot(xValue, 0.0);
-        }
-      }
-      
-      // Fill with actual data
-      for (int i = 0; i < newData.length; i++) {
-        final chartIndex = dataStartIndex + i;
-        final xValue = chartIndex.toDouble();
-        if (chartIndex < _chartData.length) {
-          // Reuse existing FlSpot by updating its values
-          _chartData[chartIndex] = FlSpot(xValue, newData[i]);
-        }
-      }
-    });
-  }
-  
-  bool _hasSignificantDataChange(List<double> currentData) {
-    // Don't update for empty data
-    if (currentData.isEmpty) {
-      return false;
-    }
-    
-    // First time initialization
-    if (_lastChartData.isEmpty) {
-      _lastChartData = List.from(currentData);
-      _lastChartValue = currentData.isNotEmpty ? currentData.last : 0.0;
-      return true; // First update
-    }
-    
-    // Check if the current value has changed significantly
-    final currentValue = currentData.isNotEmpty ? currentData.last : 0.0;
-    final valueDifference = (currentValue - _lastChartValue).abs();
-    
-    // Only update if the current value changed by the threshold amount
-    if (valueDifference >= _significantValueThreshold) {
-      _lastChartValue = currentValue;
-      _lastChartData = List.from(currentData);
-      return true;
-    }
-    
-    // Check if the visible data window (last 60 points) has changed significantly
-    final visibleData = currentData.length > _maxDataPoints 
-        ? currentData.sublist(currentData.length - _maxDataPoints)
-        : currentData;
-    
-    final lastVisibleData = _lastChartData.length > _maxDataPoints
-        ? _lastChartData.sublist(_lastChartData.length - _maxDataPoints)
-        : _lastChartData;
-    
-    // If the visible window size changed significantly (more than 10 points)
-    if ((visibleData.length - lastVisibleData.length).abs() > 10) {
-      _lastChartData = List.from(currentData);
-      return true;
-    }
-    
-    // Compare a few key points in the visible window to detect shape changes
-    if (visibleData.length >= 10 && lastVisibleData.length >= 10) {
-      final checkPoints = [0, visibleData.length ~/ 4, visibleData.length ~/ 2, 
-                          (visibleData.length * 3) ~/ 4, visibleData.length - 1];
-      
-      for (final point in checkPoints) {
-        if (point < visibleData.length && point < lastVisibleData.length) {
-          final diff = (visibleData[point] - lastVisibleData[point]).abs();
-          if (diff >= _significantValueThreshold) {
-            _lastChartData = List.from(currentData);
-            return true;
-          }
-        }
-      }
-    }
-    
-    return false; // No significant visual changes
-  }
-  
-  bool _hasEnoughTimePassed() {
-    if (_lastChartUpdateTime == null) {
-      return true; // First update is always allowed
-    }
-    
-    final timeSinceLastUpdate = DateTime.now().difference(_lastChartUpdateTime!);
-    return timeSinceLastUpdate >= _minUpdateInterval;
   }
 
   @override
@@ -432,7 +281,7 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
         ),
       ],
       minX: 0,
-      maxX: _maxDataPoints.toDouble() - 1,
+      maxX: _chartUseCase.optimizationService.maxDataPoints.toDouble() - 1,
       minY: 0,
       maxY: 100,
       lineTouchData: LineTouchData(
@@ -441,7 +290,7 @@ class _RealTimeForceChartState extends ConsumerState<RealTimeForceChart> {
           getTooltipColor: (touchedSpot) => Theme.of(context).colorScheme.surface,
           getTooltipItems: (touchedSpots) {
             return touchedSpots.map((spot) {
-              final secondsAgo = (_maxDataPoints - spot.x) / 60; // Assuming 60fps
+              final secondsAgo = (_chartUseCase.optimizationService.maxDataPoints - spot.x) / 60; // Assuming 60fps
               return LineTooltipItem(
                 '${spot.y.toStringAsFixed(1)} kg\n${secondsAgo.toStringAsFixed(1)}s ago',
                 Theme.of(context).textTheme.bodySmall?.copyWith(
