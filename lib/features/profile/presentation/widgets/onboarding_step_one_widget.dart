@@ -140,20 +140,31 @@ class _OnboardingStepOneWidgetState
                           ),
                       ],
                     ),
-                    // Username error text
-                    if (onboardingState.username.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(left: AppSpacing.lg + AppSpacing.xs, top: AppSpacing.sm),
-                        child: Text(
-                          ref.read(onboardingControllerProvider.notifier).validateUsername() ?? '',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: onboardingState.isUsernameAvailable && !onboardingState.isCheckingUsername
-                                    ? colorScheme.primary.withValues(alpha: 0.6)
-                                    : colorScheme.secondaryContainer,
-                                fontSize: 12,
-                              ),
-                        ),
-                      ),
+                    // Username error text with dynamic spacing
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      height: () {
+                        final validationMessage = ref.read(onboardingControllerProvider.notifier).validateUsername();
+                        return (onboardingState.username.isNotEmpty && validationMessage != null && validationMessage.isNotEmpty) ? 24.0 : 0.0;
+                      }(),
+                      child: () {
+                        final validationMessage = ref.read(onboardingControllerProvider.notifier).validateUsername();
+                        return (onboardingState.username.isNotEmpty && validationMessage != null && validationMessage.isNotEmpty)
+                            ? Padding(
+                                padding: const EdgeInsets.only(left: AppSpacing.lg + AppSpacing.xs, top: AppSpacing.sm),
+                                child: Text(
+                                  validationMessage,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: onboardingState.isUsernameAvailable && !onboardingState.isCheckingUsername
+                                            ? colorScheme.primary.withValues(alpha: 0.6)
+                                            : colorScheme.secondaryContainer,
+                                        fontSize: 12,
+                                      ),
+                                ),
+                              )
+                            : const SizedBox.shrink();
+                      }(),
+                    ),
                     AppSizedBox.heightLg,
 
                     // Birth Date Field
