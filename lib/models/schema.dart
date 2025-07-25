@@ -7,6 +7,7 @@ Schema schema = const Schema(([
   Table(userProfilesTable, [
     Column.text('user_id'),
     Column.text('name'),
+    Column.text('username'),
     Column.text('date_of_birth'),
     Column.integer('onboard_complete'),
     Column.text('created_at'),
