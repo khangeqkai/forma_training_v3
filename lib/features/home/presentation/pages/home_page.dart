@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../../../../core/theme/theme_provider.dart'; // Import for spacing tokens
+import '../../../../core/theme/theme_provider.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
@@ -101,7 +101,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         children: [
           Expanded(
             child: Text(
-              'Welcome back!',
+              'Welcome back',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: Theme.of(context).textTheme.titleMedium!.fontSize,
@@ -117,30 +117,41 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildWelcomeMessage(
       BuildContext context, ProfileState profileState, dynamic currentUser) {
-    String welcomeText;
+    String userName = '';
 
     try {
-      if (profileState.isLoading) {
-        welcomeText = 'Welcome back!';
-      } else if (profileState.profile != null &&
-          profileState.profile!.name.isNotEmpty) {
-        welcomeText = 'Welcome back ${profileState.profile!.name}!';
-      } else {
-        welcomeText = 'Welcome back!';
+      // Show username if profile data exists, regardless of loading state
+      if (profileState.profile != null &&
+          profileState.profile!.username != null &&
+          profileState.profile!.username!.isNotEmpty) {
+        userName = profileState.profile!.username!;
       }
     } catch (e) {
-      // Fallback to default message if profile access fails
-      welcomeText = 'Welcome back!';
+      // Fallback to empty username if profile access fails
+      userName = '';
     }
 
-    return Text(
-      welcomeText,
-      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Welcome back',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+              ),
+        ),
+        if (userName.isNotEmpty)
+          Text(
+            userName,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-      maxLines: 2,
-      overflow: TextOverflow.fade,
+      ],
     );
   }
 
