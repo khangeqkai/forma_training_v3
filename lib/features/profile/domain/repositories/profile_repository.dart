@@ -5,6 +5,13 @@ import '../entities/user_profile_entity.dart';
 abstract class ProfileRepository {
   Future<Either<Failure, UserProfileEntity>> createProfile(
       UserProfileEntity profile);
+  
+  /// Creates profile during onboarding using direct Supabase insertion
+  /// to avoid race conditions with username availability checking.
+  /// After creation, PowerSync will sync the data down automatically.
+  Future<Either<Failure, UserProfileEntity>> createProfileForOnboarding(
+      UserProfileEntity profile);
+      
   Future<Either<Failure, UserProfileEntity>> getProfile(String userId);
   Future<Either<Failure, UserProfileEntity>> updateProfile(
       UserProfileEntity profile);
