@@ -17,6 +17,7 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$OnboardingState {
   String get fullName => throw _privateConstructorUsedError;
+  String get username => throw _privateConstructorUsedError;
   DateTime? get birthDate => throw _privateConstructorUsedError;
   Gender? get gender => throw _privateConstructorUsedError;
   double? get height => throw _privateConstructorUsedError;
@@ -31,6 +32,9 @@ mixin _$OnboardingState {
   Map<ClimbingType, Map<String, List<String>>>? get climbingGrades =>
       throw _privateConstructorUsedError;
   bool get isFormValid => throw _privateConstructorUsedError;
+  bool get isCheckingUsername => throw _privateConstructorUsedError;
+  bool get isUsernameAvailable => throw _privateConstructorUsedError;
+  String? get usernameError => throw _privateConstructorUsedError;
 
   /// Create a copy of OnboardingState
   /// with the given fields replaced by the non-null parameter values.
@@ -47,6 +51,7 @@ abstract class $OnboardingStateCopyWith<$Res> {
   @useResult
   $Res call(
       {String fullName,
+      String username,
       DateTime? birthDate,
       Gender? gender,
       double? height,
@@ -59,7 +64,10 @@ abstract class $OnboardingStateCopyWith<$Res> {
       String? error,
       bool isMetric,
       Map<ClimbingType, Map<String, List<String>>>? climbingGrades,
-      bool isFormValid});
+      bool isFormValid,
+      bool isCheckingUsername,
+      bool isUsernameAvailable,
+      String? usernameError});
 
   $GenderCopyWith<$Res>? get gender;
 }
@@ -80,6 +88,7 @@ class _$OnboardingStateCopyWithImpl<$Res, $Val extends OnboardingState>
   @override
   $Res call({
     Object? fullName = null,
+    Object? username = null,
     Object? birthDate = freezed,
     Object? gender = freezed,
     Object? height = freezed,
@@ -93,11 +102,18 @@ class _$OnboardingStateCopyWithImpl<$Res, $Val extends OnboardingState>
     Object? isMetric = null,
     Object? climbingGrades = freezed,
     Object? isFormValid = null,
+    Object? isCheckingUsername = null,
+    Object? isUsernameAvailable = null,
+    Object? usernameError = freezed,
   }) {
     return _then(_value.copyWith(
       fullName: null == fullName
           ? _value.fullName
           : fullName // ignore: cast_nullable_to_non_nullable
+              as String,
+      username: null == username
+          ? _value.username
+          : username // ignore: cast_nullable_to_non_nullable
               as String,
       birthDate: freezed == birthDate
           ? _value.birthDate
@@ -151,6 +167,18 @@ class _$OnboardingStateCopyWithImpl<$Res, $Val extends OnboardingState>
           ? _value.isFormValid
           : isFormValid // ignore: cast_nullable_to_non_nullable
               as bool,
+      isCheckingUsername: null == isCheckingUsername
+          ? _value.isCheckingUsername
+          : isCheckingUsername // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isUsernameAvailable: null == isUsernameAvailable
+          ? _value.isUsernameAvailable
+          : isUsernameAvailable // ignore: cast_nullable_to_non_nullable
+              as bool,
+      usernameError: freezed == usernameError
+          ? _value.usernameError
+          : usernameError // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -179,6 +207,7 @@ abstract class _$$OnboardingStateImplCopyWith<$Res>
   @useResult
   $Res call(
       {String fullName,
+      String username,
       DateTime? birthDate,
       Gender? gender,
       double? height,
@@ -191,7 +220,10 @@ abstract class _$$OnboardingStateImplCopyWith<$Res>
       String? error,
       bool isMetric,
       Map<ClimbingType, Map<String, List<String>>>? climbingGrades,
-      bool isFormValid});
+      bool isFormValid,
+      bool isCheckingUsername,
+      bool isUsernameAvailable,
+      String? usernameError});
 
   @override
   $GenderCopyWith<$Res>? get gender;
@@ -211,6 +243,7 @@ class __$$OnboardingStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? fullName = null,
+    Object? username = null,
     Object? birthDate = freezed,
     Object? gender = freezed,
     Object? height = freezed,
@@ -224,11 +257,18 @@ class __$$OnboardingStateImplCopyWithImpl<$Res>
     Object? isMetric = null,
     Object? climbingGrades = freezed,
     Object? isFormValid = null,
+    Object? isCheckingUsername = null,
+    Object? isUsernameAvailable = null,
+    Object? usernameError = freezed,
   }) {
     return _then(_$OnboardingStateImpl(
       fullName: null == fullName
           ? _value.fullName
           : fullName // ignore: cast_nullable_to_non_nullable
+              as String,
+      username: null == username
+          ? _value.username
+          : username // ignore: cast_nullable_to_non_nullable
               as String,
       birthDate: freezed == birthDate
           ? _value.birthDate
@@ -282,6 +322,18 @@ class __$$OnboardingStateImplCopyWithImpl<$Res>
           ? _value.isFormValid
           : isFormValid // ignore: cast_nullable_to_non_nullable
               as bool,
+      isCheckingUsername: null == isCheckingUsername
+          ? _value.isCheckingUsername
+          : isCheckingUsername // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isUsernameAvailable: null == isUsernameAvailable
+          ? _value.isUsernameAvailable
+          : isUsernameAvailable // ignore: cast_nullable_to_non_nullable
+              as bool,
+      usernameError: freezed == usernameError
+          ? _value.usernameError
+          : usernameError // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -291,6 +343,7 @@ class __$$OnboardingStateImplCopyWithImpl<$Res>
 class _$OnboardingStateImpl extends _OnboardingState {
   const _$OnboardingStateImpl(
       {this.fullName = '',
+      this.username = '',
       this.birthDate,
       this.gender,
       this.height,
@@ -303,13 +356,19 @@ class _$OnboardingStateImpl extends _OnboardingState {
       this.error,
       this.isMetric = true,
       final Map<ClimbingType, Map<String, List<String>>>? climbingGrades,
-      this.isFormValid = false})
+      this.isFormValid = false,
+      this.isCheckingUsername = false,
+      this.isUsernameAvailable = true,
+      this.usernameError})
       : _climbingGrades = climbingGrades,
         super._();
 
   @override
   @JsonKey()
   final String fullName;
+  @override
+  @JsonKey()
+  final String username;
   @override
   final DateTime? birthDate;
   @override
@@ -347,10 +406,18 @@ class _$OnboardingStateImpl extends _OnboardingState {
   @override
   @JsonKey()
   final bool isFormValid;
+  @override
+  @JsonKey()
+  final bool isCheckingUsername;
+  @override
+  @JsonKey()
+  final bool isUsernameAvailable;
+  @override
+  final String? usernameError;
 
   @override
   String toString() {
-    return 'OnboardingState(fullName: $fullName, birthDate: $birthDate, gender: $gender, height: $height, weight: $weight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, isLoading: $isLoading, error: $error, isMetric: $isMetric, climbingGrades: $climbingGrades, isFormValid: $isFormValid)';
+    return 'OnboardingState(fullName: $fullName, username: $username, birthDate: $birthDate, gender: $gender, height: $height, weight: $weight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, isLoading: $isLoading, error: $error, isMetric: $isMetric, climbingGrades: $climbingGrades, isFormValid: $isFormValid, isCheckingUsername: $isCheckingUsername, isUsernameAvailable: $isUsernameAvailable, usernameError: $usernameError)';
   }
 
   @override
@@ -360,6 +427,8 @@ class _$OnboardingStateImpl extends _OnboardingState {
             other is _$OnboardingStateImpl &&
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
+            (identical(other.username, username) ||
+                other.username == username) &&
             (identical(other.birthDate, birthDate) ||
                 other.birthDate == birthDate) &&
             (identical(other.gender, gender) || other.gender == gender) &&
@@ -381,13 +450,20 @@ class _$OnboardingStateImpl extends _OnboardingState {
             const DeepCollectionEquality()
                 .equals(other._climbingGrades, _climbingGrades) &&
             (identical(other.isFormValid, isFormValid) ||
-                other.isFormValid == isFormValid));
+                other.isFormValid == isFormValid) &&
+            (identical(other.isCheckingUsername, isCheckingUsername) ||
+                other.isCheckingUsername == isCheckingUsername) &&
+            (identical(other.isUsernameAvailable, isUsernameAvailable) ||
+                other.isUsernameAvailable == isUsernameAvailable) &&
+            (identical(other.usernameError, usernameError) ||
+                other.usernameError == usernameError));
   }
 
   @override
   int get hashCode => Object.hash(
       runtimeType,
       fullName,
+      username,
       birthDate,
       gender,
       height,
@@ -400,7 +476,10 @@ class _$OnboardingStateImpl extends _OnboardingState {
       error,
       isMetric,
       const DeepCollectionEquality().hash(_climbingGrades),
-      isFormValid);
+      isFormValid,
+      isCheckingUsername,
+      isUsernameAvailable,
+      usernameError);
 
   /// Create a copy of OnboardingState
   /// with the given fields replaced by the non-null parameter values.
@@ -415,6 +494,7 @@ class _$OnboardingStateImpl extends _OnboardingState {
 abstract class _OnboardingState extends OnboardingState {
   const factory _OnboardingState(
       {final String fullName,
+      final String username,
       final DateTime? birthDate,
       final Gender? gender,
       final double? height,
@@ -427,11 +507,16 @@ abstract class _OnboardingState extends OnboardingState {
       final String? error,
       final bool isMetric,
       final Map<ClimbingType, Map<String, List<String>>>? climbingGrades,
-      final bool isFormValid}) = _$OnboardingStateImpl;
+      final bool isFormValid,
+      final bool isCheckingUsername,
+      final bool isUsernameAvailable,
+      final String? usernameError}) = _$OnboardingStateImpl;
   const _OnboardingState._() : super._();
 
   @override
   String get fullName;
+  @override
+  String get username;
   @override
   DateTime? get birthDate;
   @override
@@ -458,6 +543,12 @@ abstract class _OnboardingState extends OnboardingState {
   Map<ClimbingType, Map<String, List<String>>>? get climbingGrades;
   @override
   bool get isFormValid;
+  @override
+  bool get isCheckingUsername;
+  @override
+  bool get isUsernameAvailable;
+  @override
+  String? get usernameError;
 
   /// Create a copy of OnboardingState
   /// with the given fields replaced by the non-null parameter values.

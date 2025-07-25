@@ -9,4 +9,5 @@ abstract class ProfileRepository {
   Future<Either<Failure, UserProfileEntity>> updateProfile(
       UserProfileEntity profile);
   Future<Either<Failure, bool>> checkOnboardingComplete(String userId);
+  Future<Either<Failure, bool>> checkUsernameAvailability(String username);
 }

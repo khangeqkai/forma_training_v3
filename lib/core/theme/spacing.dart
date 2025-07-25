@@ -34,8 +34,23 @@ class AppSpacing {
   /// Button space offset (55.0) - space reserved for back button placement
   static const double buttonSpace = 55.0;
   
+  /// Navigation button spacing (50.0 small, 55.0 standard) - spacing for navigation elements
+  static const double navigationButtonSpacing = 50.0;
+  
   /// Chart baseline adjustment (40.0) - spacing for chart alignment
   static const double chartBaseline = 40.0;
+  
+  /// Navigation center button width for small screens
+  static const double navCenterWidthSmall = 170.0;
+  
+  /// Navigation center button width for standard screens  
+  static const double navCenterWidthStandard = 187.0;
+  
+  /// Navigation button height for small screens
+  static const double navButtonHeightSmall = 45.0;
+  
+  /// Navigation button height for standard screens
+  static const double navButtonHeightStandard = 50.0;
 
   // Private constructor to prevent instantiation
   const AppSpacing._();

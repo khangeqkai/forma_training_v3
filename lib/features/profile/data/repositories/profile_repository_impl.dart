@@ -128,6 +128,23 @@ class ProfileRepositoryImpl implements ProfileRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, bool>> checkUsernameAvailability(String username) async {
+    try {
+      // Use remote data source to check username availability
+      // This must be real-time checked against the server
+      final isAvailable = await remoteDataSource.checkUsernameAvailability(username);
+      return Right(isAvailable);
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(NetworkFailure(
+        'Failed to check username availability. Please try again.',
+        'check_username_failed',
+      ));
+    }
+  }
+
   /// Upsert profile locally to avoid conflicts when syncing from remote
   Future<void> _upsertProfileLocally(UserProfileModel profile) async {
     try {

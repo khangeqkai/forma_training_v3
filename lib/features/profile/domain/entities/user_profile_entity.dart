@@ -8,6 +8,7 @@ class UserProfileEntity with _$UserProfileEntity {
     required String id,
     required String userId,
     required String name,
+    String? username,
     required DateTime dateOfBirth,
     required bool onboardComplete,
     required DateTime createdAt,

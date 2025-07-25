@@ -7,6 +7,7 @@ abstract class ProfileRemoteDataSource {
   Future<UserProfileModel> getProfile(String userId);
   Future<UserProfileModel> updateProfile(UserProfileModel profile);
   Future<bool> checkOnboardingComplete(String userId);
+  Future<bool> checkUsernameAvailability(String username);
 }
 
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
@@ -100,6 +101,24 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       throw const NetworkFailure(
         'Failed to check onboarding status. Please try again.',
         'check_onboarding_failed',
+      );
+    }
+  }
+
+  @override
+  Future<bool> checkUsernameAvailability(String username) async {
+    try {
+      // Use the RPC function we created in the migration
+      final response = await _supabaseClient
+          .rpc('check_username_availability', params: {'input_username': username});
+      
+      return response as bool;
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } catch (e) {
+      throw const NetworkFailure(
+        'Failed to check username availability. Please try again.',
+        'check_username_failed',
       );
     }
   }

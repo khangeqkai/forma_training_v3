@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../domain/services/validation_service.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../../domain/usecases/get_climbing_grades_usecase.dart';
+import '../../domain/usecases/check_username_availability_usecase.dart';
 import '../providers/profile_providers.dart';
 
 part 'onboarding_controller.freezed.dart';
@@ -13,6 +15,7 @@ part 'onboarding_controller.g.dart';
 class OnboardingState with _$OnboardingState {
   const factory OnboardingState({
     @Default('') String fullName,
+    @Default('') String username,
     DateTime? birthDate,
     Gender? gender,
     double? height,
@@ -26,6 +29,9 @@ class OnboardingState with _$OnboardingState {
     @Default(true) bool isMetric,
     Map<ClimbingType, Map<String, List<String>>>? climbingGrades,
     @Default(false) bool isFormValid,
+    @Default(false) bool isCheckingUsername,
+    @Default(true) bool isUsernameAvailable,
+    String? usernameError,
   }) = _OnboardingState;
 
   const OnboardingState._();
@@ -99,6 +105,80 @@ class OnboardingController extends _$OnboardingController {
       fullName: name,
       isFormValid: _validateForm(state.copyWith(fullName: name)),
     );
+  }
+
+  /// Updates username and validates form
+  void updateUsername(String username) {
+    final trimmedUsername = username.trim();
+    
+    state = state.copyWith(
+      username: trimmedUsername,
+      usernameError: ValidationService.validateUsername(trimmedUsername),
+    );
+    
+    // Debounce username availability check
+    _checkUsernameAvailability(trimmedUsername);
+    
+    // Update form validity
+    state = state.copyWith(
+      isFormValid: _validateForm(state),
+    );
+  }
+  
+  /// Timer for debouncing username checks
+  Timer? _usernameCheckTimer;
+  
+  /// Checks username availability with debouncing
+  Future<void> _checkUsernameAvailability(String username) async {
+    // Cancel previous timer
+    _usernameCheckTimer?.cancel();
+    
+    // Don't check if username is invalid
+    final validationError = ValidationService.validateUsername(username);
+    if (validationError != null) {
+      state = state.copyWith(
+        isUsernameAvailable: false,
+        isCheckingUsername: false,
+      );
+      return;
+    }
+    
+    // Set checking state
+    state = state.copyWith(isCheckingUsername: true);
+    
+    // Debounce for 500ms
+    _usernameCheckTimer = Timer(const Duration(milliseconds: 500), () async {
+      final useCase = CheckUsernameAvailabilityUseCase(
+        ref.read(profileRepositoryProvider),
+      );
+      
+      final result = await useCase.call(username);
+      
+      // Only update if the username hasn't changed
+      if (state.username == username) {
+        result.fold(
+          (failure) {
+            state = state.copyWith(
+              isCheckingUsername: false,
+              isUsernameAvailable: false,
+              usernameError: failure.message,
+            );
+          },
+          (isAvailable) {
+            state = state.copyWith(
+              isCheckingUsername: false,
+              isUsernameAvailable: isAvailable,
+              usernameError: isAvailable ? null : 'Username is already taken',
+            );
+          },
+        );
+        
+        // Update form validity
+        state = state.copyWith(
+          isFormValid: _validateForm(state),
+        );
+      }
+    });
   }
 
   /// Updates birth date and validates form
@@ -215,8 +295,16 @@ class OnboardingController extends _$OnboardingController {
 
   /// Validates the entire form
   bool _validateForm(OnboardingState formState) {
+    // Check username availability
+    if (!formState.isUsernameAvailable || 
+        formState.isCheckingUsername || 
+        formState.usernameError != null) {
+      return false;
+    }
+    
     return ValidationService.isOnboardingFormValid(
       fullName: formState.fullName.isEmpty ? null : formState.fullName,
+      username: formState.username.isEmpty ? null : formState.username,
       birthDate: formState.birthDate,
       gender: formState.gender,
       height: formState.height,
@@ -233,6 +321,19 @@ class OnboardingController extends _$OnboardingController {
   String? validateFullName() {
     return ValidationService.validateFullName(
       state.fullName.isEmpty ? null : state.fullName,
+    );
+  }
+
+  String? validateUsername() {
+    // Return custom error if checking or if not available
+    if (state.isCheckingUsername) {
+      return 'Checking availability...';
+    }
+    if (state.usernameError != null) {
+      return state.usernameError;
+    }
+    return ValidationService.validateUsername(
+      state.username.isEmpty ? null : state.username,
     );
   }
 

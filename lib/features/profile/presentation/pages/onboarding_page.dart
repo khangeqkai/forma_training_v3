@@ -47,6 +47,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       await ref.read(profileControllerProvider.notifier).createProfile(
             userId: user.id,
             name: onboardingState.fullName,
+            username: onboardingState.username,
             dateOfBirth: onboardingState.birthDate!,
             gender: onboardingState.gender ?? const Gender.male(),
             weight: onboardingState.weight ?? AppDefaults.weightKg,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/onboarding_controller.dart';
@@ -26,7 +28,9 @@ class OnboardingStepOneWidget extends ConsumerStatefulWidget {
 class _OnboardingStepOneWidgetState
     extends ConsumerState<OnboardingStepOneWidget> {
   late TextEditingController _fullNameController;
+  late TextEditingController _usernameController;
   late FocusNode _fullNameFocusNode;
+  late FocusNode _usernameFocusNode;
 
   // Modal state tracking to prevent multiple overlapping modals
   bool _isModalOpen = false;
@@ -35,7 +39,9 @@ class _OnboardingStepOneWidgetState
   void initState() {
     super.initState();
     _fullNameController = TextEditingController();
+    _usernameController = TextEditingController();
     _fullNameFocusNode = FocusNode();
+    _usernameFocusNode = FocusNode();
 
     // Load climbing grades on initialization
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -46,7 +52,9 @@ class _OnboardingStepOneWidgetState
   @override
   void dispose() {
     _fullNameController.dispose();
+    _usernameController.dispose();
     _fullNameFocusNode.dispose();
+    _usernameFocusNode.dispose();
     super.dispose();
   }
 
@@ -69,31 +77,21 @@ class _OnboardingStepOneWidgetState
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height -
-                    MediaQuery.of(context).padding.top -
-                    MediaQuery.of(context).padding.bottom -
-                    48,
-              ),
-              child: IntrinsicHeight(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title
-                    Text(
-                      'Tell us about yourself!',
-                      style:
-                          Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
+          padding: AppEdgeInsets.lg,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Title
+              Text(
+                'Tell us about yourself!',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
                     ),
-                    const SizedBox(height: 64),
+              ),
+              AppSizedBox.heightXl,
 
-                    // Full Name Field
+              // Full Name Field
                     OnboardingTextFormField(
                       hint: 'full name',
                       controller: _fullNameController,
@@ -105,7 +103,48 @@ class _OnboardingStepOneWidgetState
                             .updateFullName(value);
                       },
                     ),
-                    const SizedBox(height: 24),
+                    AppSizedBox.heightLg,
+
+                    // Username Field with real-time validation
+                    Stack(
+                      children: [
+                        OnboardingTextFormField(
+                          hint: 'username',
+                          controller: _usernameController,
+                          focusNode: _usernameFocusNode,
+                          onChanged: (value) {
+                            ref
+                                .read(onboardingControllerProvider.notifier)
+                                .updateUsername(value);
+                          },
+                        ),
+                        // Loading/validation indicator
+                        if (onboardingState.username.isNotEmpty)
+                          Positioned(
+                            right: 16,
+                            top: 0,
+                            bottom: 0,
+                            child: Center(
+                              child: _buildUsernameStatusIcon(),
+                            ),
+                          ),
+                      ],
+                    ),
+                    // Username error text
+                    if (onboardingState.username.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(left: AppSpacing.lg + AppSpacing.xs, top: AppSpacing.sm),
+                        child: Text(
+                          ref.read(onboardingControllerProvider.notifier).validateUsername() ?? '',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: onboardingState.isUsernameAvailable && !onboardingState.isCheckingUsername
+                                    ? colorScheme.primary.withValues(alpha: 0.6)
+                                    : colorScheme.secondaryContainer,
+                                fontSize: 12,
+                              ),
+                        ),
+                      ),
+                    AppSizedBox.heightLg,
 
                     // Birth Date Field
                     OnboardingFormField(
@@ -113,7 +152,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getBirthDateDisplay(),
                       onTap: () => _showDatePicker(context),
                     ),
-                    const SizedBox(height: 24),
+                    AppSizedBox.heightLg,
 
                     // Gender Field
                     OnboardingFormField(
@@ -121,7 +160,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getGenderDisplay(),
                       onTap: () => _showGenderPicker(context),
                     ),
-                    const SizedBox(height: 24),
+                    AppSizedBox.heightLg,
 
                     // Height & Weight Field
                     OnboardingFormField(
@@ -129,7 +168,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getHeightWeightDisplay(),
                       onTap: () => _showHeightWeightPicker(context),
                     ),
-                    const SizedBox(height: 24),
+                    AppSizedBox.heightLg,
 
                     // Bouldering Field
                     OnboardingFormField(
@@ -137,7 +176,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getBoulderingDisplay(),
                       onTap: () => _showBoulderingPicker(context),
                     ),
-                    const SizedBox(height: 24),
+                    AppSizedBox.heightLg,
 
                     // Sport Climbing Field
                     OnboardingFormField(
@@ -145,15 +184,13 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getSportClimbingDisplay(),
                       onTap: () => _showSportClimbingPicker(context),
                     ),
+              AppSizedBox.heightMd,
 
-                    const Spacer(),
+              const Spacer(),
 
-                    // Continue Button
-                    _buildContinueButton(context),
-                  ],
-                ),
-              ),
-            ),
+              // Continue Button
+              _buildContinueButton(context),
+            ],
           ),
         ),
       ),
@@ -164,32 +201,115 @@ class _OnboardingStepOneWidgetState
     final colorScheme = Theme.of(context).colorScheme;
     final onboardingState = ref.watch(onboardingControllerProvider);
     final isValid = onboardingState.isFormValid;
+    
+    // Use responsive design system
+    final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
+    final centerHeight = isSmallScreen 
+        ? AppSpacing.navButtonHeightSmall 
+        : AppSpacing.navButtonHeightStandard;
+    final preferredWidth = isSmallScreen 
+        ? AppSpacing.navCenterWidthSmall 
+        : AppSpacing.navCenterWidthStandard;
+    final sideSpacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd);
+    final buttonSpacing = isSmallScreen 
+        ? AppSpacing.navigationButtonSpacing 
+        : AppSpacing.buttonSpace;
 
     return Container(
-      width: double.infinity,
-      height: 60,
-      margin: const EdgeInsets.only(bottom: 26),
-      child: ElevatedButton(
-        onPressed: isValid ? () => widget.onContinue?.call() : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isValid
-              ? colorScheme.secondaryContainer.withValues(alpha: 0.5)
-              : colorScheme.surface.withValues(alpha: 0.2),
-          foregroundColor: colorScheme.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          elevation: 0,
-        ),
-        child: Text(
-          'continue',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
+      height: centerHeight + AppSpacing.xl, // Extra height for bottom margin
+      margin: EdgeInsets.only(
+        left: sideSpacing,
+        right: sideSpacing,
+        bottom: 0, // Remove bottom margin to save space
+      ),
+      child: Stack(
+        children: [
+          // Position the button exactly like the middle bar in navigation
+          Positioned(
+            left: buttonSpacing,
+            right: buttonSpacing,
+            bottom: 0, // Changed from top: 0 to bottom: 0
+            height: centerHeight,
+            child: Center(
+              child: Container(
+                width: preferredWidth,
+                height: centerHeight,
+                decoration: ShapeDecoration(
+                  color: isValid
+                      ? colorScheme.surface
+                      : colorScheme.surface.withValues(alpha: 0.3),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(35),
+                  ),
+                  shadows: isValid ? [
+                    BoxShadow(
+                      color: colorScheme.shadow.withValues(alpha: 0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                      spreadRadius: 0,
+                    ),
+                  ] : [],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: isValid ? () => widget.onContinue?.call() : null,
+                    borderRadius: BorderRadius.circular(35),
+                    child: Center(
+                      child: Text(
+                        'continue',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: isValid
+                                  ? colorScheme.onSurface
+                                  : colorScheme.onSurface.withValues(alpha: 0.5),
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-        ),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _buildUsernameStatusIcon() {
+    final onboardingState = ref.watch(onboardingControllerProvider);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (onboardingState.isCheckingUsername) {
+      return SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          valueColor: AlwaysStoppedAnimation<Color>(
+            colorScheme.primary.withValues(alpha: 0.6),
+          ),
+        ),
+      );
+    }
+
+    if (onboardingState.usernameError != null) {
+      return Icon(
+        Icons.error_outline,
+        size: 20,
+        color: colorScheme.secondaryContainer,
+      );
+    }
+
+    if (onboardingState.isUsernameAvailable) {
+      return Icon(
+        Icons.check_circle_outline,
+        size: 20,
+        color: colorScheme.primary.withValues(alpha: 0.6),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 
   void _showDatePicker(BuildContext context) async {
@@ -198,6 +318,7 @@ class _OnboardingStepOneWidgetState
 
     // Dismiss keyboard
     _fullNameFocusNode.unfocus();
+    _usernameFocusNode.unfocus();
     FocusScope.of(context).unfocus();
 
     await Future.delayed(const Duration(milliseconds: 200));
@@ -242,6 +363,7 @@ class _OnboardingStepOneWidgetState
     if (context.mounted) {
       FocusScope.of(context).unfocus();
       _fullNameFocusNode.unfocus();
+      _usernameFocusNode.unfocus();
     }
   }
 
@@ -251,6 +373,7 @@ class _OnboardingStepOneWidgetState
 
     // Dismiss keyboard
     _fullNameFocusNode.unfocus();
+    _usernameFocusNode.unfocus();
     FocusScope.of(context).unfocus();
 
     await Future.delayed(const Duration(milliseconds: 200));
@@ -293,6 +416,7 @@ class _OnboardingStepOneWidgetState
     if (context.mounted) {
       FocusScope.of(context).unfocus();
       _fullNameFocusNode.unfocus();
+      _usernameFocusNode.unfocus();
     }
   }
 
@@ -302,6 +426,7 @@ class _OnboardingStepOneWidgetState
 
     // Dismiss keyboard
     _fullNameFocusNode.unfocus();
+    _usernameFocusNode.unfocus();
     FocusScope.of(context).unfocus();
 
     await Future.delayed(const Duration(milliseconds: 200));
@@ -355,6 +480,7 @@ class _OnboardingStepOneWidgetState
     if (context.mounted) {
       FocusScope.of(context).unfocus();
       _fullNameFocusNode.unfocus();
+      _usernameFocusNode.unfocus();
     }
   }
 
@@ -364,6 +490,7 @@ class _OnboardingStepOneWidgetState
 
     // Dismiss keyboard
     _fullNameFocusNode.unfocus();
+    _usernameFocusNode.unfocus();
     FocusScope.of(context).unfocus();
 
     await Future.delayed(const Duration(milliseconds: 200));
@@ -426,6 +553,7 @@ class _OnboardingStepOneWidgetState
     if (context.mounted) {
       FocusScope.of(context).unfocus();
       _fullNameFocusNode.unfocus();
+      _usernameFocusNode.unfocus();
     }
   }
 
@@ -435,6 +563,7 @@ class _OnboardingStepOneWidgetState
 
     // Dismiss keyboard
     _fullNameFocusNode.unfocus();
+    _usernameFocusNode.unfocus();
     FocusScope.of(context).unfocus();
 
     await Future.delayed(const Duration(milliseconds: 200));
@@ -497,6 +626,7 @@ class _OnboardingStepOneWidgetState
     if (context.mounted) {
       FocusScope.of(context).unfocus();
       _fullNameFocusNode.unfocus();
+      _usernameFocusNode.unfocus();
     }
   }
 }

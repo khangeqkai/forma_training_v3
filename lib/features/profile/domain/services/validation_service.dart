@@ -26,6 +26,37 @@ class ValidationService {
     return null;
   }
 
+  /// Validates if the username is valid
+  static String? validateUsername(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter a username';
+    }
+
+    if (value.length < 3) {
+      return 'Username must be at least 3 characters';
+    }
+
+    if (value.length > 32) {
+      return 'Username must be 32 characters or less';
+    }
+
+    // Username rules:
+    // 1. Alphanumeric, underscore, and dash only
+    // 2. Must start with letter or number
+    // 3. No consecutive special characters
+    final usernameRegex = RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{2,31}$');
+    if (!usernameRegex.hasMatch(value)) {
+      return 'Username can only contain letters, numbers, underscore, and dash';
+    }
+
+    // Check for consecutive special characters
+    if (value.contains(RegExp(r'[_-]{2,}'))) {
+      return 'Username cannot have consecutive special characters';
+    }
+
+    return null;
+  }
+
   /// Validates if the birth date is valid
   static String? validateBirthDate(DateTime? birthDate) {
     if (birthDate == null) {
@@ -119,6 +150,7 @@ class ValidationService {
   /// Validates if the complete onboarding form is valid
   static bool isOnboardingFormValid({
     required String? fullName,
+    required String? username,
     required DateTime? birthDate,
     required Gender? gender,
     required double? height,
@@ -131,6 +163,7 @@ class ValidationService {
   }) {
     // Required fields validation
     if (validateFullName(fullName) != null) return false;
+    if (validateUsername(username) != null) return false;
     if (validateBirthDate(birthDate) != null) return false;
     if (validateGender(gender) != null) return false;
     if (validateHeight(height, isMetric: isMetric) != null) return false;
