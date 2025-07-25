@@ -27,7 +27,10 @@ mixin _$UserProfileModel {
   String? get username => throw _privateConstructorUsedError;
   @JsonKey(name: 'date_of_birth')
   DateTime get dateOfBirth => throw _privateConstructorUsedError;
-  @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+  @JsonKey(
+      name: 'onboard_complete',
+      fromJson: _boolFromIntOrBool,
+      toJson: _boolToInt)
   bool get onboardComplete => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -56,7 +59,10 @@ abstract class $UserProfileModelCopyWith<$Res> {
       String name,
       String? username,
       @JsonKey(name: 'date_of_birth') DateTime dateOfBirth,
-      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+      @JsonKey(
+          name: 'onboard_complete',
+          fromJson: _boolFromIntOrBool,
+          toJson: _boolToInt)
       bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
@@ -137,7 +143,10 @@ abstract class _$$UserProfileModelImplCopyWith<$Res>
       String name,
       String? username,
       @JsonKey(name: 'date_of_birth') DateTime dateOfBirth,
-      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+      @JsonKey(
+          name: 'onboard_complete',
+          fromJson: _boolFromIntOrBool,
+          toJson: _boolToInt)
       bool onboardComplete,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
@@ -211,7 +220,10 @@ class _$UserProfileModelImpl implements _UserProfileModel {
       required this.name,
       this.username,
       @JsonKey(name: 'date_of_birth') required this.dateOfBirth,
-      @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+      @JsonKey(
+          name: 'onboard_complete',
+          fromJson: _boolFromIntOrBool,
+          toJson: _boolToInt)
       required this.onboardComplete,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
@@ -232,7 +244,10 @@ class _$UserProfileModelImpl implements _UserProfileModel {
   @JsonKey(name: 'date_of_birth')
   final DateTime dateOfBirth;
   @override
-  @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+  @JsonKey(
+      name: 'onboard_complete',
+      fromJson: _boolFromIntOrBool,
+      toJson: _boolToInt)
   final bool onboardComplete;
   @override
   @JsonKey(name: 'created_at')
@@ -295,7 +310,10 @@ abstract class _UserProfileModel implements UserProfileModel {
           required final String name,
           final String? username,
           @JsonKey(name: 'date_of_birth') required final DateTime dateOfBirth,
-          @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+          @JsonKey(
+              name: 'onboard_complete',
+              fromJson: _boolFromIntOrBool,
+              toJson: _boolToInt)
           required final bool onboardComplete,
           @JsonKey(name: 'created_at') required final DateTime createdAt,
           @JsonKey(name: 'updated_at') required final DateTime updatedAt}) =
@@ -317,7 +335,10 @@ abstract class _UserProfileModel implements UserProfileModel {
   @JsonKey(name: 'date_of_birth')
   DateTime get dateOfBirth;
   @override
-  @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+  @JsonKey(
+      name: 'onboard_complete',
+      fromJson: _boolFromIntOrBool,
+      toJson: _boolToInt)
   bool get onboardComplete;
   @override
   @JsonKey(name: 'created_at')

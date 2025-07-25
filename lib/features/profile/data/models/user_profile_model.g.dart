@@ -27,7 +27,7 @@ Map<String, dynamic> _$$UserProfileModelImplToJson(
       'name': instance.name,
       'username': instance.username,
       'date_of_birth': instance.dateOfBirth.toIso8601String(),
-      'onboard_complete': instance.onboardComplete,
+      'onboard_complete': _boolToInt(instance.onboardComplete),
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
     };

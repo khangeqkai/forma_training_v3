@@ -13,6 +13,11 @@ bool _boolFromIntOrBool(dynamic value) {
   return false;
 }
 
+// Helper function for converting bool to int for database storage
+int _boolToInt(bool value) {
+  return value ? 1 : 0;
+}
+
 @freezed
 class UserProfileModel with _$UserProfileModel {
   const factory UserProfileModel({
@@ -21,7 +26,7 @@ class UserProfileModel with _$UserProfileModel {
     required String name,
     String? username,
     @JsonKey(name: 'date_of_birth') required DateTime dateOfBirth,
-    @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool)
+    @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool, toJson: _boolToInt)
     required bool onboardComplete,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
