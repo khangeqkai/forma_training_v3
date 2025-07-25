@@ -19,15 +19,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<Failure, UserProfileEntity>> createProfile(
       UserProfileEntity profile) async {
     try {
-      print('🐛 [DEBUG] Repository received profile entity username: "${profile.username}"');
-      
       final model = UserProfileModelX.fromEntity(profile);
-      print('🐛 [DEBUG] Repository created model username: "${model.username}"');
       
       // Use local data source for offline-first approach
       // PowerSync will handle syncing to remote automatically
       final result = await localDataSource.createProfile(model);
-      print('🐛 [DEBUG] Repository result username: "${result.username}"');
       
       return Right(result.toEntity());
     } on Failure catch (failure) {
@@ -44,16 +40,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<Failure, UserProfileEntity>> createProfileForOnboarding(
       UserProfileEntity profile) async {
     try {
-      print('🐛 [DEBUG] Repository creating profile for onboarding: "${profile.username}"');
-      
       final model = UserProfileModelX.fromEntity(profile);
-      print('🐛 [DEBUG] Repository created model for onboarding: "${model.username}"');
       
       // Use remote data source for direct Supabase insertion during onboarding
       // This ensures immediate consistency with username availability checking
       // PowerSync will sync the data down afterwards
       final result = await remoteDataSource.createProfile(model);
-      print('🐛 [DEBUG] Repository onboarding result username: "${result.username}"');
       
       // Cache locally using upsert to avoid conflicts when PowerSync syncs
       await _upsertProfileLocally(result);

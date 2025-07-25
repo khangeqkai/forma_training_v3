@@ -71,12 +71,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Future<void> _completeOnboarding() async {
-    print('🐛 [ONBOARDING] _completeOnboarding called');
     try {
       final user = ref.read(currentUserProvider);
-      print('🐛 [ONBOARDING] Current user: ${user?.id}');
       if (user == null) {
-        print('🐛 [ONBOARDING] No current user found');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -92,11 +89,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       final profileState = ref.read(profileControllerProvider);
       final isMetric = profileState.isMetricUnits;
 
-      // Debug logging to track username
-      print('🐛 [DEBUG] Onboarding username: "${onboardingState.username}"');
-      print('🐛 [DEBUG] Username length: ${onboardingState.username.length}');
-
-      print('🐛 [ONBOARDING] Calling createProfile...');
       await ref.read(profileControllerProvider.notifier).createProfile(
             userId: user.id,
             name: onboardingState.fullName,
@@ -113,12 +105,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             sportClimbingScale: onboardingState.sportClimbingScale,
             sportClimbingGrade: onboardingState.sportClimbingGrade,
           );
-      print('🐛 [ONBOARDING] createProfile completed');
       
       // Check if profile creation was successful by looking at the profile state
       final finalProfileState = ref.read(profileControllerProvider);
       if (finalProfileState.error != null) {
-        print('🐛 [ONBOARDING] Profile error detected: ${finalProfileState.error}');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -129,10 +119,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         }
         return;
       }
-      
-      print('🐛 [ONBOARDING] Profile creation successful, should navigate now');
     } catch (e) {
-      print('🐛 [ONBOARDING] Exception caught: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

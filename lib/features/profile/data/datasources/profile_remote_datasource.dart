@@ -22,11 +22,6 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       final insertData = profile.toJson();
       insertData.remove('id'); // Remove id so database can auto-generate it
       
-      // Debug logging
-      print('🐛 [DEBUG] Supabase insertData: $insertData');
-      print('🐛 [DEBUG] Username in insertData: ${insertData['username']}');
-      print('🐛 [DEBUG] onboard_complete in insertData: ${insertData['onboard_complete']} (type: ${insertData['onboard_complete'].runtimeType})');
-      
       final response = await _supabaseClient
           .from('user_profiles')
           .insert(insertData)
@@ -35,11 +30,8 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
       return UserProfileModel.fromJson(response);
     } on PostgrestException catch (e) {
-      print('🐛 [SUPABASE_ERROR] PostgrestException: ${e.code} - ${e.message}');
-      print('🐛 [SUPABASE_ERROR] Details: ${e.details}');
       throw _mapPostgrestException(e);
     } catch (e) {
-      print('🐛 [SUPABASE_ERROR] General exception: $e');
       throw const NetworkFailure(
         'Failed to create profile. Please try again.',
         'create_profile_failed',

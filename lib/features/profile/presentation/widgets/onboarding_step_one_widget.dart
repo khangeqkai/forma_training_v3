@@ -226,8 +226,6 @@ class _OnboardingStepOneWidgetState
     final onboardingState = ref.watch(onboardingControllerProvider);
     final isValid = onboardingState.isFormValid;
     
-    print('🐛 [BUTTON] Continue button - isValid: $isValid');
-    
     // Use responsive design system
     final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
     final centerHeight = isSmallScreen 
@@ -282,12 +280,7 @@ class _OnboardingStepOneWidgetState
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: isValid ? () {
-                      print('🐛 [CONTINUE] Button tapped - calling onContinue');
-                      widget.onContinue?.call();
-                    } : () {
-                      print('🐛 [CONTINUE] Button tapped but form is invalid');
-                    },
+                    onTap: isValid ? () => widget.onContinue?.call() : null,
                     borderRadius: BorderRadius.circular(35),
                     child: Center(
                       child: Text(

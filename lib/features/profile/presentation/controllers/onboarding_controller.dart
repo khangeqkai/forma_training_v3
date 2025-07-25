@@ -295,26 +295,14 @@ class OnboardingController extends _$OnboardingController {
 
   /// Validates the entire form
   bool _validateForm(OnboardingState formState) {
-    print('🐛 [VALIDATION] Checking form validity...');
-    print('🐛 [VALIDATION] Username available: ${formState.isUsernameAvailable}');
-    print('🐛 [VALIDATION] Username checking: ${formState.isCheckingUsername}');
-    print('🐛 [VALIDATION] Username error: ${formState.usernameError}');
-    print('🐛 [VALIDATION] Full name: "${formState.fullName}"');
-    print('🐛 [VALIDATION] Username: "${formState.username}"');
-    print('🐛 [VALIDATION] Birth date: ${formState.birthDate}');
-    print('🐛 [VALIDATION] Gender: ${formState.gender}');
-    print('🐛 [VALIDATION] Height: ${formState.height}');
-    print('🐛 [VALIDATION] Weight: ${formState.weight}');
-    
     // Check username availability
     if (!formState.isUsernameAvailable || 
         formState.isCheckingUsername || 
         formState.usernameError != null) {
-      print('🐛 [VALIDATION] Failed username check');
       return false;
     }
     
-    final isValid = ValidationService.isOnboardingFormValid(
+    return ValidationService.isOnboardingFormValid(
       fullName: formState.fullName.isEmpty ? null : formState.fullName,
       username: formState.username.isEmpty ? null : formState.username,
       birthDate: formState.birthDate,
@@ -327,9 +315,6 @@ class OnboardingController extends _$OnboardingController {
       sportClimbingGrade: formState.sportClimbingGrade,
       isMetric: formState.isMetric,
     );
-    
-    print('🐛 [VALIDATION] Form valid: $isValid');
-    return isValid;
   }
 
   /// Validates individual fields

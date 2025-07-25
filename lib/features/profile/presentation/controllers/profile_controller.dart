@@ -70,9 +70,6 @@ class ProfileController extends _$ProfileController {
       final heightCm =
           isHeightMetric ? height : UnitConversionService.inchesToCm(height);
 
-      // Debug logging
-      print('🐛 [DEBUG] ProfileController username parameter: "$username"');
-      print('🐛 [DEBUG] ProfileController username.trim(): "${username.trim()}"');
 
       // Create profile entity (core profile data only)
       final profile = UserProfileEntity(
@@ -102,20 +99,14 @@ class ProfileController extends _$ProfileController {
         updatedAt: DateTime.now(),
       );
 
-      // Debug the profile entity before sending to use case
-      print('🐛 [DEBUG] Profile entity before use case: ${profile.username}');
 
       // Create profile first using onboarding-specific use case
       // This ensures direct Supabase insertion for consistency with username checking
       final profileUsecase = ref.read(createProfileForOnboardingUsecaseProvider);
       final profileResult = await profileUsecase(profile);
-      
-      print('🐛 [DEBUG] Profile use case result: ${profileResult.toString()}');
 
       await profileResult.fold(
         (failure) async {
-          print('🐛 [PROFILE_ERROR] Profile creation failed: ${failure.message}');
-          print('🐛 [PROFILE_ERROR] Failure code: ${failure.code}');
           state = state.copyWith(
             isLoading: false,
             error: failure.message,
