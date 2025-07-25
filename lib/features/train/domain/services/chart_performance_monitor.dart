@@ -9,7 +9,6 @@ class ChartPerformanceMonitor {
   int _dataChangeCount = 0;
   int _updatesSkipped = 0;
   DateTime? _lastUpdateTime;
-  DateTime? _lastDataChangeTime;
   DateTime? _lastChartUpdateTime;
   DateTime? _lastSummaryLogTime;
   
@@ -39,7 +38,6 @@ class ChartPerformanceMonitor {
 
     if (shouldUpdate) {
       _dataChangeCount++;
-      _lastDataChangeTime = now;
       _lastChartUpdateTime = now;
     } else {
       _updatesSkipped++;
@@ -140,7 +138,6 @@ class ChartPerformanceMonitor {
     _dataChangeCount = 0;
     _updatesSkipped = 0;
     _lastUpdateTime = null;
-    _lastDataChangeTime = null;
     _lastChartUpdateTime = null;
     _lastSummaryLogTime = null;
     _summaryUpdateCount = 0;

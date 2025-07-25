@@ -9,7 +9,6 @@ class TrainingDataHandler {
 
   // Debug tracking
   int _processedDataCount = 0;
-  DateTime? _lastDataTime;
   DateTime? _lastSummaryLogTime;
   
   // Summary tracking for 10-second intervals
@@ -27,13 +26,8 @@ class TrainingDataHandler {
     bool isTrainingActive,
     int lastGestureState,
   ) {
-    final now = DateTime.now();
-    final timeSinceLastData = _lastDataTime != null
-        ? now.difference(_lastDataTime!).inMilliseconds
-        : 0;
 
     _processedDataCount++;
-    _lastDataTime = now;
 
     final processedData =
         _dataProcessor.processTrainingData(Uint8List.fromList(data));
@@ -99,7 +93,6 @@ class TrainingDataHandler {
       }
 
       // Add to buffer using data processor
-      final prevBufferSize = _dataBuffer.length;
       final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, float,
           maxSize: BleConstants.maxTrainingDataPoints);
       _dataBuffer.clear();
@@ -197,7 +190,6 @@ class TrainingDataHandler {
         '🔧 [DataHandler] Clearing data buffer - Had ${_dataBuffer.length} points, Processed: $_processedDataCount total');
     _dataBuffer.clear();
     _processedDataCount = 0;
-    _lastDataTime = null;
     _lastSummaryLogTime = null;
     _summaryDataCount = 0;
     _summaryErrorCount = 0;
