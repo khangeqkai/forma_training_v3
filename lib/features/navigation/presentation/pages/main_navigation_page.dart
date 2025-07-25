@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/navigation_state.dart';
 import '../controllers/navigation_controller.dart';
@@ -24,6 +25,24 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   @override
   void initState() {
     super.initState();
+    _configureSystemUI();
+  }
+
+  void _configureSystemUI() {
+    // Configure system UI to match the main app gradient theme
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final colorScheme = Theme.of(context).colorScheme;
+        SystemChrome.setSystemUIOverlayStyle(
+          SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light, // White icons on gradient
+            systemNavigationBarColor: colorScheme.secondary, // Match gradient end
+            systemNavigationBarIconBrightness: Brightness.light, // White nav icons
+          ),
+        );
+      }
+    });
   }
 
   @override
