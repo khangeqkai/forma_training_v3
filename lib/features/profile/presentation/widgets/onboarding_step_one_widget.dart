@@ -76,11 +76,21 @@ class _OnboardingStepOneWidgetState
         borderRadius: BorderRadius.circular(35),
       ),
       child: SafeArea(
+        bottom: false, // Don't apply SafeArea to bottom - let button position itself
         child: Padding(
           padding: AppEdgeInsets.lg,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          child: SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.of(context).size.height -
+                    MediaQuery.of(context).padding.top -
+                    MediaQuery.of(context).padding.bottom -
+                    (AppSpacing.lg * 2), // Account for padding
+              ),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
               // Title
               Text(
                 'Tell us about yourself!',
@@ -190,7 +200,10 @@ class _OnboardingStepOneWidgetState
 
               // Continue Button
               _buildContinueButton(context),
-            ],
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -215,12 +228,15 @@ class _OnboardingStepOneWidgetState
         ? AppSpacing.navigationButtonSpacing 
         : AppSpacing.buttonSpace;
 
+    // Match main navigation positioning exactly
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    
     return Container(
       height: centerHeight + AppSpacing.xl, // Extra height for bottom margin
       margin: EdgeInsets.only(
         left: sideSpacing,
         right: sideSpacing,
-        bottom: 0, // Remove bottom margin to save space
+        bottom: bottomPadding + AppSpacing.sm, // Match main navigation positioning
       ),
       child: Stack(
         children: [
@@ -228,7 +244,7 @@ class _OnboardingStepOneWidgetState
           Positioned(
             left: buttonSpacing,
             right: buttonSpacing,
-            bottom: 0, // Changed from top: 0 to bottom: 0
+            bottom: 0, // Match exact navigation bar positioning
             height: centerHeight,
             child: Center(
               child: Container(
