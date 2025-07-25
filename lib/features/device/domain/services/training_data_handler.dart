@@ -10,6 +10,15 @@ class TrainingDataHandler {
   // Debug tracking
   int _processedDataCount = 0;
   DateTime? _lastDataTime;
+  DateTime? _lastSummaryLogTime;
+  
+  // Summary tracking for 10-second intervals
+  int _summaryDataCount = 0;
+  int _summaryErrorCount = 0;
+  int _summaryOutOfRangeCount = 0;
+  int _summaryGestureCount = 0;
+  double _summaryMinValue = double.infinity;
+  double _summaryMaxValue = double.negativeInfinity;
 
   /// Process incoming training data and update session
   TrainingSessionEntity? processTrainingData(
@@ -30,10 +39,7 @@ class TrainingDataHandler {
         _dataProcessor.processTrainingData(Uint8List.fromList(data));
 
     if (processedData.containsKey('error')) {
-      if (_processedDataCount % 100 == 0) {
-        debugPrint(
-            '🔧 [DataHandler] Error in data processing - Count: $_processedDataCount');
-      }
+      _summaryErrorCount++;
       return null;
     }
 
@@ -44,21 +50,42 @@ class TrainingDataHandler {
       final hallSensorState =
           buttonState; // Use button state as hall sensor state
 
-      // Log data flow every 67 data points (approximately 1 second at 67Hz)
-      if (_processedDataCount % 67 == 0) {
+      // Track summary data
+      _summaryDataCount++;
+      _summaryMinValue = float < _summaryMinValue ? float : _summaryMinValue;
+      _summaryMaxValue = float > _summaryMaxValue ? float : _summaryMaxValue;
+      
+      // Log summary every 10 seconds
+      final now = DateTime.now();
+      _lastSummaryLogTime ??= now;
+      
+      if (now.difference(_lastSummaryLogTime!).inSeconds >= 10) {
+        final avgInterval = _summaryDataCount > 0 ? 10000 / _summaryDataCount : 0.0;
         debugPrint(
-            '🔧 [DataHandler] Data #$_processedDataCount - Value: ${float.toStringAsFixed(2)}kg, '
-            'Buffer size: ${_dataBuffer.length}, Interval: ${timeSinceLastData}ms, '
+            '🔧 [DataHandler] 10s Summary - '
+            'Processed: $_summaryDataCount, '
+            'Errors: $_summaryErrorCount, '
+            'Out of range: $_summaryOutOfRangeCount, '
+            'Gestures: $_summaryGestureCount, '
+            'Value range: ${_summaryMinValue.toStringAsFixed(2)}-${_summaryMaxValue.toStringAsFixed(2)}kg, '
+            'Avg interval: ${avgInterval.toStringAsFixed(1)}ms, '
+            'Buffer: ${_dataBuffer.length}, '
             'Active: $isTrainingActive');
+        
+        // Reset summary counters
+        _summaryDataCount = 0;
+        _summaryErrorCount = 0;
+        _summaryOutOfRangeCount = 0;
+        _summaryGestureCount = 0;
+        _summaryMinValue = double.infinity;
+        _summaryMaxValue = double.negativeInfinity;
+        _lastSummaryLogTime = now;
       }
 
       // Validate data range
       if (float < BleConstants.trainingDataMinValue ||
           float > BleConstants.trainingDataMaxValue) {
-        if (_processedDataCount % 50 == 0) {
-          debugPrint(
-              '🔧 [DataHandler] Data out of range: ${float.toStringAsFixed(2)}kg (valid: ${BleConstants.trainingDataMinValue}-${BleConstants.trainingDataMaxValue})');
-        }
+        _summaryOutOfRangeCount++;
         return null;
       }
 
@@ -68,8 +95,7 @@ class TrainingDataHandler {
               gestureState == BleConstants.gestureFlipDetected;
 
       if (gestureEdgeDetected) {
-        debugPrint(
-            '🔧 [DataHandler] Gesture detected! State: $lastGestureState → $gestureState');
+        _summaryGestureCount++;
       }
 
       // Add to buffer using data processor
@@ -79,12 +105,7 @@ class TrainingDataHandler {
       _dataBuffer.clear();
       _dataBuffer.addAll(updatedBuffer);
 
-      // Log buffer changes
-      if (_dataBuffer.length != prevBufferSize &&
-          _processedDataCount % 20 == 0) {
-        debugPrint(
-            '🔧 [DataHandler] Buffer updated: $prevBufferSize → ${_dataBuffer.length} points');
-      }
+      // Buffer changes tracked in summary
 
       // Update current session if active
       if (currentSession != null && isTrainingActive) {
@@ -165,12 +186,7 @@ class TrainingDataHandler {
         ? _dataBuffer.sublist(_dataBuffer.length - uiBufferSize)
         : List<double>.from(_dataBuffer);
 
-    // Log buffer requests occasionally
-    if (_processedDataCount % 200 == 0) {
-      debugPrint(
-          '🔧 [DataHandler] UI Buffer requested - Total: ${_dataBuffer.length}, '
-          'Returned: ${result.length}, Range: ${result.isNotEmpty ? "${result.first.toStringAsFixed(2)}-${result.last.toStringAsFixed(2)}" : "empty"}');
-    }
+    // Buffer requests tracked in summary
 
     return result;
   }
@@ -182,5 +198,12 @@ class TrainingDataHandler {
     _dataBuffer.clear();
     _processedDataCount = 0;
     _lastDataTime = null;
+    _lastSummaryLogTime = null;
+    _summaryDataCount = 0;
+    _summaryErrorCount = 0;
+    _summaryOutOfRangeCount = 0;
+    _summaryGestureCount = 0;
+    _summaryMinValue = double.infinity;
+    _summaryMaxValue = double.negativeInfinity;
   }
 }

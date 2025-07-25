@@ -11,6 +11,12 @@ class ChartPerformanceMonitor {
   DateTime? _lastUpdateTime;
   DateTime? _lastDataChangeTime;
   DateTime? _lastChartUpdateTime;
+  DateTime? _lastSummaryLogTime;
+  
+  // Summary tracking for 10-second intervals
+  int _summaryUpdateCount = 0;
+  int _summaryDataChangeCount = 0;
+  int _summarySkippedCount = 0;
   
   /// Default constructor
   ChartPerformanceMonitor();
@@ -57,49 +63,36 @@ class ChartPerformanceMonitor {
   void logPerformanceMetrics(ChartPerformanceMetrics metrics) {
     if (!kDebugMode) return; // Only log in debug mode
 
-    // Log every 60 updates (~1 second at 60fps)
-    if (_updateCount % 60 == 0) {
-      debugPrint('📊 [RealTimeChart] Update #${metrics.updateCount} - '
-          'Avg interval: ${metrics.timeSinceLastUpdate}ms - '
-          'FlSpots: ${metrics.chartDataLength}');
+    // Track summary data
+    _summaryUpdateCount++;
+    if (metrics.shouldUpdate) {
+      _summaryDataChangeCount++;
+    } else {
+      _summarySkippedCount++;
     }
 
-    // Log every 120 updates when training is inactive
-    if (!metrics.isTrainingActive && _updateCount % 120 == 0) {
-      debugPrint('📊 [RealTimeChart] Training inactive - skipping update');
-      return;
-    }
-
-    // Log every 120 updates when no data in buffer
-    if (!metrics.hasDataInBuffer && _updateCount % 120 == 0) {
-      debugPrint('📊 [RealTimeChart] No data in buffer - skipping update');
-      return;
-    }
-
-    // Log occasionally when updates are skipped
-    if (!metrics.shouldUpdate && _updateCount % 50 == 0) {
-      final timeSinceLastChart = _lastChartUpdateTime != null
-          ? DateTime.now().difference(_lastChartUpdateTime!).inMilliseconds
-          : 0;
-      debugPrint('📊 [RealTimeChart] Update skipped #${metrics.updatesSkipped} - '
+    // Log summary every 10 seconds
+    final now = DateTime.now();
+    _lastSummaryLogTime ??= now;
+    
+    if (now.difference(_lastSummaryLogTime!).inSeconds >= 10) {
+      final avgUpdateInterval = _summaryUpdateCount > 0 
+          ? 10000 / _summaryUpdateCount 
+          : 0.0;
+      
+      debugPrint('📊 [RealTimeChart] 10s Summary - '
+          'Updates: $_summaryUpdateCount, '
+          'Chart changes: $_summaryDataChangeCount, '
+          'Skipped: $_summarySkippedCount, '
+          'Avg interval: ${avgUpdateInterval.toStringAsFixed(1)}ms, '
           'Buffer: ${metrics.bufferLength}, '
-          'Last value: ${metrics.lastValue?.toStringAsFixed(2) ?? "N/A"}, '
-          'Time since last: ${timeSinceLastChart}ms');
-    }
-
-    // Log meaningful updates (only when chart actually updates)
-    if (metrics.shouldUpdate && _dataChangeCount % 5 == 0) {
-      final timeSinceLastDataChange = _lastDataChangeTime != null && _dataChangeCount > 1
-          ? DateTime.now().difference(_lastDataChangeTime!).inMilliseconds / 5
-          : 0;
-      debugPrint('📊 [RealTimeChart] Chart update #${metrics.dataChangeCount} - '
-          'Buffer: ${metrics.bufferLength}, '
-          'Skipped: ${metrics.updatesSkipped}, '
-          'Avg interval: ${timeSinceLastDataChange.toStringAsFixed(1)}ms - '
-          'FlSpots: ${metrics.chartDataLength}');
-
-      // Reset skip counter after logging
-      _updatesSkipped = 0;
+          'Last value: ${metrics.lastValue?.toStringAsFixed(2) ?? "N/A"}');
+      
+      // Reset summary counters
+      _summaryUpdateCount = 0;
+      _summaryDataChangeCount = 0;
+      _summarySkippedCount = 0;
+      _lastSummaryLogTime = now;
     }
   }
 
@@ -107,11 +100,7 @@ class ChartPerformanceMonitor {
   void logChartValues(List<double> recentData) {
     if (!kDebugMode) return;
 
-    if (_dataChangeCount % 5 == 0 && recentData.length >= 5) {
-      final last5 = recentData.sublist(recentData.length - 5);
-      debugPrint('📊 [RealTimeChart] Chart values: '
-          '${last5.map((v) => v.toStringAsFixed(2)).join(', ')}');
-    }
+    // Chart values logging disabled - included in 10-second summary
   }
 
   /// Gets comprehensive performance statistics
@@ -153,6 +142,10 @@ class ChartPerformanceMonitor {
     _lastUpdateTime = null;
     _lastDataChangeTime = null;
     _lastChartUpdateTime = null;
+    _lastSummaryLogTime = null;
+    _summaryUpdateCount = 0;
+    _summaryDataChangeCount = 0;
+    _summarySkippedCount = 0;
   }
 
   /// Gets current update count
