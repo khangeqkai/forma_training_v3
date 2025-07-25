@@ -165,11 +165,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       );
     }
 
-    // Update profile name
-    await ref.read(profileControllerProvider.notifier).updateProfile(
-          profile: currentProfile,
-          name: name,
-        );
+    // Profile name is no longer editable - skip profile update
 
     // Update climbing metrics if provided
     if (updatedMetrics != null) {
