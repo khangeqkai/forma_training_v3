@@ -7,6 +7,7 @@ import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../widgets/real_time_force_chart.dart';
+import '../widgets/max_pull_widget.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -27,8 +28,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   @override
   void initState() {
     super.initState();
-    // Start training mode for playground after widget is built
-    if (widget.trainingType == 'playground') {
+    // Start training mode for playground and max_pull after widget is built
+    if (widget.trainingType == 'playground' || widget.trainingType == 'max_pull') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _startTrainingMode();
       });
@@ -106,14 +107,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Container(
-          decoration: widget.trainingType == 'playground'
+          decoration: (widget.trainingType == 'playground' || widget.trainingType == 'max_pull')
               ? BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Theme.of(context).colorScheme.inversePrimary, // Playground gradient start
-                      Theme.of(context).colorScheme.inverseSurface, // Playground gradient end
+                      Theme.of(context).colorScheme.inversePrimary, // Gradient start
+                      Theme.of(context).colorScheme.inverseSurface, // Gradient end
                     ],
                   ),
                 )
@@ -129,6 +130,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   ),
                   child: widget.trainingType == 'playground'
                       ? _buildPlaygroundContent()
+                      : widget.trainingType == 'max_pull'
+                      ? _buildMaxPullContent()
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -174,7 +177,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               // Standardized back button
               StandardizedBackButton(
                 onPressed: _handleBackNavigation,
-                iconColor: widget.trainingType == 'playground' 
+                iconColor: (widget.trainingType == 'playground' || widget.trainingType == 'max_pull')
                     ? Theme.of(context).colorScheme.onInverseSurface
                     : Theme.of(context).colorScheme.primary,
               ),
@@ -220,6 +223,58 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
                 Text(
                   AppStrings.playgroundOverlay,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onInverseSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize:
+                            (ResponsiveUtils.isSmallMobile(context) ? 22 : 24) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                        height: 1.0,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMaxPullContent() {
+    // Use mobile alignment utility for consistent calculation
+    final backButtonVisualCenter =
+        MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
+
+    // Account for full line thickness (3.0px barWidth) to align visual baseline
+    const lineThickness = 3.0;
+    final adjustedPadding = backButtonVisualCenter + lineThickness;
+
+    return Stack(
+      children: [
+        // Chart takes full available space
+        Padding(
+          padding: EdgeInsets.only(bottom: adjustedPadding),
+          child: const MaxPullWidget(),
+        ),
+        // Title overlaid on top
+        Positioned(
+          top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+          left: 0,
+          right: 0,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.timeline,
+                  color: Theme.of(context).colorScheme.onInverseSurface,
+                  size: ResponsiveUtils.responsiveIconSize(context, 28),
+                ),
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                Text(
+                  AppStrings.maxPull,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: Theme.of(context).colorScheme.onInverseSurface,
                         fontWeight: FontWeight.bold,
