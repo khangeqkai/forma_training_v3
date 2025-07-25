@@ -7,6 +7,7 @@ import '../pages/settings_page.dart';
 import '../pages/help_support_page.dart';
 import '../pages/profile_edit_page.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
+import '../pages/device_types_page.dart';
 import 'profile_menu_item_widget.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
@@ -40,8 +41,15 @@ class ProfileMenuListWidget extends ConsumerWidget {
           ),
           _buildDivider(context),
           ProfileMenuItemWidget(
+            icon: Icons.devices_outlined,
+            title: 'Type of Devices',
+            subtitle: 'View available training devices',
+            onTap: () => _handleDeviceTypes(context, ref),
+          ),
+          _buildDivider(context),
+          ProfileMenuItemWidget(
             icon: Icons.bluetooth_outlined,
-            title: 'Device Settings',
+            title: 'Due Settings',
             subtitle: 'BLE device connection and testing',
             onTap: () => _handleDeviceSettings(context, ref),
           ),
@@ -101,6 +109,15 @@ class ProfileMenuListWidget extends ConsumerWidget {
       context,
       MaterialPageRoute(
         builder: (context) => const ProfileEditPage(),
+      ),
+    );
+  }
+
+  void _handleDeviceTypes(BuildContext context, WidgetRef ref) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const DeviceTypesPage(),
       ),
     );
   }
