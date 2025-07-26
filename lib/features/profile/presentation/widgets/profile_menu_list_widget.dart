@@ -3,9 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
-import '../pages/settings_page.dart';
-import '../pages/help_support_page.dart';
-import '../pages/profile_edit_page.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
 import '../../../training_devices/presentation/pages/device_list_page.dart';
 import 'profile_menu_item_widget.dart';
@@ -34,13 +31,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
             ),
           ),
           ProfileMenuItemWidget(
-            icon: Icons.edit_outlined,
-            title: 'Edit Profile',
-            subtitle: 'Update your personal information',
-            onTap: () => _handleEditProfile(context, ref),
-          ),
-          _buildDivider(context),
-          ProfileMenuItemWidget(
             icon: Icons.fitness_center_outlined,
             title: 'My Devices',
             subtitle: 'Manage your training devices',
@@ -55,13 +45,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
           ),
           _buildDivider(context),
           ProfileMenuItemWidget(
-            icon: Icons.settings_outlined,
-            title: 'Settings',
-            subtitle: 'App preferences and units',
-            onTap: () => _handleSettings(context, ref),
-          ),
-          _buildDivider(context),
-          ProfileMenuItemWidget(
             icon: Icons.straighten,
             title: 'Unit System',
             subtitle: profileState.isMetricUnits
@@ -73,13 +56,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
               value: profileState.isMetricUnits,
               onChanged: (_) => _handleToggleUnits(ref),
             ),
-          ),
-          _buildDivider(context),
-          ProfileMenuItemWidget(
-            icon: Icons.help_outline,
-            title: 'Help & Support',
-            subtitle: 'FAQs and contact information',
-            onTap: () => _handleHelpSupport(context, ref),
           ),
           _buildDivider(context),
           ProfileMenuItemWidget(
@@ -104,15 +80,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
     );
   }
 
-  void _handleEditProfile(BuildContext context, WidgetRef ref) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ProfileEditPage(),
-      ),
-    );
-  }
-
   void _handleMyDevices(BuildContext context, WidgetRef ref) {
     Navigator.push(
       context,
@@ -132,26 +99,8 @@ class ProfileMenuListWidget extends ConsumerWidget {
     );
   }
 
-  void _handleSettings(BuildContext context, WidgetRef ref) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const SettingsPage(),
-      ),
-    );
-  }
-
   void _handleToggleUnits(WidgetRef ref) {
     ref.read(profileControllerProvider.notifier).toggleUnits();
-  }
-
-  void _handleHelpSupport(BuildContext context, WidgetRef ref) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const HelpSupportPage(),
-      ),
-    );
   }
 
   void _handleSignOut(BuildContext context, WidgetRef ref) {
