@@ -7,7 +7,7 @@ import '../pages/settings_page.dart';
 import '../pages/help_support_page.dart';
 import '../pages/profile_edit_page.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
-import '../pages/device_types_page.dart';
+import '../../../training_devices/presentation/pages/device_list_page.dart';
 import 'profile_menu_item_widget.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
@@ -41,10 +41,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
           ),
           _buildDivider(context),
           ProfileMenuItemWidget(
-            icon: Icons.devices_outlined,
-            title: 'Type of Devices',
-            subtitle: 'View available training devices',
-            onTap: () => _handleDeviceTypes(context, ref),
+            icon: Icons.fitness_center_outlined,
+            title: 'My Devices',
+            subtitle: 'Manage your training devices',
+            onTap: () => _handleMyDevices(context, ref),
           ),
           _buildDivider(context),
           ProfileMenuItemWidget(
@@ -113,14 +113,15 @@ class ProfileMenuListWidget extends ConsumerWidget {
     );
   }
 
-  void _handleDeviceTypes(BuildContext context, WidgetRef ref) {
+  void _handleMyDevices(BuildContext context, WidgetRef ref) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const DeviceTypesPage(),
+        builder: (context) => const DeviceListPage(),
       ),
     );
   }
+
 
   void _handleDeviceSettings(BuildContext context, WidgetRef ref) {
     Navigator.push(
@@ -216,7 +217,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
         if (authState.error != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to sign out: ${authState.error}'),
+              content: Text(
+                'Failed to sign out: ${authState.error}',
+                style: TextStyle(color: Theme.of(context).colorScheme.onError),
+              ),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -236,7 +240,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Unexpected error: $e'),
+            content: Text(
+              'Unexpected error: $e',
+              style: TextStyle(color: Theme.of(context).colorScheme.onError),
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
