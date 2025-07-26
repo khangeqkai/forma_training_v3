@@ -1,8 +1,9 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/utils/unit_converter.dart';
+import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/colors.dart';
 import '../../domain/entities/user_profile_entity.dart';
-import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 
 class ProfileInfoCard extends ConsumerStatefulWidget {
@@ -38,144 +39,111 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
     final climbingMetricsState = ref.watch(climbingMetricsControllerProvider);
     final theme = Theme.of(context);
 
-    return Card(
-      margin: const EdgeInsets.all(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Profile Information',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                  ),
+    return ClipRRect(
+      borderRadius: AppBorderRadii.card,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: AppBorderRadii.card,
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: AppEdgeInsets.xs.add(const EdgeInsets.all(2)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Profile header with image and name
+                    Row(
+                      children: [
+                        // Profile image
+                        Container(
+                          width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.profileImageSize),
+                          height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.profileImageSize),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                          ),
+                          child: Icon(
+                            Icons.person,
+                            size: ResponsiveUtils.responsiveIconSize(context, AppSpacing.profileIconSize),
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        AppSizedBox.widthMd,
+                        // Name and details
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.profile.name,
+                                style: theme.textTheme.profileNameLarge.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileNameLarge,
+                                ),
+                              ),
+                              AppSizedBox.heightXs,
+                              Transform.translate(
+                                offset: const Offset(0, -8),
+                                child: Text(
+                                  widget.profile.username != null && widget.profile.username!.isNotEmpty
+                                      ? '#${widget.profile.username}, ${widget.profile.age}'
+                                      : '${widget.profile.age}',
+                                  style: theme.textTheme.profileHashtag.copyWith(
+                                    color: theme.colorScheme.primary.withValues(alpha: 0.8),
+                                    fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileHashtag,
+                                  ),
+                                ),
+                              ),
+                              AppSizedBox.heightXs,
+                              Row(
+                                children: [
+                                  Text(
+                                    'Boulder: ${climbingMetricsState.metrics?.boulderingGrade ?? 'Not set'}',
+                                    style: theme.textTheme.profileSubtitle.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileSubtitle,
+                                    ),
+                                  ),
+                                  AppSizedBox.widthMd,
+                                  Text(
+                                    'Lead: ${climbingMetricsState.metrics?.sportClimbingGrade ?? 'Not set'}',
+                                    style: theme.textTheme.profileSubtitle.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileSubtitle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                IconButton(
+              ),
+              // Edit button positioned at the bottom right
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: IconButton(
                   onPressed: widget.onEdit,
                   icon: Icon(
-                    Icons.edit,
-                    color: theme.colorScheme.primary,
+                    Icons.edit_outlined,
+                    color: theme.colorScheme.primary.withValues(alpha: 0.8),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppSpacing.profileEditIconSize),
                   ),
                   tooltip: 'Edit Profile',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildInfoRow(
-              context,
-              'Name',
-              widget.profile.name,
-              Icons.person,
-            ),
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              context,
-              'Age',
-              '${widget.profile.age} years old',
-              Icons.cake,
-            ),
-            // Display climbing metrics if available
-            if (climbingMetricsState.metrics != null) ...[
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                context,
-                'Gender',
-                climbingMetricsState.metrics!.gender.displayName,
-                Icons.wc,
-              ),
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                context,
-                'Weight',
-                UnitConverter.formatWeight(
-                    climbingMetricsState.metrics!.weightKg,
-                    widget.isMetricUnits),
-                Icons.monitor_weight,
-              ),
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                context,
-                'Height',
-                UnitConverter.formatHeight(
-                    climbingMetricsState.metrics!.heightCm,
-                    widget.isMetricUnits),
-                Icons.height,
-              ),
-              if (climbingMetricsState.metrics!.hasAnyClimbingGrade) ...[
-                const SizedBox(height: 12),
-                _buildInfoRow(
-                  context,
-                  'Climbing Grades',
-                  _formatClimbingGrades(climbingMetricsState.metrics!),
-                  Icons.terrain,
-                ),
-              ],
-            ] else if (climbingMetricsState.isLoading) ...[
-              const SizedBox(height: 12),
-              const Center(child: CircularProgressIndicator()),
-            ]
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(
-      BuildContext context, String label, String value, IconData icon) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 20,
-          color: theme.colorScheme.primary,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              Text(
-                value,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
         ),
-      ],
+      ),
     );
-  }
-
-  String _formatClimbingGrades(ClimbingMetricsEntity metrics) {
-    final List<String> grades = [];
-
-    if (metrics.hasBoulderingGrade) {
-      grades.add('Bouldering: ${metrics.boulderingGradeDisplay}');
-    }
-
-    if (metrics.hasSportClimbingGrade) {
-      grades.add('Sport: ${metrics.sportClimbingGradeDisplay}');
-    }
-
-    if (grades.isEmpty) {
-      return "Not set";
-    }
-
-    return grades.join('\n');
   }
 }
