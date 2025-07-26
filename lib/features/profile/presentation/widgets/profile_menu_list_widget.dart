@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/colors.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
@@ -15,67 +17,139 @@ class ProfileMenuListWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     final profileState = ref.watch(profileControllerProvider);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: AppEdgeInsets.md,
-            child: Text(
-              'Settings & More',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSettingsCard(
+          context: context,
+          icon: Icons.fitness_center_outlined,
+          title: 'My Devices',
+          onTap: () => _handleMyDevices(context, ref),
+        ),
+        AppSizedBox.heightMd,
+        _buildSettingsCard(
+          context: context,
+          icon: Icons.bluetooth_outlined,
+          title: 'Due Settings',
+          onTap: () => _handleDeviceSettings(context, ref),
+        ),
+        AppSizedBox.heightMd,
+        _buildSettingsCard(
+          context: context,
+          icon: Icons.straighten,
+          title: 'Unit System',
+          subtitle: profileState.isMetricUnits
+              ? 'Metric (kg, cm)'
+              : 'Imperial (lbs, ft)',
+          onTap: () => _handleToggleUnits(ref),
+          trailing: Switch(
+            value: profileState.isMetricUnits,
+            onChanged: (_) => _handleToggleUnits(ref),
           ),
-          ProfileMenuItemWidget(
-            icon: Icons.fitness_center_outlined,
-            title: 'My Devices',
-            subtitle: 'Manage your training devices',
-            onTap: () => _handleMyDevices(context, ref),
-          ),
-          _buildDivider(context),
-          ProfileMenuItemWidget(
-            icon: Icons.bluetooth_outlined,
-            title: 'Due Settings',
-            subtitle: 'BLE device connection and testing',
-            onTap: () => _handleDeviceSettings(context, ref),
-          ),
-          _buildDivider(context),
-          ProfileMenuItemWidget(
-            icon: Icons.straighten,
-            title: 'Unit System',
-            subtitle: profileState.isMetricUnits
-                ? 'Metric (kg, cm)'
-                : 'Imperial (lbs, ft)',
-            onTap: () => _handleToggleUnits(ref),
-            showTrailingIcon: false,
-            trailing: Switch(
-              value: profileState.isMetricUnits,
-              onChanged: (_) => _handleToggleUnits(ref),
-            ),
-          ),
-          _buildDivider(context),
-          ProfileMenuItemWidget(
-            icon: Icons.logout_outlined,
-            title: 'Sign Out',
-            subtitle: 'Sign out of your account',
-            iconColor: theme.colorScheme.error,
-            onTap: () => _handleSignOut(context, ref),
-          ),
-        ],
-      ),
+        ),
+        AppSizedBox.heightMd,
+        _buildSettingsCard(
+          context: context,
+          icon: Icons.logout_outlined,
+          title: 'Sign Out',
+          iconColor: theme.colorScheme.error,
+          onTap: () => _handleSignOut(context, ref),
+        ),
+      ],
     );
   }
 
-  Widget _buildDivider(BuildContext context) {
-    return Padding(
-      padding: AppEdgeInsets.horizontalMd,
-      child: Divider(
-        height: 1,
-        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+  Widget _buildSettingsCard({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+    Color? iconColor,
+    Widget? trailing,
+  }) {
+    final theme = Theme.of(context);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                child: Row(
+                  children: [
+                    // Left icon
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: (iconColor ?? theme.colorScheme.primary)
+                            .withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: iconColor ?? theme.colorScheme.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // Title and subtitle
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 20,
+                            ),
+                          ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    // Trailing widget or chevron
+                    if (trailing != null)
+                      trailing!
+                    else
+                      Transform.rotate(
+                        angle: 90 * 3.14159 / 180, // 90 degrees in radians
+                        child: Icon(
+                          Icons.keyboard_arrow_right,
+                          color: Colors.white.withValues(alpha: 0.6),
+                          size: 24,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -88,7 +162,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
       ),
     );
   }
-
 
   void _handleDeviceSettings(BuildContext context, WidgetRef ref) {
     Navigator.push(
@@ -190,7 +263,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Unexpected error: $e',
+              'Failed to sign out: ${e.toString()}',
               style: TextStyle(color: Theme.of(context).colorScheme.onError),
             ),
             backgroundColor: Theme.of(context).colorScheme.error,

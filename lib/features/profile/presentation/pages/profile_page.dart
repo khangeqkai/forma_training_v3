@@ -36,7 +36,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final profileState = ref.watch(profileControllerProvider);
     final currentUser = ref.watch(currentUserProvider);
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
