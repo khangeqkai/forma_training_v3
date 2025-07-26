@@ -13,6 +13,7 @@ export 'durations.dart';
 export 'component_heights.dart';
 export 'responsive_helpers.dart';
 export 'strings.dart';
+export 'typography.dart';
 
 part 'theme_provider.g.dart';
 

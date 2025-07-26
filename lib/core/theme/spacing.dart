@@ -52,6 +52,16 @@ class AppSpacing {
   /// Navigation button height for standard screens
   static const double navButtonHeightStandard = 50.0;
 
+  // Profile specific dimensions
+  /// Profile image size (85.0) - standard profile image diameter
+  static const double profileImageSize = 85.0;
+  
+  /// Profile icon size (60.0) - icon size within profile image container
+  static const double profileIconSize = 60.0;
+  
+  /// Profile edit icon size (20.0) - edit button icon size
+  static const double profileEditIconSize = 20.0;
+
   // Private constructor to prevent instantiation
   const AppSpacing._();
 }
