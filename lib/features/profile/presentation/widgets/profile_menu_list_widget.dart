@@ -7,7 +7,6 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
 import '../../../training_devices/presentation/pages/device_list_page.dart';
-import 'profile_menu_item_widget.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
@@ -134,7 +133,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                     ),
                     // Trailing widget or chevron
                     if (trailing != null)
-                      trailing!
+                      trailing
                     else
                       Transform.rotate(
                         angle: 90 * 3.14159 / 180, // 90 degrees in radians
