@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 
 class DeviceNicknameInputWidget extends StatelessWidget {
   final String initialValue;

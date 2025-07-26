@@ -18,8 +18,6 @@ class DeviceSizePickerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    // Default size range 1-150mm
-    final range = {'min': 1.0, 'max': 150.0};
     
     return GestureDetector(
       onTap: () => _showSizePicker(context),

@@ -38,7 +38,7 @@ class DeviceColorPickerWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 _getColorName(selectedColor),
@@ -55,8 +55,11 @@ class DeviceColorPickerWidget extends StatelessWidget {
   }
 
   String _getColorName(Color color) {
-    // Convert color to hex string for display
-    return '#${color.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
+    // Convert color to hex string for display  
+    final r = ((color.r * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
+    final g = ((color.g * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
+    final b = ((color.b * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
+    return '#$r$g$b'.toUpperCase();
   }
 
   void _showColorPicker(BuildContext context) {

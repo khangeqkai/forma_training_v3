@@ -349,18 +349,21 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             TextButton(
               onPressed: () async {
                 Navigator.of(context).pop();
+                final messenger = ScaffoldMessenger.of(context);
+                final colorScheme = Theme.of(context).colorScheme;
+                
                 final success = await ref
                     .read(trainingDeviceControllerProvider.notifier)
                     .deleteDevice(deviceId);
                 
                 if (success && mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  messenger.showSnackBar(
                     SnackBar(
                       content: Text(
                         '$nickname deleted successfully',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                        style: TextStyle(color: colorScheme.onPrimary),
                       ),
-                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      backgroundColor: colorScheme.primary,
                     ),
                   );
                 }
