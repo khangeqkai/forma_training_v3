@@ -122,7 +122,9 @@ class UnitToggleWidget extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                            'Failed to update unit settings: ${e.toString()}'),
+                          'Failed to update unit settings: ${e.toString()}',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onError),
+                        ),
                         backgroundColor: Theme.of(context).colorScheme.error,
                       ),
                     );
