@@ -147,8 +147,8 @@ class _AddDevicePageState extends ConsumerState<AddDevicePage> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Nickname is required';
                         }
-                        if (value.length > 16) {
-                          return 'Nickname must be 16 characters or less';
+                        if (value.length > 32) {
+                          return 'Nickname must be 32 characters or less';
                         }
                         return null;
                       },

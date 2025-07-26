@@ -13,6 +13,7 @@ class TrainingDeviceEntity with _$TrainingDeviceEntity {
     required Color color,
     required DateTime createdAt,
     required DateTime updatedAt,
+    @Default(false) bool isDefault,
   }) = _TrainingDeviceEntity;
 
   const TrainingDeviceEntity._();
@@ -24,14 +25,15 @@ class TrainingDeviceEntity with _$TrainingDeviceEntity {
   Map<String, double> get sizeRange => {'min': 1.0, 'max': 150.0};
 
   /// Validates if the nickname is within character limit
-  bool get isNicknameValid => nickname.trim().isNotEmpty && nickname.length <= 16;
+  bool get isNicknameValid => nickname.trim().isNotEmpty && nickname.length <= 32;
 
   /// Gets a hex string representation of the color
   String get colorHex {
+    final a = ((color.a * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
     final r = ((color.r * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
     final g = ((color.g * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
     final b = ((color.b * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
-    return '#$r$g$b'.toUpperCase();
+    return '#$a$r$g$b'.toUpperCase();
   }
 
   /// Creates a display string for the device

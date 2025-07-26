@@ -24,7 +24,7 @@ class DeviceNicknameInputWidget extends StatelessWidget {
       ),
       child: TextFormField(
         initialValue: initialValue,
-        maxLength: 16,
+        maxLength: 32,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.primary,
               fontSize: 16,

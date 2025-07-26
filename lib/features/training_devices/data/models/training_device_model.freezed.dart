@@ -32,6 +32,8 @@ mixin _$TrainingDeviceModel {
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
   DateTime get updatedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_default')
+  bool get isDefault => throw _privateConstructorUsedError;
 
   /// Serializes this TrainingDeviceModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -56,7 +58,8 @@ abstract class $TrainingDeviceModelCopyWith<$Res> {
       String nickname,
       @JsonKey(name: 'color_hex') String colorHex,
       @JsonKey(name: 'created_at') DateTime createdAt,
-      @JsonKey(name: 'updated_at') DateTime updatedAt});
+      @JsonKey(name: 'updated_at') DateTime updatedAt,
+      @JsonKey(name: 'is_default') bool isDefault});
 }
 
 /// @nodoc
@@ -81,6 +84,7 @@ class _$TrainingDeviceModelCopyWithImpl<$Res, $Val extends TrainingDeviceModel>
     Object? colorHex = null,
     Object? createdAt = null,
     Object? updatedAt = null,
+    Object? isDefault = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -111,6 +115,10 @@ class _$TrainingDeviceModelCopyWithImpl<$Res, $Val extends TrainingDeviceModel>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      isDefault: null == isDefault
+          ? _value.isDefault
+          : isDefault // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -130,7 +138,8 @@ abstract class _$$TrainingDeviceModelImplCopyWith<$Res>
       String nickname,
       @JsonKey(name: 'color_hex') String colorHex,
       @JsonKey(name: 'created_at') DateTime createdAt,
-      @JsonKey(name: 'updated_at') DateTime updatedAt});
+      @JsonKey(name: 'updated_at') DateTime updatedAt,
+      @JsonKey(name: 'is_default') bool isDefault});
 }
 
 /// @nodoc
@@ -153,6 +162,7 @@ class __$$TrainingDeviceModelImplCopyWithImpl<$Res>
     Object? colorHex = null,
     Object? createdAt = null,
     Object? updatedAt = null,
+    Object? isDefault = null,
   }) {
     return _then(_$TrainingDeviceModelImpl(
       id: null == id
@@ -183,6 +193,10 @@ class __$$TrainingDeviceModelImplCopyWithImpl<$Res>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      isDefault: null == isDefault
+          ? _value.isDefault
+          : isDefault // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -197,7 +211,8 @@ class _$TrainingDeviceModelImpl implements _TrainingDeviceModel {
       required this.nickname,
       @JsonKey(name: 'color_hex') required this.colorHex,
       @JsonKey(name: 'created_at') required this.createdAt,
-      @JsonKey(name: 'updated_at') required this.updatedAt});
+      @JsonKey(name: 'updated_at') required this.updatedAt,
+      @JsonKey(name: 'is_default') this.isDefault = false});
 
   factory _$TrainingDeviceModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$TrainingDeviceModelImplFromJson(json);
@@ -221,10 +236,13 @@ class _$TrainingDeviceModelImpl implements _TrainingDeviceModel {
   @override
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
+  @override
+  @JsonKey(name: 'is_default')
+  final bool isDefault;
 
   @override
   String toString() {
-    return 'TrainingDeviceModel(id: $id, userId: $userId, sizeMm: $sizeMm, nickname: $nickname, colorHex: $colorHex, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'TrainingDeviceModel(id: $id, userId: $userId, sizeMm: $sizeMm, nickname: $nickname, colorHex: $colorHex, createdAt: $createdAt, updatedAt: $updatedAt, isDefault: $isDefault)';
   }
 
   @override
@@ -242,13 +260,15 @@ class _$TrainingDeviceModelImpl implements _TrainingDeviceModel {
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.updatedAt == updatedAt) &&
+            (identical(other.isDefault, isDefault) ||
+                other.isDefault == isDefault));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, userId, sizeMm, nickname,
-      colorHex, createdAt, updatedAt);
+      colorHex, createdAt, updatedAt, isDefault);
 
   /// Create a copy of TrainingDeviceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -275,7 +295,8 @@ abstract class _TrainingDeviceModel implements TrainingDeviceModel {
           required final String nickname,
           @JsonKey(name: 'color_hex') required final String colorHex,
           @JsonKey(name: 'created_at') required final DateTime createdAt,
-          @JsonKey(name: 'updated_at') required final DateTime updatedAt}) =
+          @JsonKey(name: 'updated_at') required final DateTime updatedAt,
+          @JsonKey(name: 'is_default') final bool isDefault}) =
       _$TrainingDeviceModelImpl;
 
   factory _TrainingDeviceModel.fromJson(Map<String, dynamic> json) =
@@ -300,6 +321,9 @@ abstract class _TrainingDeviceModel implements TrainingDeviceModel {
   @override
   @JsonKey(name: 'updated_at')
   DateTime get updatedAt;
+  @override
+  @JsonKey(name: 'is_default')
+  bool get isDefault;
 
   /// Create a copy of TrainingDeviceModel
   /// with the given fields replaced by the non-null parameter values.

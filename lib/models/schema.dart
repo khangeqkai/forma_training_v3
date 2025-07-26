@@ -38,6 +38,7 @@ Schema schema = const Schema(([
     Column.real('size_mm'),
     Column.text('nickname'),
     Column.text('color_hex'),
+    Column.integer('is_default'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [

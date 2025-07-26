@@ -55,7 +55,7 @@ class DeviceColorPickerWidget extends StatelessWidget {
   }
 
   String _getColorName(Color color) {
-    // Convert color to hex string for display  
+    // Convert color to hex string for display (with # for user friendliness)
     final r = ((color.r * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
     final g = ((color.g * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
     final b = ((color.b * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');

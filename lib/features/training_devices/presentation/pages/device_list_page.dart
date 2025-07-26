@@ -76,12 +76,13 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                     ),
                   ),
                 ),
-                // Content
+                // Content with container padding (like MainNavigationPage)
                 Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () async {
-                      _loadDevices();
-                    },
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: (MediaQuery.of(context).size.width < 360 ? 45.0 : 50.0) + 
+                             MediaQuery.of(context).viewPadding.bottom,
+                    ),
                     child: _buildContent(context, deviceState, currentUser),
                   ),
                 ),
@@ -124,32 +125,41 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     }
 
     if (deviceState.devices.isEmpty) {
-      return _buildEmptyStateWidget();
+      return RefreshIndicator(
+        onRefresh: () async {
+          _loadDevices();
+        },
+        child: _buildEmptyStateWidget(),
+      );
     }
 
-    return ListView.builder(
-        padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-        ),
-        itemCount: deviceState.devices.length + (deviceState.error != null ? 1 : 0),
-        itemBuilder: (context, index) {
-        if (index == 0 && deviceState.error != null) {
-          return _buildErrorBanner(deviceState.error!);
-        }
-
-        final deviceIndex = deviceState.error != null ? index - 1 : index;
-        final device = deviceState.devices[deviceIndex];
-
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: DeviceListItemWidget(
-            device: device,
-            onDelete: () => _handleDeleteDevice(device.id, device.nickname),
-          ),
-        );
+    return RefreshIndicator(
+      onRefresh: () async {
+        _loadDevices();
       },
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(
+          left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+          right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+          top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+          bottom: 0, // Navigation spacing handled by floating buttons positioning
+        ),
+        child: Column(
+          children: [
+            if (deviceState.error != null) _buildErrorBanner(deviceState.error!),
+            ...deviceState.devices.map((device) => Padding(
+              padding: EdgeInsets.only(
+                bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              ),
+              child: DeviceListItemWidget(
+                device: device,
+                onDelete: () => _handleDeleteDevice(device.id, device.nickname),
+              ),
+            )),
+          ],
+        ),
+      ),
     );
   }
 
@@ -201,50 +211,43 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
   }
 
   Widget _buildEmptyStateWidget() {
-    return Center(
-      child: Padding(
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.devices_outlined,
-                size: ResponsiveUtils.responsiveIconSize(context, 64),
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-              Text(
-                'No devices yet',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              Text(
-                'Add your first training device to get started',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-              ElevatedButton.icon(
-                onPressed: _navigateToAddDevice,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Device'),
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(
+        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+        top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+        bottom: 0, // Navigation spacing handled by floating buttons positioning
+      ),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.6, // Minimum height for pull-to-refresh
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.devices_outlined,
+              size: ResponsiveUtils.responsiveIconSize(context, 64),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            Text(
+              'No devices yet',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                ),
-              ),
-            ],
-          ),
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            Text(
+              'Add your first training device to get started',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildErrorWidget(String error) {

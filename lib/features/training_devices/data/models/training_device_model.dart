@@ -16,6 +16,7 @@ class TrainingDeviceModel with _$TrainingDeviceModel {
     @JsonKey(name: 'color_hex') required String colorHex,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
+    @JsonKey(name: 'is_default') @Default(false) bool isDefault,
   }) = _TrainingDeviceModel;
 
   factory TrainingDeviceModel.fromJson(Map<String, dynamic> json) =>
@@ -31,6 +32,7 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
         color: _colorFromHex(colorHex),
         createdAt: createdAt,
         updatedAt: updatedAt,
+        isDefault: isDefault,
       );
 
   static TrainingDeviceModel fromEntity(TrainingDeviceEntity entity) =>
@@ -42,6 +44,7 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
         colorHex: entity.colorHex,
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
+        isDefault: entity.isDefault,
       );
 
   static TrainingDeviceModel fromRow(sqlite.Row row) {
@@ -65,15 +68,19 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
           safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
       updatedAt: DateTime.parse(
           safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      isDefault: (safeGet<int>('is_default') ?? 0) == 1,
     );
   }
 }
 
 /// Helper function to convert hex string to Color
 Color _colorFromHex(String hex) {
-  hex = hex.replaceAll('#', '');
+  hex = hex.replaceAll('#', ''); // Remove # if present
   if (hex.length == 6) {
-    hex = 'FF$hex'; // Add alpha if missing
+    hex = 'FF$hex'; // Add alpha if missing (fully opaque)
+  } else if (hex.length != 8) {
+    // Invalid hex, return default color
+    return const Color(0xFF2196F3);
   }
   return Color(int.parse(hex, radix: 16));
 }

@@ -90,18 +90,19 @@ class DeviceListItemWidget extends StatelessWidget {
             ),
           ),
           
-          // Delete button only
-          IconButton(
-            onPressed: onDelete,
-            icon: Icon(
-              Icons.delete_outline,
-              size: ResponsiveUtils.responsiveIconSize(context, 18),
-              color: colorScheme.error,
+          // Delete button only (hidden for default devices)
+          if (!device.isDefault)
+            IconButton(
+              onPressed: onDelete,
+              icon: Icon(
+                Icons.delete_outline,
+                size: ResponsiveUtils.responsiveIconSize(context, 18),
+                color: colorScheme.error,
+              ),
+              tooltip: 'Delete device',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),
-            tooltip: 'Delete device',
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-          ),
                 ],
               ),
             ),
