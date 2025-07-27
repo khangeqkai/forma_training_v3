@@ -325,9 +325,14 @@ final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0;
 - Always calculate visual center, not just geometric center
 - **Chart baselines**: Add stroke width (3px) to padding to align line bottom with button center
 
+## System UI Configuration
+
+**CRITICAL**: App uses immersive sticky mode (configured in main.dart). Android navigation bar auto-hides.
+
+**NEVER** add `SystemChrome.setSystemUIOverlayStyle` in individual pages - system UI is app-wide.
+
 ## Common Issues
 - **WSL Environment**: Use full Windows cmd path for Flutter commands
 - **Code Generation**: Run build_runner after modifying annotated classes
 - **BLE Permissions**: Ensure proper permission handling for device connectivity
 - **State Persistence**: Use SharedPreferences through proper service layer abstraction
-- **Bottom Navigation Background**: Pages with custom backgrounds cause colored areas behind navigation bar
