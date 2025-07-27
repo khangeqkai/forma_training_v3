@@ -101,19 +101,25 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                               AppSizedBox.heightXs,
                               Row(
                                 children: [
-                                  Text(
-                                    'Boulder: ${climbingMetricsState.metrics?.boulderingGrade ?? 'Not set'}',
-                                    style: theme.textTheme.profileSubtitle.copyWith(
-                                      color: theme.colorScheme.primary,
-                                      fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileSubtitle,
+                                  Flexible(
+                                    child: Text(
+                                      'Boulder: ${climbingMetricsState.metrics?.boulderingGrade ?? 'Not set'}',
+                                      style: theme.textTheme.profileSubtitle.copyWith(
+                                        color: theme.colorScheme.primary,
+                                        fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileSubtitle,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   AppSizedBox.widthMd,
-                                  Text(
-                                    'Lead: ${climbingMetricsState.metrics?.sportClimbingGrade ?? 'Not set'}',
-                                    style: theme.textTheme.profileSubtitle.copyWith(
-                                      color: theme.colorScheme.primary,
-                                      fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileSubtitle,
+                                  Flexible(
+                                    child: Text(
+                                      'Lead: ${climbingMetricsState.metrics?.sportClimbingGrade ?? 'Not set'}',
+                                      style: theme.textTheme.profileSubtitle.copyWith(
+                                        color: theme.colorScheme.primary,
+                                        fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileSubtitle,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
