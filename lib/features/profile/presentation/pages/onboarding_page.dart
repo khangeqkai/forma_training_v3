@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../../core/config/defaults.dart';
@@ -20,42 +19,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   void initState() {
     super.initState();
-    _configureSystemUI();
-  }
-
-  void _configureSystemUI() {
-    // Configure system UI to match the onboarding gradient theme
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        final colorScheme = Theme.of(context).colorScheme;
-        SystemChrome.setSystemUIOverlayStyle(
-          SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.light, // White icons on gradient
-            systemNavigationBarColor: colorScheme.secondary, // Match gradient end
-            systemNavigationBarIconBrightness: Brightness.light, // White nav icons
-          ),
-        );
-      }
-    });
   }
 
   @override
   void dispose() {
-    _restoreSystemUI();
     super.dispose();
-  }
-
-  void _restoreSystemUI() {
-    // Restore system UI to default for the main app
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent, // Let main app handle this
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-    );
   }
 
   @override
