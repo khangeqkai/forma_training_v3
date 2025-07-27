@@ -2,8 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
-import '../../../device/domain/entities/ble_device_entity.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
 
@@ -64,7 +64,7 @@ class AddPage extends ConsumerWidget {
                   SizedBox(
                       width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
                   // Pair Device button
-                  _buildPairDeviceButton(context, ref),
+                  const PairDeviceButton(),
                 ],
               ),
 
@@ -247,139 +247,6 @@ class AddPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildPairDeviceButton(BuildContext context, WidgetRef ref) {
-    final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
-    final deviceState = ref.watch(deviceControllerProvider);
-    final isConnected = deviceState.connectedDevices.isNotEmpty;
-    final connectedDevice =
-        isConnected ? deviceState.connectedDevices.first : null;
-
-    // Determine button text and battery display
-    String buttonText = AppStrings.pairDevice;
-
-    return GestureDetector(
-      onTap: () {
-        if (!isConnected) {
-          showDialog(
-            context: context,
-            builder: (BuildContext context) => const DevicePairingDialog(),
-          );
-        }
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-        ),
-        decoration: BoxDecoration(
-          color: isConnected
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
-              : Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
-          ),
-          border: Border.all(
-            color: isConnected
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
-                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!isConnected) ...[
-              Icon(
-                Icons.bluetooth,
-                color:
-                    Theme.of(context).colorScheme.secondaryContainer, // Orange
-                size: ResponsiveUtils.responsiveIconSize(context, 16),
-              ),
-              SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.sm)),
-            ],
-            if (!isSmallScreen || ResponsiveUtils.isTablet(context))
-              isConnected
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.check_circle,
-                              color: Theme.of(context).colorScheme.primary,
-                              size: ResponsiveUtils.responsiveIconSize(
-                                  context, 16),
-                            ),
-                            SizedBox(
-                                width: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.xs)),
-                            Text(
-                              AppStrings.connected,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                    fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
-                                        ResponsiveUtils.responsiveFontScale(
-                                            context),
-                                  ),
-                            ),
-                          ],
-                        ),
-                        if (connectedDevice?.hasBatteryLevel == true)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.battery_std,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.7),
-                                size: ResponsiveUtils.responsiveIconSize(
-                                    context, 14),
-                              ),
-                              SizedBox(
-                                  width: ResponsiveUtils.responsiveSpacing(
-                                      context, AppSpacing.xs)),
-                              Text(
-                                connectedDevice!.batteryLevelText,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                      fontSize: Theme.of(context).textTheme.labelSmall!.fontSize! *
-                                          ResponsiveUtils.responsiveFontScale(
-                                              context),
-                                    ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    )
-                  : Text(
-                      buttonText,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .secondaryContainer, // Orange
-                            fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                    ),
-          ],
-        ),
-      ),
-    );
-  }
 
   void _handleTrainingSelection(
       BuildContext context, WidgetRef ref, String trainingType) {

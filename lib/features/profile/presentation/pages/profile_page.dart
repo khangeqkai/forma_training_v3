@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_info_card.dart';
@@ -38,33 +39,60 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
         return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          'Profile',
-          style: TextStyle(
-            fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 22) *
-                ResponsiveUtils.responsiveFontScale(context),
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          _loadProfile();
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(
-            left: ResponsiveUtils.responsiveSpacing(context, 16),
-            right: ResponsiveUtils.responsiveSpacing(context, 16),
-            top: ResponsiveUtils.responsiveSpacing(context, 16),
-            bottom: 0, // Navigation spacing handled by main navigation
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header section with title and pair device button
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title - give it more space
+                      Expanded(
+                        child: Text(
+                          'Profile',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
+                                ResponsiveUtils.responsiveFontScale(context),
+                            height: 1.0,
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                      // Pair Device button
+                      const PairDeviceButton(),
+                    ],
+                  ),
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                ],
+              ),
+            ),
+
+            // Scrollable content
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  _loadProfile();
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    left: ResponsiveUtils.responsiveSpacing(context, 16),
+                    right: ResponsiveUtils.responsiveSpacing(context, 16),
+                    top: 0,
+                    bottom: 0, // Navigation spacing handled by main navigation
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
               if (profileState.isLoading)
                 const Center(
                   child: Padding(
@@ -86,8 +114,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 _buildNotSignedInWidget(),
               AppSizedBox.heightLg,
               const ProfileMenuListWidget(),
-            ],
-          ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
