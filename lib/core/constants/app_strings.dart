@@ -41,6 +41,7 @@ class AppStrings {
   static const String processing = 'Processing...';
   static const String verifying = 'Verifying...';
   static const String sending = 'Sending...';
+  static const String disconnecting = 'Disconnecting...';
 
   // Accessibility strings
   static const String otpFieldAccessibility = 'OTP digit input field';

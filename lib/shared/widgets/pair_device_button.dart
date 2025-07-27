@@ -8,6 +8,7 @@ import '../../core/theme/strings.dart' as strings;
 import '../../features/device/presentation/controllers/device_controller.dart';
 import '../../features/device/domain/entities/ble_device_entity.dart';
 import '../../features/home/presentation/widgets/device_pairing_dialog.dart';
+import 'device_disconnect_dialog.dart';
 
 class PairDeviceButton extends ConsumerWidget {
   const PairDeviceButton({super.key});
@@ -26,6 +27,13 @@ class PairDeviceButton extends ConsumerWidget {
           showDialog(
             context: context,
             builder: (BuildContext context) => const DevicePairingDialog(),
+          );
+        } else if (connectedDevice != null) {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) => DeviceDisconnectDialog(
+              device: connectedDevice,
+            ),
           );
         }
       },
