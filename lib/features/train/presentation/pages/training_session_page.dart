@@ -8,6 +8,7 @@ import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../widgets/real_time_force_chart.dart';
 import '../widgets/max_pull_widget.dart';
+import 'dart:ui'; // Added for ImageFilter
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -286,6 +287,102 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 ),
               ],
             ),
+          ),
+        ),
+        // L-R Containers positioned above KG reading
+        Positioned(
+          top: (MediaQuery.of(context).size.height - 
+              MediaQuery.of(context).padding.top - 
+              MediaQuery.of(context).padding.bottom) / 3 - 
+              35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+              ResponsiveUtils.responsiveSpacing(context, 16.0) - // KG container top padding
+              ResponsiveUtils.responsiveSpacing(context, 178.0) - // L-R container height
+              16, // 16px gap between containers
+          left: 0,
+          right: 0,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Calculate half width of the available space (matching KG container)
+              final containerWidth = constraints.maxWidth / 2;
+              final containerHeight = ResponsiveUtils.responsiveSpacing(context, 178.0);
+              
+              return Row(
+                children: [
+                  // Left Container (L) - Half width of KG container
+                  Container(
+                    width: containerWidth,
+                    height: containerHeight,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20.0),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Theme.of(context).colorScheme.surface.withValues(alpha: 0.0),
+                          Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+                          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
+                        ],
+                        stops: const [0.0, 0.48, 1.0],
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20.0),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          padding: const EdgeInsets.only(left: 16.0, top: 8.0),
+                          alignment: Alignment.topLeft,
+                          child: Text(
+                            'L',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onInverseSurface,
+                              fontSize: 50 * ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  // Right Container (R) - Half width of KG container
+                  Container(
+                    width: containerWidth,
+                    height: containerHeight,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20.0),
+                      color: Colors.transparent,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20.0),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.0),
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          padding: const EdgeInsets.only(right: 16.0, top: 8.0),
+                          alignment: Alignment.topRight,
+                          child: Text(
+                            'R',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onInverseSurface,
+                              fontSize: 50 * ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],
