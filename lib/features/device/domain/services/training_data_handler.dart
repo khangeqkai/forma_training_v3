@@ -20,7 +20,7 @@ class TrainingDataHandler {
   double _summaryMaxValue = double.negativeInfinity;
 
   /// Process incoming training data and update session
-  TrainingSessionEntity? processTrainingData(
+  (TrainingSessionEntity?, int)? processTrainingData(
     List<int> data,
     TrainingSessionEntity? currentSession,
     bool isTrainingActive,
@@ -102,11 +102,12 @@ class TrainingDataHandler {
 
       // Update current session if active
       if (currentSession != null && isTrainingActive) {
-        return _updateSession(currentSession, float, gestureState,
+        final updatedSession = _updateSession(currentSession, float, gestureState,
             gestureEdgeDetected, hallSensorState);
+        return (updatedSession, hallSensorState);
       }
 
-      return null;
+      return (null, hallSensorState);
     } catch (e) {
       debugPrint('🔧 [DataHandler] Exception processing data: $e');
       return null;

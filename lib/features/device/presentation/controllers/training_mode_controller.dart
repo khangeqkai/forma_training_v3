@@ -166,29 +166,40 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
-    final updatedSession = _dataHandler.processTrainingData(
+    final result = _dataHandler.processTrainingData(
       data,
       state.currentSession,
       state.isTrainingActive,
       state.lastGestureState,
     );
 
-    if (updatedSession != null) {
-      final gestureDetected =
-          updatedSession.currentGestureState != state.lastGestureState;
-      final recentGestureEvents = _sessionController.updateRecentGestureEvents(
-        state.recentGestureEvents,
-        gestureDetected,
-        DateTime.now(),
-      );
+    if (result != null) {
+      final (updatedSession, hallSensorState) = result;
+      
+      if (updatedSession != null) {
+        final gestureDetected =
+            updatedSession.currentGestureState != state.lastGestureState;
+        final recentGestureEvents = _sessionController.updateRecentGestureEvents(
+          state.recentGestureEvents,
+          gestureDetected,
+          DateTime.now(),
+        );
 
-      state = state.copyWith(
-        currentSession: updatedSession,
-        lastGestureState: state.currentGestureState,
-        currentGestureState: updatedSession.currentGestureState,
-        recentGestureEvents: recentGestureEvents,
-        lastDataReceived: DateTime.now(),
-      );
+        state = state.copyWith(
+          currentSession: updatedSession,
+          lastGestureState: state.currentGestureState,
+          currentGestureState: updatedSession.currentGestureState,
+          currentHallSensorState: hallSensorState,
+          recentGestureEvents: recentGestureEvents,
+          lastDataReceived: DateTime.now(),
+        );
+      } else {
+        // Even if no session update, still update hall sensor state
+        state = state.copyWith(
+          currentHallSensorState: hallSensorState,
+          lastDataReceived: DateTime.now(),
+        );
+      }
     }
   }
 
