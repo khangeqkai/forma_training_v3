@@ -25,6 +25,16 @@ class AppIconSizes {
   /// Massive icon size (96.0)
   static const double massive = 96.0;
   
+  // Training specific icon sizes
+  /// Title overlay icon size (28.0) - icons in training page overlays
+  static const double titleOverlay = 28.0;
+  
+  /// Coming soon icon size (80.0) - large icons in coming soon displays
+  static const double comingSoonLarge = 80.0;
+  
+  /// Polygon indicator size (14.0) - small polygon indicators
+  static const double polygonIndicator = 14.0;
+  
   // Private constructor to prevent instantiation
   const AppIconSizes._();
 }

@@ -11,6 +11,16 @@ class AppFontSizes {
   
   /// Profile hashtag font size (12.0)
   static const double profileHashtag = 12.0;
+  
+  // Training specific font sizes
+  /// Hand selection label font size (50.0) - large L/R labels in max pull mode
+  static const double handSelectionLabel = 50.0;
+  
+  /// Title overlay small mobile font size (22.0) - for small mobile screens
+  static const double titleOverlaySmall = 22.0;
+  
+  /// Title overlay standard font size (24.0) - for standard screens
+  static const double titleOverlayStandard = 24.0;
 
   // Private constructor to prevent instantiation
   const AppFontSizes._();

@@ -61,6 +61,16 @@ class AppSpacing {
   
   /// Profile edit icon size (20.0) - edit button icon size
   static const double profileEditIconSize = 20.0;
+  
+  // Training specific dimensions
+  /// Hand selection container height (178.0) - L/R container height in max pull mode
+  static const double containerHeight = 178.0;
+  
+  /// Chart line thickness (3.0) - thickness for chart baseline alignment
+  static const double lineThickness = 3.0;
+  
+  /// Backdrop filter blur radius (17.5) - blur effect for hand selection containers
+  static const double blurRadius = 17.5;
 
   // Private constructor to prevent instantiation
   const AppSpacing._();
