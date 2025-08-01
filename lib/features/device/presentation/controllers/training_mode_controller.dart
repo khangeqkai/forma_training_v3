@@ -177,17 +177,18 @@ class TrainingModeController extends _$TrainingModeController {
       final (updatedSession, hallSensorState) = result;
       
       if (updatedSession != null) {
-        final gestureDetected =
-            updatedSession.currentGestureState != state.lastGestureState;
+        // Check if gesture events were added to the session (already handled in data handler)
+        final gestureEventsAdded = updatedSession.gestureEventTimes.length > 
+            (state.currentSession?.gestureEventTimes.length ?? 0);
         final recentGestureEvents = _sessionController.updateRecentGestureEvents(
           state.recentGestureEvents,
-          gestureDetected,
+          gestureEventsAdded,
           DateTime.now(),
         );
 
         state = state.copyWith(
           currentSession: updatedSession,
-          lastGestureState: state.currentGestureState,
+          lastGestureState: updatedSession.currentGestureState, // Use the gesture state from this packet as the "last" for next packet
           currentGestureState: updatedSession.currentGestureState,
           currentHallSensorState: hallSensorState,
           recentGestureEvents: recentGestureEvents,

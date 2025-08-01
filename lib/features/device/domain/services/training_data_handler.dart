@@ -90,6 +90,7 @@ class TrainingDataHandler {
 
       if (gestureEdgeDetected) {
         _summaryGestureCount++;
+        debugPrint('🎯 [DataHandler] Gesture edge detected! Current: $gestureState, Last: $lastGestureState');
       }
 
       // Add to buffer using data processor
