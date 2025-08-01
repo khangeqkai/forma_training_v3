@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../../domain/entities/ble_testing_state.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../../domain/repositories/ble_testing_repository.dart';
@@ -24,6 +25,12 @@ class BleTestingRepositoryImpl implements BleTestingRepository {
   Future<BleOperationResult> writeCharacteristic(
       String uuid, String value) async {
     return await _dataSource.writeCharacteristic(uuid, value);
+  }
+
+  @override
+  Future<BleOperationResult> writeCharacteristicBytes(
+      String uuid, Uint8List bytes) async {
+    return await _dataSource.writeCharacteristicBytes(uuid, bytes);
   }
 
   @override

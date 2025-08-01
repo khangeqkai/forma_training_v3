@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../entities/ble_testing_state.dart';
 import '../entities/discovered_characteristic_entity.dart';
 
@@ -12,6 +13,9 @@ abstract class BleTestingRepository {
 
   /// Write to a characteristic by UUID
   Future<BleOperationResult> writeCharacteristic(String uuid, String value);
+
+  /// Write byte array to a characteristic by UUID
+  Future<BleOperationResult> writeCharacteristicBytes(String uuid, Uint8List bytes);
 
   /// Get available characteristics for the connected device
   Future<Map<String, Map<String, dynamic>>> getAvailableCharacteristics();

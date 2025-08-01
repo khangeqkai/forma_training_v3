@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/ble_testing_state.dart';
 import '../providers/ble_testing_providers.dart';
@@ -130,6 +131,63 @@ class BleTestingController extends _$BleTestingController {
       // Use the write use case
       final writeUseCase = ref.read(writeBleCharacteristicUseCaseProvider);
       final result = await writeUseCase(uuid, value);
+
+      // Update state with result
+      final newWritingStates2 = Map<String, bool>.from(state.writingStates);
+      newWritingStates2[uuid] = false;
+
+      result.when(
+        success: (uuid, _) {
+          state = state.copyWith(
+            writingStates: newWritingStates2,
+            lastOperationTime: DateTime.now(),
+          );
+        },
+        error: (uuid, message) {
+          state = state.copyWith(
+            writingStates: newWritingStates2,
+          );
+
+          _setOperationError(uuid, message);
+        },
+      );
+    } catch (e) {
+      // Update state with error
+      final newWritingStates = Map<String, bool>.from(state.writingStates);
+      newWritingStates[uuid] = false;
+
+      state = state.copyWith(
+        writingStates: newWritingStates,
+      );
+
+      _setOperationError(uuid, e.toString());
+    }
+  }
+
+  /// Write byte array to a characteristic by UUID
+  Future<void> writeCharacteristicBytes(
+      String uuid, String name, Uint8List bytes) async {
+    if (state.connectedDeviceId == null) {
+      _setOperationError(uuid, 'No device connected');
+      return;
+    }
+
+    try {
+      // Set writing state
+      final newWritingStates = Map<String, bool>.from(state.writingStates);
+      newWritingStates[uuid] = true;
+
+      state = state.copyWith(
+        writingStates: newWritingStates,
+        lastOperationTime: DateTime.now(),
+      );
+
+      // Clear any previous error
+      _clearOperationError(uuid);
+
+      // Use the write bytes use case
+      final writeBytesUseCase = ref.read(writeBleCharacteristicBytesUseCaseProvider);
+      final result = await writeBytesUseCase(uuid, bytes);
 
       // Update state with result
       final newWritingStates2 = Map<String, bool>.from(state.writingStates);

@@ -87,7 +87,7 @@ class BleDataFormatter {
         return 'hex: $hexValue';
 
       // Training mode characteristics (custom Forma)
-      case '12345678-1234-1234-1234-123456789AC5': // Training Mode Control
+      case 'C8770637-1739-4677-B3AA-CA4BF61608A7': // Training Mode Control
         if (data.isNotEmpty) {
           final mode = data[0];
           final modeText = mode == 0
@@ -99,13 +99,125 @@ class BleDataFormatter {
         }
         return 'hex: $hexValue';
 
-      case '12345678-1234-1234-1234-123456789AC6': // Training Data Stream
+      case '00767E89-B02B-487F-B636-9CCBD1E6ACAC': // Training Data Stream
         if (data.length == 4) {
           final buffer = Uint8List.fromList(data).buffer;
           final floatValue = ByteData.view(buffer).getFloat32(0, Endian.little);
           return 'Training data: ${floatValue.toStringAsFixed(2)} (hex: $hexValue)';
         }
         return 'Training data bytes: $hexValue (${data.length} bytes)';
+
+      // Device Management characteristics (custom Forma)
+      case '058F4D90-36F5-484F-BF1B-9BD857605EA3': // Name Change
+        final stringValue = _decodeString(data);
+        return stringValue.isNotEmpty
+            ? 'Device name: $stringValue (hex: $hexValue)'
+            : 'hex: $hexValue';
+
+      case 'AB27449B-448E-44FD-B587-624890F82B16': // Sleep Time
+        if (data.isNotEmpty) {
+          final minutes = data[0];
+          return 'Sleep time: $minutes minutes (hex: $hexValue)';
+        }
+        return 'hex: $hexValue';
+
+      // Calibration characteristics (custom Forma)
+      case '1D8798DA-5748-4B87-AE2C-02743C2935F1': // Calibration Command
+        if (data.isNotEmpty) {
+          final command = data[0];
+          String commandText;
+          switch (command) {
+            case 0x01:
+              commandText = 'Start Tare';
+              break;
+            case 0x02:
+              commandText = 'Start Weight Calibration';
+              if (data.length >= 5) {
+                final buffer = Uint8List.fromList(data.sublist(1, 5)).buffer;
+                final weight = ByteData.view(buffer).getFloat32(0, Endian.little);
+                commandText += ' (${weight.toStringAsFixed(1)}kg)';
+              }
+              break;
+            default:
+              commandText = 'Unknown command ($command)';
+          }
+          return 'Calibration: $commandText (hex: $hexValue)';
+        }
+        return 'hex: $hexValue';
+
+      case '12B92911-F3D2-4F6F-B23F-406215986291': // Calibration Status
+        if (data.isNotEmpty) {
+          final status = data[0];
+          String statusText;
+          switch (status) {
+            case 0x01:
+              statusText = 'System Idle (ready)';
+              break;
+            case 0x03:
+              statusText = 'Tare in progress';
+              break;
+            case 0x04:
+              statusText = 'Weight calibration in progress';
+              break;
+            case 0x05:
+              statusText = 'Calibration complete';
+              break;
+            case 0xFF:
+              statusText = 'Calibration error';
+              break;
+            default:
+              statusText = 'Unknown status ($status)';
+          }
+          return 'Status: $statusText (hex: $hexValue)';
+        }
+        return 'hex: $hexValue';
+
+      case '48C99F3C-833A-4148-8CFF-6938FC08A8F3': // Calibration Data
+        if (data.length >= 16) {
+          final buffer = Uint8List.fromList(data).buffer;
+          final byteData = ByteData.view(buffer);
+          
+          final zeroOffset = byteData.getInt32(0, Endian.little);
+          final calibratedWeight = byteData.getFloat32(4, Endian.little);
+          final calibratedRaw = byteData.getInt32(8, Endian.little);
+          final calibrationFactor = byteData.getFloat32(12, Endian.little);
+          
+          return 'Calibration data: Offset=$zeroOffset, Weight=${calibratedWeight.toStringAsFixed(2)}kg, Raw=$calibratedRaw, Factor=${calibrationFactor.toStringAsFixed(6)} (hex: $hexValue)';
+        }
+        return 'Calibration data: $hexValue (${data.length} bytes)';
+
+      // Configuration characteristics (custom Forma)
+      case '66E178E3-58D6-4253-A75B-30A754B1F431': // Gesture Configuration
+        if (data.length >= 16) {
+          final buffer = Uint8List.fromList(data).buffer;
+          final byteData = ByteData.view(buffer);
+          
+          final thresholdHigh = byteData.getFloat32(0, Endian.little);
+          final thresholdLow = byteData.getFloat32(4, Endian.little);
+          final minDuration = byteData.getUint16(8, Endian.little);
+          final debounceTime = byteData.getUint16(10, Endian.little);
+          final timeout = byteData.getUint16(12, Endian.little);
+          final enabled = byteData.getUint8(14) == 1;
+          
+          return 'Gesture config: High=${(thresholdHigh/1000000).toStringAsFixed(1)}M°/s, Low=${(thresholdLow/1000000).toStringAsFixed(1)}M°/s, Duration=${minDuration}ms, Debounce=${debounceTime}ms, Timeout=${timeout}ms, Enabled=$enabled (hex: $hexValue)';
+        }
+        return 'Gesture config: $hexValue (${data.length} bytes)';
+
+      case 'B6101851-E548-40BC-8EE0-BA6F4A8AE545': // Hall Sensor Configuration
+        if (data.length >= 16) {
+          final buffer = Uint8List.fromList(data).buffer;
+          final byteData = ByteData.view(buffer);
+          
+          final thresholdLeft = byteData.getFloat32(0, Endian.little);
+          final thresholdRight = byteData.getFloat32(4, Endian.little);
+          final debounceTime = byteData.getUint16(8, Endian.little);
+          final enabled = byteData.getUint8(10) == 1;
+          final triggerDirection = byteData.getUint8(11) == 1;
+          
+          final directionText = triggerDirection ? 'voltage<threshold' : 'voltage>threshold';
+          return 'Hall sensor config: Left=${thresholdLeft.toStringAsFixed(3)}V, Right=${thresholdRight.toStringAsFixed(3)}V, Debounce=${debounceTime}ms, Enabled=$enabled, Trigger=$directionText (hex: $hexValue)';
+        }
+        return 'Hall sensor config: $hexValue (${data.length} bytes)';
 
       // For all other characteristics, try smart decoding
       default:
@@ -305,6 +417,7 @@ class BleDataFormatter {
       case '2A27': // Hardware Revision String
       case '2A28': // Software Revision String
       case '2A29': // Manufacturer Name String
+      case '058F4D90-36F5-484F-BF1B-9BD857605EA3': // Name Change (custom Forma)
         return true;
       default:
         return false;
@@ -315,9 +428,12 @@ class BleDataFormatter {
   bool _isNumericCharacteristic(String uuid) {
     switch (uuid) {
       case 'SLEEPTIME': // Sleep Time - single byte (1-30)
-      case '12345678-1234-1234-1234-123456789AC5': // Training Mode Control - single byte (0, 1)
+      case 'C8770637-1739-4677-B3AA-CA4BF61608A7': // Training Mode Control - single byte (0, 1)
       case '2A19': // Battery Level - single byte (0-100)
       case '2A01': // Appearance - 2 bytes
+      case 'AB27449B-448E-44FD-B587-624890F82B16': // Sleep Time (custom Forma) - single byte (1-30)
+      case '1D8798DA-5748-4B87-AE2C-02743C2935F1': // Calibration Command - binary packet
+      case '12B92911-F3D2-4F6F-B23F-406215986291': // Calibration Status - single byte
         return true;
       default:
         return false;

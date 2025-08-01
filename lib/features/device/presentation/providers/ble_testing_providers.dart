@@ -6,6 +6,7 @@ import '../../domain/repositories/ble_testing_repository.dart';
 import '../../domain/usecases/initialize_ble_testing_usecase.dart';
 import '../../domain/usecases/read_ble_characteristic_usecase.dart';
 import '../../domain/usecases/write_ble_characteristic_usecase.dart';
+import '../../domain/usecases/write_ble_characteristic_bytes_usecase.dart';
 import '../../domain/usecases/get_ble_characteristics_usecase.dart';
 import '../../domain/usecases/discover_ble_characteristics_usecase.dart';
 
@@ -43,6 +44,12 @@ ReadBleCharacteristicUseCase readBleCharacteristicUseCase(Ref ref) {
 WriteBleCharacteristicUseCase writeBleCharacteristicUseCase(Ref ref) {
   final repository = ref.watch(bleTestingRepositoryProvider);
   return WriteBleCharacteristicUseCase(repository);
+}
+
+@riverpod
+WriteBleCharacteristicBytesUseCase writeBleCharacteristicBytesUseCase(Ref ref) {
+  final repository = ref.watch(bleTestingRepositoryProvider);
+  return WriteBleCharacteristicBytesUseCase(repository);
 }
 
 @riverpod

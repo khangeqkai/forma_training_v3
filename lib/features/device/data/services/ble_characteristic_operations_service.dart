@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import '../../domain/entities/ble_testing_state.dart';
 import 'ble_connection_service.dart';
 import 'ble_data_formatter.dart';
@@ -70,6 +71,38 @@ class BleCharacteristicOperationsService {
 
       final data = _dataFormatter.parseWriteValue(uuid, value);
       await characteristic.write(data);
+
+      return BleOperationResult.success(uuid: uuid);
+    } catch (e) {
+      return BleOperationResult.error(
+        uuid: uuid,
+        message: e.toString(),
+      );
+    }
+  }
+
+  /// Write byte array to a characteristic by UUID
+  Future<BleOperationResult> writeCharacteristicBytes(
+      String uuid, Uint8List bytes) async {
+    if (!_connectionService.isConnected) {
+      return BleOperationResult.error(
+        uuid: uuid,
+        message: 'Device is not connected',
+      );
+    }
+
+    try {
+      final characteristic = _connectionService.getCharacteristic(uuid);
+      if (characteristic == null) {
+        throw Exception('Characteristic $uuid not found on device');
+      }
+
+      if (!characteristic.properties.write &&
+          !characteristic.properties.writeWithoutResponse) {
+        throw Exception('Characteristic $uuid does not support writing');
+      }
+
+      await characteristic.write(bytes);
 
       return BleOperationResult.success(uuid: uuid);
     } catch (e) {

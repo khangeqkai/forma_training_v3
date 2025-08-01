@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import '../../domain/entities/ble_testing_state.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../../domain/entities/calibration_entity.dart';
@@ -40,6 +41,12 @@ class BleTestingDataSource {
   Future<BleOperationResult> writeCharacteristic(
       String uuid, String value) async {
     return _operationsService.writeCharacteristic(uuid, value);
+  }
+
+  /// Write byte array to a characteristic by UUID
+  Future<BleOperationResult> writeCharacteristicBytes(
+      String uuid, Uint8List bytes) async {
+    return _operationsService.writeCharacteristicBytes(uuid, bytes);
   }
 
   /// Get all known characteristics and their capabilities

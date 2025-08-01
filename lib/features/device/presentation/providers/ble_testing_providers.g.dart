@@ -102,6 +102,26 @@ final writeBleCharacteristicUseCaseProvider =
 // ignore: unused_element
 typedef WriteBleCharacteristicUseCaseRef
     = AutoDisposeProviderRef<WriteBleCharacteristicUseCase>;
+String _$writeBleCharacteristicBytesUseCaseHash() =>
+    r'c4e6fcf83e50e19155ece6b5c28258899728a1d2';
+
+/// See also [writeBleCharacteristicBytesUseCase].
+@ProviderFor(writeBleCharacteristicBytesUseCase)
+final writeBleCharacteristicBytesUseCaseProvider =
+    AutoDisposeProvider<WriteBleCharacteristicBytesUseCase>.internal(
+  writeBleCharacteristicBytesUseCase,
+  name: r'writeBleCharacteristicBytesUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$writeBleCharacteristicBytesUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef WriteBleCharacteristicBytesUseCaseRef
+    = AutoDisposeProviderRef<WriteBleCharacteristicBytesUseCase>;
 String _$getBleCharacteristicsUseCaseHash() =>
     r'306b387b46806cc97798a2d84bb97e58b8c3fdc5';
 

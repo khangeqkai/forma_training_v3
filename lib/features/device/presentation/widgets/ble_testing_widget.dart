@@ -5,7 +5,7 @@ import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
 import 'ble_testing_header_widget.dart';
 import 'ble_service_section_widget.dart';
-import 'ble_discovered_characteristics_widget.dart';
+import 'ble_configuration_controls_widget.dart';
 
 class BleTestingWidget extends ConsumerWidget {
   const BleTestingWidget({super.key});
@@ -121,10 +121,10 @@ class BleTestingWidget extends ConsumerWidget {
 
             const SizedBox(height: 16),
 
-            // Dynamically Discovered Characteristics Section
-            if (testingState.discoveredCharacteristics.isNotEmpty)
-              BleDiscoveredCharacteristicsWidget(
-                  hasConnectedDevice: hasConnectedDevice),
+            // Configuration Controls Section
+            BleConfigurationControlsWidget(
+              hasConnectedDevice: hasConnectedDevice,
+            ),
           ],
         ),
       ),

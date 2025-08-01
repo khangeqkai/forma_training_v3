@@ -46,6 +46,16 @@ class BleConstants {
   /// Fair signal strength threshold
   static const int fairSignalThreshold = -85;
 
+  // Standard BLE Service UUIDs
+  /// Battery Service (0x180F)
+  static const String batteryServiceUuid = "180F";
+  
+  /// Device Information Service (0x180A) 
+  static const String deviceInformationServiceUuid = "180A";
+  
+  /// Custom Service (FormaDueV3)
+  static const String customServiceUuid = "72d06610-1ea5-4ec7-8691-959b38283571";
+
   // Standard BLE characteristic UUIDs
   static const String batteryLevelUuid = "2A19";
   static const String deviceNameUuid = "2A00";
@@ -61,26 +71,31 @@ class BleConstants {
   static const String pnpIdUuid = "2A50";
 
   /// Custom device management characteristic UUIDs
-  static const String nameChangeUuid = "12345678-1234-1234-1234-123456789ABD";
-  static const String sleepTimeUuid = "12345678-1234-1234-1234-123456789ABE";
+  static const String nameChangeUuid = "058f4d90-36f5-484f-bf1b-9bd857605ea3";
+  static const String sleepTimeUuid = "ab27449b-448e-44fd-b587-624890f82b16";
 
   /// Training mode characteristic UUIDs
   static const String trainingModeControlUuid =
-      "12345678-1234-1234-1234-123456789AC5";
+      "c8770637-1739-4677-b3aa-ca4bf61608a7";
   static const String trainingDataStreamUuid =
-      "12345678-1234-1234-1234-123456789AC6";
+      "00767e89-b02b-487f-b636-9ccbd1e6acac";
 
   /// Calibration characteristic UUIDs
   static const String calibrationCommandUuid =
-      "12345678-1234-1234-1234-123456789AC7";
+      "1d8798da-5748-4b87-ae2c-02743c2935f1";
   static const String calibrationStatusUuid =
-      "12345678-1234-1234-1234-123456789AC8";
+      "12b92911-f3d2-4f6f-b23f-406215986291";
   static const String calibrationDataUuid =
-      "12345678-1234-1234-1234-123456789AC9";
+      "48c99f3c-833a-4148-8cff-6938fc08a8f3";
 
-  /// Gesture detection characteristic UUID
+  /// Configuration characteristic UUIDs
+  /// Gesture detection configuration
   static const String gestureConfigUuid =
-      "12345678-1234-1234-1234-123456789ACA";
+      "66e178e3-58d6-4253-a75b-30a754b1f431";
+  
+  /// Hall sensor configuration
+  static const String hallSensorConfigUuid =
+      "b6101851-e548-40bc-8ee0-ba6f4a8ae545";
 
   // Timeout Utilities
   /// Calculate retry delay with exponential backoff
@@ -108,7 +123,7 @@ class BleConstants {
       6; // IEEE 754 float (4 bytes) + gesture state (1 byte) + hall sensor state (1 byte)
   static const double trainingDataMinValue = 0.0;
   static const double trainingDataMaxValue = 150.0;
-  static const int trainingDataFrequency = 67; // Hz (updated from API spec)
+  static const int trainingDataFrequency = 60; // Hz (per ble_characteristics.md spec)
 
   /// Training session limits
   static const int maxTrainingDataPoints =
