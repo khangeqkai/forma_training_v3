@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/training_session_entity.dart';
 import '../controllers/device_controller.dart';
 import '../controllers/training_mode_controller.dart';
 import 'training_connection_header_widget.dart';
@@ -9,7 +8,6 @@ import 'training_status_widget.dart';
 import 'training_data_display_widget.dart';
 import 'gesture_visualization_widget.dart';
 import 'hall_sensor_visualization_widget.dart';
-import 'training_statistics_widget.dart';
 import 'no_device_warning_widget.dart';
 
 class TrainingTestWidget extends ConsumerWidget {
@@ -95,11 +93,7 @@ class TrainingTestWidget extends ConsumerWidget {
               const SizedBox(height: 16),
             ],
 
-            // Training Statistics
-            if (trainingState.currentSession != null &&
-                trainingState.currentSession!.hasData) ...[
-              TrainingStatisticsWidget(trainingState: trainingState),
-            ],
+
           ],
         ),
       ),

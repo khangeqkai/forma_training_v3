@@ -18,7 +18,6 @@ class GestureVisualizationWidget extends StatelessWidget {
     final lastGestureTime = session.lastGestureTime;
     final gestureRate = session.currentGestureRate;
     final totalGestures = session.totalGestureEvents;
-    final recentEvents = trainingState.recentGestureEvents;
 
     return Card(
       child: Padding(
@@ -127,61 +126,7 @@ class GestureVisualizationWidget extends StatelessWidget {
               ),
             ],
 
-            // Recent gesture events timeline
-            if (recentEvents.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(
-                'Recent Gesture Events',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                height: 60,
-                width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: _buildGestureTimeline(context, recentEvents),
-              ),
-            ],
 
-            // Gesture detection help
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer
-                    .withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Perform flip gestures (rapid rotation) to test detection. '
-                      'Minimum 1800°/sec rotation required.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
@@ -223,55 +168,6 @@ class GestureVisualizationWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildGestureTimeline(BuildContext context, List<DateTime> events) {
-    if (events.isEmpty) {
-      return Center(
-        child: Text(
-          'No recent gestures',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      );
-    }
-
-    final now = DateTime.now();
-
-    return ListView.builder(
-      scrollDirection: Axis.horizontal,
-      reverse: true, // Show most recent first
-      itemCount: events.length,
-      itemBuilder: (context, index) {
-        final event = events[events.length - 1 - index]; // Reverse order
-        final secondsAgo = now.difference(event).inSeconds;
-
-        return Container(
-          margin: const EdgeInsets.only(right: 4),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${secondsAgo}s',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 10,
-                    ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   String _formatTime(DateTime dateTime) {
     return '${dateTime.hour.toString().padLeft(2, '0')}:'
