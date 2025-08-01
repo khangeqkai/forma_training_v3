@@ -16,6 +16,8 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(0) double currentValue,
     @Default(0) double minValue,
     @Default(0) double maxValue,
+    @Default(0) double leftMaxValue,
+    @Default(0) double rightMaxValue,
     @Default(0) double averageValue,
     @Default(0) int totalSamples,
     @Default(0) int currentGestureState,
@@ -50,6 +52,7 @@ class TrainingModeState with _$TrainingModeState {
     @Default(0) int currentGestureState,
     @Default([]) List<DateTime> recentGestureEvents,
     @Default(0x00) int currentHallSensorState,
+    @Default(HandSelection.none) HandSelection selectedHand,
     String? errorMessage,
     DateTime? lastDataReceived,
   }) = _TrainingModeState;
@@ -62,6 +65,12 @@ enum TrainingSessionStatus {
   stopping,
   completed,
   error,
+}
+
+enum HandSelection {
+  none,
+  left,
+  right,
 }
 
 /// Extension methods for TrainingSessionEntity business logic

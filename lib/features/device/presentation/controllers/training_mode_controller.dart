@@ -186,10 +186,13 @@ class TrainingModeController extends _$TrainingModeController {
           DateTime.now(),
         );
 
+        // Update L/R max values based on selected hand
+        final finalSession = _updateHandMaxValues(updatedSession);
+
         state = state.copyWith(
-          currentSession: updatedSession,
-          lastGestureState: updatedSession.currentGestureState, // Use the gesture state from this packet as the "last" for next packet
-          currentGestureState: updatedSession.currentGestureState,
+          currentSession: finalSession,
+          lastGestureState: finalSession.currentGestureState, // Use the gesture state from this packet as the "last" for next packet
+          currentGestureState: finalSession.currentGestureState,
           currentHallSensorState: hallSensorState,
           recentGestureEvents: recentGestureEvents,
           lastDataReceived: DateTime.now(),
@@ -202,6 +205,25 @@ class TrainingModeController extends _$TrainingModeController {
         );
       }
     }
+  }
+
+  /// Update L/R max values based on selected hand and current value
+  TrainingSessionEntity _updateHandMaxValues(TrainingSessionEntity session) {
+    final selectedHand = state.selectedHand;
+    final currentValue = session.currentValue;
+    
+    // Only update max values if a hand is selected
+    if (selectedHand == HandSelection.left) {
+      if (currentValue > session.leftMaxValue) {
+        return session.copyWith(leftMaxValue: currentValue);
+      }
+    } else if (selectedHand == HandSelection.right) {
+      if (currentValue > session.rightMaxValue) {
+        return session.copyWith(rightMaxValue: currentValue);
+      }
+    }
+    
+    return session;
   }
 
   /// Ensure device is ready for training
@@ -254,5 +276,36 @@ class TrainingModeController extends _$TrainingModeController {
   /// Get training session statistics
   TrainingSessionStats? getSessionStats() {
     return _sessionController.getSessionStats(state.currentSession);
+  }
+
+  /// Select which hand for max pull tracking
+  void selectHand(HandSelection hand) {
+    state = state.copyWith(selectedHand: hand);
+  }
+
+  /// Update max values for specific hand
+  void updateHandMaxValue(HandSelection hand, double value) {
+    final currentSession = state.currentSession;
+    if (currentSession == null) return;
+
+    final updatedSession = hand == HandSelection.left
+        ? currentSession.copyWith(leftMaxValue: value)
+        : hand == HandSelection.right
+        ? currentSession.copyWith(rightMaxValue: value)
+        : currentSession;
+
+    state = state.copyWith(currentSession: updatedSession);
+  }
+
+  /// Get max value for specific hand
+  double getHandMaxValue(HandSelection hand) {
+    final currentSession = state.currentSession;
+    if (currentSession == null) return 0.0;
+
+    return hand == HandSelection.left
+        ? currentSession.leftMaxValue
+        : hand == HandSelection.right
+        ? currentSession.rightMaxValue
+        : 0.0;
   }
 }

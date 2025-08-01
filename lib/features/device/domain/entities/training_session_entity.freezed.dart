@@ -26,6 +26,8 @@ mixin _$TrainingSessionEntity {
   double get currentValue => throw _privateConstructorUsedError;
   double get minValue => throw _privateConstructorUsedError;
   double get maxValue => throw _privateConstructorUsedError;
+  double get leftMaxValue => throw _privateConstructorUsedError;
+  double get rightMaxValue => throw _privateConstructorUsedError;
   double get averageValue => throw _privateConstructorUsedError;
   int get totalSamples => throw _privateConstructorUsedError;
   int get currentGestureState => throw _privateConstructorUsedError;
@@ -57,6 +59,8 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       double currentValue,
       double minValue,
       double maxValue,
+      double leftMaxValue,
+      double rightMaxValue,
       double averageValue,
       int totalSamples,
       int currentGestureState,
@@ -91,6 +95,8 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? currentValue = null,
     Object? minValue = null,
     Object? maxValue = null,
+    Object? leftMaxValue = null,
+    Object? rightMaxValue = null,
     Object? averageValue = null,
     Object? totalSamples = null,
     Object? currentGestureState = null,
@@ -135,6 +141,14 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
       maxValue: null == maxValue
           ? _value.maxValue
           : maxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      leftMaxValue: null == leftMaxValue
+          ? _value.leftMaxValue
+          : leftMaxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      rightMaxValue: null == rightMaxValue
+          ? _value.rightMaxValue
+          : rightMaxValue // ignore: cast_nullable_to_non_nullable
               as double,
       averageValue: null == averageValue
           ? _value.averageValue
@@ -187,6 +201,8 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       double currentValue,
       double minValue,
       double maxValue,
+      double leftMaxValue,
+      double rightMaxValue,
       double averageValue,
       int totalSamples,
       int currentGestureState,
@@ -219,6 +235,8 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? currentValue = null,
     Object? minValue = null,
     Object? maxValue = null,
+    Object? leftMaxValue = null,
+    Object? rightMaxValue = null,
     Object? averageValue = null,
     Object? totalSamples = null,
     Object? currentGestureState = null,
@@ -263,6 +281,14 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
       maxValue: null == maxValue
           ? _value.maxValue
           : maxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      leftMaxValue: null == leftMaxValue
+          ? _value.leftMaxValue
+          : leftMaxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      rightMaxValue: null == rightMaxValue
+          ? _value.rightMaxValue
+          : rightMaxValue // ignore: cast_nullable_to_non_nullable
               as double,
       averageValue: null == averageValue
           ? _value.averageValue
@@ -309,6 +335,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.currentValue = 0,
       this.minValue = 0,
       this.maxValue = 0,
+      this.leftMaxValue = 0,
+      this.rightMaxValue = 0,
       this.averageValue = 0,
       this.totalSamples = 0,
       this.currentGestureState = 0,
@@ -350,6 +378,12 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   final double maxValue;
   @override
   @JsonKey()
+  final double leftMaxValue;
+  @override
+  @JsonKey()
+  final double rightMaxValue;
+  @override
+  @JsonKey()
   final double averageValue;
   @override
   @JsonKey()
@@ -377,7 +411,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, errorMessage: $errorMessage)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, errorMessage: $errorMessage)';
   }
 
   @override
@@ -401,6 +435,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.minValue == minValue) &&
             (identical(other.maxValue, maxValue) ||
                 other.maxValue == maxValue) &&
+            (identical(other.leftMaxValue, leftMaxValue) ||
+                other.leftMaxValue == leftMaxValue) &&
+            (identical(other.rightMaxValue, rightMaxValue) ||
+                other.rightMaxValue == rightMaxValue) &&
             (identical(other.averageValue, averageValue) ||
                 other.averageValue == averageValue) &&
             (identical(other.totalSamples, totalSamples) ||
@@ -429,6 +467,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       currentValue,
       minValue,
       maxValue,
+      leftMaxValue,
+      rightMaxValue,
       averageValue,
       totalSamples,
       currentGestureState,
@@ -458,6 +498,8 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final double currentValue,
       final double minValue,
       final double maxValue,
+      final double leftMaxValue,
+      final double rightMaxValue,
       final double averageValue,
       final int totalSamples,
       final int currentGestureState,
@@ -484,6 +526,10 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   double get minValue;
   @override
   double get maxValue;
+  @override
+  double get leftMaxValue;
+  @override
+  double get rightMaxValue;
   @override
   double get averageValue;
   @override
@@ -717,6 +763,7 @@ mixin _$TrainingModeState {
   int get currentGestureState => throw _privateConstructorUsedError;
   List<DateTime> get recentGestureEvents => throw _privateConstructorUsedError;
   int get currentHallSensorState => throw _privateConstructorUsedError;
+  HandSelection get selectedHand => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
 
@@ -745,6 +792,7 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       int currentGestureState,
       List<DateTime> recentGestureEvents,
       int currentHallSensorState,
+      HandSelection selectedHand,
       String? errorMessage,
       DateTime? lastDataReceived});
 
@@ -777,6 +825,7 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? currentGestureState = null,
     Object? recentGestureEvents = null,
     Object? currentHallSensorState = null,
+    Object? selectedHand = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
   }) {
@@ -825,6 +874,10 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.currentHallSensorState
           : currentHallSensorState // ignore: cast_nullable_to_non_nullable
               as int,
+      selectedHand: null == selectedHand
+          ? _value.selectedHand
+          : selectedHand // ignore: cast_nullable_to_non_nullable
+              as HandSelection,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -872,6 +925,7 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       int currentGestureState,
       List<DateTime> recentGestureEvents,
       int currentHallSensorState,
+      HandSelection selectedHand,
       String? errorMessage,
       DateTime? lastDataReceived});
 
@@ -903,6 +957,7 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? currentGestureState = null,
     Object? recentGestureEvents = null,
     Object? currentHallSensorState = null,
+    Object? selectedHand = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
   }) {
@@ -951,6 +1006,10 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.currentHallSensorState
           : currentHallSensorState // ignore: cast_nullable_to_non_nullable
               as int,
+      selectedHand: null == selectedHand
+          ? _value.selectedHand
+          : selectedHand // ignore: cast_nullable_to_non_nullable
+              as HandSelection,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -978,6 +1037,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.currentGestureState = 0,
       final List<DateTime> recentGestureEvents = const [],
       this.currentHallSensorState = 0x00,
+      this.selectedHand = HandSelection.none,
       this.errorMessage,
       this.lastDataReceived})
       : _recentDataBuffer = recentDataBuffer,
@@ -1030,13 +1090,16 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @JsonKey()
   final int currentHallSensorState;
   @override
+  @JsonKey()
+  final HandSelection selectedHand;
+  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
   }
 
   @override
@@ -1066,6 +1129,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 .equals(other._recentGestureEvents, _recentGestureEvents) &&
             (identical(other.currentHallSensorState, currentHallSensorState) ||
                 other.currentHallSensorState == currentHallSensorState) &&
+            (identical(other.selectedHand, selectedHand) ||
+                other.selectedHand == selectedHand) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -1086,6 +1151,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       currentGestureState,
       const DeepCollectionEquality().hash(_recentGestureEvents),
       currentHallSensorState,
+      selectedHand,
       errorMessage,
       lastDataReceived);
 
@@ -1112,6 +1178,7 @@ abstract class _TrainingModeState implements TrainingModeState {
       final int currentGestureState,
       final List<DateTime> recentGestureEvents,
       final int currentHallSensorState,
+      final HandSelection selectedHand,
       final String? errorMessage,
       final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
 
@@ -1137,6 +1204,8 @@ abstract class _TrainingModeState implements TrainingModeState {
   List<DateTime> get recentGestureEvents;
   @override
   int get currentHallSensorState;
+  @override
+  HandSelection get selectedHand;
   @override
   String? get errorMessage;
   @override
