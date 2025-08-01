@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 
