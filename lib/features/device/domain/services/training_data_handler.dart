@@ -11,6 +11,12 @@ class TrainingDataHandler {
   int _processedDataCount = 0;
   DateTime? _lastSummaryLogTime;
   
+  // Effort calculation tracking (0.1 second intervals)
+  List<double> _currentIntervalReadings = [];
+  DateTime? _currentIntervalStart;
+  double _leftEffortTotal = 0.0;
+  double _rightEffortTotal = 0.0;
+  
   // Summary tracking for 10-second intervals
   int _summaryDataCount = 0;
   int _summaryErrorCount = 0;
@@ -25,6 +31,7 @@ class TrainingDataHandler {
     TrainingSessionEntity? currentSession,
     bool isTrainingActive,
     int lastGestureState,
+    HandSelection selectedHand,
   ) {
 
     _processedDataCount++;
@@ -38,7 +45,7 @@ class TrainingDataHandler {
     }
 
     try {
-      final float = processedData['hall_sensor'] as double;
+      final float = (processedData['hall_sensor'] as double) * 10.0; // 10x multiplier for testing
       final gestureState = processedData['gesture_state'] as int;
       final buttonState = processedData['button_state'] as int;
       final hallSensorState =
@@ -104,7 +111,7 @@ class TrainingDataHandler {
       // Update current session if active
       if (currentSession != null && isTrainingActive) {
         final updatedSession = _updateSession(currentSession, float, gestureState,
-            gestureEdgeDetected, hallSensorState);
+            gestureEdgeDetected, hallSensorState, selectedHand);
         return (updatedSession, hallSensorState);
       }
 
@@ -122,8 +129,44 @@ class TrainingDataHandler {
     int gestureState,
     bool gestureEdgeDetected,
     int hallSensorState,
+    HandSelection selectedHand,
   ) {
     final timestamp = DateTime.now();
+    
+    // Effort calculation logic - only count if selected hand is not none
+    if (selectedHand != HandSelection.none) {
+      _currentIntervalStart ??= timestamp;
+      
+      // Add current reading to the interval's accumulator
+      _currentIntervalReadings.add(value);
+      
+      // Check if 0.1 second (100ms) has passed
+      if (timestamp.difference(_currentIntervalStart!).inMilliseconds >= 100) {
+        // Calculate average for this 0.1 second interval
+        if (_currentIntervalReadings.isNotEmpty) {
+          final intervalAverage = _currentIntervalReadings.reduce((a, b) => a + b) / _currentIntervalReadings.length;
+          
+          // Only add to effort if average > 5kg
+          // Scale by 0.1 since we're measuring 0.1 second intervals instead of full seconds
+          if (intervalAverage > 5.0) {
+            final effortContribution = intervalAverage * 0.1; // 0.1 second worth of effort
+            
+            if (selectedHand == HandSelection.left) {
+              _leftEffortTotal += effortContribution;
+            } else if (selectedHand == HandSelection.right) {
+              _rightEffortTotal += effortContribution;
+            }
+            
+            debugPrint('🔥 [Effort] Added ${effortContribution.toStringAsFixed(2)}kg (${intervalAverage.toStringAsFixed(1)}kg*0.1s) to ${selectedHand.name} hand. Total: L=${_leftEffortTotal.toStringAsFixed(1)}, R=${_rightEffortTotal.toStringAsFixed(1)}');
+          }
+        }
+        
+        // Reset for next 0.1 second interval
+        _currentIntervalReadings.clear();
+        _currentIntervalStart = timestamp;
+      }
+    }
+    
     final dataPoint = TrainingDataPointEntity(
       value: value,
       timestamp: timestamp,
@@ -167,6 +210,8 @@ class TrainingDataHandler {
       lastGestureTime: lastGestureTime,
       totalSamples: session.totalSamples + 1,
       status: TrainingSessionStatus.active,
+      leftEffortTotal: _leftEffortTotal,
+      rightEffortTotal: _rightEffortTotal,
     );
   }
 
@@ -189,7 +234,7 @@ class TrainingDataHandler {
   /// Clear data buffer
   void clearDataBuffer() {
     debugPrint(
-        '🔧 [DataHandler] Clearing data buffer - Had ${_dataBuffer.length} points, Processed: $_processedDataCount total');
+        '🔧 [DataHandler] Clearing data buffer - Had ${_dataBuffer.length} points, Processed: $_processedDataCount total, Effort L=${_leftEffortTotal.toStringAsFixed(1)}, R=${_rightEffortTotal.toStringAsFixed(1)}');
     _dataBuffer.clear();
     _processedDataCount = 0;
     _lastSummaryLogTime = null;
@@ -199,5 +244,11 @@ class TrainingDataHandler {
     _summaryGestureCount = 0;
     _summaryMinValue = double.infinity;
     _summaryMaxValue = double.negativeInfinity;
+    
+    // Reset effort tracking
+    _currentIntervalReadings.clear();
+    _currentIntervalStart = null;
+    _leftEffortTotal = 0.0;
+    _rightEffortTotal = 0.0;
   }
 }

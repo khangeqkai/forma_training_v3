@@ -18,6 +18,8 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(0) double maxValue,
     @Default(0) double leftMaxValue,
     @Default(0) double rightMaxValue,
+    @Default(0) double leftEffortTotal,
+    @Default(0) double rightEffortTotal,
     @Default(0) double averageValue,
     @Default(0) int totalSamples,
     @Default(0) int currentGestureState,

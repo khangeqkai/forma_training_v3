@@ -28,6 +28,8 @@ mixin _$TrainingSessionEntity {
   double get maxValue => throw _privateConstructorUsedError;
   double get leftMaxValue => throw _privateConstructorUsedError;
   double get rightMaxValue => throw _privateConstructorUsedError;
+  double get leftEffortTotal => throw _privateConstructorUsedError;
+  double get rightEffortTotal => throw _privateConstructorUsedError;
   double get averageValue => throw _privateConstructorUsedError;
   int get totalSamples => throw _privateConstructorUsedError;
   int get currentGestureState => throw _privateConstructorUsedError;
@@ -61,6 +63,8 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       double maxValue,
       double leftMaxValue,
       double rightMaxValue,
+      double leftEffortTotal,
+      double rightEffortTotal,
       double averageValue,
       int totalSamples,
       int currentGestureState,
@@ -97,6 +101,8 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? maxValue = null,
     Object? leftMaxValue = null,
     Object? rightMaxValue = null,
+    Object? leftEffortTotal = null,
+    Object? rightEffortTotal = null,
     Object? averageValue = null,
     Object? totalSamples = null,
     Object? currentGestureState = null,
@@ -149,6 +155,14 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
       rightMaxValue: null == rightMaxValue
           ? _value.rightMaxValue
           : rightMaxValue // ignore: cast_nullable_to_non_nullable
+              as double,
+      leftEffortTotal: null == leftEffortTotal
+          ? _value.leftEffortTotal
+          : leftEffortTotal // ignore: cast_nullable_to_non_nullable
+              as double,
+      rightEffortTotal: null == rightEffortTotal
+          ? _value.rightEffortTotal
+          : rightEffortTotal // ignore: cast_nullable_to_non_nullable
               as double,
       averageValue: null == averageValue
           ? _value.averageValue
@@ -203,6 +217,8 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       double maxValue,
       double leftMaxValue,
       double rightMaxValue,
+      double leftEffortTotal,
+      double rightEffortTotal,
       double averageValue,
       int totalSamples,
       int currentGestureState,
@@ -237,6 +253,8 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? maxValue = null,
     Object? leftMaxValue = null,
     Object? rightMaxValue = null,
+    Object? leftEffortTotal = null,
+    Object? rightEffortTotal = null,
     Object? averageValue = null,
     Object? totalSamples = null,
     Object? currentGestureState = null,
@@ -290,6 +308,14 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.rightMaxValue
           : rightMaxValue // ignore: cast_nullable_to_non_nullable
               as double,
+      leftEffortTotal: null == leftEffortTotal
+          ? _value.leftEffortTotal
+          : leftEffortTotal // ignore: cast_nullable_to_non_nullable
+              as double,
+      rightEffortTotal: null == rightEffortTotal
+          ? _value.rightEffortTotal
+          : rightEffortTotal // ignore: cast_nullable_to_non_nullable
+              as double,
       averageValue: null == averageValue
           ? _value.averageValue
           : averageValue // ignore: cast_nullable_to_non_nullable
@@ -337,6 +363,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.maxValue = 0,
       this.leftMaxValue = 0,
       this.rightMaxValue = 0,
+      this.leftEffortTotal = 0,
+      this.rightEffortTotal = 0,
       this.averageValue = 0,
       this.totalSamples = 0,
       this.currentGestureState = 0,
@@ -384,6 +412,12 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   final double rightMaxValue;
   @override
   @JsonKey()
+  final double leftEffortTotal;
+  @override
+  @JsonKey()
+  final double rightEffortTotal;
+  @override
+  @JsonKey()
   final double averageValue;
   @override
   @JsonKey()
@@ -411,7 +445,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, errorMessage: $errorMessage)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, errorMessage: $errorMessage)';
   }
 
   @override
@@ -439,6 +473,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.leftMaxValue == leftMaxValue) &&
             (identical(other.rightMaxValue, rightMaxValue) ||
                 other.rightMaxValue == rightMaxValue) &&
+            (identical(other.leftEffortTotal, leftEffortTotal) ||
+                other.leftEffortTotal == leftEffortTotal) &&
+            (identical(other.rightEffortTotal, rightEffortTotal) ||
+                other.rightEffortTotal == rightEffortTotal) &&
             (identical(other.averageValue, averageValue) ||
                 other.averageValue == averageValue) &&
             (identical(other.totalSamples, totalSamples) ||
@@ -456,26 +494,29 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      sessionId,
-      deviceId,
-      startTime,
-      endTime,
-      status,
-      const DeepCollectionEquality().hash(_dataPoints),
-      currentValue,
-      minValue,
-      maxValue,
-      leftMaxValue,
-      rightMaxValue,
-      averageValue,
-      totalSamples,
-      currentGestureState,
-      totalGestureEvents,
-      const DeepCollectionEquality().hash(_gestureEventTimes),
-      lastGestureTime,
-      errorMessage);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        sessionId,
+        deviceId,
+        startTime,
+        endTime,
+        status,
+        const DeepCollectionEquality().hash(_dataPoints),
+        currentValue,
+        minValue,
+        maxValue,
+        leftMaxValue,
+        rightMaxValue,
+        leftEffortTotal,
+        rightEffortTotal,
+        averageValue,
+        totalSamples,
+        currentGestureState,
+        totalGestureEvents,
+        const DeepCollectionEquality().hash(_gestureEventTimes),
+        lastGestureTime,
+        errorMessage
+      ]);
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -500,6 +541,8 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final double maxValue,
       final double leftMaxValue,
       final double rightMaxValue,
+      final double leftEffortTotal,
+      final double rightEffortTotal,
       final double averageValue,
       final int totalSamples,
       final int currentGestureState,
@@ -530,6 +573,10 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   double get leftMaxValue;
   @override
   double get rightMaxValue;
+  @override
+  double get leftEffortTotal;
+  @override
+  double get rightEffortTotal;
   @override
   double get averageValue;
   @override

@@ -171,6 +171,7 @@ class TrainingModeController extends _$TrainingModeController {
       state.currentSession,
       state.isTrainingActive,
       state.lastGestureState,
+      state.selectedHand,
     );
 
     if (result != null) {
