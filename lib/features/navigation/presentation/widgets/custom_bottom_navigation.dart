@@ -67,7 +67,7 @@ class CustomBottomNavigation extends StatelessWidget {
       icon: Icons.add,
       onPressed: () => onTabSelected(AppTab.add),
       isSelected: isSelected,
-      iconColor: colorScheme.onSurface,
+      iconColor: isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
       backgroundColor: colorScheme.surface,
     );
   }
@@ -145,7 +145,7 @@ class CustomBottomNavigation extends StatelessWidget {
       icon: Icons.calendar_month_outlined,
       onPressed: () => onTabSelected(AppTab.schedule),
       isSelected: isSelected,
-      iconColor: colorScheme.onSurface,
+      iconColor: isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
       backgroundColor: colorScheme.surface,
     );
   }
@@ -206,7 +206,7 @@ class CustomBottomNavigation extends StatelessWidget {
                     key: ValueKey('${tab.name}_$isSelected'),
                     size: iconSize,
                     color: isSelected
-                        ? colorScheme.onSurface
+                        ? colorScheme.secondaryContainer
                         : colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
@@ -267,7 +267,9 @@ class CustomBottomNavigation extends StatelessWidget {
                   child: Icon(
                     Icons.person,
                     size: profileIconSize,
-                    color: colorScheme.onSurface,
+                    color: isSelected
+                        ? colorScheme.secondaryContainer
+                        : colorScheme.onSurface,
                   ),
                 ),
               ),
