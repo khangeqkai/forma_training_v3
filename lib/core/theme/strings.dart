@@ -5,7 +5,7 @@ class AppStrings {
   // Training related strings
   static const String timeToTrain = 'Time to train.';
   static const String playground = 'Playground';
-  static const String maxPull = 'Max pull';
+  static const String maxPull = 'Max Pull';
   static const String protocols = 'Protocols';
   static const String training = 'Training';
   

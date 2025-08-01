@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
@@ -108,18 +109,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Container(
-          decoration: (widget.trainingType == 'playground' || widget.trainingType == 'max_pull')
-              ? BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Theme.of(context).colorScheme.inversePrimary, // Gradient start
-                      Theme.of(context).colorScheme.inverseSurface, // Gradient end
-                    ],
-                  ),
-                )
-              : null,
+          decoration: _getBackgroundDecoration(),
           child: Stack(
             children: [
               // Main content
@@ -318,9 +308,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Theme.of(context).colorScheme.surface.withValues(alpha: 0.0),
-                          Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
-                          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
+                          AppColors.maxPullGradient.withValues(alpha: 0.0),
+                          AppColors.maxPullGradient.withValues(alpha: 0.15),
+                          AppColors.maxPullGradient.withValues(alpha: 0.33),
                         ],
                         stops: const [0.0, 0.48, 1.0],
                       ),
@@ -355,7 +345,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     height: containerHeight,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20.0),
-                      color: Colors.transparent,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          AppColors.maxPullGradient.withValues(alpha: 0.0),
+                          AppColors.maxPullGradient.withValues(alpha: 0.15),
+                          AppColors.maxPullGradient.withValues(alpha: 0.33),
+                        ],
+                        stops: const [0.0, 0.48, 1.0],
+                      ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20.0),
@@ -379,6 +378,45 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                         ),
                       ),
                     ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        // Polygon SVG icon positioned in the middle of the gap between L container and KG container
+        Positioned(
+          top: (MediaQuery.of(context).size.height - 
+              MediaQuery.of(context).padding.top - 
+              MediaQuery.of(context).padding.bottom) / 3 - 
+              35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+              ResponsiveUtils.responsiveSpacing(context, 16.0) - // KG container top padding
+              ResponsiveUtils.responsiveSpacing(context, 178.0) - // L-R container height (same as L-R containers)
+              16 + // 16px gap between containers (same as L-R containers)
+              ResponsiveUtils.responsiveSpacing(context, 178.0) + // Add container height to move below L container
+              -2, // Move up 2px from the bottom of L container
+          left: 0,
+          right: 0,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final containerWidth = constraints.maxWidth / 2; // Same calculation as L container
+              final iconSize = ResponsiveUtils.responsiveIconSize(context, 14);
+              
+              return Row(
+                children: [
+                  // L container area - center the SVG within this area
+                  Container(
+                    width: containerWidth,
+                    alignment: Alignment.center,
+                    child: SvgPicture.asset(
+                      'assets/Icons/Polygon_3.svg',
+                      width: iconSize,
+                      height: iconSize,
+                    ),
+                  ),
+                  // R container area - empty space
+                  Container(
+                    width: containerWidth,
                   ),
                 ],
               );
@@ -463,6 +501,35 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         return Icons.repeat;
       default:
         return Icons.fitness_center;
+    }
+  }
+
+  BoxDecoration? _getBackgroundDecoration() {
+    switch (widget.trainingType) {
+      case 'playground':
+        return BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.inversePrimary, // Playground gradient start
+              Theme.of(context).colorScheme.inverseSurface, // Playground gradient end
+            ],
+          ),
+        );
+      case 'max_pull':
+        return BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.inversePrimary, // Gradient start
+              Theme.of(context).colorScheme.inverseSurface, // Gradient end
+            ],
+          ),
+        );
+      default:
+        return null;
     }
   }
 }
