@@ -7,9 +7,13 @@ import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/domain/entities/training_session_entity.dart';
 import '../widgets/real_time_force_chart.dart';
 import '../widgets/max_pull_widget.dart';
-import 'dart:ui'; // Added for ImageFilter
+import '../widgets/hand_selection_widget.dart';
+import '../widgets/training_title_overlay_widget.dart';
+import '../widgets/coming_soon_content_widget.dart';
+import '../utils/training_session_utils.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -30,8 +34,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   @override
   void initState() {
     super.initState();
-    // Start training mode for playground and max_pull after widget is built
-    if (widget.trainingType == 'playground' || widget.trainingType == 'max_pull') {
+    // Set default hand selection for max pull mode immediately
+    if (widget.trainingType == 'max_pull') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Set R as default selection for max pull mode
+        ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
+        _startTrainingMode();
+      });
+    } else if (widget.trainingType == 'playground') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _startTrainingMode();
       });
@@ -109,7 +119,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Container(
-          decoration: _getBackgroundDecoration(),
+          decoration: TrainingSessionUtils.getBackgroundDecoration(context, widget.trainingType),
           child: Stack(
             children: [
               // Main content
@@ -137,7 +147,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                                     context, AppSpacing.buttonSpace), // Space for back button
                               ),
                               child: Text(
-                                _getTrainingTitle(widget.trainingType),
+                                TrainingStrings.titles[widget.trainingType] ?? AppStrings.training,
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineSmall
@@ -159,7 +169,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
                             // Main content area
                             Expanded(
-                              child: _buildComingSoonContent(),
+                              child: ComingSoonContentWidget(trainingType: widget.trainingType),
                             ),
                           ],
                         ),
@@ -168,9 +178,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               // Standardized back button
               StandardizedBackButton(
                 onPressed: _handleBackNavigation,
-                iconColor: (widget.trainingType == 'playground' || widget.trainingType == 'max_pull')
-                    ? Theme.of(context).colorScheme.onInverseSurface
-                    : Theme.of(context).colorScheme.primary,
+                iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
               ),
             ],
           ),
@@ -185,7 +193,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
 
     // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = 3.0;
+    const lineThickness = AppSpacing.lineThickness;
     final adjustedPadding = backButtonVisualCenter + lineThickness;
 
     return Stack(
@@ -195,37 +203,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           padding: EdgeInsets.only(bottom: adjustedPadding),
           child: const RealTimeForceChart(),
         ),
-        // Title overlaid on top
-        Positioned(
-          top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-          left: 0,
-          right: 0,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.accessibility_new,
-                  color: Theme.of(context).colorScheme.onInverseSurface,
-                  size: ResponsiveUtils.responsiveIconSize(context, 28),
-                ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
-                Text(
-                  AppStrings.playgroundOverlay,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onInverseSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize:
-                            (ResponsiveUtils.isSmallMobile(context) ? 22 : 24) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                        height: 1.0,
-                      ),
-                ),
-              ],
-            ),
-          ),
+        // Title overlay
+        const TrainingTitleOverlayWidget(
+          title: AppStrings.playgroundOverlay,
+          icon: Icons.accessibility_new,
         ),
       ],
     );
@@ -237,7 +218,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
 
     // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = 3.0;
+    const lineThickness = AppSpacing.lineThickness;
     final adjustedPadding = backButtonVisualCenter + lineThickness;
 
     return Stack(
@@ -247,289 +228,117 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           padding: EdgeInsets.only(bottom: adjustedPadding),
           child: const MaxPullWidget(),
         ),
-        // Title overlaid on top
-        Positioned(
-          top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-          left: 0,
-          right: 0,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.timeline,
-                  color: Theme.of(context).colorScheme.onInverseSurface,
-                  size: ResponsiveUtils.responsiveIconSize(context, 28),
-                ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
-                Text(
-                  AppStrings.maxPull,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onInverseSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize:
-                            (ResponsiveUtils.isSmallMobile(context) ? 22 : 24) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                        height: 1.0,
-                      ),
-                ),
-              ],
-            ),
-          ),
+        // Title overlay
+        const TrainingTitleOverlayWidget(
+          title: AppStrings.maxPull,
+          icon: Icons.timeline,
         ),
-        // L-R Containers positioned above KG reading
+        // L-R Containers positioned above KG reading - only show when KG data is available
         Positioned(
           top: (MediaQuery.of(context).size.height - 
               MediaQuery.of(context).padding.top - 
               MediaQuery.of(context).padding.bottom) / 3 - 
               35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
-              ResponsiveUtils.responsiveSpacing(context, 16.0) - // KG container top padding
-              ResponsiveUtils.responsiveSpacing(context, 178.0) - // L-R container height
-              16, // 16px gap between containers
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) - // KG container top padding
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // L-R container height
+              AppSpacing.md, // Gap between containers
           left: 0,
           right: 0,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Calculate half width of the available space (matching KG container)
-              final containerWidth = constraints.maxWidth / 2;
-              final containerHeight = ResponsiveUtils.responsiveSpacing(context, 178.0);
-              
-              return Row(
-                children: [
-                  // Left Container (L) - Half width of KG container
-                  Container(
-                    width: containerWidth,
-                    height: containerHeight,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20.0),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.maxPullGradient.withValues(alpha: 0.0),
-                          AppColors.maxPullGradient.withValues(alpha: 0.15),
-                          AppColors.maxPullGradient.withValues(alpha: 0.33),
-                        ],
-                        stops: const [0.0, 0.48, 1.0],
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20.0),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(20.0),
-                          ),
-                          padding: const EdgeInsets.only(left: 16.0, top: 8.0),
-                          alignment: Alignment.topLeft,
-                          child: Text(
-                            'L',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onInverseSurface,
-                              fontSize: 50 * ResponsiveUtils.responsiveFontScale(context),
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+          child: const HandSelectionWidget(),
+        ),
+        // Polygon SVG icon positioned under the selected container but above KG container
+        Consumer(
+          builder: (context, ref, child) {
+            final trainingState = ref.watch(trainingModeControllerProvider);
+            final selectedHand = trainingState.selectedHand;
+            
+            // Only show polygon if KG data is available AND a hand is selected
+            if (trainingState.currentSession?.currentValue == null || selectedHand == HandSelection.none) {
+              return const SizedBox.shrink();
+            }
+            
+            return Positioned(
+              top: (MediaQuery.of(context).size.height - 
+                  MediaQuery.of(context).padding.top - 
+                  MediaQuery.of(context).padding.bottom) / 3 - 
+                  35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) - // KG container top padding
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // L-R container height
+                  AppSpacing.md + // Gap between containers
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Position at bottom of L/R container
+                  ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator), // Move up by polygon height to align bottom edge
+              left: 0,
+              right: 0,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final containerWidth = constraints.maxWidth / 2; // Same calculation as L container
+                  final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator);
                   
-                  // Right Container (R) - Half width of KG container
-                  Container(
-                    width: containerWidth,
-                    height: containerHeight,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20.0),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.maxPullGradient.withValues(alpha: 0.0),
-                          AppColors.maxPullGradient.withValues(alpha: 0.15),
-                          AppColors.maxPullGradient.withValues(alpha: 0.33),
-                        ],
-                        stops: const [0.0, 0.48, 1.0],
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20.0),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.0),
-                            borderRadius: BorderRadius.circular(20.0),
-                          ),
-                          padding: const EdgeInsets.only(right: 16.0, top: 8.0),
-                          alignment: Alignment.topRight,
-                          child: Text(
-                            'R',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onInverseSurface,
-                              fontSize: 50 * ResponsiveUtils.responsiveFontScale(context),
-                              fontWeight: FontWeight.w400,
-                            ),
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    child: Row(
+                      children: [
+                        // L container area - show SVG only if left is selected
+                        Container(
+                          width: containerWidth,
+                          alignment: Alignment.center,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            transitionBuilder: (Widget child, Animation<double> animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: animation,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: selectedHand == HandSelection.left
+                                ? SvgPicture.asset(
+                                    'assets/Icons/Polygon_3.svg',
+                                    key: const ValueKey('left_polygon'),
+                                    width: iconSize,
+                                    height: iconSize,
+                                  )
+                                : const SizedBox.shrink(),
                           ),
                         ),
-                      ),
+                        // R container area - show SVG only if right is selected
+                        Container(
+                          width: containerWidth,
+                          alignment: Alignment.center,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            transitionBuilder: (Widget child, Animation<double> animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: animation,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: selectedHand == HandSelection.right
+                                ? SvgPicture.asset(
+                                    'assets/Icons/Polygon_3.svg',
+                                    key: const ValueKey('right_polygon'),
+                                    width: iconSize,
+                                    height: iconSize,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-        // Polygon SVG icon positioned in the middle of the gap between L container and KG container
-        Positioned(
-          top: (MediaQuery.of(context).size.height - 
-              MediaQuery.of(context).padding.top - 
-              MediaQuery.of(context).padding.bottom) / 3 - 
-              35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
-              ResponsiveUtils.responsiveSpacing(context, 16.0) - // KG container top padding
-              ResponsiveUtils.responsiveSpacing(context, 178.0) - // L-R container height (same as L-R containers)
-              16 + // 16px gap between containers (same as L-R containers)
-              ResponsiveUtils.responsiveSpacing(context, 178.0) + // Add container height to move below L container
-              -2, // Move up 2px from the bottom of L container
-          left: 0,
-          right: 0,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final containerWidth = constraints.maxWidth / 2; // Same calculation as L container
-              final iconSize = ResponsiveUtils.responsiveIconSize(context, 14);
-              
-              return Row(
-                children: [
-                  // L container area - center the SVG within this area
-                  Container(
-                    width: containerWidth,
-                    alignment: Alignment.center,
-                    child: SvgPicture.asset(
-                      'assets/Icons/Polygon_3.svg',
-                      width: iconSize,
-                      height: iconSize,
-                    ),
-                  ),
-                  // R container area - empty space
-                  Container(
-                    width: containerWidth,
-                  ),
-                ],
-              );
-            },
-          ),
+                  );
+                },
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
-  Widget _buildComingSoonContent() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Training type icon
-          Icon(
-            _getTrainingIcon(widget.trainingType),
-            size: ResponsiveUtils.responsiveIconSize(context, 80),
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-          ),
-          SizedBox(
-              height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-          // Training type title
-          Text(
-            _getTrainingTitle(widget.trainingType),
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-          ),
-          SizedBox(
-              height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Description
-          Text(
-            _getTrainingDescription(widget.trainingType),
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.8),
-                ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(
-              height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-
-          // Coming soon message
-          Text(
-            AppStrings.comingSoon,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.6),
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _getTrainingTitle(String trainingType) {
-    return TrainingStrings.titles[trainingType] ?? AppStrings.training;
-  }
-
-  String _getTrainingDescription(String trainingType) {
-    return TrainingStrings.descriptions[trainingType] ?? AppStrings.trainingSessionDescription;
-  }
-
-  IconData _getTrainingIcon(String trainingType) {
-    switch (trainingType) {
-      case 'playground':
-        return Icons.accessibility_new;
-      case 'max_pull':
-        return Icons.timeline;
-      case 'protocols':
-        return Icons.repeat;
-      default:
-        return Icons.fitness_center;
-    }
-  }
-
-  BoxDecoration? _getBackgroundDecoration() {
-    switch (widget.trainingType) {
-      case 'playground':
-        return BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.inversePrimary, // Playground gradient start
-              Theme.of(context).colorScheme.inverseSurface, // Playground gradient end
-            ],
-          ),
-        );
-      case 'max_pull':
-        return BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.inversePrimary, // Gradient start
-              Theme.of(context).colorScheme.inverseSurface, // Gradient end
-            ],
-          ),
-        );
-      default:
-        return null;
-    }
-  }
 }
