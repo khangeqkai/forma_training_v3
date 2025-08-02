@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/colors.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../../domain/entities/ble_testing_state.dart';
@@ -59,10 +61,18 @@ class _BleConfigurationControlsWidgetState
       }
     });
 
-    return Card(
-      child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: AppEdgeInsets.md,
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
@@ -172,6 +182,8 @@ class _BleConfigurationControlsWidgetState
               ),
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

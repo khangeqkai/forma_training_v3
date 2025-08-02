@@ -21,9 +21,7 @@ class AppLifecycleManager {
   /// Called when app goes to background/inactive state
   Future<void> onAppPaused() async {
     // Only set timestamp if not already set (prevent duplicate calls from overwriting)
-    if (_backgroundTimestamp == null) {
-      _backgroundTimestamp = DateTime.now();
-    }
+    _backgroundTimestamp ??= DateTime.now();
     
     if (_isTrainingActive &&
         _activeDeviceId != null &&

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/entities/device_connection_state.dart';
@@ -23,15 +25,17 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
     final deviceState = ref.watch(deviceControllerProvider);
     final filteredDevices = ref.watch(filteredDevicesProvider);
 
-    return Container(
-      padding: AppEdgeInsets.md,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: AppBorderRadii.large,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-        ),
-      ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: AppEdgeInsets.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -154,7 +158,9 @@ class _DeviceScanningWidgetState extends ConsumerState<DeviceScanningWidget> {
           ],
         ],
       ),
-    );
+    ),
+      ),
+    ));
   }
 
   Widget _buildStatusIndicator(

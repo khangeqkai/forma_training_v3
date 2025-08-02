@@ -45,6 +45,7 @@ class TrainingTestWidget extends ConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SingleChildScrollView(
         padding: AppEdgeInsets.md,
         child: Column(

@@ -22,8 +22,21 @@ class DeviceSettingsPage extends ConsumerWidget {
       length: tabCount,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Stack(
-          children: [
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Theme.of(context)
+                    .colorScheme
+                    .primaryContainer, // Auth gradient start
+                Theme.of(context).colorScheme.secondary, // Auth gradient end
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
             // Main content
             SafeArea(
               child: Column(
@@ -97,7 +110,8 @@ class DeviceSettingsPage extends ConsumerWidget {
             ),
             // Standardized back button
             const StandardizedBackButton(),
-          ],
+            ],
+          ),
         ),
       ),
     );

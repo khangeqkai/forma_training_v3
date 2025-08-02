@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class TrainingStatisticsWidget extends StatelessWidget {
@@ -14,9 +16,17 @@ class TrainingStatisticsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final stats = trainingState.currentSession!.statistics;
 
-    return Card(
-      child: Padding(
-        padding: AppEdgeInsets.md,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -70,6 +80,8 @@ class TrainingStatisticsWidget extends StatelessWidget {
               ],
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

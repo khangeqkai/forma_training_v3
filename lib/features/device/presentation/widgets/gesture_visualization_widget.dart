@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class GestureVisualizationWidget extends StatelessWidget {
@@ -20,10 +22,18 @@ class GestureVisualizationWidget extends StatelessWidget {
     final gestureRate = session.currentGestureRate;
     final totalGestures = session.totalGestureEvents;
 
-    return Card(
-      child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: AppEdgeInsets.md,
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
@@ -128,10 +138,11 @@ class GestureVisualizationWidget extends StatelessWidget {
             ],
 
 
-          ],
+            ],
+          ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildGestureStatItem(

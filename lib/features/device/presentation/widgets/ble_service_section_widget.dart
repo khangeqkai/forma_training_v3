@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/colors.dart';
 import 'ble_characteristic_card_widget.dart';
 
 class CharacteristicInfo {
@@ -37,8 +39,16 @@ class BleServiceSectionWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      child: Padding(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
         padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,6 +148,8 @@ class BleServiceSectionWidget extends ConsumerWidget {
                   .toList(),
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

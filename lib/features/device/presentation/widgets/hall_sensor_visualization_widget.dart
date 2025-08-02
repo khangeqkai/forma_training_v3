@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class HallSensorVisualizationWidget extends StatelessWidget {
@@ -19,10 +21,18 @@ class HallSensorVisualizationWidget extends StatelessWidget {
     final isRightTriggered = currentHallState == 0x02;
     final isBothReleased = currentHallState == 0x00;
 
-    return Card(
-      child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.glassOverlay,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: AppEdgeInsets.md,
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
@@ -161,10 +171,11 @@ class HallSensorVisualizationWidget extends StatelessWidget {
               ),
             ),
 
-          ],
+            ],
+          ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildHallSensorIndicator(
