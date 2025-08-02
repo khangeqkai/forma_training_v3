@@ -11,8 +11,8 @@ class TrainingDataHandler {
   int _processedDataCount = 0;
   DateTime? _lastSummaryLogTime;
   
-  // Effort calculation tracking (0.1 second intervals)
-  List<double> _currentIntervalReadings = [];
+  // Effort calculation tracking (0.1 seco  nd intervals)
+  final List<double> _currentIntervalReadings = [];
   DateTime? _currentIntervalStart;
   double _leftEffortTotal = 0.0;
   double _rightEffortTotal = 0.0;
