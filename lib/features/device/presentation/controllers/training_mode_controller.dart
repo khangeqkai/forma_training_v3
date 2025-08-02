@@ -25,20 +25,21 @@ class TrainingModeController extends _$TrainingModeController {
     _dataHandler = TrainingDataHandler();
     _sessionController = TrainingSessionController();
 
-    // Use the same AppLifecycleManager instance from the provider
-    final lifecycleManager = ref.read(appLifecycleManagerProvider);
-
-    // Set up callbacks to avoid circular dependencies
-    lifecycleManager.setCallbacks(
-      onResumeTraining: (deviceId) async => await startTrainingMode(deviceId, trainingType: state.trainingType),
-      onPauseTraining: () async => await stopTrainingMode(force: true),
-    );
-
     ref.onDispose(() {
       _cleanup();
     });
 
     return const TrainingModeState();
+  }
+
+  /// Initialize lifecycle callbacks when training starts
+  void _initializeLifecycleCallbacks() {
+    final lifecycleManager = ref.read(appLifecycleManagerProvider);
+    lifecycleManager.setCallbacks(
+      onResumeTraining: (deviceId) async => await startTrainingMode(deviceId, trainingType: state.trainingType),
+      onPauseTraining: () async => await stopTrainingMode(force: true),
+      onDeviceSleptWhileInBackground: (deviceId, trainingType) async => await _handleDeviceSleptWhileInBackground(deviceId, trainingType),
+    );
   }
 
   /// Initialize training mode with connected device
@@ -84,6 +85,9 @@ class TrainingModeController extends _$TrainingModeController {
     try {
       state = state.copyWith(isStarting: true, errorMessage: null);
 
+      // Initialize lifecycle callbacks on first training start
+      _initializeLifecycleCallbacks();
+
       // Ensure device is ready for training
       await _ensureDeviceReady(deviceId);
 
@@ -113,7 +117,7 @@ class TrainingModeController extends _$TrainingModeController {
 
       // Notify lifecycle manager that training started
       final lifecycleManager = ref.read(appLifecycleManagerProvider);
-      await lifecycleManager.onTrainingStarted(deviceId);
+      await lifecycleManager.onTrainingStarted(deviceId, trainingType: trainingType);
     } catch (e) {
       state = state.copyWith(
         isStarting: false,
@@ -422,5 +426,44 @@ class TrainingModeController extends _$TrainingModeController {
     
     // Calculate current state based on current time
     return sleepState.calculateCurrentState();
+  }
+
+  /// Handle device sleep scenario when app was in background too long
+  Future<void> _handleDeviceSleptWhileInBackground(String deviceId, String trainingType) async {
+    debugPrint('🏥 [DeviceSleep] Device likely went to sleep while app was in background. Training type: $trainingType');
+    
+    try {
+      // Create sleep state to show that device is asleep and back button should be disabled
+      final sleepTimestamp = DateTime.now();
+      const deviceSleepTimer = Duration(seconds: 150);
+      final sleepState = DeviceSleepStateCalculations.createInitialState(
+        deviceSleepTimer: deviceSleepTimer,
+        stopTimestamp: sleepTimestamp.subtract(deviceSleepTimer), // Set to already expired
+      );
+      
+      // Complete current session since device is no longer responding
+      final currentSession = state.currentSession;
+      TrainingSessionEntity? completedSession;
+      if (currentSession != null) {
+        completedSession = _sessionController.completeSession(currentSession);
+      }
+      
+      // Update state to show device is disconnected due to sleep
+      state = state.copyWith(
+        isTrainingActive: false,
+        deviceSleepState: sleepState,
+        currentSession: completedSession,
+        errorMessage: 'Device went to sleep while app was in background',
+      );
+      
+      // For both max_pull and playground, navigate to add_page
+      debugPrint('🏥 [DeviceSleep] $trainingType session - device went to sleep, UI will navigate to add page');
+      
+    } catch (e) {
+      debugPrint('🏥 [DeviceSleep] Error handling device sleep scenario: $e');
+      state = state.copyWith(
+        errorMessage: 'Failed to handle device sleep scenario: $e',
+      );
+    }
   }
 }
