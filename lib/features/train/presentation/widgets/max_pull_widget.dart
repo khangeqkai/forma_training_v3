@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:gradient_borders/gradient_borders.dart';
+import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
@@ -181,7 +182,7 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
                     vertical: ResponsiveUtils.responsiveSpacing(context, 16.0),
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20.0),
+                    borderRadius: AppBorderRadii.card,
                     border: GradientBoxBorder(
                       gradient: LinearGradient(
                         colors: [
@@ -271,7 +272,7 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
                     vertical: ResponsiveUtils.responsiveSpacing(context, 16.0),
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20.0),
+                    borderRadius: AppBorderRadii.card,
                     border: GradientBoxBorder(
                       gradient: LinearGradient(
                         colors: [
