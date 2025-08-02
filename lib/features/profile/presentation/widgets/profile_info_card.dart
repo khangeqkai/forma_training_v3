@@ -84,17 +84,14 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                                   fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileNameLarge,
                                 ),
                               ),
-                              AppSizedBox.heightXs,
-                              Transform.translate(
-                                offset: const Offset(0, -8),
-                                child: Text(
-                                  widget.profile.username != null && widget.profile.username!.isNotEmpty
-                                      ? '#${widget.profile.username}, ${widget.profile.age}'
-                                      : '${widget.profile.age}',
-                                  style: theme.textTheme.profileHashtag.copyWith(
-                                    color: theme.colorScheme.primary.withValues(alpha: 0.8),
-                                    fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileHashtag,
-                                  ),
+                              AppSizedBox.heightSm,
+                              Text(
+                                widget.profile.username != null && widget.profile.username!.isNotEmpty
+                                    ? '#${widget.profile.username}, ${widget.profile.age}'
+                                    : '${widget.profile.age}',
+                                style: theme.textTheme.profileHashtag.copyWith(
+                                  color: theme.colorScheme.primary.withValues(alpha: 0.8),
+                                  fontSize: ResponsiveUtils.responsiveFontScale(context) * AppFontSizes.profileHashtag,
                                 ),
                               ),
                               AppSizedBox.heightXs,
