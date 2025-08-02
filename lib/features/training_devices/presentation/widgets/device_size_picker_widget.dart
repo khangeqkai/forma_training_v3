@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'dart:ui';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 
 class DeviceSizePickerWidget extends StatelessWidget {
@@ -26,7 +27,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
           color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppBorderRadius.extraLarge),
         ),
         child: Text(
           '${selectedSize.toInt()}mm',
@@ -61,7 +62,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.only(bottom: bottomPadding),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(25),
+            borderRadius: BorderRadius.circular(AppBorderRadius.button),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
               child: Container(
@@ -75,7 +76,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
                       colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(25),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.button),
                   border: GradientBoxBorder(
                     gradient: LinearGradient(
                       colors: [
@@ -147,7 +148,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
                           style: TextButton.styleFrom(
                             backgroundColor: Colors.transparent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppBorderRadius.card),
                             ),
                           ),
                           child: Text(

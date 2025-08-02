@@ -80,7 +80,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      bottom: (MediaQuery.of(context).size.width < 360 ? 45.0 : 50.0) + 
+                      bottom: (MediaQuery.of(context).size.width < 360 ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard) + 
                              MediaQuery.of(context).viewPadding.bottom,
                     ),
                     child: _buildContent(context, deviceState, currentUser),
@@ -94,8 +94,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             
             // Add Device button positioned at bottom-right (matching schedule button position)
             Positioned(
-              right: MediaQuery.of(context).size.width < 360 ? 12.0 : 16.0, // Match sideSpacing
-              bottom: MediaQuery.of(context).viewPadding.bottom + 8.0 + 15.0, // Match StandardizedBackButton exactly
+              right: MediaQuery.of(context).size.width < 360 ? AppSpacing.smMd : AppSpacing.md, // Match sideSpacing
+              bottom: MediaQuery.of(context).viewPadding.bottom + AppSpacing.sm + AppSpacing.smMd, // Match StandardizedBackButton exactly
               child: CircularIconButton(
                 icon: Icons.add,
                 onPressed: _navigateToAddDevice,

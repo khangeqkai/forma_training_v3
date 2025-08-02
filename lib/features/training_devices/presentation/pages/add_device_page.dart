@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -192,15 +193,15 @@ class _AddDevicePageState extends ConsumerState<AddDevicePage> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: MediaQuery.of(context).viewPadding.bottom + 8.0 + 15.0, // Match StandardizedBackButton positioning
+            bottom: MediaQuery.of(context).viewPadding.bottom + AppSpacing.sm + AppSpacing.smMd, // Match StandardizedBackButton positioning
             child: Center(
               child: Container(
-                width: MediaQuery.of(context).size.width < 360 ? 170.0 : 187.0,
-                height: MediaQuery.of(context).size.width < 360 ? 45.0 : 50.0,
+                width: MediaQuery.of(context).size.width < 360 ? AppSpacing.navCenterWidthSmall : AppSpacing.navCenterWidthStandard,
+                height: MediaQuery.of(context).size.width < 360 ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard,
                 decoration: ShapeDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(35),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.button),
                   ),
                   shadows: [
                     BoxShadow(
