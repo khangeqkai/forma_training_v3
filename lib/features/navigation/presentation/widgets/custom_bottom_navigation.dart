@@ -22,8 +22,8 @@ class CustomBottomNavigation extends StatelessWidget {
     // Smart responsive dimensions that preserve design intent
     final isSmallScreen = screenWidth < 360;
     final circularButtonSize = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
-    final containerHeight = isSmallScreen ? 75.0 : 80.0;
-    final sideSpacing = isSmallScreen ? 12.0 : 16.0;
+    final containerHeight = isSmallScreen ? 72.0 : 80.0;
+    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
     final buttonSpacing = isSmallScreen ? AppSpacing.navigationButtonSpacing : AppSpacing.buttonSpace;
 
     return Container(
@@ -84,7 +84,7 @@ class CustomBottomNavigation extends StatelessWidget {
         builder: (context, constraints) {
           // Ensure the center section doesn't exceed available space
           final maxWidth = constraints.maxWidth;
-          final preferredWidth = isSmallScreen ? 170.0 : 187.0;
+          final preferredWidth = isSmallScreen ? 168.0 : 184.0;
           final centerWidth =
               maxWidth > preferredWidth ? preferredWidth : maxWidth;
 
@@ -164,8 +164,8 @@ class CustomBottomNavigation extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
 
     // Slightly smaller containers on small screens
-    final containerSize = isSmallScreen ? 32.0 : 34.0;
-    final iconSize = isSmallScreen ? 24.0 : 26.0;
+    final containerSize = isSmallScreen ? 32.0 : 32.0;
+    final iconSize = isSmallScreen ? 24.0 : 24.0;
     final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
 
     return Expanded(
@@ -226,9 +226,9 @@ class CustomBottomNavigation extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
 
     // Responsive sizing for profile item
-    final containerSize = isSmallScreen ? 32.0 : 34.0;
-    final profileSize = isSmallScreen ? 26.0 : 28.0;
-    final profileIconSize = isSmallScreen ? 14.0 : 16.0;
+    final containerSize = isSmallScreen ? 32.0 : 32.0;
+    final profileSize = isSmallScreen ? 24.0 : 32.0;
+    final profileIconSize = isSmallScreen ? 16.0 : 16.0;
     final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
 
     return Expanded(

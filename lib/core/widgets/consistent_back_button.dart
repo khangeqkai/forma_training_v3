@@ -60,7 +60,7 @@ class PositionedBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
-    final sideSpacing = isSmallScreen ? 12.0 : 16.0;
+    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
 
     return Positioned(
       left: left ?? sideSpacing,
@@ -98,7 +98,7 @@ class StandardizedBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
-    final sideSpacing = isSmallScreen ? 12.0 : 16.0;
+    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     // Match bottom navigation exact positioning
