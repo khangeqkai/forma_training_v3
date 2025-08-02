@@ -18,11 +18,12 @@ class PairDeviceButton extends ConsumerWidget {
     final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
     final deviceState = ref.watch(deviceControllerProvider);
     final isConnected = deviceState.connectedDevices.isNotEmpty;
+    final isConnecting = deviceState.connectionStep == BleConnectionStep.connecting;
     final connectedDevice =
         isConnected ? deviceState.connectedDevices.first : null;
 
     return GestureDetector(
-      onTap: () {
+      onTap: isConnecting ? null : () {
         if (!isConnected) {
           showDialog(
             context: context,
@@ -43,23 +44,41 @@ class PairDeviceButton extends ConsumerWidget {
           vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
         ),
         decoration: BoxDecoration(
-          color: isConnected
+          color: isConnecting
               ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
-              : Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
+              : isConnected
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                  : Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(
             ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
           ),
           border: Border.all(
-            color: isConnected
+            color: isConnecting
                 ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
-                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                : isConnected
+                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
             width: 1,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!isConnected) ...[
+            if (isConnecting) ...[
+              SizedBox(
+                width: ResponsiveUtils.responsiveIconSize(context, 16),
+                height: ResponsiveUtils.responsiveIconSize(context, 16),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+              SizedBox(
+                  width: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.sm)),
+            ] else if (!isConnected) ...[
               Icon(
                 Icons.bluetooth,
                 color:
@@ -71,8 +90,18 @@ class PairDeviceButton extends ConsumerWidget {
                       context, AppSpacing.sm)),
             ],
             if (!isSmallScreen || ResponsiveUtils.isTablet(context))
-              isConnected
-                  ? Column(
+              isConnecting
+                  ? Text(
+                      'Connecting...',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
+                                ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.normal,
+                          ),
+                    )
+                  : isConnected
+                      ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
