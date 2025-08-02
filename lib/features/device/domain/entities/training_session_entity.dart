@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'dart:math' as math;
 import '../../core/ble_constants.dart';
+import 'device_sleep_state_entity.dart';
 
 part 'training_session_entity.freezed.dart';
 
@@ -59,6 +60,7 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool isAutoSwitchingEnabled,
     String? errorMessage,
     DateTime? lastDataReceived,
+    DeviceSleepState? deviceSleepState,
   }) = _TrainingModeState;
 }
 

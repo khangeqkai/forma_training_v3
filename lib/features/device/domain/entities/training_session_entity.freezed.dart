@@ -815,6 +815,7 @@ mixin _$TrainingModeState {
   bool get isAutoSwitchingEnabled => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
+  DeviceSleepState? get deviceSleepState => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -845,9 +846,11 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       String trainingType,
       bool isAutoSwitchingEnabled,
       String? errorMessage,
-      DateTime? lastDataReceived});
+      DateTime? lastDataReceived,
+      DeviceSleepState? deviceSleepState});
 
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
+  $DeviceSleepStateCopyWith<$Res>? get deviceSleepState;
 }
 
 /// @nodoc
@@ -881,6 +884,7 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? isAutoSwitchingEnabled = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
+    Object? deviceSleepState = freezed,
   }) {
     return _then(_value.copyWith(
       isTrainingActive: null == isTrainingActive
@@ -947,6 +951,10 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.lastDataReceived
           : lastDataReceived // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      deviceSleepState: freezed == deviceSleepState
+          ? _value.deviceSleepState
+          : deviceSleepState // ignore: cast_nullable_to_non_nullable
+              as DeviceSleepState?,
     ) as $Val);
   }
 
@@ -962,6 +970,20 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     return $TrainingSessionEntityCopyWith<$Res>(_value.currentSession!,
         (value) {
       return _then(_value.copyWith(currentSession: value) as $Val);
+    });
+  }
+
+  /// Create a copy of TrainingModeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DeviceSleepStateCopyWith<$Res>? get deviceSleepState {
+    if (_value.deviceSleepState == null) {
+      return null;
+    }
+
+    return $DeviceSleepStateCopyWith<$Res>(_value.deviceSleepState!, (value) {
+      return _then(_value.copyWith(deviceSleepState: value) as $Val);
     });
   }
 }
@@ -990,10 +1012,13 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       String trainingType,
       bool isAutoSwitchingEnabled,
       String? errorMessage,
-      DateTime? lastDataReceived});
+      DateTime? lastDataReceived,
+      DeviceSleepState? deviceSleepState});
 
   @override
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
+  @override
+  $DeviceSleepStateCopyWith<$Res>? get deviceSleepState;
 }
 
 /// @nodoc
@@ -1025,6 +1050,7 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? isAutoSwitchingEnabled = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
+    Object? deviceSleepState = freezed,
   }) {
     return _then(_$TrainingModeStateImpl(
       isTrainingActive: null == isTrainingActive
@@ -1091,6 +1117,10 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.lastDataReceived
           : lastDataReceived // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      deviceSleepState: freezed == deviceSleepState
+          ? _value.deviceSleepState
+          : deviceSleepState // ignore: cast_nullable_to_non_nullable
+              as DeviceSleepState?,
     ));
   }
 }
@@ -1114,7 +1144,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.trainingType = '',
       this.isAutoSwitchingEnabled = false,
       this.errorMessage,
-      this.lastDataReceived})
+      this.lastDataReceived,
+      this.deviceSleepState})
       : _recentDataBuffer = recentDataBuffer,
         _recentGestureEvents = recentGestureEvents;
 
@@ -1177,10 +1208,12 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
+  @override
+  final DeviceSleepState? deviceSleepState;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
   }
 
   @override
@@ -1219,7 +1252,9 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
-                other.lastDataReceived == lastDataReceived));
+                other.lastDataReceived == lastDataReceived) &&
+            (identical(other.deviceSleepState, deviceSleepState) ||
+                other.deviceSleepState == deviceSleepState));
   }
 
   @override
@@ -1240,7 +1275,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       trainingType,
       isAutoSwitchingEnabled,
       errorMessage,
-      lastDataReceived);
+      lastDataReceived,
+      deviceSleepState);
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -1269,7 +1305,8 @@ abstract class _TrainingModeState implements TrainingModeState {
       final String trainingType,
       final bool isAutoSwitchingEnabled,
       final String? errorMessage,
-      final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
+      final DateTime? lastDataReceived,
+      final DeviceSleepState? deviceSleepState}) = _$TrainingModeStateImpl;
 
   @override
   bool get isTrainingActive;
@@ -1303,6 +1340,8 @@ abstract class _TrainingModeState implements TrainingModeState {
   String? get errorMessage;
   @override
   DateTime? get lastDataReceived;
+  @override
+  DeviceSleepState? get deviceSleepState;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.

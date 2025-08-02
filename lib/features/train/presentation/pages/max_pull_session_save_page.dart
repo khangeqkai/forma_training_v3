@@ -15,6 +15,7 @@ import '../widgets/session_rating_form_field.dart';
 import '../widgets/device_form_field.dart';
 import '../widgets/notes_text_form_field.dart';
 import '../widgets/weight_arrow_field.dart';
+import '../widgets/sleep_countdown_back_button.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   const MaxPullSessionSavePage({super.key});
@@ -91,18 +92,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer, // Auth gradient start
-              Theme.of(context).colorScheme.secondary, // Auth gradient end
-            ],
-          ),
-        ),
-        child: Stack(
+      body: Stack(
           children: [
             // Main content with SafeArea containing the title (like other pages)
             SafeArea(
@@ -133,7 +123,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -221,36 +210,16 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing),
       child: Stack(
         children: [
-          // Left button - Back (circular like nav)
+          // Left button - Back (with sleep countdown)
           Positioned(
             left: 0,
             top: (containerHeight - buttonHeight) / 2,
             width: buttonHeight,
             height: buttonHeight,
-            child: Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => _handleBackNavigation(context),
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: colorScheme.onSurface,
-                    size: isSmallScreen ? 20.0 : 24.0,
-                  ),
-                ),
-              ),
+            child: SleepCountdownBackButton(
+              onPressed: () => _handleBackNavigation(context),
+              backgroundColor: colorScheme.surface,
+              iconColor: colorScheme.onSurface,
             ),
           ),
           // Center section - Save button (long like nav center)

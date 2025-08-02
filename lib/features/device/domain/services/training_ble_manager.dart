@@ -90,6 +90,7 @@ class TrainingBleManager {
     }
   }
 
+
   /// Verify BLE datasource has training characteristics
   bool hasTrainingCharacteristics() {
     final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);

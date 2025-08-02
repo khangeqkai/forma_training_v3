@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../domain/entities/device_sleep_state_entity.dart';
 import '../../domain/services/training_ble_manager.dart';
 import '../../domain/services/training_data_handler.dart';
 import '../../domain/services/training_session_controller.dart';
@@ -157,6 +158,7 @@ class TrainingModeController extends _$TrainingModeController {
         isTrainingActive: false,
         recentDataBuffer: [],
         currentSession: null, // Clear the session to release memory
+        deviceSleepState: null, // Clear sleep state when training is stopped
       );
 
       // Notify lifecycle manager that training stopped
@@ -355,6 +357,14 @@ class TrainingModeController extends _$TrainingModeController {
       // Send stop command to device to stop data collection
       await _bleManager.sendStopCommand();
       
+      // Create sleep state with fixed 150-second timer (2.5 minutes)
+      final stopTimestamp = DateTime.now();
+      const deviceSleepTimer = Duration(seconds: 150); // Fixed 2.5 minute timer
+      final sleepState = DeviceSleepStateCalculations.createInitialState(
+        deviceSleepTimer: deviceSleepTimer,
+        stopTimestamp: stopTimestamp,
+      );
+      
       // Disable notifications to save battery
       await _bleManager.disableDataStreamNotifications();
       
@@ -364,6 +374,7 @@ class TrainingModeController extends _$TrainingModeController {
       // Mark as paused but keep session data intact
       state = state.copyWith(
         isTrainingActive: false,
+        deviceSleepState: sleepState,
         // Keep currentSession and all training data intact
       );
     } catch (e) {
@@ -389,10 +400,11 @@ class TrainingModeController extends _$TrainingModeController {
       // Restart UI update timer
       _startUiUpdateTimer();
       
-      // Mark as active again
+      // Mark as active again and clear sleep state
       state = state.copyWith(
         isTrainingActive: true,
         lastDataReceived: DateTime.now(),
+        deviceSleepState: null, // Clear sleep state when resuming
       );
     } catch (e) {
       // Handle error silently but log for debugging
@@ -401,5 +413,14 @@ class TrainingModeController extends _$TrainingModeController {
         errorMessage: 'Failed to resume training: $e',
       );
     }
+  }
+
+  /// Get current device sleep state with real-time calculations
+  DeviceSleepState? getCurrentSleepState() {
+    final sleepState = state.deviceSleepState;
+    if (sleepState == null) return null;
+    
+    // Calculate current state based on current time
+    return sleepState.calculateCurrentState();
   }
 }
