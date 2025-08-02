@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
 import '../controllers/ble_testing_controller.dart';
 
 class BleCharacteristicCardWidget extends ConsumerWidget {
@@ -37,7 +38,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: AppEdgeInsets.sm,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

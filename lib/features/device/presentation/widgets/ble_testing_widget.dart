@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
@@ -51,7 +52,7 @@ class BleTestingWidget extends ConsumerWidget {
 
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

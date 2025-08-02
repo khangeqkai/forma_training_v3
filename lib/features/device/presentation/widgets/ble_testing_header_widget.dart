@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
 import '../controllers/ble_testing_controller.dart';
 
 class BleTestingHeaderWidget extends ConsumerWidget {
@@ -18,7 +19,7 @@ class BleTestingHeaderWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

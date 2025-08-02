@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class GestureVisualizationWidget extends StatelessWidget {
@@ -21,7 +22,7 @@ class GestureVisualizationWidget extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

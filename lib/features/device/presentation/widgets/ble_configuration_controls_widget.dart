@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../../domain/entities/ble_testing_state.dart';
@@ -60,7 +61,7 @@ class _BleConfigurationControlsWidgetState
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -191,7 +192,7 @@ class _BleConfigurationControlsWidgetState
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: AppEdgeInsets.sm,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

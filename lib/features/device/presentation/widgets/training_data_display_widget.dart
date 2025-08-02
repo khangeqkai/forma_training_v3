@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/training_session_entity.dart';
 
 class TrainingDataDisplayWidget extends StatelessWidget {
@@ -13,7 +14,7 @@ class TrainingDataDisplayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

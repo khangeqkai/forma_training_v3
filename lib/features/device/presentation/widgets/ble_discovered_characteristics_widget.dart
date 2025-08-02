@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../controllers/ble_testing_controller.dart';
 import 'ble_discovered_characteristic_card_widget.dart';
@@ -26,7 +27,7 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
