@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/spacing.dart';
 import 'consistent_back_button.dart';
 
 // RECOMMENDED: Use StandardizedBackButton for consistent positioning
@@ -14,7 +15,7 @@ class ExamplePageWithStandardizedBackButton extends StatelessWidget {
           // Main content
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: AppEdgeInsets.md,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -81,7 +82,7 @@ class InlineBackButtonExample extends StatelessWidget {
           children: [
             // Header with back button
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: AppEdgeInsets.md,
               child: Row(
                 children: [
                   const ConsistentBackButton(),
@@ -111,7 +112,7 @@ class CustomizedBackButtonExample extends StatelessWidget {
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: AppEdgeInsets.md,
           child: ConsistentBackButton(
             icon: Icons.close, // Different icon
             iconColor: Theme.of(context).colorScheme.primary,
