@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 class TrainingSessionUtils {
   /// Get background decoration for different training types
-  static BoxDecoration? getBackgroundDecoration(BuildContext context, String trainingType) {
+  static BoxDecoration? getBackgroundDecoration(
+    BuildContext context, 
+    String trainingType, {
+    bool hasReachedThreshold = false,
+  }) {
     switch (trainingType) {
       case 'playground':
         return BoxDecoration(
@@ -16,6 +20,7 @@ class TrainingSessionUtils {
           ),
         );
       case 'max_pull':
+        // Always show gradient background for max_pull (overlay handles red fade)
         return BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,

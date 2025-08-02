@@ -31,6 +31,7 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
 
 class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   bool _trainingStarted = false;
+  bool _hasReachedThreshold = false;
 
   @override
   void initState() {
@@ -119,70 +120,103 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Container(
-          decoration: TrainingSessionUtils.getBackgroundDecoration(context, widget.trainingType),
-          child: Stack(
-            children: [
-              // Main content
-              SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal:
-                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+        body: Consumer(
+          builder: (context, ref, child) {
+            final trainingState = ref.watch(trainingModeControllerProvider);
+            final currentValue = trainingState.currentSession?.currentValue;
+            
+            // Check if threshold reached and update state
+            if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  setState(() {
+                    _hasReachedThreshold = true;
+                  });
+                }
+              });
+            }
+            
+            return Container(
+              decoration: TrainingSessionUtils.getBackgroundDecoration(
+                context, 
+                widget.trainingType,
+              ),
+              child: Stack(
+                children: [
+                  // Red overlay that fades out for max_pull
+                  if (widget.trainingType == 'max_pull')
+                    AnimatedOpacity(
+                      duration: const Duration(milliseconds: 1000),
+                      curve: Curves.easeInOut,
+                      opacity: _hasReachedThreshold ? 0.0 : 1.0,
+                      child: Container(
+                        width: double.infinity,
+                        height: double.infinity,
+                        color: Theme.of(context).colorScheme.inverseSurface, // FF5449 overlay
+                      ),
+                    ),
+                  // Main content
+                  SafeArea(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal:
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                      ),
+                      child: widget.trainingType == 'playground'
+                          ? _buildPlaygroundContent()
+                          : widget.trainingType == 'max_pull'
+                          ? _buildMaxPullContent()
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                    height: ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.pageContent)),
+
+                                // Header section - adjusted for back button space
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    left: ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.buttonSpace), // Space for back button
+                                  ),
+                                  child: Text(
+                                    TrainingStrings.titles[widget.trainingType] ?? AppStrings.training,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                          color:
+                                              Theme.of(context).colorScheme.primary,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: AppFontSizes.lg *
+                                              ResponsiveUtils.responsiveFontScale(
+                                                  context),
+                                          height: 1.0,
+                                        ),
+                                  ),
+                                ),
+
+                                SizedBox(
+                                    height: ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.chartBaseline)),
+
+                                // Main content area
+                                Expanded(
+                                  child: ComingSoonContentWidget(trainingType: widget.trainingType),
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
-                  child: widget.trainingType == 'playground'
-                      ? _buildPlaygroundContent()
-                      : widget.trainingType == 'max_pull'
-                      ? _buildMaxPullContent()
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                                height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.pageContent)),
-
-                            // Header section - adjusted for back button space
-                            Padding(
-                              padding: EdgeInsets.only(
-                                left: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.buttonSpace), // Space for back button
-                              ),
-                              child: Text(
-                                TrainingStrings.titles[widget.trainingType] ?? AppStrings.training,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: AppFontSizes.lg *
-                                          ResponsiveUtils.responsiveFontScale(
-                                              context),
-                                      height: 1.0,
-                                    ),
-                              ),
-                            ),
-
-                            SizedBox(
-                                height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.chartBaseline)),
-
-                            // Main content area
-                            Expanded(
-                              child: ComingSoonContentWidget(trainingType: widget.trainingType),
-                            ),
-                          ],
-                        ),
-                ),
+                  // Standardized back button
+                  StandardizedBackButton(
+                    onPressed: _handleBackNavigation,
+                    iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
+                  ),
+                ],
               ),
-              // Standardized back button
-              StandardizedBackButton(
-                onPressed: _handleBackNavigation,
-                iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
-              ),
-            ],
-          ),
+            );
+          }
         ),
       ),
     );
@@ -237,10 +271,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         // L-R Containers positioned above KG reading - only show when KG data is available
         Consumer(
           builder: (context, ref, child) {
-            final trainingState = ref.watch(trainingModeControllerProvider);
-            final hasData = trainingState.currentSession?.currentValue != null;
-            
-            if (!hasData) {
+            if (!_hasReachedThreshold) {
               return const SizedBox.shrink();
             }
             
@@ -265,8 +296,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final selectedHand = trainingState.selectedHand;
             
-            // Only show polygon if KG data is available AND a hand is selected
-            if (trainingState.currentSession?.currentValue == null || selectedHand == HandSelection.none) {
+            // Only show polygon if threshold reached AND a hand is selected
+            if (!_hasReachedThreshold || selectedHand == HandSelection.none) {
               return const SizedBox.shrink();
             }
             
@@ -350,14 +381,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             );
           },
         ),
-        // Left max value positioned above L container - only show when data is available
+        // Left max value positioned above L container - only show when threshold reached
         Consumer(
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final isLeftSelected = trainingState.selectedHand == HandSelection.left;
-            final hasData = trainingState.currentSession?.currentValue != null;
             
-            if (!hasData) {
+            if (!_hasReachedThreshold) {
               return const SizedBox.shrink();
             }
             
@@ -386,14 +416,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             );
           },
         ),
-        // Right max value positioned above R container - only show when data is available
+        // Right max value positioned above R container - only show when threshold reached
         Consumer(
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final isRightSelected = trainingState.selectedHand == HandSelection.right;
-            final hasData = trainingState.currentSession?.currentValue != null;
             
-            if (!hasData) {
+            if (!_hasReachedThreshold) {
               return const SizedBox.shrink();
             }
             
@@ -422,14 +451,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             );
           },
         ),
-        // Left effort value positioned below left max value - only show when data is available
+        // Left effort value positioned below left max value - only show when threshold reached
         Consumer(
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final isLeftSelected = trainingState.selectedHand == HandSelection.left;
-            final hasData = trainingState.currentSession?.currentValue != null;
             
-            if (!hasData) {
+            if (!_hasReachedThreshold) {
               return const SizedBox.shrink();
             }
             
@@ -470,14 +498,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             );
           },
         ),
-        // Right effort value positioned below right max value - only show when data is available
+        // Right effort value positioned below right max value - only show when threshold reached
         Consumer(
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final isRightSelected = trainingState.selectedHand == HandSelection.right;
-            final hasData = trainingState.currentSession?.currentValue != null;
             
-            if (!hasData) {
+            if (!_hasReachedThreshold) {
               return const SizedBox.shrink();
             }
             

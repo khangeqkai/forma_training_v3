@@ -29,6 +29,9 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
   List<double> _lastChartData = [];
   DateTime? _lastChartUpdateTime;
 
+  // State tracking for one-time PULL effect
+  bool _hasReachedThreshold = false;
+
   @override
   void initState() {
     super.initState();
@@ -154,12 +157,19 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
   // Helper function to build reading displays with range-based centering
   List<Widget> _buildReadingDisplay(
       BuildContext context, dynamic trainingState) {
-    final hasData = trainingState.currentSession?.currentValue != null;
+    final currentValue = trainingState.currentSession?.currentValue;
+    
+    // Check if threshold reached and update state
+    if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold) {
+      _hasReachedThreshold = true;
+    }
+    
+    final showKgReading = _hasReachedThreshold;
 
     // Always return the widget but control visibility with animations
-    if (!hasData) {
+    if (!showKgReading) {
       return [
-        // Invisible placeholder that will animate in when data arrives
+        // "PULL" text display when value is below 0.5kg threshold
         Positioned(
           top: (MediaQuery.of(context).size.height -
                   MediaQuery.of(context).padding.top -
@@ -171,9 +181,9 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
             offset:
                 Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)),
             child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 500),
+              duration: const Duration(milliseconds: 1000),
               curve: Curves.easeInOut,
-              opacity: 0.0, // Hidden when no data
+              opacity: 1.0, // Visible when threshold not yet reached - show "PULL"
               child: Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(
@@ -201,7 +211,20 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
                       width: 2,
                     ),
                   ),
-                  child: const SizedBox(height: 70), // Placeholder height
+                  child: Center(
+                    child: Text(
+                      'PULL',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 70 *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                    ),
+                  ),
                 ),
               ),
           ),
@@ -209,7 +232,11 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
       ];
     }
 
-    final currentValue = trainingState.currentSession!.currentValue;
+    // Add null safety check to prevent crash when exiting
+    if (currentValue == null) {
+      return const [];
+    }
+
     final valueString = currentValue.toStringAsFixed(1);
 
     // Determine the digit range and get the maximum width string for that range
@@ -261,9 +288,9 @@ class _MaxPullWidgetState extends ConsumerState<MaxPullWidget> {
                     ResponsiveUtils.responsiveFontScale(
                         context)), // Vertical centering
             child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 500),
+              duration: const Duration(milliseconds: 1000),
               curve: Curves.easeInOut,
-              opacity: 1.0, // Visible when data is available
+              opacity: 1.0, // Visible when threshold reached
               child: Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(
