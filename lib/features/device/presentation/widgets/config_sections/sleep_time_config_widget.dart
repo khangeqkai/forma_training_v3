@@ -39,9 +39,9 @@ class _SleepTimeConfigWidgetState extends ConsumerState<SleepTimeConfigWidget> {
         ),
         Slider(
           value: _sleepTimeMinutes,
-          min: 1.0,
+          min: 3.0,
           max: 30.0,
-          divisions: 29,
+          divisions: 27,
           onChanged: (!widget.hasConnectedDevice || widget.isOperating) ? null : (value) {
             setState(() {
               _sleepTimeMinutes = value;
