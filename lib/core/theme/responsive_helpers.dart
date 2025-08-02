@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'spacing.dart';
 
 /// Responsive design breakpoints and utilities
 class ResponsiveBreakpoints {
@@ -49,16 +50,16 @@ class ResponsiveUtils {
         ResponsiveBreakpoints.largeMobile;
   }
 
-  /// Get responsive padding based on screen size
+  /// Get responsive padding based on screen size (8-point grid aligned)
   static EdgeInsets responsivePadding(BuildContext context) {
     if (isDesktop(context)) {
-      return const EdgeInsets.all(32.0);
+      return AppEdgeInsets.xl; // 32px
     } else if (isTablet(context)) {
-      return const EdgeInsets.all(24.0);
+      return AppEdgeInsets.lg; // 24px
     } else if (isSmallMobile(context)) {
-      return const EdgeInsets.all(16.0);
+      return AppEdgeInsets.md; // 16px
     } else {
-      return const EdgeInsets.all(20.0);
+      return const EdgeInsets.all(AppSpacing.lg); // 24px (was 20px, now grid-aligned)
     }
   }
 

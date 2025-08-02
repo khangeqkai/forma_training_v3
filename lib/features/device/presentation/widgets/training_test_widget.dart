@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/spacing.dart';
 import '../controllers/device_controller.dart';
 import '../controllers/training_mode_controller.dart';
 import 'training_connection_header_widget.dart';
@@ -45,7 +46,7 @@ class TrainingTestWidget extends ConsumerWidget {
 
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppEdgeInsets.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

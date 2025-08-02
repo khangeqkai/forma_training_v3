@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
 
+import '../core/theme/spacing.dart';
 import './resultset_table.dart';
 import '../powersync.dart';
 
@@ -69,7 +70,7 @@ class QueryWidgetState extends State<QueryWidget> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: AppEdgeInsets.md, // Changed from 12 to 16 for 8-point grid
           child: TextField(
             controller: _controller,
             onEditingComplete: () {
