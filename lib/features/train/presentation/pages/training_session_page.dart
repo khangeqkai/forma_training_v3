@@ -30,7 +30,7 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
 
 class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   bool _trainingStarted = false;
-  bool _hasReachedThreshold = false;
+  bool _hasReachedThreshold = false; // For both max_pull and playground
 
   @override
   void initState() {
@@ -124,8 +124,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final currentValue = trainingState.currentSession?.currentValue;
             
-            // Check if threshold reached and update state
-            if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold) {
+            // Check if threshold reached and update state (for both max_pull and playground)
+            if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold && 
+                (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   setState(() {
@@ -142,8 +143,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ),
               child: Stack(
                 children: [
-                  // Red overlay that fades out for max_pull
-                  if (widget.trainingType == 'max_pull')
+                  // Red overlay that fades out for max_pull and playground
+                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 1000),
                       curve: Curves.easeInOut,
