@@ -14,6 +14,7 @@ import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../utils/training_session_utils.dart';
+import 'max_pull_session_save_page.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -51,12 +52,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   @override
   void dispose() {
-    // Stop training mode when leaving the page
+    // Stop training mode when leaving the page - do this synchronously without ref
     if (_trainingStarted) {
-      // Reset lifecycle flag since this is manual stop
-      final lifecycleManager = ref.read(appLifecycleManagerProvider);
-      lifecycleManager.resetLifecyclePauseFlag();
-      _stopTrainingMode();
+      // Note: Cannot use ref.read() in dispose as widget is already disposed
+      // The actual cleanup will be handled by the training controller's dispose
+      _trainingStarted = false;
     }
     super.dispose();
   }
@@ -81,6 +81,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _stopTrainingMode() async {
+    if (!mounted) return;
+    
     try {
       // Always try to stop, even if state says it's not active
       final trainingController =
@@ -92,16 +94,69 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
   }
 
-  Future<void> _handleBackNavigation() async {
-    // Stop training mode before allowing pop
-    if (_trainingStarted) {
-      // Reset lifecycle flag since this is manual stop
-      final lifecycleManager = ref.read(appLifecycleManagerProvider);
-      lifecycleManager.resetLifecyclePauseFlag();
-      await _stopTrainingMode();
+  Future<void> _pauseTrainingForNavigation() async {
+    if (!mounted) return;
+    
+    try {
+      // Send stop command to pause data collection (preserves session state)
+      final trainingController =
+          ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.pauseTrainingForNavigation();
+    } catch (e) {
+      // Handle error silently
     }
-    if (mounted) {
-      Navigator.of(context).pop();
+  }
+
+  Future<void> _resumeTrainingFromNavigation() async {
+    if (!mounted) return;
+    
+    try {
+      // Send start command to resume data collection
+      final trainingController =
+          ref.read(trainingModeControllerProvider.notifier);
+      final deviceState = ref.read(deviceControllerProvider);
+      final connectedDevice = deviceState.connectedDevices.isNotEmpty
+          ? deviceState.connectedDevices.first
+          : null;
+      
+      if (connectedDevice != null) {
+        await trainingController.resumeTrainingFromNavigation(connectedDevice.id);
+      }
+    } catch (e) {
+      // Handle error silently
+    }
+  }
+
+  Future<void> _handleBackNavigation() async {
+    // For max_pull training, pause the session and navigate to save page
+    if (widget.trainingType == 'max_pull') {
+      if (_trainingStarted) {
+        // Pause training (stop data collection but preserve session state)
+        await _pauseTrainingForNavigation();
+      }
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => const MaxPullSessionSavePage(),
+          ),
+        ).then((_) async {
+          // When returning from save page, resume training if still active
+          if (mounted && _trainingStarted) {
+            await _resumeTrainingFromNavigation();
+          }
+        });
+      }
+    } else {
+      // Stop training mode completely for other training types
+      if (_trainingStarted) {
+        // Reset lifecycle flag since this is manual stop
+        final lifecycleManager = ref.read(appLifecycleManagerProvider);
+        lifecycleManager.resetLifecyclePauseFlag();
+        await _stopTrainingMode();
+      }
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
   }
 

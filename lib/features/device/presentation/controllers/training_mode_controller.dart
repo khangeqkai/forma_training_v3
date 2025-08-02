@@ -346,4 +346,60 @@ class TrainingModeController extends _$TrainingModeController {
         ? currentSession.rightMaxValue
         : 0.0;
   }
+
+  /// Pause training for navigation (stops data collection but preserves session state)
+  Future<void> pauseTrainingForNavigation() async {
+    if (!state.isTrainingActive) return;
+
+    try {
+      // Send stop command to device to stop data collection
+      await _bleManager.sendStopCommand();
+      
+      // Disable notifications to save battery
+      await _bleManager.disableDataStreamNotifications();
+      
+      // Stop UI update timer
+      _uiManager.stopUiUpdateTimer();
+      
+      // Mark as paused but keep session data intact
+      state = state.copyWith(
+        isTrainingActive: false,
+        // Keep currentSession and all training data intact
+      );
+    } catch (e) {
+      // Handle error silently but log for debugging
+      debugPrint('Failed to pause training: $e');
+    }
+  }
+
+  /// Resume training from navigation (restarts data collection with preserved session state)
+  Future<void> resumeTrainingFromNavigation(String deviceId) async {
+    if (state.isTrainingActive || state.currentSession == null) return;
+
+    try {
+      // Ensure device is ready
+      await _ensureDeviceReady(deviceId);
+      
+      // Send start command to device to resume data collection
+      await _bleManager.sendStartCommand();
+      
+      // Re-enable notifications
+      await _bleManager.enableDataStreamNotifications(_handleTrainingData);
+      
+      // Restart UI update timer
+      _startUiUpdateTimer();
+      
+      // Mark as active again
+      state = state.copyWith(
+        isTrainingActive: true,
+        lastDataReceived: DateTime.now(),
+      );
+    } catch (e) {
+      // Handle error silently but log for debugging
+      debugPrint('Failed to resume training: $e');
+      state = state.copyWith(
+        errorMessage: 'Failed to resume training: $e',
+      );
+    }
+  }
 }
