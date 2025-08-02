@@ -15,6 +15,8 @@ import '../widgets/max_pull_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
+import '../../../navigation/presentation/controllers/navigation_controller.dart';
+import '../../../navigation/domain/entities/navigation_state.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -164,6 +166,20 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   Widget build(BuildContext context) {
     // Watch training state for reactive UI updates (currently used for future enhancements)
     ref.watch(trainingModeControllerProvider);
+    
+    // Listen for device sleep scenario and navigate to add_page for both training types
+    ref.listen<TrainingModeState>(trainingModeControllerProvider, (previous, current) {
+      // Check if device went to sleep while app was in background (timer-based only)
+      if (current.errorMessage != null && 
+          current.errorMessage!.contains('Device went to sleep while app was in background')) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            ref.read(navigationControllerProvider.notifier).changeTab(AppTab.add);
+          }
+        });
+      }
+    });
 
     return PopScope(
       canPop: false,
