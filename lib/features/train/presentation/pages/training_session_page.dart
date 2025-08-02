@@ -72,7 +72,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         final trainingController =
             ref.read(trainingModeControllerProvider.notifier);
         await trainingController.initializeWithDevice(connectedDevice.id);
-        await trainingController.startTrainingMode(connectedDevice.id);
+        await trainingController.startTrainingMode(connectedDevice.id, trainingType: widget.trainingType);
         _trainingStarted = true;
       } catch (e) {
         // Handle error silently
