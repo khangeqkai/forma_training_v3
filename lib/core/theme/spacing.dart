@@ -9,8 +9,8 @@ class AppSpacing {
   /// Small spacing (8.0)
   static const double sm = 8.0;
 
-  /// Small-medium spacing (12.0) - for tight groupings like icon + text
-  static const double smMd = 12.0;
+  /// Small-medium spacing (16.0) - for tight groupings like icon + text
+  static const double smMd = 16.0;
 
   /// Medium spacing (16.0)
   static const double md = 16.0;
@@ -28,49 +28,49 @@ class AppSpacing {
   static const double xxxl = 64.0;
 
   // Custom spacing values found in source of truth pages
-  /// Page content spacing (17.0) - used for consistent page padding
-  static const double pageContent = 17.0;
+  /// Page content spacing (16.0) - used for consistent page padding
+  static const double pageContent = 16.0;
   
-  /// Button space offset (55.0) - space reserved for back button placement
-  static const double buttonSpace = 55.0;
+  /// Button space offset (56.0) - space reserved for back button placement
+  static const double buttonSpace = 56.0;
   
-  /// Navigation button spacing (50.0 small, 55.0 standard) - spacing for navigation elements
-  static const double navigationButtonSpacing = 50.0;
+  /// Navigation button spacing (48.0 small, 55.0 standard) - spacing for navigation elements
+  static const double navigationButtonSpacing = 48.0;
   
   /// Chart baseline adjustment (40.0) - spacing for chart alignment
   static const double chartBaseline = 40.0;
   
   /// Navigation center button width for small screens
-  static const double navCenterWidthSmall = 170.0;
+  static const double navCenterWidthSmall = 168.0;
   
   /// Navigation center button width for standard screens  
-  static const double navCenterWidthStandard = 187.0;
+  static const double navCenterWidthStandard = 184.0;
   
   /// Navigation button height for small screens
-  static const double navButtonHeightSmall = 45.0;
+  static const double navButtonHeightSmall = 48.0;
   
   /// Navigation button height for standard screens
-  static const double navButtonHeightStandard = 50.0;
+  static const double navButtonHeightStandard = 48.0;
 
   // Profile specific dimensions
-  /// Profile image size (85.0) - standard profile image diameter
-  static const double profileImageSize = 85.0;
+  /// Profile image size (88.0) - standard profile image diameter
+  static const double profileImageSize = 88.0;
   
-  /// Profile icon size (60.0) - icon size within profile image container
-  static const double profileIconSize = 60.0;
+  /// Profile icon size (56.0) - icon size within profile image container
+  static const double profileIconSize = 56.0;
   
-  /// Profile edit icon size (20.0) - edit button icon size
-  static const double profileEditIconSize = 20.0;
+  /// Profile edit icon size (24.0) - edit button icon size
+  static const double profileEditIconSize = 24.0;
   
   // Training specific dimensions
-  /// Hand selection container height (178.0) - L/R container height in max pull mode
-  static const double containerHeight = 178.0;
+  /// Hand selection container height (176.0) - L/R container height in max pull mode
+  static const double containerHeight = 176.0;
   
-  /// Chart line thickness (3.0) - thickness for chart baseline alignment
-  static const double lineThickness = 3.0;
+  /// Chart line thickness (4.0) - thickness for chart baseline alignment
+  static const double lineThickness = 4.0;
   
-  /// Backdrop filter blur radius (17.5) - blur effect for hand selection containers
-  static const double blurRadius = 17.5;
+  /// Backdrop filter blur radius (16.0) - blur effect for hand selection containers
+  static const double blurRadius = 16.0;
 
   // Private constructor to prevent instantiation
   const AppSpacing._();

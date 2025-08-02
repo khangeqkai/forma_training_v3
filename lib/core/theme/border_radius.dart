@@ -6,26 +6,26 @@ class AppBorderRadius {
   /// None - no border radius (0.0)
   static const double none = 0.0;
 
-  /// Small border radius (6.0)
-  static const double small = 6.0;
+  /// Small border radius (8.0)
+  static const double small = 8.0;
 
   /// Medium border radius (8.0)
   static const double medium = 8.0;
 
-  /// Large border radius (12.0)
-  static const double large = 12.0;
+  /// Large border radius (16.0)
+  static const double large = 16.0;
 
   /// Extra large border radius (16.0)
   static const double extraLarge = 16.0;
 
-  /// Card border radius (20.0) - used for training cards
-  static const double card = 20.0;
+  /// Card border radius (24.0) - used for training cards
+  static const double card = 24.0;
 
   /// Double extra large border radius (24.0)
   static const double xxLarge = 24.0;
 
-  /// Button border radius (35.0) - used for rounded buttons
-  static const double button = 35.0;
+  /// Button border radius (32.0) - used for rounded buttons
+  static const double button = 32.0;
 
   /// Triple extra large border radius (32.0)
   static const double xxxLarge = 32.0;

@@ -1,8 +1,8 @@
 /// Design system component height constants
 /// Provides consistent component sizing throughout the application
 class AppComponentHeights {
-  /// Small button height (36.0)
-  static const double buttonSmall = 36.0;
+  /// Small button height (40.0)
+  static const double buttonSmall = 40.0;
   
   /// Medium button height (48.0)
   static const double buttonMedium = 48.0;
@@ -10,8 +10,8 @@ class AppComponentHeights {
   /// Large button height (56.0)
   static const double buttonLarge = 56.0;
   
-  /// Input field height (60.0)
-  static const double inputField = 60.0;
+  /// Input field height (56.0)
+  static const double inputField = 56.0;
   
   /// Small input field height (48.0)
   static const double inputFieldSmall = 48.0;
@@ -31,8 +31,8 @@ class AppComponentHeights {
   /// Tab bar height (48.0)
   static const double tabBar = 48.0;
   
-  /// Bottom navigation bar height (60.0)
-  static const double bottomNavigationBar = 60.0;
+  /// Bottom navigation bar height (64.0)
+  static const double bottomNavigationBar = 64.0;
   
   /// List tile height (56.0)
   static const double listTile = 56.0;
@@ -46,11 +46,11 @@ class AppComponentHeights {
   /// Card minimum height (80.0)
   static const double cardMinimum = 80.0;
   
-  /// Training card height - small mobile (95.0)
-  static const double trainingCardSmall = 95.0;
+  /// Training card height - small mobile (96.0)
+  static const double trainingCardSmall = 96.0;
   
-  /// Training card height - standard (103.0)
-  static const double trainingCardStandard = 103.0;
+  /// Training card height - standard (104.0)
+  static const double trainingCardStandard = 104.0;
   
   /// Dialog minimum height (200.0)
   static const double dialogMinimum = 200.0;
