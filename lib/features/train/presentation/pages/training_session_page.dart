@@ -372,7 +372,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   AppSpacing.sm + // Move up by small spacing (same as container)
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Add container height to get to bottom
                   AppSpacing.xl - // Position 32px above the bottom of L-R containers
-                  AppSpacing.xl, // Subtract another 32px to move text up from bottom
+                  AppSpacing.xl + // Subtract another 32px to move text up from bottom
+                  AppSpacing.sm, // Move down by 8px
               left: AppSpacing.md, // Left padding to match container
               child: Text(
                 'max: ${trainingState.currentSession?.leftMaxValue.toStringAsFixed(1) ?? '0.0'} KG',
@@ -407,7 +408,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   AppSpacing.sm + // Move up by small spacing (same as container)
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Add container height to get to bottom
                   AppSpacing.xl - // Position 32px above the bottom of L-R containers
-                  AppSpacing.xl, // Subtract another 32px to move text up from bottom
+                  AppSpacing.xl + // Subtract another 32px to move text up from bottom
+                  AppSpacing.sm, // Move down by 8px
               right: AppSpacing.md, // Right padding to match container
               child: Text(
                 'max: ${trainingState.currentSession?.rightMaxValue.toStringAsFixed(1) ?? '0.0'} KG',
@@ -443,7 +445,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Add container height to get to bottom
                   AppSpacing.xl - // Position 32px above the bottom of L-R containers  
                   AppSpacing.xl + // Subtract another 32px (same as max text base position)
-                  AppSpacing.lg, // Position 24px below max text
+                  AppSpacing.lg + // Position 24px below max text
+                  AppSpacing.sm, // Move down by 8px
               left: AppSpacing.md, // Left padding to match container
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -452,14 +455,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     'effort: ${trainingState.currentSession?.leftEffortTotal.round() ?? 0}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
-                      fontSize: AppFontSizes.xs * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
                       fontWeight: FontWeight.w400,
                     ),
                   ),
                   const SizedBox(width: 4),
                   Icon(
                     Icons.local_fire_department,
-                    size: 12 * ResponsiveUtils.responsiveFontScale(context),
+                    size: 16 * ResponsiveUtils.responsiveFontScale(context),
                     color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
                   ),
                 ],
@@ -490,7 +493,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Add container height to get to bottom
                   AppSpacing.xl - // Position 32px above the bottom of L-R containers  
                   AppSpacing.xl + // Subtract another 32px (same as max text base position)
-                  AppSpacing.lg, // Position 24px below max text
+                  AppSpacing.lg + // Position 24px below max text
+                  AppSpacing.sm, // Move down by 8px
               right: AppSpacing.md, // Right padding to match container
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -498,7 +502,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 children: [
                   Icon(
                     Icons.local_fire_department,
-                    size: 12 * ResponsiveUtils.responsiveFontScale(context),
+                    size: 16 * ResponsiveUtils.responsiveFontScale(context),
                     color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
                   ),
                   const SizedBox(width: 4),
@@ -506,7 +510,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     'effort: ${trainingState.currentSession?.rightEffortTotal.round() ?? 0}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
-                      fontSize: AppFontSizes.xs * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
                       fontWeight: FontWeight.w400,
                     ),
                   ),
