@@ -189,6 +189,30 @@ style: Theme.of(context).textTheme.headlineMedium
 ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
 ```
 
+### 8-Point Grid System
+**CRITICAL**: All design constants must be divisible by 8 for consistent spacing and alignment.
+
+**Spacing Constants** (`AppSpacing`): 4, 8, 16, 24, 32, 48, 64, etc.
+**Icon Sizes** (`AppIconSizes`): 16, 24, 32, 48, 64, 96, etc.
+**Component Heights** (`AppComponentHeights`): 40, 48, 56, 64, 72, 96, 104, etc.
+**Border Radius** (`AppBorderRadius`): 8, 16, 24, 32, etc.
+
+**Typography Grid Alignment**:
+```dart
+// ✅ Use total line height (font size × line height) divisible by 8
+GridTypography.text16Normal    // 16px × 1.0 = 16px total
+GridTypography.text20Balanced  // 20px × 1.2 = 24px total
+GridTypography.text28Strategic // 28px × 1.14 = 32px total
+
+// ✅ Strategic line heights for perfect alignment
+AppLineHeights.normal      // 1.0 - exact font size
+AppLineHeights.comfortable // 1.33 - for readability  
+AppLineHeights.strategic   // 1.14 - custom alignment
+AppLineHeights.balanced    // 1.2 - middle ground
+```
+
+**Grid Benefits**: Consistent visual rhythm, predictable responsive scaling, clean component alignment
+
 ### Responsive Design System
 - **ResponsiveUtils**: Comprehensive utilities for device detection and scaling
 - **Breakpoints**: Mobile (600px), Tablet (1024px), Desktop (1440px+)
