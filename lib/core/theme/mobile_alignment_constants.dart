@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'responsive_helpers.dart';
+import 'spacing.dart';
 
 /// Mobile-specific alignment constants and utilities
 /// Based on playground page implementation patterns
@@ -17,9 +18,9 @@ class MobileAlignmentConstants {
   /// Mobile screen size thresholds (following playground pattern)
   static const double smallScreenThreshold = 360.0;
 
-  /// Button sizes for mobile devices
-  static const double smallScreenButtonSize = 45.0;
-  static const double standardButtonSize = 50.0;
+  /// Button sizes for mobile devices (now using AppSpacing constants)
+  static double get smallScreenButtonSize => AppSpacing.navButtonHeightSmall;
+  static double get standardButtonSize => AppSpacing.navButtonHeightStandard;
 }
 
 /// Mobile alignment utility functions

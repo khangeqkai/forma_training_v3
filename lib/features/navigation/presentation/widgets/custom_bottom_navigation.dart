@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
 import '../../../../core/widgets/circular_icon_button.dart';
 import '../../domain/entities/navigation_state.dart';
 
@@ -19,10 +21,10 @@ class CustomBottomNavigation extends StatelessWidget {
 
     // Smart responsive dimensions that preserve design intent
     final isSmallScreen = screenWidth < 360;
-    final circularButtonSize = isSmallScreen ? 45.0 : 50.0;
+    final circularButtonSize = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
     final containerHeight = isSmallScreen ? 75.0 : 80.0;
     final sideSpacing = isSmallScreen ? 12.0 : 16.0;
-    final buttonSpacing = isSmallScreen ? 50.0 : 55.0;
+    final buttonSpacing = isSmallScreen ? AppSpacing.navigationButtonSpacing : AppSpacing.buttonSpace;
 
     return Container(
       height: containerHeight,
@@ -42,8 +44,8 @@ class CustomBottomNavigation extends StatelessWidget {
           Positioned(
             left: buttonSpacing,
             right: buttonSpacing,
-            top: (containerHeight - (isSmallScreen ? 45.0 : 50.0)) / 2,
-            height: isSmallScreen ? 45.0 : 50.0,
+            top: (containerHeight - (isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard)) / 2,
+            height: isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard,
             child: _buildCenterSection(context, colorScheme),
           ),
 
@@ -75,7 +77,7 @@ class CustomBottomNavigation extends StatelessWidget {
   Widget _buildCenterSection(BuildContext context, ColorScheme colorScheme) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
-    final centerHeight = isSmallScreen ? 45.0 : 50.0;
+    final centerHeight = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
 
     return Center(
       child: LayoutBuilder(
@@ -93,7 +95,7 @@ class CustomBottomNavigation extends StatelessWidget {
               color: colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius:
-                    BorderRadius.circular(35), // Original design value
+                    BorderRadius.circular(AppBorderRadius.button), // Updated to 8-point grid
               ),
               shadows: [
                 BoxShadow(

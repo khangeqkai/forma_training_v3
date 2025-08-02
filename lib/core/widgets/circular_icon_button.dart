@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/spacing.dart';
 
 class CircularIconButton extends StatelessWidget {
   final IconData icon;
@@ -30,7 +31,7 @@ class CircularIconButton extends StatelessWidget {
     
     // Smart responsive dimensions matching navigation bar
     final isSmallScreen = screenWidth < 360;
-    final buttonSize = size ?? (isSmallScreen ? 45.0 : 50.0);
+    final buttonSize = size ?? (isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard);
     final effectiveIconSize = iconSize ?? 24.0;
     
     return AnimatedContainer(
@@ -62,7 +63,7 @@ class CircularIconButton extends StatelessWidget {
                   onPressed!();
                 }
               : null,
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(buttonSize / 2), // Dynamic radius based on size
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
