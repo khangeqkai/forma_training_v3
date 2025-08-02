@@ -156,7 +156,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                                       color:
                                           Theme.of(context).colorScheme.primary,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 20 *
+                                      fontSize: AppFontSizes.lg *
                                           ResponsiveUtils.responsiveFontScale(
                                               context),
                                       height: 1.0,
@@ -378,7 +378,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 'max: ${trainingState.currentSession?.leftMaxValue.toStringAsFixed(1) ?? '0.0'} KG',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
-                  fontSize: 17 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -413,7 +413,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 'max: ${trainingState.currentSession?.rightMaxValue.toStringAsFixed(1) ?? '0.0'} KG',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
-                  fontSize: 17 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -452,7 +452,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     'effort: ${trainingState.currentSession?.leftEffortTotal.round() ?? 0}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: AppFontSizes.xs * ResponsiveUtils.responsiveFontScale(context),
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -506,7 +506,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     'effort: ${trainingState.currentSession?.rightEffortTotal.round() ?? 0}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: AppFontSizes.xs * ResponsiveUtils.responsiveFontScale(context),
                       fontWeight: FontWeight.w400,
                     ),
                   ),

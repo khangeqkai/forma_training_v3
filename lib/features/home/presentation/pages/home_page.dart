@@ -309,34 +309,34 @@ class _HomePageState extends ConsumerState<HomePage> {
         titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
-                  fontSize: 15,
+                  fontSize: AppFontSizes.profileSubtitle,
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: 15,
+              fontSize: AppFontSizes.profileSubtitle,
             ),
       ),
       daysOfWeekStyle: DaysOfWeekStyle(
         weekdayStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
-                  fontSize: 12,
+                  fontSize: AppFontSizes.xs,
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: 12,
+              fontSize: AppFontSizes.xs,
             ),
         weekendStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
-                  fontSize: 12,
+                  fontSize: AppFontSizes.xs,
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: 12,
+              fontSize: AppFontSizes.xs,
             ),
       ),
       onDaySelected: (selectedDay, focusedDay) {
