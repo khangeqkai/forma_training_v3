@@ -811,6 +811,8 @@ mixin _$TrainingModeState {
   List<DateTime> get recentGestureEvents => throw _privateConstructorUsedError;
   int get currentHallSensorState => throw _privateConstructorUsedError;
   HandSelection get selectedHand => throw _privateConstructorUsedError;
+  String get trainingType => throw _privateConstructorUsedError;
+  bool get isAutoSwitchingEnabled => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
 
@@ -840,6 +842,8 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       List<DateTime> recentGestureEvents,
       int currentHallSensorState,
       HandSelection selectedHand,
+      String trainingType,
+      bool isAutoSwitchingEnabled,
       String? errorMessage,
       DateTime? lastDataReceived});
 
@@ -873,6 +877,8 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? recentGestureEvents = null,
     Object? currentHallSensorState = null,
     Object? selectedHand = null,
+    Object? trainingType = null,
+    Object? isAutoSwitchingEnabled = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
   }) {
@@ -925,6 +931,14 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.selectedHand
           : selectedHand // ignore: cast_nullable_to_non_nullable
               as HandSelection,
+      trainingType: null == trainingType
+          ? _value.trainingType
+          : trainingType // ignore: cast_nullable_to_non_nullable
+              as String,
+      isAutoSwitchingEnabled: null == isAutoSwitchingEnabled
+          ? _value.isAutoSwitchingEnabled
+          : isAutoSwitchingEnabled // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -973,6 +987,8 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       List<DateTime> recentGestureEvents,
       int currentHallSensorState,
       HandSelection selectedHand,
+      String trainingType,
+      bool isAutoSwitchingEnabled,
       String? errorMessage,
       DateTime? lastDataReceived});
 
@@ -1005,6 +1021,8 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? recentGestureEvents = null,
     Object? currentHallSensorState = null,
     Object? selectedHand = null,
+    Object? trainingType = null,
+    Object? isAutoSwitchingEnabled = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
   }) {
@@ -1057,6 +1075,14 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.selectedHand
           : selectedHand // ignore: cast_nullable_to_non_nullable
               as HandSelection,
+      trainingType: null == trainingType
+          ? _value.trainingType
+          : trainingType // ignore: cast_nullable_to_non_nullable
+              as String,
+      isAutoSwitchingEnabled: null == isAutoSwitchingEnabled
+          ? _value.isAutoSwitchingEnabled
+          : isAutoSwitchingEnabled // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1085,6 +1111,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       final List<DateTime> recentGestureEvents = const [],
       this.currentHallSensorState = 0x00,
       this.selectedHand = HandSelection.none,
+      this.trainingType = '',
+      this.isAutoSwitchingEnabled = false,
       this.errorMessage,
       this.lastDataReceived})
       : _recentDataBuffer = recentDataBuffer,
@@ -1140,13 +1168,19 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @JsonKey()
   final HandSelection selectedHand;
   @override
+  @JsonKey()
+  final String trainingType;
+  @override
+  @JsonKey()
+  final bool isAutoSwitchingEnabled;
+  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
   }
 
   @override
@@ -1178,6 +1212,10 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.currentHallSensorState == currentHallSensorState) &&
             (identical(other.selectedHand, selectedHand) ||
                 other.selectedHand == selectedHand) &&
+            (identical(other.trainingType, trainingType) ||
+                other.trainingType == trainingType) &&
+            (identical(other.isAutoSwitchingEnabled, isAutoSwitchingEnabled) ||
+                other.isAutoSwitchingEnabled == isAutoSwitchingEnabled) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -1199,6 +1237,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       const DeepCollectionEquality().hash(_recentGestureEvents),
       currentHallSensorState,
       selectedHand,
+      trainingType,
+      isAutoSwitchingEnabled,
       errorMessage,
       lastDataReceived);
 
@@ -1226,6 +1266,8 @@ abstract class _TrainingModeState implements TrainingModeState {
       final List<DateTime> recentGestureEvents,
       final int currentHallSensorState,
       final HandSelection selectedHand,
+      final String trainingType,
+      final bool isAutoSwitchingEnabled,
       final String? errorMessage,
       final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
 
@@ -1253,6 +1295,10 @@ abstract class _TrainingModeState implements TrainingModeState {
   int get currentHallSensorState;
   @override
   HandSelection get selectedHand;
+  @override
+  String get trainingType;
+  @override
+  bool get isAutoSwitchingEnabled;
   @override
   String? get errorMessage;
   @override

@@ -55,6 +55,8 @@ class TrainingModeState with _$TrainingModeState {
     @Default([]) List<DateTime> recentGestureEvents,
     @Default(0x00) int currentHallSensorState,
     @Default(HandSelection.none) HandSelection selectedHand,
+    @Default('') String trainingType,
+    @Default(false) bool isAutoSwitchingEnabled,
     String? errorMessage,
     DateTime? lastDataReceived,
   }) = _TrainingModeState;
