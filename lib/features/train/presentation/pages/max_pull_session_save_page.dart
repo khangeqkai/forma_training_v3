@@ -92,7 +92,20 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Stack(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context)
+                  .colorScheme
+                  .primaryContainer, // Auth gradient start
+              Theme.of(context).colorScheme.secondary, // Auth gradient end
+            ],
+          ),
+        ),
+        child: Stack(
           children: [
             // Main content with SafeArea containing the title (like other pages)
             SafeArea(
@@ -123,6 +136,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
             ),
           ],
         ),
+      ),
     );
   }
 
