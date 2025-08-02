@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../../domain/services/training_ble_manager.dart';
@@ -28,7 +29,7 @@ class TrainingModeController extends _$TrainingModeController {
 
     // Set up callbacks to avoid circular dependencies
     lifecycleManager.setCallbacks(
-      onResumeTraining: (deviceId) async => await startTrainingMode(deviceId),
+      onResumeTraining: (deviceId) async => await startTrainingMode(deviceId, trainingType: state.trainingType),
       onPauseTraining: () async => await stopTrainingMode(force: true),
     );
 
@@ -72,7 +73,7 @@ class TrainingModeController extends _$TrainingModeController {
   }
 
   /// Start training mode
-  Future<void> startTrainingMode(String deviceId) async {
+  Future<void> startTrainingMode(String deviceId, {String trainingType = ''}) async {
     if (state.isTrainingActive || state.isStarting) {
       return;
     }
@@ -93,6 +94,9 @@ class TrainingModeController extends _$TrainingModeController {
       await _bleManager.enableDataStreamNotifications(_handleTrainingData);
       _startUiUpdateTimer();
 
+      // Enable auto-switching for max pull training
+      final isAutoSwitchingEnabled = trainingType == 'max_pull';
+
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: true,
@@ -101,6 +105,8 @@ class TrainingModeController extends _$TrainingModeController {
         lastGestureState: 0,
         currentGestureState: 0,
         recentGestureEvents: [],
+        trainingType: trainingType,
+        isAutoSwitchingEnabled: isAutoSwitchingEnabled,
         lastDataReceived: DateTime.now(),
       );
 
@@ -187,6 +193,11 @@ class TrainingModeController extends _$TrainingModeController {
           DateTime.now(),
         );
 
+        // Handle automatic hand switching for max pull training
+        if (gestureEventsAdded && state.isAutoSwitchingEnabled && state.trainingType == 'max_pull') {
+          _performAutomaticHandSwitch();
+        }
+
         // Update L/R max values based on selected hand
         final finalSession = _updateHandMaxValues(updatedSession);
 
@@ -225,6 +236,32 @@ class TrainingModeController extends _$TrainingModeController {
     }
     
     return session;
+  }
+
+  /// Perform automatic hand switching for max pull training
+  void _performAutomaticHandSwitch() {
+    final currentHand = state.selectedHand;
+    HandSelection newHand;
+
+    // Switch to the opposite hand
+    switch (currentHand) {
+      case HandSelection.left:
+        newHand = HandSelection.right;
+        break;
+      case HandSelection.right:
+        newHand = HandSelection.left;
+        break;
+      case HandSelection.none:
+        // If no hand is selected, start with right hand (matching current default)
+        newHand = HandSelection.right;
+        break;
+    }
+
+    // Update the selected hand in state
+    state = state.copyWith(selectedHand: newHand);
+
+    // Log the hand switch for debugging
+    debugPrint('🔄 [AutoSwitch] Gesture detected! Switched from ${currentHand.name} to ${newHand.name} hand');
   }
 
   /// Ensure device is ready for training
