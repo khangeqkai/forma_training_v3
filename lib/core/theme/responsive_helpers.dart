@@ -68,11 +68,11 @@ class ResponsiveUtils {
     if (isDesktop(context)) {
       return 72.0;
     } else if (isTablet(context)) {
-      return 66.0;
+      return 64.0;
     } else if (isSmallMobile(context)) {
-      return 52.0;
+      return 48.0;
     } else {
-      return 60.0;
+      return 56.0;
     }
   }
 

@@ -4,26 +4,26 @@ import 'package:flutter/material.dart';
 /// Font sizes paired with strategic line heights to ensure total heights divisible by 8
 class AppFontSizes {
   // Strategic font scale for 8-point grid
-  /// Extra small font (12.0) - use with comfortable line height for 16px total
-  static const double xs = 12.0;
+  /// Extra small font (8.0) - use with comfortable line height for 16px total
+  static const double xs = 8.0;
   
-  /// Small font (14.0) - use with strategic line height for 16px total  
-  static const double sm = 14.0;
+  /// Small font (16.0) - use with normal line height for 16px total  
+  static const double sm = 16.0;
   
   /// Medium font (16.0) - use with normal line height for 16px total
   static const double md = 16.0;
   
-  /// Medium-large font (18.0) - use with comfortable line height for 24px total
-  static const double mdLg = 18.0;
+  /// Medium-large font (16.0) - use with relaxed line height for 24px total
+  static const double mdLg = 16.0;
   
-  /// Large font (20.0) - use with balanced line height for 24px total
-  static const double lg = 20.0;
+  /// Large font (24.0) - use with normal line height for 24px total
+  static const double lg = 24.0;
   
   /// Extra large font (24.0) - use with normal line height for 24px total
   static const double xl = 24.0;
   
-  /// Double extra large font (28.0) - use with strategic line height for 32px total
-  static const double xxl = 28.0;
+  /// Double extra large font (32.0) - use with normal line height for 32px total
+  static const double xxl = 32.0;
   
   /// Triple extra large font (32.0) - use with normal line height for 32px total
   static const double xxxl = 32.0;
@@ -117,22 +117,22 @@ extension ThemeTextStyleExtensions on TextTheme {
 /// Pre-calculated font + line height combinations that ensure 8-point grid alignment
 class GridTypography {
   // 16px total height combinations
-  /// 12px font with comfortable line height = 16px total
-  static const TextStyle text12Comfortable = TextStyle(
+  /// 8px font with comfortable line height = 16px total
+  static const TextStyle text8Comfortable = TextStyle(
     fontSize: AppFontSizes.xs,
-    height: AppLineHeights.comfortable, // 12 × 1.33 = 16px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 14px font with strategic line height = 16px total
-  static const TextStyle text14Strategic = TextStyle(
-    fontSize: AppFontSizes.sm,
-    height: AppLineHeights.strategic, // 14 × 1.14 = 16px total
+    height: 2.0, // 8 × 2.0 = 16px total
     fontFamily: 'Montserrat',
   );
   
   /// 16px font with normal line height = 16px total
   static const TextStyle text16Normal = TextStyle(
+    fontSize: AppFontSizes.sm,
+    height: AppLineHeights.normal, // 16 × 1.0 = 16px total
+    fontFamily: 'Montserrat',
+  );
+  
+  /// 16px font with normal line height = 16px total (medium)
+  static const TextStyle text16NormalMd = TextStyle(
     fontSize: AppFontSizes.md,
     height: AppLineHeights.normal, // 16 × 1.0 = 16px total
     fontFamily: 'Montserrat',
@@ -146,37 +146,37 @@ class GridTypography {
     fontFamily: 'Montserrat',
   );
   
-  /// 18px font with comfortable line height = 24px total
-  static const TextStyle text18Comfortable = TextStyle(
+  /// 16px font with relaxed line height = 24px total (mdLg)
+  static const TextStyle text16RelaxedMdLg = TextStyle(
     fontSize: AppFontSizes.mdLg,
-    height: AppLineHeights.comfortable, // 18 × 1.33 = 24px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 20px font with balanced line height = 24px total
-  static const TextStyle text20Balanced = TextStyle(
-    fontSize: AppFontSizes.lg,
-    height: AppLineHeights.balanced, // 20 × 1.2 = 24px total
+    height: AppLineHeights.relaxed, // 16 × 1.5 = 24px total
     fontFamily: 'Montserrat',
   );
   
   /// 24px font with normal line height = 24px total
   static const TextStyle text24Normal = TextStyle(
+    fontSize: AppFontSizes.lg,
+    height: AppLineHeights.normal, // 24 × 1.0 = 24px total
+    fontFamily: 'Montserrat',
+  );
+  
+  /// 24px font with normal line height = 24px total (xl)
+  static const TextStyle text24NormalXl = TextStyle(
     fontSize: AppFontSizes.xl,
     height: AppLineHeights.normal, // 24 × 1.0 = 24px total
     fontFamily: 'Montserrat',
   );
   
   // 32px total height combinations
-  /// 28px font with strategic line height = 32px total
-  static const TextStyle text28Strategic = TextStyle(
+  /// 32px font with normal line height = 32px total
+  static const TextStyle text32Normal = TextStyle(
     fontSize: AppFontSizes.xxl,
-    height: AppLineHeights.strategic, // 28 × 1.14 = 32px total
+    height: AppLineHeights.normal, // 32 × 1.0 = 32px total
     fontFamily: 'Montserrat',
   );
   
-  /// 32px font with normal line height = 32px total
-  static const TextStyle text32Normal = TextStyle(
+  /// 32px font with normal line height = 32px total (xxxl)
+  static const TextStyle text32NormalXxxl = TextStyle(
     fontSize: AppFontSizes.xxxl,
     height: AppLineHeights.normal, // 32 × 1.0 = 32px total
     fontFamily: 'Montserrat',
