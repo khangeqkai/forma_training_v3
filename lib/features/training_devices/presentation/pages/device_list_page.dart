@@ -4,10 +4,13 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/widgets/circular_icon_button.dart';
+import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
 import '../widgets/device_list_item_widget.dart';
-import 'add_device_page.dart';
+import '../widgets/edit_device_dialog.dart';
+import '../widgets/create_device_dialog.dart';
+import '../../domain/entities/training_device_entity.dart';
 
 class DeviceListPage extends ConsumerStatefulWidget {
   const DeviceListPage({super.key});
@@ -56,33 +59,45 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             SafeArea(
             child: Column(
               children: [
-                // Header
+                // Header section with title and pair device button
                 Padding(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
-                  child: Center(
-                    child: Text(
-                      'My Devices',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(context)
-                                        .textTheme
-                                        .headlineMedium
-                                        ?.fontSize ??
-                                    28) *
-                                ResponsiveUtils.responsiveFontScale(context),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                  ),
+                  child: Column(
+                    children: [
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Title - give it more space
+                          Expanded(
+                            child: Text(
+                              'Device Tags',
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
+                                    ResponsiveUtils.responsiveFontScale(context),
+                                height: 1.0,
+                              ),
+                            ),
                           ),
-                    ),
+
+                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                          // Pair Device button
+                          const PairDeviceButton(),
+                        ],
+                      ),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                    ],
                   ),
                 ),
-                // Content with container padding (like MainNavigationPage)
+                // Scrollable content
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: (MediaQuery.of(context).size.width < 360 ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard) + 
-                             MediaQuery.of(context).viewPadding.bottom,
-                    ),
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      _loadDevices();
+                    },
                     child: _buildContent(context, deviceState, currentUser),
                   ),
                 ),
@@ -115,8 +130,14 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     }
 
     if (deviceState.isLoading && deviceState.devices.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
+      return const SingleChildScrollView(
+        physics: AlwaysScrollableScrollPhysics(),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(64.0),
+            child: CircularProgressIndicator(),
+          ),
+        ),
       );
     }
 
@@ -125,40 +146,39 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     }
 
     if (deviceState.devices.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async {
-          _loadDevices();
-        },
-        child: _buildEmptyStateWidget(),
-      );
+      return _buildEmptyStateWidget();
     }
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        _loadDevices();
-      },
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-          right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-          top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-          bottom: 0, // Navigation spacing handled by floating buttons positioning
-        ),
-        child: Column(
-          children: [
-            if (deviceState.error != null) _buildErrorBanner(deviceState.error!),
-            ...deviceState.devices.map((device) => Padding(
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(
+        left: ResponsiveUtils.responsiveSpacing(context, 16),
+        right: ResponsiveUtils.responsiveSpacing(context, 16),
+        top: 0,
+        bottom: 0, // Navigation spacing handled by main navigation
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (deviceState.error != null) _buildErrorBanner(deviceState.error!),
+          ...(_getSortedDevices(deviceState.devices)).asMap().entries.map((entry) {
+            final index = entry.key;
+            final device = entry.value;
+            return Padding(
               padding: EdgeInsets.only(
                 bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
               ),
               child: DeviceListItemWidget(
                 device: device,
-                onDelete: () => _handleDeleteDevice(device.id, device.nickname),
+                orderNumber: index + 1,
+                onTap: () => _showEditDeviceDialog(device),
               ),
-            )),
-          ],
-        ),
+            );
+          }),
+          // Add bottom spacing for floating button
+          SizedBox(height: (MediaQuery.of(context).size.width < 360 ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard) + 
+                           MediaQuery.of(context).viewPadding.bottom),
+        ],
       ),
     );
   }
@@ -251,136 +271,128 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
   }
 
   Widget _buildErrorWidget(String error) {
-    return Center(
-      child: Padding(
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: ResponsiveUtils.responsiveIconSize(context, 64),
-                color: Theme.of(context).colorScheme.error,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-              Text(
-                'Error loading devices',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              Text(
-                error,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-              ElevatedButton(
-                onPressed: _loadDevices,
-                child: const Text('Retry'),
-              ),
-            ],
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Center(
+        child: Padding(
+            padding: EdgeInsets.all(
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                Icon(
+                  Icons.error_outline,
+                  size: ResponsiveUtils.responsiveIconSize(context, 64),
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                Text(
+                  'Error loading devices',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                Text(
+                  error,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                ElevatedButton(
+                  onPressed: _loadDevices,
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
           ),
         ),
       );
   }
 
   Widget _buildNotSignedInWidget() {
-    return Center(
-      child: Padding(
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.login_outlined,
-                size: ResponsiveUtils.responsiveIconSize(context, 64),
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-              Text(
-                'Sign In Required',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              Text(
-                'Please sign in to manage your devices',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                textAlign: TextAlign.center,
-              ),
-            ],
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Center(
+        child: Padding(
+            padding: EdgeInsets.all(
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                Icon(
+                  Icons.login_outlined,
+                  size: ResponsiveUtils.responsiveIconSize(context, 64),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                Text(
+                  'Sign In Required',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                Text(
+                  'Please sign in to manage your devices',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ),
       );
   }
 
-  void _navigateToAddDevice() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AddDevicePage(),
-      ),
-    ).then((_) {
-      // Refresh the list when returning from add device page
-      _loadDevices();
+  List<TrainingDeviceEntity> _getSortedDevices(List<TrainingDeviceEntity> devices) {
+    // Create a copy to avoid modifying the original list
+    final sortedDevices = List<TrainingDeviceEntity>.from(devices);
+    
+    // Sort devices: default devices first (Due 20mm True Edge), then by creation date
+    sortedDevices.sort((a, b) {
+      // Default devices (Due 20mm True Edge) always come first
+      if (a.isDefault && !b.isDefault) return -1;
+      if (!a.isDefault && b.isDefault) return 1;
+      
+      // If both are default or both are not default, sort by creation date (oldest first)
+      return a.createdAt.compareTo(b.createdAt);
     });
+    
+    return sortedDevices;
   }
 
-  void _handleDeleteDevice(String deviceId, String nickname) {
+  void _showEditDeviceDialog(TrainingDeviceEntity device) {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Delete Device'),
-          content: Text('Are you sure you want to delete "$nickname"?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                final messenger = ScaffoldMessenger.of(context);
-                final colorScheme = Theme.of(context).colorScheme;
-                
-                final success = await ref
-                    .read(trainingDeviceControllerProvider.notifier)
-                    .deleteDevice(deviceId);
-                
-                if (success && mounted) {
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '$nickname deleted successfully',
-                        style: TextStyle(color: colorScheme.onPrimary),
-                      ),
-                      backgroundColor: colorScheme.primary,
-                    ),
-                  );
-                }
-              },
-              child: Text(
-                'Delete',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ),
-          ],
+        return EditDeviceDialog(
+          device: device,
+          onUpdate: () {
+            _loadDevices(); // Refresh the list after update
+          },
         );
       },
     );
   }
+
+  void _navigateToAddDevice() {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return CreateDeviceDialog(
+          onUpdate: () {
+            _loadDevices(); // Refresh the list after creation
+          },
+        );
+      },
+    );
+  }
+
 }
