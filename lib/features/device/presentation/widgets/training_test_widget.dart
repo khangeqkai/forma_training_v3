@@ -94,8 +94,6 @@ class TrainingTestWidget extends ConsumerWidget {
               GestureVisualizationWidget(trainingState: trainingState),
               const SizedBox(height: 16),
             ],
-
-
           ],
         ),
       ),
