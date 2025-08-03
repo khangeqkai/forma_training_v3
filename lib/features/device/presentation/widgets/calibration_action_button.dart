@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/component_heights.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/calibration_entity.dart';
 import '../../domain/services/calibration_ui_service.dart';
 import '../controllers/calibration_controller.dart';
@@ -26,49 +24,73 @@ class CalibrationActionButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: AppComponentHeights.buttonMedium,
-      child: ElevatedButton(
-        onPressed: isEnabled
-            ? () => _handleButtonPress(controller, calibrationState, uiService)
-            : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _getButtonColor(context, calibrationState, uiService),
+      height: ResponsiveUtils.responsiveSpacing(context, 48),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(
+            ResponsiveUtils.responsiveBorderRadius(context, 12),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        child: calibrationState.isProcessing
-            ? Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: AppIconSizes.small,
-                    height: AppIconSizes.small,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Theme.of(context).colorScheme.onPrimary,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(
+              ResponsiveUtils.responsiveBorderRadius(context, 12),
+            ),
+            onTap: isEnabled
+                ? () => _handleButtonPress(controller, calibrationState, uiService)
+                : null,
+            child: Center(
+              child: calibrationState.isProcessing
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: ResponsiveUtils.responsiveIconSize(context, 16),
+                          height: ResponsiveUtils.responsiveIconSize(context, 16),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                        Text(
+                          buttonText,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                                     ResponsiveUtils.responsiveFontScale(context),
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      buttonText,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                                 ResponsiveUtils.responsiveFontScale(context),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(buttonText),
-                ],
-              )
-            : Text(buttonText),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  Color? _getButtonColor(BuildContext context, CalibrationEntity calibrationState, CalibrationUIService uiService) {
-    final colorType = uiService.getButtonColorType(calibrationState);
-    
-    switch (colorType) {
-      case CalibrationButtonColor.error:
-        return Theme.of(context).colorScheme.secondary;
-      case CalibrationButtonColor.success:
-        return Theme.of(context).colorScheme.primary;
-      case CalibrationButtonColor.primary:
-        return null; // Use default theme color
-    }
-  }
 
   void _handleButtonPress(CalibrationController controller, CalibrationEntity calibrationState, CalibrationUIService uiService) async {
     final action = uiService.getNextAction(calibrationState);

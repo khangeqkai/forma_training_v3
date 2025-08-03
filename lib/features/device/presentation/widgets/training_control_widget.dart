@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../controllers/training_mode_controller.dart';
 
@@ -50,54 +51,146 @@ class TrainingControlWidget extends ConsumerWidget {
                 const SizedBox(height: 16),
 
                 // Control Buttons
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    ElevatedButton.icon(
-                      onPressed: trainingState.isTrainingActive ||
-                              trainingState.isStarting ||
-                              !trainingState.hasCharacteristics
-                          ? null
-                          : () => ref
-                              .read(trainingModeControllerProvider.notifier)
-                              .startTrainingMode(deviceId),
-                      icon: trainingState.isStarting
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.play_arrow),
-                      label: Text(trainingState.isStarting
-                          ? 'Starting...'
-                          : 'Start Training'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onPrimary,
+                    // Start Training Button
+                    Expanded(
+                      child: SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(context, 48),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            borderRadius: BorderRadius.circular(
+                              ResponsiveUtils.responsiveBorderRadius(context, 12),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(
+                                ResponsiveUtils.responsiveBorderRadius(context, 12),
+                              ),
+                              onTap: trainingState.isTrainingActive ||
+                                      trainingState.isStarting ||
+                                      !trainingState.hasCharacteristics
+                                  ? null
+                                  : () => ref
+                                      .read(trainingModeControllerProvider.notifier)
+                                      .startTrainingMode(deviceId),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    trainingState.isStarting
+                                        ? SizedBox(
+                                            width: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            height: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor: AlwaysStoppedAnimation<Color>(
+                                                Theme.of(context).colorScheme.onSurface,
+                                              ),
+                                            ),
+                                          )
+                                        : Icon(
+                                            Icons.play_arrow,
+                                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            color: Theme.of(context).colorScheme.onSurface,
+                                          ),
+                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                                    Text(
+                                      trainingState.isStarting ? 'Starting...' : 'Start Training',
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                                                 ResponsiveUtils.responsiveFontScale(context),
+                                        color: Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    ElevatedButton.icon(
-                      onPressed: !trainingState.isTrainingActive ||
-                              trainingState.isStopping
-                          ? null
-                          : () => ref
-                              .read(trainingModeControllerProvider.notifier)
-                              .stopTrainingMode(),
-                      icon: trainingState.isStopping
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.stop),
-                      label: Text(trainingState.isStopping
-                          ? 'Stopping...'
-                          : 'Stop Training'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                        foregroundColor: Theme.of(context).colorScheme.onError,
+                    
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
+                    
+                    // Stop Training Button
+                    Expanded(
+                      child: SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(context, 48),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            borderRadius: BorderRadius.circular(
+                              ResponsiveUtils.responsiveBorderRadius(context, 12),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(
+                                ResponsiveUtils.responsiveBorderRadius(context, 12),
+                              ),
+                              onTap: !trainingState.isTrainingActive ||
+                                      trainingState.isStopping
+                                  ? null
+                                  : () => ref
+                                      .read(trainingModeControllerProvider.notifier)
+                                      .stopTrainingMode(),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    trainingState.isStopping
+                                        ? SizedBox(
+                                            width: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            height: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor: AlwaysStoppedAnimation<Color>(
+                                                Theme.of(context).colorScheme.onSurface,
+                                              ),
+                                            ),
+                                          )
+                                        : Icon(
+                                            Icons.stop,
+                                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            color: Theme.of(context).colorScheme.onSurface,
+                                          ),
+                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                                    Text(
+                                      trainingState.isStopping ? 'Stopping...' : 'Stop Training',
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                                                 ResponsiveUtils.responsiveFontScale(context),
+                                        color: Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],

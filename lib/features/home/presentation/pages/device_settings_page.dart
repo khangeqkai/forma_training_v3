@@ -6,7 +6,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
-import '../../../device/presentation/widgets/ble_testing_widget.dart';
+import '../../../device/presentation/widgets/device_settings_widget.dart';
 import '../../../device/presentation/widgets/training_test_widget.dart';
 import '../../../device/presentation/widgets/calibration_widget.dart';
 
@@ -78,8 +78,8 @@ class DeviceSettingsPage extends ConsumerWidget {
                       const TabBar(
                         tabs: [
                           Tab(
-                            icon: Icon(Icons.developer_mode),
-                            text: 'Testing',
+                            icon: Icon(Icons.settings),
+                            text: 'Settings',
                           ),
                           Tab(
                             icon: Icon(Icons.fitness_center),
@@ -98,7 +98,7 @@ class DeviceSettingsPage extends ConsumerWidget {
                       child: showDebugTabs 
                         ? const TabBarView(
                             children: [
-                              BleTestingWidget(),
+                              DeviceSettingsWidget(),
                               TrainingTestWidget(),
                               CalibrationWidget(),
                             ],
