@@ -130,7 +130,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
               'Welcome back',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: Theme.of(context).textTheme.titleMedium!.fontSize,
+                    fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                    height: 1.0,
                   ),
             ),
           ),
@@ -164,7 +165,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           'Welcome back',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                height: 1.0,
               ),
         ),
         if (userName.isNotEmpty)
@@ -172,7 +174,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
             userName,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                  height: 1.0,
                 ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
