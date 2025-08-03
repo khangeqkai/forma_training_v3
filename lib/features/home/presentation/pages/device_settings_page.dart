@@ -94,16 +94,16 @@ class DeviceSettingsPage extends ConsumerWidget {
                     ],
                     
                     // Tab content
-                    Expanded(
+                    const Expanded(
                       child: showDebugTabs 
-                        ? const TabBarView(
+                        ? TabBarView(
                             children: [
                               DeviceSettingsWidget(),
                               TrainingTestWidget(),
                               CalibrationWidget(),
                             ],
                           )
-                        : const Center(
+                        : Center(
                             child: Text('Device settings only available in debug mode'),
                           ),
                     ),

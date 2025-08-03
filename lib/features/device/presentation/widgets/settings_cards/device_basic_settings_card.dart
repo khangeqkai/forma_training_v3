@@ -341,11 +341,11 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
                 child: TextField(
                   controller: _leftThresholdController,
                   enabled: widget.hasConnectedDevice && !widget.isOperating,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Left Threshold',
                     suffixText: 'V',
                     hintText: '1.800',
-                    border: const OutlineInputBorder(),
+                    border: OutlineInputBorder(),
                     helperText: 'Range: 0.1V - 3.9V',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -357,11 +357,11 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
                 child: TextField(
                   controller: _rightThresholdController,
                   enabled: widget.hasConnectedDevice && !widget.isOperating,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Right Threshold',
                     suffixText: 'V',
                     hintText: '1.800',
-                    border: const OutlineInputBorder(),
+                    border: OutlineInputBorder(),
                     helperText: 'Range: 0.1V - 3.9V',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
