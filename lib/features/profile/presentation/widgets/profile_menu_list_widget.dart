@@ -22,8 +22,8 @@ class ProfileMenuListWidget extends ConsumerWidget {
       children: [
         _buildSettingsCard(
           context: context,
-          icon: Icons.fitness_center_outlined,
-          title: 'My Devices',
+          icon: Icons.local_offer_outlined,
+          title: 'Device Tags',
           onTap: () => _handleMyDevices(context, ref),
         ),
         AppSizedBox.heightMd,
@@ -92,18 +92,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
                 child: Row(
                   children: [
                     // Left icon
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: (iconColor ?? theme.colorScheme.primary)
-                            .withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: iconColor ?? theme.colorScheme.primary,
-                        size: 20,
-                      ),
+                    Icon(
+                      icon,
+                      color: iconColor ?? theme.colorScheme.primary,
+                      size: 20,
                     ),
                     const SizedBox(width: 16),
                     // Title and subtitle
