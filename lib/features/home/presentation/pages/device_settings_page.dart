@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
-import '../../../device/presentation/widgets/device_connection_widget.dart';
+import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/widgets/ble_testing_widget.dart';
 import '../../../device/presentation/widgets/training_test_widget.dart';
 import '../../../device/presentation/widgets/calibration_widget.dart';
@@ -14,9 +15,9 @@ class DeviceSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // In production builds, only show production tab
+    // Remove production tab, only show debug tabs
     const showDebugTabs = kDebugMode;
-    const tabCount = showDebugTabs ? 4 : 1;
+    const tabCount = showDebugTabs ? 3 : 1;
 
     return DefaultTabController(
       length: tabCount,
@@ -39,73 +40,75 @@ class DeviceSettingsPage extends ConsumerWidget {
             children: [
             // Main content
             SafeArea(
-              child: Column(
-                children: [
-                  // Custom header with tabs
-                  Container(
-                    padding: EdgeInsets.only(
-                      top: ResponsiveUtils.responsiveSpacing(context, 16),
-                    ),
-                    child: Column(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                    
+                    // Header section matching home page exactly
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          AppStrings.deviceSettings,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: (Theme.of(context)
-                                            .textTheme
-                                            .headlineMedium
-                                            ?.fontSize ??
-                                        28) *
-                                    ResponsiveUtils.responsiveFontScale(
-                                        context),
-                              ),
-                        ),
-                        SizedBox(
-                            height:
-                                ResponsiveUtils.responsiveSpacing(context, 16)),
-                        const TabBar(
-                          tabs: [
-                            Tab(
-                              icon: Icon(Icons.settings),
-                              text: 'Production',
+                        // Title - give it more space
+                        Expanded(
+                          child: Text(
+                            AppStrings.deviceSettings,
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
+                                  ResponsiveUtils.responsiveFontScale(context),
+                              height: 1.0,
                             ),
-                            if (showDebugTabs)
-                              Tab(
-                                icon: Icon(Icons.developer_mode),
-                                text: 'Testing',
-                              ),
-                            if (showDebugTabs)
-                              Tab(
-                                icon: Icon(Icons.fitness_center),
-                                text: 'Training Test',
-                              ),
-                            if (showDebugTabs)
-                              Tab(
-                                icon: Icon(Icons.scale),
-                                text: 'Calibration',
-                              ),
-                          ],
+                          ),
                         ),
+                        
+                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
+                        
+                        // Pair Device button - fixed width
+                        const PairDeviceButton(),
                       ],
                     ),
-                  ),
-                  // Tab content
-                  const Expanded(
-                    child: TabBarView(
-                      children: [
-                        DeviceConnectionWidget(),
-                        if (showDebugTabs) BleTestingWidget(),
-                        if (showDebugTabs) TrainingTestWidget(),
-                        if (showDebugTabs) CalibrationWidget(),
-                      ],
+                    
+                    if (showDebugTabs) ...[
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                      const TabBar(
+                        tabs: [
+                          Tab(
+                            icon: Icon(Icons.developer_mode),
+                            text: 'Testing',
+                          ),
+                          Tab(
+                            icon: Icon(Icons.fitness_center),
+                            text: 'Training Test',
+                          ),
+                          Tab(
+                            icon: Icon(Icons.scale),
+                            text: 'Calibration',
+                          ),
+                        ],
+                      ),
+                    ],
+                    
+                    // Tab content
+                    Expanded(
+                      child: showDebugTabs 
+                        ? const TabBarView(
+                            children: [
+                              BleTestingWidget(),
+                              TrainingTestWidget(),
+                              CalibrationWidget(),
+                            ],
+                          )
+                        : const Center(
+                            child: Text('Device settings only available in debug mode'),
+                          ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             // Standardized back button
