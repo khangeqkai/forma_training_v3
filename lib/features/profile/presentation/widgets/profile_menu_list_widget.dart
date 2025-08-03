@@ -7,6 +7,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
 import '../../../training_devices/presentation/pages/device_list_page.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
@@ -168,7 +169,12 @@ class ProfileMenuListWidget extends ConsumerWidget {
       MaterialPageRoute(
         builder: (context) => const DeviceSettingsPage(),
       ),
-    );
+    ).then((_) {
+      // Refresh battery levels when returning from Device Settings
+      if (context.mounted) {
+        ref.read(deviceControllerProvider.notifier).refreshBatteryLevels();
+      }
+    });
   }
 
   void _handleToggleUnits(WidgetRef ref) {

@@ -6,6 +6,7 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -14,7 +15,7 @@ class HomePage extends ConsumerStatefulWidget {
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends ConsumerState<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver {
   DateTime _selectedDay = DateTime.now();
   DateTime _focusedDay = DateTime.now();
   bool _calendarError = false;
@@ -26,6 +27,33 @@ class _HomePageState extends ConsumerState<HomePage> {
     final today = DateTime.now();
     _focusedDay = today;
     _selectedDay = today;
+    WidgetsBinding.instance.addObserver(this);
+    
+    // Initial battery refresh
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshBatteryIfConnected();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh battery when app resumes
+      _refreshBatteryIfConnected();
+    }
+  }
+  
+  void _refreshBatteryIfConnected() {
+    final deviceState = ref.read(deviceControllerProvider);
+    if (deviceState.connectedDevices.isNotEmpty) {
+      ref.read(deviceControllerProvider.notifier).refreshBatteryLevels();
+    }
   }
 
   void _resetCalendar() {

@@ -10,6 +10,7 @@ import '../../../schedule/presentation/pages/schedule_page.dart';
 import '../../../social/presentation/pages/social_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
 
 class MainNavigationPage extends ConsumerStatefulWidget {
   const MainNavigationPage({super.key});
@@ -51,6 +52,14 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
 
   void _onTabSelected(AppTab tab) {
     ref.read(navigationControllerProvider.notifier).changeTab(tab);
+    
+    // Refresh battery levels when navigating to home tab
+    if (tab == AppTab.home) {
+      final deviceState = ref.read(deviceControllerProvider);
+      if (deviceState.connectedDevices.isNotEmpty) {
+        ref.read(deviceControllerProvider.notifier).refreshBatteryLevels();
+      }
+    }
   }
 
   @override
