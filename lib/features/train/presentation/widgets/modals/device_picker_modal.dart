@@ -10,12 +10,14 @@ class DevicePickerModal extends StatefulWidget {
   final TrainingDeviceEntity? initialDevice;
   final List<TrainingDeviceEntity> devices;
   final Function(TrainingDeviceEntity) onDeviceChanged;
+  final bool isLoading;
 
   const DevicePickerModal({
     super.key,
     this.initialDevice,
     required this.devices,
     required this.onDeviceChanged,
+    this.isLoading = false,
   });
 
   @override
@@ -118,17 +120,23 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                 ),
                 // Device picker
                 Expanded(
-                  child: widget.devices.isEmpty
+                  child: widget.isLoading
                       ? Center(
-                          child: Text(
-                            'No devices available',
-                            style: TextStyle(
-                              color: colorScheme.onSurface.withValues(alpha: 0.6),
-                              fontSize: 16,
-                            ),
+                          child: CircularProgressIndicator(
+                            color: colorScheme.primary,
                           ),
                         )
-                      : CupertinoPicker(
+                      : widget.devices.isEmpty
+                          ? Center(
+                              child: Text(
+                                'No devices available',
+                                style: TextStyle(
+                                  color: colorScheme.onSurface.withValues(alpha: 0.6),
+                                  fontSize: 16,
+                                ),
+                              ),
+                            )
+                          : CupertinoPicker(
                           scrollController: _scrollController,
                           itemExtent: 44,
                           onSelectedItemChanged: (index) {

@@ -417,56 +417,46 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       return;
     }
 
-    // Check if devices are already loaded
-    var deviceState = ref.read(trainingDeviceControllerProvider);
-    if (deviceState.devices.isEmpty && !deviceState.isLoading) {
-      // Load devices if not already loaded
-      await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
-      deviceState = ref.read(trainingDeviceControllerProvider);
-    }
-
-    if (deviceState.devices.isEmpty) {
-      _isModalOpen = false;
-      // Show error or create default device
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('No devices available'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
-      return;
-    }
-
-    if (!mounted) {
-      _isModalOpen = false;
-      return;
-    }
-
+    // Show modal immediately with loading state while fetching devices
     if (!context.mounted) {
       _isModalOpen = false;
       return;
     }
 
-    await showCupertinoModalPopup(
+    // Show modal with current state (might be loading)
+    showCupertinoModalPopup(
       context: context,
-      builder: (modalContext) => DevicePickerModal(
-        initialDevice: _selectedDevice,
-        devices: deviceState.devices,
-        onDeviceChanged: (device) {
-          setState(() {
-            _selectedDevice = device;
-          });
+      builder: (modalContext) => Consumer(
+        builder: (context, ref, child) {
+          final deviceState = ref.watch(trainingDeviceControllerProvider);
+          
+          // Trigger device loading if needed
+          if (deviceState.devices.isEmpty && !deviceState.isLoading && deviceState.error == null) {
+            // Schedule device loading after the modal is shown
+            Future.microtask(() {
+              ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
+            });
+          }
+          
+          return DevicePickerModal(
+            initialDevice: _selectedDevice,
+            devices: deviceState.devices,
+            isLoading: deviceState.isLoading,
+            onDeviceChanged: (device) {
+              setState(() {
+                _selectedDevice = device;
+              });
+            },
+          );
         },
       ),
-    );
-
-    _isModalOpen = false;
-    if (context.mounted) {
-      FocusScope.of(context).unfocus();
-      _notesFocusNode.unfocus();
-    }
+    ).then((_) {
+      _isModalOpen = false;
+      if (context.mounted) {
+        FocusScope.of(context).unfocus();
+        _notesFocusNode.unfocus();
+      }
+    });
   }
 
   void _adjustWeight(int delta) async {

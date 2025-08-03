@@ -16,7 +16,7 @@ class TrainingDeviceState with _$TrainingDeviceState {
   }) = _TrainingDeviceState;
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 class TrainingDeviceController extends _$TrainingDeviceController {
   @override
   TrainingDeviceState build() {
