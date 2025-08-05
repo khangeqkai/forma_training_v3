@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
+import 'dart:typed_data';
 import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/colors.dart';
 import '../../../constants/gesture_profiles.dart';
+import '../../../core/ble_constants.dart';
+import '../../controllers/ble_testing_controller.dart';
+import '../../../domain/services/ble_config_parser_service.dart';
 
 class GestureProfileSelectorCard extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -35,6 +38,11 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
     if (widget.currentProfile != null) {
       _selectedProfile = widget.currentProfile!;
     }
+    
+    // Schedule device config reading after widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _readDeviceConfiguration();
+    });
   }
 
   @override
@@ -49,6 +57,11 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
 
   @override
   Widget build(BuildContext context) {
+    // Listen for BLE testing state changes to update UI with device values
+    ref.listen(bleTestingControllerProvider, (previous, next) {
+      _updateValuesFromDevice(next);
+    });
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(
         ResponsiveUtils.responsiveBorderRadius(context, 16),
@@ -57,7 +70,7 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
         filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(context, 16),
             ),
@@ -254,23 +267,131 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
     );
   }
 
-  void _applyProfile() {
-    // TODO: Implement profile application via BLE
-    // Write the gesture configuration to the device
-    final config = _selectedProfile.toConfigMap();
-    config['enabled'] = _gestureEnabled;
+  void _applyProfile() async {
+    final controller = ref.read(bleTestingControllerProvider.notifier);
     
-    // For now, just call the callback
-    widget.onProfileChanged?.call();
-    
-    // Show confirmation
+    try {
+      // Pack gesture configuration into bytes (16 bytes total)
+      final config = _selectedProfile.toConfigMap();
+      
+      // Format per BLE docs:
+      // Bytes 0-3: float threshold_high (degrees/sec, little-endian)
+      // Bytes 4-7: float threshold_low (degrees/sec, little-endian)
+      // Bytes 8-9: uint16_t min_duration (ms, little-endian)
+      // Bytes 10-11: uint16_t debounce_time (ms, little-endian)
+      // Bytes 12-13: uint16_t timeout (ms, little-endian)
+      // Byte 14: uint8_t enabled (0=disabled, 1=enabled)
+      // Byte 15: uint8_t reserved
+      final buffer = ByteData(16);
+      buffer.setFloat32(0, config['threshold_high']?.toDouble() ?? BleConstants.gestureThresholdHigh, Endian.little);
+      buffer.setFloat32(4, config['threshold_low']?.toDouble() ?? BleConstants.gestureThresholdLow, Endian.little);
+      buffer.setUint16(8, (config['min_duration'] ?? BleConstants.gestureMinDuration).round(), Endian.little);
+      buffer.setUint16(10, (config['debounce_time'] ?? BleConstants.gestureDebounceTime.inMilliseconds).round(), Endian.little);
+      buffer.setUint16(12, (config['timeout'] ?? BleConstants.gesturePersistenceTimeout.inMilliseconds).round(), Endian.little);
+      buffer.setUint8(14, _gestureEnabled ? 1 : 0);
+      buffer.setUint8(15, 0); // reserved byte
+      
+      final configBytes = buffer.buffer.asUint8List();
+      
+      // Write gesture configuration to BLE characteristic
+      await controller.writeCharacteristicBytes(
+        BleConstants.gestureConfigUuid,
+        'Gesture Config',
+        configBytes,
+      );
+      
+      // Call the callback after successful write
+      widget.onProfileChanged?.call();
+      
+      _showSuccessMessage('Applied ${_selectedProfile.name} profile successfully');
+    } catch (e) {
+      _showErrorMessage('Failed to apply gesture profile: $e');
+    }
+  }
+
+  void _showSuccessMessage(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Applied ${_selectedProfile.name} profile'),
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
           duration: const Duration(seconds: 2),
         ),
       );
     }
+  }
+
+  void _showErrorMessage(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  /// Read device configuration from BLE characteristics
+  void _readDeviceConfiguration() {
+    if (!widget.hasConnectedDevice) {
+      return;
+    }
+
+    final testingState = ref.read(bleTestingControllerProvider);
+    
+    if (testingState.connectedDeviceId == null || testingState.isLoading) {
+      // Retry after a delay if not ready
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) _readDeviceConfiguration();
+      });
+      return;
+    }
+    
+    final controller = ref.read(bleTestingControllerProvider.notifier);
+    
+    // Read gesture configuration characteristic
+    controller.readCharacteristic(BleConstants.gestureConfigUuid, 'Gesture Configuration');
+  }
+
+  /// Update UI values when device configuration is read
+  void _updateValuesFromDevice(dynamic testingState) {
+    // Update gesture configuration from device
+    final gestureConfigValue = testingState.characteristicValues[BleConstants.gestureConfigUuid];
+    if (gestureConfigValue != null && gestureConfigValue.isNotEmpty && gestureConfigValue != 'Empty') {
+      final config = BleConfigParserService.parseGestureConfigString(gestureConfigValue);
+      if (config != null) {
+        setState(() {
+          _gestureEnabled = config['enabled'] ?? _gestureEnabled;
+          
+          // Try to match the configuration to a known profile
+          final matchedProfile = _findMatchingProfile(config);
+          if (matchedProfile != null) {
+            _selectedProfile = matchedProfile;
+          }
+        });
+      }
+    }
+  }
+
+  /// Find a gesture profile that matches the device configuration
+  GestureProfile? _findMatchingProfile(Map<String, dynamic> config) {
+    for (final profile in GestureProfiles.all) {
+      final profileConfig = profile.toConfigMap();
+      
+      // Check if key values match (with some tolerance for floating point)
+      final thresholdHighMatch = (config['threshold_high'] as double? ?? 0) == 
+                                 (profileConfig['threshold_high'] as double? ?? 0);
+      final thresholdLowMatch = (config['threshold_low'] as double? ?? 0) == 
+                                (profileConfig['threshold_low'] as double? ?? 0);
+      
+      if (thresholdHighMatch && thresholdLowMatch) {
+        return profile;
+      }
+    }
+    
+    // If no exact match found, return current profile
+    return null;
   }
 }

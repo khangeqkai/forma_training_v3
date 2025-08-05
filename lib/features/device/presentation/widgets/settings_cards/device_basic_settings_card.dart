@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
+import 'dart:typed_data';
 import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/colors.dart';
 import '../../../constants/gesture_profiles.dart';
 import '../../../domain/entities/ble_device_entity.dart';
+import '../../../core/ble_constants.dart';
+import '../../controllers/ble_testing_controller.dart';
+import '../../../domain/services/ble_config_parser_service.dart';
+import 'hall_sensor_settings_section.dart';
+import 'device_name_settings_section.dart';
 
 class DeviceBasicSettingsCard extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
   final List<BleDeviceEntity> connectedDevices;
   final bool isOperating;
   final VoidCallback? onDeviceNameChanged;
+  final VoidCallback? onDeviceConfigChanged;
   const DeviceBasicSettingsCard({
     super.key,
     required this.hasConnectedDevice,
     required this.connectedDevices,
     required this.isOperating,
     this.onDeviceNameChanged,
+    this.onDeviceConfigChanged,
   });
 
   @override
@@ -26,52 +33,26 @@ class DeviceBasicSettingsCard extends ConsumerStatefulWidget {
 }
 
 class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCard> {
-  final _deviceNameController = TextEditingController();
   int _selectedSleepTimeout = SleepTimeouts.defaultTimeout;
-  bool _isEditingName = false;
   
-  // Hall sensor settings
-  bool _hallSensorEnabled = true;
-  double _hallThresholdLeft = 1.8;
-  double _hallThresholdRight = 1.8;
-  double _hallDebounceTime = 50.0;
-  final _leftThresholdController = TextEditingController();
-  final _rightThresholdController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _updateDeviceInfo();
-    _leftThresholdController.text = _hallThresholdLeft.toStringAsFixed(3);
-    _rightThresholdController.text = _hallThresholdRight.toStringAsFixed(3);
-  }
-
-  @override
-  void didUpdateWidget(DeviceBasicSettingsCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.hasConnectedDevice != oldWidget.hasConnectedDevice ||
-        widget.connectedDevices != oldWidget.connectedDevices) {
-      _updateDeviceInfo();
-    }
-  }
-
-  void _updateDeviceInfo() {
-    if (widget.hasConnectedDevice && widget.connectedDevices.isNotEmpty) {
-      final device = widget.connectedDevices.first;
-      _deviceNameController.text = device.name;
-    }
-  }
-
-  @override
-  void dispose() {
-    _deviceNameController.dispose();
-    _leftThresholdController.dispose();
-    _rightThresholdController.dispose();
-    super.dispose();
+    
+    // Schedule device config reading after widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _readDeviceConfiguration();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    // Listen for BLE testing state changes to update UI with device values
+    ref.listen(bleTestingControllerProvider, (previous, next) {
+      _updateValuesFromDevice(next);
+    });
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(
         ResponsiveUtils.responsiveBorderRadius(context, 16),
@@ -80,7 +61,7 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
         filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(context, 16),
             ),
@@ -120,7 +101,12 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
                 // Device Name Section
-                _buildDeviceNameSection(context),
+                DeviceNameSettingsSection(
+                  hasConnectedDevice: widget.hasConnectedDevice,
+                  isOperating: widget.isOperating,
+                  connectedDevices: widget.connectedDevices,
+                  onDeviceNameChanged: widget.onDeviceNameChanged,
+                ),
                 
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
@@ -130,7 +116,11 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
                 // Hall Sensor Section
-                _buildHallSensorSection(context),
+                HallSensorSettingsSection(
+                  hasConnectedDevice: widget.hasConnectedDevice,
+                  isOperating: widget.isOperating,
+                  onConfigChanged: widget.onDeviceConfigChanged,
+                ),
               ],
             ),
           ),
@@ -181,68 +171,6 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
     );
   }
 
-  Widget _buildDeviceNameSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Device Name',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
-            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                     ResponsiveUtils.responsiveFontScale(context),
-          ),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _deviceNameController,
-                enabled: widget.hasConnectedDevice && !widget.isOperating && _isEditingName,
-                decoration: InputDecoration(
-                  hintText: 'Enter device name',
-                  border: _isEditingName ? const OutlineInputBorder() : InputBorder.none,
-                  contentPadding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  ),
-                  filled: !_isEditingName,
-                  fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                ),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                           ResponsiveUtils.responsiveFontScale(context),
-                ),
-              ),
-            ),
-            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-            if (_isEditingName) ...[ 
-              IconButton(
-                onPressed: widget.hasConnectedDevice && !widget.isOperating 
-                    ? _saveDeviceName 
-                    : null,
-                icon: const Icon(Icons.check),
-                tooltip: 'Save',
-              ),
-              IconButton(
-                onPressed: _cancelNameEdit,
-                icon: const Icon(Icons.close),
-                tooltip: 'Cancel',
-              ),
-            ] else
-              IconButton(
-                onPressed: widget.hasConnectedDevice && !widget.isOperating 
-                    ? () => setState(() => _isEditingName = true)
-                    : null,
-                icon: const Icon(Icons.edit),
-                tooltip: 'Edit name',
-              ),
-          ],
-        ),
-      ],
-    );
-  }
 
   Widget _buildSleepTimeoutSection(BuildContext context) {
     return Column(
@@ -261,7 +189,10 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
         DropdownButtonFormField<int>(
           value: _selectedSleepTimeout,
           onChanged: widget.hasConnectedDevice && !widget.isOperating 
-              ? (value) => setState(() => _selectedSleepTimeout = value!)
+              ? (value) {
+                  setState(() => _selectedSleepTimeout = value!);
+                  _saveSleepTimeout();
+                }
               : null,
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
@@ -285,208 +216,87 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
       ],
     );
   }
-
-
-  Widget _buildHallSensorSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Hall sensor header with toggle
-        Row(
-          children: [
-            Icon(
-              Icons.sensors,
-              color: Theme.of(context).colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 20),
-            ),
-            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-            Expanded(
-              child: Text(
-                'Hall Sensor Detection',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                           ResponsiveUtils.responsiveFontScale(context),
-                ),
-              ),
-            ),
-            Switch(
-              value: _hallSensorEnabled,
-              onChanged: widget.hasConnectedDevice && !widget.isOperating
-                  ? (value) => setState(() => _hallSensorEnabled = value)
-                  : null,
-            ),
-          ],
+  void _showSuccessMessage(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          duration: const Duration(seconds: 2),
         ),
-        
-        if (_hallSensorEnabled) ...[
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          
-          Text(
-            'Configure magnetic sensor thresholds for precise detection.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
-                       ResponsiveUtils.responsiveFontScale(context),
-            ),
-          ),
-          
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Left and right thresholds
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _leftThresholdController,
-                  enabled: widget.hasConnectedDevice && !widget.isOperating,
-                  decoration: const InputDecoration(
-                    labelText: 'Left Threshold',
-                    suffixText: 'V',
-                    hintText: '1.800',
-                    border: OutlineInputBorder(),
-                    helperText: 'Range: 0.1V - 3.9V',
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: _validateLeftThreshold,
-                ),
-              ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Expanded(
-                child: TextField(
-                  controller: _rightThresholdController,
-                  enabled: widget.hasConnectedDevice && !widget.isOperating,
-                  decoration: const InputDecoration(
-                    labelText: 'Right Threshold',
-                    suffixText: 'V',
-                    hintText: '1.800',
-                    border: OutlineInputBorder(),
-                    helperText: 'Range: 0.1V - 3.9V',
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: _validateRightThreshold,
-                ),
-              ),
-            ],
-          ),
-          
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Debounce time slider
-          Text(
-            'Debounce Time: ${_hallDebounceTime.round()} ms',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                       ResponsiveUtils.responsiveFontScale(context),
-            ),
-          ),
-          Slider(
-            value: _hallDebounceTime,
-            min: 10.0,
-            max: 200.0,
-            divisions: 19,
-            onChanged: widget.hasConnectedDevice && !widget.isOperating
-                ? (value) => setState(() => _hallDebounceTime = value)
-                : null,
-          ),
-          
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          
-          // Apply hall sensor button
-          SizedBox(
-            width: double.infinity,
-            height: ResponsiveUtils.responsiveSpacing(context, 48),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, 12),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, 12),
-                  ),
-                  onTap: widget.hasConnectedDevice && !widget.isOperating 
-                      ? _applyHallSensorConfig 
-                      : null,
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.sensors,
-                          size: ResponsiveUtils.responsiveIconSize(context, 16),
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
-                        Text(
-                          'Apply Hall Sensor Config',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                                     ResponsiveUtils.responsiveFontScale(context),
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-
-  void _saveDeviceName() {
-    // TODO: Implement device name saving via BLE
-    setState(() => _isEditingName = false);
-    widget.onDeviceNameChanged?.call();
-  }
-
-  void _cancelNameEdit() {
-    setState(() {
-      _isEditingName = false;
-      _updateDeviceInfo(); // Reset to original name
-    });
-  }
-
-  void _validateLeftThreshold(String value) {
-    final threshold = double.tryParse(value);
-    if (threshold != null && threshold >= 0.1 && threshold <= 3.9) {
-      setState(() => _hallThresholdLeft = threshold);
+      );
     }
   }
 
-  void _validateRightThreshold(String value) {
-    final threshold = double.tryParse(value);
-    if (threshold != null && threshold >= 0.1 && threshold <= 3.9) {
-      setState(() => _hallThresholdRight = threshold);
+  void _showErrorMessage(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          duration: const Duration(seconds: 3),
+        ),
+      );
     }
   }
 
-  void _applyHallSensorConfig() {
-    // TODO: Implement hall sensor configuration via BLE
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Hall sensor configuration applied'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+  void _saveSleepTimeout() async {
+    final controller = ref.read(bleTestingControllerProvider.notifier);
+    
+    try {
+      // Convert timeout value to single byte (device expects minutes as 1-30)
+      final sleepTimeBytes = Uint8List(1);
+      sleepTimeBytes[0] = _selectedSleepTimeout;
+      
+      // Write sleep timeout to BLE characteristic
+      await controller.writeCharacteristicBytes(
+        BleConstants.sleepTimeUuid,
+        'Sleep Timeout',
+        sleepTimeBytes,
+      );
+      
+      _showSuccessMessage('Sleep timeout updated to $_selectedSleepTimeout minutes');
+    } catch (e) {
+      _showErrorMessage('Failed to update sleep timeout: $e');
+    }
+  }
+
+  /// Read device configuration from BLE characteristics
+  void _readDeviceConfiguration() {
+    if (!widget.hasConnectedDevice) {
+      return;
+    }
+
+    final testingState = ref.read(bleTestingControllerProvider);
+    
+    if (testingState.connectedDeviceId == null || testingState.isLoading) {
+      // Retry after a delay if not ready
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) _readDeviceConfiguration();
+      });
+      return;
+    }
+    
+    final controller = ref.read(bleTestingControllerProvider.notifier);
+    
+    // Read all configuration characteristics relevant to this card
+    controller.readCharacteristic(BleConstants.sleepTimeUuid, 'Sleep Time');
+    controller.readCharacteristic(BleConstants.hallSensorConfigUuid, 'Hall Sensor Config');
+  }
+
+  /// Update UI values when device configuration is read
+  void _updateValuesFromDevice(dynamic testingState) {
+    // Update sleep timeout from device
+    final sleepTimeValue = testingState.characteristicValues[BleConstants.sleepTimeUuid];
+    if (sleepTimeValue != null && sleepTimeValue.isNotEmpty && sleepTimeValue != 'Empty') {
+      final minutes = BleConfigParserService.parseSleepTimeString(sleepTimeValue);
+      if (minutes != null && minutes != _selectedSleepTimeout) {
+        setState(() {
+          _selectedSleepTimeout = minutes.round();
+        });
+      }
+    }
+
   }
 
 }
