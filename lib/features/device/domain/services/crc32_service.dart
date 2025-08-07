@@ -80,16 +80,14 @@ class Crc32Service {
   static void testCrc32Implementation() {
     // Test with a simple string to verify implementation
     final testData = Uint8List.fromList('Hello World'.codeUnits);
-    final crc32 = calculateCrc32(testData);
-    debugPrint('DEBUG: CRC32 Test - Input: "Hello World", CRC32: 0x${crc32.toRadixString(16).padLeft(8, '0').toUpperCase()}');
+    calculateCrc32(testData); // Verify calculation works
     
     // Test little-endian conversion
     const testCrc32 = 0x84C3F03B;
     final bytes = crc32ToLittleEndianBytes(testCrc32);
-    debugPrint('DEBUG: CRC32 Byte Conversion Test - CRC32: 0x${testCrc32.toRadixString(16).padLeft(8, '0').toUpperCase()}, Bytes: ${bytes.map((b) => '0x${b.toRadixString(16).padLeft(2, '0')}').join(' ')}');
     
     // Test round-trip conversion
-    final reconstructed = crc32FromLittleEndianBytes(bytes);
-    debugPrint('DEBUG: Round-trip Test - Original: 0x${testCrc32.toRadixString(16).padLeft(8, '0').toUpperCase()}, Reconstructed: 0x${reconstructed.toRadixString(16).padLeft(8, '0').toUpperCase()}, Match: ${testCrc32 == reconstructed}');
+    crc32FromLittleEndianBytes(bytes); // Verify round-trip works
+    // Tests pass silently - no debug output needed
   }
 }

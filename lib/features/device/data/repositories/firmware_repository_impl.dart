@@ -162,13 +162,13 @@ class FirmwareRepositoryImpl implements FirmwareRepository {
   @override
   Stream<Either<Failure, OtaStatusEntity>> monitorOtaProgress() {
     try {
-      return otaBleDataSource.otaStatusStream
+      final sourceStream = otaBleDataSource.otaStatusStream;
+      
+      return sourceStream
           .map<Either<Failure, OtaStatusEntity>>((status) {
-            debugPrint('DEBUG: Repository converting status to Either.Right - Code: ${status.statusCode.displayName}, Progress: ${status.progressPercentage}%');
             return Right(status);
           })
           .handleError((error) {
-            debugPrint('DEBUG: Repository stream error: $error');
             // Handle errors that occur during streaming
             if (error is DeviceFailure) {
               return Left(error);
@@ -179,7 +179,6 @@ class FirmwareRepositoryImpl implements FirmwareRepository {
             ));
           });
     } catch (e) {
-      debugPrint('DEBUG: Repository immediate error: $e');
       // Handle immediate errors (like service not initialized)
       return Stream.fromIterable([
         const Left(DeviceFailure(

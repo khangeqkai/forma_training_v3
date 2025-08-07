@@ -40,11 +40,9 @@ class OtaBleDataSourceImpl implements OtaBleDataSource {
       
       _otaService!.statusStream.listen(
         (status) {
-          debugPrint('DEBUG: DataSource forwarding status: ${status.statusCode.displayName} - ${status.progressPercentage}%');
           _statusController!.add(status);
         },
         onError: (error) {
-          debugPrint('DEBUG: DataSource status stream error: $error');
           _statusController!.addError(error);
         },
       );
