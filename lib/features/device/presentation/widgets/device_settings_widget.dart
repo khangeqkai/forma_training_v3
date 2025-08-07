@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../constants/gesture_profiles.dart';
+import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
 import '../controllers/ota_controller.dart';
@@ -234,9 +235,16 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
 
   /// Get current firmware version from connected device
   String? _getCurrentFirmwareVersion() {
-    // This would read the firmware version from the device
-    // For now, return a placeholder
-    return '1.0.0';
+    final testingState = ref.read(bleTestingControllerProvider);
+    final firmwareValue = testingState.characteristicValues[BleConstants.firmwareRevisionUuid];
+    
+    if (firmwareValue != null && firmwareValue.isNotEmpty && firmwareValue != 'Empty') {
+      // Extract just the version string from the formatted value (remove hex part)
+      final parts = firmwareValue.split(' (hex:');
+      return parts.isNotEmpty ? parts[0] : firmwareValue;
+    }
+    
+    return null; // Return null if not available, let FirmwareUpdateCard handle display
   }
 
   /// Show OTA progress dialog

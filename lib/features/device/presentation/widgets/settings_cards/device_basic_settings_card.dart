@@ -113,6 +113,11 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
                 // Sleep Timeout Section
                 _buildSleepTimeoutSection(context),
                 
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+                // Firmware Version Section
+                _buildFirmwareVersionSection(context),
+                
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
                 // Hall Sensor Section
@@ -216,6 +221,63 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
       ],
     );
   }
+
+  Widget _buildFirmwareVersionSection(BuildContext context) {
+    final testingState = ref.watch(bleTestingControllerProvider);
+    final firmwareValue = testingState.characteristicValues[BleConstants.firmwareRevisionUuid];
+    
+    String displayVersion = 'Loading...';
+    if (!widget.hasConnectedDevice) {
+      displayVersion = 'No device connected';
+    } else if (firmwareValue != null && firmwareValue.isNotEmpty && firmwareValue != 'Empty') {
+      // Extract just the version string from the formatted value
+      final parts = firmwareValue.split(' (hex:');
+      displayVersion = parts.isNotEmpty ? parts[0] : firmwareValue;
+    } else if (testingState.connectedDeviceId != null && !testingState.isLoading) {
+      displayVersion = 'Unable to read';
+    }
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Firmware Version',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                     ResponsiveUtils.responsiveFontScale(context),
+          ),
+        ),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(
+            ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+          ),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+            ),
+            borderRadius: BorderRadius.circular(
+              ResponsiveUtils.responsiveBorderRadius(context, 8),
+            ),
+            color: Theme.of(context).colorScheme.surfaceContainerLow.withValues(alpha: 0.5),
+          ),
+          child: Text(
+            displayVersion,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: widget.hasConnectedDevice && displayVersion != 'Loading...' && displayVersion != 'Unable to read'
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
+                       ResponsiveUtils.responsiveFontScale(context),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
   void _showSuccessMessage(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -282,6 +344,7 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
     // Read all configuration characteristics relevant to this card
     controller.readCharacteristic(BleConstants.sleepTimeUuid, 'Sleep Time');
     controller.readCharacteristic(BleConstants.hallSensorConfigUuid, 'Hall Sensor Config');
+    controller.readCharacteristic(BleConstants.firmwareRevisionUuid, 'Firmware Revision');
   }
 
   /// Update UI values when device configuration is read
