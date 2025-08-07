@@ -348,34 +348,45 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
     return Row(
       children: [
         if (!isSelected)
-          OutlinedButton(
-            onPressed: canUpdate ? () => _selectFirmware(firmware) : null,
-            child: const Text('Select'),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: canUpdate ? () => _selectFirmware(firmware) : null,
+              child: const Text('Select'),
+            ),
           )
         else if (!hasDownloaded)
-          FilledButton(
-            onPressed: isDownloading ? null : () => _downloadFirmware(),
-            child: isDownloading
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Download'),
+          Expanded(
+            child: FilledButton(
+              onPressed: isDownloading ? null : () => _downloadFirmware(),
+              child: isDownloading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Download'),
+            ),
           )
         else
-          Row(
-            children: [
-              FilledButton(
-                onPressed: state.canStartOta ? () => _startUpdate() : null,
-                child: const Text('Update Device'),
-              ),
-              AppSizedBox.widthSm,
-              OutlinedButton(
-                onPressed: () => _deselectFirmware(),
-                child: const Text('Cancel'),
-              ),
-            ],
+          Expanded(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: state.canStartOta ? () => _startUpdate() : null,
+                    child: const Text('Update Device'),
+                  ),
+                ),
+                AppSizedBox.widthSm,
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _deselectFirmware(),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
     );
@@ -398,6 +409,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
   }
 
   void _startUpdate() async {
+    try {
     // Try to get BluetoothDevice from current connected devices
     BluetoothDevice? device = widget.connectedDevice;
     
@@ -426,7 +438,8 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
     }
     
     if (device != null) {
-      ref.read(otaControllerProvider.notifier).startOtaUpdate(device!);
+      final controller = ref.read(otaControllerProvider.notifier);
+      await controller.startOtaUpdate(device!);
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -435,6 +448,9 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
           ),
         );
       }
+    }
+    } catch (e) {
+      rethrow;
     }
   }
 

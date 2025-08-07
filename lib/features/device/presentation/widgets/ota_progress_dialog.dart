@@ -18,10 +18,6 @@ class OtaProgressDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final otaState = ref.watch(otaControllerProvider);
     final theme = Theme.of(context);
-    
-    // Debug: Print the current state values (disabled for production)
-    // debugPrint('DEBUG: UI Progress Dialog - isOtaInProgress: ${otaState.isOtaInProgress}, progressPercentage: ${otaState.progressPercentage}');
-    // debugPrint('DEBUG: UI Progress Dialog - currentStatus.progressPercentage: ${otaState.currentStatus?.progressPercentage}');
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -159,6 +155,7 @@ class OtaProgressDialog extends ConsumerWidget {
     );
   }
 
+
   Widget _buildStatusSection(ThemeData theme, OtaControllerState state) {
     String statusText;
     Color? statusColor;
@@ -288,7 +285,10 @@ class OtaProgressDialog extends ConsumerWidget {
     ThemeData theme,
     OtaControllerState state,
   ) {
-    final canCancel = state.isOtaInProgress && !state.currentSession!.isActive;
+    // Disable cancel during verification phase (100% progress but still active)
+    final isVerifying = state.currentStatus?.isActive == true && 
+                       state.progressPercentage >= 100;
+    final canCancel = state.isOtaInProgress && !isVerifying;
     final isCompleted = state.currentSession?.isCompleted == true;
     final hasFailed = state.currentSession?.isFailed == true || state.hasError;
     final isAborted = state.currentSession?.isAborted == true;
@@ -319,7 +319,7 @@ class OtaProgressDialog extends ConsumerWidget {
         Expanded(
           child: OutlinedButton(
             onPressed: canCancel ? () => _cancelUpdate(ref) : null,
-            child: const Text('Cancel'),
+            child: Text(isVerifying ? 'Verifying...' : 'Cancel'),
           ),
         ),
       ],
