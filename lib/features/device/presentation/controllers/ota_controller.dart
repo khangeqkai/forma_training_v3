@@ -40,8 +40,9 @@ class OtaControllerState with _$OtaControllerState {
 
   bool get hasError => error != null;
   
-  double get progressPercentage => 
-      currentStatus?.progressPercentage.toDouble() ?? 0.0;
+  double get progressPercentage {
+    return currentStatus?.progressPercentage.toDouble() ?? 0.0;
+  }
 
   String get statusMessage => 
       currentStatus?.statusMessage ?? 'Ready';
@@ -136,14 +137,9 @@ class OtaController extends _$OtaController {
           );
         },
         (firmwareData) {
-          // Test CRC32 implementation first
-          Crc32Service.testCrc32Implementation();
-          
           // Compute CRC32 for the downloaded firmware
           final crc32 = Crc32Service.calculateCrc32(firmwareData);
           final crc32Hex = Crc32Service.crc32ToHex(crc32);
-          
-          debugPrint('DEBUG: Downloaded firmware - Size: ${firmwareData.length} bytes, CRC32: $crc32Hex (0x${crc32.toRadixString(16).padLeft(8, '0').toUpperCase()})');
           
           // Update firmware entity with actual file size and computed CRC32
           final updatedFirmware = firmware.copyWith(
@@ -213,7 +209,6 @@ class OtaController extends _$OtaController {
         },
         (_) {
           // Success - OTA service is now initialized, start monitoring
-          debugPrint('DEBUG: OTA service initialized successfully, starting progress monitoring...');
           _startProgressMonitoring();
           
           // Also try to get the current status immediately to avoid missing initial updates
@@ -286,28 +281,22 @@ class OtaController extends _$OtaController {
 
   void _startProgressMonitoring() {
     _stopProgressMonitoring(); // Ensure no duplicate subscriptions
-
-    debugPrint('DEBUG: Starting progress monitoring...');
     
     // Monitor OTA status stream
     final monitorUseCase = ref.read(monitorOtaProgressUseCaseProvider);
-    debugPrint('DEBUG: About to create stream subscription...');
-    _statusSubscription = monitorUseCase().listen(
+    final stream = monitorUseCase();
+    _statusSubscription = stream.listen(
       (statusResult) {
-        debugPrint('DEBUG: Controller received status result: ${statusResult.isLeft ? 'failure' : 'success'}');
         statusResult.fold(
           (failure) {
-            debugPrint('DEBUG: Controller stream failure: ${failure.message}');
             state = state.copyWith(error: failure.message);
           },
           (status) {
-            debugPrint('DEBUG: Controller stream success, calling _updateOtaStatus');
             _updateOtaStatus(status);
           },
         );
       },
       onError: (error) {
-        debugPrint('DEBUG: Controller stream error: $error');
         state = state.copyWith(error: 'OTA monitoring error: $error');
       },
     );
@@ -327,9 +316,7 @@ class OtaController extends _$OtaController {
   }
 
   void _updateOtaStatus(OtaStatusEntity status) {
-    debugPrint('DEBUG: Controller updating OTA status - Code: ${status.statusCode.displayName}, Progress: ${status.progressPercentage}%');
     state = state.copyWith(currentStatus: status);
-    debugPrint('DEBUG: Controller state updated - new progressPercentage getter: ${state.progressPercentage}%');
 
     // Update session state based on OTA status
     if (state.currentSession != null) {
@@ -337,11 +324,19 @@ class OtaController extends _$OtaController {
       String currentPhase;
 
       if (status.isActive) {
-        sessionState = const OtaSessionState.transferring();
-        currentPhase = 'Transferring firmware (${status.progressPercentage}%)';
+        if (status.progressPercentage >= 100) {
+          // Phase 4: Verification phase - wait for 0x02 SUCCESS status
+          sessionState = const OtaSessionState.transferring();
+          currentPhase = 'Verifying firmware...';
+        } else {
+          // Phase 3: Data transfer in progress
+          sessionState = const OtaSessionState.transferring();
+          currentPhase = 'Transferring firmware (${status.progressPercentage}%)';
+        }
       } else if (status.isSuccess) {
+        // Phase 5: SUCCESS (0x02) received - firmware upgrade completed!
         sessionState = const OtaSessionState.completed();
-        currentPhase = 'Update completed successfully';
+        currentPhase = 'Firmware upgrade successful!';
         _handleOtaCompletion(true);
       } else if (status.isError) {
         sessionState = const OtaSessionState.failed();
@@ -399,30 +394,34 @@ class OtaController extends _$OtaController {
       ),
     );
 
-    if (!success && state.currentStatus != null) {
+    if (success) {
+      // Auto-close dialog after showing success briefly (device will restart)
+      Timer(const Duration(seconds: 3), () {
+        if (state.showProgress) {
+          state = state.copyWith(showProgress: false);
+        }
+      });
+    } else if (state.currentStatus != null) {
       state = state.copyWith(
         error: state.currentStatus!.statusCode.errorDescription,
       );
     }
   }
 
+
   void _getCurrentStatusOnce() async {
     try {
-      debugPrint('DEBUG: Attempting to get current OTA status...');
       final monitorUseCase = ref.read(monitorOtaProgressUseCaseProvider);
       final currentStatusResult = await monitorUseCase.getCurrentStatus();
       
       currentStatusResult.fold(
-        (failure) {
-          debugPrint('DEBUG: Failed to get current status: ${failure.message}');
-        },
+        (failure) {},
         (status) {
-          debugPrint('DEBUG: Got current status - Code: ${status.statusCode.displayName}, Progress: ${status.progressPercentage}%');
           _updateOtaStatus(status);
         },
       );
     } catch (e) {
-      debugPrint('DEBUG: Exception getting current status: $e');
+      // Silently handle errors
     }
   }
 

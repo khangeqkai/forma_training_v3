@@ -40,6 +40,9 @@ class OtaBleService {
   StreamSubscription<List<int>>? _statusSubscription;
   final StreamController<OtaStatusEntity> _statusController = 
       StreamController<OtaStatusEntity>.broadcast();
+  
+  // Cancellation flag for data transfer
+  bool _isAborted = false;
 
   OtaBleService(this.device);
 
@@ -58,17 +61,8 @@ class OtaBleService {
     }
     
     // Force re-discovery of services to ensure we have the latest
-    debugPrint('DEBUG: Discovering services on device ${device.platformName}...');
     final services = await device.discoverServices();
     
-    // Debug: Print all discovered services
-    debugPrint('DEBUG: Discovered ${services.length} services on device ${device.platformName}:');
-    for (final service in services) {
-      debugPrint('  Service UUID: ${service.uuid.toString()}');
-      for (final char in service.characteristics) {
-        debugPrint('    Characteristic UUID: ${char.uuid.toString()}');
-      }
-    }
     
     // Find OTA service - try both with and without hyphens
     final otaServiceUuidNormalized = otaServiceUuid.toLowerCase().replaceAll('-', '');
@@ -119,9 +113,7 @@ class OtaBleService {
     _statusSubscription = _statusCharacteristic!.lastValueStream.listen(
       (data) {
         if (data.isNotEmpty) {
-          debugPrint('DEBUG: Raw status bytes received: ${data.map((b) => '0x${b.toRadixString(16).padLeft(2, '0')}').join(' ')}');
           final status = OtaStatusEntity.fromBytes(data);
-          debugPrint('DEBUG: Parsed status - Code: ${status.statusCode.displayName}, Progress: ${status.progressPercentage}%, Expected CRC32: ${status.expectedCrc32Hex}, Computed CRC32: ${status.computedCrc32Hex}');
           _statusController.add(status);
         }
       },
@@ -144,86 +136,76 @@ class OtaBleService {
     Uint8List firmwareData, {
     bool enableCrc32 = true,
   }) async {
-    // Implement 5-minute total timeout as per documentation
-    return await _executeWithTotalTimeout(() async {
-      // Phase 1: Pre-Update Preparation
-      await _validateFirmware(firmwareData);
-      final mtu = await negotiateMtu();
-      
-      // Calculate CRC32 if enabled
-      int? expectedCrc32;
-      if (enableCrc32) {
-        expectedCrc32 = Crc32Service.calculateCrc32(firmwareData);
-      }
+    // Reset abort flag at start of new OTA
+    _isAborted = false;
+    
+    // Phase 1: Pre-Update Preparation
+    await _validateFirmware(firmwareData);
+    final mtu = await negotiateMtu();
+    
+    // Calculate CRC32 if enabled
+    int? expectedCrc32;
+    if (enableCrc32) {
+      expectedCrc32 = Crc32Service.calculateCrc32(firmwareData);
+    }
 
-      // Phase 2: OTA Initiation
-      debugPrint('DEBUG: Phase 2 - Starting OTA initiation');
-      await _sendBeginCommand(firmwareData.length, expectedCrc32);
-      
-      // Give device time to process BEGIN command
-      await Future.delayed(const Duration(milliseconds: 500));
-      
-      // Wait for device acknowledgment
-      debugPrint('DEBUG: Waiting for ACTIVE status after BEGIN command');
+    // Phase 2: OTA Initiation
+    await _sendBeginCommand(firmwareData.length, expectedCrc32);
+    
+    // Give device time to process BEGIN command
+    await Future.delayed(const Duration(milliseconds: 500));
+    
+    // Wait for device acknowledgment
+    try {
+      await _waitForStatus(const OtaStatusCode.active(), timeout: beginTimeout);
+    } catch (e) {
       try {
-        await _waitForStatus(const OtaStatusCode.active(), timeout: beginTimeout);
-        debugPrint('DEBUG: Received ACTIVE status, proceeding to data transfer');
-      } catch (e) {
-        debugPrint('DEBUG: Failed to receive ACTIVE status: $e');
-        debugPrint('DEBUG: Checking current status manually...');
-        try {
-          final currentStatus = await getCurrentStatus();
-          debugPrint('DEBUG: Current status: ${currentStatus.statusCode.displayName}');
-          if (currentStatus.statusCode.byteValue != 0x01) {
-            throw const OtaBleException('Device not in ACTIVE state after BEGIN command');
-          }
-          debugPrint('DEBUG: Device is actually ACTIVE, continuing with data transfer');
-        } catch (statusError) {
-          debugPrint('DEBUG: Could not read status: $statusError');
-          throw const OtaBleException('Failed to confirm device ACTIVE state after BEGIN command');
+        final currentStatus = await getCurrentStatus();
+        if (currentStatus.statusCode.byteValue != 0x01) {
+          throw const OtaBleException('Device not in ACTIVE state after BEGIN command');
         }
+      } catch (statusError) {
+        throw const OtaBleException('Failed to confirm device ACTIVE state after BEGIN command');
       }
-
-      // Phase 3: Data Transfer
-      debugPrint('DEBUG: Phase 3 - Starting data transfer');
-      await _transferFirmwareData(firmwareData, mtu);
-      debugPrint('DEBUG: Data transfer completed successfully');
-
-      // Phase 4: Verification and Completion
-      debugPrint('DEBUG: Phase 4 - Sending END command');
-      await _sendEndCommand();
-      debugPrint('DEBUG: END command sent, waiting for completion status');
-      
-      // Wait for final status (success or error)
-      debugPrint('DEBUG: Waiting for final status (SUCCESS or ERROR)');
-      try {
-        await _waitForStatus(const OtaStatusCode.success(), timeout: completionTimeout);
-        debugPrint('DEBUG: OTA update completed successfully');
-      } catch (e) {
-        debugPrint('DEBUG: Final status wait failed: $e');
-        debugPrint('DEBUG: Checking final status manually...');
+    }
+    
+    // Start the actual data transfer asynchronously (fire-and-forget)
+    _continueOtaTransferAsync(firmwareData, mtu);
+  }
+  
+  /// Continue OTA transfer asynchronously after successful start
+  void _continueOtaTransferAsync(Uint8List firmwareData, int mtu) async {
+    try {
+      await _executeWithTotalTimeout(() async {
+        await _transferFirmwareData(firmwareData, mtu);
+        await _sendEndCommand();
+        
         try {
-          final finalStatus = await getCurrentStatus();
-          debugPrint('DEBUG: Final status: ${finalStatus.statusCode.displayName}');
-          if (finalStatus.statusCode.isError) {
-            throw OtaBleException(
-              'OTA verification failed: ${finalStatus.statusCode.displayName} - ${finalStatus.statusCode.errorDescription}',
-            );
-          } else if (finalStatus.statusCode.byteValue == 0x02) {
-            debugPrint('DEBUG: OTA actually completed successfully (manual check)');
-          } else {
-            throw OtaBleException('Unexpected final status: ${finalStatus.statusCode.displayName}');
+          await _waitForStatus(const OtaStatusCode.success(), timeout: completionTimeout);
+        } catch (e) {
+          try {
+            final finalStatus = await getCurrentStatus();
+            if (finalStatus.statusCode.isError) {
+              throw OtaBleException(
+                'OTA verification failed: ${finalStatus.statusCode.displayName} - ${finalStatus.statusCode.errorDescription}',
+              );
+            } else if (finalStatus.statusCode.byteValue != 0x02) {
+              throw OtaBleException('Unexpected final status: ${finalStatus.statusCode.displayName}');
+            }
+          } catch (statusError) {
+            throw const OtaBleException('Could not confirm OTA completion status');
           }
-        } catch (statusError) {
-          debugPrint('DEBUG: Could not read final status: $statusError');
-          throw const OtaBleException('Could not confirm OTA completion status');
         }
-      }
-    });
+      });
+    } catch (e) {
+      // Status monitoring will pick up any error states automatically
+    }
   }
 
   /// Abort ongoing OTA update
   Future<void> abortOtaUpdate() async {
+    _isAborted = true;
+    
     if (_controlCharacteristic != null) {
       await _controlCharacteristic!.write([otaCommandAbort]);
     }
@@ -296,24 +278,22 @@ class OtaBleService {
       command.addAll(Crc32Service.crc32ToLittleEndianBytes(expectedCrc32));
     }
 
-    debugPrint('DEBUG: Sending BEGIN command - Size: $firmwareSize bytes, CRC32: ${expectedCrc32?.toRadixString(16).padLeft(8, '0').toUpperCase() ?? 'disabled'}');
-    debugPrint('DEBUG: Command bytes: ${command.map((b) => '0x${b.toRadixString(16).padLeft(2, '0')}').join(' ')}');
-
     await _controlCharacteristic!.write(command);
-    debugPrint('DEBUG: BEGIN command sent successfully');
   }
 
   Future<void> _transferFirmwareData(Uint8List firmwareData, int mtu) async {
     final chunks = FirmwareChunkingService.chunkFirmware(firmwareData, mtu);
-    debugPrint('DEBUG: Starting data transfer - ${chunks.length} chunks');
     
     for (int i = 0; i < chunks.length; i++) {
+      if (_isAborted) {
+        throw const OtaBleException(
+          'Data transfer was aborted',
+          'ota_aborted',
+        );
+      }
+      
       try {
-        // Apply 30-second timeout per chunk as per documentation
         await _dataCharacteristic!.write(chunks[i]).timeout(dataChunkTimeout);
-        
-        debugPrint('DEBUG: Chunk ${i + 1}/${chunks.length} sent (${chunks[i].length} bytes)');
-        
       } on TimeoutException {
         throw OtaBleException(
           'Data chunk timeout: chunk ${i + 1}/${chunks.length} failed to send within ${dataChunkTimeout.inSeconds}s',
@@ -321,14 +301,10 @@ class OtaBleService {
         );
       }
     }
-    
-    debugPrint('DEBUG: Data transfer completed - ${chunks.length} chunks sent');
   }
 
   Future<void> _sendEndCommand() async {
-    debugPrint('DEBUG: Sending END command [0x${otaCommandEnd.toRadixString(16).padLeft(2, '0')}]');
     await _controlCharacteristic!.write([otaCommandEnd]);
-    debugPrint('DEBUG: END command sent successfully');
   }
 
   Future<void> _waitForStatus(
@@ -341,11 +317,7 @@ class OtaBleService {
     // First, check current status in case device already responded
     try {
       final currentStatus = await getCurrentStatus();
-      debugPrint('DEBUG: Current status: ${currentStatus.statusCode.displayName} (0x${currentStatus.statusCode.byteValue.toRadixString(16).padLeft(2, '0')})');
-      debugPrint('DEBUG: Expected status: ${expectedStatus.displayName} (0x${expectedStatus.byteValue.toRadixString(16).padLeft(2, '0')})');
-      
       if (currentStatus.statusCode.byteValue == expectedStatus.byteValue) {
-        debugPrint('DEBUG: Status already matches, no need to wait');
         return; // Already in expected state
       }
       if (currentStatus.isError) {
@@ -355,7 +327,6 @@ class OtaBleService {
       }
     } catch (e) {
       // If we can't read current status, continue waiting for notifications
-      debugPrint('DEBUG: Could not read current status, waiting for notifications: $e');
     }
 
     final timer = Timer(timeout, () {
@@ -368,17 +339,13 @@ class OtaBleService {
     });
 
     subscription = statusStream.listen((status) {
-      debugPrint('DEBUG: Received status update: ${status.statusCode.displayName} (0x${status.statusCode.byteValue.toRadixString(16).padLeft(2, '0')}) - ${status.progressPercentage}%');
-      
       if (status.statusCode.byteValue == expectedStatus.byteValue) {
-        debugPrint('DEBUG: Status matches expected, completing wait');
         timer.cancel();
         subscription.cancel();
         if (!completer.isCompleted) {
           completer.complete();
         }
       } else if (status.isError) {
-        debugPrint('DEBUG: Error status received, failing wait');
         timer.cancel();
         subscription.cancel();
         if (!completer.isCompleted) {
