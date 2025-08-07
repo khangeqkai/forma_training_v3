@@ -7,6 +7,7 @@ import '../../domain/usecases/scan_for_devices_usecase.dart';
 import '../../domain/usecases/connect_to_device_usecase.dart';
 import '../../domain/usecases/disconnect_device_usecase.dart';
 import '../../domain/usecases/get_connection_status_usecase.dart';
+import '../../domain/usecases/get_connected_bluetooth_devices_usecase.dart';
 
 part 'device_providers.g.dart';
 
@@ -47,4 +48,9 @@ DisconnectDeviceUsecase disconnectDeviceUsecase(Ref ref) {
 @riverpod
 GetConnectionStatusUsecase getConnectionStatusUsecase(Ref ref) {
   return GetConnectionStatusUsecase(ref.read(deviceRepositoryProvider));
+}
+
+@riverpod
+GetConnectedBluetoothDevicesUseCase getConnectedBluetoothDevicesUseCase(Ref ref) {
+  return GetConnectedBluetoothDevicesUseCase(ref.read(deviceRepositoryProvider));
 }

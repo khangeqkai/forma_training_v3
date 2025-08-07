@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/calibration_entity.dart';
 import '../../domain/services/calibration_ui_service.dart';
-import '../controllers/calibration_controller.dart';
 
 class CalibrationActionButton extends StatelessWidget {
   final CalibrationEntity calibrationState;
-  final CalibrationController controller;
   final VoidCallback onInitializeCalibration;
+  final Function(CalibrationAction) onActionPressed;
 
   const CalibrationActionButton({
     super.key,
     required this.calibrationState,
-    required this.controller,
     required this.onInitializeCalibration,
+    required this.onActionPressed,
   });
 
   @override
@@ -46,7 +45,7 @@ class CalibrationActionButton extends StatelessWidget {
               ResponsiveUtils.responsiveBorderRadius(context, 12),
             ),
             onTap: isEnabled
-                ? () => _handleButtonPress(controller, calibrationState, uiService)
+                ? () => _handleButtonPress(calibrationState, uiService)
                 : null,
             child: Center(
               child: calibrationState.isProcessing
@@ -92,7 +91,7 @@ class CalibrationActionButton extends StatelessWidget {
   }
 
 
-  void _handleButtonPress(CalibrationController controller, CalibrationEntity calibrationState, CalibrationUIService uiService) async {
+  void _handleButtonPress(CalibrationEntity calibrationState, CalibrationUIService uiService) {
     final action = uiService.getNextAction(calibrationState);
     
     switch (action) {
@@ -100,13 +99,9 @@ class CalibrationActionButton extends StatelessWidget {
         onInitializeCalibration();
         break;
       case CalibrationAction.startTare:
-        await controller.startTare();
-        break;
       case CalibrationAction.startCalibration:
-        await controller.startCalibration();
-        break;
       case CalibrationAction.retry:
-        await controller.retryCalibration();
+        onActionPressed(action);
         break;
       case CalibrationAction.none:
         // No action needed

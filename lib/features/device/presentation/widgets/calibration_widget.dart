@@ -133,8 +133,25 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
             // Action Button
             CalibrationActionButton(
               calibrationState: calibrationState,
-              controller: ref.read(calibrationControllerProvider.notifier),
               onInitializeCalibration: _initializeCalibration,
+              onActionPressed: (action) async {
+                final controller = ref.read(calibrationControllerProvider.notifier);
+                switch (action) {
+                  case CalibrationAction.startTare:
+                    await controller.startTare();
+                    break;
+                  case CalibrationAction.startCalibration:
+                    await controller.startCalibration();
+                    break;
+                  case CalibrationAction.retry:
+                    await controller.retryCalibration();
+                    break;
+                  case CalibrationAction.initialize:
+                  case CalibrationAction.none:
+                    // Handled by other callbacks
+                    break;
+                }
+              },
             ),
 
             const SizedBox(height: 16), // Bottom padding for scroll
