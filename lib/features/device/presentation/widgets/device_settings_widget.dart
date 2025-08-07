@@ -5,8 +5,11 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../constants/gesture_profiles.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
+import '../controllers/ota_controller.dart';
 import 'settings_cards/device_basic_settings_card.dart';
 import 'settings_cards/gesture_profile_selector_card.dart';
+import 'firmware_update_card.dart';
+import 'ota_progress_dialog.dart';
 
 /// Intuitive device settings interface replacing the technical BLE testing widget
 /// Provides user-friendly controls for device configuration with preset profiles
@@ -27,6 +30,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
       _initializeDeviceSettings();
     });
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +58,15 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
     // Listen for testing state changes to update current profile
     ref.listen(bleTestingControllerProvider, (previous, next) {
       _updateCurrentProfileFromDevice(next);
+    });
+
+    // Listen for OTA progress dialog state
+    ref.listen(otaControllerProvider, (previous, next) {
+      if (next.showProgress && (previous?.showProgress != true)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _showOtaProgressDialog();
+        });
+      }
     });
 
     // Also check if we have connected devices but no testing device initialized
@@ -99,6 +112,16 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
               currentProfile: _currentGestureProfile,
               onProfileChanged: _onProfileChanged,
             ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+            // Firmware Update Card
+            if (hasConnectedDevice)
+              FirmwareUpdateCard(
+                connectedDevice: null, // Let FirmwareUpdateCard handle device retrieval internally
+                currentFirmwareVersion: _getCurrentFirmwareVersion(),
+                hardwareVersion: 'FormaDueV3',
+              ),
             
             // Extra bottom padding for better scrolling
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
@@ -203,6 +226,30 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
     setState(() {
       // Device config changed
     });
+  }
+
+  // Helper methods for OTA functionality
+  
+  // Helper method removed - device retrieval handled by FirmwareUpdateCard internally
+
+  /// Get current firmware version from connected device
+  String? _getCurrentFirmwareVersion() {
+    // This would read the firmware version from the device
+    // For now, return a placeholder
+    return '1.0.0';
+  }
+
+  /// Show OTA progress dialog
+  void _showOtaProgressDialog() {
+    if (!mounted) return;
+    
+    OtaProgressDialog.show(
+      context,
+      onCancel: () {
+        // Handle dialog cancellation
+        ref.read(otaControllerProvider.notifier).hideProgress();
+      },
+    );
   }
 
 }
