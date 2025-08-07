@@ -56,19 +56,6 @@ Notification: 0x32 (50%)
 - **Max Length**: 64 bytes
 - **Default**: "Forma Training Pty Ltd Australia"
 
-#### Model Number String
-- **UUID**: `2A24`
-- **Properties**: READ
-- **Data Type**: UTF-8 String
-- **Max Length**: 64 bytes
-- **Default**: "1"
-
-#### Hardware Revision String
-- **UUID**: `2A27`
-- **Properties**: READ
-- **Data Type**: UTF-8 String
-- **Max Length**: 64 bytes
-- **Default**: "1.0.0"
 
 #### Serial Number String
 - **UUID**: `2A25`

@@ -63,8 +63,6 @@ class BleConstants {
   /// Device Information Service characteristics (0x180A)
   static const String firmwareRevisionUuid = "2A26";
   static const String manufacturerNameUuid = "2A29";
-  static const String modelNumberUuid = "2A24";
-  static const String hardwareRevisionUuid = "2A27";
   static const String serialNumberUuid = "2A25";
   static const String softwareRevisionUuid = "2A28";
   static const String systemIdUuid = "2A23";

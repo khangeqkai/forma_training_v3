@@ -63,14 +63,10 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
       // Device Information Service (0x180A)
       case BleConstants.systemIdUuid:
         return 'System ID';
-      case BleConstants.modelNumberUuid:
-        return 'Model Number String';
       case BleConstants.serialNumberUuid:
         return 'Serial Number String';
       case BleConstants.firmwareRevisionUuid:
         return 'Firmware Revision String';
-      case BleConstants.hardwareRevisionUuid:
-        return 'Hardware Revision String';
       case BleConstants.softwareRevisionUuid:
         return 'Software Revision String';
       case BleConstants.manufacturerNameUuid:
@@ -149,14 +145,10 @@ extension DiscoveredCharacteristicEntityX on DiscoveredCharacteristicEntity {
       // Device Information Service (0x180A)
       case BleConstants.systemIdUuid:
         return 'Structure containing unique device identifiers';
-      case BleConstants.modelNumberUuid:
-        return 'Model number assigned by the device vendor';
       case BleConstants.serialNumberUuid:
         return 'Serial number for a particular instance of the device';
       case BleConstants.firmwareRevisionUuid:
         return 'Firmware revision string (e.g., "1.0.0")';
-      case BleConstants.hardwareRevisionUuid:
-        return 'Hardware revision string (e.g., "1.0.0")';
       case BleConstants.softwareRevisionUuid:
         return 'Software revision string for the software within the device';
       case BleConstants.manufacturerNameUuid:

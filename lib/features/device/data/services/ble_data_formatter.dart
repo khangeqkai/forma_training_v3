@@ -11,10 +11,8 @@ class BleDataFormatter {
 
     switch (upperUuid) {
       // Device Information Service - String characteristics
-      case '2A24': // Model Number String
       case '2A25': // Serial Number String
       case '2A26': // Firmware Revision String
-      case '2A27': // Hardware Revision String
       case '2A28': // Software Revision String
       case '2A29': // Manufacturer Name String
         final stringValue = _decodeString(data);
@@ -411,10 +409,8 @@ class BleDataFormatter {
     switch (uuid) {
       case 'NAMECHANGE': // Name Change - always string
       case '2A00': // Device Name - always string
-      case '2A24': // Model Number String
       case '2A25': // Serial Number String
       case '2A26': // Firmware Revision String
-      case '2A27': // Hardware Revision String
       case '2A28': // Software Revision String
       case '2A29': // Manufacturer Name String
       case '058F4D90-36F5-484F-BF1B-9BD857605EA3': // Name Change (custom Forma)
