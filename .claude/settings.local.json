@@ -36,7 +36,8 @@
       "WebFetch(domain:blog.logrocket.com)",
       "Bash(mkdir:*)",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/presentation/widgets/device_settings_widget.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/max_pull_session_save_page.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/max_pull_session_save_page.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/ --no-fatal-infos\")"
     ],
     "deny": []
   }
