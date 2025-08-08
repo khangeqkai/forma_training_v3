@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
@@ -9,12 +8,12 @@ import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../domain/entities/session_rating_entity.dart';
-import '../widgets/modals/session_rating_modal.dart';
-import '../widgets/modals/device_picker_modal.dart';
-import '../widgets/sleep_countdown_back_button.dart';
 import '../widgets/max_pull_save_form_fields.dart';
+import '../widgets/max_pull_save_bottom_action_bar.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/services/climbing_grade_session_service.dart';
+import '../services/max_pull_save_modal_handler.dart';
+import '../services/max_pull_metrics_adjustment_service.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   const MaxPullSessionSavePage({super.key});
@@ -26,9 +25,10 @@ class MaxPullSessionSavePage extends ConsumerStatefulWidget {
 class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage> {
   SessionRating? _selectedRating;
   TrainingDeviceEntity? _selectedDevice;
-  bool _isModalOpen = false;
   late TextEditingController _notesController;
   late FocusNode _notesFocusNode;
+  late MaxPullSaveModalHandler _modalHandler;
+  late MaxPullMetricsAdjustmentService _metricsService;
   double? _currentWeight;
   
   // Climbing grade state
@@ -43,6 +43,8 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     super.initState();
     _notesController = TextEditingController();
     _notesFocusNode = FocusNode();
+    _modalHandler = MaxPullSaveModalHandler();
+    _metricsService = MaxPullMetricsAdjustmentService(ref);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserDevices();
       _loadUserClimbingMetrics();
@@ -61,7 +63,31 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     final user = ref.read(currentUserProvider);
     if (user != null) {
       await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
-      // Don't auto-select - let user see hint text and choose
+      
+      // Auto-select "Due 20mm True Edge" if available
+      await Future.delayed(const Duration(milliseconds: 100));
+      final deviceState = ref.read(trainingDeviceControllerProvider);
+      
+      if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
+        // Look for "Due 20mm True Edge" device
+        final targetDevice = deviceState.devices.firstWhere(
+          (device) => device.nickname.toLowerCase().contains('due') && 
+                      device.nickname.toLowerCase().contains('20mm') &&
+                      device.nickname.toLowerCase().contains('true edge'),
+          orElse: () => deviceState.devices.firstWhere(
+            (device) => device.sizeMm == 20 && 
+                        device.nickname.toLowerCase().contains('due'),
+            orElse: () => deviceState.devices.firstWhere(
+              (device) => device.sizeMm == 20,
+              orElse: () => deviceState.devices.first, // Fallback to first device
+            ),
+          ),
+        );
+        
+        setState(() {
+          _selectedDevice = targetDevice;
+        });
+      }
     }
   }
 
@@ -101,12 +127,10 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false, // Prevent automatic resizing
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -124,72 +148,86 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
           children: [
             // Main content with SafeArea containing the title (like other pages)
             SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
-                    // Title positioned like other pages (inside SafeArea)
-                    _buildSavePageTitle(context),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-                    // All form fields grouped at the top
-                    Consumer(
-                      builder: (context, ref, child) {
-                        final metricsState = ref.watch(climbingMetricsControllerProvider);
-                        
-                        // Update local state when metrics become available
-                        if (metricsState.metrics != null && 
-                            (_currentBoulderingScale == null || _currentSportClimbingScale == null)) {
-                          final metrics = metricsState.metrics!;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            setState(() {
-                              _currentWeight = metrics.weightKg;
-                              _currentBoulderingScale = metrics.boulderingScale;
-                              _currentBoulderingGrade = metrics.boulderingGrade;
-                              _currentSportClimbingScale = metrics.sportClimbingScale;
-                              _currentSportClimbingGrade = metrics.sportClimbingGrade;
-                            });
-                          });
-                        }
-                        
-                        return MaxPullSaveFormFields(
-                          selectedRating: _selectedRating,
-                          selectedDevice: _selectedDevice,
-                          notesController: _notesController,
-                          notesFocusNode: _notesFocusNode,
-                          currentWeight: _currentWeight,
-                          currentBoulderingScale: _currentBoulderingScale,
-                          currentBoulderingGrade: _currentBoulderingGrade,
-                          currentSportClimbingScale: _currentSportClimbingScale,
-                          currentSportClimbingGrade: _currentSportClimbingGrade,
-                          gradeData: _gradeData,
-                          onRatingTap: () => _showSessionRatingPicker(context),
-                          onDeviceTap: () => _showDevicePicker(context),
-                          onNotesChanged: () => setState(() {}),
-                          onWeightDecrease: () => _adjustWeight(-1),
-                          onWeightIncrease: () => _adjustWeight(1),
-                          onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
-                          onBoulderingIncrease: () => _adjustBoulderingGrade(1),
-                          onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
-                          onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
-                          onEnsureDefaultGrades: _ensureDefaultGrades,
-                        );
-                      },
+              child: Column(
+                children: [
+                  // Fixed title at top
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
                     ),
-                    const Spacer(), // Push bottom action bar down
-                  ],
-                ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                        _buildSavePageTitle(context),
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                      ],
+                    ),
+                  ),
+                  // Scrollable form content
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(
+                        bottom: 100, // Space for bottom action bar
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                        ),
+                        child: Consumer(
+                          builder: (context, ref, child) {
+                            final metricsState = ref.watch(climbingMetricsControllerProvider);
+                            
+                            // Update local state when metrics become available
+                            if (metricsState.metrics != null && 
+                                (_currentBoulderingScale == null || _currentSportClimbingScale == null)) {
+                              final metrics = metricsState.metrics!;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                setState(() {
+                                  _currentWeight = metrics.weightKg;
+                                  _currentBoulderingScale = metrics.boulderingScale;
+                                  _currentBoulderingGrade = metrics.boulderingGrade;
+                                  _currentSportClimbingScale = metrics.sportClimbingScale;
+                                  _currentSportClimbingGrade = metrics.sportClimbingGrade;
+                                });
+                              });
+                            }
+                            
+                            return MaxPullSaveFormFields(
+                              selectedRating: _selectedRating,
+                              selectedDevice: _selectedDevice,
+                              notesController: _notesController,
+                              notesFocusNode: _notesFocusNode,
+                              currentWeight: _currentWeight,
+                              currentBoulderingScale: _currentBoulderingScale,
+                              currentBoulderingGrade: _currentBoulderingGrade,
+                              currentSportClimbingScale: _currentSportClimbingScale,
+                              currentSportClimbingGrade: _currentSportClimbingGrade,
+                              gradeData: _gradeData,
+                              onRatingTap: () => _showSessionRatingPicker(context),
+                              onDeviceTap: () => _showDevicePicker(context),
+                              onNotesChanged: () => setState(() {}),
+                              onWeightDecrease: () => _adjustWeight(-1),
+                              onWeightIncrease: () => _adjustWeight(1),
+                              onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
+                              onBoulderingIncrease: () => _adjustBoulderingGrade(1),
+                              onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
+                              onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+                              onEnsureDefaultGrades: _ensureDefaultGrades,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             // Bottom navigation bar positioned outside SafeArea (like main navigation)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: bottomPadding + AppSpacing.sm,
-              child: _buildBottomActionBar(context, isSmallScreen),
+            MaxPullSaveBottomActionBar(
+              onBack: () => _handleBackNavigation(context),
+              onSave: () => _handleSave(context),
+              onNo: () => _handleNo(context),
             ),
           ],
         ),
@@ -224,103 +262,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   }
 
 
-  Widget _buildBottomActionBar(BuildContext context, bool isSmallScreen) {
-    final containerHeight = isSmallScreen ? 72.0 : 80.0;
-    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
-    final buttonHeight = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      height: containerHeight,
-      margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing),
-      child: Stack(
-        children: [
-          // Left button - Back (with sleep countdown)
-          Positioned(
-            left: 0,
-            top: (containerHeight - buttonHeight) / 2,
-            width: buttonHeight,
-            height: buttonHeight,
-            child: SleepCountdownBackButton(
-              onPressed: () => _handleBackNavigation(context),
-              backgroundColor: colorScheme.surface,
-              iconColor: colorScheme.onSurface,
-            ),
-          ),
-          // Center section - Save button (long like nav center)
-          Positioned(
-            left: buttonHeight + 16,
-            right: buttonHeight + 16,
-            top: (containerHeight - buttonHeight) / 2,
-            height: buttonHeight,
-            child: Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(AppBorderRadius.button),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppBorderRadius.button),
-                  onTap: () => _handleSave(context),
-                  child: Center(
-                    child: Text(
-                      'Save',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: ResponsiveUtils.responsiveFontScale(context) * (isSmallScreen ? 14 : 16),
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Right button - No (circular like nav)
-          Positioned(
-            right: 0,
-            top: (containerHeight - buttonHeight) / 2,
-            width: buttonHeight,
-            height: buttonHeight,
-            child: Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => _handleNo(context),
-                  child: Icon(
-                    Icons.close,
-                    color: colorScheme.onSurface,
-                    size: isSmallScreen ? 20.0 : 24.0,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _handleBackNavigation(BuildContext context) {
     // Return to Max Pull training page without stopping the session
     Navigator.of(context).pop();
@@ -334,14 +275,39 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       return;
     }
     
-    // TODO: Save the session with rating, device, notes, weight, and climbing grade data
+    // Save climbing metrics if they exist and user has made changes
+    final user = ref.read(currentUserProvider);
+    final metricsState = ref.read(climbingMetricsControllerProvider);
+    
+    if (user != null && metricsState.metrics != null && 
+        (_metricsService.hasMetricsChanged(
+          currentMetrics: metricsState.metrics!,
+          weight: _currentWeight,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+        ))) {
+      try {
+        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
+          currentMetrics: metricsState.metrics!,
+          weight: _currentWeight,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+        );
+      } catch (e) {
+        // Handle error silently in production - metrics will be saved individually anyway
+      }
+    }
+    
+    // TODO: In the future, save the session data with rating, device, notes
+    // For now, only climbing metrics are saved
     // Rating: _selectedRating
-    // Device: _selectedDevice
+    // Device: _selectedDevice  
     // Notes: _notesController.text
-    // Weight: _currentWeight
-    // Bouldering Grade: _currentBoulderingGrade (_currentBoulderingScale)
-    // Sport Climbing Grade: _currentSportClimbingGrade (_currentSportClimbingScale)
-    // For now, just proceed with the original flow
+    
     if (!context.mounted) return;
     await _stopTrainingMode(context);
     if (context.mounted) {
@@ -358,144 +324,40 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   }
 
   void _showSessionRatingPicker(BuildContext context) async {
-    if (_isModalOpen) return;
-    _isModalOpen = true;
-
-    // Dismiss keyboard
-    _notesFocusNode.unfocus();
-    FocusScope.of(context).unfocus();
-
-    await Future.delayed(const Duration(milliseconds: 200));
-
-    if (!mounted) {
-      _isModalOpen = false;
-      return;
-    }
-
-    // Set default if no value exists
-    if (_selectedRating == null) {
-      setState(() {
-        _selectedRating = const SessionRating.feltGreat();
-      });
-    }
-
-    if (!mounted) {
-      _isModalOpen = false;
-      return;
-    }
-
-    if (!context.mounted) {
-      _isModalOpen = false;
-      return;
-    }
-
-    await showCupertinoModalPopup(
+    await _modalHandler.showSessionRatingPicker(
       context: context,
-      builder: (modalContext) => SessionRatingModal(
-        initialRating: _selectedRating,
-        onRatingChanged: (rating) {
-          setState(() {
-            _selectedRating = rating;
-          });
-        },
-      ),
+      notesFocusNode: _notesFocusNode,
+      currentRating: _selectedRating,
+      onRatingChanged: (rating) {
+        setState(() {
+          _selectedRating = rating;
+        });
+      },
     );
-
-    _isModalOpen = false;
-    if (context.mounted) {
-      FocusScope.of(context).unfocus();
-      _notesFocusNode.unfocus();
-    }
   }
 
   void _showDevicePicker(BuildContext context) async {
-    if (_isModalOpen) return;
-    _isModalOpen = true;
-
-    // Dismiss keyboard
-    _notesFocusNode.unfocus();
-    FocusScope.of(context).unfocus();
-
-    await Future.delayed(const Duration(milliseconds: 200));
-
-    if (!mounted) {
-      _isModalOpen = false;
-      return;
-    }
-
-    // Ensure devices are loaded first
-    final user = ref.read(currentUserProvider);
-    if (user == null) {
-      _isModalOpen = false;
-      return;
-    }
-
-    // Show modal immediately with loading state while fetching devices
-    if (!context.mounted) {
-      _isModalOpen = false;
-      return;
-    }
-
-    // Show modal with current state (might be loading)
-    showCupertinoModalPopup(
+    await _modalHandler.showDevicePicker(
       context: context,
-      builder: (modalContext) => Consumer(
-        builder: (context, ref, child) {
-          final deviceState = ref.watch(trainingDeviceControllerProvider);
-          
-          // Trigger device loading if needed
-          if (deviceState.devices.isEmpty && !deviceState.isLoading && deviceState.error == null) {
-            // Schedule device loading after the modal is shown
-            Future.microtask(() {
-              ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
-            });
-          }
-          
-          return DevicePickerModal(
-            initialDevice: _selectedDevice,
-            devices: deviceState.devices,
-            isLoading: deviceState.isLoading,
-            onDeviceChanged: (device) {
-              setState(() {
-                _selectedDevice = device;
-              });
-            },
-          );
-        },
-      ),
-    ).then((_) {
-      _isModalOpen = false;
-      if (context.mounted) {
-        FocusScope.of(context).unfocus();
-        _notesFocusNode.unfocus();
-      }
-    });
+      ref: ref,
+      notesFocusNode: _notesFocusNode,
+      currentDevice: _selectedDevice,
+      onDeviceChanged: (device) {
+        setState(() {
+          _selectedDevice = device;
+        });
+      },
+    );
   }
 
   void _adjustWeight(int delta) async {
-    // If no current weight, start with a default weight (70kg)
-    final baseWeight = _currentWeight ?? 70.0;
-    final newWeight = (baseWeight + delta).clamp(30.0, 200.0); // Reasonable weight limits
-    
+    final newWeight = await _metricsService.adjustWeight(
+      currentWeight: _currentWeight,
+      delta: delta,
+    );
     setState(() {
       _currentWeight = newWeight;
     });
-    
-    // Update climbing metrics in database if they exist
-    final user = ref.read(currentUserProvider);
-    final metricsState = ref.read(climbingMetricsControllerProvider);
-    
-    if (user != null && metricsState.metrics != null) {
-      try {
-        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
-          currentMetrics: metricsState.metrics!,
-          weight: newWeight,
-          isWeightMetric: true,
-        );
-      } catch (e) {
-        // Handle error silently in production
-      }
-    }
   }
 
   Future<void> _loadClimbingGradeData() async {
@@ -507,73 +369,49 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   }
 
   void _adjustBoulderingGrade(int delta) {
-    if (_currentBoulderingScale == null || _currentBoulderingGrade == null) return;
-
-    final service = ref.read(climbingGradeSessionServiceProvider);
-    final newGrade = service.adjustBoulderingGrade(
+    final newGrade = _metricsService.adjustBoulderingGrade(
       gradeData: _gradeData,
-      currentScale: _currentBoulderingScale!,
-      currentGrade: _currentBoulderingGrade!,
+      currentScale: _currentBoulderingScale,
+      currentGrade: _currentBoulderingGrade,
       delta: delta,
     );
-
     if (newGrade != null) {
       setState(() {
         _currentBoulderingGrade = newGrade;
       });
-
-      service.updateClimbingGradeInDatabase(
-        boulderingGrade: newGrade,
-        sportClimbingGrade: null,
-        currentBoulderingGrade: _currentBoulderingGrade,
-        currentSportClimbingGrade: _currentSportClimbingGrade,
-      );
     }
   }
 
   void _adjustSportClimbingGrade(int delta) {
-    if (_currentSportClimbingScale == null || _currentSportClimbingGrade == null) return;
-
-    final service = ref.read(climbingGradeSessionServiceProvider);
-    final newGrade = service.adjustSportClimbingGrade(
+    final newGrade = _metricsService.adjustSportClimbingGrade(
       gradeData: _gradeData,
-      currentScale: _currentSportClimbingScale!,
-      currentGrade: _currentSportClimbingGrade!,
+      currentScale: _currentSportClimbingScale,
+      currentGrade: _currentSportClimbingGrade,
       delta: delta,
     );
-
     if (newGrade != null) {
       setState(() {
         _currentSportClimbingGrade = newGrade;
       });
-
-      service.updateClimbingGradeInDatabase(
-        boulderingGrade: null,
-        sportClimbingGrade: newGrade,
-        currentBoulderingGrade: _currentBoulderingGrade,
-        currentSportClimbingGrade: _currentSportClimbingGrade,
-      );
     }
   }
 
   
   void _ensureDefaultGrades() {
-    final service = ref.read(climbingGradeSessionServiceProvider);
-    final defaults = service.getDefaultGrades(_gradeData);
+    final defaults = _metricsService.ensureDefaultGrades(
+      gradeData: _gradeData,
+      currentBoulderingScale: _currentBoulderingScale,
+      currentBoulderingGrade: _currentBoulderingGrade,
+      currentSportClimbingScale: _currentSportClimbingScale,
+      currentSportClimbingGrade: _currentSportClimbingGrade,
+    );
     
-    if (_currentBoulderingScale == null && defaults.boulderingScale != null) {
-      setState(() {
-        _currentBoulderingScale = defaults.boulderingScale;
-        _currentBoulderingGrade = defaults.boulderingGrade;
-      });
-    }
-    
-    if (_currentSportClimbingScale == null && defaults.sportClimbingScale != null) {
-      setState(() {
-        _currentSportClimbingScale = defaults.sportClimbingScale;
-        _currentSportClimbingGrade = defaults.sportClimbingGrade;
-      });
-    }
+    setState(() {
+      _currentBoulderingScale = defaults.boulderingScale;
+      _currentBoulderingGrade = defaults.boulderingGrade;
+      _currentSportClimbingScale = defaults.sportClimbingScale;
+      _currentSportClimbingGrade = defaults.sportClimbingGrade;
+    });
   }
 
   Future<void> _stopTrainingMode(BuildContext context) async {

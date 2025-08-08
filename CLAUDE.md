@@ -301,6 +301,24 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 - **BLE Testing**: Built-in BLE testing interface for device validation
 - **Manual Testing**: Use device settings page for BLE functionality verification
 
+## Common Pitfalls & Solutions
+
+### Mobile Form Pages
+- **Keyboard Overflow**: Use `resizeToAvoidBottomInset: false` + `SingleChildScrollView`
+- **Bottom Navigation**: Add padding to scrollable content (typically 100px)
+
+### Refactoring Large Files
+**Extraction Priority**:
+1. UI components → widgets/
+2. Business logic → services/
+3. Modal handlers → services/
+4. Complex calculations → services/
+
+### State Management Gotchas
+- Allow 100ms delay after async operations before reading state
+- Check for existing state before triggering loads
+- Always null-check before using state values
+
 ## Documentation
 - **CLAUDE.md**: Development environment and architecture guidelines (this file)
 
