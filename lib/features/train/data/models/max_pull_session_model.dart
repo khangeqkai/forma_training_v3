@@ -58,16 +58,16 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         deviceId: entity.deviceId,
         notes: entity.notes,
         currentWeight: entity.currentWeight != null 
-            ? double.parse(entity.currentWeight!.toStringAsFixed(2))
+            ? double.parse(entity.currentWeight!.toStringAsFixed(1))
             : null,
         boulderingScale: entity.boulderingScale,
         boulderingGrade: entity.boulderingGrade,
         sportClimbingScale: entity.sportClimbingScale,
         sportClimbingGrade: entity.sportClimbingGrade,
-        maxPullLeft: double.parse(entity.maxPullLeft.toStringAsFixed(2)),
-        maxPullRight: double.parse(entity.maxPullRight.toStringAsFixed(2)),
-        workloadLeft: double.parse(entity.workloadLeft.toStringAsFixed(2)),
-        workloadRight: double.parse(entity.workloadRight.toStringAsFixed(2)),
+        maxPullLeft: double.parse(entity.maxPullLeft.toStringAsFixed(1)),
+        maxPullRight: double.parse(entity.maxPullRight.toStringAsFixed(1)),
+        workloadLeft: double.parse(entity.workloadLeft.toStringAsFixed(1)),
+        workloadRight: double.parse(entity.workloadRight.toStringAsFixed(1)),
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
       );
@@ -90,16 +90,16 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       deviceId: safeGet<String>('device_id'),
       notes: safeGet<String>('notes'),
       currentWeight: safeGet<num>('current_weight')?.toDouble() != null 
-          ? double.parse(safeGet<num>('current_weight')!.toDouble().toStringAsFixed(2))
+          ? double.parse(safeGet<num>('current_weight')!.toDouble().toStringAsFixed(1))
           : null,
       boulderingScale: safeGet<String>('bouldering_scale'),
       boulderingGrade: safeGet<String>('bouldering_grade'),
       sportClimbingScale: safeGet<String>('sport_climbing_scale'),
       sportClimbingGrade: safeGet<String>('sport_climbing_grade'),
-      maxPullLeft: double.parse((safeGet<num>('max_pull_left') ?? 0.0).toDouble().toStringAsFixed(2)),
-      maxPullRight: double.parse((safeGet<num>('max_pull_right') ?? 0.0).toDouble().toStringAsFixed(2)),
-      workloadLeft: double.parse((safeGet<num>('workload_left') ?? 0.0).toDouble().toStringAsFixed(2)),
-      workloadRight: double.parse((safeGet<num>('workload_right') ?? 0.0).toDouble().toStringAsFixed(2)),
+      maxPullLeft: double.parse((safeGet<num>('max_pull_left') ?? 0.0).toDouble().toStringAsFixed(1)),
+      maxPullRight: double.parse((safeGet<num>('max_pull_right') ?? 0.0).toDouble().toStringAsFixed(1)),
+      workloadLeft: double.parse((safeGet<num>('workload_left') ?? 0.0).toDouble().toStringAsFixed(1)),
+      workloadRight: double.parse((safeGet<num>('workload_right') ?? 0.0).toDouble().toStringAsFixed(1)),
       createdAt: DateTime.parse(
           safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
       updatedAt: DateTime.parse(

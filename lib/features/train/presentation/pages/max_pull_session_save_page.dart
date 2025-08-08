@@ -316,15 +316,15 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
           sessionRating: _selectedRating!.value,
           deviceId: _selectedDevice?.id,
           notes: _notesController.text.isNotEmpty ? _notesController.text : null,
-          currentWeight: _currentWeight != null ? double.parse(_currentWeight!.toStringAsFixed(2)) : null,
+          currentWeight: _currentWeight != null ? double.parse(_currentWeight!.toStringAsFixed(1)) : null,
           boulderingScale: _currentBoulderingScale,
           boulderingGrade: _currentBoulderingGrade,
           sportClimbingScale: _currentSportClimbingScale,
           sportClimbingGrade: _currentSportClimbingGrade,
-          maxPullLeft: double.parse(currentSession.leftMaxValue.toStringAsFixed(2)),
-          maxPullRight: double.parse(currentSession.rightMaxValue.toStringAsFixed(2)),
-          workloadLeft: double.parse(currentSession.leftEffortTotal.toStringAsFixed(2)),
-          workloadRight: double.parse(currentSession.rightEffortTotal.toStringAsFixed(2)),
+          maxPullLeft: double.parse(currentSession.leftMaxValue.toStringAsFixed(1)),
+          maxPullRight: double.parse(currentSession.rightMaxValue.toStringAsFixed(1)),
+          workloadLeft: double.parse(currentSession.leftEffortTotal.toStringAsFixed(1)),
+          workloadRight: double.parse(currentSession.rightEffortTotal.toStringAsFixed(1)),
         );
 
         // Check for any errors in saving the session
