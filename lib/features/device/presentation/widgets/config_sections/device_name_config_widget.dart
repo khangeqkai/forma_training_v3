@@ -1,7 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
+
+/// Input formatter that enforces Forma# prefix and prevents deletion
+class FormaDeviceNameFormatter extends TextInputFormatter {
+  static const String prefix = 'Forma#';
+  
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // If the new value doesn't start with the prefix, restore it
+    if (!newValue.text.startsWith(prefix)) {
+      // If user is trying to delete prefix, restore old value
+      if (oldValue.text.startsWith(prefix)) {
+        return oldValue;
+      }
+      // If no prefix at all, add it
+      final newText = prefix + newValue.text;
+      return TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: newText.length),
+      );
+    }
+    
+    // Ensure cursor can't be placed before the prefix
+    if (newValue.selection.baseOffset < prefix.length) {
+      return TextEditingValue(
+        text: newValue.text,
+        selection: const TextSelection.collapsed(offset: prefix.length),
+      );
+    }
+    
+    return newValue;
+  }
+}
 
 class DeviceNameConfigWidget extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -23,6 +59,15 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
   String _deviceNameError = '';
 
   @override
+  void initState() {
+    super.initState();
+    // Initialize with prefix if empty
+    if (_deviceNameController.text.isEmpty) {
+      _deviceNameController.text = FormaDeviceNameFormatter.prefix;
+    }
+  }
+
+  @override
   void dispose() {
     _deviceNameController.dispose();
     super.dispose();
@@ -41,9 +86,13 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
             hintText: 'Forma#MyDevice',
             errorText: _deviceNameError.isEmpty ? null : _deviceNameError,
             border: const OutlineInputBorder(),
-            prefixText: 'Forma#',
+            helperText: 'Must start with Forma# and have at least 1 character after',
           ),
           maxLength: 32,
+          inputFormatters: [
+            FormaDeviceNameFormatter(),
+            FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9#]')),
+          ],
           onChanged: _validateDeviceName,
         ),
         const SizedBox(height: 8),
@@ -81,18 +130,32 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
 
   void _validateDeviceName(String value) {
     setState(() {
-      if (value.isEmpty) {
+      const prefix = FormaDeviceNameFormatter.prefix;
+      
+      if (value.isEmpty || value == prefix) {
         _deviceNameError = 'Device name cannot be empty';
-      } else if ('Forma#$value'.length > 32) {
-        _deviceNameError = 'Device name must be 32 characters or less (including Forma# prefix)';
+      } else if (!value.startsWith(prefix)) {
+        _deviceNameError = 'Device name must start with Forma#';
+      } else if (value.length <= prefix.length) {
+        _deviceNameError = 'Must have at least 1 character after Forma#';
+      } else if (value.length > 32) {
+        _deviceNameError = 'Device name must be 32 characters or less';
       } else {
-        _deviceNameError = '';
+        // Extract the part after the prefix and validate
+        final deviceNamePart = value.substring(prefix.length);
+        if (deviceNamePart.trim().isEmpty) {
+          _deviceNameError = 'Device name cannot be just spaces after Forma#';
+        } else if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(deviceNamePart)) {
+          _deviceNameError = 'Device name can only contain letters and numbers after Forma#';
+        } else {
+          _deviceNameError = '';
+        }
       }
     });
   }
 
   void _writeDeviceName(BuildContext context) {
-    final name = 'Forma#${_deviceNameController.text}';
+    final name = _deviceNameController.text; // Already contains Forma# prefix
     ref
         .read(bleTestingControllerProvider.notifier)
         .writeCharacteristic(
@@ -104,7 +167,7 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
 
   void _resetDeviceNameToDefault() {
     setState(() {
-      _deviceNameController.text = 'Due';
+      _deviceNameController.text = 'Forma#Due';
       _deviceNameError = '';
     });
   }
