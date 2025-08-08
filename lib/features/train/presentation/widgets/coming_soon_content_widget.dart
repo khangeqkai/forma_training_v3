@@ -86,6 +86,14 @@ class ComingSoonContentWidget extends StatelessWidget {
         return Icons.timeline;
       case 'protocols':
         return Icons.repeat;
+      case 'acceleration':
+        return Icons.bolt;
+      case 'power_lock':
+        return Icons.lock;
+      case 'power':
+        return Icons.flash_on;
+      case 'endurance':
+        return Icons.timer;
       default:
         return Icons.fitness_center;
     }
