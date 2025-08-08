@@ -11,11 +11,10 @@ import '../../../climbing_metrics/presentation/controllers/climbing_metrics_cont
 import '../../domain/entities/session_rating_entity.dart';
 import '../widgets/modals/session_rating_modal.dart';
 import '../widgets/modals/device_picker_modal.dart';
-import '../widgets/session_rating_form_field.dart';
-import '../widgets/device_form_field.dart';
-import '../widgets/notes_text_form_field.dart';
-import '../widgets/weight_arrow_field.dart';
 import '../widgets/sleep_countdown_back_button.dart';
+import '../widgets/max_pull_save_form_fields.dart';
+import '../../../profile/domain/entities/climbing_grade_entity.dart';
+import '../../domain/services/climbing_grade_session_service.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   const MaxPullSessionSavePage({super.key});
@@ -31,6 +30,13 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   late TextEditingController _notesController;
   late FocusNode _notesFocusNode;
   double? _currentWeight;
+  
+  // Climbing grade state
+  String? _currentBoulderingScale;
+  String? _currentBoulderingGrade;
+  String? _currentSportClimbingScale;
+  String? _currentSportClimbingGrade;
+  Map<ClimbingType, Map<String, List<String>>> _gradeData = {};
 
   @override
   void initState() {
@@ -40,6 +46,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserDevices();
       _loadUserClimbingMetrics();
+      _loadClimbingGradeData();
     });
   }
 
@@ -63,11 +70,19 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     if (user != null) {
       try {
         await ref.read(climbingMetricsControllerProvider.notifier).getClimbingMetrics(user.id);
+        
+        // Wait a moment for state to update, then read again
+        await Future.delayed(const Duration(milliseconds: 100));
         final metricsState = ref.read(climbingMetricsControllerProvider);
         
         if (metricsState.metrics != null) {
+          final metrics = metricsState.metrics!;
           setState(() {
-            _currentWeight = metricsState.metrics!.weightKg;
+            _currentWeight = metrics.weightKg;
+            _currentBoulderingScale = metrics.boulderingScale;
+            _currentBoulderingGrade = metrics.boulderingGrade;
+            _currentSportClimbingScale = metrics.sportClimbingScale;
+            _currentSportClimbingGrade = metrics.sportClimbingGrade;
           });
         } else {
           // Set a default weight if no metrics exist
@@ -121,7 +136,49 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
                     _buildSavePageTitle(context),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
                     // All form fields grouped at the top
-                    _buildFormFieldsSection(context),
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final metricsState = ref.watch(climbingMetricsControllerProvider);
+                        
+                        // Update local state when metrics become available
+                        if (metricsState.metrics != null && 
+                            (_currentBoulderingScale == null || _currentSportClimbingScale == null)) {
+                          final metrics = metricsState.metrics!;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            setState(() {
+                              _currentWeight = metrics.weightKg;
+                              _currentBoulderingScale = metrics.boulderingScale;
+                              _currentBoulderingGrade = metrics.boulderingGrade;
+                              _currentSportClimbingScale = metrics.sportClimbingScale;
+                              _currentSportClimbingGrade = metrics.sportClimbingGrade;
+                            });
+                          });
+                        }
+                        
+                        return MaxPullSaveFormFields(
+                          selectedRating: _selectedRating,
+                          selectedDevice: _selectedDevice,
+                          notesController: _notesController,
+                          notesFocusNode: _notesFocusNode,
+                          currentWeight: _currentWeight,
+                          currentBoulderingScale: _currentBoulderingScale,
+                          currentBoulderingGrade: _currentBoulderingGrade,
+                          currentSportClimbingScale: _currentSportClimbingScale,
+                          currentSportClimbingGrade: _currentSportClimbingGrade,
+                          gradeData: _gradeData,
+                          onRatingTap: () => _showSessionRatingPicker(context),
+                          onDeviceTap: () => _showDevicePicker(context),
+                          onNotesChanged: () => setState(() {}),
+                          onWeightDecrease: () => _adjustWeight(-1),
+                          onWeightIncrease: () => _adjustWeight(1),
+                          onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
+                          onBoulderingIncrease: () => _adjustBoulderingGrade(1),
+                          onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
+                          onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+                          onEnsureDefaultGrades: _ensureDefaultGrades,
+                        );
+                      },
+                    ),
                     const Spacer(), // Push bottom action bar down
                   ],
                 ),
@@ -166,52 +223,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     );
   }
 
-  Widget _buildFormFieldsSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      child: Column(
-        children: [
-          // Session rating field
-          SessionRatingFormField(
-            hint: 'Your session rating',
-            value: _selectedRating,
-            onTap: () => _showSessionRatingPicker(context),
-          ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-          
-          // Device field
-          DeviceFormField(
-            hint: 'Device',
-            value: _selectedDevice,
-            onTap: () => _showDevicePicker(context),
-          ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-          
-          // Notes field
-          NotesTextFormField(
-            hint: 'Notes',
-            controller: _notesController,
-            focusNode: _notesFocusNode,
-            onChanged: (value) {
-              // Force rebuild to update character counter
-              setState(() {});
-            },
-          ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-          
-          // Weight field
-          WeightArrowField(
-            hint: 'Your weight',
-            weight: _currentWeight,
-            onDecrease: () => _adjustWeight(-1),
-            onIncrease: () => _adjustWeight(1),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildBottomActionBar(BuildContext context, bool isSmallScreen) {
     final containerHeight = isSmallScreen ? 72.0 : 80.0;
@@ -323,11 +334,13 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       return;
     }
     
-    // TODO: Save the session with rating, device, notes, and weight data
+    // TODO: Save the session with rating, device, notes, weight, and climbing grade data
     // Rating: _selectedRating
     // Device: _selectedDevice
     // Notes: _notesController.text
     // Weight: _currentWeight
+    // Bouldering Grade: _currentBoulderingGrade (_currentBoulderingScale)
+    // Sport Climbing Grade: _currentSportClimbingGrade (_currentSportClimbingScale)
     // For now, just proceed with the original flow
     if (!context.mounted) return;
     await _stopTrainingMode(context);
@@ -482,6 +495,84 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       } catch (e) {
         // Handle error silently in production
       }
+    }
+  }
+
+  Future<void> _loadClimbingGradeData() async {
+    final service = ref.read(climbingGradeSessionServiceProvider);
+    final result = await service.loadClimbingGradeData();
+    setState(() {
+      _gradeData = result;
+    });
+  }
+
+  void _adjustBoulderingGrade(int delta) {
+    if (_currentBoulderingScale == null || _currentBoulderingGrade == null) return;
+
+    final service = ref.read(climbingGradeSessionServiceProvider);
+    final newGrade = service.adjustBoulderingGrade(
+      gradeData: _gradeData,
+      currentScale: _currentBoulderingScale!,
+      currentGrade: _currentBoulderingGrade!,
+      delta: delta,
+    );
+
+    if (newGrade != null) {
+      setState(() {
+        _currentBoulderingGrade = newGrade;
+      });
+
+      service.updateClimbingGradeInDatabase(
+        boulderingGrade: newGrade,
+        sportClimbingGrade: null,
+        currentBoulderingGrade: _currentBoulderingGrade,
+        currentSportClimbingGrade: _currentSportClimbingGrade,
+      );
+    }
+  }
+
+  void _adjustSportClimbingGrade(int delta) {
+    if (_currentSportClimbingScale == null || _currentSportClimbingGrade == null) return;
+
+    final service = ref.read(climbingGradeSessionServiceProvider);
+    final newGrade = service.adjustSportClimbingGrade(
+      gradeData: _gradeData,
+      currentScale: _currentSportClimbingScale!,
+      currentGrade: _currentSportClimbingGrade!,
+      delta: delta,
+    );
+
+    if (newGrade != null) {
+      setState(() {
+        _currentSportClimbingGrade = newGrade;
+      });
+
+      service.updateClimbingGradeInDatabase(
+        boulderingGrade: null,
+        sportClimbingGrade: newGrade,
+        currentBoulderingGrade: _currentBoulderingGrade,
+        currentSportClimbingGrade: _currentSportClimbingGrade,
+      );
+    }
+  }
+
+  
+  void _ensureDefaultGrades() {
+    final service = ref.read(climbingGradeSessionServiceProvider);
+    final defaults = service.getDefaultGrades(_gradeData);
+    
+    if (_currentBoulderingScale == null && defaults.boulderingScale != null) {
+      setState(() {
+        _currentBoulderingScale = defaults.boulderingScale;
+        _currentBoulderingGrade = defaults.boulderingGrade;
+      });
+    }
+    
+    if (_currentSportClimbingScale == null && defaults.sportClimbingScale != null) {
+      setState(() {
+        _currentSportClimbingScale = defaults.sportClimbingScale;
+        _currentSportClimbingGrade = defaults.sportClimbingGrade;
+      });
     }
   }
 
