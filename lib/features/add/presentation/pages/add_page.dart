@@ -6,6 +6,8 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
+import 'benchmarks_page.dart';
+import 'trainings_page.dart';
 
 class AddPage extends ConsumerWidget {
   const AddPage({super.key});
@@ -88,28 +90,26 @@ class AddPage extends ConsumerWidget {
                         height: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.md)),
 
-                    // Max pull card
+                    // Benchmarks card
                     _buildTrainingCard(
                       context: context,
-                      title: AppStrings.maxPull,
-                      description: AppStrings.maxPullDescription,
-                      icon: Icons.timeline,
-                      onTap: () =>
-                          _handleTrainingSelection(context, ref, 'max_pull'),
+                      title: AppStrings.benchmarks,
+                      description: AppStrings.benchmarksDescription,
+                      icon: Icons.speed,
+                      onTap: () => _navigateToBenchmarks(context),
                     ),
 
                     SizedBox(
                         height: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.md)),
 
-                    // Protocols card
+                    // Trainings card
                     _buildTrainingCard(
                       context: context,
-                      title: AppStrings.protocols,
-                      description: AppStrings.protocolsDescription,
-                      icon: Icons.repeat,
-                      onTap: () =>
-                          _handleTrainingSelection(context, ref, 'protocols'),
+                      title: AppStrings.trainings,
+                      description: AppStrings.trainingsDescription,
+                      icon: Icons.fitness_center,
+                      onTap: () => _navigateToTrainings(context),
                     ),
 
                     const Spacer(),
@@ -270,5 +270,23 @@ class AddPage extends ConsumerWidget {
         ),
       );
     }
+  }
+
+  void _navigateToBenchmarks(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const BenchmarksPage(),
+      ),
+    );
+  }
+
+  void _navigateToTrainings(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const TrainingsPage(),
+      ),
+    );
   }
 }
