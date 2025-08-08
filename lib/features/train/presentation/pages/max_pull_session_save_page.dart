@@ -14,6 +14,7 @@ import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/services/climbing_grade_session_service.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
+import '../controllers/max_pull_session_controller.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   const MaxPullSessionSavePage({super.key});
@@ -275,11 +276,12 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       return;
     }
     
-    // Save climbing metrics if they exist and user has made changes
     final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
+    // Save climbing metrics if they exist and user has made changes
     final metricsState = ref.read(climbingMetricsControllerProvider);
-    
-    if (user != null && metricsState.metrics != null && 
+    if (metricsState.metrics != null && 
         (_metricsService.hasMetricsChanged(
           currentMetrics: metricsState.metrics!,
           weight: _currentWeight,
@@ -302,11 +304,52 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       }
     }
     
-    // TODO: In the future, save the session data with rating, device, notes
-    // For now, only climbing metrics are saved
-    // Rating: _selectedRating
-    // Device: _selectedDevice  
-    // Notes: _notesController.text
+    // Extract session data from training mode controller
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final currentSession = trainingState.currentSession;
+    
+    if (currentSession != null) {
+      try {
+        // Save the max pull session with all collected data
+        await ref.read(maxPullSessionControllerProvider.notifier).saveMaxPullSession(
+          userId: user.id,
+          sessionRating: _selectedRating!.value,
+          deviceId: _selectedDevice?.id,
+          notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+          currentWeight: _currentWeight != null ? double.parse(_currentWeight!.toStringAsFixed(2)) : null,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+          maxPullLeft: double.parse(currentSession.leftMaxValue.toStringAsFixed(2)),
+          maxPullRight: double.parse(currentSession.rightMaxValue.toStringAsFixed(2)),
+          workloadLeft: double.parse(currentSession.leftEffortTotal.toStringAsFixed(2)),
+          workloadRight: double.parse(currentSession.rightEffortTotal.toStringAsFixed(2)),
+        );
+
+        // Check for any errors in saving the session
+        final sessionState = ref.read(maxPullSessionControllerProvider);
+        if (sessionState.error != null && context.mounted) {
+          // Show error but don't prevent navigation - session data is still preserved in training state
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Warning: ${sessionState.error}'),
+              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            ),
+          );
+        }
+      } catch (e) {
+        // Show error but don't prevent navigation - this is not critical for user flow
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Warning: Failed to save session data'),
+              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            ),
+          );
+        }
+      }
+    }
     
     if (!context.mounted) return;
     await _stopTrainingMode(context);

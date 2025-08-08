@@ -1,0 +1,46 @@
+import '../../../../core/utils/either.dart';
+import '../../../../core/errors/failures.dart';
+import '../entities/max_pull_session_entity.dart';
+
+abstract class MaxPullSessionRepository {
+  /// Create a new max pull session
+  Future<Either<Failure, MaxPullSessionEntity>> createMaxPullSession(
+    MaxPullSessionEntity session,
+  );
+
+  /// Get a specific max pull session by ID
+  Future<Either<Failure, MaxPullSessionEntity>> getMaxPullSession(
+    String sessionId,
+  );
+
+  /// Get all max pull sessions for a user
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessions(
+    String userId,
+  );
+
+  /// Get recent max pull sessions for a user (last N sessions)
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getRecentMaxPullSessions(
+    String userId, {
+    int limit = 10,
+  });
+
+  /// Update an existing max pull session
+  Future<Either<Failure, MaxPullSessionEntity>> updateMaxPullSession(
+    MaxPullSessionEntity session,
+  );
+
+  /// Delete a max pull session
+  Future<Either<Failure, void>> deleteMaxPullSession(
+    String sessionId,
+  );
+
+  /// Get max pull sessions within a date range
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDateRange(
+    String userId,
+    DateTime startDate,
+    DateTime endDate,
+  );
+
+  /// Watch max pull sessions for a user (for reactive UI)
+  Stream<List<MaxPullSessionEntity>> watchMaxPullSessions(String userId);
+}

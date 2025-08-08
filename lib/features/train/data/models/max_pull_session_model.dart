@@ -1,0 +1,105 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:powersync/sqlite3_common.dart' as sqlite;
+import '../../domain/entities/max_pull_session_entity.dart';
+
+part 'max_pull_session_model.freezed.dart';
+part 'max_pull_session_model.g.dart';
+
+@freezed
+class MaxPullSessionModel with _$MaxPullSessionModel {
+  const factory MaxPullSessionModel({
+    required String id,
+    @JsonKey(name: 'user_id') required String userId,
+    @JsonKey(name: 'session_rating') required String sessionRating,
+    @JsonKey(name: 'device_id') String? deviceId,
+    String? notes,
+    @JsonKey(name: 'current_weight') double? currentWeight,
+    @JsonKey(name: 'bouldering_scale') String? boulderingScale,
+    @JsonKey(name: 'bouldering_grade') String? boulderingGrade,
+    @JsonKey(name: 'sport_climbing_scale') String? sportClimbingScale,
+    @JsonKey(name: 'sport_climbing_grade') String? sportClimbingGrade,
+    @JsonKey(name: 'max_pull_left') required double maxPullLeft,
+    @JsonKey(name: 'max_pull_right') required double maxPullRight,
+    @JsonKey(name: 'workload_left') required double workloadLeft,
+    @JsonKey(name: 'workload_right') required double workloadRight,
+    @JsonKey(name: 'created_at') required DateTime createdAt,
+    @JsonKey(name: 'updated_at') required DateTime updatedAt,
+  }) = _MaxPullSessionModel;
+
+  factory MaxPullSessionModel.fromJson(Map<String, dynamic> json) =>
+      _$MaxPullSessionModelFromJson(json);
+}
+
+extension MaxPullSessionModelX on MaxPullSessionModel {
+  MaxPullSessionEntity toEntity() => MaxPullSessionEntity(
+        id: id,
+        userId: userId,
+        sessionRating: sessionRating,
+        deviceId: deviceId,
+        notes: notes,
+        currentWeight: currentWeight,
+        boulderingScale: boulderingScale,
+        boulderingGrade: boulderingGrade,
+        sportClimbingScale: sportClimbingScale,
+        sportClimbingGrade: sportClimbingGrade,
+        maxPullLeft: maxPullLeft,
+        maxPullRight: maxPullRight,
+        workloadLeft: workloadLeft,
+        workloadRight: workloadRight,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
+
+  static MaxPullSessionModel fromEntity(MaxPullSessionEntity entity) =>
+      MaxPullSessionModel(
+        id: entity.id,
+        userId: entity.userId,
+        sessionRating: entity.sessionRating,
+        deviceId: entity.deviceId,
+        notes: entity.notes,
+        currentWeight: entity.currentWeight,
+        boulderingScale: entity.boulderingScale,
+        boulderingGrade: entity.boulderingGrade,
+        sportClimbingScale: entity.sportClimbingScale,
+        sportClimbingGrade: entity.sportClimbingGrade,
+        maxPullLeft: entity.maxPullLeft,
+        maxPullRight: entity.maxPullRight,
+        workloadLeft: entity.workloadLeft,
+        workloadRight: entity.workloadRight,
+        createdAt: entity.createdAt,
+        updatedAt: entity.updatedAt,
+      );
+
+  static MaxPullSessionModel fromRow(sqlite.Row row) {
+    // Helper function to safely get values from row
+    T? safeGet<T>(String key) {
+      try {
+        return row[key] as T?;
+      } catch (e) {
+        throw Exception(
+            'Missing or invalid column "$key" in maxpull_sessions row. Available columns: ${row.keys.toList()}');
+      }
+    }
+
+    return MaxPullSessionModel(
+      id: safeGet<String>('id') ?? '',
+      userId: safeGet<String>('user_id') ?? '',
+      sessionRating: safeGet<String>('session_rating') ?? '',
+      deviceId: safeGet<String>('device_id'),
+      notes: safeGet<String>('notes'),
+      currentWeight: safeGet<num>('current_weight')?.toDouble(),
+      boulderingScale: safeGet<String>('bouldering_scale'),
+      boulderingGrade: safeGet<String>('bouldering_grade'),
+      sportClimbingScale: safeGet<String>('sport_climbing_scale'),
+      sportClimbingGrade: safeGet<String>('sport_climbing_grade'),
+      maxPullLeft: (safeGet<num>('max_pull_left') ?? 0.0).toDouble(),
+      maxPullRight: (safeGet<num>('max_pull_right') ?? 0.0).toDouble(),
+      workloadLeft: (safeGet<num>('workload_left') ?? 0.0).toDouble(),
+      workloadRight: (safeGet<num>('workload_right') ?? 0.0).toDouble(),
+      createdAt: DateTime.parse(
+          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
+      updatedAt: DateTime.parse(
+          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+    );
+  }
+}

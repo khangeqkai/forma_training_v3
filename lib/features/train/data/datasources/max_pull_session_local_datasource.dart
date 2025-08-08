@@ -1,0 +1,240 @@
+import '../../../../core/errors/failures.dart';
+import '../../../../models/schema.dart';
+import '../../../../powersync.dart';
+import '../models/max_pull_session_model.dart';
+
+abstract class MaxPullSessionLocalDataSource {
+  Future<MaxPullSessionModel> createMaxPullSession(MaxPullSessionModel session);
+  Future<MaxPullSessionModel> createMaxPullSessionWithId(MaxPullSessionModel session);
+  Future<MaxPullSessionModel?> getMaxPullSession(String sessionId);
+  Future<List<MaxPullSessionModel>> getMaxPullSessions(String userId);
+  Future<List<MaxPullSessionModel>> getRecentMaxPullSessions(String userId, int limit);
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDateRange(
+    String userId,
+    DateTime startDate,
+    DateTime endDate,
+  );
+  Future<MaxPullSessionModel> updateMaxPullSession(MaxPullSessionModel session);
+  Future<void> deleteMaxPullSession(String sessionId);
+  Stream<List<MaxPullSessionModel>> watchMaxPullSessions(String userId);
+}
+
+class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource {
+  @override
+  Future<MaxPullSessionModel> createMaxPullSession(MaxPullSessionModel session) async {
+    try {
+      final results = await db.execute('''
+        INSERT INTO $maxPullSessionsTable(
+          id, user_id, session_rating, device_id, notes, current_weight,
+          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
+          max_pull_left, max_pull_right, workload_left, workload_right,
+          created_at, updated_at
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+        RETURNING *
+      ''', [
+        session.userId,
+        session.sessionRating,
+        session.deviceId,
+        session.notes,
+        session.currentWeight,
+        session.boulderingScale,
+        session.boulderingGrade,
+        session.sportClimbingScale,
+        session.sportClimbingGrade,
+        session.maxPullLeft,
+        session.maxPullRight,
+        session.workloadLeft,
+        session.workloadRight,
+      ]);
+
+      if (results.isEmpty) {
+        throw const DatabaseFailure('Failed to create max pull session',
+            'create_max_pull_session_failed');
+      }
+
+      final createdSession = MaxPullSessionModelX.fromRow(results.first);
+      return createdSession;
+    } catch (e) {
+      throw const DatabaseFailure('Failed to create max pull session',
+          'create_max_pull_session_failed');
+    }
+  }
+
+  @override
+  Future<MaxPullSessionModel> createMaxPullSessionWithId(MaxPullSessionModel session) async {
+    try {
+      final results = await db.execute('''
+        INSERT INTO $maxPullSessionsTable(
+          id, user_id, session_rating, device_id, notes, current_weight,
+          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
+          max_pull_left, max_pull_right, workload_left, workload_right,
+          created_at, updated_at
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING *
+      ''', [
+        session.id,
+        session.userId,
+        session.sessionRating,
+        session.deviceId,
+        session.notes,
+        session.currentWeight,
+        session.boulderingScale,
+        session.boulderingGrade,
+        session.sportClimbingScale,
+        session.sportClimbingGrade,
+        session.maxPullLeft,
+        session.maxPullRight,
+        session.workloadLeft,
+        session.workloadRight,
+        session.createdAt.toIso8601String(),
+        session.updatedAt.toIso8601String(),
+      ]);
+
+      if (results.isEmpty) {
+        throw const DatabaseFailure('Failed to create max pull session with ID',
+            'create_max_pull_session_with_id_failed');
+      }
+
+      final createdSession = MaxPullSessionModelX.fromRow(results.first);
+      return createdSession;
+    } catch (e) {
+      throw const DatabaseFailure('Failed to create max pull session with ID',
+          'create_max_pull_session_with_id_failed');
+    }
+  }
+
+  @override
+  Future<MaxPullSessionModel?> getMaxPullSession(String sessionId) async {
+    try {
+      final results = await db.execute(
+          'SELECT * FROM $maxPullSessionsTable WHERE id = ?', [sessionId]);
+
+      if (results.isEmpty) {
+        return null;
+      }
+
+      final result = results.first;
+      final session = MaxPullSessionModelX.fromRow(result);
+      return session;
+    } catch (e) {
+      throw const DatabaseFailure(
+          'Failed to get max pull session', 'get_max_pull_session_failed');
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getMaxPullSessions(String userId) async {
+    try {
+      final results = await db.execute(
+          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC',
+          [userId]);
+
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure(
+          'Failed to get max pull sessions', 'get_max_pull_sessions_failed');
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getRecentMaxPullSessions(
+      String userId, int limit) async {
+    try {
+      final results = await db.execute(
+          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
+          [userId, limit]);
+
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure('Failed to get recent max pull sessions',
+          'get_recent_max_pull_sessions_failed');
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDateRange(
+    String userId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    try {
+      final results = await db.execute('''
+        SELECT * FROM $maxPullSessionsTable 
+        WHERE user_id = ? AND created_at >= ? AND created_at <= ? 
+        ORDER BY created_at DESC
+      ''', [userId, startDate.toIso8601String(), endDate.toIso8601String()]);
+
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure(
+          'Failed to get max pull sessions by date range',
+          'get_max_pull_sessions_by_date_range_failed');
+    }
+  }
+
+  @override
+  Future<MaxPullSessionModel> updateMaxPullSession(MaxPullSessionModel session) async {
+    try {
+      final results = await db.execute('''
+        UPDATE $maxPullSessionsTable 
+        SET session_rating = ?, device_id = ?, notes = ?, current_weight = ?,
+            bouldering_scale = ?, bouldering_grade = ?, sport_climbing_scale = ?, sport_climbing_grade = ?,
+            max_pull_left = ?, max_pull_right = ?, workload_left = ?, workload_right = ?,
+            updated_at = datetime()
+        WHERE id = ?
+        RETURNING *
+      ''', [
+        session.sessionRating,
+        session.deviceId,
+        session.notes,
+        session.currentWeight,
+        session.boulderingScale,
+        session.boulderingGrade,
+        session.sportClimbingScale,
+        session.sportClimbingGrade,
+        session.maxPullLeft,
+        session.maxPullRight,
+        session.workloadLeft,
+        session.workloadRight,
+        session.id,
+      ]);
+
+      if (results.isEmpty) {
+        throw const DatabaseFailure(
+            'Failed to update max pull session - session not found',
+            'update_max_pull_session_not_found');
+      }
+
+      final updatedSession = MaxPullSessionModelX.fromRow(results.first);
+      return updatedSession;
+    } catch (e) {
+      throw const DatabaseFailure('Failed to update max pull session',
+          'update_max_pull_session_failed');
+    }
+  }
+
+  @override
+  Future<void> deleteMaxPullSession(String sessionId) async {
+    try {
+      await db.execute('DELETE FROM $maxPullSessionsTable WHERE id = ?', [sessionId]);
+    } catch (e) {
+      throw const DatabaseFailure('Failed to delete max pull session',
+          'delete_max_pull_session_failed');
+    }
+  }
+
+  @override
+  Stream<List<MaxPullSessionModel>> watchMaxPullSessions(String userId) {
+    return db
+        .watch(
+            'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC',
+            parameters: [userId])
+        .map((results) {
+      try {
+        return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      } catch (e) {
+        return <MaxPullSessionModel>[];
+      }
+    });
+  }
+}
