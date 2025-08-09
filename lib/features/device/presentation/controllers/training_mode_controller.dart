@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
@@ -9,7 +8,7 @@ import '../../domain/services/training_data_handler.dart';
 import '../../domain/services/training_session_controller.dart';
 import '../../domain/services/training_ui_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
-import '../../../train/data/services/high_frequency_data_collection_service.dart';
+import '../../../train/data/services/high_frequency_data_collection_service_v2.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -20,7 +19,7 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingDataHandler _dataHandler;
   late final TrainingSessionController _sessionController;
   final TrainingUiManager _uiManager = TrainingUiManager();
-  final HighFrequencyDataCollectionService _hfDataService = HighFrequencyDataCollectionService();
+  final HighFrequencyDataCollectionServiceV2 _hfDataService = HighFrequencyDataCollectionServiceV2();
 
   @override
   TrainingModeState build() {
