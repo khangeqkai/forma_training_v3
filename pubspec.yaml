@@ -39,6 +39,8 @@ dependencies:
   flutter_colorpicker: ^1.1.0
   uuid: ^4.0.0
   archive: ^3.4.10
+  image_picker: ^1.1.2
+  cached_network_image: ^3.4.1
 
 dev_dependencies:
   flutter_test:
@@ -54,8 +56,8 @@ flutter:
   uses-material-design: true
   
   assets:
-    - bouldering_grades_scales.csv
-    - sport_climbing_grades_scales.csv
+    - docs/bouldering_grades_scales.csv
+    - docs/sport_climbing_grades_scales.csv
     - assets/Icons/
     - assets/hooker_mountain_background.png
     - assets/forma_logo_white.png
