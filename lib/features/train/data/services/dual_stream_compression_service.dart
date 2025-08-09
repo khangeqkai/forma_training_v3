@@ -121,6 +121,8 @@ class DualStreamCompressionService {
     final (baseline, newOffset) = _readVarint(bytes, offset);
     offset = newOffset;
     double currentWeight = _zigzagDecode(baseline) / 10.0;
+    // Ensure precise 1 decimal place representation from the start
+    currentWeight = double.parse(currentWeight.toStringAsFixed(1));
     weights.add(currentWeight);
     
     // Read deltas and reconstruct absolute values
@@ -129,6 +131,8 @@ class DualStreamCompressionService {
       offset = nextOffset;
       final delta = _zigzagDecode(deltaEncoded) / 10.0;
       currentWeight += delta;
+      // Ensure precise 1 decimal place representation
+      currentWeight = double.parse(currentWeight.toStringAsFixed(1));
       weights.add(currentWeight);
     }
     

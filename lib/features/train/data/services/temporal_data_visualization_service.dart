@@ -31,7 +31,7 @@ class TemporalDataVisualizationService {
       for (final (timestamp, hand, force) in dataPoints) {
         final dataPoint = TemporalDataPoint(
           timestamp: timestamp,
-          force: force,
+          force: double.parse(force.toStringAsFixed(1)), // Ensure 1 decimal place precision
           hand: hand,
         );
 

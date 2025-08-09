@@ -377,7 +377,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                   lineBarsData: [
                     if (leftData.isNotEmpty)
                       LineChartBarData(
-                        spots: leftData.map((d) => FlSpot(d.timestampMs, d.force)).toList(),
+                        spots: leftData.map((d) => FlSpot(d.timestampMs, double.parse(d.force.toStringAsFixed(1)))).toList(),
                         isCurved: false,
                         color: Colors.blue,
                         barWidth: 2,
@@ -385,7 +385,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                       ),
                     if (rightData.isNotEmpty)
                       LineChartBarData(
-                        spots: rightData.map((d) => FlSpot(d.timestampMs, d.force)).toList(),
+                        spots: rightData.map((d) => FlSpot(d.timestampMs, double.parse(d.force.toStringAsFixed(1)))).toList(),
                         isCurved: false,
                         color: Colors.red,
                         barWidth: 2,
