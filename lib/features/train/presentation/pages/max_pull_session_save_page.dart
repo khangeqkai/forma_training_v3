@@ -310,6 +310,9 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     
     if (currentSession != null) {
       try {
+        // Get high-frequency temporal data blob
+        final temporalDataBlob = await ref.read(trainingModeControllerProvider.notifier).getTemporalDataBlob();
+        
         // Save the max pull session with all collected data
         await ref.read(maxPullSessionControllerProvider.notifier).saveMaxPullSession(
           userId: user.id,
@@ -325,6 +328,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
           maxPullRight: double.parse(currentSession.rightMaxValue.toStringAsFixed(1)),
           workloadLeft: double.parse(currentSession.leftEffortTotal.toStringAsFixed(1)),
           workloadRight: double.parse(currentSession.rightEffortTotal.toStringAsFixed(1)),
+          temporalDataBlob: temporalDataBlob,
         );
 
         // Check for any errors in saving the session
