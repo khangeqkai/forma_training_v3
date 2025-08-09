@@ -106,7 +106,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                           Text(
                             title,
                             style: theme.textTheme.titleMedium?.copyWith(
-                              color: Colors.white,
+                              color: theme.colorScheme.onPrimary,
                               fontWeight: FontWeight.w400,
                               fontSize: 20,
                             ),
@@ -116,7 +116,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                             Text(
                               subtitle,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
                                 fontSize: 14,
                               ),
                             ),
@@ -132,7 +132,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                         angle: 90 * 3.14159 / 180, // 90 degrees in radians
                         child: Icon(
                           Icons.keyboard_arrow_right,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
                           size: 24,
                         ),
                       ),

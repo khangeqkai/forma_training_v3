@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
+import 'profile_picture_widget.dart';
 
 class ProfileInfoCard extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
@@ -43,8 +44,8 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
         child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.glassOverlay,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface.withValues(alpha: 0.5),
             borderRadius: AppBorderRadii.card,
           ),
           child: Stack(
@@ -58,18 +59,9 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                     Row(
                       children: [
                         // Profile image
-                        Container(
-                          width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.profileImageSize),
-                          height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.profileImageSize),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                          ),
-                          child: Icon(
-                            Icons.person,
-                            size: ResponsiveUtils.responsiveIconSize(context, AppSpacing.profileIconSize),
-                            color: theme.colorScheme.primary,
-                          ),
+                        ProfilePictureWidget(
+                          profilePictureUrl: widget.profile.profilePictureUrl,
+                          size: AppSpacing.profileImageSize,
                         ),
                         AppSizedBox.widthMd,
                         // Name and details
