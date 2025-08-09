@@ -1,3 +1,4 @@
+import 'dart:convert';
 import '../../../../core/errors/failures.dart';
 import '../../../../models/schema.dart';
 import '../../../../powersync.dart';
@@ -27,9 +28,9 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         INSERT INTO $maxPullSessionsTable(
           id, user_id, session_rating, device_id, notes, current_weight,
           bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
-          max_pull_left, max_pull_right, workload_left, workload_right,
+          max_pull_left, max_pull_right, workload_left, workload_right, temporal_data_blob,
           created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         session.userId,
@@ -45,6 +46,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         double.parse(session.maxPullRight.toStringAsFixed(1)),
         double.parse(session.workloadLeft.toStringAsFixed(1)),
         double.parse(session.workloadRight.toStringAsFixed(1)),
+        _encodeTemporalDataBlob(session.temporalDataBlob),
       ]);
 
       if (results.isEmpty) {
@@ -67,9 +69,9 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         INSERT INTO $maxPullSessionsTable(
           id, user_id, session_rating, device_id, notes, current_weight,
           bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
-          max_pull_left, max_pull_right, workload_left, workload_right,
+          max_pull_left, max_pull_right, workload_left, workload_right, temporal_data_blob,
           created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
       ''', [
         session.id,
@@ -86,6 +88,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         double.parse(session.maxPullRight.toStringAsFixed(1)),
         double.parse(session.workloadLeft.toStringAsFixed(1)),
         double.parse(session.workloadRight.toStringAsFixed(1)),
+        _encodeTemporalDataBlob(session.temporalDataBlob),
         session.createdAt.toIso8601String(),
         session.updatedAt.toIso8601String(),
       ]);
@@ -237,4 +240,17 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       }
     });
   }
+
+  /// Encode temporal data blob to base64
+  String? _encodeTemporalDataBlob(dynamic temporalDataBlob) {
+    if (temporalDataBlob == null) {
+      return null;
+    }
+    try {
+      return base64Encode(temporalDataBlob);
+    } catch (e) {
+      return null;
+    }
+  }
+
 }

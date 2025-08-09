@@ -42,6 +42,9 @@ mixin _$MaxPullSessionEntity {
   double get workloadLeft => throw _privateConstructorUsedError;
   @JsonKey(name: 'workload_right')
   double get workloadRight => throw _privateConstructorUsedError;
+  @JsonKey(
+      name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
+  Uint8List? get temporalDataBlob => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
@@ -75,6 +78,11 @@ abstract class $MaxPullSessionEntityCopyWith<$Res> {
       @JsonKey(name: 'max_pull_right') double maxPullRight,
       @JsonKey(name: 'workload_left') double workloadLeft,
       @JsonKey(name: 'workload_right') double workloadRight,
+      @JsonKey(
+          name: 'temporal_data_blob',
+          includeFromJson: false,
+          includeToJson: false)
+      Uint8List? temporalDataBlob,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -109,6 +117,7 @@ class _$MaxPullSessionEntityCopyWithImpl<$Res,
     Object? maxPullRight = null,
     Object? workloadLeft = null,
     Object? workloadRight = null,
+    Object? temporalDataBlob = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -169,6 +178,10 @@ class _$MaxPullSessionEntityCopyWithImpl<$Res,
           ? _value.workloadRight
           : workloadRight // ignore: cast_nullable_to_non_nullable
               as double,
+      temporalDataBlob: freezed == temporalDataBlob
+          ? _value.temporalDataBlob
+          : temporalDataBlob // ignore: cast_nullable_to_non_nullable
+              as Uint8List?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -204,6 +217,11 @@ abstract class _$$MaxPullSessionEntityImplCopyWith<$Res>
       @JsonKey(name: 'max_pull_right') double maxPullRight,
       @JsonKey(name: 'workload_left') double workloadLeft,
       @JsonKey(name: 'workload_right') double workloadRight,
+      @JsonKey(
+          name: 'temporal_data_blob',
+          includeFromJson: false,
+          includeToJson: false)
+      Uint8List? temporalDataBlob,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -235,6 +253,7 @@ class __$$MaxPullSessionEntityImplCopyWithImpl<$Res>
     Object? maxPullRight = null,
     Object? workloadLeft = null,
     Object? workloadRight = null,
+    Object? temporalDataBlob = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -295,6 +314,10 @@ class __$$MaxPullSessionEntityImplCopyWithImpl<$Res>
           ? _value.workloadRight
           : workloadRight // ignore: cast_nullable_to_non_nullable
               as double,
+      temporalDataBlob: freezed == temporalDataBlob
+          ? _value.temporalDataBlob
+          : temporalDataBlob // ignore: cast_nullable_to_non_nullable
+              as Uint8List?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -325,6 +348,11 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
       @JsonKey(name: 'max_pull_right') required this.maxPullRight,
       @JsonKey(name: 'workload_left') required this.workloadLeft,
       @JsonKey(name: 'workload_right') required this.workloadRight,
+      @JsonKey(
+          name: 'temporal_data_blob',
+          includeFromJson: false,
+          includeToJson: false)
+      this.temporalDataBlob,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
 
@@ -369,6 +397,10 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
   @JsonKey(name: 'workload_right')
   final double workloadRight;
   @override
+  @JsonKey(
+      name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
+  final Uint8List? temporalDataBlob;
+  @override
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
   @override
@@ -377,7 +409,7 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
 
   @override
   String toString() {
-    return 'MaxPullSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'MaxPullSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -410,6 +442,8 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
                 other.workloadLeft == workloadLeft) &&
             (identical(other.workloadRight, workloadRight) ||
                 other.workloadRight == workloadRight) &&
+            const DeepCollectionEquality()
+                .equals(other.temporalDataBlob, temporalDataBlob) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -433,6 +467,7 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
       maxPullRight,
       workloadLeft,
       workloadRight,
+      const DeepCollectionEquality().hash(temporalDataBlob),
       createdAt,
       updatedAt);
 
@@ -463,6 +498,11 @@ abstract class _MaxPullSessionEntity implements MaxPullSessionEntity {
       @JsonKey(name: 'max_pull_right') required final double maxPullRight,
       @JsonKey(name: 'workload_left') required final double workloadLeft,
       @JsonKey(name: 'workload_right') required final double workloadRight,
+      @JsonKey(
+          name: 'temporal_data_blob',
+          includeFromJson: false,
+          includeToJson: false)
+      final Uint8List? temporalDataBlob,
       @JsonKey(name: 'created_at') required final DateTime createdAt,
       @JsonKey(name: 'updated_at')
       required final DateTime updatedAt}) = _$MaxPullSessionEntityImpl;
@@ -507,6 +547,10 @@ abstract class _MaxPullSessionEntity implements MaxPullSessionEntity {
   @override
   @JsonKey(name: 'workload_right')
   double get workloadRight;
+  @override
+  @JsonKey(
+      name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
+  Uint8List? get temporalDataBlob;
   @override
   @JsonKey(name: 'created_at')
   DateTime get createdAt;

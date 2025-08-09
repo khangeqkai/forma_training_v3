@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'max_pull_session_entity.freezed.dart';
@@ -19,6 +20,7 @@ class MaxPullSessionEntity with _$MaxPullSessionEntity {
     @JsonKey(name: 'max_pull_right') required double maxPullRight,
     @JsonKey(name: 'workload_left') required double workloadLeft,
     @JsonKey(name: 'workload_right') required double workloadRight,
+    @JsonKey(name: 'temporal_data_blob', includeFromJson: false, includeToJson: false) Uint8List? temporalDataBlob,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _MaxPullSessionEntity;

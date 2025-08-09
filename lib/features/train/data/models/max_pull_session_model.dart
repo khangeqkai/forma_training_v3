@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
 import '../../domain/entities/max_pull_session_entity.dart';
@@ -22,6 +24,7 @@ class MaxPullSessionModel with _$MaxPullSessionModel {
     @JsonKey(name: 'max_pull_right') required double maxPullRight,
     @JsonKey(name: 'workload_left') required double workloadLeft,
     @JsonKey(name: 'workload_right') required double workloadRight,
+    @JsonKey(name: 'temporal_data_blob', includeFromJson: false, includeToJson: false) Uint8List? temporalDataBlob,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _MaxPullSessionModel;
@@ -46,6 +49,7 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         maxPullRight: maxPullRight,
         workloadLeft: workloadLeft,
         workloadRight: workloadRight,
+        temporalDataBlob: temporalDataBlob,
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
@@ -68,6 +72,7 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         maxPullRight: double.parse(entity.maxPullRight.toStringAsFixed(1)),
         workloadLeft: double.parse(entity.workloadLeft.toStringAsFixed(1)),
         workloadRight: double.parse(entity.workloadRight.toStringAsFixed(1)),
+        temporalDataBlob: entity.temporalDataBlob,
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
       );
@@ -100,10 +105,23 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       maxPullRight: double.parse((safeGet<num>('max_pull_right') ?? 0.0).toDouble().toStringAsFixed(1)),
       workloadLeft: double.parse((safeGet<num>('workload_left') ?? 0.0).toDouble().toStringAsFixed(1)),
       workloadRight: double.parse((safeGet<num>('workload_right') ?? 0.0).toDouble().toStringAsFixed(1)),
+      temporalDataBlob: _decodeTemporalDataBlob(safeGet<String>('temporal_data_blob')),
       createdAt: DateTime.parse(
           safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
       updatedAt: DateTime.parse(
           safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
     );
+  }
+
+  /// Decode base64 encoded temporal data blob
+  static Uint8List? _decodeTemporalDataBlob(String? base64Data) {
+    if (base64Data == null || base64Data.isEmpty) {
+      return null;
+    }
+    try {
+      return base64Decode(base64Data);
+    } catch (e) {
+      return null;
+    }
   }
 }
