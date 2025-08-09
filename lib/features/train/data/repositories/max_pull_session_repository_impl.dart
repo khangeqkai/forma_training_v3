@@ -92,7 +92,7 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure catch (networkFailure) {
+      } on NetworkFailure {
         // Return empty list if network fails but local is empty
         return const Right([]);
       } catch (e) {
@@ -127,7 +127,7 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure catch (networkFailure) {
+      } on NetworkFailure {
         // Return empty list if network fails but local is empty
         return const Right([]);
       } catch (e) {
@@ -200,7 +200,7 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure catch (networkFailure) {
+      } on NetworkFailure {
         // Return empty list if network fails but local is empty
         return const Right([]);
       } catch (e) {

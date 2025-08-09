@@ -69,27 +69,21 @@ class GetMaxPullSessionsParams {
   });
 
   // Convenience factory constructors
-  GetMaxPullSessionsParams.all(String userId)
-      : userId = userId,
-        type = GetMaxPullSessionsType.all,
+  GetMaxPullSessionsParams.all(this.userId)
+      : type = GetMaxPullSessionsType.all,
         limit = null,
         startDate = null,
         endDate = null;
 
-  GetMaxPullSessionsParams.recent(String userId, {int limit = 10})
-      : userId = userId,
-        type = GetMaxPullSessionsType.recent,
-        limit = limit,
+  GetMaxPullSessionsParams.recent(this.userId, {this.limit = 10})
+      : type = GetMaxPullSessionsType.recent,
         startDate = null,
         endDate = null;
 
   GetMaxPullSessionsParams.byDateRange(
-    String userId,
-    DateTime startDate,
-    DateTime endDate,
-  )   : userId = userId,
-        type = GetMaxPullSessionsType.byDateRange,
-        limit = null,
-        startDate = startDate,
-        endDate = endDate;
+    this.userId,
+    this.startDate,
+    this.endDate,
+  )   : type = GetMaxPullSessionsType.byDateRange,
+        limit = null;
 }
