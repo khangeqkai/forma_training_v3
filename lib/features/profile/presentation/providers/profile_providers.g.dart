@@ -46,7 +46,27 @@ final profileLocalDataSourceProvider =
 // ignore: unused_element
 typedef ProfileLocalDataSourceRef
     = AutoDisposeProviderRef<ProfileLocalDataSource>;
-String _$profileRepositoryHash() => r'b6df860e13b834617b37a13d91c5725a971236f4';
+String _$profilePictureStorageDataSourceHash() =>
+    r'f38fa1998dab4a7ff09aeb7b9ac358b8e2929c90';
+
+/// See also [profilePictureStorageDataSource].
+@ProviderFor(profilePictureStorageDataSource)
+final profilePictureStorageDataSourceProvider =
+    AutoDisposeProvider<ProfilePictureStorageDataSource>.internal(
+  profilePictureStorageDataSource,
+  name: r'profilePictureStorageDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$profilePictureStorageDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ProfilePictureStorageDataSourceRef
+    = AutoDisposeProviderRef<ProfilePictureStorageDataSource>;
+String _$profileRepositoryHash() => r'603d080db66d007323eec5e8db9a58060721c168';
 
 /// See also [profileRepository].
 @ProviderFor(profileRepository)
@@ -160,6 +180,46 @@ final checkOnboardingCompleteUsecaseProvider =
 // ignore: unused_element
 typedef CheckOnboardingCompleteUsecaseRef
     = AutoDisposeProviderRef<CheckOnboardingCompleteUsecase>;
+String _$uploadProfilePictureUsecaseHash() =>
+    r'c46d07c4f2ce4fc3464763e3f6406a31acc451d8';
+
+/// See also [uploadProfilePictureUsecase].
+@ProviderFor(uploadProfilePictureUsecase)
+final uploadProfilePictureUsecaseProvider =
+    AutoDisposeProvider<UploadProfilePictureUsecase>.internal(
+  uploadProfilePictureUsecase,
+  name: r'uploadProfilePictureUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$uploadProfilePictureUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef UploadProfilePictureUsecaseRef
+    = AutoDisposeProviderRef<UploadProfilePictureUsecase>;
+String _$deleteProfilePictureUsecaseHash() =>
+    r'21a8d7117466aca79fcefa60223947e004b94465';
+
+/// See also [deleteProfilePictureUsecase].
+@ProviderFor(deleteProfilePictureUsecase)
+final deleteProfilePictureUsecaseProvider =
+    AutoDisposeProvider<DeleteProfilePictureUsecase>.internal(
+  deleteProfilePictureUsecase,
+  name: r'deleteProfilePictureUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$deleteProfilePictureUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef DeleteProfilePictureUsecaseRef
+    = AutoDisposeProviderRef<DeleteProfilePictureUsecase>;
 String _$settingsRepositoryHash() =>
     r'dd4f69cba0cdcf0a0fe2f1f6bd458bb30ff1e8ca';
 

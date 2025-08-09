@@ -10,6 +10,7 @@ Schema schema = const Schema(([
     Column.text('user_id'),
     Column.text('name'),
     Column.text('username'),
+    Column.text('profile_picture_url'),
     Column.text('date_of_birth'),
     Column.integer('onboard_complete'),
     Column.text('created_at'),

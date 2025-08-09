@@ -25,6 +25,8 @@ mixin _$UserProfileModel {
   String get userId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String? get username => throw _privateConstructorUsedError;
+  @JsonKey(name: 'profile_picture_url')
+  String? get profilePictureUrl => throw _privateConstructorUsedError;
   @JsonKey(name: 'date_of_birth')
   DateTime get dateOfBirth => throw _privateConstructorUsedError;
   @JsonKey(
@@ -58,6 +60,7 @@ abstract class $UserProfileModelCopyWith<$Res> {
       @JsonKey(name: 'user_id') String userId,
       String name,
       String? username,
+      @JsonKey(name: 'profile_picture_url') String? profilePictureUrl,
       @JsonKey(name: 'date_of_birth') DateTime dateOfBirth,
       @JsonKey(
           name: 'onboard_complete',
@@ -87,6 +90,7 @@ class _$UserProfileModelCopyWithImpl<$Res, $Val extends UserProfileModel>
     Object? userId = null,
     Object? name = null,
     Object? username = freezed,
+    Object? profilePictureUrl = freezed,
     Object? dateOfBirth = null,
     Object? onboardComplete = null,
     Object? createdAt = null,
@@ -108,6 +112,10 @@ class _$UserProfileModelCopyWithImpl<$Res, $Val extends UserProfileModel>
       username: freezed == username
           ? _value.username
           : username // ignore: cast_nullable_to_non_nullable
+              as String?,
+      profilePictureUrl: freezed == profilePictureUrl
+          ? _value.profilePictureUrl
+          : profilePictureUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       dateOfBirth: null == dateOfBirth
           ? _value.dateOfBirth
@@ -142,6 +150,7 @@ abstract class _$$UserProfileModelImplCopyWith<$Res>
       @JsonKey(name: 'user_id') String userId,
       String name,
       String? username,
+      @JsonKey(name: 'profile_picture_url') String? profilePictureUrl,
       @JsonKey(name: 'date_of_birth') DateTime dateOfBirth,
       @JsonKey(
           name: 'onboard_complete',
@@ -169,6 +178,7 @@ class __$$UserProfileModelImplCopyWithImpl<$Res>
     Object? userId = null,
     Object? name = null,
     Object? username = freezed,
+    Object? profilePictureUrl = freezed,
     Object? dateOfBirth = null,
     Object? onboardComplete = null,
     Object? createdAt = null,
@@ -190,6 +200,10 @@ class __$$UserProfileModelImplCopyWithImpl<$Res>
       username: freezed == username
           ? _value.username
           : username // ignore: cast_nullable_to_non_nullable
+              as String?,
+      profilePictureUrl: freezed == profilePictureUrl
+          ? _value.profilePictureUrl
+          : profilePictureUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       dateOfBirth: null == dateOfBirth
           ? _value.dateOfBirth
@@ -219,6 +233,7 @@ class _$UserProfileModelImpl implements _UserProfileModel {
       @JsonKey(name: 'user_id') required this.userId,
       required this.name,
       this.username,
+      @JsonKey(name: 'profile_picture_url') this.profilePictureUrl,
       @JsonKey(name: 'date_of_birth') required this.dateOfBirth,
       @JsonKey(
           name: 'onboard_complete',
@@ -241,6 +256,9 @@ class _$UserProfileModelImpl implements _UserProfileModel {
   @override
   final String? username;
   @override
+  @JsonKey(name: 'profile_picture_url')
+  final String? profilePictureUrl;
+  @override
   @JsonKey(name: 'date_of_birth')
   final DateTime dateOfBirth;
   @override
@@ -258,7 +276,7 @@ class _$UserProfileModelImpl implements _UserProfileModel {
 
   @override
   String toString() {
-    return 'UserProfileModel(id: $id, userId: $userId, name: $name, username: $username, dateOfBirth: $dateOfBirth, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserProfileModel(id: $id, userId: $userId, name: $name, username: $username, profilePictureUrl: $profilePictureUrl, dateOfBirth: $dateOfBirth, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -271,6 +289,8 @@ class _$UserProfileModelImpl implements _UserProfileModel {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.username, username) ||
                 other.username == username) &&
+            (identical(other.profilePictureUrl, profilePictureUrl) ||
+                other.profilePictureUrl == profilePictureUrl) &&
             (identical(other.dateOfBirth, dateOfBirth) ||
                 other.dateOfBirth == dateOfBirth) &&
             (identical(other.onboardComplete, onboardComplete) ||
@@ -284,7 +304,7 @@ class _$UserProfileModelImpl implements _UserProfileModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, userId, name, username,
-      dateOfBirth, onboardComplete, createdAt, updatedAt);
+      profilePictureUrl, dateOfBirth, onboardComplete, createdAt, updatedAt);
 
   /// Create a copy of UserProfileModel
   /// with the given fields replaced by the non-null parameter values.
@@ -309,6 +329,7 @@ abstract class _UserProfileModel implements UserProfileModel {
           @JsonKey(name: 'user_id') required final String userId,
           required final String name,
           final String? username,
+          @JsonKey(name: 'profile_picture_url') final String? profilePictureUrl,
           @JsonKey(name: 'date_of_birth') required final DateTime dateOfBirth,
           @JsonKey(
               name: 'onboard_complete',
@@ -331,6 +352,9 @@ abstract class _UserProfileModel implements UserProfileModel {
   String get name;
   @override
   String? get username;
+  @override
+  @JsonKey(name: 'profile_picture_url')
+  String? get profilePictureUrl;
   @override
   @JsonKey(name: 'date_of_birth')
   DateTime get dateOfBirth;

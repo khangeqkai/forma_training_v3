@@ -20,6 +20,7 @@ mixin _$UserProfileEntity {
   String get userId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String? get username => throw _privateConstructorUsedError;
+  String? get profilePictureUrl => throw _privateConstructorUsedError;
   DateTime get dateOfBirth => throw _privateConstructorUsedError;
   bool get onboardComplete => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -43,6 +44,7 @@ abstract class $UserProfileEntityCopyWith<$Res> {
       String userId,
       String name,
       String? username,
+      String? profilePictureUrl,
       DateTime dateOfBirth,
       bool onboardComplete,
       DateTime createdAt,
@@ -68,6 +70,7 @@ class _$UserProfileEntityCopyWithImpl<$Res, $Val extends UserProfileEntity>
     Object? userId = null,
     Object? name = null,
     Object? username = freezed,
+    Object? profilePictureUrl = freezed,
     Object? dateOfBirth = null,
     Object? onboardComplete = null,
     Object? createdAt = null,
@@ -89,6 +92,10 @@ class _$UserProfileEntityCopyWithImpl<$Res, $Val extends UserProfileEntity>
       username: freezed == username
           ? _value.username
           : username // ignore: cast_nullable_to_non_nullable
+              as String?,
+      profilePictureUrl: freezed == profilePictureUrl
+          ? _value.profilePictureUrl
+          : profilePictureUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       dateOfBirth: null == dateOfBirth
           ? _value.dateOfBirth
@@ -123,6 +130,7 @@ abstract class _$$UserProfileEntityImplCopyWith<$Res>
       String userId,
       String name,
       String? username,
+      String? profilePictureUrl,
       DateTime dateOfBirth,
       bool onboardComplete,
       DateTime createdAt,
@@ -146,6 +154,7 @@ class __$$UserProfileEntityImplCopyWithImpl<$Res>
     Object? userId = null,
     Object? name = null,
     Object? username = freezed,
+    Object? profilePictureUrl = freezed,
     Object? dateOfBirth = null,
     Object? onboardComplete = null,
     Object? createdAt = null,
@@ -167,6 +176,10 @@ class __$$UserProfileEntityImplCopyWithImpl<$Res>
       username: freezed == username
           ? _value.username
           : username // ignore: cast_nullable_to_non_nullable
+              as String?,
+      profilePictureUrl: freezed == profilePictureUrl
+          ? _value.profilePictureUrl
+          : profilePictureUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       dateOfBirth: null == dateOfBirth
           ? _value.dateOfBirth
@@ -196,6 +209,7 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
       required this.userId,
       required this.name,
       this.username,
+      this.profilePictureUrl,
       required this.dateOfBirth,
       required this.onboardComplete,
       required this.createdAt,
@@ -211,6 +225,8 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
   @override
   final String? username;
   @override
+  final String? profilePictureUrl;
+  @override
   final DateTime dateOfBirth;
   @override
   final bool onboardComplete;
@@ -221,7 +237,7 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
 
   @override
   String toString() {
-    return 'UserProfileEntity(id: $id, userId: $userId, name: $name, username: $username, dateOfBirth: $dateOfBirth, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserProfileEntity(id: $id, userId: $userId, name: $name, username: $username, profilePictureUrl: $profilePictureUrl, dateOfBirth: $dateOfBirth, onboardComplete: $onboardComplete, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -234,6 +250,8 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.username, username) ||
                 other.username == username) &&
+            (identical(other.profilePictureUrl, profilePictureUrl) ||
+                other.profilePictureUrl == profilePictureUrl) &&
             (identical(other.dateOfBirth, dateOfBirth) ||
                 other.dateOfBirth == dateOfBirth) &&
             (identical(other.onboardComplete, onboardComplete) ||
@@ -246,7 +264,7 @@ class _$UserProfileEntityImpl extends _UserProfileEntity {
 
   @override
   int get hashCode => Object.hash(runtimeType, id, userId, name, username,
-      dateOfBirth, onboardComplete, createdAt, updatedAt);
+      profilePictureUrl, dateOfBirth, onboardComplete, createdAt, updatedAt);
 
   /// Create a copy of UserProfileEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -264,6 +282,7 @@ abstract class _UserProfileEntity extends UserProfileEntity {
       required final String userId,
       required final String name,
       final String? username,
+      final String? profilePictureUrl,
       required final DateTime dateOfBirth,
       required final bool onboardComplete,
       required final DateTime createdAt,
@@ -278,6 +297,8 @@ abstract class _UserProfileEntity extends UserProfileEntity {
   String get name;
   @override
   String? get username;
+  @override
+  String? get profilePictureUrl;
   @override
   DateTime get dateOfBirth;
   @override

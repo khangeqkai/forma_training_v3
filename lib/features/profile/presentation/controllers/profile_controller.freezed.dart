@@ -17,6 +17,7 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$ProfileState {
   bool get isLoading => throw _privateConstructorUsedError;
+  bool get isUploadingProfilePicture => throw _privateConstructorUsedError;
   bool get isMetricUnits => throw _privateConstructorUsedError;
   UserProfileEntity? get profile => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
@@ -36,6 +37,7 @@ abstract class $ProfileStateCopyWith<$Res> {
   @useResult
   $Res call(
       {bool isLoading,
+      bool isUploadingProfilePicture,
       bool isMetricUnits,
       UserProfileEntity? profile,
       String? error});
@@ -59,6 +61,7 @@ class _$ProfileStateCopyWithImpl<$Res, $Val extends ProfileState>
   @override
   $Res call({
     Object? isLoading = null,
+    Object? isUploadingProfilePicture = null,
     Object? isMetricUnits = null,
     Object? profile = freezed,
     Object? error = freezed,
@@ -67,6 +70,10 @@ class _$ProfileStateCopyWithImpl<$Res, $Val extends ProfileState>
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isUploadingProfilePicture: null == isUploadingProfilePicture
+          ? _value.isUploadingProfilePicture
+          : isUploadingProfilePicture // ignore: cast_nullable_to_non_nullable
               as bool,
       isMetricUnits: null == isMetricUnits
           ? _value.isMetricUnits
@@ -108,6 +115,7 @@ abstract class _$$ProfileStateImplCopyWith<$Res>
   @useResult
   $Res call(
       {bool isLoading,
+      bool isUploadingProfilePicture,
       bool isMetricUnits,
       UserProfileEntity? profile,
       String? error});
@@ -130,6 +138,7 @@ class __$$ProfileStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? isLoading = null,
+    Object? isUploadingProfilePicture = null,
     Object? isMetricUnits = null,
     Object? profile = freezed,
     Object? error = freezed,
@@ -138,6 +147,10 @@ class __$$ProfileStateImplCopyWithImpl<$Res>
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isUploadingProfilePicture: null == isUploadingProfilePicture
+          ? _value.isUploadingProfilePicture
+          : isUploadingProfilePicture // ignore: cast_nullable_to_non_nullable
               as bool,
       isMetricUnits: null == isMetricUnits
           ? _value.isMetricUnits
@@ -160,6 +173,7 @@ class __$$ProfileStateImplCopyWithImpl<$Res>
 class _$ProfileStateImpl implements _ProfileState {
   const _$ProfileStateImpl(
       {this.isLoading = false,
+      this.isUploadingProfilePicture = false,
       this.isMetricUnits = false,
       this.profile,
       this.error});
@@ -167,6 +181,9 @@ class _$ProfileStateImpl implements _ProfileState {
   @override
   @JsonKey()
   final bool isLoading;
+  @override
+  @JsonKey()
+  final bool isUploadingProfilePicture;
   @override
   @JsonKey()
   final bool isMetricUnits;
@@ -177,7 +194,7 @@ class _$ProfileStateImpl implements _ProfileState {
 
   @override
   String toString() {
-    return 'ProfileState(isLoading: $isLoading, isMetricUnits: $isMetricUnits, profile: $profile, error: $error)';
+    return 'ProfileState(isLoading: $isLoading, isUploadingProfilePicture: $isUploadingProfilePicture, isMetricUnits: $isMetricUnits, profile: $profile, error: $error)';
   }
 
   @override
@@ -187,6 +204,9 @@ class _$ProfileStateImpl implements _ProfileState {
             other is _$ProfileStateImpl &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.isUploadingProfilePicture,
+                    isUploadingProfilePicture) ||
+                other.isUploadingProfilePicture == isUploadingProfilePicture) &&
             (identical(other.isMetricUnits, isMetricUnits) ||
                 other.isMetricUnits == isMetricUnits) &&
             (identical(other.profile, profile) || other.profile == profile) &&
@@ -194,8 +214,8 @@ class _$ProfileStateImpl implements _ProfileState {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, isLoading, isMetricUnits, profile, error);
+  int get hashCode => Object.hash(runtimeType, isLoading,
+      isUploadingProfilePicture, isMetricUnits, profile, error);
 
   /// Create a copy of ProfileState
   /// with the given fields replaced by the non-null parameter values.
@@ -209,12 +229,15 @@ class _$ProfileStateImpl implements _ProfileState {
 abstract class _ProfileState implements ProfileState {
   const factory _ProfileState(
       {final bool isLoading,
+      final bool isUploadingProfilePicture,
       final bool isMetricUnits,
       final UserProfileEntity? profile,
       final String? error}) = _$ProfileStateImpl;
 
   @override
   bool get isLoading;
+  @override
+  bool get isUploadingProfilePicture;
   @override
   bool get isMetricUnits;
   @override
