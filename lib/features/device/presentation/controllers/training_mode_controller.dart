@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
@@ -8,6 +9,7 @@ import '../../domain/services/training_data_handler.dart';
 import '../../domain/services/training_session_controller.dart';
 import '../../domain/services/training_ui_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
+import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -18,6 +20,7 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingDataHandler _dataHandler;
   late final TrainingSessionController _sessionController;
   final TrainingUiManager _uiManager = TrainingUiManager();
+  final HighFrequencyDataCollectionService _hfDataService = HighFrequencyDataCollectionService();
 
   @override
   TrainingModeState build() {
@@ -115,6 +118,12 @@ class TrainingModeController extends _$TrainingModeController {
         lastDataReceived: DateTime.now(),
       );
 
+      // Initialize high-frequency data collection for max pull sessions
+      if (trainingType == 'max_pull') {
+        _hfDataService.reset();
+        debugPrint('🚀 [HFDataCollection] Initialized for max pull session');
+      }
+
       // Notify lifecycle manager that training started
       final lifecycleManager = ref.read(appLifecycleManagerProvider);
       await lifecycleManager.onTrainingStarted(deviceId, trainingType: trainingType);
@@ -188,6 +197,15 @@ class TrainingModeController extends _$TrainingModeController {
 
     if (result != null) {
       final (updatedSession, hallSensorState) = result;
+      
+      // Add to high-frequency data collection for max pull sessions
+      if (updatedSession != null && state.trainingType == 'max_pull') {
+        final collected = _hfDataService.addDataPoint(updatedSession.currentValue, state.selectedHand);
+        if (collected) {
+          final stats = _hfDataService.getStatistics();
+          debugPrint('📊 [HFDataCollection] Collected ${updatedSession.currentValue.toStringAsFixed(1)}kg (${state.selectedHand.name}) - ${stats['totalPointsCollected']} total points');
+        }
+      }
       
       if (updatedSession != null) {
         // Check if gesture events were added to the session (already handled in data handler)
@@ -465,5 +483,14 @@ class TrainingModeController extends _$TrainingModeController {
         errorMessage: 'Failed to handle device sleep scenario: $e',
       );
     }
+  }
+
+  /// Get compressed temporal data for max pull sessions
+  Future<Uint8List?> getTemporalDataBlob() async {
+    if (state.trainingType != 'max_pull') {
+      return null;
+    }
+    
+    return await _hfDataService.getFinalCompressedData();
   }
 }
