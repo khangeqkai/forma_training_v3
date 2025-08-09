@@ -4,6 +4,7 @@ import '../../../../core/providers/infrastructure_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/datasources/profile_local_datasource.dart';
+import '../../data/datasources/profile_picture_storage_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -16,6 +17,8 @@ import '../../domain/usecases/create_profile_for_onboarding_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/check_onboarding_complete_usecase.dart';
+import '../../domain/usecases/upload_profile_picture_usecase.dart';
+import '../../domain/usecases/delete_profile_picture_usecase.dart';
 import '../../domain/usecases/get_climbing_grades_usecase.dart';
 import '../controllers/profile_controller.dart';
 
@@ -33,12 +36,20 @@ ProfileLocalDataSource profileLocalDataSource(Ref ref) {
 }
 
 @riverpod
+ProfilePictureStorageDataSource profilePictureStorageDataSource(Ref ref) {
+  final supabaseClient = ref.watch(supabaseClientProvider);
+  return ProfilePictureStorageDataSource(supabaseClient: supabaseClient);
+}
+
+@riverpod
 ProfileRepository profileRepository(Ref ref) {
   final remoteDataSource = ref.watch(profileRemoteDataSourceProvider);
   final localDataSource = ref.watch(profileLocalDataSourceProvider);
+  final storageDataSource = ref.watch(profilePictureStorageDataSourceProvider);
   return ProfileRepositoryImpl(
     remoteDataSource: remoteDataSource,
     localDataSource: localDataSource,
+    storageDataSource: storageDataSource,
   );
 }
 
@@ -70,6 +81,18 @@ UpdateProfileUsecase updateProfileUsecase(Ref ref) {
 CheckOnboardingCompleteUsecase checkOnboardingCompleteUsecase(Ref ref) {
   final repository = ref.watch(profileRepositoryProvider);
   return CheckOnboardingCompleteUsecase(repository);
+}
+
+@riverpod
+UploadProfilePictureUsecase uploadProfilePictureUsecase(Ref ref) {
+  final repository = ref.watch(profileRepositoryProvider);
+  return UploadProfilePictureUsecase(repository);
+}
+
+@riverpod
+DeleteProfilePictureUsecase deleteProfilePictureUsecase(Ref ref) {
+  final repository = ref.watch(profileRepositoryProvider);
+  return DeleteProfilePictureUsecase(repository);
 }
 
 @riverpod

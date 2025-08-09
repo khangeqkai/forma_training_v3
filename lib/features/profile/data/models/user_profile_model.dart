@@ -25,6 +25,7 @@ class UserProfileModel with _$UserProfileModel {
     @JsonKey(name: 'user_id') required String userId,
     required String name,
     String? username,
+    @JsonKey(name: 'profile_picture_url') String? profilePictureUrl,
     @JsonKey(name: 'date_of_birth') required DateTime dateOfBirth,
     @JsonKey(name: 'onboard_complete', fromJson: _boolFromIntOrBool, toJson: _boolToInt)
     required bool onboardComplete,
@@ -42,6 +43,7 @@ extension UserProfileModelX on UserProfileModel {
         userId: userId,
         name: name,
         username: username,
+        profilePictureUrl: profilePictureUrl,
         dateOfBirth: dateOfBirth,
         onboardComplete: onboardComplete,
         createdAt: createdAt,
@@ -54,6 +56,7 @@ extension UserProfileModelX on UserProfileModel {
         userId: entity.userId,
         name: entity.name,
         username: entity.username,
+        profilePictureUrl: entity.profilePictureUrl,
         dateOfBirth: entity.dateOfBirth,
         onboardComplete: entity.onboardComplete,
         createdAt: entity.createdAt,
@@ -76,6 +79,7 @@ extension UserProfileModelX on UserProfileModel {
       userId: safeGet<String>('user_id') ?? '',
       name: safeGet<String>('name') ?? '',
       username: safeGet<String>('username'),
+      profilePictureUrl: safeGet<String>('profile_picture_url'),
       dateOfBirth: DateTime.parse(
           safeGet<String>('date_of_birth') ?? DateTime.now().toIso8601String()),
       onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,

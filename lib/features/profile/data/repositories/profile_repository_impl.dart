@@ -1,18 +1,23 @@
+import 'package:image_picker/image_picker.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../datasources/profile_remote_datasource.dart';
 import '../datasources/profile_local_datasource.dart';
+import '../datasources/profile_picture_storage_datasource.dart';
 import '../models/user_profile_model.dart';
 
 class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileRemoteDataSource remoteDataSource;
   final ProfileLocalDataSource localDataSource;
+  final ProfilePictureStorageDataSource storageDataSource;
 
   ProfileRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
+    required this.storageDataSource,
   });
 
   @override
@@ -168,6 +173,118 @@ class ProfileRepositoryImpl implements ProfileRepository {
       return const Left(NetworkFailure(
         'Failed to check username availability. Please try again.',
         'check_username_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserProfileEntity>> uploadProfilePicture({
+    required String userId,
+    required XFile imageFile,
+  }) async {
+    try {
+      // Get current profile to get existing image URL
+      final profileResult = await getProfile(userId);
+      UserProfileEntity? currentProfile;
+      
+      profileResult.fold(
+        (failure) => null,
+        (profile) => currentProfile = profile,
+      );
+      
+      if (currentProfile == null) {
+        return const Left(ProfileFailure(
+          'Profile not found. Please complete onboarding first.',
+          'profile_not_found',
+        ));
+      }
+
+      // Clear old profile picture from cache before uploading new one
+      if (currentProfile!.profilePictureUrl != null) {
+        try {
+          await CachedNetworkImage.evictFromCache(currentProfile!.profilePictureUrl!);
+        } catch (e) {
+          // Continue even if cache clearing fails - not critical
+        }
+      }
+
+      // Upload new profile picture (will automatically overwrite the old one)
+      final newImageUrl = await storageDataSource.uploadProfilePicture(
+        userId: userId,
+        imageFile: imageFile,
+      );
+      
+      // No need to delete old image anymore - it's automatically overwritten
+      // since we use a fixed filename per user
+
+      // Update profile with new image URL
+      final updatedProfile = currentProfile!.copyWith(
+        profilePictureUrl: newImageUrl,
+        updatedAt: DateTime.now(),
+      );
+
+      return await updateProfile(updatedProfile);
+    } on StorageFailure catch (failure) {
+      return Left(failure);
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return Left(StorageFailure(
+        'Failed to upload profile picture: ${e.toString()}',
+        'upload_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserProfileEntity>> deleteProfilePicture({
+    required String userId,
+    required String? currentImageUrl,
+  }) async {
+    try {
+      // Get current profile
+      final profileResult = await getProfile(userId);
+      UserProfileEntity? currentProfile;
+      
+      profileResult.fold(
+        (failure) => null,
+        (profile) => currentProfile = profile,
+      );
+      
+      if (currentProfile == null) {
+        return const Left(ProfileFailure(
+          'Profile not found. Please complete onboarding first.',
+          'profile_not_found',
+        ));
+      }
+
+      // Clear profile picture from cache before deleting
+      if (currentImageUrl != null) {
+        try {
+          await CachedNetworkImage.evictFromCache(currentImageUrl);
+        } catch (e) {
+          // Continue even if cache clearing fails - not critical
+        }
+        
+        // Delete profile picture from storage
+        await storageDataSource.deleteProfilePicture(currentImageUrl);
+      }
+
+      // Update profile to remove image URL
+      final updatedProfile = currentProfile!.copyWith(
+        profilePictureUrl: null,
+        updatedAt: DateTime.now(),
+      );
+
+      return await updateProfile(updatedProfile);
+    } on StorageFailure catch (failure) {
+      return Left(failure);
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return Left(StorageFailure(
+        'Failed to delete profile picture: ${e.toString()}',
+        'delete_failed',
       ));
     }
   }

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
@@ -13,6 +14,7 @@ part 'profile_controller.freezed.dart';
 class ProfileState with _$ProfileState {
   const factory ProfileState({
     @Default(false) bool isLoading,
+    @Default(false) bool isUploadingProfilePicture,
     @Default(false) bool isMetricUnits,
     UserProfileEntity? profile,
     String? error,
@@ -251,6 +253,82 @@ class ProfileController extends _$ProfileController {
       state = state.copyWith(
         isMetricUnits: !newIsMetric,
         error: 'Failed to save unit preference. Please try again.',
+      );
+    }
+  }
+
+  Future<void> uploadProfilePicture({
+    required String userId,
+    required XFile imageFile,
+  }) async {
+    state = state.copyWith(isUploadingProfilePicture: true, error: null);
+
+    try {
+      final usecase = ref.read(uploadProfilePictureUsecaseProvider);
+      final result = await usecase(
+        userId: userId,
+        imageFile: imageFile,
+      );
+
+      result.fold(
+        (failure) {
+          state = state.copyWith(
+            isUploadingProfilePicture: false,
+            error: failure.message,
+          );
+        },
+        (updatedProfile) {
+          state = state.copyWith(
+            isUploadingProfilePicture: false,
+            profile: updatedProfile,
+            error: null,
+          );
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isUploadingProfilePicture: false,
+        error: 'Failed to upload profile picture. Please try again.',
+      );
+    }
+  }
+
+  Future<void> deleteProfilePicture({
+    required String userId,
+  }) async {
+    if (state.profile?.profilePictureUrl == null) {
+      // No profile picture to delete
+      return;
+    }
+
+    state = state.copyWith(isUploadingProfilePicture: true, error: null);
+
+    try {
+      final usecase = ref.read(deleteProfilePictureUsecaseProvider);
+      final result = await usecase(
+        userId: userId,
+        currentImageUrl: state.profile?.profilePictureUrl,
+      );
+
+      result.fold(
+        (failure) {
+          state = state.copyWith(
+            isUploadingProfilePicture: false,
+            error: failure.message,
+          );
+        },
+        (updatedProfile) {
+          state = state.copyWith(
+            isUploadingProfilePicture: false,
+            profile: updatedProfile,
+            error: null,
+          );
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isUploadingProfilePicture: false,
+        error: 'Failed to delete profile picture. Please try again.',
       );
     }
   }
