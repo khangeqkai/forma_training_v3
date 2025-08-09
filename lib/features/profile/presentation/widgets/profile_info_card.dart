@@ -42,11 +42,15 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
     return ClipRRect(
       borderRadius: AppBorderRadii.card,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
         child: Container(
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface.withValues(alpha: 0.5),
+            color: theme.colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: AppBorderRadii.card,
+            border: Border.all(
+              color: theme.colorScheme.primary.withValues(alpha: 0.1),
+              width: 0.5,
+            ),
           ),
           child: Stack(
             children: [

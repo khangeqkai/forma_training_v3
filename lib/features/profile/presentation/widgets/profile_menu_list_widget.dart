@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
@@ -73,11 +72,15 @@ class ProfileMenuListWidget extends ConsumerWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
+            color: theme.colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: theme.colorScheme.primary.withValues(alpha: 0.1),
+              width: 0.5,
+            ),
           ),
           child: Material(
             color: Colors.transparent,
@@ -106,7 +109,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                           Text(
                             title,
                             style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.onPrimary,
+                              color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w400,
                               fontSize: 20,
                             ),
@@ -116,7 +119,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                             Text(
                               subtitle,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
+                                color: theme.colorScheme.primary.withValues(alpha: 0.7),
                                 fontSize: 14,
                               ),
                             ),
@@ -132,7 +135,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                         angle: 90 * 3.14159 / 180, // 90 degrees in radians
                         child: Icon(
                           Icons.keyboard_arrow_right,
-                          color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
+                          color: theme.colorScheme.primary.withValues(alpha: 0.6),
                           size: 24,
                         ),
                       ),
