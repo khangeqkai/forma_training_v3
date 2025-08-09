@@ -7,7 +7,7 @@ part of 'max_pull_session_controller.dart';
 // **************************************************************************
 
 String _$maxPullSessionControllerHash() =>
-    r'0c83416a6dade8e0655ad193d9a2c134cf7430b6';
+    r'f655295a55fa77d2785a52b74c7c7dccaea3a874';
 
 /// See also [MaxPullSessionController].
 @ProviderFor(MaxPullSessionController)

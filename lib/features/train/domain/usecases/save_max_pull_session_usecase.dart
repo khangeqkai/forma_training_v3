@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/max_pull_session_entity.dart';
@@ -27,6 +28,7 @@ class SaveMaxPullSessionUseCase {
       maxPullRight: params.maxPullRight,
       workloadLeft: params.workloadLeft,
       workloadRight: params.workloadRight,
+      temporalDataBlob: params.temporalDataBlob,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -57,6 +59,7 @@ class SaveMaxPullSessionParams {
   final double maxPullRight;
   final double workloadLeft;
   final double workloadRight;
+  final Uint8List? temporalDataBlob;
 
   SaveMaxPullSessionParams({
     this.id,
@@ -73,5 +76,6 @@ class SaveMaxPullSessionParams {
     required this.maxPullRight,
     required this.workloadLeft,
     required this.workloadRight,
+    this.temporalDataBlob,
   });
 }

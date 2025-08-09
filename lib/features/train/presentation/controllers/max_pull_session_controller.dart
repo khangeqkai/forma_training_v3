@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/max_pull_session_entity.dart';
@@ -41,6 +42,7 @@ class MaxPullSessionController extends _$MaxPullSessionController {
     required double maxPullRight,
     required double workloadLeft,
     required double workloadRight,
+    Uint8List? temporalDataBlob,
   }) async {
     state = state.copyWith(isSaving: true, error: null);
 
@@ -60,6 +62,7 @@ class MaxPullSessionController extends _$MaxPullSessionController {
         maxPullRight: maxPullRight,
         workloadLeft: workloadLeft,
         workloadRight: workloadRight,
+        temporalDataBlob: temporalDataBlob,
       );
 
       final result = await usecase(params);
