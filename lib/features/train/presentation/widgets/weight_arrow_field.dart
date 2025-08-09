@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/unit_conversion_service.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 
-class WeightArrowField extends StatelessWidget {
+class WeightArrowField extends ConsumerWidget {
   final String hint;
   final double? weight;
   final VoidCallback onDecrease;
@@ -15,7 +18,10 @@ class WeightArrowField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileState = ref.watch(profileControllerProvider);
+    final isMetric = profileState.isMetricUnits;
+    final unitLabel = isMetric ? 'kg' : 'lbs';
     final colorScheme = Theme.of(context).colorScheme;
     final hasValue = weight != null;
 
@@ -49,7 +55,9 @@ class WeightArrowField extends StatelessWidget {
           Expanded(
             child: Center(
               child: Text(
-                hasValue ? '$hint: ${weight!.round()} kg' : hint,
+                hasValue 
+                  ? '$hint: ${_getDisplayWeight(weight!, isMetric).round()} $unitLabel'
+                  : hint,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: hasValue
                           ? colorScheme.primary
@@ -80,5 +88,9 @@ class WeightArrowField extends StatelessWidget {
         ],
       ),
     );
+  }
+  
+  double _getDisplayWeight(double weightInKg, bool isMetric) {
+    return isMetric ? weightInKg : UnitConversionService.kgToLbs(weightInKg);
   }
 }

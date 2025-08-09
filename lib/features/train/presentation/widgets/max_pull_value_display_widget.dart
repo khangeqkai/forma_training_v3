@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/opacity.dart';
+import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 
 class MaxPullValueDisplayWidget extends ConsumerWidget {
   final bool hasReachedThreshold;
@@ -15,6 +17,10 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final profileState = ref.watch(profileControllerProvider);
+    final isMetric = profileState.isMetricUnits;
+    final unitLabel = isMetric ? 'KG' : 'LBS';
+    
     return Stack(
       children: [
         // Left max value positioned above L container - only show when threshold reached
@@ -22,6 +28,9 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final isLeftSelected = trainingState.selectedHand == HandSelection.left;
+            
+            final leftMaxValue = trainingState.currentSession?.leftMaxValue ?? 0.0;
+            final displayValue = isMetric ? leftMaxValue : UnitConversionService.kgToLbs(leftMaxValue);
             
             if (!hasReachedThreshold) {
               return const SizedBox.shrink();
@@ -42,7 +51,7 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
                   AppSpacing.sm, // Move down by 8px
               left: AppSpacing.md, // Left padding to match container
               child: Text(
-                'max: ${trainingState.currentSession?.leftMaxValue.toStringAsFixed(1) ?? '0.0'} KG',
+                'max: ${displayValue.toStringAsFixed(1)} $unitLabel',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
                   fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
@@ -57,6 +66,9 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final isRightSelected = trainingState.selectedHand == HandSelection.right;
+            
+            final rightMaxValue = trainingState.currentSession?.rightMaxValue ?? 0.0;
+            final displayValue = isMetric ? rightMaxValue : UnitConversionService.kgToLbs(rightMaxValue);
             
             if (!hasReachedThreshold) {
               return const SizedBox.shrink();
@@ -77,7 +89,7 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
                   AppSpacing.sm, // Move down by 8px
               right: AppSpacing.md, // Right padding to match container
               child: Text(
-                'max: ${trainingState.currentSession?.rightMaxValue.toStringAsFixed(1) ?? '0.0'} KG',
+                'max: ${displayValue.toStringAsFixed(1)} $unitLabel',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
                   fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
