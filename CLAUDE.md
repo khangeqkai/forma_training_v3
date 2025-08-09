@@ -367,6 +367,43 @@ final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0;
 - Always calculate visual center, not just geometric center
 - **Chart baselines**: Add stroke width (3px) to padding to align line bottom with button center
 
+## Centralized Training Display System
+
+**CRITICAL**: Use `TrainingDisplayWidget` for ALL training mode displays to prevent unit jumping and eliminate code duplication.
+
+### TrainingDisplayWidget Usage
+```dart
+TrainingDisplayWidget(
+  trainingMode: 'playground', // or 'max_pull', 'endurance'
+  currentValue: currentValue,  // Always pass kg - widget handles conversion
+  hasReachedThreshold: threshold,
+)
+```
+
+### Architecture Benefits
+- **Universal Unit Support**: Automatic kg/lbs conversion with stable positioning
+- **Range-Based Fixed Positioning**: KG/LBS units never move during value changes
+- **Multi-State Management**: Supports pull, activeReading, restTimer, recovery, maxAchieved
+- **Per-Mode Configuration**: Different training modes enable different display states
+- **95% Code Reduction**: Eliminates duplicate unit logic across all training modes
+
+### Implementation Files
+- **Domain**: `training_display_state_entity.dart`, `training_display_config_entity.dart`
+- **Use Cases**: `determine_training_display_state_usecase.dart`
+- **Services**: `training_display_calculation_service.dart`, `training_display_service.dart`
+- **Widgets**: `training_display_widget.dart`, `centralized_real_time_force_chart.dart`
+
+### Key Pattern
+```dart
+// ❌ OLD: Individual widgets with duplicate unit logic (removed)
+// MaxPullWidget(), RealTimeForceChart()
+
+// ✅ NEW: Centralized system with stable positioning
+TrainingDisplayWidget() + CentralizedRealTimeForceChart()
+```
+
+**Future Training Modes**: Just create `TrainingDisplayConfigEntity.newMode()` - all display logic inherited automatically.
+
 ## System UI Configuration
 
 **CRITICAL**: App uses immersive sticky mode (configured in main.dart). Android navigation bar auto-hides.
