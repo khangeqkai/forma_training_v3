@@ -1,8 +1,0 @@
-bucket_definitions:
-    user_profile:
-      parameters: SELECT request.user_id() AS user_id
-      data:
-        - SELECT * FROM user_profiles WHERE user_id = bucket.user_id
-        - SELECT * FROM climbing_metrics WHERE user_id = bucket.user_id
-        - SELECT * FROM training_devices WHERE user_id = bucket.user_id
-        - SELECT * FROM maxpull_sessions WHERE user_id = bucket.user_id
