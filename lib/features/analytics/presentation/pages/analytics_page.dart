@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
+import '../widgets/max_pull_sessions_card.dart';
+import 'temporal_data_chart_page.dart';
 
 class AnalyticsPage extends ConsumerWidget {
   const AnalyticsPage({super.key});
@@ -46,41 +48,93 @@ class AnalyticsPage extends ConsumerWidget {
 
               // Content section
               Expanded(
-                child: Center(
+                child: SingleChildScrollView(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.query_stats,
-                        size: ResponsiveUtils.responsiveIconSize(context, 80),
-                        color:
-                            Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      ),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16)),
-                      Text(
-                        'Analytics',
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontSize:
-                                  (Theme.of(context).textTheme.headlineMedium?.fontSize ??
-                                          28) *
-                                      ResponsiveUtils.responsiveFontScale(context),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      
+                      // Max Pull Sessions Card
+                      MaxPullSessionsCard(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const TemporalDataChartPage(),
                             ),
+                          );
+                        },
                       ),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 8)),
-                      Text(
-                        'Coming Soon',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.8),
-                              fontSize:
-                                  (Theme.of(context).textTheme.bodyLarge?.fontSize ??
-                                          16) *
-                                      ResponsiveUtils.responsiveFontScale(context),
-                            ),
+                      
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                      
+                      // Placeholder for future analytics cards
+                      Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.trending_up,
+                                size: ResponsiveUtils.responsiveIconSize(context, 48),
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                              ),
+                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                              Text(
+                                'Progress Tracking',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                              Text(
+                                'Coming Soon',
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
+                      
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      
+                      Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.insights,
+                                size: ResponsiveUtils.responsiveIconSize(context, 48),
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                              ),
+                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                              Text(
+                                'Performance Insights',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                              Text(
+                                'Coming Soon',
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      
+                      // Bottom padding for navigation bar
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 100)),
                     ],
                   ),
                 ),
