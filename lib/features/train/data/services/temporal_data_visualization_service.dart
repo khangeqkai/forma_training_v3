@@ -1,22 +1,21 @@
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
-import 'high_frequency_data_collection_service.dart';
+import 'high_frequency_data_collection_service_v2.dart';
 
 /// Service for visualizing temporal data from max pull sessions
 class TemporalDataVisualizationService {
   /// Decompress and analyze temporal data
-  static TemporalDataAnalysis analyzeTemporalData(
+  static Future<TemporalDataAnalysis> analyzeTemporalData(
     Uint8List? temporalDataBlob,
     DateTime sessionStartTime,
-  ) {
+  ) async {
     if (temporalDataBlob == null || temporalDataBlob.isEmpty) {
       return TemporalDataAnalysis.empty();
     }
 
     try {
       // Decompress the temporal data
-      final dataPoints = HighFrequencyDataCollectionService.decompressTemporalData(
+      final dataPoints = await HighFrequencyDataCollectionServiceV2.decompressTemporalData(
         temporalDataBlob,
         sessionStartTime,
       );
@@ -114,11 +113,11 @@ class TemporalDataVisualizationService {
   }
 
   /// Export temporal data to CSV format
-  static String exportToCsv(
+  static Future<String> exportToCsv(
     Uint8List? temporalDataBlob,
     DateTime sessionStartTime,
-  ) {
-    final analysis = analyzeTemporalData(temporalDataBlob, sessionStartTime);
+  ) async {
+    final analysis = await analyzeTemporalData(temporalDataBlob, sessionStartTime);
     
     if (!analysis.isValid) {
       return 'timestamp,hand,force_kg\n# No temporal data available';
