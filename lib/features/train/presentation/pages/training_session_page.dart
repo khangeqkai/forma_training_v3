@@ -7,8 +7,8 @@ import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
-import '../widgets/real_time_force_chart.dart';
-import '../widgets/max_pull_widget.dart';
+import '../widgets/centralized_real_time_force_chart.dart';
+import '../widgets/training_display_widget.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
@@ -307,7 +307,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         // Chart takes full available space
         Padding(
           padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: const RealTimeForceChart(),
+          child: const CentralizedRealTimeForceChart(),
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(
@@ -332,7 +332,44 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         // Chart takes full available space
         Padding(
           padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: const MaxPullWidget(),
+          child: Consumer(
+            builder: (context, ref, child) {
+              final trainingState = ref.watch(trainingModeControllerProvider);
+              return Stack(
+                children: [
+                  // Chart positioned to fill the available space
+                  Positioned.fill(
+                    child: Padding(
+                      padding: MobileAlignmentUtils.getChartPadding(context),
+                      child: AspectRatio(
+                        aspectRatio: MobileAlignmentUtils.getChartAspectRatio(context),
+                        child: trainingState.isTrainingActive
+                            ? Container() // Chart will be added later if needed for max_pull
+                            : Center(
+                                child: Text(
+                                  'Start training to see live data',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                            .withValues(alpha: 0.6),
+                                      ),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                  // Centralized display system
+                  TrainingDisplayWidget(
+                    trainingMode: 'max_pull',
+                    currentValue: trainingState.currentSession?.currentValue,
+                    maxValue: trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue,
+                    hasReachedThreshold: _hasReachedThreshold,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(
