@@ -27,6 +27,9 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(0) int totalGestureEvents,
     @Default([]) List<DateTime> gestureEventTimes,
     DateTime? lastGestureTime,
+    @Default(1.5) double currentLeftVoltage,
+    @Default(1.5) double currentRightVoltage,
+    @Default(false) bool hallTriggered,
     String? errorMessage,
   }) = _TrainingSessionEntity;
 }
@@ -38,6 +41,9 @@ class TrainingDataPointEntity with _$TrainingDataPointEntity {
     required DateTime timestamp,
     required int sequenceNumber,
     @Default(0) int gestureState,
+    @Default(1.5) double leftVoltage,
+    @Default(1.5) double rightVoltage,
+    @Default(false) bool hallTriggered,
   }) = _TrainingDataPointEntity;
 }
 
@@ -58,6 +64,9 @@ class TrainingModeState with _$TrainingModeState {
     @Default(HandSelection.none) HandSelection selectedHand,
     @Default('') String trainingType,
     @Default(false) bool isAutoSwitchingEnabled,
+    @Default(1.5) double currentLeftVoltage,
+    @Default(1.5) double currentRightVoltage,
+    @Default(false) bool hallTriggered,
     String? errorMessage,
     DateTime? lastDataReceived,
     DeviceSleepState? deviceSleepState,

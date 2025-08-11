@@ -36,6 +36,9 @@ mixin _$TrainingSessionEntity {
   int get totalGestureEvents => throw _privateConstructorUsedError;
   List<DateTime> get gestureEventTimes => throw _privateConstructorUsedError;
   DateTime? get lastGestureTime => throw _privateConstructorUsedError;
+  double get currentLeftVoltage => throw _privateConstructorUsedError;
+  double get currentRightVoltage => throw _privateConstructorUsedError;
+  bool get hallTriggered => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingSessionEntity
@@ -71,6 +74,9 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       int totalGestureEvents,
       List<DateTime> gestureEventTimes,
       DateTime? lastGestureTime,
+      double currentLeftVoltage,
+      double currentRightVoltage,
+      bool hallTriggered,
       String? errorMessage});
 }
 
@@ -109,6 +115,9 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? totalGestureEvents = null,
     Object? gestureEventTimes = null,
     Object? lastGestureTime = freezed,
+    Object? currentLeftVoltage = null,
+    Object? currentRightVoltage = null,
+    Object? hallTriggered = null,
     Object? errorMessage = freezed,
   }) {
     return _then(_value.copyWith(
@@ -188,6 +197,18 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.lastGestureTime
           : lastGestureTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      currentLeftVoltage: null == currentLeftVoltage
+          ? _value.currentLeftVoltage
+          : currentLeftVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      currentRightVoltage: null == currentRightVoltage
+          ? _value.currentRightVoltage
+          : currentRightVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      hallTriggered: null == hallTriggered
+          ? _value.hallTriggered
+          : hallTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -225,6 +246,9 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       int totalGestureEvents,
       List<DateTime> gestureEventTimes,
       DateTime? lastGestureTime,
+      double currentLeftVoltage,
+      double currentRightVoltage,
+      bool hallTriggered,
       String? errorMessage});
 }
 
@@ -261,6 +285,9 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? totalGestureEvents = null,
     Object? gestureEventTimes = null,
     Object? lastGestureTime = freezed,
+    Object? currentLeftVoltage = null,
+    Object? currentRightVoltage = null,
+    Object? hallTriggered = null,
     Object? errorMessage = freezed,
   }) {
     return _then(_$TrainingSessionEntityImpl(
@@ -340,6 +367,18 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.lastGestureTime
           : lastGestureTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      currentLeftVoltage: null == currentLeftVoltage
+          ? _value.currentLeftVoltage
+          : currentLeftVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      currentRightVoltage: null == currentRightVoltage
+          ? _value.currentRightVoltage
+          : currentRightVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      hallTriggered: null == hallTriggered
+          ? _value.hallTriggered
+          : hallTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -371,6 +410,9 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.totalGestureEvents = 0,
       final List<DateTime> gestureEventTimes = const [],
       this.lastGestureTime,
+      this.currentLeftVoltage = 1.5,
+      this.currentRightVoltage = 1.5,
+      this.hallTriggered = false,
       this.errorMessage})
       : _dataPoints = dataPoints,
         _gestureEventTimes = gestureEventTimes;
@@ -441,11 +483,20 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   @override
   final DateTime? lastGestureTime;
   @override
+  @JsonKey()
+  final double currentLeftVoltage;
+  @override
+  @JsonKey()
+  final double currentRightVoltage;
+  @override
+  @JsonKey()
+  final bool hallTriggered;
+  @override
   final String? errorMessage;
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, errorMessage: $errorMessage)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage)';
   }
 
   @override
@@ -489,6 +540,12 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 .equals(other._gestureEventTimes, _gestureEventTimes) &&
             (identical(other.lastGestureTime, lastGestureTime) ||
                 other.lastGestureTime == lastGestureTime) &&
+            (identical(other.currentLeftVoltage, currentLeftVoltage) ||
+                other.currentLeftVoltage == currentLeftVoltage) &&
+            (identical(other.currentRightVoltage, currentRightVoltage) ||
+                other.currentRightVoltage == currentRightVoltage) &&
+            (identical(other.hallTriggered, hallTriggered) ||
+                other.hallTriggered == hallTriggered) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage));
   }
@@ -515,6 +572,9 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         totalGestureEvents,
         const DeepCollectionEquality().hash(_gestureEventTimes),
         lastGestureTime,
+        currentLeftVoltage,
+        currentRightVoltage,
+        hallTriggered,
         errorMessage
       ]);
 
@@ -549,6 +609,9 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final int totalGestureEvents,
       final List<DateTime> gestureEventTimes,
       final DateTime? lastGestureTime,
+      final double currentLeftVoltage,
+      final double currentRightVoltage,
+      final bool hallTriggered,
       final String? errorMessage}) = _$TrainingSessionEntityImpl;
 
   @override
@@ -590,6 +653,12 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   DateTime? get lastGestureTime;
   @override
+  double get currentLeftVoltage;
+  @override
+  double get currentRightVoltage;
+  @override
+  bool get hallTriggered;
+  @override
   String? get errorMessage;
 
   /// Create a copy of TrainingSessionEntity
@@ -606,6 +675,9 @@ mixin _$TrainingDataPointEntity {
   DateTime get timestamp => throw _privateConstructorUsedError;
   int get sequenceNumber => throw _privateConstructorUsedError;
   int get gestureState => throw _privateConstructorUsedError;
+  double get leftVoltage => throw _privateConstructorUsedError;
+  double get rightVoltage => throw _privateConstructorUsedError;
+  bool get hallTriggered => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingDataPointEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -621,7 +693,13 @@ abstract class $TrainingDataPointEntityCopyWith<$Res> {
       _$TrainingDataPointEntityCopyWithImpl<$Res, TrainingDataPointEntity>;
   @useResult
   $Res call(
-      {double value, DateTime timestamp, int sequenceNumber, int gestureState});
+      {double value,
+      DateTime timestamp,
+      int sequenceNumber,
+      int gestureState,
+      double leftVoltage,
+      double rightVoltage,
+      bool hallTriggered});
 }
 
 /// @nodoc
@@ -644,6 +722,9 @@ class _$TrainingDataPointEntityCopyWithImpl<$Res,
     Object? timestamp = null,
     Object? sequenceNumber = null,
     Object? gestureState = null,
+    Object? leftVoltage = null,
+    Object? rightVoltage = null,
+    Object? hallTriggered = null,
   }) {
     return _then(_value.copyWith(
       value: null == value
@@ -662,6 +743,18 @@ class _$TrainingDataPointEntityCopyWithImpl<$Res,
           ? _value.gestureState
           : gestureState // ignore: cast_nullable_to_non_nullable
               as int,
+      leftVoltage: null == leftVoltage
+          ? _value.leftVoltage
+          : leftVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      rightVoltage: null == rightVoltage
+          ? _value.rightVoltage
+          : rightVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      hallTriggered: null == hallTriggered
+          ? _value.hallTriggered
+          : hallTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -676,7 +769,13 @@ abstract class _$$TrainingDataPointEntityImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {double value, DateTime timestamp, int sequenceNumber, int gestureState});
+      {double value,
+      DateTime timestamp,
+      int sequenceNumber,
+      int gestureState,
+      double leftVoltage,
+      double rightVoltage,
+      bool hallTriggered});
 }
 
 /// @nodoc
@@ -698,6 +797,9 @@ class __$$TrainingDataPointEntityImplCopyWithImpl<$Res>
     Object? timestamp = null,
     Object? sequenceNumber = null,
     Object? gestureState = null,
+    Object? leftVoltage = null,
+    Object? rightVoltage = null,
+    Object? hallTriggered = null,
   }) {
     return _then(_$TrainingDataPointEntityImpl(
       value: null == value
@@ -716,6 +818,18 @@ class __$$TrainingDataPointEntityImplCopyWithImpl<$Res>
           ? _value.gestureState
           : gestureState // ignore: cast_nullable_to_non_nullable
               as int,
+      leftVoltage: null == leftVoltage
+          ? _value.leftVoltage
+          : leftVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      rightVoltage: null == rightVoltage
+          ? _value.rightVoltage
+          : rightVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      hallTriggered: null == hallTriggered
+          ? _value.hallTriggered
+          : hallTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -727,7 +841,10 @@ class _$TrainingDataPointEntityImpl implements _TrainingDataPointEntity {
       {required this.value,
       required this.timestamp,
       required this.sequenceNumber,
-      this.gestureState = 0});
+      this.gestureState = 0,
+      this.leftVoltage = 1.5,
+      this.rightVoltage = 1.5,
+      this.hallTriggered = false});
 
   @override
   final double value;
@@ -738,10 +855,19 @@ class _$TrainingDataPointEntityImpl implements _TrainingDataPointEntity {
   @override
   @JsonKey()
   final int gestureState;
+  @override
+  @JsonKey()
+  final double leftVoltage;
+  @override
+  @JsonKey()
+  final double rightVoltage;
+  @override
+  @JsonKey()
+  final bool hallTriggered;
 
   @override
   String toString() {
-    return 'TrainingDataPointEntity(value: $value, timestamp: $timestamp, sequenceNumber: $sequenceNumber, gestureState: $gestureState)';
+    return 'TrainingDataPointEntity(value: $value, timestamp: $timestamp, sequenceNumber: $sequenceNumber, gestureState: $gestureState, leftVoltage: $leftVoltage, rightVoltage: $rightVoltage, hallTriggered: $hallTriggered)';
   }
 
   @override
@@ -755,12 +881,18 @@ class _$TrainingDataPointEntityImpl implements _TrainingDataPointEntity {
             (identical(other.sequenceNumber, sequenceNumber) ||
                 other.sequenceNumber == sequenceNumber) &&
             (identical(other.gestureState, gestureState) ||
-                other.gestureState == gestureState));
+                other.gestureState == gestureState) &&
+            (identical(other.leftVoltage, leftVoltage) ||
+                other.leftVoltage == leftVoltage) &&
+            (identical(other.rightVoltage, rightVoltage) ||
+                other.rightVoltage == rightVoltage) &&
+            (identical(other.hallTriggered, hallTriggered) ||
+                other.hallTriggered == hallTriggered));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, value, timestamp, sequenceNumber, gestureState);
+  int get hashCode => Object.hash(runtimeType, value, timestamp, sequenceNumber,
+      gestureState, leftVoltage, rightVoltage, hallTriggered);
 
   /// Create a copy of TrainingDataPointEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -777,7 +909,10 @@ abstract class _TrainingDataPointEntity implements TrainingDataPointEntity {
       {required final double value,
       required final DateTime timestamp,
       required final int sequenceNumber,
-      final int gestureState}) = _$TrainingDataPointEntityImpl;
+      final int gestureState,
+      final double leftVoltage,
+      final double rightVoltage,
+      final bool hallTriggered}) = _$TrainingDataPointEntityImpl;
 
   @override
   double get value;
@@ -787,6 +922,12 @@ abstract class _TrainingDataPointEntity implements TrainingDataPointEntity {
   int get sequenceNumber;
   @override
   int get gestureState;
+  @override
+  double get leftVoltage;
+  @override
+  double get rightVoltage;
+  @override
+  bool get hallTriggered;
 
   /// Create a copy of TrainingDataPointEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -813,6 +954,9 @@ mixin _$TrainingModeState {
   HandSelection get selectedHand => throw _privateConstructorUsedError;
   String get trainingType => throw _privateConstructorUsedError;
   bool get isAutoSwitchingEnabled => throw _privateConstructorUsedError;
+  double get currentLeftVoltage => throw _privateConstructorUsedError;
+  double get currentRightVoltage => throw _privateConstructorUsedError;
+  bool get hallTriggered => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
   DeviceSleepState? get deviceSleepState => throw _privateConstructorUsedError;
@@ -845,6 +989,9 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       HandSelection selectedHand,
       String trainingType,
       bool isAutoSwitchingEnabled,
+      double currentLeftVoltage,
+      double currentRightVoltage,
+      bool hallTriggered,
       String? errorMessage,
       DateTime? lastDataReceived,
       DeviceSleepState? deviceSleepState});
@@ -882,6 +1029,9 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? selectedHand = null,
     Object? trainingType = null,
     Object? isAutoSwitchingEnabled = null,
+    Object? currentLeftVoltage = null,
+    Object? currentRightVoltage = null,
+    Object? hallTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? deviceSleepState = freezed,
@@ -942,6 +1092,18 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
       isAutoSwitchingEnabled: null == isAutoSwitchingEnabled
           ? _value.isAutoSwitchingEnabled
           : isAutoSwitchingEnabled // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentLeftVoltage: null == currentLeftVoltage
+          ? _value.currentLeftVoltage
+          : currentLeftVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      currentRightVoltage: null == currentRightVoltage
+          ? _value.currentRightVoltage
+          : currentRightVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      hallTriggered: null == hallTriggered
+          ? _value.hallTriggered
+          : hallTriggered // ignore: cast_nullable_to_non_nullable
               as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
@@ -1011,6 +1173,9 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       HandSelection selectedHand,
       String trainingType,
       bool isAutoSwitchingEnabled,
+      double currentLeftVoltage,
+      double currentRightVoltage,
+      bool hallTriggered,
       String? errorMessage,
       DateTime? lastDataReceived,
       DeviceSleepState? deviceSleepState});
@@ -1048,6 +1213,9 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? selectedHand = null,
     Object? trainingType = null,
     Object? isAutoSwitchingEnabled = null,
+    Object? currentLeftVoltage = null,
+    Object? currentRightVoltage = null,
+    Object? hallTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? deviceSleepState = freezed,
@@ -1109,6 +1277,18 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.isAutoSwitchingEnabled
           : isAutoSwitchingEnabled // ignore: cast_nullable_to_non_nullable
               as bool,
+      currentLeftVoltage: null == currentLeftVoltage
+          ? _value.currentLeftVoltage
+          : currentLeftVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      currentRightVoltage: null == currentRightVoltage
+          ? _value.currentRightVoltage
+          : currentRightVoltage // ignore: cast_nullable_to_non_nullable
+              as double,
+      hallTriggered: null == hallTriggered
+          ? _value.hallTriggered
+          : hallTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1143,6 +1323,9 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.selectedHand = HandSelection.none,
       this.trainingType = '',
       this.isAutoSwitchingEnabled = false,
+      this.currentLeftVoltage = 1.5,
+      this.currentRightVoltage = 1.5,
+      this.hallTriggered = false,
       this.errorMessage,
       this.lastDataReceived,
       this.deviceSleepState})
@@ -1205,6 +1388,15 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @JsonKey()
   final bool isAutoSwitchingEnabled;
   @override
+  @JsonKey()
+  final double currentLeftVoltage;
+  @override
+  @JsonKey()
+  final double currentRightVoltage;
+  @override
+  @JsonKey()
+  final bool hallTriggered;
+  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
@@ -1213,7 +1405,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
   }
 
   @override
@@ -1249,6 +1441,12 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.trainingType == trainingType) &&
             (identical(other.isAutoSwitchingEnabled, isAutoSwitchingEnabled) ||
                 other.isAutoSwitchingEnabled == isAutoSwitchingEnabled) &&
+            (identical(other.currentLeftVoltage, currentLeftVoltage) ||
+                other.currentLeftVoltage == currentLeftVoltage) &&
+            (identical(other.currentRightVoltage, currentRightVoltage) ||
+                other.currentRightVoltage == currentRightVoltage) &&
+            (identical(other.hallTriggered, hallTriggered) ||
+                other.hallTriggered == hallTriggered) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -1258,25 +1456,29 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      isTrainingActive,
-      isConnected,
-      isStarting,
-      isStopping,
-      hasCharacteristics,
-      currentSession,
-      const DeepCollectionEquality().hash(_recentDataBuffer),
-      lastGestureState,
-      currentGestureState,
-      const DeepCollectionEquality().hash(_recentGestureEvents),
-      currentHallSensorState,
-      selectedHand,
-      trainingType,
-      isAutoSwitchingEnabled,
-      errorMessage,
-      lastDataReceived,
-      deviceSleepState);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        isTrainingActive,
+        isConnected,
+        isStarting,
+        isStopping,
+        hasCharacteristics,
+        currentSession,
+        const DeepCollectionEquality().hash(_recentDataBuffer),
+        lastGestureState,
+        currentGestureState,
+        const DeepCollectionEquality().hash(_recentGestureEvents),
+        currentHallSensorState,
+        selectedHand,
+        trainingType,
+        isAutoSwitchingEnabled,
+        currentLeftVoltage,
+        currentRightVoltage,
+        hallTriggered,
+        errorMessage,
+        lastDataReceived,
+        deviceSleepState
+      ]);
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -1304,6 +1506,9 @@ abstract class _TrainingModeState implements TrainingModeState {
       final HandSelection selectedHand,
       final String trainingType,
       final bool isAutoSwitchingEnabled,
+      final double currentLeftVoltage,
+      final double currentRightVoltage,
+      final bool hallTriggered,
       final String? errorMessage,
       final DateTime? lastDataReceived,
       final DeviceSleepState? deviceSleepState}) = _$TrainingModeStateImpl;
@@ -1336,6 +1541,12 @@ abstract class _TrainingModeState implements TrainingModeState {
   String get trainingType;
   @override
   bool get isAutoSwitchingEnabled;
+  @override
+  double get currentLeftVoltage;
+  @override
+  double get currentRightVoltage;
+  @override
+  bool get hallTriggered;
   @override
   String? get errorMessage;
   @override
