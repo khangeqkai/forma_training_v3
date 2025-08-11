@@ -157,8 +157,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
 
         // ✨ THIS IS THE MAGIC - Replace all the complex display logic with one line!
         TrainingDisplayWidget(
-          trainingMode: 'playground',
+          trainingMode: trainingState.trainingType, // Use actual training mode
           currentValue: currentValue,
+          maxValue: trainingState.trainingType == 'max_pull' 
+              ? (trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue)
+              : null, // Only show max value for max_pull mode
           hasReachedThreshold: _hasReachedThreshold,
         ),
       ],
