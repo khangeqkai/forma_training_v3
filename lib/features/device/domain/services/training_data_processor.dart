@@ -2,31 +2,69 @@ import 'dart:typed_data';
 import '../../core/ble_constants.dart';
 
 class TrainingDataProcessor {
-  /// Process training data from BLE device
+  // Voltage state tracking for alternating channels
+  double _leftVoltage = 1.5;
+  double _rightVoltage = 1.5;
+  int _leftTimestamp = 0;
+  int _rightTimestamp = 0;
+
+  /// Process training data from BLE device (new 3-byte format)
   Map<String, dynamic> processTrainingData(Uint8List data) {
     try {
-      // Validate data length
-      if (data.length < 6) {
+      // Validate data length for new 3-byte format
+      if (data.length < 3) {
         return {'error': 'Invalid data length: ${data.length}'};
       }
 
-      // Parse 6-byte data format
-      final byteData = ByteData.sublistView(data);
+      // Parse 3-byte data format according to FormaDue V3 specification
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      
+      // Step 1: Extract Weight (12 bits)
+      final weightLow = data[0]; // bits 0-7
+      final weightHigh = data[1] & 0x0F; // bits 8-11 (mask lower 4 bits)
+      final encodedWeight = (weightHigh << 8) | weightLow;
+      final actualWeightKg = encodedWeight / 10.0;
 
-      // Extract hall sensor data (first 4 bytes as float32)
-      final hallSensorValue = byteData.getFloat32(0, Endian.little);
-
-      // Extract gesture state (byte 4)
-      final gestureState = data[4];
-
-      // Extract button state (byte 5)
-      final buttonState = data[5];
+      // Step 2: Extract Gesture (1 bit)
+      final gestureBit = (data[1] >> 4) & 0x01; // Extract bit 4
+      final gestureDetected = gestureBit == 1;
+      
+      // Step 3: Extract Hall State (1 bit)  
+      final hallBit = (data[1] >> 5) & 0x01; // Extract bit 5
+      final hallTriggered = hallBit == 1;
+      
+      // Step 4: Extract Channel (1 bit)
+      final channelBit = (data[1] >> 6) & 0x01; // Extract bit 6
+      final isRightChannel = channelBit == 1;
+      
+      // Step 5: Extract Voltage (8 bits)
+      final encodedVoltage = data[2]; // Full byte
+      final normalized = encodedVoltage / 255.0;
+      final actualVoltage = 1.5 + (normalized * 0.3);
+      
+      // Update voltage state tracking
+      if (isRightChannel) {
+        _rightVoltage = actualVoltage;
+        _rightTimestamp = timestamp;
+      } else {
+        _leftVoltage = actualVoltage;
+        _leftTimestamp = timestamp;
+      }
 
       final processedData = {
-        'hall_sensor': hallSensorValue,
-        'gesture_state': gestureState,
-        'button_state': buttonState,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
+        'hall_sensor': actualWeightKg, // Weight value for backward compatibility
+        'gesture_state': gestureDetected ? 1 : 0, // Convert to int for compatibility
+        'button_state': hallTriggered ? 1 : 0, // Hall state for compatibility
+        'weight_kg': actualWeightKg,
+        'gesture_detected': gestureDetected,
+        'hall_triggered': hallTriggered,
+        'voltage_channel': isRightChannel ? 'right' : 'left',
+        'current_voltage': actualVoltage,
+        'left_voltage': _leftVoltage,
+        'right_voltage': _rightVoltage,
+        'left_voltage_age_ms': timestamp - _leftTimestamp,
+        'right_voltage_age_ms': timestamp - _rightTimestamp,
+        'timestamp': timestamp,
         'raw_data': data.toList(),
       };
 
