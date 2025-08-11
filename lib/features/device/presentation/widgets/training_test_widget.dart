@@ -6,9 +6,8 @@ import '../controllers/training_mode_controller.dart';
 import 'training_connection_header_widget.dart';
 import 'training_control_widget.dart';
 import 'training_status_widget.dart';
-import 'training_data_display_widget.dart';
 import 'gesture_visualization_widget.dart';
-import 'hall_sensor_visualization_widget.dart';
+import 'voltage_monitoring_widget.dart';
 import 'no_device_warning_widget.dart';
 
 class TrainingTestWidget extends ConsumerWidget {
@@ -77,15 +76,9 @@ class TrainingTestWidget extends ConsumerWidget {
               const SizedBox(height: 16),
             ],
 
-            // Real-time Data Display
+            // Hall Sensors with Voltage Monitoring (3-Byte Format)
             if (trainingState.isTrainingActive) ...[
-              TrainingDataDisplayWidget(trainingState: trainingState),
-              const SizedBox(height: 16),
-            ],
-
-            // Hall Sensor Visualization
-            if (trainingState.isTrainingActive) ...[
-              HallSensorVisualizationWidget(trainingState: trainingState),
+              VoltageMonitoringWidget(trainingState: trainingState),
               const SizedBox(height: 16),
             ],
 

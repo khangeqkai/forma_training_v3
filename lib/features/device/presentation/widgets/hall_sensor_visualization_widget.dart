@@ -15,10 +15,8 @@ class HallSensorVisualizationWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get real hall sensor state from training state
-    // According to documentation: 0x00=No Trigger, 0x01=Left Trigger, 0x02=Right Trigger
+    // New 3-byte format: 0x00=No Trigger, 0x01=Any Trigger (simplified binary state)
     final currentHallState = trainingState.currentHallSensorState;
-    final isLeftTriggered = currentHallState == 0x01;
-    final isRightTriggered = currentHallState == 0x02;
     final isBothReleased = currentHallState == 0x00;
 
     return ClipRRect(
@@ -77,64 +75,46 @@ class HallSensorVisualizationWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Visual representation of sensors
+            // Simplified single trigger state
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Left sensor
-                Expanded(
-                  child: _buildHallSensorIndicator(
-                    context,
-                    'Left Sensor',
-                    isLeftTriggered,
-                    Icons.radio_button_checked,
-                    Icons.radio_button_unchecked,
+                Icon(
+                  Icons.developer_board,
+                  size: 32,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  'FormaDue',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 16),
-                // Device representation
+                const SizedBox(width: 12),
                 Container(
-                  width: 60,
-                  height: 80,
+                  width: 16,
+                  height: 16,
                   decoration: BoxDecoration(
-                    color:
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
+                    color: isBothReleased
+                        ? Theme.of(context).colorScheme.outline.withValues(alpha: 0.3)
+                        : Theme.of(context).colorScheme.primary,
+                    shape: BoxShape.circle,
                     border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .outline
-                          .withValues(alpha: 0.3),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                      width: 2,
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.developer_board,
-                        size: 24,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Forma',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
                 ),
-                const SizedBox(width: 16),
-                // Right sensor
-                Expanded(
-                  child: _buildHallSensorIndicator(
-                    context,
-                    'Right Sensor',
-                    isRightTriggered,
-                    Icons.radio_button_checked,
-                    Icons.radio_button_unchecked,
+                const SizedBox(width: 8),
+                Text(
+                  isBothReleased ? 'RELEASED' : 'TRIGGERED',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: isBothReleased
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
@@ -142,34 +122,6 @@ class HallSensorVisualizationWidget extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // Position tracking info
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Position Tracking',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildPositionInfo(context, 'Current Position',
-                      _getPositionDescription(currentHallState)),
-                  const SizedBox(height: 4),
-                  _buildPositionInfo(context, 'Data Format',
-                      '6 bytes (weight + gesture + hall)'),
-                  const SizedBox(height: 4),
-                  _buildPositionInfo(
-                      context, 'Sampling Rate', '60Hz synchronized'),
-                ],
-              ),
-            ),
 
             ],
           ),
@@ -178,103 +130,5 @@ class HallSensorVisualizationWidget extends StatelessWidget {
     ));
   }
 
-  Widget _buildHallSensorIndicator(
-    BuildContext context,
-    String label,
-    bool isTriggered,
-    IconData activeIcon,
-    IconData inactiveIcon,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isTriggered
-            ? Theme.of(context).colorScheme.primaryContainer
-            : Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isTriggered
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-          width: isTriggered ? 2 : 1,
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            isTriggered ? activeIcon : inactiveIcon,
-            size: 32,
-            color: isTriggered
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: isTriggered
-                      ? Theme.of(context).colorScheme.onPrimaryContainer
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: isTriggered ? FontWeight.bold : FontWeight.normal,
-                ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            isTriggered ? 'TRIGGERED' : 'RELEASED',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: isTriggered
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.bold,
-                ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildPositionInfo(BuildContext context, String label, String value) {
-    return Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 3,
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: 'monospace',
-                ),
-            textAlign: TextAlign.end,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-
-  String _getPositionDescription(int hallState) {
-    switch (hallState) {
-      case 0x00:
-        return 'Normal Position';
-      case 0x01:
-        return 'Left Position';
-      case 0x02:
-        return 'Right Position';
-      default:
-        return 'Unknown (0x${hallState.toRadixString(16).toUpperCase()})';
-    }
-  }
 }

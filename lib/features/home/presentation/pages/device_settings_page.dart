@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
@@ -15,9 +14,7 @@ class DeviceSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Remove production tab, only show debug tabs
-    const showDebugTabs = kDebugMode;
-    const tabCount = showDebugTabs ? 3 : 1;
+    const tabCount = 3;
 
     return DefaultTabController(
       length: tabCount,
@@ -73,39 +70,33 @@ class DeviceSettingsPage extends ConsumerWidget {
                       ],
                     ),
                     
-                    if (showDebugTabs) ...[
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
-                      const TabBar(
-                        tabs: [
-                          Tab(
-                            icon: Icon(Icons.settings),
-                            text: 'Settings',
-                          ),
-                          Tab(
-                            icon: Icon(Icons.fitness_center),
-                            text: 'Training Test',
-                          ),
-                          Tab(
-                            icon: Icon(Icons.scale),
-                            text: 'Calibration',
-                          ),
-                        ],
-                      ),
-                    ],
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                    const TabBar(
+                      tabs: [
+                        Tab(
+                          icon: Icon(Icons.settings),
+                          text: 'Settings',
+                        ),
+                        Tab(
+                          icon: Icon(Icons.fitness_center),
+                          text: 'Training Test',
+                        ),
+                        Tab(
+                          icon: Icon(Icons.scale),
+                          text: 'Calibration',
+                        ),
+                      ],
+                    ),
                     
                     // Tab content
                     const Expanded(
-                      child: showDebugTabs 
-                        ? TabBarView(
-                            children: [
-                              DeviceSettingsWidget(),
-                              TrainingTestWidget(),
-                              CalibrationWidget(),
-                            ],
-                          )
-                        : Center(
-                            child: Text('Device settings only available in debug mode'),
-                          ),
+                      child: TabBarView(
+                        children: [
+                          DeviceSettingsWidget(),
+                          TrainingTestWidget(),
+                          CalibrationWidget(),
+                        ],
+                      ),
                     ),
                   ],
                 ),
