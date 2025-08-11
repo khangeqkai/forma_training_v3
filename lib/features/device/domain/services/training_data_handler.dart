@@ -48,8 +48,12 @@ class TrainingDataHandler {
       final float = processedData['hall_sensor'] as double;
       final gestureState = processedData['gesture_state'] as int;
       final buttonState = processedData['button_state'] as int;
-      final hallSensorState =
-          buttonState; // Use button state as hall sensor state
+      final hallSensorState = buttonState; // Use button state as hall sensor state
+      
+      // Extract new voltage data
+      final leftVoltage = processedData['left_voltage'] as double;
+      final rightVoltage = processedData['right_voltage'] as double;
+      final hallTriggered = processedData['hall_triggered'] as bool;
 
       // Track summary data
       _summaryDataCount++;
@@ -110,8 +114,17 @@ class TrainingDataHandler {
 
       // Update current session if active
       if (currentSession != null && isTrainingActive) {
-        final updatedSession = _updateSession(currentSession, float, gestureState,
-            gestureEdgeDetected, hallSensorState, selectedHand);
+        final updatedSession = _updateSession(
+          currentSession, 
+          float, 
+          gestureState,
+          gestureEdgeDetected, 
+          hallSensorState, 
+          selectedHand,
+          leftVoltage,
+          rightVoltage,
+          hallTriggered,
+        );
         return (updatedSession, hallSensorState);
       }
 
@@ -130,6 +143,9 @@ class TrainingDataHandler {
     bool gestureEdgeDetected,
     int hallSensorState,
     HandSelection selectedHand,
+    double leftVoltage,
+    double rightVoltage,
+    bool hallTriggered,
   ) {
     final timestamp = DateTime.now();
     
@@ -172,6 +188,9 @@ class TrainingDataHandler {
       timestamp: timestamp,
       sequenceNumber: session.totalSamples + 1,
       gestureState: gestureState,
+      leftVoltage: leftVoltage,
+      rightVoltage: rightVoltage,
+      hallTriggered: hallTriggered,
     );
 
     final updatedDataPoints =
@@ -212,6 +231,9 @@ class TrainingDataHandler {
       status: TrainingSessionStatus.active,
       leftEffortTotal: _leftEffortTotal,
       rightEffortTotal: _rightEffortTotal,
+      currentLeftVoltage: leftVoltage,
+      currentRightVoltage: rightVoltage,
+      hallTriggered: hallTriggered,
     );
   }
 
