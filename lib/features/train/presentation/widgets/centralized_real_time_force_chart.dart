@@ -18,8 +18,8 @@ class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
 }
 
 class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealTimeForceChart> {
-  static const Duration _updateInterval = Duration(milliseconds: 16); // 60Hz
-
+  static const Duration _updateInterval = Duration(milliseconds: 16); // 60Hz - works well on 120Hz displays
+  
   final List<FlSpot> _chartData = [];
   Timer? _updateTimer;
 
@@ -138,7 +138,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
               child: trainingState.isTrainingActive
                   ? LineChart(
                       _createChartData(),
-                      duration: const Duration(milliseconds: 100),
+                      duration: Duration.zero, // Disable animations for real-time data
                     )
                   : Center(
                       child: Text(
@@ -202,8 +202,9 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           ),
         ),
       ],
-      minX: 0,
-      maxX: _chartUseCase.optimizationService.maxDataPoints.toDouble() - 1,
+      // Performance optimization: provide known axis ranges for 60-point window
+      minX: 0.0,
+      maxX: 59.0, // Fixed window of 60 data points (0-59)
       minY: 0,
       maxY: 100,
       lineTouchData: LineTouchData(
