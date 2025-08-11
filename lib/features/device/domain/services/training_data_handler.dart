@@ -45,7 +45,7 @@ class TrainingDataHandler {
     }
 
     try {
-      final float = (processedData['hall_sensor'] as double) * 10.0; // 10x multiplier for testing
+      final float = processedData['hall_sensor'] as double;
       final gestureState = processedData['gesture_state'] as int;
       final buttonState = processedData['button_state'] as int;
       final hallSensorState =
