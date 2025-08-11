@@ -97,9 +97,8 @@ class TrainingModeController extends _$TrainingModeController {
       await _bleManager.sendStartCommand();
       final session = _sessionController.createSession(deviceId, correlationId);
 
-      // Enable notifications and start UI updates
+      // Enable notifications (chart buffer now updates in real-time in _handleTrainingData)
       await _bleManager.enableDataStreamNotifications(_handleTrainingData);
-      _startUiUpdateTimer();
 
       // Enable auto-switching for max pull training
       final isAutoSwitchingEnabled = trainingType == 'max_pull';
@@ -224,12 +223,16 @@ class TrainingModeController extends _$TrainingModeController {
         // Update L/R max values based on selected hand
         final finalSession = _updateHandMaxValues(updatedSession);
 
+        // Update chart buffer immediately with latest data
+        final recentData = _dataHandler.getRecentDataBuffer();
+        
         state = state.copyWith(
           currentSession: finalSession,
           lastGestureState: finalSession.currentGestureState, // Use the gesture state from this packet as the "last" for next packet
           currentGestureState: finalSession.currentGestureState,
           currentHallSensorState: hallSensorState,
           recentGestureEvents: recentGestureEvents,
+          recentDataBuffer: recentData, // Update chart buffer in real-time
           lastDataReceived: DateTime.now(),
         );
       } else {
