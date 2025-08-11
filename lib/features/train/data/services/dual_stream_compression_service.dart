@@ -97,11 +97,11 @@ class DualStreamCompressionService {
     
     final buffer = BytesBuilder();
     
-    // First value is absolute baseline (2 bytes, 0.1kg precision)
+    // First value is absolute baseline (×10 to convert double→int for varint)
     final baseline = (weights[0] * 10).round();
     _writeVarint(buffer, _zigzagEncode(baseline));
     
-    // Subsequent values are deltas
+    // Subsequent values are deltas (×10 to convert double→int for varint)
     for (int i = 1; i < weights.length; i++) {
       final delta = ((weights[i] - weights[i-1]) * 10).round();
       _writeVarint(buffer, _zigzagEncode(delta));
@@ -117,7 +117,7 @@ class DualStreamCompressionService {
     final weights = <double>[];
     int offset = 0;
     
-    // Read baseline
+    // Read baseline (÷10 to convert int→double from varint storage)
     final (baseline, newOffset) = _readVarint(bytes, offset);
     offset = newOffset;
     double currentWeight = _zigzagDecode(baseline) / 10.0;
@@ -125,7 +125,7 @@ class DualStreamCompressionService {
     currentWeight = double.parse(currentWeight.toStringAsFixed(1));
     weights.add(currentWeight);
     
-    // Read deltas and reconstruct absolute values
+    // Read deltas and reconstruct absolute values (÷10 to convert int→double)
     while (offset < bytes.length) {
       final (deltaEncoded, nextOffset) = _readVarint(bytes, offset);
       offset = nextOffset;
