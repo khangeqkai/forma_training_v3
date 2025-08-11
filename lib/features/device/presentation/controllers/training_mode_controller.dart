@@ -234,6 +234,9 @@ class TrainingModeController extends _$TrainingModeController {
           recentGestureEvents: recentGestureEvents,
           recentDataBuffer: recentData, // Update chart buffer in real-time
           lastDataReceived: DateTime.now(),
+          currentLeftVoltage: finalSession.currentLeftVoltage,
+          currentRightVoltage: finalSession.currentRightVoltage,
+          hallTriggered: finalSession.hallTriggered,
         );
       } else {
         // Even if no session update, still update hall sensor state
