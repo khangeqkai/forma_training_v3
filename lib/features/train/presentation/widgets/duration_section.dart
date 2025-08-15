@@ -113,7 +113,10 @@ class DurationSection extends StatelessWidget {
             Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: onDecrement,
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                  onDecrement();
+                },
                 borderRadius: BorderRadius.circular(
                   ResponsiveUtils.responsiveBorderRadius(
                       context, AppBorderRadius.small),
@@ -156,7 +159,10 @@ class DurationSection extends StatelessWidget {
             Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: onIncrement,
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                  onIncrement();
+                },
                 borderRadius: BorderRadius.circular(
                   ResponsiveUtils.responsiveBorderRadius(
                       context, AppBorderRadius.small),

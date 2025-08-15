@@ -28,7 +28,11 @@ mixin _$EnduranceProfileEntity {
   int get restDurationSeconds => throw _privateConstructorUsedError;
   int get reps => throw _privateConstructorUsedError;
   int get sets => throw _privateConstructorUsedError;
+  int get restBetweenSetsSeconds =>
+      throw _privateConstructorUsedError; // Default 5 minutes
   TargetHands get targetHands => throw _privateConstructorUsedError;
+  PowerMode get powerMode => throw _privateConstructorUsedError;
+  int get manualPowerKg => throw _privateConstructorUsedError;
   bool get isDefault => throw _privateConstructorUsedError;
 
   /// Serializes this EnduranceProfileEntity to a JSON map.
@@ -55,7 +59,10 @@ abstract class $EnduranceProfileEntityCopyWith<$Res> {
       int restDurationSeconds,
       int reps,
       int sets,
+      int restBetweenSetsSeconds,
       TargetHands targetHands,
+      PowerMode powerMode,
+      int manualPowerKg,
       bool isDefault});
 }
 
@@ -82,7 +89,10 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
     Object? restDurationSeconds = null,
     Object? reps = null,
     Object? sets = null,
+    Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
+    Object? powerMode = null,
+    Object? manualPowerKg = null,
     Object? isDefault = null,
   }) {
     return _then(_value.copyWith(
@@ -114,10 +124,22 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.sets
           : sets // ignore: cast_nullable_to_non_nullable
               as int,
+      restBetweenSetsSeconds: null == restBetweenSetsSeconds
+          ? _value.restBetweenSetsSeconds
+          : restBetweenSetsSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
       targetHands: null == targetHands
           ? _value.targetHands
           : targetHands // ignore: cast_nullable_to_non_nullable
               as TargetHands,
+      powerMode: null == powerMode
+          ? _value.powerMode
+          : powerMode // ignore: cast_nullable_to_non_nullable
+              as PowerMode,
+      manualPowerKg: null == manualPowerKg
+          ? _value.manualPowerKg
+          : manualPowerKg // ignore: cast_nullable_to_non_nullable
+              as int,
       isDefault: null == isDefault
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
@@ -143,7 +165,10 @@ abstract class _$$EnduranceProfileEntityImplCopyWith<$Res>
       int restDurationSeconds,
       int reps,
       int sets,
+      int restBetweenSetsSeconds,
       TargetHands targetHands,
+      PowerMode powerMode,
+      int manualPowerKg,
       bool isDefault});
 }
 
@@ -169,7 +194,10 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
     Object? restDurationSeconds = null,
     Object? reps = null,
     Object? sets = null,
+    Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
+    Object? powerMode = null,
+    Object? manualPowerKg = null,
     Object? isDefault = null,
   }) {
     return _then(_$EnduranceProfileEntityImpl(
@@ -201,10 +229,22 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.sets
           : sets // ignore: cast_nullable_to_non_nullable
               as int,
+      restBetweenSetsSeconds: null == restBetweenSetsSeconds
+          ? _value.restBetweenSetsSeconds
+          : restBetweenSetsSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
       targetHands: null == targetHands
           ? _value.targetHands
           : targetHands // ignore: cast_nullable_to_non_nullable
               as TargetHands,
+      powerMode: null == powerMode
+          ? _value.powerMode
+          : powerMode // ignore: cast_nullable_to_non_nullable
+              as PowerMode,
+      manualPowerKg: null == manualPowerKg
+          ? _value.manualPowerKg
+          : manualPowerKg // ignore: cast_nullable_to_non_nullable
+              as int,
       isDefault: null == isDefault
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
@@ -224,7 +264,10 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
       required this.restDurationSeconds,
       required this.reps,
       required this.sets,
+      this.restBetweenSetsSeconds = 300,
       this.targetHands = TargetHands.both,
+      this.powerMode = PowerMode.percentMaxPull,
+      this.manualPowerKg = 20,
       this.isDefault = true});
 
   factory _$EnduranceProfileEntityImpl.fromJson(Map<String, dynamic> json) =>
@@ -246,14 +289,24 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
   final int sets;
   @override
   @JsonKey()
+  final int restBetweenSetsSeconds;
+// Default 5 minutes
+  @override
+  @JsonKey()
   final TargetHands targetHands;
+  @override
+  @JsonKey()
+  final PowerMode powerMode;
+  @override
+  @JsonKey()
+  final int manualPowerKg;
   @override
   @JsonKey()
   final bool isDefault;
 
   @override
   String toString() {
-    return 'EnduranceProfileEntity(id: $id, name: $name, maxPowerPercentage: $maxPowerPercentage, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, reps: $reps, sets: $sets, targetHands: $targetHands, isDefault: $isDefault)';
+    return 'EnduranceProfileEntity(id: $id, name: $name, maxPowerPercentage: $maxPowerPercentage, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, reps: $reps, sets: $sets, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault)';
   }
 
   @override
@@ -271,8 +324,14 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
                 other.restDurationSeconds == restDurationSeconds) &&
             (identical(other.reps, reps) || other.reps == reps) &&
             (identical(other.sets, sets) || other.sets == sets) &&
+            (identical(other.restBetweenSetsSeconds, restBetweenSetsSeconds) ||
+                other.restBetweenSetsSeconds == restBetweenSetsSeconds) &&
             (identical(other.targetHands, targetHands) ||
                 other.targetHands == targetHands) &&
+            (identical(other.powerMode, powerMode) ||
+                other.powerMode == powerMode) &&
+            (identical(other.manualPowerKg, manualPowerKg) ||
+                other.manualPowerKg == manualPowerKg) &&
             (identical(other.isDefault, isDefault) ||
                 other.isDefault == isDefault));
   }
@@ -288,7 +347,10 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
       restDurationSeconds,
       reps,
       sets,
+      restBetweenSetsSeconds,
       targetHands,
+      powerMode,
+      manualPowerKg,
       isDefault);
 
   /// Create a copy of EnduranceProfileEntity
@@ -317,7 +379,10 @@ abstract class _EnduranceProfileEntity implements EnduranceProfileEntity {
       required final int restDurationSeconds,
       required final int reps,
       required final int sets,
+      final int restBetweenSetsSeconds,
       final TargetHands targetHands,
+      final PowerMode powerMode,
+      final int manualPowerKg,
       final bool isDefault}) = _$EnduranceProfileEntityImpl;
 
   factory _EnduranceProfileEntity.fromJson(Map<String, dynamic> json) =
@@ -338,7 +403,13 @@ abstract class _EnduranceProfileEntity implements EnduranceProfileEntity {
   @override
   int get sets;
   @override
+  int get restBetweenSetsSeconds; // Default 5 minutes
+  @override
   TargetHands get targetHands;
+  @override
+  PowerMode get powerMode;
+  @override
+  int get manualPowerKg;
   @override
   bool get isDefault;
 

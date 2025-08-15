@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
@@ -8,6 +7,7 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../widgets/sets_and_reps_section.dart';
 import '../widgets/duration_section.dart';
+import '../widgets/power_percentage_section.dart';
 import '../widgets/target_hands_selector.dart';
 import '../widgets/profile_text_field.dart';
 
@@ -27,13 +27,18 @@ class EnduranceProfileEditPage extends ConsumerStatefulWidget {
 class _EnduranceProfileEditPageState
     extends ConsumerState<EnduranceProfileEditPage> {
   late TextEditingController _nameController;
-  late TextEditingController _maxPowerController;
+  late int _maxPowerPercentage;
+  late int _manualPowerKg;
+  late PowerMode _powerMode;
   late TextEditingController _workDurationController;
   late int _workMinutes;
   late int _workSeconds;
   late TextEditingController _restDurationController;
   int _restMinutes = 0;
   int _restSeconds = 20;
+  late TextEditingController _restBetweenSetsController;
+  late int _restBetweenSetsMinutes;
+  late int _restBetweenSetsSeconds;
   late int _reps;
   late int _sets;
   late TargetHands _selectedTargetHands;
@@ -42,8 +47,9 @@ class _EnduranceProfileEditPageState
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.profile.name);
-    _maxPowerController = TextEditingController(
-        text: widget.profile.maxPowerPercentage.toString());
+    _maxPowerPercentage = widget.profile.maxPowerPercentage;
+    _manualPowerKg = widget.profile.manualPowerKg;
+    _powerMode = widget.profile.powerMode;
     _workDurationController = TextEditingController(
         text: widget.profile.workDurationSeconds.toString());
     _workMinutes = widget.profile.workDurationSeconds ~/ 60;
@@ -52,6 +58,10 @@ class _EnduranceProfileEditPageState
         text: widget.profile.restDurationSeconds.toString());
     _restMinutes = widget.profile.restDurationSeconds ~/ 60;
     _restSeconds = widget.profile.restDurationSeconds % 60;
+    _restBetweenSetsController = TextEditingController(
+        text: widget.profile.restBetweenSetsSeconds.toString());
+    _restBetweenSetsMinutes = widget.profile.restBetweenSetsSeconds ~/ 60;
+    _restBetweenSetsSeconds = widget.profile.restBetweenSetsSeconds % 60;
     _reps = widget.profile.reps;
     _sets = widget.profile.sets;
     _selectedTargetHands = widget.profile.targetHands;
@@ -60,9 +70,9 @@ class _EnduranceProfileEditPageState
   @override
   void dispose() {
     _nameController.dispose();
-    _maxPowerController.dispose();
     _workDurationController.dispose();
     _restDurationController.dispose();
+    _restBetweenSetsController.dispose();
     super.dispose();
   }
 
@@ -70,9 +80,12 @@ class _EnduranceProfileEditPageState
   void _saveProfile() {
     final updatedProfile = widget.profile.copyWith(
       name: _nameController.text.trim(),
-      maxPowerPercentage: int.tryParse(_maxPowerController.text) ?? 40,
+      maxPowerPercentage: _maxPowerPercentage,
+      manualPowerKg: _manualPowerKg,
+      powerMode: _powerMode,
       workDurationSeconds: int.tryParse(_workDurationController.text) ?? 40,
       restDurationSeconds: int.tryParse(_restDurationController.text) ?? 20,
+      restBetweenSetsSeconds: int.tryParse(_restBetweenSetsController.text) ?? 300,
       reps: _reps,
       sets: _sets,
       targetHands: _selectedTargetHands,
@@ -84,24 +97,29 @@ class _EnduranceProfileEditPageState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: false,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer,
-              Theme.of(context).colorScheme.secondary,
-            ],
+    return GestureDetector(
+      onTap: () {
+        // Dismiss keyboard when tapping outside
+        FocusScope.of(context).unfocus();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: false,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Theme.of(context).colorScheme.primaryContainer,
+                Theme.of(context).colorScheme.secondary,
+              ],
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Padding(
+          child: Stack(
+            children: [
+              SafeArea(
+                child: Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: ResponsiveUtils.responsiveSpacing(
                       context, AppSpacing.pageContent),
@@ -164,22 +182,24 @@ class _EnduranceProfileEditPageState
                         height: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.chartBaseline)),
 
-                    // Form fields
+                    // Fixed Profile Name field (non-scrolling)
+                    ProfileTextField(
+                      controller: _nameController,
+                      label: 'Profile Name',
+                      icon: Icons.label,
+                    ),
+                    
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.md)),
+
+                    // Scrollable form fields
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
                         child: Column(
                           children: [
-                            ProfileTextField(
-                              controller: _nameController,
-                              label: 'Profile Name',
-                              icon: Icons.label,
-                            ),
-                            SizedBox(
-                                height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.lg)),
-
-                            // Sets and Reps section - after profile name
+                            // Sets and Reps section
                             SetsAndRepsSection(
                               sets: _sets,
                               reps: _reps,
@@ -191,6 +211,29 @@ class _EnduranceProfileEditPageState
                               onRepsChanged: (newReps) {
                                 setState(() {
                                   _reps = newReps;
+                                });
+                              },
+                            ),
+                            SizedBox(
+                                height: ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.lg)),
+                            // Rest Between Sets section
+                            DurationSection(
+                              title: 'Rest Between Sets',
+                              minutes: _restBetweenSetsMinutes,
+                              seconds: _restBetweenSetsSeconds,
+                              onMinutesChanged: (newMinutes) {
+                                setState(() {
+                                  _restBetweenSetsMinutes = newMinutes;
+                                  _restBetweenSetsController.text =
+                                      ((_restBetweenSetsMinutes * 60) + _restBetweenSetsSeconds).toString();
+                                });
+                              },
+                              onSecondsChanged: (newSeconds) {
+                                setState(() {
+                                  _restBetweenSetsSeconds = newSeconds;
+                                  _restBetweenSetsController.text =
+                                      ((_restBetweenSetsMinutes * 60) + _restBetweenSetsSeconds).toString();
                                 });
                               },
                             ),
@@ -243,15 +286,26 @@ class _EnduranceProfileEditPageState
                             SizedBox(
                                 height: ResponsiveUtils.responsiveSpacing(
                                     context, AppSpacing.lg)),
-                            ProfileTextField(
-                              controller: _maxPowerController,
-                              label: 'Max Power (%)',
-                              icon: Icons.bolt,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(3),
-                              ],
+                            PowerPercentageSection(
+                              title: 'Power Target',
+                              powerMode: _powerMode,
+                              percentage: _maxPowerPercentage,
+                              manualKg: _manualPowerKg,
+                              onPowerModeChanged: (newMode) {
+                                setState(() {
+                                  _powerMode = newMode;
+                                });
+                              },
+                              onPercentageChanged: (newPercentage) {
+                                setState(() {
+                                  _maxPowerPercentage = newPercentage;
+                                });
+                              },
+                              onManualKgChanged: (newKg) {
+                                setState(() {
+                                  _manualPowerKg = newKg;
+                                });
+                              },
                             ),
                             SizedBox(
                                 height: ResponsiveUtils.responsiveSpacing(
@@ -264,9 +318,10 @@ class _EnduranceProfileEditPageState
                                 });
                               },
                             ),
+                            // Extra padding for save button - needs 100px minimum to avoid overlap
                             SizedBox(
                                 height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.xxl)), // Space for bottom save button
+                                    context, 100)),
                           ],
                         ),
                       ),
@@ -280,9 +335,12 @@ class _EnduranceProfileEditPageState
             ),
             StandardizedSaveButton(
               onPressed: _saveProfile,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              useGradient: false,
             ),
           ],
         ),
+      ),
       ),
     );
   }

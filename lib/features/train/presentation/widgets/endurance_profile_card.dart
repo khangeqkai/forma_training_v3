@@ -19,7 +19,7 @@ class EnduranceProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 408,
+      height: 520, // Increased height to accommodate rest between sets
       width: 368,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
@@ -54,10 +54,7 @@ class EnduranceProfileCard extends StatelessWidget {
                       _buildSetsAndRepsSection(context),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       Expanded(
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          child: _buildProfileDetails(context),
-                        ),
+                        child: _buildProfileDetails(context),
                       ),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       _buildStartButton(context),
@@ -99,9 +96,13 @@ class EnduranceProfileCard extends StatelessWidget {
                 profile.name,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: profile.isDefault 
+                      ? 16 * ResponsiveUtils.responsiveFontScale(context)
+                      : 20 * ResponsiveUtils.responsiveFontScale(context),
                   fontWeight: FontWeight.w600,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               if (profile.isDefault) ...[
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -130,7 +131,8 @@ class EnduranceProfileCard extends StatelessWidget {
             ],
           ),
         ),
-        if (onEdit != null) ...[
+        // Only show edit button for non-default profiles
+        if (onEdit != null && !profile.isDefault) ...[
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           Material(
             color: Colors.transparent,
@@ -163,29 +165,51 @@ class EnduranceProfileCard extends StatelessWidget {
   }
 
   Widget _buildProfileDetails(BuildContext context) {
+    // Calculate power value based on mode
+    String powerValue;
+    if (profile.powerMode == PowerMode.manual) {
+      powerValue = '${profile.manualPowerKg}kg';
+    } else {
+      powerValue = '${profile.maxPowerPercentage}%';
+    }
+    
+    // Format durations to show minutes:seconds
+    String formatDuration(int seconds) {
+      final minutes = seconds ~/ 60;
+      final remainingSeconds = seconds % 60;
+      if (minutes > 0) {
+        return '${minutes}m ${remainingSeconds}s';
+      }
+      return '${seconds}s';
+    }
+
     return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _buildDetailRow(
           context,
           icon: Icons.bolt,
-          label: 'Max Power',
-          value: '${profile.maxPowerPercentage}%',
+          label: profile.powerMode.displayName,
+          value: powerValue,
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
         _buildDetailRow(
           context,
           icon: Icons.play_arrow,
           label: 'Work Duration',
-          value: '${profile.workDurationSeconds}s',
+          value: formatDuration(profile.workDurationSeconds),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
         _buildDetailRow(
           context,
           icon: Icons.pause,
           label: 'Rest Duration',
-          value: '${profile.restDurationSeconds}s',
+          value: formatDuration(profile.restDurationSeconds),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+        _buildDetailRow(
+          context,
+          icon: Icons.timer_off,
+          label: 'Rest Between Sets',
+          value: formatDuration(profile.restBetweenSetsSeconds),
+        ),
         _buildDetailRow(
           context,
           icon: Icons.pan_tool,
@@ -312,14 +336,7 @@ class EnduranceProfileCard extends StatelessWidget {
       width: double.infinity,
       height: AppComponentHeights.buttonLarge,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            Theme.of(context).colorScheme.secondaryContainer,
-            Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.8),
-          ],
-        ),
+        color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.68),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
         ),
@@ -336,13 +353,13 @@ class EnduranceProfileCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.play_arrow,
+                  Icons.flash_on,
                   color: Theme.of(context).colorScheme.primary,
                   size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
                 ),
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 Text(
-                  'Start Training',
+                  'Let\'s go!',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),

@@ -11,6 +11,7 @@ class StandardizedSaveButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? iconColor;
   final Color? textColor;
+  final bool useGradient;
 
   const StandardizedSaveButton({
     super.key,
@@ -20,6 +21,7 @@ class StandardizedSaveButton extends StatelessWidget {
     this.backgroundColor,
     this.iconColor,
     this.textColor,
+    this.useGradient = true,
   });
 
   @override
@@ -47,14 +49,15 @@ class StandardizedSaveButton extends StatelessWidget {
             width: buttonWidth,
             height: buttonHeight,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: useGradient ? LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
                   backgroundColor ?? colorScheme.secondaryContainer,
                   (backgroundColor ?? colorScheme.secondaryContainer).withValues(alpha: 0.8),
                 ],
-              ),
+              ) : null,
+              color: useGradient ? null : (backgroundColor ?? colorScheme.secondaryContainer),
               borderRadius: BorderRadius.circular(AppBorderRadius.button),
               boxShadow: [
                 BoxShadow(
