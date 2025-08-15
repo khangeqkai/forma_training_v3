@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/widgets/standardized_add_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
-import '../widgets/endurance_profile_card.dart';
+import '../controllers/endurance_profile_controller.dart';
+import '../widgets/endurance_profile_selector.dart';
 import 'endurance_profile_edit_page.dart';
 
 class EnduranceProfilePage extends ConsumerStatefulWidget {
@@ -17,37 +20,159 @@ class EnduranceProfilePage extends ConsumerStatefulWidget {
 }
 
 class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
-  late EnduranceProfileEntity currentProfile;
-
+  
   @override
   void initState() {
     super.initState();
-    currentProfile = EnduranceProfileEntity.defaultProfile;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadProfiles();
+    });
+  }
+
+  void _loadProfiles() {
+    final authState = ref.read(authControllerProvider);
+    if (authState.user != null) {
+      ref.read(enduranceProfileControllerProvider.notifier)
+          .loadProfiles(authState.user!.id);
+    }
   }
 
   Future<void> _handleEdit() async {
-    final updatedProfile = await Navigator.push<EnduranceProfileEntity>(
+    final profileState = ref.read(enduranceProfileControllerProvider);
+    final currentProfile = profileState.selectedProfile;
+    
+    if (currentProfile == null) return;
+
+    // Don't allow editing the default profile - create a copy instead
+    if (currentProfile.isDefault) {
+      final newProfileTemplate = currentProfile.copyWith(
+        id: const Uuid().v4(),
+        name: 'Custom ${currentProfile.name}',
+        isDefault: false,
+      );
+
+      await Navigator.push<EnduranceProfileEntity>(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EnduranceProfileEditPage(
+            profile: newProfileTemplate,
+            isNewProfile: true,
+          ),
+        ),
+      );
+    } else {
+      // Navigate to edit page for existing profile
+      // The edit page will handle saving to database
+      await Navigator.push<EnduranceProfileEntity>(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EnduranceProfileEditPage(
+            profile: currentProfile,
+            isNewProfile: false,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleAddProfile() async {
+    // Create a new profile template based on the default
+    final newProfileTemplate = EnduranceProfileEntity.defaultProfile.copyWith(
+      id: const Uuid().v4(),
+      name: 'Custom Endurance Profile',
+      isDefault: false,
+    );
+
+    // Navigate to edit page for new profile creation
+    // The edit page will handle saving to database
+    await Navigator.push<EnduranceProfileEntity>(
       context,
       MaterialPageRoute(
         builder: (context) => EnduranceProfileEditPage(
-          profile: currentProfile,
+          profile: newProfileTemplate,
+          isNewProfile: true,
         ),
       ),
     );
+  }
 
-    if (updatedProfile != null && mounted) {
-      setState(() {
-        currentProfile = updatedProfile;
-      });
+  Future<void> _handleDelete(EnduranceProfileEntity profile) async {
+    // Don't allow deleting default profile
+    if (profile.isDefault) return;
+
+    // Show confirmation dialog
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(
+          'Delete Profile',
+          style: TextStyle(color: Theme.of(context).colorScheme.primary),
+        ),
+        content: Text(
+          'Are you sure you want to delete "${profile.name}"? This action cannot be undone.',
+          style: TextStyle(color: Theme.of(context).colorScheme.primary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7)),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(
+              'Delete',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      final success = await ref.read(enduranceProfileControllerProvider.notifier)
+          .deleteProfile(profile.id);
+      
+      if (success && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Profile "${profile.name}" deleted',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+          ),
+        );
+      } else if (mounted) {
+        // Show error message
+        final profileState = ref.read(enduranceProfileControllerProvider);
+        if (profileState.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                profileState.error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.errorContainer,
+            ),
+          );
+        }
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final profileState = ref.watch(enduranceProfileControllerProvider);
     
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -68,6 +193,7 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Fixed header section
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
 
                     Row(
@@ -111,14 +237,21 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
 
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
 
+                    // Scrollable profiles section
                     Expanded(
-                      child: Center(
-                        child: EnduranceProfileCard(
-                          profile: currentProfile,
-                          onTap: () {
-                            // TODO: Navigate to endurance training session
-                          },
-                          onEdit: _handleEdit,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            profileState.isLoading 
+                              ? const Center(child: CircularProgressIndicator())
+                              : EnduranceProfileSelector(
+                                  onTap: () {
+                                    // TODO: Navigate to endurance training session
+                                  },
+                                  onEdit: _handleEdit,
+                                  onDelete: _handleDelete,
+                                ),
+                          ],
                         ),
                       ),
                     ),
@@ -130,15 +263,7 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
               onPressed: () => Navigator.of(context).pop(),
             ),
             StandardizedAddButton(
-              onPressed: () {
-                // TODO: Add functionality to create new endurance profile
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Add new profile - Coming soon'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
+              onPressed: profileState.isLoading ? null : _handleAddProfile,
             ),
           ],
         ),

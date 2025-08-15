@@ -4,6 +4,7 @@ const userProfilesTable = 'user_profiles';
 const climbingMetricsTable = 'climbing_metrics';
 const trainingDevicesTable = 'training_devices';
 const maxPullSessionsTable = 'maxpull_sessions';
+const enduranceProfilesTable = 'endurance_profiles';
 
 Schema schema = const Schema(([
   Table(userProfilesTable, [
@@ -62,6 +63,25 @@ Schema schema = const Schema(([
     Column.real('workload_left'),
     Column.real('workload_right'),
     Column.text('temporal_data_blob'),  // Gzipped Int16 array with encoded hand+force values (BYTEA in Supabase)
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ], indexes: [
+    // Index to allow efficient lookup by user_id
+    Index('user_id', [IndexedColumn('user_id')])
+  ]),
+  Table(enduranceProfilesTable, [
+    Column.text('user_id'),
+    Column.text('name'),
+    Column.integer('max_power_percentage'),
+    Column.integer('work_duration_seconds'),
+    Column.integer('rest_duration_seconds'),
+    Column.integer('reps'),
+    Column.integer('sets'),
+    Column.integer('rest_between_sets_seconds'),
+    Column.text('target_hands'),
+    Column.text('power_mode'),
+    Column.integer('manual_power_kg'),
+    Column.integer('is_default'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [

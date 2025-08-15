@@ -7,20 +7,24 @@ class EnduranceProfileCard extends StatelessWidget {
   final EnduranceProfileEntity profile;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const EnduranceProfileCard({
     super.key,
     required this.profile,
     this.onTap,
     this.onEdit,
+    this.onDelete,
   });
-
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 520, // Increased height to accommodate rest between sets
-      width: 368,
+    
+    return Container(
+      constraints: const BoxConstraints(
+        minWidth: 300,
+        maxWidth: 400,
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
             ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
@@ -28,11 +32,11 @@ class EnduranceProfileCard extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(
                   ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
               border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                 width: 0.5,
               ),
             ),
@@ -44,18 +48,17 @@ class EnduranceProfileCard extends StatelessWidget {
                     ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
                 child: Padding(
                   padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildHeader(context),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       _buildSetsAndRepsSection(context),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      Expanded(
-                        child: _buildProfileDetails(context),
-                      ),
+                      _buildProfileDetails(context),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       _buildStartButton(context),
                     ],
@@ -72,22 +75,6 @@ class EnduranceProfileCard extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
-          height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-            ),
-          ),
-          child: Icon(
-            Icons.timer,
-            color: Theme.of(context).colorScheme.primary,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
-          ),
-        ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,10 +83,9 @@ class EnduranceProfileCard extends StatelessWidget {
                 profile.name,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: profile.isDefault 
-                      ? 16 * ResponsiveUtils.responsiveFontScale(context)
-                      : 20 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
                   fontWeight: FontWeight.w600,
+                  height: 1.2,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -109,10 +95,10 @@ class EnduranceProfileCard extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, 2),
+                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                   ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                    color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
@@ -120,9 +106,9 @@ class EnduranceProfileCard extends StatelessWidget {
                   child: Text(
                     'DEFAULT',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                      color: Theme.of(context).colorScheme.secondary,
                       fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -131,33 +117,68 @@ class EnduranceProfileCard extends StatelessWidget {
             ],
           ),
         ),
-        // Only show edit button for non-default profiles
-        if (onEdit != null && !profile.isDefault) ...[
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onEdit,
-              borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-              ),
-              child: Container(
-                padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+        // Show edit and delete buttons for non-default profiles
+        if (!profile.isDefault && (onEdit != null || onDelete != null)) ...[
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          Row(
+            children: [
+              // Edit button
+              if (onEdit != null) ...[
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onEdit,
+                    borderRadius: BorderRadius.circular(
+                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                    ),
+                    child: Container(
+                      width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                      height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                      ),
+                    ),
                   ),
                 ),
-                child: Icon(
-                  Icons.edit,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 20),
+              ],
+              
+              // Delete button
+              if (onDelete != null) ...[
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onDelete,
+                    borderRadius: BorderRadius.circular(
+                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                    ),
+                    child: Container(
+                      width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                      height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.delete_outline,
+                        color: Theme.of(context).colorScheme.error,
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
+              ],
+            ],
           ),
         ],
       ],
@@ -184,7 +205,6 @@ class EnduranceProfileCard extends StatelessWidget {
     }
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _buildDetailRow(
           context,
@@ -192,24 +212,28 @@ class EnduranceProfileCard extends StatelessWidget {
           label: profile.powerMode.displayName,
           value: powerValue,
         ),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDetailRow(
           context,
           icon: Icons.play_arrow,
           label: 'Work Duration',
           value: formatDuration(profile.workDurationSeconds),
         ),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDetailRow(
           context,
           icon: Icons.pause,
           label: 'Rest Duration',
           value: formatDuration(profile.restDurationSeconds),
         ),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDetailRow(
           context,
           icon: Icons.timer_off,
           label: 'Rest Between Sets',
           value: formatDuration(profile.restBetweenSetsSeconds),
         ),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDetailRow(
           context,
           icon: Icons.pan_tool,
@@ -232,34 +256,60 @@ class EnduranceProfileCard extends StatelessWidget {
         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+        ),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+          width: 0.5,
         ),
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-            size: ResponsiveUtils.responsiveIconSize(context, 20),
+          Container(
+            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, 6)),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(
+                ResponsiveUtils.responsiveBorderRadius(context, 6),
+              ),
+            ),
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.primary,
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.small),
+            ),
           ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Expanded(
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-              fontWeight: FontWeight.w600,
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              vertical: ResponsiveUtils.responsiveSpacing(context, 2),
+            ),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+              ),
+            ),
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -268,78 +318,96 @@ class EnduranceProfileCard extends StatelessWidget {
   }
 
   Widget _buildSetsAndRepsSection(BuildContext context) {
-    return Row(
-      children: [
-        // Sets section (left)
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Sets',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                  fontWeight: FontWeight.w400,
-                  fontFamily: 'Poppins',
-                ),
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-              Center(
-                child: Text(
-                  profile.sets.toString(),
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
+    return Padding(
+      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      child: Row(
+        children: [
+          // Sets section (left)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Sets',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
-                    fontWeight: FontWeight.w500,
-                    height: 1.0,
+                    fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        // Reps section (right)
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Reps',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-              Center(
-                child: Text(
-                  profile.reps.toString(),
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
-                    fontWeight: FontWeight.w500,
-                    height: 1.0,
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                Center(
+                  child: Text(
+                    profile.sets.toString(),
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w500,
+                      height: 1.0,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+          // Reps section (right)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Reps',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                Center(
+                  child: Text(
+                    profile.reps.toString(),
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w500,
+                      height: 1.0,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildStartButton(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: AppComponentHeights.buttonLarge,
+      height: ResponsiveUtils.isSmallMobile(context) 
+          ? AppComponentHeights.buttonMedium 
+          : AppComponentHeights.buttonLarge,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.68),
+        gradient: LinearGradient(
+          colors: [
+            Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.8),
+            Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.6),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -353,17 +421,18 @@ class EnduranceProfileCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.flash_on,
+                  Icons.flash_on_rounded,
                   color: Theme.of(context).colorScheme.primary,
                   size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
                 ),
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 Text(
-                  'Let\'s go!',
+                  'Start Training',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ],

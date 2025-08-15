@@ -38,7 +38,10 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/presentation/widgets/device_settings_widget.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/max_pull_session_save_page.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/ --no-fatal-infos\")",
-      "WebFetch(domain:docs.powersync.com)"
+      "WebFetch(domain:docs.powersync.com)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_profile_card.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_profile_selector.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/endurance_profile_page.dart\")"
     ],
     "deny": []
   }

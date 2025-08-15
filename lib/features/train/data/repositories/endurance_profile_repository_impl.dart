@@ -1,0 +1,171 @@
+import '../../../../core/utils/either.dart';
+import '../../../../core/errors/failures.dart';
+import '../../domain/entities/endurance_profile_entity.dart';
+import '../../domain/repositories/endurance_profile_repository.dart';
+import '../datasources/endurance_profile_remote_datasource.dart';
+import '../datasources/endurance_profile_local_datasource.dart';
+import '../models/endurance_profile_model.dart';
+
+class EnduranceProfileRepositoryImpl implements EnduranceProfileRepository {
+  final EnduranceProfileRemoteDataSource remoteDataSource;
+  final EnduranceProfileLocalDataSource localDataSource;
+
+  EnduranceProfileRepositoryImpl({
+    required this.remoteDataSource,
+    required this.localDataSource,
+  });
+
+  @override
+  Future<Either<Failure, EnduranceProfileEntity>> createEnduranceProfile(
+      EnduranceProfileEntity profile, String userId) async {
+    try {
+      final model = EnduranceProfileModelX.fromEntity(profile, userId);
+      // Use local data source for offline-first approach
+      // PowerSync will handle syncing to remote automatically
+      final result = await localDataSource.createEnduranceProfile(model);
+      return Right(result.toEntity());
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to create endurance profile. Please try again.',
+        'create_endurance_profile_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, EnduranceProfileEntity?>> getEnduranceProfile(
+      String profileId) async {
+    try {
+      // Try local data source first for offline-first approach
+      final localResult = await localDataSource.getEnduranceProfile(profileId);
+      if (localResult != null) {
+        return Right(localResult.toEntity());
+      }
+
+      // If not found locally, try remote data source
+      try {
+        final remoteResult = await remoteDataSource.getEnduranceProfile(profileId);
+        if (remoteResult != null) {
+          // Store in local database for future use
+          await _upsertEnduranceProfileLocally(remoteResult);
+          return Right(remoteResult.toEntity());
+        }
+      } on NetworkFailure catch (networkFailure) {
+        if (networkFailure.code == 'endurance_profile_not_found') {
+          // Continue to return profile not found
+        } else {
+          // Continue to return profile not found instead of throwing
+        }
+      } catch (e) {
+        // Continue to return profile not found instead of throwing
+      }
+
+      return const Right(null);
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get endurance profile. Please try again.',
+        'get_endurance_profile_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<EnduranceProfileEntity>>> getEnduranceProfiles(
+      String userId) async {
+    try {
+      // Try local data source first for offline-first approach
+      final localResults = await localDataSource.getEnduranceProfiles(userId);
+      if (localResults.isNotEmpty) {
+        return Right(localResults.map((model) => model.toEntity()).toList());
+      }
+
+      // If no local results, try remote data source
+      try {
+        final remoteResults = await remoteDataSource.getEnduranceProfiles(userId);
+        // Store in local database for future use
+        for (final profile in remoteResults) {
+          await _upsertEnduranceProfileLocally(profile);
+        }
+        return Right(remoteResults.map((model) => model.toEntity()).toList());
+      } on NetworkFailure {
+        // Return empty list if network fails but local is empty
+        return const Right([]);
+      } catch (e) {
+        // Return empty list if remote fails but local is empty
+        return const Right([]);
+      }
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get endurance profiles. Please try again.',
+        'get_endurance_profiles_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, EnduranceProfileEntity>> updateEnduranceProfile(
+      EnduranceProfileEntity profile, String userId) async {
+    try {
+      final model = EnduranceProfileModelX.fromEntity(profile, userId);
+      // Use local data source for offline-first approach
+      // PowerSync will handle syncing to remote automatically
+      final result = await localDataSource.updateEnduranceProfile(model);
+      return Right(result.toEntity());
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to update endurance profile. Please try again.',
+        'update_endurance_profile_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteEnduranceProfile(String profileId) async {
+    try {
+      // Use local data source for offline-first approach
+      // PowerSync will handle syncing to remote automatically
+      await localDataSource.deleteEnduranceProfile(profileId);
+      return const Right(null);
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to delete endurance profile. Please try again.',
+        'delete_endurance_profile_failed',
+      ));
+    }
+  }
+
+  @override
+  Stream<List<EnduranceProfileEntity>> watchEnduranceProfiles(String userId) {
+    return localDataSource
+        .watchEnduranceProfiles(userId)
+        .map((models) => models.map((model) => model.toEntity()).toList());
+  }
+
+  /// Upsert endurance profile locally to avoid conflicts when syncing from remote
+  Future<void> _upsertEnduranceProfileLocally(EnduranceProfileModel profile) async {
+    try {
+      // Check if profile already exists locally
+      final existing = await localDataSource.getEnduranceProfile(profile.id);
+
+      if (existing != null) {
+        // Profile exists, update it
+        await localDataSource.updateEnduranceProfile(profile);
+      } else {
+        // Profile doesn't exist, create it with the remote ID to avoid conflicts
+        await localDataSource.createEnduranceProfileWithId(profile);
+      }
+    } catch (e) {
+      // Don't throw, as this is a local caching operation
+    }
+  }
+}

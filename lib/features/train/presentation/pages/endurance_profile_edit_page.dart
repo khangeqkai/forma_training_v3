@@ -4,7 +4,9 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/widgets/standardized_save_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
+import '../controllers/endurance_profile_controller.dart';
 import '../widgets/sets_and_reps_section.dart';
 import '../widgets/duration_section.dart';
 import '../widgets/power_percentage_section.dart';
@@ -13,10 +15,12 @@ import '../widgets/profile_text_field.dart';
 
 class EnduranceProfileEditPage extends ConsumerStatefulWidget {
   final EnduranceProfileEntity profile;
+  final bool isNewProfile;
 
   const EnduranceProfileEditPage({
     super.key,
     required this.profile,
+    this.isNewProfile = false,
   });
 
   @override
@@ -77,7 +81,10 @@ class _EnduranceProfileEditPageState
   }
 
 
-  void _saveProfile() {
+  Future<void> _saveProfile() async {
+    final authState = ref.read(authControllerProvider);
+    if (authState.user == null) return;
+
     final updatedProfile = widget.profile.copyWith(
       name: _nameController.text.trim(),
       maxPowerPercentage: _maxPowerPercentage,
@@ -91,8 +98,36 @@ class _EnduranceProfileEditPageState
       targetHands: _selectedTargetHands,
     );
 
-    // TODO: Save the profile to storage/state management
-    Navigator.of(context).pop(updatedProfile);
+    // Save the profile to database - create if new, update if existing
+    final success = widget.isNewProfile
+        ? await ref.read(enduranceProfileControllerProvider.notifier)
+            .createProfile(
+              userId: authState.user!.id,
+              profile: updatedProfile,
+            )
+        : await ref.read(enduranceProfileControllerProvider.notifier)
+            .updateProfile(
+              userId: authState.user!.id,
+              profile: updatedProfile,
+            );
+
+    if (success && mounted) {
+      Navigator.of(context).pop(updatedProfile);
+    } else if (mounted) {
+      // Show error message
+      final profileState = ref.read(enduranceProfileControllerProvider);
+      if (profileState.error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              profileState.error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          ),
+        );
+      }
+    }
   }
 
   @override
