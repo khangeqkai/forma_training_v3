@@ -3,8 +3,8 @@ import '../../core/ble_constants.dart';
 
 class TrainingDataProcessor {
   // Voltage state tracking for alternating channels
-  double _leftVoltage = 1.5;
-  double _rightVoltage = 1.5;
+  double _leftVoltage = 1.55;
+  double _rightVoltage = 1.55;
   int _leftTimestamp = 0;
   int _rightTimestamp = 0;
 
@@ -40,7 +40,7 @@ class TrainingDataProcessor {
       // Step 5: Extract Voltage (8 bits)
       final encodedVoltage = data[2]; // Full byte
       final normalized = encodedVoltage / 255.0;
-      final actualVoltage = 1.5 + (normalized * 0.3);
+      final actualVoltage = 1.55 + (normalized * 0.3);
       
       // Update voltage state tracking
       if (isRightChannel) {

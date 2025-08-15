@@ -72,7 +72,7 @@ Examples:
 
 ### Voltage Encoding  
 ```
-Input Range: 1.5V to 1.8V (Hall sensor operating range)
+Input Range: 1.55V to 1.85V (Hall sensor operating range)
 Resolution: 1.2mV (0.0012V)
 Encoding: encoded = ((voltage - 1.5) ÷ 0.3) × 255
 Decoding: voltage = 1.5 + ((encoded ÷ 255) × 0.3)
