@@ -7,6 +7,7 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
+import '../../../train/presentation/pages/endurance_profile_page.dart';
 
 class TrainingsPage extends ConsumerWidget {
   const TrainingsPage({super.key});
@@ -103,7 +104,7 @@ class TrainingsPage extends ConsumerWidget {
                             height: ResponsiveUtils.responsiveSpacing(
                                 context, AppSpacing.md)),
 
-                        // Endurance card (coming soon)
+                        // Endurance card
                         _buildTrainingCard(
                           context: context,
                           ref: ref,
@@ -111,7 +112,7 @@ class TrainingsPage extends ConsumerWidget {
                           description: AppStrings.enduranceDescription,
                           icon: Icons.timer,
                           onTap: () => _handleEnduranceSelection(context, ref),
-                          isComingSoon: true,
+                          isComingSoon: false,
                         ),
 
                         const Spacer(),
@@ -317,23 +318,12 @@ class TrainingsPage extends ConsumerWidget {
   }
 
   void _handleEnduranceSelection(BuildContext context, WidgetRef ref) {
-    final deviceState = ref.read(deviceControllerProvider);
-    final isConnected = deviceState.connectedDevices.isNotEmpty;
-
-    if (!isConnected) {
-      // Show device pairing dialog if not connected
-      showDialog(
-        context: context,
-        builder: (BuildContext context) => const DevicePairingDialog(),
-      );
-    } else {
-      // Navigate to training session if connected
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const TrainingSessionPage(trainingType: 'endurance'),
-        ),
-      );
-    }
+    // Navigate to endurance profile page
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const EnduranceProfilePage(),
+      ),
+    );
   }
 }
