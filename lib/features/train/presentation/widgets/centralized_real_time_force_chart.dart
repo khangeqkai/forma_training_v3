@@ -127,31 +127,41 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       });
     }
 
+    // Calculate the space needed for the kg display
+    final availableHeight = MediaQuery.of(context).size.height -
+        MediaQuery.of(context).padding.top -
+        MediaQuery.of(context).padding.bottom;
+    final kgDisplayTop = availableHeight / 3;
+    // Kg container is approximately 80-90px tall, add 16px spacing below it
+    const kgContainerHeight = 90.0;
+    final chartTopPadding = kgDisplayTop + kgContainerHeight + 16.0;
+
     return Stack(
       children: [
-        // Chart positioned to fill the available space
-        Positioned.fill(
+        // Chart positioned below the kg display area
+        Positioned(
+          top: chartTopPadding,
+          left: 0,
+          right: 0,
+          bottom: 0,
           child: Padding(
             padding: MobileAlignmentUtils.getChartPadding(context),
-            child: AspectRatio(
-              aspectRatio: MobileAlignmentUtils.getChartAspectRatio(context),
-              child: trainingState.isTrainingActive
-                  ? LineChart(
-                      _createChartData(),
-                      duration: Duration.zero, // Disable animations for real-time data
-                    )
-                  : Center(
-                      child: Text(
-                        'Start training to see live data',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.6),
-                            ),
-                      ),
+            child: trainingState.isTrainingActive
+                ? LineChart(
+                    _createChartData(),
+                    duration: const Duration(milliseconds: 100), // Smooth transition for scale changes
+                  )
+                : Center(
+                    child: Text(
+                      'Start training to see live data',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.6),
+                          ),
                     ),
-            ),
+                  ),
           ),
         ),
 
@@ -169,6 +179,26 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   }
 
   LineChartData _createChartData() {
+    // Calculate dynamic max Y value based on actual data
+    double maxDataValue = 20.0; // Start with minimum 20kg scale
+    if (_chartData.isNotEmpty) {
+      for (final spot in _chartData) {
+        if (spot.y > maxDataValue) {
+          maxDataValue = spot.y;
+        }
+      }
+    }
+    
+    // Add 10% buffer to prevent chart from hitting the top edge
+    final bufferedMaxValue = maxDataValue * 1.1;
+    
+    // Round up to nearest 20kg increment
+    // For example: 23kg -> 40kg, 41kg -> 60kg, 65kg -> 80kg
+    final scaledMaxY = ((bufferedMaxValue / 20.0).ceil() * 20.0).toDouble();
+    
+    // Ensure minimum scale of 20kg
+    final chartMaxY = scaledMaxY < 20.0 ? 20.0 : scaledMaxY;
+    
     return LineChartData(
       gridData: const FlGridData(
         show: false, // Remove all grid lines
@@ -188,7 +218,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         LineChartBarData(
           spots: _chartData,
           isCurved: true,
-          curveSmoothness: 0.4,
+          curveSmoothness: 0.65, // Increased from 0.4 for smoother curves
+          preventCurveOverShooting: true, // Prevent curve from going above/below actual data points
           color: Theme.of(context).colorScheme.primary,
           barWidth: 3.0,
           dotData: const FlDotData(show: false),
@@ -205,11 +236,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           ),
         ),
       ],
-      // Performance optimization: provide known axis ranges for 60-point window
+      // Dynamic Y-axis scaling in 20kg increments
       minX: 0.0,
       maxX: 59.0, // Fixed window of 60 data points (0-59)
       minY: 0,
-      maxY: 100,
+      maxY: chartMaxY,
       lineTouchData: LineTouchData(
         enabled: true,
         touchTooltipData: LineTouchTooltipData(

@@ -120,7 +120,7 @@ class BleConstants {
   static const int trainingDataLength =
       6; // IEEE 754 float (4 bytes) + gesture state (1 byte) + hall sensor state (1 byte)
   static const double trainingDataMinValue = 0.0;
-  static const double trainingDataMaxValue = 150.0;
+  static const double trainingDataMaxValue = 5000.0; // Increased for UI load testing with 25x multiplier
   static const int trainingDataFrequency = 60; // Hz (per ble_characteristics.md spec)
 
   /// Training session limits
