@@ -132,8 +132,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         MediaQuery.of(context).padding.top -
         MediaQuery.of(context).padding.bottom;
     final kgDisplayTop = availableHeight / 3;
-    // Kg container is approximately 80-90px tall, add 16px spacing below it
-    const kgContainerHeight = 90.0;
+    // Kg container is approximately 60-70px tall, add 16px spacing below it
+    const kgContainerHeight = 70.0;
     final chartTopPadding = kgDisplayTop + kgContainerHeight + 16.0;
 
     return Stack(
@@ -189,11 +189,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       }
     }
     
-    // Add 10% buffer to prevent chart from hitting the top edge
-    final bufferedMaxValue = maxDataValue * 1.1;
+    // Add small fixed buffer (2kg) to prevent line from touching the very top
+    final bufferedMaxValue = maxDataValue + 2.0;
     
     // Round up to nearest 20kg increment
-    // For example: 23kg -> 40kg, 41kg -> 60kg, 65kg -> 80kg
+    // For example: 18kg -> 20kg, 22kg -> 40kg, 42kg -> 60kg
     final scaledMaxY = ((bufferedMaxValue / 20.0).ceil() * 20.0).toDouble();
     
     // Ensure minimum scale of 20kg
