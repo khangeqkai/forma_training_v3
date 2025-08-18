@@ -9,6 +9,8 @@ import '../../domain/services/training_session_controller.dart';
 import '../../domain/services/training_ui_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../train/data/services/high_frequency_data_collection_service_v2.dart';
+import '../../../train/presentation/controllers/endurance_profile_controller.dart';
+import '../../../train/domain/entities/endurance_profile_entity.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -95,7 +97,73 @@ class TrainingModeController extends _$TrainingModeController {
 
       // Send start command and create session
       await _bleManager.sendStartCommand();
-      final session = _sessionController.createSession(deviceId, correlationId);
+      var session = _sessionController.createSession(deviceId, correlationId);
+      
+      // Initialize endurance session progress if training type is endurance
+      if (trainingType == 'endurance') {
+        final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+        final selectedProfile = enduranceProfileState.selectedProfile;
+        
+        if (selectedProfile != null) {
+          // Get reps for the first set
+          final firstSetReps = selectedProfile.setsConfig.isNotEmpty 
+              ? selectedProfile.setsConfig.first.reps 
+              : 12;
+          
+          // Initialize progress for hands based on target hands configuration
+          int leftCurrentSet, leftCurrentRep, leftTotalSets, leftTotalRepsInCurrentSet;
+          int rightCurrentSet, rightCurrentRep, rightTotalSets, rightTotalRepsInCurrentSet;
+          
+          switch (selectedProfile.targetHands) {
+            case TargetHands.left:
+              // Only left hand is active
+              leftCurrentSet = 1;
+              leftCurrentRep = 1;
+              leftTotalSets = selectedProfile.sets;
+              leftTotalRepsInCurrentSet = firstSetReps;
+              // Right hand inactive
+              rightCurrentSet = 0;
+              rightCurrentRep = 0;
+              rightTotalSets = 0;
+              rightTotalRepsInCurrentSet = 0;
+              break;
+            case TargetHands.right:
+              // Only right hand is active
+              rightCurrentSet = 1;
+              rightCurrentRep = 1;
+              rightTotalSets = selectedProfile.sets;
+              rightTotalRepsInCurrentSet = firstSetReps;
+              // Left hand inactive
+              leftCurrentSet = 0;
+              leftCurrentRep = 0;
+              leftTotalSets = 0;
+              leftTotalRepsInCurrentSet = 0;
+              break;
+            case TargetHands.both:
+              // Both hands are active with same progress
+              leftCurrentSet = 1;
+              leftCurrentRep = 1;
+              leftTotalSets = selectedProfile.sets;
+              leftTotalRepsInCurrentSet = firstSetReps;
+              rightCurrentSet = 1;
+              rightCurrentRep = 1;
+              rightTotalSets = selectedProfile.sets;
+              rightTotalRepsInCurrentSet = firstSetReps;
+              break;
+          }
+          
+          session = session.copyWith(
+            leftCurrentSet: leftCurrentSet,
+            leftCurrentRep: leftCurrentRep,
+            leftTotalSets: leftTotalSets,
+            leftTotalRepsInCurrentSet: leftTotalRepsInCurrentSet,
+            rightCurrentSet: rightCurrentSet,
+            rightCurrentRep: rightCurrentRep,
+            rightTotalSets: rightTotalSets,
+            rightTotalRepsInCurrentSet: rightTotalRepsInCurrentSet,
+          );
+        }
+      }
 
       // Enable notifications (chart buffer now updates in real-time in _handleTrainingData)
       await _bleManager.enableDataStreamNotifications(_handleTrainingData);

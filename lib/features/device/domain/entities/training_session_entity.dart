@@ -31,6 +31,15 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(1.5) double currentRightVoltage,
     @Default(false) bool hallTriggered,
     String? errorMessage,
+    // Endurance session progress tracking - separate for each hand
+    @Default(1) int leftCurrentSet,
+    @Default(1) int leftCurrentRep,
+    @Default(0) int leftTotalSets,
+    @Default(0) int leftTotalRepsInCurrentSet,
+    @Default(1) int rightCurrentSet,
+    @Default(1) int rightCurrentRep,
+    @Default(0) int rightTotalSets,
+    @Default(0) int rightTotalRepsInCurrentSet,
   }) = _TrainingSessionEntity;
 }
 
