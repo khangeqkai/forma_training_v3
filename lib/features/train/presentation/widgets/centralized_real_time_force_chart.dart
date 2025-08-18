@@ -3,10 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/usecases/process_chart_data_usecase.dart';
+import '../../domain/services/endurance_target_calculation_service.dart';
+import '../../domain/services/max_pull_data_service.dart';
+import '../controllers/endurance_profile_controller.dart';
+import '../providers/max_pull_data_provider.dart';
 import 'training_display_widget.dart';
 
 /// Real-time force chart using the centralized training display system
@@ -34,6 +39,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   double _lastChartValue = 0.0;
   List<double> _lastChartData = [];
   DateTime? _lastChartUpdateTime;
+
+  // Endurance target calculation service
+  final EnduranceTargetCalculationService _enduranceTargetService = 
+      EnduranceTargetCalculationService();
 
   // State tracking for threshold effect
   bool _hasReachedThreshold = false;
@@ -132,14 +141,27 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       });
     }
 
-    // Calculate the space needed for the kg display
+    // Calculate chart positioning to stay underneath KG display
+    // The TrainingDisplayWidget positions itself at availableHeight / 3
     final availableHeight = MediaQuery.of(context).size.height -
         MediaQuery.of(context).padding.top -
         MediaQuery.of(context).padding.bottom;
     final kgDisplayTop = availableHeight / 3;
-    // Kg container is approximately 60-70px tall, add 16px spacing below it
-    const kgContainerHeight = 70.0;
-    final chartTopPadding = kgDisplayTop + kgContainerHeight + 16.0;
+    
+    // Account for TrainingDisplayWidget's transform offset (-35px scaled)
+    final kgDisplayTransformOffset = -35 * ResponsiveUtils.responsiveFontScale(context);
+    final actualKgDisplayTop = kgDisplayTop + kgDisplayTransformOffset;
+    
+    // Account for container padding (16px vertical * 2) and font size
+    final kgDisplayVerticalPadding = ResponsiveUtils.responsiveSpacing(context, 16.0) * 2;
+    final kgDisplayFontSize = 70 * ResponsiveUtils.responsiveFontScale(context);
+    
+    // Calculate total height of KG display area
+    final kgDisplayTotalHeight = kgDisplayVerticalPadding + kgDisplayFontSize;
+    
+    // Position chart below KG display with additional spacing
+    final chartTopPadding = actualKgDisplayTop + kgDisplayTotalHeight + 
+        ResponsiveUtils.responsiveSpacing(context, 16.0);
 
     return Stack(
       children: [
@@ -149,13 +171,14 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           left: 0,
           right: 0,
           bottom: 0,
-          child: Padding(
-            padding: MobileAlignmentUtils.getChartPadding(context),
-            child: trainingState.isTrainingActive
-                ? LineChart(
-                    _createChartData(),
-                    duration: const Duration(milliseconds: 100), // Smooth transition for scale changes
-                  )
+          child: ClipRect( // Ensure chart doesn't draw outside its bounds
+            child: Padding(
+              padding: MobileAlignmentUtils.getChartPadding(context),
+              child: trainingState.isTrainingActive
+                  ? LineChart(
+                      _createChartData(),
+                      duration: const Duration(milliseconds: 100), // Smooth transition for scale changes
+                    )
                 : Center(
                     child: Text(
                       'Start training to see live data',
@@ -167,6 +190,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                           ),
                     ),
                   ),
+            ),
           ),
         ),
 
@@ -185,25 +209,42 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   }
 
   LineChartData _createChartData() {
-    // Calculate dynamic max Y value based on actual data
-    double maxDataValue = 20.0; // Start with minimum 20kg scale
-    if (_chartData.isNotEmpty) {
-      for (final spot in _chartData) {
-        if (spot.y > maxDataValue) {
-          maxDataValue = spot.y;
-        }
-      }
+    final trainingState = ref.read(trainingModeControllerProvider);
+    
+    // Check if we're in endurance mode and calculate target zones
+    EnduranceChartScale? enduranceScale;
+    if (trainingState.trainingType == 'endurance') {
+      enduranceScale = _calculateEnduranceChartScale();
     }
     
-    // Add small fixed buffer (2kg) to prevent line from touching the very top
-    final bufferedMaxValue = maxDataValue + 2.0;
+    double chartMinY = 0.0;
+    double chartMaxY = 20.0;
     
-    // Round up to nearest 20kg increment
-    // For example: 18kg -> 20kg, 22kg -> 40kg, 42kg -> 60kg
-    final scaledMaxY = ((bufferedMaxValue / 20.0).ceil() * 20.0).toDouble();
-    
-    // Ensure minimum scale of 20kg
-    final chartMaxY = scaledMaxY < 20.0 ? 20.0 : scaledMaxY;
+    if (enduranceScale != null) {
+      // Use endurance-specific scaling
+      chartMinY = enduranceScale.minY;
+      chartMaxY = enduranceScale.maxY;
+    } else {
+      // Original scaling logic for non-endurance modes
+      double maxDataValue = 20.0; // Start with minimum 20kg scale
+      if (_chartData.isNotEmpty) {
+        for (final spot in _chartData) {
+          if (spot.y > maxDataValue) {
+            maxDataValue = spot.y;
+          }
+        }
+      }
+      
+      // Add small fixed buffer (2kg) to prevent line from touching the very top
+      final bufferedMaxValue = maxDataValue + 2.0;
+      
+      // Round up to nearest 20kg increment
+      // For example: 18kg -> 20kg, 22kg -> 40kg, 42kg -> 60kg
+      final scaledMaxY = ((bufferedMaxValue / 20.0).ceil() * 20.0).toDouble();
+      
+      // Ensure minimum scale of 20kg
+      chartMaxY = scaledMaxY < 20.0 ? 20.0 : scaledMaxY;
+    }
     
     return LineChartData(
       gridData: const FlGridData(
@@ -221,6 +262,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         show: false, // Remove chart border/outline
       ),
       lineBarsData: [
+        // Main force line
         LineChartBarData(
           spots: _chartData,
           isCurved: true,
@@ -241,11 +283,13 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             ),
           ),
         ),
+        // Add endurance target zone lines if in endurance mode
+        if (enduranceScale != null) ..._createEnduranceTargetLines(enduranceScale),
       ],
-      // Dynamic Y-axis scaling in 20kg increments
+      // Dynamic Y-axis scaling
       minX: 0.0,
       maxX: 59.0, // Fixed window of 60 data points (0-59)
-      minY: 0,
+      minY: chartMinY,
       maxY: chartMaxY,
       lineTouchData: LineTouchData(
         enabled: true,
@@ -275,5 +319,98 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         ),
       ),
     );
+  }
+
+  /// Calculate endurance chart scale and target zones
+  EnduranceChartScale? _calculateEnduranceChartScale() {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    
+    if (selectedProfile == null || trainingState.currentSession == null) {
+      return null;
+    }
+    
+    // Get current set for target calculation
+    final currentSet = trainingState.currentSession!.leftCurrentSet > 0 
+        ? trainingState.currentSession!.leftCurrentSet 
+        : trainingState.currentSession!.rightCurrentSet;
+    
+    // Watch max pull statistics - this will use cached data or fallback to defaults
+    final maxPullStatsAsync = ref.watch(maxPullStatisticsProvider());
+    
+    // Use default statistics if async data is not available yet
+    final maxPullStats = maxPullStatsAsync.when(
+      data: (stats) => stats,
+      loading: () => MaxPullDataService.getDefaultStatistics(),
+      error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+    );
+    
+    final targetZone = _enduranceTargetService.calculateTargetZone(
+      profile: selectedProfile,
+      currentSet: currentSet,
+      maxPullStats: maxPullStats,
+      specificHand: selectedProfile.targetHands, // Use profile's target hands
+    );
+    
+    if (targetZone == null) {
+      return null;
+    }
+    
+    debugPrint('🎯 [EnduranceChart] Target zone calculated: ${targetZone.toString()}');
+    debugPrint('🎯 [EnduranceChart] Using stats for ${selectedProfile.targetHands}: L=${maxPullStats.leftHandMax?.toStringAsFixed(1)}kg, R=${maxPullStats.rightHandMax?.toStringAsFixed(1)}kg');
+    return _enduranceTargetService.calculateOptimalChartScale(targetZone);
+  }
+
+  /// Create horizontal target lines for endurance mode
+  List<LineChartBarData> _createEnduranceTargetLines(EnduranceChartScale scale) {
+    final targetZone = scale.targetZone;
+    
+    // Clamp target lines within chart bounds to prevent drawing outside
+    final clampedUpperBound = targetZone.upperBound.clamp(scale.minY, scale.maxY);
+    final clampedLowerBound = targetZone.lowerBound.clamp(scale.minY, scale.maxY);
+    final clampedTargetValue = targetZone.targetValue.clamp(scale.minY, scale.maxY);
+    
+    return [
+      // Upper bound line (target + 10%) - only show if within bounds
+      if (clampedUpperBound > scale.minY && clampedUpperBound < scale.maxY)
+        LineChartBarData(
+          spots: [
+            FlSpot(0.0, clampedUpperBound),
+            FlSpot(59.0, clampedUpperBound),
+          ],
+          isCurved: false,
+          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.7),
+          barWidth: 2.0,
+          dotData: const FlDotData(show: false),
+          dashArray: [8, 4], // Dashed line
+        ),
+      // Lower bound line (target - 10%) - only show if within bounds
+      if (clampedLowerBound > scale.minY && clampedLowerBound < scale.maxY)
+        LineChartBarData(
+          spots: [
+            FlSpot(0.0, clampedLowerBound),
+            FlSpot(59.0, clampedLowerBound),
+          ],
+          isCurved: false,
+          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.7),
+          barWidth: 2.0,
+          dotData: const FlDotData(show: false),
+          dashArray: [8, 4], // Dashed line
+        ),
+      // Center target line - only show if within bounds
+      if (clampedTargetValue > scale.minY && clampedTargetValue < scale.maxY)
+        LineChartBarData(
+          spots: [
+            FlSpot(0.0, clampedTargetValue),
+            FlSpot(59.0, clampedTargetValue),
+          ],
+          isCurved: false,
+          color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.8),
+          barWidth: 2.5,
+          dotData: const FlDotData(show: false),
+          dashArray: [12, 6], // Longer dashes for target line
+        ),
+    ];
   }
 }
