@@ -11,6 +11,13 @@ class AppColors {
   /// Used for Max Pull training mode background gradient
   static const Color maxPullGradient = Color(0xFFA4903E);
 
+  /// Endurance target zone colors
+  /// Green color used when current value is within the target zone
+  static const Color enduranceTargetZoneInRange = Color(0x8078F16D);
+  
+  /// Red color used when current value is outside the target zone
+  static const Color enduranceTargetZoneOutOfRange = Color(0x80F95A5A);
+
   // Private constructor to prevent instantiation
   const AppColors._();
 }

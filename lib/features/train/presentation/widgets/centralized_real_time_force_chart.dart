@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/colors.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
@@ -367,12 +368,41 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   /// Create horizontal target lines for endurance mode
   List<LineChartBarData> _createEnduranceTargetLines(EnduranceChartScale scale) {
     final targetZone = scale.targetZone;
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
     
     // Clamp target lines within chart bounds to prevent drawing outside
     final clampedUpperBound = targetZone.upperBound.clamp(scale.minY, scale.maxY);
     final clampedLowerBound = targetZone.lowerBound.clamp(scale.minY, scale.maxY);
     
+    // Determine if current value is within target zone
+    final isInTargetZone = currentValue >= targetZone.lowerBound && currentValue <= targetZone.upperBound;
+    
+    // Use specific colors for target zone feedback
+    final zoneColor = isInTargetZone 
+        ? AppColors.enduranceTargetZoneInRange    // Green when in zone
+        : AppColors.enduranceTargetZoneOutOfRange; // Red when out of zone
+    
     return [
+      // Create target zone background - draw line at upper bound and fill down to lower bound
+      if (clampedLowerBound > scale.minY && clampedUpperBound < scale.maxY)
+        LineChartBarData(
+          spots: [
+            FlSpot(0.0, clampedUpperBound),  // Line at upper bound
+            FlSpot(59.0, clampedUpperBound), // Line at upper bound
+          ],
+          isCurved: false,
+          color: Colors.transparent, // Hide the line itself
+          barWidth: 0.0,
+          dotData: const FlDotData(show: false),
+          belowBarData: BarAreaData(
+            show: true,
+            color: zoneColor,
+            cutOffY: clampedLowerBound,  // Stop filling at lower bound
+            applyCutOffY: true,
+          ),
+        ),
+      
       // Upper bound line (target + 10%) - solid white line
       if (clampedUpperBound > scale.minY && clampedUpperBound < scale.maxY)
         LineChartBarData(
@@ -399,7 +429,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           dotData: const FlDotData(show: false),
           // No dashArray = solid line
         ),
-      // Center target line removed - no middle line
     ];
   }
 }
