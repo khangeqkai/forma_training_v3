@@ -6,10 +6,13 @@ import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/widgets/standardized_add_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../widgets/endurance_profile_selector.dart';
 import 'endurance_profile_edit_page.dart';
+import 'training_session_page.dart';
 
 class EnduranceProfilePage extends ConsumerStatefulWidget {
   const EnduranceProfilePage({super.key});
@@ -169,6 +172,27 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     }
   }
 
+  void _handleStartTraining() {
+    final deviceState = ref.read(deviceControllerProvider);
+    final isConnected = deviceState.connectedDevices.isNotEmpty;
+
+    if (!isConnected) {
+      // Show device pairing dialog if not connected
+      showDialog(
+        context: context,
+        builder: (BuildContext context) => const DevicePairingDialog(),
+      );
+    } else {
+      // Navigate to training session if connected
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const TrainingSessionPage(trainingType: 'endurance'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(enduranceProfileControllerProvider);
@@ -250,9 +274,7 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                             profileState.isLoading 
                               ? const Center(child: CircularProgressIndicator())
                               : EnduranceProfileSelector(
-                                  onTap: () {
-                                    // TODO: Navigate to endurance training session
-                                  },
+                                  onTap: _handleStartTraining,
                                   onEdit: _handleEdit,
                                   onDelete: _handleDelete,
                                 ),
