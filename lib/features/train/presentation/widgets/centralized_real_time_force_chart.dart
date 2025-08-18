@@ -201,7 +201,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             currentValue: currentValue,
             maxValue: trainingState.trainingType == 'max_pull' 
                 ? (trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue)
-                : null, // Only show max value for max_pull mode
+                : null, // No max value for endurance mode
             hasReachedThreshold: _hasReachedThreshold,
           ),
       ],
@@ -359,7 +359,9 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     
     debugPrint('🎯 [EnduranceChart] Target zone calculated: ${targetZone.toString()}');
     debugPrint('🎯 [EnduranceChart] Using stats for ${selectedProfile.targetHands}: L=${maxPullStats.leftHandMax?.toStringAsFixed(1)}kg, R=${maxPullStats.rightHandMax?.toStringAsFixed(1)}kg');
-    return _enduranceTargetService.calculateOptimalChartScale(targetZone);
+    final scale = _enduranceTargetService.calculateOptimalChartScale(targetZone);
+    debugPrint('🎯 [EnduranceChart] Chart scale: minY=${scale.minY.toStringAsFixed(1)}kg, maxY=${scale.maxY.toStringAsFixed(1)}kg');
+    return scale;
   }
 
   /// Create horizontal target lines for endurance mode
@@ -369,10 +371,9 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     // Clamp target lines within chart bounds to prevent drawing outside
     final clampedUpperBound = targetZone.upperBound.clamp(scale.minY, scale.maxY);
     final clampedLowerBound = targetZone.lowerBound.clamp(scale.minY, scale.maxY);
-    final clampedTargetValue = targetZone.targetValue.clamp(scale.minY, scale.maxY);
     
     return [
-      // Upper bound line (target + 10%) - only show if within bounds
+      // Upper bound line (target + 10%) - solid white line
       if (clampedUpperBound > scale.minY && clampedUpperBound < scale.maxY)
         LineChartBarData(
           spots: [
@@ -380,12 +381,12 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             FlSpot(59.0, clampedUpperBound),
           ],
           isCurved: false,
-          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.7),
+          color: Theme.of(context).colorScheme.onInverseSurface,
           barWidth: 2.0,
           dotData: const FlDotData(show: false),
-          dashArray: [8, 4], // Dashed line
+          // No dashArray = solid line
         ),
-      // Lower bound line (target - 10%) - only show if within bounds
+      // Lower bound line (target - 10%) - solid white line
       if (clampedLowerBound > scale.minY && clampedLowerBound < scale.maxY)
         LineChartBarData(
           spots: [
@@ -393,24 +394,12 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             FlSpot(59.0, clampedLowerBound),
           ],
           isCurved: false,
-          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.7),
+          color: Theme.of(context).colorScheme.onInverseSurface,
           barWidth: 2.0,
           dotData: const FlDotData(show: false),
-          dashArray: [8, 4], // Dashed line
+          // No dashArray = solid line
         ),
-      // Center target line - only show if within bounds
-      if (clampedTargetValue > scale.minY && clampedTargetValue < scale.maxY)
-        LineChartBarData(
-          spots: [
-            FlSpot(0.0, clampedTargetValue),
-            FlSpot(59.0, clampedTargetValue),
-          ],
-          isCurved: false,
-          color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.8),
-          barWidth: 2.5,
-          dotData: const FlDotData(show: false),
-          dashArray: [12, 6], // Longer dashes for target line
-        ),
+      // Center target line removed - no middle line
     ];
   }
 }
