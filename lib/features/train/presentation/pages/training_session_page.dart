@@ -13,6 +13,7 @@ import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
+import '../widgets/endurance_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../widgets/endurance_training_display_widget.dart';
 import '../utils/training_session_utils.dart';
@@ -412,9 +413,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             );
           },
         ),
-        // Show hand indicators after threshold (like max pull)
+        // Show endurance hand indicators after threshold
         if (_hasReachedThreshold) ...[
-          MaxPullHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
+          EnduranceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
           MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
         ],
       ],
