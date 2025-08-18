@@ -22,7 +22,7 @@ class ProfileTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(
               context, AppBorderRadius.medium),

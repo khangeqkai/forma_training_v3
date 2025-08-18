@@ -48,7 +48,7 @@ class DurationSection extends StatelessWidget {
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         Container(
           decoration: BoxDecoration(
-            color: Colors.transparent,
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
                   context, AppBorderRadius.medium),
@@ -96,16 +96,6 @@ class DurationSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                fontWeight: FontWeight.w400,
-              ),
-        ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -129,10 +119,7 @@ class DurationSection extends StatelessWidget {
                     angle: -1.5708, // -90 degrees to point left
                     child: Icon(
                       Icons.change_history,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.5),
+                      color: Theme.of(context).colorScheme.primary,
                       size: ResponsiveUtils.responsiveIconSize(context, 20),
                     ),
                   ),
@@ -143,15 +130,26 @@ class DurationSection extends StatelessWidget {
             SizedBox(
               width: ResponsiveUtils.responsiveSpacing(context, 80),
               child: Center(
-                child: Text(
-                  value.toString(),
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize:
-                            60 * ResponsiveUtils.responsiveFontScale(context),
-                        fontWeight: FontWeight.w500,
-                        height: 1.0,
-                      ),
+                child: Column(
+                  children: [
+                    Text(
+                      value.toString(),
+                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: 64 * ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w500,
+                            height: 1.0,
+                            fontFamily: 'Poppins',
+                          ),
+                    ),
+                    Text(
+                      label.toLowerCase(),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                            fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -175,10 +173,7 @@ class DurationSection extends StatelessWidget {
                     angle: 1.5708, // 90 degrees to point right
                     child: Icon(
                       Icons.change_history,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.5),
+                      color: Theme.of(context).colorScheme.primary,
                       size: ResponsiveUtils.responsiveIconSize(context, 20),
                     ),
                   ),
