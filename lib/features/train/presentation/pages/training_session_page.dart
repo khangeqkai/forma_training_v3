@@ -16,6 +16,7 @@ import '../widgets/max_pull_hand_indicators_widget.dart';
 import '../widgets/endurance_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../widgets/endurance_training_display_widget.dart';
+import '../widgets/endurance_effort_display_widget.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
@@ -416,7 +417,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         // Show endurance hand indicators after threshold
         if (_hasReachedThreshold) ...[
           EnduranceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
-          MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
+          EnduranceEffortDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
         ],
       ],
     );
