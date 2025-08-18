@@ -30,8 +30,6 @@ class EnduranceProfileModel with _$EnduranceProfileModel {
 extension EnduranceProfileModelX on EnduranceProfileModel {
   EnduranceProfileEntity toEntity() {
     final parsedSetsConfig = _jsonToSetsConfig(setsConfigJson);
-    print('DEBUG: toEntity() - setsConfigJson: "$setsConfigJson"');
-    print('DEBUG: toEntity() - parsed setsConfig: $parsedSetsConfig');
     
     final entity = EnduranceProfileEntity(
       id: id,
@@ -46,7 +44,6 @@ extension EnduranceProfileModelX on EnduranceProfileModel {
       isDefault: isDefault,
     );
     
-    print('DEBUG: toEntity() - final entity sets: ${entity.sets}');
     return entity;
   }
 
@@ -120,20 +117,16 @@ extension EnduranceProfileModelX on EnduranceProfileModel {
   }
 
   static List<SetConfig> _jsonToSetsConfig(String json) {
-    print('DEBUG: _jsonToSetsConfig called with: "$json"');
     try {
       // Handle empty or null JSON
       if (json.isEmpty || json == '[]') {
-        print('DEBUG: JSON is empty, returning default sets config');
         return [const SetConfig(reps: 12, power: 40), const SetConfig(reps: 12, power: 40)];
       }
       final List<dynamic> decoded = jsonDecode(json);
       final result = decoded.map((item) => SetConfig.fromJson(item as Map<String, dynamic>)).toList();
-      print('DEBUG: Successfully parsed sets config JSON to: $result');
       return result;
     } catch (e) {
-      // Log the error and return fallback
-      print('ERROR: Failed to parse setsConfig JSON: "$json", Error: $e');
+      // Return fallback configuration on error
       return [const SetConfig(reps: 12, power: 40), const SetConfig(reps: 12, power: 40)];
     }
   }

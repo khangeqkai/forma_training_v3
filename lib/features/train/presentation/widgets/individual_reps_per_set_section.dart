@@ -39,7 +39,6 @@ class IndividualRepsPerSetSection extends StatelessWidget {
   Widget build(BuildContext context) {
     // Ensure we have the right number of reps entries
     List<int> currentReps = List<int>.from(repsPerSet);
-    print('DEBUG IndividualRepsPerSetSection: repsPerSet=$repsPerSet, sets=$sets, currentReps=$currentReps');
     while (currentReps.length < sets) {
       // Use the last available reps value, or 12 if list is empty  
       final defaultReps = currentReps.isNotEmpty ? currentReps.last : 12;

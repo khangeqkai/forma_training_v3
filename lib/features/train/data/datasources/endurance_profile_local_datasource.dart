@@ -45,7 +45,6 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
       final createdProfile = EnduranceProfileModelLocalX.fromRow(results.first);
       return createdProfile;
     } catch (e) {
-      print('ERROR: Create endurance profile failed: $e');
       throw DatabaseFailure('Failed to create endurance profile: $e',
           'create_endurance_profile_failed');
     }

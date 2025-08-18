@@ -38,10 +38,6 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           );
         },
         (profiles) {
-          print('DEBUG: loadProfiles - loaded ${profiles.length} profiles from database');
-          for (final profile in profiles) {
-            print('DEBUG: - Profile: id=${profile.id}, name=${profile.name}, isDefault=${profile.isDefault}, repsPerSet=${profile.repsPerSet}');
-          }
           
           // Always ensure default profile is included in the list
           final allProfiles = <EnduranceProfileEntity>[];
@@ -60,7 +56,6 @@ class EnduranceProfileController extends _$EnduranceProfileController {
             selected = customProfiles.isNotEmpty 
                 ? customProfiles.first 
                 : EnduranceProfileEntity.defaultProfile;
-            print('DEBUG: No profile selected, chose: id=${selected.id}, name=${selected.name}, repsPerSet=${selected.repsPerSet}');
           }
           // If selected profile is not in the list anymore, select default
           else if (!allProfiles.any((p) => p.id == selected!.id)) {
