@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/services/max_pull_data_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
 import 'max_pull_session_providers.dart';
@@ -8,7 +9,7 @@ part 'max_pull_data_provider.g.dart';
 
 /// Provider for max pull data service
 @riverpod
-MaxPullDataService maxPullDataService(MaxPullDataServiceRef ref) {
+MaxPullDataService maxPullDataService(Ref ref) {
   final repository = ref.watch(maxPullSessionRepositoryProvider);
   return MaxPullDataService(repository);
 }
@@ -16,7 +17,7 @@ MaxPullDataService maxPullDataService(MaxPullDataServiceRef ref) {
 /// Provider for max pull statistics
 @riverpod
 Future<MaxPullStatistics> maxPullStatistics(
-  MaxPullStatisticsRef ref, {
+  Ref ref, {
   int? lookbackDays,
 }) async {
   final authState = ref.watch(authControllerProvider);
@@ -44,7 +45,7 @@ Future<MaxPullStatistics> maxPullStatistics(
 
 /// Provider for today's max pull specifically
 @riverpod  
-Future<double?> todaysMaxPull(TodaysMaxPullRef ref) async {
+Future<double?> todaysMaxPull(Ref ref) async {
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
   
@@ -61,7 +62,7 @@ Future<double?> todaysMaxPull(TodaysMaxPullRef ref) async {
 
 /// Provider to check if user has max pull data
 @riverpod
-Future<bool> hasMaxPullData(HasMaxPullDataRef ref) async {
+Future<bool> hasMaxPullData(Ref ref) async {
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
   

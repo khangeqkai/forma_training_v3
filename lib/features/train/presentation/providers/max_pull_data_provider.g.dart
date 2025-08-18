@@ -7,7 +7,7 @@ part of 'max_pull_data_provider.dart';
 // **************************************************************************
 
 String _$maxPullDataServiceHash() =>
-    r'71f7d7d311888949dd5c198bc0498ae56b7e7128';
+    r'389acf757eb19feb399de26b5d8a8e2ed542d04d';
 
 /// Provider for max pull data service
 ///
@@ -27,7 +27,7 @@ final maxPullDataServiceProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef MaxPullDataServiceRef = AutoDisposeProviderRef<MaxPullDataService>;
-String _$maxPullStatisticsHash() => r'506201939061aa10e4536ae8153655299aac53c0';
+String _$maxPullStatisticsHash() => r'e451573c352e8f3f18c601d317ab839c8aea38bf';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -193,7 +193,7 @@ class _MaxPullStatisticsProviderElement
   int? get lookbackDays => (origin as MaxPullStatisticsProvider).lookbackDays;
 }
 
-String _$todaysMaxPullHash() => r'7a969587e83a27dcf592d80a8de27a50a47c1377';
+String _$todaysMaxPullHash() => r'5a35bf6c55a1d21b9c3d3842cdcfd74753bef4ac';
 
 /// Provider for today's max pull specifically
 ///
@@ -212,7 +212,7 @@ final todaysMaxPullProvider = AutoDisposeFutureProvider<double?>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef TodaysMaxPullRef = AutoDisposeFutureProviderRef<double?>;
-String _$hasMaxPullDataHash() => r'79d2c826f429cb5e9d6d056d5d2a8d2e64b91d00';
+String _$hasMaxPullDataHash() => r'79871a1975905b10d9dac1883548b989cb7130ee';
 
 /// Provider to check if user has max pull data
 ///
