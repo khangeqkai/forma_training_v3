@@ -6,16 +6,28 @@ part of 'endurance_profile_entity.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+_$SetConfigImpl _$$SetConfigImplFromJson(Map<String, dynamic> json) =>
+    _$SetConfigImpl(
+      reps: (json['reps'] as num).toInt(),
+      power: (json['power'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$$SetConfigImplToJson(_$SetConfigImpl instance) =>
+    <String, dynamic>{
+      'reps': instance.reps,
+      'power': instance.power,
+    };
+
 _$EnduranceProfileEntityImpl _$$EnduranceProfileEntityImplFromJson(
         Map<String, dynamic> json) =>
     _$EnduranceProfileEntityImpl(
       id: json['id'] as String,
       name: json['name'] as String,
-      maxPowerPercentage: (json['maxPowerPercentage'] as num).toInt(),
       workDurationSeconds: (json['workDurationSeconds'] as num).toInt(),
       restDurationSeconds: (json['restDurationSeconds'] as num).toInt(),
-      reps: (json['reps'] as num).toInt(),
-      sets: (json['sets'] as num).toInt(),
+      setsConfig: (json['setsConfig'] as List<dynamic>)
+          .map((e) => SetConfig.fromJson(e as Map<String, dynamic>))
+          .toList(),
       restBetweenSetsSeconds:
           (json['restBetweenSetsSeconds'] as num?)?.toInt() ?? 300,
       targetHands:
@@ -32,11 +44,9 @@ Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'maxPowerPercentage': instance.maxPowerPercentage,
       'workDurationSeconds': instance.workDurationSeconds,
       'restDurationSeconds': instance.restDurationSeconds,
-      'reps': instance.reps,
-      'sets': instance.sets,
+      'setsConfig': instance.setsConfig,
       'restBetweenSetsSeconds': instance.restBetweenSetsSeconds,
       'targetHands': _$TargetHandsEnumMap[instance.targetHands]!,
       'powerMode': _$PowerModeEnumMap[instance.powerMode]!,

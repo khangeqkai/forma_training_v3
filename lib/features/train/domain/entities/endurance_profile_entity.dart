@@ -3,6 +3,17 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'endurance_profile_entity.freezed.dart';
 part 'endurance_profile_entity.g.dart';
 
+@freezed
+class SetConfig with _$SetConfig {
+  const factory SetConfig({
+    required int reps,
+    required int power,
+  }) = _SetConfig;
+
+  factory SetConfig.fromJson(Map<String, dynamic> json) =>
+      _$SetConfigFromJson(json);
+}
+
 enum TargetHands {
   left,
   right,
@@ -42,14 +53,14 @@ enum PowerMode {
 
 @freezed
 class EnduranceProfileEntity with _$EnduranceProfileEntity {
+  const EnduranceProfileEntity._(); // Private constructor for getters
+
   const factory EnduranceProfileEntity({
     required String id,
     required String name,
-    required int maxPowerPercentage,
     required int workDurationSeconds,
     required int restDurationSeconds,
-    required int reps,
-    required int sets,
+    required List<SetConfig> setsConfig, // New single source of truth
     @Default(300) int restBetweenSetsSeconds, // Default 5 minutes
     @Default(TargetHands.both) TargetHands targetHands,
     @Default(PowerMode.percentMaxPull) PowerMode powerMode,
@@ -57,17 +68,23 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     @Default(true) bool isDefault,
   }) = _EnduranceProfileEntity;
 
+  // Computed properties for convenience
+  int get sets => setsConfig.length;
+  List<int> get repsPerSet => setsConfig.map((config) => config.reps).toList();
+  List<int> get powerPercentagePerSet => setsConfig.map((config) => config.power).toList();
+
   factory EnduranceProfileEntity.fromJson(Map<String, dynamic> json) =>
       _$EnduranceProfileEntityFromJson(json);
 
   static EnduranceProfileEntity get defaultProfile => const EnduranceProfileEntity(
     id: 'default',
     name: 'Endurance (Aerobic Capacity) — Intervals',
-    maxPowerPercentage: 40,
-    workDurationSeconds: 40,
+    workDurationSeconds: 20,
     restDurationSeconds: 20,
-    reps: 12,
-    sets: 2,
+    setsConfig: [
+      SetConfig(reps: 12, power: 40),
+      SetConfig(reps: 12, power: 40),
+    ],
     restBetweenSetsSeconds: 300, // 5 minutes
     targetHands: TargetHands.both,
     powerMode: PowerMode.percentMaxPull,

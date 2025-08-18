@@ -186,12 +186,20 @@ class EnduranceProfileCard extends StatelessWidget {
   }
 
   Widget _buildProfileDetails(BuildContext context) {
-    // Calculate power value based on mode
+    // Calculate power range based on mode
     String powerValue;
-    if (profile.powerMode == PowerMode.manual) {
-      powerValue = '${profile.manualPowerKg}kg';
+    if (profile.setsConfig.isNotEmpty) {
+      if (profile.powerMode == PowerMode.manual) {
+        final minKg = (profile.manualPowerKg * profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b) / 100).round();
+        final maxKg = (profile.manualPowerKg * profile.setsConfig.map((s) => s.power).reduce((a, b) => a > b ? a : b) / 100).round();
+        powerValue = minKg == maxKg ? '${minKg}kg' : '${minKg}kg - ${maxKg}kg';
+      } else {
+        final minPercent = profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b);
+        final maxPercent = profile.setsConfig.map((s) => s.power).reduce((a, b) => a > b ? a : b);
+        powerValue = minPercent == maxPercent ? '$minPercent%' : '$minPercent% - $maxPercent%';
+      }
     } else {
-      powerValue = '${profile.maxPowerPercentage}%';
+      powerValue = profile.powerMode == PowerMode.manual ? '0kg' : '0%';
     }
     
     // Format durations to show minutes:seconds
@@ -215,14 +223,7 @@ class EnduranceProfileCard extends StatelessWidget {
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDetailRow(
           context,
-          icon: Icons.play_arrow,
-          label: 'Work Duration',
-          value: formatDuration(profile.workDurationSeconds),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        _buildDetailRow(
-          context,
-          icon: Icons.pause,
+          icon: Icons.spa,
           label: 'Rest Duration',
           value: formatDuration(profile.restDurationSeconds),
         ),
@@ -236,7 +237,7 @@ class EnduranceProfileCard extends StatelessWidget {
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDetailRow(
           context,
-          icon: Icons.pan_tool,
+          icon: Icons.sign_language,
           label: 'Target Hands',
           value: profile.targetHands.displayName,
         ),
@@ -350,13 +351,13 @@ class EnduranceProfileCard extends StatelessWidget {
               ],
             ),
           ),
-          // Reps section (right)
+          // Hold Duration section (right)
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Reps',
+                  'Hold Duration',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
@@ -365,13 +366,28 @@ class EnduranceProfileCard extends StatelessWidget {
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                 Center(
-                  child: Text(
-                    profile.reps.toString(),
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
-                      fontWeight: FontWeight.w500,
-                      height: 1.0,
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: profile.workDurationSeconds.toString(),
+                          style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w500,
+                            height: 1.0,
+                          ),
+                        ),
+                        TextSpan(
+                          text: 's',
+                          style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: 30 * ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w400,
+                            height: 1.0,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

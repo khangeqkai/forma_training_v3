@@ -42,6 +42,11 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     final currentProfile = profileState.selectedProfile;
     
     if (currentProfile == null) return;
+    
+    print('DEBUG: _handleEdit - currentProfile.id: ${currentProfile.id}');
+    print('DEBUG: _handleEdit - currentProfile.name: ${currentProfile.name}');
+    print('DEBUG: _handleEdit - currentProfile.isDefault: ${currentProfile.isDefault}');
+    print('DEBUG: _handleEdit - currentProfile.repsPerSet: ${currentProfile.repsPerSet}');
 
     // Don't allow editing the default profile - create a copy instead
     if (currentProfile.isDefault) {

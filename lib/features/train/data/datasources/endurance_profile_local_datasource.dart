@@ -19,20 +19,17 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
     try {
       final results = await db.execute('''
         INSERT INTO $enduranceProfilesTable(
-          id, user_id, name, max_power_percentage, work_duration_seconds,
-          rest_duration_seconds, reps, sets, rest_between_sets_seconds,
-          target_hands, power_mode, manual_power_kg, is_default,
-          created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+          id, user_id, name, work_duration_seconds, rest_duration_seconds,
+          sets_config_json, rest_between_sets_seconds, target_hands, power_mode,
+          manual_power_kg, is_default, created_at, updated_at
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         profile.userId,
         profile.name,
-        profile.maxPowerPercentage,
         profile.workDurationSeconds,
         profile.restDurationSeconds,
-        profile.reps,
-        profile.sets,
+        profile.setsConfigJson,
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
@@ -48,7 +45,8 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
       final createdProfile = EnduranceProfileModelLocalX.fromRow(results.first);
       return createdProfile;
     } catch (e) {
-      throw const DatabaseFailure('Failed to create endurance profile',
+      print('ERROR: Create endurance profile failed: $e');
+      throw DatabaseFailure('Failed to create endurance profile: $e',
           'create_endurance_profile_failed');
     }
   }
@@ -58,21 +56,18 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
     try {
       final results = await db.execute('''
         INSERT INTO $enduranceProfilesTable(
-          id, user_id, name, max_power_percentage, work_duration_seconds,
-          rest_duration_seconds, reps, sets, rest_between_sets_seconds,
-          target_hands, power_mode, manual_power_kg, is_default,
-          created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          id, user_id, name, work_duration_seconds, rest_duration_seconds,
+          sets_config_json, rest_between_sets_seconds, target_hands, power_mode,
+          manual_power_kg, is_default, created_at, updated_at
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
       ''', [
         profile.id,
         profile.userId,
         profile.name,
-        profile.maxPowerPercentage,
         profile.workDurationSeconds,
         profile.restDurationSeconds,
-        profile.reps,
-        profile.sets,
+        profile.setsConfigJson,
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
@@ -133,19 +128,16 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
     try {
       final results = await db.execute('''
         UPDATE $enduranceProfilesTable 
-        SET name = ?, max_power_percentage = ?, work_duration_seconds = ?,
-            rest_duration_seconds = ?, reps = ?, sets = ?,
-            rest_between_sets_seconds = ?, target_hands = ?, power_mode = ?,
-            manual_power_kg = ?, is_default = ?, updated_at = datetime()
+        SET name = ?, work_duration_seconds = ?, rest_duration_seconds = ?,
+            sets_config_json = ?, rest_between_sets_seconds = ?, target_hands = ?,
+            power_mode = ?, manual_power_kg = ?, is_default = ?, updated_at = datetime()
         WHERE id = ?
         RETURNING *
       ''', [
         profile.name,
-        profile.maxPowerPercentage,
         profile.workDurationSeconds,
         profile.restDurationSeconds,
-        profile.reps,
-        profile.sets,
+        profile.setsConfigJson,
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
@@ -200,11 +192,9 @@ extension EnduranceProfileModelLocalX on EnduranceProfileModel {
       id: row['id'] as String,
       userId: row['user_id'] as String,
       name: row['name'] as String,
-      maxPowerPercentage: row['max_power_percentage'] as int,
       workDurationSeconds: row['work_duration_seconds'] as int,
       restDurationSeconds: row['rest_duration_seconds'] as int,
-      reps: row['reps'] as int,
-      sets: row['sets'] as int,
+      setsConfigJson: row['sets_config_json'] as String? ?? '[]',
       restBetweenSetsSeconds: row['rest_between_sets_seconds'] as int,
       targetHands: row['target_hands'] as String,
       powerMode: row['power_mode'] as String,

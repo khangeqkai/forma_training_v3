@@ -72,11 +72,9 @@ Schema schema = const Schema(([
   Table(enduranceProfilesTable, [
     Column.text('user_id'),
     Column.text('name'),
-    Column.integer('max_power_percentage'),
     Column.integer('work_duration_seconds'),
     Column.integer('rest_duration_seconds'),
-    Column.integer('reps'),
-    Column.integer('sets'),
+    Column.text('sets_config_json'),
     Column.integer('rest_between_sets_seconds'),
     Column.text('target_hands'),
     Column.text('power_mode'),

@@ -24,11 +24,9 @@ mixin _$EnduranceProfileModel {
   String get id => throw _privateConstructorUsedError;
   String get userId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
-  int get maxPowerPercentage => throw _privateConstructorUsedError;
   int get workDurationSeconds => throw _privateConstructorUsedError;
   int get restDurationSeconds => throw _privateConstructorUsedError;
-  int get reps => throw _privateConstructorUsedError;
-  int get sets => throw _privateConstructorUsedError;
+  String get setsConfigJson => throw _privateConstructorUsedError;
   int get restBetweenSetsSeconds => throw _privateConstructorUsedError;
   String get targetHands => throw _privateConstructorUsedError;
   String get powerMode => throw _privateConstructorUsedError;
@@ -57,11 +55,9 @@ abstract class $EnduranceProfileModelCopyWith<$Res> {
       {String id,
       String userId,
       String name,
-      int maxPowerPercentage,
       int workDurationSeconds,
       int restDurationSeconds,
-      int reps,
-      int sets,
+      String setsConfigJson,
       int restBetweenSetsSeconds,
       String targetHands,
       String powerMode,
@@ -90,11 +86,9 @@ class _$EnduranceProfileModelCopyWithImpl<$Res,
     Object? id = null,
     Object? userId = null,
     Object? name = null,
-    Object? maxPowerPercentage = null,
     Object? workDurationSeconds = null,
     Object? restDurationSeconds = null,
-    Object? reps = null,
-    Object? sets = null,
+    Object? setsConfigJson = null,
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
@@ -116,10 +110,6 @@ class _$EnduranceProfileModelCopyWithImpl<$Res,
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPowerPercentage: null == maxPowerPercentage
-          ? _value.maxPowerPercentage
-          : maxPowerPercentage // ignore: cast_nullable_to_non_nullable
-              as int,
       workDurationSeconds: null == workDurationSeconds
           ? _value.workDurationSeconds
           : workDurationSeconds // ignore: cast_nullable_to_non_nullable
@@ -128,14 +118,10 @@ class _$EnduranceProfileModelCopyWithImpl<$Res,
           ? _value.restDurationSeconds
           : restDurationSeconds // ignore: cast_nullable_to_non_nullable
               as int,
-      reps: null == reps
-          ? _value.reps
-          : reps // ignore: cast_nullable_to_non_nullable
-              as int,
-      sets: null == sets
-          ? _value.sets
-          : sets // ignore: cast_nullable_to_non_nullable
-              as int,
+      setsConfigJson: null == setsConfigJson
+          ? _value.setsConfigJson
+          : setsConfigJson // ignore: cast_nullable_to_non_nullable
+              as String,
       restBetweenSetsSeconds: null == restBetweenSetsSeconds
           ? _value.restBetweenSetsSeconds
           : restBetweenSetsSeconds // ignore: cast_nullable_to_non_nullable
@@ -181,11 +167,9 @@ abstract class _$$EnduranceProfileModelImplCopyWith<$Res>
       {String id,
       String userId,
       String name,
-      int maxPowerPercentage,
       int workDurationSeconds,
       int restDurationSeconds,
-      int reps,
-      int sets,
+      String setsConfigJson,
       int restBetweenSetsSeconds,
       String targetHands,
       String powerMode,
@@ -212,11 +196,9 @@ class __$$EnduranceProfileModelImplCopyWithImpl<$Res>
     Object? id = null,
     Object? userId = null,
     Object? name = null,
-    Object? maxPowerPercentage = null,
     Object? workDurationSeconds = null,
     Object? restDurationSeconds = null,
-    Object? reps = null,
-    Object? sets = null,
+    Object? setsConfigJson = null,
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
@@ -238,10 +220,6 @@ class __$$EnduranceProfileModelImplCopyWithImpl<$Res>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPowerPercentage: null == maxPowerPercentage
-          ? _value.maxPowerPercentage
-          : maxPowerPercentage // ignore: cast_nullable_to_non_nullable
-              as int,
       workDurationSeconds: null == workDurationSeconds
           ? _value.workDurationSeconds
           : workDurationSeconds // ignore: cast_nullable_to_non_nullable
@@ -250,14 +228,10 @@ class __$$EnduranceProfileModelImplCopyWithImpl<$Res>
           ? _value.restDurationSeconds
           : restDurationSeconds // ignore: cast_nullable_to_non_nullable
               as int,
-      reps: null == reps
-          ? _value.reps
-          : reps // ignore: cast_nullable_to_non_nullable
-              as int,
-      sets: null == sets
-          ? _value.sets
-          : sets // ignore: cast_nullable_to_non_nullable
-              as int,
+      setsConfigJson: null == setsConfigJson
+          ? _value.setsConfigJson
+          : setsConfigJson // ignore: cast_nullable_to_non_nullable
+              as String,
       restBetweenSetsSeconds: null == restBetweenSetsSeconds
           ? _value.restBetweenSetsSeconds
           : restBetweenSetsSeconds // ignore: cast_nullable_to_non_nullable
@@ -297,11 +271,9 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
       {required this.id,
       required this.userId,
       required this.name,
-      required this.maxPowerPercentage,
       required this.workDurationSeconds,
       required this.restDurationSeconds,
-      required this.reps,
-      required this.sets,
+      required this.setsConfigJson,
       this.restBetweenSetsSeconds = 300,
       this.targetHands = 'both',
       this.powerMode = 'percentMaxPull',
@@ -320,15 +292,11 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
   @override
   final String name;
   @override
-  final int maxPowerPercentage;
-  @override
   final int workDurationSeconds;
   @override
   final int restDurationSeconds;
   @override
-  final int reps;
-  @override
-  final int sets;
+  final String setsConfigJson;
   @override
   @JsonKey()
   final int restBetweenSetsSeconds;
@@ -351,7 +319,7 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
 
   @override
   String toString() {
-    return 'EnduranceProfileModel(id: $id, userId: $userId, name: $name, maxPowerPercentage: $maxPowerPercentage, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, reps: $reps, sets: $sets, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'EnduranceProfileModel(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfigJson: $setsConfigJson, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -362,14 +330,12 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.maxPowerPercentage, maxPowerPercentage) ||
-                other.maxPowerPercentage == maxPowerPercentage) &&
             (identical(other.workDurationSeconds, workDurationSeconds) ||
                 other.workDurationSeconds == workDurationSeconds) &&
             (identical(other.restDurationSeconds, restDurationSeconds) ||
                 other.restDurationSeconds == restDurationSeconds) &&
-            (identical(other.reps, reps) || other.reps == reps) &&
-            (identical(other.sets, sets) || other.sets == sets) &&
+            (identical(other.setsConfigJson, setsConfigJson) ||
+                other.setsConfigJson == setsConfigJson) &&
             (identical(other.restBetweenSetsSeconds, restBetweenSetsSeconds) ||
                 other.restBetweenSetsSeconds == restBetweenSetsSeconds) &&
             (identical(other.targetHands, targetHands) ||
@@ -393,11 +359,9 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
       id,
       userId,
       name,
-      maxPowerPercentage,
       workDurationSeconds,
       restDurationSeconds,
-      reps,
-      sets,
+      setsConfigJson,
       restBetweenSetsSeconds,
       targetHands,
       powerMode,
@@ -428,11 +392,9 @@ abstract class _EnduranceProfileModel implements EnduranceProfileModel {
       {required final String id,
       required final String userId,
       required final String name,
-      required final int maxPowerPercentage,
       required final int workDurationSeconds,
       required final int restDurationSeconds,
-      required final int reps,
-      required final int sets,
+      required final String setsConfigJson,
       final int restBetweenSetsSeconds,
       final String targetHands,
       final String powerMode,
@@ -451,15 +413,11 @@ abstract class _EnduranceProfileModel implements EnduranceProfileModel {
   @override
   String get name;
   @override
-  int get maxPowerPercentage;
-  @override
   int get workDurationSeconds;
   @override
   int get restDurationSeconds;
   @override
-  int get reps;
-  @override
-  int get sets;
+  String get setsConfigJson;
   @override
   int get restBetweenSetsSeconds;
   @override

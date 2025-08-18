@@ -14,6 +14,171 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
+SetConfig _$SetConfigFromJson(Map<String, dynamic> json) {
+  return _SetConfig.fromJson(json);
+}
+
+/// @nodoc
+mixin _$SetConfig {
+  int get reps => throw _privateConstructorUsedError;
+  int get power => throw _privateConstructorUsedError;
+
+  /// Serializes this SetConfig to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of SetConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $SetConfigCopyWith<SetConfig> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $SetConfigCopyWith<$Res> {
+  factory $SetConfigCopyWith(SetConfig value, $Res Function(SetConfig) then) =
+      _$SetConfigCopyWithImpl<$Res, SetConfig>;
+  @useResult
+  $Res call({int reps, int power});
+}
+
+/// @nodoc
+class _$SetConfigCopyWithImpl<$Res, $Val extends SetConfig>
+    implements $SetConfigCopyWith<$Res> {
+  _$SetConfigCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of SetConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? reps = null,
+    Object? power = null,
+  }) {
+    return _then(_value.copyWith(
+      reps: null == reps
+          ? _value.reps
+          : reps // ignore: cast_nullable_to_non_nullable
+              as int,
+      power: null == power
+          ? _value.power
+          : power // ignore: cast_nullable_to_non_nullable
+              as int,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$SetConfigImplCopyWith<$Res>
+    implements $SetConfigCopyWith<$Res> {
+  factory _$$SetConfigImplCopyWith(
+          _$SetConfigImpl value, $Res Function(_$SetConfigImpl) then) =
+      __$$SetConfigImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({int reps, int power});
+}
+
+/// @nodoc
+class __$$SetConfigImplCopyWithImpl<$Res>
+    extends _$SetConfigCopyWithImpl<$Res, _$SetConfigImpl>
+    implements _$$SetConfigImplCopyWith<$Res> {
+  __$$SetConfigImplCopyWithImpl(
+      _$SetConfigImpl _value, $Res Function(_$SetConfigImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of SetConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? reps = null,
+    Object? power = null,
+  }) {
+    return _then(_$SetConfigImpl(
+      reps: null == reps
+          ? _value.reps
+          : reps // ignore: cast_nullable_to_non_nullable
+              as int,
+      power: null == power
+          ? _value.power
+          : power // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$SetConfigImpl implements _SetConfig {
+  const _$SetConfigImpl({required this.reps, required this.power});
+
+  factory _$SetConfigImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SetConfigImplFromJson(json);
+
+  @override
+  final int reps;
+  @override
+  final int power;
+
+  @override
+  String toString() {
+    return 'SetConfig(reps: $reps, power: $power)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$SetConfigImpl &&
+            (identical(other.reps, reps) || other.reps == reps) &&
+            (identical(other.power, power) || other.power == power));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, reps, power);
+
+  /// Create a copy of SetConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$SetConfigImplCopyWith<_$SetConfigImpl> get copyWith =>
+      __$$SetConfigImplCopyWithImpl<_$SetConfigImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$SetConfigImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _SetConfig implements SetConfig {
+  const factory _SetConfig(
+      {required final int reps, required final int power}) = _$SetConfigImpl;
+
+  factory _SetConfig.fromJson(Map<String, dynamic> json) =
+      _$SetConfigImpl.fromJson;
+
+  @override
+  int get reps;
+  @override
+  int get power;
+
+  /// Create a copy of SetConfig
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$SetConfigImplCopyWith<_$SetConfigImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
 EnduranceProfileEntity _$EnduranceProfileEntityFromJson(
     Map<String, dynamic> json) {
   return _EnduranceProfileEntity.fromJson(json);
@@ -23,11 +188,10 @@ EnduranceProfileEntity _$EnduranceProfileEntityFromJson(
 mixin _$EnduranceProfileEntity {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
-  int get maxPowerPercentage => throw _privateConstructorUsedError;
   int get workDurationSeconds => throw _privateConstructorUsedError;
   int get restDurationSeconds => throw _privateConstructorUsedError;
-  int get reps => throw _privateConstructorUsedError;
-  int get sets => throw _privateConstructorUsedError;
+  List<SetConfig> get setsConfig =>
+      throw _privateConstructorUsedError; // New single source of truth
   int get restBetweenSetsSeconds =>
       throw _privateConstructorUsedError; // Default 5 minutes
   TargetHands get targetHands => throw _privateConstructorUsedError;
@@ -54,11 +218,9 @@ abstract class $EnduranceProfileEntityCopyWith<$Res> {
   $Res call(
       {String id,
       String name,
-      int maxPowerPercentage,
       int workDurationSeconds,
       int restDurationSeconds,
-      int reps,
-      int sets,
+      List<SetConfig> setsConfig,
       int restBetweenSetsSeconds,
       TargetHands targetHands,
       PowerMode powerMode,
@@ -84,11 +246,9 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
   $Res call({
     Object? id = null,
     Object? name = null,
-    Object? maxPowerPercentage = null,
     Object? workDurationSeconds = null,
     Object? restDurationSeconds = null,
-    Object? reps = null,
-    Object? sets = null,
+    Object? setsConfig = null,
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
@@ -104,10 +264,6 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPowerPercentage: null == maxPowerPercentage
-          ? _value.maxPowerPercentage
-          : maxPowerPercentage // ignore: cast_nullable_to_non_nullable
-              as int,
       workDurationSeconds: null == workDurationSeconds
           ? _value.workDurationSeconds
           : workDurationSeconds // ignore: cast_nullable_to_non_nullable
@@ -116,14 +272,10 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.restDurationSeconds
           : restDurationSeconds // ignore: cast_nullable_to_non_nullable
               as int,
-      reps: null == reps
-          ? _value.reps
-          : reps // ignore: cast_nullable_to_non_nullable
-              as int,
-      sets: null == sets
-          ? _value.sets
-          : sets // ignore: cast_nullable_to_non_nullable
-              as int,
+      setsConfig: null == setsConfig
+          ? _value.setsConfig
+          : setsConfig // ignore: cast_nullable_to_non_nullable
+              as List<SetConfig>,
       restBetweenSetsSeconds: null == restBetweenSetsSeconds
           ? _value.restBetweenSetsSeconds
           : restBetweenSetsSeconds // ignore: cast_nullable_to_non_nullable
@@ -160,11 +312,9 @@ abstract class _$$EnduranceProfileEntityImplCopyWith<$Res>
   $Res call(
       {String id,
       String name,
-      int maxPowerPercentage,
       int workDurationSeconds,
       int restDurationSeconds,
-      int reps,
-      int sets,
+      List<SetConfig> setsConfig,
       int restBetweenSetsSeconds,
       TargetHands targetHands,
       PowerMode powerMode,
@@ -189,11 +339,9 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? name = null,
-    Object? maxPowerPercentage = null,
     Object? workDurationSeconds = null,
     Object? restDurationSeconds = null,
-    Object? reps = null,
-    Object? sets = null,
+    Object? setsConfig = null,
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
@@ -209,10 +357,6 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPowerPercentage: null == maxPowerPercentage
-          ? _value.maxPowerPercentage
-          : maxPowerPercentage // ignore: cast_nullable_to_non_nullable
-              as int,
       workDurationSeconds: null == workDurationSeconds
           ? _value.workDurationSeconds
           : workDurationSeconds // ignore: cast_nullable_to_non_nullable
@@ -221,14 +365,10 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.restDurationSeconds
           : restDurationSeconds // ignore: cast_nullable_to_non_nullable
               as int,
-      reps: null == reps
-          ? _value.reps
-          : reps // ignore: cast_nullable_to_non_nullable
-              as int,
-      sets: null == sets
-          ? _value.sets
-          : sets // ignore: cast_nullable_to_non_nullable
-              as int,
+      setsConfig: null == setsConfig
+          ? _value._setsConfig
+          : setsConfig // ignore: cast_nullable_to_non_nullable
+              as List<SetConfig>,
       restBetweenSetsSeconds: null == restBetweenSetsSeconds
           ? _value.restBetweenSetsSeconds
           : restBetweenSetsSeconds // ignore: cast_nullable_to_non_nullable
@@ -255,20 +395,20 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
+class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
   const _$EnduranceProfileEntityImpl(
       {required this.id,
       required this.name,
-      required this.maxPowerPercentage,
       required this.workDurationSeconds,
       required this.restDurationSeconds,
-      required this.reps,
-      required this.sets,
+      required final List<SetConfig> setsConfig,
       this.restBetweenSetsSeconds = 300,
       this.targetHands = TargetHands.both,
       this.powerMode = PowerMode.percentMaxPull,
       this.manualPowerKg = 20,
-      this.isDefault = true});
+      this.isDefault = true})
+      : _setsConfig = setsConfig,
+        super._();
 
   factory _$EnduranceProfileEntityImpl.fromJson(Map<String, dynamic> json) =>
       _$$EnduranceProfileEntityImplFromJson(json);
@@ -278,15 +418,18 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
   @override
   final String name;
   @override
-  final int maxPowerPercentage;
-  @override
   final int workDurationSeconds;
   @override
   final int restDurationSeconds;
+  final List<SetConfig> _setsConfig;
   @override
-  final int reps;
-  @override
-  final int sets;
+  List<SetConfig> get setsConfig {
+    if (_setsConfig is EqualUnmodifiableListView) return _setsConfig;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_setsConfig);
+  }
+
+// New single source of truth
   @override
   @JsonKey()
   final int restBetweenSetsSeconds;
@@ -306,7 +449,7 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
 
   @override
   String toString() {
-    return 'EnduranceProfileEntity(id: $id, name: $name, maxPowerPercentage: $maxPowerPercentage, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, reps: $reps, sets: $sets, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault)';
+    return 'EnduranceProfileEntity(id: $id, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault)';
   }
 
   @override
@@ -316,14 +459,12 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
             other is _$EnduranceProfileEntityImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.maxPowerPercentage, maxPowerPercentage) ||
-                other.maxPowerPercentage == maxPowerPercentage) &&
             (identical(other.workDurationSeconds, workDurationSeconds) ||
                 other.workDurationSeconds == workDurationSeconds) &&
             (identical(other.restDurationSeconds, restDurationSeconds) ||
                 other.restDurationSeconds == restDurationSeconds) &&
-            (identical(other.reps, reps) || other.reps == reps) &&
-            (identical(other.sets, sets) || other.sets == sets) &&
+            const DeepCollectionEquality()
+                .equals(other._setsConfig, _setsConfig) &&
             (identical(other.restBetweenSetsSeconds, restBetweenSetsSeconds) ||
                 other.restBetweenSetsSeconds == restBetweenSetsSeconds) &&
             (identical(other.targetHands, targetHands) ||
@@ -342,11 +483,9 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
       runtimeType,
       id,
       name,
-      maxPowerPercentage,
       workDurationSeconds,
       restDurationSeconds,
-      reps,
-      sets,
+      const DeepCollectionEquality().hash(_setsConfig),
       restBetweenSetsSeconds,
       targetHands,
       powerMode,
@@ -370,20 +509,19 @@ class _$EnduranceProfileEntityImpl implements _EnduranceProfileEntity {
   }
 }
 
-abstract class _EnduranceProfileEntity implements EnduranceProfileEntity {
+abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
   const factory _EnduranceProfileEntity(
       {required final String id,
       required final String name,
-      required final int maxPowerPercentage,
       required final int workDurationSeconds,
       required final int restDurationSeconds,
-      required final int reps,
-      required final int sets,
+      required final List<SetConfig> setsConfig,
       final int restBetweenSetsSeconds,
       final TargetHands targetHands,
       final PowerMode powerMode,
       final int manualPowerKg,
       final bool isDefault}) = _$EnduranceProfileEntityImpl;
+  const _EnduranceProfileEntity._() : super._();
 
   factory _EnduranceProfileEntity.fromJson(Map<String, dynamic> json) =
       _$EnduranceProfileEntityImpl.fromJson;
@@ -393,15 +531,11 @@ abstract class _EnduranceProfileEntity implements EnduranceProfileEntity {
   @override
   String get name;
   @override
-  int get maxPowerPercentage;
-  @override
   int get workDurationSeconds;
   @override
   int get restDurationSeconds;
   @override
-  int get reps;
-  @override
-  int get sets;
+  List<SetConfig> get setsConfig; // New single source of truth
   @override
   int get restBetweenSetsSeconds; // Default 5 minutes
   @override
