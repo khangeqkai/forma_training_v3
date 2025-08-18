@@ -11,7 +11,12 @@ import 'training_display_widget.dart';
 
 /// Real-time force chart using the centralized training display system
 class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
-  const CentralizedRealTimeForceChart({super.key});
+  final bool showTrainingDisplay;
+  
+  const CentralizedRealTimeForceChart({
+    super.key,
+    this.showTrainingDisplay = true,
+  });
 
   @override
   ConsumerState<CentralizedRealTimeForceChart> createState() => _CentralizedRealTimeForceChartState();
@@ -166,14 +171,15 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         ),
 
         // ✨ THIS IS THE MAGIC - Replace all the complex display logic with one line!
-        TrainingDisplayWidget(
-          trainingMode: trainingState.trainingType, // Use actual training mode
-          currentValue: currentValue,
-          maxValue: trainingState.trainingType == 'max_pull' 
-              ? (trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue)
-              : null, // Only show max value for max_pull mode
-          hasReachedThreshold: _hasReachedThreshold,
-        ),
+        if (widget.showTrainingDisplay)
+          TrainingDisplayWidget(
+            trainingMode: trainingState.trainingType, // Use actual training mode
+            currentValue: currentValue,
+            maxValue: trainingState.trainingType == 'max_pull' 
+                ? (trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue)
+                : null, // Only show max value for max_pull mode
+            hasReachedThreshold: _hasReachedThreshold,
+          ),
       ],
     );
   }

@@ -6,12 +6,15 @@ import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../controllers/endurance_profile_controller.dart';
+import '../../domain/entities/endurance_profile_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
+import '../widgets/endurance_training_display_widget.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
@@ -44,6 +47,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
         _startTrainingMode();
       });
+    } else if (widget.trainingType == 'endurance') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _setEnduranceHandSelection();
+        _startTrainingMode();
+      });
     } else if (widget.trainingType == 'playground') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _startTrainingMode();
@@ -60,6 +68,27 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       _trainingStarted = false;
     }
     super.dispose();
+  }
+
+  void _setEnduranceHandSelection() {
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    
+    if (selectedProfile != null) {
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      
+      switch (selectedProfile.targetHands) {
+        case TargetHands.left:
+          trainingController.selectHand(HandSelection.left);
+          break;
+        case TargetHands.right:
+          trainingController.selectHand(HandSelection.right);
+          break;
+        case TargetHands.both:
+          trainingController.selectHand(HandSelection.right); // Default to right for both
+          break;
+      }
+    }
   }
 
   Future<void> _startTrainingMode() async {
@@ -148,7 +177,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         });
       }
     } else {
-      // Stop training mode completely for other training types
+      // Stop training mode completely for endurance and other training types
       if (_trainingStarted) {
         // Reset lifecycle flag since this is manual stop
         final lifecycleManager = ref.read(appLifecycleManagerProvider);
@@ -194,9 +223,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final currentValue = trainingState.currentSession?.currentValue;
             
-            // Check if threshold reached and update state (for both max_pull and playground)
+            // Check if threshold reached and update state (for max_pull, playground, and endurance)
             if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold && 
-                (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')) {
+                (widget.trainingType == 'max_pull' || widget.trainingType == 'playground' || widget.trainingType == 'endurance')) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   setState(() {
@@ -213,8 +242,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ),
               child: Stack(
                 children: [
-                  // Red overlay that fades out for max_pull and playground
-                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')
+                  // Red overlay that fades out for max_pull, playground, and endurance
+                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'playground' || widget.trainingType == 'endurance')
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 1000),
                       curve: Curves.easeInOut,
@@ -236,6 +265,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                           ? _buildPlaygroundContent()
                           : widget.trainingType == 'max_pull'
                           ? _buildMaxPullContent()
+                          : widget.trainingType == 'endurance'
+                          ? _buildEnduranceContent()
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -342,6 +373,50 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         MaxPullHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
         // Max and effort value displays
         MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
+      ],
+    );
+  }
+
+  Widget _buildEnduranceContent() {
+    // Use mobile alignment utility for consistent calculation
+    final backButtonVisualCenter =
+        MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
+
+    // Account for full line thickness (3.0px barWidth) to align visual baseline
+    const lineThickness = AppSpacing.lineThickness;
+    final adjustedPadding = backButtonVisualCenter + lineThickness;
+
+    return Stack(
+      children: [
+        // Chart takes full available space (disable chart's training display for endurance)
+        Padding(
+          padding: EdgeInsets.only(bottom: adjustedPadding),
+          child: const CentralizedRealTimeForceChart(
+            showTrainingDisplay: false, // Disable chart's PULL display for endurance
+          ),
+        ),
+        // Title overlay
+        const TrainingTitleOverlayWidget(
+          title: AppStrings.endurance,
+          icon: Icons.timer,
+        ),
+        // Custom training display with PULL RH/LH message and kg values
+        Consumer(
+          builder: (context, ref, child) {
+            final trainingState = ref.watch(trainingModeControllerProvider);
+            final currentValue = trainingState.currentSession?.currentValue;
+            
+            return EnduranceTrainingDisplayWidget(
+              currentValue: currentValue,
+              hasReachedThreshold: _hasReachedThreshold,
+            );
+          },
+        ),
+        // Show hand indicators after threshold (like max pull)
+        if (_hasReachedThreshold) ...[
+          MaxPullHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
+          MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
+        ],
       ],
     );
   }

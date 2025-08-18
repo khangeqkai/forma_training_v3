@@ -31,6 +31,18 @@ class TrainingSessionUtils {
             ],
           ),
         );
+      case 'endurance':
+        // Same gradient background as max_pull
+        return BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.inversePrimary, // Gradient start
+              Theme.of(context).colorScheme.inverseSurface, // Gradient end
+            ],
+          ),
+        );
       default:
         return null;
     }
@@ -38,7 +50,7 @@ class TrainingSessionUtils {
 
   /// Get back button icon color for different training types
   static Color getBackButtonIconColor(BuildContext context, String trainingType) {
-    if (trainingType == 'playground' || trainingType == 'max_pull') {
+    if (trainingType == 'playground' || trainingType == 'max_pull' || trainingType == 'endurance') {
       return Theme.of(context).colorScheme.onInverseSurface;
     }
     return Theme.of(context).colorScheme.primary;
