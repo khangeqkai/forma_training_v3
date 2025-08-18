@@ -52,7 +52,8 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_training_display_widget.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/utils/training_session_utils.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/centralized_real_time_force_chart.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/endurance_target_calculation_service.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/endurance_target_calculation_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_effort_display_widget.dart\")"
     ],
     "deny": []
   }
