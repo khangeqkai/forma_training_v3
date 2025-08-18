@@ -98,22 +98,24 @@ class EnduranceTargetCalculationService {
   }
   
   /// Calculate optimal chart scale to display target zone effectively
-  /// Uses same scaling rules as max pull mode (0-based, 20kg increments)
+  /// Maintains consistent visual position and gap size for all target weights
   EnduranceChartScale calculateOptimalChartScale(EnduranceTargetZone targetZone) {
-    // Add buffer above target zone to ensure visibility
-    const bufferKg = 2.0; // Same buffer as max pull mode
-    final targetMaxWithBuffer = targetZone.upperBound + bufferKg;
+    // Solution: Make chart window proportional to target zone size
+    // This ensures the gap always appears the same visual size
     
-    // Use same scaling logic as max pull mode:
-    // Round up to nearest 20kg increment
-    // For example: 18kg -> 20kg, 22kg -> 40kg, 42kg -> 60kg
-    final scaledMaxY = ((targetMaxWithBuffer / 20.0).ceil() * 20.0).toDouble();
+    // Calculate the target zone height (±10% gap)
+    final zoneHeight = targetZone.upperBound - targetZone.lowerBound;
     
-    // Ensure minimum scale of 20kg (same as max pull mode)
-    final chartMaxY = scaledMaxY < 20.0 ? 20.0 : scaledMaxY;
+    // Make chart window a multiple of zone height for consistent visual gap
+    const zoneMultiplier = 5.0; // Chart shows 5x the zone height
+    final chartWindowHeight = zoneHeight * zoneMultiplier;
     
-    // Always start from 0 (same as max pull mode)
-    const chartMinY = 0.0;
+    // Fixed position: upper line always at 90% of chart height
+    const upperLinePosition = 0.90;
+    
+    // Calculate chart bounds so upper bound is at 90% of window
+    final chartMinY = targetZone.upperBound - (chartWindowHeight * upperLinePosition);
+    final chartMaxY = chartMinY + chartWindowHeight;
     
     return EnduranceChartScale(
       minY: chartMinY,
