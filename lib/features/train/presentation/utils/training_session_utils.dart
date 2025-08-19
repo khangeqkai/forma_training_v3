@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/success_gradient_provider.dart';
 
 class TrainingSessionUtils {
   /// Get background decoration for different training types
@@ -6,6 +8,7 @@ class TrainingSessionUtils {
     BuildContext context, 
     String trainingType, {
     bool hasReachedThreshold = false,
+    WidgetRef? ref,
   }) {
     switch (trainingType) {
       case 'playground':
@@ -32,15 +35,21 @@ class TrainingSessionUtils {
           ),
         );
       case 'endurance':
-        // Same gradient background as max_pull
+        // Check for success gradient state
+        final showSuccessGradient = ref?.watch(successGradientNotifierProvider) ?? false;
         return BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.inversePrimary, // Gradient start
-              Theme.of(context).colorScheme.inverseSurface, // Gradient end
-            ],
+            colors: showSuccessGradient
+                ? [
+                    const Color(0xFF282B32), // Dark blue-gray start
+                    const Color(0xFF78F16D), // Success green end
+                  ]
+                : [
+                    Theme.of(context).colorScheme.inversePrimary, // Normal gradient start
+                    Theme.of(context).colorScheme.inverseSurface, // Normal gradient end
+                  ],
           ),
         );
       default:

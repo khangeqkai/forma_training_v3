@@ -13,6 +13,7 @@ import '../../domain/services/endurance_target_calculation_service.dart';
 import '../../domain/services/max_pull_data_service.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../providers/max_pull_data_provider.dart';
+import '../providers/success_gradient_provider.dart';
 import 'training_display_widget.dart';
 
 /// Real-time force chart using the centralized training display system
@@ -378,10 +379,16 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     // Determine if current value is within target zone
     final isInTargetZone = currentValue >= targetZone.lowerBound && currentValue <= targetZone.upperBound;
     
+    // Check if we're in the DOWN state (success gradient showing)
+    final showSuccessGradient = ref.watch(successGradientNotifierProvider);
+    
     // Use specific colors for target zone feedback
-    final zoneColor = isInTargetZone 
-        ? AppColors.enduranceTargetZoneInRange    // Green when in zone
-        : AppColors.enduranceTargetZoneOutOfRange; // Red when out of zone
+    // Keep zone green during DOWN state, otherwise use normal logic
+    final zoneColor = showSuccessGradient 
+        ? AppColors.enduranceTargetZoneInRange    // Force green during DOWN state
+        : (isInTargetZone 
+            ? AppColors.enduranceTargetZoneInRange    // Green when in zone
+            : AppColors.enduranceTargetZoneOutOfRange); // Red when out of zone
     
     return [
       // Create target zone background - draw line at upper bound and fill down to lower bound

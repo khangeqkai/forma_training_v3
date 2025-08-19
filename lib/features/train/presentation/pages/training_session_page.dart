@@ -237,10 +237,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               });
             }
             
-            return Container(
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 500), // Smooth transition
+              curve: Curves.easeInOut,
               decoration: TrainingSessionUtils.getBackgroundDecoration(
                 context, 
                 widget.trainingType,
+                ref: ref,
               ),
               child: Stack(
                 children: [
