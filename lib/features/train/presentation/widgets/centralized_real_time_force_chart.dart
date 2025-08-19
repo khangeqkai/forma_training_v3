@@ -15,6 +15,8 @@ import '../controllers/endurance_profile_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import 'training_display_widget.dart';
+import '../../domain/entities/endurance_profile_entity.dart';
+import '../../../device/domain/entities/training_session_entity.dart';
 
 /// Real-time force chart using the centralized training display system
 class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
@@ -333,10 +335,23 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       return null;
     }
     
-    // Get current set for target calculation
-    final currentSet = trainingState.currentSession!.leftCurrentSet > 0 
-        ? trainingState.currentSession!.leftCurrentSet 
-        : trainingState.currentSession!.rightCurrentSet;
+    // Get current set for target calculation based on target hands configuration
+    int currentSet;
+    switch (selectedProfile.targetHands) {
+      case TargetHands.left:
+        currentSet = trainingState.currentSession!.leftCurrentSet;
+        break;
+      case TargetHands.right:
+        currentSet = trainingState.currentSession!.rightCurrentSet;
+        break;
+      case TargetHands.both:
+        // For both hands mode, use the currently selected hand's set
+        final selectedHand = trainingState.selectedHand;
+        currentSet = selectedHand == HandSelection.left 
+            ? trainingState.currentSession!.leftCurrentSet 
+            : trainingState.currentSession!.rightCurrentSet;
+        break;
+    }
     
     // Watch max pull statistics - this will use cached data or fallback to defaults
     final maxPullStatsAsync = ref.watch(maxPullStatisticsProvider());

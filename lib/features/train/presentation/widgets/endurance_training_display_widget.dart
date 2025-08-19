@@ -10,6 +10,8 @@ import '../providers/success_gradient_provider.dart';
 import '../services/endurance_animation_service.dart';
 import 'training_display_widget.dart';
 import 'endurance_state_widgets.dart';
+import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../device/domain/entities/training_session_entity.dart';
 
 class EnduranceTrainingDisplayWidget extends ConsumerStatefulWidget {
   final double? currentValue;
@@ -152,15 +154,49 @@ class _EnduranceTrainingDisplayWidgetState
       _remainingHoldTime = 0;
     });
     
-    // Hide success gradient background
+    // Hide success gradient background and complete rep after widget tree is done building
     Future(() {
       if (mounted) {
         ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+        // Complete the rep and update counters
+        ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
       }
     });
     
-    // Start rest timer for next rep
-    _startRestTimer();
+    // Check if we should show rest timer or skip it
+    if (_shouldShowRestTimer()) {
+      _startRestTimer();
+    } else {
+      // Skip rest timer and go directly to next pull state
+      setState(() {
+        _shouldShowInitialPull = true;
+      });
+    }
+  }
+
+  bool _shouldShowRestTimer() {
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final currentSession = trainingState.currentSession;
+    
+    if (selectedProfile == null || currentSession == null) return true;
+    
+    // For "both hands" mode, check if this is the last rep of a set
+    if (selectedProfile.targetHands == TargetHands.both) {
+      final selectedHand = trainingState.selectedHand;
+      
+      if (selectedHand == HandSelection.right) {
+        // Check if this is the last rep of the current set for right hand
+        return currentSession.rightCurrentRep < currentSession.rightTotalRepsInCurrentSet;
+      } else if (selectedHand == HandSelection.left) {
+        // Check if this is the last rep of the current set for left hand
+        return currentSession.leftCurrentRep < currentSession.leftTotalRepsInCurrentSet;
+      }
+    }
+    
+    // For single hand modes, always show rest timer between reps
+    return true;
   }
 
   void _startRestTimer() {
@@ -220,15 +256,41 @@ class _EnduranceTrainingDisplayWidgetState
       return false;
     }
 
+    // Get current training session to determine which set we're on
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final currentSession = trainingState.currentSession;
+    
+    if (currentSession == null) {
+      return false;
+    }
+
+    // Determine current set based on target hands configuration
+    int currentSet;
+    switch (selectedProfile.targetHands) {
+      case TargetHands.left:
+        currentSet = currentSession.leftCurrentSet;
+        break;
+      case TargetHands.right:
+        currentSet = currentSession.rightCurrentSet;
+        break;
+      case TargetHands.both:
+        // For both hands mode, use the currently selected hand's set
+        final selectedHand = trainingState.selectedHand;
+        currentSet = selectedHand == HandSelection.left 
+            ? currentSession.leftCurrentSet 
+            : currentSession.rightCurrentSet;
+        break;
+    }
+
     // Get max pull statistics from provider - handle async loading
     final maxPullStatsAsync = ref.read(maxPullStatisticsProvider());
     
     return maxPullStatsAsync.when(
       data: (maxPullStats) {
-        // Calculate target zone for current set (assuming set 1 for now)
+        // Calculate target zone for the actual current set
         final targetZone = _targetCalculationService.calculateTargetZone(
           profile: selectedProfile,
-          currentSet: 1, // TODO: This should come from training session state
+          currentSet: currentSet,
           maxPullStats: maxPullStats,
         );
         
@@ -251,7 +313,10 @@ class _EnduranceTrainingDisplayWidgetState
       case TargetHands.right:
         return 'PULL RH';
       case TargetHands.both:
-        return 'PULL RH';
+        // For both hands mode, show message based on currently selected hand
+        final trainingState = ref.read(trainingModeControllerProvider);
+        final selectedHand = trainingState.selectedHand;
+        return selectedHand == HandSelection.left ? 'PULL LH' : 'PULL RH';
     }
   }
 
@@ -279,9 +344,11 @@ class _EnduranceTrainingDisplayWidgetState
       return const EnduranceDownStateWidget();
     } else if (_isInRestPhase) {
       // Show rest timer with next hand indication
+      final trainingState = ref.read(trainingModeControllerProvider);
       return EnduranceRestStateWidget(
         remainingRestTime: _remainingRestTime,
         targetHands: selectedProfile.targetHands,
+        currentHand: trainingState.selectedHand, // Pass current hand for both mode
         depletionAnimation: _animationService.depletionAnimation,
       );
     } else if ((_isInHoldPhase || _animationService.isInGracePeriod) && _remainingHoldTime > 0) {

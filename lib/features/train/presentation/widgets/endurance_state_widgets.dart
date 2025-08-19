@@ -7,6 +7,7 @@ import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../services/training_display_service.dart';
+import '../../../device/domain/entities/training_session_entity.dart';
 
 /// Custom pull state widget for endurance training
 class EndurancePullStateWidget extends ConsumerWidget {
@@ -189,12 +190,14 @@ class EnduranceDownStateWidget extends ConsumerWidget {
 class EnduranceRestStateWidget extends ConsumerWidget {
   final int remainingRestTime;
   final TargetHands targetHands;
+  final HandSelection? currentHand; // Add current hand for both mode
   final Animation<double>? depletionAnimation;
   
   const EnduranceRestStateWidget({
     super.key,
     required this.remainingRestTime,
     required this.targetHands,
+    this.currentHand,
     this.depletionAnimation,
   });
   
@@ -253,7 +256,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
                     ),
                     child: Center(
                       child: Text(
-                        _getNextHandMessage(targetHands),
+                        _getNextHandMessage(targetHands, currentHand),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -274,14 +277,19 @@ class EnduranceRestStateWidget extends ConsumerWidget {
     );
   }
   
-  String _getNextHandMessage(TargetHands targetHands) {
+  String _getNextHandMessage(TargetHands targetHands, HandSelection? currentHand) {
     switch (targetHands) {
       case TargetHands.left:
         return 'LH IN $remainingRestTime';
       case TargetHands.right:
         return 'RH IN $remainingRestTime';
       case TargetHands.both:
-        return 'RH IN $remainingRestTime';
+        // For both hands mode, use the current hand
+        if (currentHand == HandSelection.left) {
+          return 'LH IN $remainingRestTime';
+        } else {
+          return 'RH IN $remainingRestTime';
+        }
     }
   }
   
