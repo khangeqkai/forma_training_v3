@@ -69,6 +69,9 @@ class TrainingDisplayWidget extends ConsumerWidget {
       TrainingDisplayState.activeReading => _buildActiveReadingState(
         context, displayEntity, style, isMetric, calculationService,
       ),
+      TrainingDisplayState.hold => _buildTimerState(
+        context, displayEntity, style, 'HOLD',
+      ),
       TrainingDisplayState.restTimer => _buildTimerState(
         context, displayEntity, style, 'Rest',
       ),
@@ -171,12 +174,17 @@ class TrainingDisplayWidget extends ConsumerWidget {
   ) {
     final timeValue = displayEntity.timeValue ?? 0;
     
+    // Special formatting for HOLD state in endurance training - show "HOLD XXX"
+    final displayText = label == 'HOLD' 
+        ? 'HOLD $timeValue' 
+        : '$label: ${timeValue}s';
+    
     return _buildContainer(
       context: context,
       style: style,
       child: Center(
         child: Text(
-          '$label: ${timeValue}s',
+          displayText,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: style.backgroundColor == null 
               ? Theme.of(context).colorScheme.primary
