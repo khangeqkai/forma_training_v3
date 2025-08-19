@@ -359,10 +359,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       return null;
     }
     
-    debugPrint('🎯 [EnduranceChart] Target zone calculated: ${targetZone.toString()}');
-    debugPrint('🎯 [EnduranceChart] Using stats for ${selectedProfile.targetHands}: L=${maxPullStats.leftHandMax?.toStringAsFixed(1)}kg, R=${maxPullStats.rightHandMax?.toStringAsFixed(1)}kg');
+    // debugPrint('🎯 [EnduranceChart] Target zone calculated: ${targetZone.toString()}');
+    // debugPrint('🎯 [EnduranceChart] Using stats for ${selectedProfile.targetHands}: L=${maxPullStats.leftHandMax?.toStringAsFixed(1)}kg, R=${maxPullStats.rightHandMax?.toStringAsFixed(1)}kg');
     final scale = _enduranceTargetService.calculateOptimalChartScale(targetZone);
-    debugPrint('🎯 [EnduranceChart] Chart scale: minY=${scale.minY.toStringAsFixed(1)}kg, maxY=${scale.maxY.toStringAsFixed(1)}kg');
+    // debugPrint('🎯 [EnduranceChart] Chart scale: minY=${scale.minY.toStringAsFixed(1)}kg, maxY=${scale.maxY.toStringAsFixed(1)}kg');
     return scale;
   }
 
