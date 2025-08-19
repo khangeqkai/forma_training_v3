@@ -7,11 +7,18 @@ import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/services/endurance_target_calculation_service.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
+import '../providers/rest_gradient_provider.dart';
 import '../services/endurance_animation_service.dart';
 import 'training_display_widget.dart';
 import 'endurance_state_widgets.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+
+enum RestType {
+  none,
+  betweenReps,
+  betweenSets,
+}
 
 class EnduranceTrainingDisplayWidget extends ConsumerStatefulWidget {
   final double? currentValue;
@@ -41,6 +48,7 @@ class _EnduranceTrainingDisplayWidgetState
   bool _isShowingDown = false;
   bool _isInRestPhase = false;
   bool _shouldShowInitialPull = false;
+  RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
   
@@ -54,8 +62,14 @@ class _EnduranceTrainingDisplayWidgetState
   void didUpdateWidget(EnduranceTrainingDisplayWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     
+    // CRITICAL: During rest phases, ignore ALL user input - rest timer must complete uninterrupted
+    if (_isInRestPhase) {
+      return;
+    }
+    
     final isInTargetZone = _isCurrentValueInTargetZone();
     final currentValue = widget.currentValue ?? 0.0;
+    
     
     // Handle "DOWN" state cleanup - when user releases below 1kg
     if (_isShowingDown && currentValue < 1.0) {
@@ -97,10 +111,11 @@ class _EnduranceTrainingDisplayWidgetState
     final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
     final selectedProfile = enduranceProfileState.selectedProfile;
     
-    // Only start timer if we're actually in the target zone
+    // Only start timer if we're actually in the target zone AND not in rest phase
     if (widget.hasReachedThreshold && 
         selectedProfile != null && 
         !_isInHoldPhase &&
+        !_isInRestPhase &&  // CRITICAL: Don't start hold timer during rest
         _isCurrentValueInTargetZone()) {
       _startHoldTimer(selectedProfile.workDurationSeconds);
     }
@@ -133,6 +148,11 @@ class _EnduranceTrainingDisplayWidgetState
   }
   
   void _showDownState() {
+    // CRITICAL: Don't show DOWN state during rest phase
+    if (_isInRestPhase) {
+      return;
+    }
+    
     setState(() {
       _isShowingDown = true;
       _isInHoldPhase = false;
@@ -160,53 +180,89 @@ class _EnduranceTrainingDisplayWidgetState
         ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
         // Complete the rep and update counters
         ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
+        
+        // Determine what type of rest to show AFTER rep completion
+        final restType = _determineRestType();
+        if (restType == RestType.betweenSets) {
+          _startRestBetweenSets();
+        } else if (restType == RestType.betweenReps) {
+          _startRestBetweenReps();
+        } else {
+          // No rest needed (training complete or immediate next pull)
+          setState(() {
+            _shouldShowInitialPull = true;
+          });
+        }
       }
     });
-    
-    // Check if we should show rest timer or skip it
-    if (_shouldShowRestTimer()) {
-      _startRestTimer();
-    } else {
-      // Skip rest timer and go directly to next pull state
-      setState(() {
-        _shouldShowInitialPull = true;
-      });
-    }
   }
 
-  bool _shouldShowRestTimer() {
+  RestType _determineRestType() {
     final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
     final selectedProfile = enduranceProfileState.selectedProfile;
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentSession = trainingState.currentSession;
     
-    if (selectedProfile == null || currentSession == null) return true;
+    if (selectedProfile == null || currentSession == null) return RestType.none;
     
-    // For "both hands" mode, check if this is the last rep of a set
+    // For both hands mode, check if both hands are at the same set and at rep 1
+    // This indicates both just completed the previous set
     if (selectedProfile.targetHands == TargetHands.both) {
-      final selectedHand = trainingState.selectedHand;
+      final bothOnSameSet = currentSession.leftCurrentSet == currentSession.rightCurrentSet;
+      final bothAtRep1 = currentSession.leftCurrentRep == 1 && currentSession.rightCurrentRep == 1;
       
-      if (selectedHand == HandSelection.right) {
-        // Check if this is the last rep of the current set for right hand
-        return currentSession.rightCurrentRep < currentSession.rightTotalRepsInCurrentSet;
-      } else if (selectedHand == HandSelection.left) {
-        // Check if this is the last rep of the current set for left hand
-        return currentSession.leftCurrentRep < currentSession.leftTotalRepsInCurrentSet;
+      if (bothOnSameSet && bothAtRep1) {
+        // Check if this is the final set (both hands completed all sets)
+        if (currentSession.leftCurrentSet > currentSession.leftTotalSets) {
+          // Training complete
+          return RestType.none;
+        } else {
+          // Both hands just completed the same set - show rest between sets
+          return RestType.betweenSets;
+        }
       }
     }
     
-    // For single hand modes, always show rest timer between reps
-    return true;
+    // Handle single hand modes
+    if (selectedProfile.targetHands == TargetHands.left) {
+      // Check if training is complete
+      if (currentSession.leftCurrentSet > currentSession.leftTotalSets) {
+        return RestType.none;
+      }
+      // Check if just completed a set (at rep 1 of a new set)
+      if (currentSession.leftCurrentRep == 1 && currentSession.leftCurrentSet > 1) {
+        return RestType.betweenSets;
+      }
+    } else if (selectedProfile.targetHands == TargetHands.right) {
+      // Check if training is complete
+      if (currentSession.rightCurrentSet > currentSession.rightTotalSets) {
+        return RestType.none;
+      }
+      // Check if just completed a set (at rep 1 of a new set)  
+      if (currentSession.rightCurrentRep == 1 && currentSession.rightCurrentSet > 1) {
+        return RestType.betweenSets;
+      }
+    }
+    
+    // Default to rest between reps
+    return RestType.betweenReps;
   }
 
-  void _startRestTimer() {
+
+  void _startRestBetweenReps() {
     final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
     final selectedProfile = enduranceProfileState.selectedProfile;
     
     if (selectedProfile == null) return;
     
     setState(() {
+      // CRITICAL: Reset ALL hold-related state before starting rest
+      _isInHoldPhase = false;
+      _isShowingDown = false;
+      _remainingHoldTime = 0;
+      // Start rest state
       _isInRestPhase = true;
+      _currentRestType = RestType.betweenReps;
       _remainingRestTime = selectedProfile.restDurationSeconds;
     });
     
@@ -224,11 +280,66 @@ class _EnduranceTrainingDisplayWidgetState
     );
   }
 
+  void _startRestBetweenSets() {
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    
+    if (selectedProfile == null) return;
+    
+    setState(() {
+      // CRITICAL: Reset ALL hold-related state before starting rest
+      _isInHoldPhase = false;
+      _isShowingDown = false;
+      _remainingHoldTime = 0;
+      // Start rest state
+      _isInRestPhase = true;
+      _currentRestType = RestType.betweenSets;
+      _remainingRestTime = selectedProfile.restBetweenSetsSeconds;
+    });
+    
+    // Show rest gradient background
+    Future(() {
+      if (mounted) {
+        ref.read(restGradientNotifierProvider.notifier).showRestGradient();
+      }
+    });
+    
+    _animationService.startRestTimer(
+      duration: selectedProfile.restBetweenSetsSeconds,
+      vsync: this,
+      onTimerComplete: _stopRestTimer,
+      onTimerTick: (tick) {
+        if (mounted) {
+          setState(() {
+            _remainingRestTime--;
+          });
+        }
+      },
+    );
+  }
+
   void _stopRestTimer() {
     setState(() {
+      // CRITICAL: Completely reset ALL state when rest ends
       _isInRestPhase = false;
       _remainingRestTime = 0;
+      _currentRestType = RestType.none;
+      _isInHoldPhase = false;
+      _isShowingDown = false;
+      _remainingHoldTime = 0;
       _shouldShowInitialPull = true;
+    });
+    
+    // Hide rest gradient background
+    Future(() {
+      if (mounted) {
+        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+        
+        // SMART: If user is already in target zone when rest ends, start hold timer immediately
+        if (widget.hasReachedThreshold && _isCurrentValueInTargetZone()) {
+          _checkAndStartHoldTimer();
+        }
+      }
     });
   }
 
@@ -314,7 +425,7 @@ class _EnduranceTrainingDisplayWidgetState
         return 'PULL RH';
       case TargetHands.both:
         // For both hands mode, show message based on currently selected hand
-        final trainingState = ref.read(trainingModeControllerProvider);
+        final trainingState = ref.watch(trainingModeControllerProvider);
         final selectedHand = trainingState.selectedHand;
         return selectedHand == HandSelection.left ? 'PULL LH' : 'PULL RH';
     }
@@ -334,7 +445,18 @@ class _EnduranceTrainingDisplayWidgetState
       return const SizedBox.shrink();
     }
     
-    if (!widget.hasReachedThreshold || _shouldShowInitialPull) {
+    // CRITICAL: Rest phase has HIGHEST priority - overrides everything else
+    if (_isInRestPhase) {
+      // Show rest timer with next hand indication
+      final trainingState = ref.watch(trainingModeControllerProvider);
+      return EnduranceRestStateWidget(
+        remainingRestTime: _remainingRestTime,
+        targetHands: selectedProfile.targetHands,
+        currentHand: trainingState.selectedHand, // Pass current hand for both mode
+        depletionAnimation: _animationService.depletionAnimation,
+        isRestBetweenSets: _currentRestType == RestType.betweenSets,
+      );
+    } else if (!widget.hasReachedThreshold || _shouldShowInitialPull) {
       // Show custom pull message for endurance with hand specification
       return EndurancePullStateWidget(
         pullMessage: _getPullMessage(selectedProfile.targetHands),
@@ -342,15 +464,6 @@ class _EnduranceTrainingDisplayWidgetState
     } else if (_isShowingDown) {
       // Show "DOWN" message after successful hold completion
       return const EnduranceDownStateWidget();
-    } else if (_isInRestPhase) {
-      // Show rest timer with next hand indication
-      final trainingState = ref.read(trainingModeControllerProvider);
-      return EnduranceRestStateWidget(
-        remainingRestTime: _remainingRestTime,
-        targetHands: selectedProfile.targetHands,
-        currentHand: trainingState.selectedHand, // Pass current hand for both mode
-        depletionAnimation: _animationService.depletionAnimation,
-      );
     } else if ((_isInHoldPhase || _animationService.isInGracePeriod) && _remainingHoldTime > 0) {
       // Show hold countdown during hold phase or grace period
       return EnduranceHoldStateWidget(

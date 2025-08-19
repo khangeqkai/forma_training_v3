@@ -15,6 +15,7 @@ import '../../domain/services/max_pull_data_service.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
+import '../providers/rest_gradient_provider.dart';
 import 'training_display_widget.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
@@ -422,16 +423,27 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     // Determine if current value is within target zone
     final isInTargetZone = currentValue >= targetZone.lowerBound && currentValue <= targetZone.upperBound;
     
-    // Check if we're in the DOWN state (success gradient showing)
+    // Check if we're in special gradient states
     final showSuccessGradient = ref.watch(successGradientNotifierProvider);
+    final showRestGradient = ref.watch(restGradientNotifierProvider);
+    
+    // CRITICAL: During rest, force zone to appear neutral (ignore actual target zone status)
+    final isInTargetZoneForDisplay = showRestGradient ? false : isInTargetZone;
     
     // Use specific colors for target zone feedback
-    // Keep zone green during DOWN state, otherwise use normal logic
-    final zoneColor = showSuccessGradient 
-        ? AppColors.enduranceTargetZoneInRange    // Force green during DOWN state
-        : (isInTargetZone 
-            ? AppColors.enduranceTargetZoneInRange    // Green when in zone
-            : AppColors.enduranceTargetZoneOutOfRange); // Red when out of zone
+    Color zoneColor;
+    if (showSuccessGradient) {
+      // Force green during DOWN state
+      zoneColor = AppColors.enduranceTargetZoneInRange;
+    } else if (showRestGradient) {
+      // Force blue during rest between sets (same as gradient color)
+      zoneColor = AppColors.enduranceRestBlueAlpha; // Same blue as rest gradient with alpha
+    } else {
+      // Normal logic based on whether user is in target zone (but use neutral detection during rest)
+      zoneColor = isInTargetZoneForDisplay 
+          ? AppColors.enduranceTargetZoneInRange    // Green when in zone
+          : AppColors.enduranceTargetZoneOutOfRange; // Red when out of zone
+    }
     
     return [
       // Create target zone background - draw line at upper bound and fill down to lower bound

@@ -74,9 +74,16 @@ class EnduranceAnimationService {
     required VoidCallback onTimerComplete,
     required Function(int) onTimerTick,
   }) {
+    // CRITICAL: Cancel ALL existing timers before starting rest
+    _holdTimer?.cancel();
+    _gracePeriodTimer?.cancel();
     _restTimer?.cancel();
     _animationController?.stop();
     _animationController?.reset();
+    
+    // Reset animation service state
+    _isAnimationPaused = false;
+    _isInGracePeriod = false;
     
     // Create or update animation controller for rest duration
     if (_animationController == null) {

@@ -111,6 +111,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
   final TargetHands targetHands;
   final HandSelection? currentHand; // Add current hand for both mode
   final Animation<double>? depletionAnimation;
+  final bool isRestBetweenSets;
   
   const EnduranceRestStateWidget({
     super.key,
@@ -118,12 +119,18 @@ class EnduranceRestStateWidget extends ConsumerWidget {
     required this.targetHands,
     this.currentHand,
     this.depletionAnimation,
+    this.isRestBetweenSets = false,
   });
   
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(trainingDisplayConfigProvider('endurance'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
+    
+    // Use blue color for rest between sets, orange for rest between reps
+    final barColor = isRestBetweenSets 
+        ? AppColors.enduranceRestBlue  // Blue for rest between sets
+        : AppColors.enduranceWarning;  // Orange for rest between reps
     
     return Positioned(
       top: EnduranceWidgetUtils.getTopPosition(context),
@@ -147,7 +154,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Depleting animation bar
+                  // Depleting animation bar with dynamic color
                   Positioned.fill(
                     child: AnimatedBuilder(
                       animation: depletionAnimation ?? const AlwaysStoppedAnimation(0.0),
@@ -158,8 +165,8 @@ class EnduranceRestStateWidget extends ConsumerWidget {
                           child: FractionallySizedBox(
                             widthFactor: progress,
                             child: Container(
-                              decoration: const BoxDecoration(
-                                color: AppColors.enduranceWarning,
+                              decoration: BoxDecoration(
+                                color: barColor,
                               ),
                             ),
                           ),
@@ -175,7 +182,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
                     ),
                     child: Center(
                       child: Text(
-                        _getNextHandMessage(targetHands, currentHand),
+                        _getRestMessage(),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -196,7 +203,13 @@ class EnduranceRestStateWidget extends ConsumerWidget {
     );
   }
   
-  String _getNextHandMessage(TargetHands targetHands, HandSelection? currentHand) {
+  String _getRestMessage() {
+    // For rest between sets, always show "Rest X" regardless of hand mode
+    if (isRestBetweenSets) {
+      return 'Rest $remainingRestTime';
+    }
+    
+    // For rest between reps, show hand-specific message
     switch (targetHands) {
       case TargetHands.left:
         return 'LH IN $remainingRestTime';

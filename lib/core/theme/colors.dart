@@ -25,6 +25,13 @@ class AppColors {
   /// Warning red used for timers, depletion animations, and warnings
   static const Color enduranceWarning = Color(0xFFF95A5A);
 
+  /// Rest blue colors for rest between sets
+  /// Full opacity blue used for rest between sets UI elements
+  static const Color enduranceRestBlue = Color(0xFF007AFF);
+  
+  /// Semi-transparent blue used for rest between sets backgrounds and zones
+  static const Color enduranceRestBlueAlpha = Color(0x80007AFF);
+
   // Private constructor to prevent instantiation
   const AppColors._();
 }
