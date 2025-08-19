@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/training_display_constants.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
@@ -32,7 +33,7 @@ class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
 }
 
 class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealTimeForceChart> {
-  static const Duration _updateInterval = Duration(milliseconds: 16); // 60Hz - works well on 120Hz displays
+  static const Duration _updateInterval = TrainingDisplayConstants.chartUpdateInterval; // 60Hz - works well on 120Hz displays
   
   final List<FlSpot> _chartData = [];
   Timer? _updateTimer;
@@ -152,20 +153,20 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         MediaQuery.of(context).padding.bottom;
     final kgDisplayTop = availableHeight / 3;
     
-    // Account for TrainingDisplayWidget's transform offset (-35px scaled)
-    final kgDisplayTransformOffset = -35 * ResponsiveUtils.responsiveFontScale(context);
+    // Account for TrainingDisplayWidget's transform offset
+    final kgDisplayTransformOffset = TrainingDisplayConstants.displayVerticalOffset * ResponsiveUtils.responsiveFontScale(context);
     final actualKgDisplayTop = kgDisplayTop + kgDisplayTransformOffset;
     
-    // Account for container padding (16px vertical * 2) and font size
-    final kgDisplayVerticalPadding = ResponsiveUtils.responsiveSpacing(context, 16.0) * 2;
-    final kgDisplayFontSize = 70 * ResponsiveUtils.responsiveFontScale(context);
+    // Account for container padding and font size
+    final kgDisplayVerticalPadding = ResponsiveUtils.responsiveSpacing(context, TrainingDisplayConstants.verticalPadding) * 2;
+    final kgDisplayFontSize = TrainingDisplayConstants.baseFontSize * ResponsiveUtils.responsiveFontScale(context);
     
     // Calculate total height of KG display area
     final kgDisplayTotalHeight = kgDisplayVerticalPadding + kgDisplayFontSize;
     
     // Position chart below KG display with additional spacing
     final chartTopPadding = actualKgDisplayTop + kgDisplayTotalHeight + 
-        ResponsiveUtils.responsiveSpacing(context, 16.0);
+        ResponsiveUtils.responsiveSpacing(context, TrainingDisplayConstants.verticalPadding);
 
     return Stack(
       children: [
@@ -181,7 +182,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
               child: trainingState.isTrainingActive
                   ? LineChart(
                       _createChartData(),
-                      duration: const Duration(milliseconds: 100), // Smooth transition for scale changes
+                      duration: TrainingDisplayConstants.chartTransitionDuration, // Smooth transition for scale changes
                     )
                 : Center(
                     child: Text(
@@ -190,7 +191,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                             color: Theme.of(context)
                                 .colorScheme
                                 .primary
-                                .withValues(alpha: 0.6),
+                                .withValues(alpha: TrainingDisplayConstants.chartLineAlpha),
                           ),
                     ),
                   ),
@@ -273,7 +274,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           curveSmoothness: 0.65, // Increased from 0.4 for smoother curves
           preventCurveOverShooting: true, // Prevent curve from going above/below actual data points
           color: Theme.of(context).colorScheme.primary,
-          barWidth: 3.0,
+          barWidth: TrainingDisplayConstants.chartLineWidth,
           dotData: const FlDotData(show: false),
           belowBarData: BarAreaData(
             show: true,
@@ -281,8 +282,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.0),
+                Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.chartGradientStartAlpha),
+                Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.chartGradientEndAlpha),
               ],
             ),
           ),

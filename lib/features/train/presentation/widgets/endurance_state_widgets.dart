@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/training_display_constants.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../services/training_display_service.dart';
+import '../utils/endurance_widget_utils.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 
 /// Custom pull state widget for endurance training
@@ -24,74 +25,29 @@ class EndurancePullStateWidget extends ConsumerWidget {
     final style = config.getStyleForState(TrainingDisplayState.pull);
     
     return Positioned(
-      top: _getTopPosition(context),
+      top: EnduranceWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)),
-        child: AnimatedOpacity(
-          duration: style.animationDuration,
-          curve: style.animationCurve,
-          opacity: 1.0,
+        offset: EnduranceWidgetUtils.getVerticalOffset(context),
+        child: EnduranceWidgetUtils.createAnimatedWrapper(
+          style: style,
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, 24.0),
-              vertical: ResponsiveUtils.responsiveSpacing(context, 16.0),
-            ),
-            decoration: BoxDecoration(
-              color: style.backgroundColor,
-              borderRadius: AppBorderRadii.card,
-              border: _getBorder(context, style),
-            ),
+            padding: EnduranceWidgetUtils.getStandardPadding(context),
+            decoration: EnduranceWidgetUtils.getStandardContainerDecoration(context, style),
             child: Center(
               child: Text(
                 pullMessage,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 62 * ResponsiveUtils.responsiveFontScale(context),
-                ),
+                style: EnduranceWidgetUtils.getStandardTextStyle(context, customFontSize: TrainingDisplayConstants.enduranceFontSize),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
-  
-  double _getTopPosition(BuildContext context) {
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    return availableHeight / 3;
-  }
-  
-  dynamic _getBorder(BuildContext context, dynamic style) {
-    if (style.borderGradient?.isNotEmpty == true) {
-      return GradientBoxBorder(
-        gradient: LinearGradient(
-          colors: style.borderGradient!,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        width: 2,
-      );
-    }
-    
-    return GradientBoxBorder(
-      gradient: LinearGradient(
-        colors: [
-          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
-          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.33),
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      width: 2,
     );
   }
 }
@@ -106,29 +62,24 @@ class EnduranceDownStateWidget extends ConsumerWidget {
     final style = config.getStyleForState(TrainingDisplayState.hold);
     
     return Positioned(
-      top: _getTopPosition(context),
+      top: EnduranceWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)),
-        child: AnimatedOpacity(
-          duration: style.animationDuration,
-          curve: style.animationCurve,
-          opacity: 1.0,
+        offset: EnduranceWidgetUtils.getVerticalOffset(context),
+        child: EnduranceWidgetUtils.createAnimatedWrapper(
+          style: style,
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: AppBorderRadii.card,
-              border: _getBorder(context, style),
+              border: EnduranceWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.card - 2),
+              borderRadius: BorderRadius.circular(AppBorderRadius.card - TrainingDisplayConstants.borderRadiusOffset),
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, 24.0),
-                  vertical: ResponsiveUtils.responsiveSpacing(context, 16.0),
-                ),
+                padding: EnduranceWidgetUtils.getStandardPadding(context),
                 decoration: const BoxDecoration(
                   color: AppColors.enduranceSuccess,
                 ),
@@ -141,7 +92,7 @@ class EnduranceDownStateWidget extends ConsumerWidget {
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 62 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: TrainingDisplayConstants.enduranceFontSize * ResponsiveUtils.responsiveFontScale(context),
                     ),
                   ),
                 ),
@@ -150,38 +101,6 @@ class EnduranceDownStateWidget extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-  
-  double _getTopPosition(BuildContext context) {
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    return availableHeight / 3;
-  }
-  
-  dynamic _getBorder(BuildContext context, dynamic style) {
-    if (style.borderGradient?.isNotEmpty == true) {
-      return GradientBoxBorder(
-        gradient: LinearGradient(
-          colors: style.borderGradient!,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        width: 2,
-      );
-    }
-    
-    return GradientBoxBorder(
-      gradient: LinearGradient(
-        colors: [
-          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
-          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.33),
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      width: 2,
     );
   }
 }
@@ -207,11 +126,11 @@ class EnduranceRestStateWidget extends ConsumerWidget {
     final style = config.getStyleForState(TrainingDisplayState.hold);
     
     return Positioned(
-      top: _getTopPosition(context),
+      top: EnduranceWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)),
+        offset: EnduranceWidgetUtils.getVerticalOffset(context),
         child: AnimatedOpacity(
           duration: style.animationDuration,
           curve: style.animationCurve,
@@ -221,10 +140,10 @@ class EnduranceRestStateWidget extends ConsumerWidget {
             decoration: BoxDecoration(
               color: style.backgroundColor,
               borderRadius: AppBorderRadii.card,
-              border: _getBorder(context, style),
+              border: EnduranceWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.card - 2),
+              borderRadius: BorderRadius.circular(AppBorderRadius.card - TrainingDisplayConstants.borderRadiusOffset),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -263,7 +182,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
                         style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 62 * ResponsiveUtils.responsiveFontScale(context),
+                          fontSize: TrainingDisplayConstants.enduranceFontSize * ResponsiveUtils.responsiveFontScale(context),
                         ),
                       ),
                     ),
@@ -292,38 +211,6 @@ class EnduranceRestStateWidget extends ConsumerWidget {
         }
     }
   }
-  
-  double _getTopPosition(BuildContext context) {
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    return availableHeight / 3;
-  }
-  
-  dynamic _getBorder(BuildContext context, dynamic style) {
-    if (style.borderGradient?.isNotEmpty == true) {
-      return GradientBoxBorder(
-        gradient: LinearGradient(
-          colors: style.borderGradient!,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        width: 2,
-      );
-    }
-    
-    return GradientBoxBorder(
-      gradient: LinearGradient(
-        colors: [
-          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
-          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.33),
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      width: 2,
-    );
-  }
 }
 
 /// Hold state widget with animation and pulsing effect
@@ -349,11 +236,11 @@ class EnduranceHoldStateWidget extends ConsumerWidget {
     final style = config.getStyleForState(TrainingDisplayState.hold);
     
     return Positioned(
-      top: _getTopPosition(context),
+      top: EnduranceWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)),
+        offset: EnduranceWidgetUtils.getVerticalOffset(context),
         child: AnimatedOpacity(
           duration: style.animationDuration,
           curve: style.animationCurve,
@@ -363,10 +250,10 @@ class EnduranceHoldStateWidget extends ConsumerWidget {
             decoration: BoxDecoration(
               color: style.backgroundColor,
               borderRadius: AppBorderRadii.card,
-              border: _getBorder(context, style),
+              border: EnduranceWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.card - 2),
+              borderRadius: BorderRadius.circular(AppBorderRadius.card - TrainingDisplayConstants.borderRadiusOffset),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -410,7 +297,7 @@ class EnduranceHoldStateWidget extends ConsumerWidget {
                                     opacity,
                                   ),
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 62 * ResponsiveUtils.responsiveFontScale(context),
+                                  fontSize: TrainingDisplayConstants.enduranceFontSize * ResponsiveUtils.responsiveFontScale(context),
                                 ),
                               );
                             },
@@ -420,7 +307,7 @@ class EnduranceHoldStateWidget extends ConsumerWidget {
                             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.bold,
-                              fontSize: 62 * ResponsiveUtils.responsiveFontScale(context),
+                              fontSize: TrainingDisplayConstants.enduranceFontSize * ResponsiveUtils.responsiveFontScale(context),
                             ),
                           ),
                   ),
@@ -430,38 +317,6 @@ class EnduranceHoldStateWidget extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-  
-  double _getTopPosition(BuildContext context) {
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    return availableHeight / 3;
-  }
-  
-  dynamic _getBorder(BuildContext context, dynamic style) {
-    if (style.borderGradient?.isNotEmpty == true) {
-      return GradientBoxBorder(
-        gradient: LinearGradient(
-          colors: style.borderGradient!,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        width: 2,
-      );
-    }
-    
-    return GradientBoxBorder(
-      gradient: LinearGradient(
-        colors: [
-          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
-          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.33),
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      width: 2,
     );
   }
 }
