@@ -244,14 +244,14 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 ## Development Guidelines
 
 ### Code Quality Standards
-- **FILE SIZE LIMIT**: Maximum 550 lines per file - refactor into smaller modules when exceeded
+- **FILE SIZE LIMIT**: Maximum 600 lines per file - refactor into smaller modules when exceeded
 - **REFACTORING PRIORITY**: Actively look for opportunities to extract widgets, functions, or services
 - **MODULAR DESIGN**: Break large files into focused, single-responsibility components
 - **EXTRACTION PATTERNS**: Extract custom widgets, utility functions, and business logic into separate files
 
 ### Architecture Violation Detection
 **Priority-based scanning approach for violations**:
-1. **Files exceeding 550 lines** - immediate refactoring candidates
+1. **Files exceeding 600 lines** - immediate refactoring candidates
 2. **Direct infrastructure access** in presentation layer (e.g., `Supabase.instance` in widgets)
 3. **Business logic mixed in widgets** instead of controllers
 4. **API calls directly in build() methods** 
@@ -261,7 +261,7 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 8. **Direct state mutations** without `copyWith()`
 
 ### File Size Refactoring Guidelines
-**When file exceeds 550 lines**:
+**When file exceeds 600 lines**:
 - **Extract custom widgets** into separate widget files
 - **Extract utility functions** into service/utility classes  
 - **Extract business logic** into use cases or controllers
@@ -328,7 +328,7 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 
 ### Architectural Audit Strategy
 - **Systematic scanning**: Find ONE violation at a time before moving to next
-- **Priority focus**: Files with >550 lines for immediate refactoring
+- **Priority focus**: Files with >600 lines for immediate refactoring
 - **Provide specifics**: Include exact file paths and line numbers for violations
 - **Commit standards**: Clear commit messages with grouped related changes
 
