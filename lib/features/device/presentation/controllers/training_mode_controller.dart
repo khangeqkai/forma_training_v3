@@ -88,7 +88,11 @@ class TrainingModeController extends _$TrainingModeController {
     final correlationId = DateTime.now().millisecondsSinceEpoch.toString();
 
     try {
-      state = state.copyWith(isStarting: true, errorMessage: null);
+      state = state.copyWith(
+        isStarting: true, 
+        errorMessage: null,
+        enduranceTrainingCompleted: false, // Reset completion flag when starting new training
+      );
 
       // Initialize lifecycle callbacks on first training start
       _initializeLifecycleCallbacks();
@@ -530,6 +534,9 @@ class TrainingModeController extends _$TrainingModeController {
     final selectedProfile = enduranceProfileState.selectedProfile;
     if (selectedProfile == null) return;
 
+    debugPrint('🎯 [TrainingController] Completing endurance rep...');
+    debugPrint('  - Current hand: ${state.selectedHand}');
+
     // Use service to complete endurance rep
     final result = _enduranceSessionService.completeEnduranceRep(
       session: currentSession,
@@ -537,9 +544,52 @@ class TrainingModeController extends _$TrainingModeController {
       currentHand: state.selectedHand,
     );
 
+    debugPrint('🎯 [TrainingController] Rep completed, result:');
+    debugPrint('  - New hand: ${result.newHand}');
+    debugPrint('  - Is completed: ${result.isCompleted}');
+
     state = state.copyWith(
       currentSession: result.session,
       selectedHand: result.newHand,
+    );
+
+    // Check if training is completed
+    if (result.isCompleted) {
+      debugPrint('🏁 [TrainingController] Training completed! Calling completion handler...');
+      _handleEnduranceTrainingCompletion();
+    }
+  }
+
+  /// Handle completion of endurance training
+  void _handleEnduranceTrainingCompletion() async {
+    debugPrint('🏁 [TrainingMode] Endurance training completed - setting completion flag');
+    
+    // Set completion flag immediately
+    state = state.copyWith(
+      enduranceTrainingCompleted: true,
+    );
+    
+    debugPrint('🏁 [TrainingMode] Completion flag set, now stopping training...');
+    
+    // Stop training mode (this will send stop command to BLE device)
+    await stopTrainingMode(force: true); // Use force=true for immediate stop
+    
+    debugPrint('🏁 [TrainingMode] Training stopped, completion handler finished');
+  }
+
+  /// Check if current endurance training is completed
+  bool get isEnduranceTrainingCompleted {
+    if (state.trainingType != 'endurance' || state.currentSession == null) {
+      return false;
+    }
+
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    if (selectedProfile == null) return false;
+
+    return _enduranceSessionService.isEnduranceTrainingCompleted(
+      session: state.currentSession!,
+      profile: selectedProfile,
     );
   }
 

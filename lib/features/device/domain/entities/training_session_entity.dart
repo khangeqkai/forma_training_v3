@@ -76,6 +76,7 @@ class TrainingModeState with _$TrainingModeState {
     @Default(1.5) double currentLeftVoltage,
     @Default(1.5) double currentRightVoltage,
     @Default(false) bool hallTriggered,
+    @Default(false) bool enduranceTrainingCompleted,
     String? errorMessage,
     DateTime? lastDataReceived,
     DeviceSleepState? deviceSleepState,

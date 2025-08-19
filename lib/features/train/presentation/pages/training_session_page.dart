@@ -209,6 +209,40 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           }
         });
       }
+      
+      // Check for endurance training completion
+      if (widget.trainingType == 'endurance') {
+        debugPrint('🔍 [TrainingSessionPage] Endurance mode state change:');
+        debugPrint('  - Previous isTrainingActive: ${previous?.isTrainingActive}');
+        debugPrint('  - Current isTrainingActive: ${current.isTrainingActive}');
+        debugPrint('  - Current errorMessage: ${current.errorMessage}');
+        
+        // Check for completion flag first (immediate detection)
+        if (current.enduranceTrainingCompleted && !(previous?.enduranceTrainingCompleted ?? false)) {
+          debugPrint('🏁 [TrainingSessionPage] Endurance completion flag detected - navigating immediately');
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              Navigator.of(context).pop(); // Navigate back to endurance page
+            }
+          });
+        }
+        // Fallback: check for training stopped
+        else if (previous?.isTrainingActive == true && current.isTrainingActive == false) {
+          debugPrint('🔍 [TrainingSessionPage] Training stopped, checking completion...');
+          final controller = ref.read(trainingModeControllerProvider.notifier);
+          final isCompleted = controller.isEnduranceTrainingCompleted;
+          debugPrint('🔍 [TrainingSessionPage] Is completed: $isCompleted');
+          
+          if (isCompleted) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                debugPrint('🏁 [TrainingSessionPage] Endurance training completed - navigating back');
+                Navigator.of(context).pop(); // Navigate back to endurance page
+              }
+            });
+          }
+        }
+      }
     });
 
     return PopScope(

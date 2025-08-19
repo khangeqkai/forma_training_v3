@@ -1147,6 +1147,7 @@ mixin _$TrainingModeState {
   double get currentLeftVoltage => throw _privateConstructorUsedError;
   double get currentRightVoltage => throw _privateConstructorUsedError;
   bool get hallTriggered => throw _privateConstructorUsedError;
+  bool get enduranceTrainingCompleted => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
   DeviceSleepState? get deviceSleepState => throw _privateConstructorUsedError;
@@ -1182,6 +1183,7 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       double currentLeftVoltage,
       double currentRightVoltage,
       bool hallTriggered,
+      bool enduranceTrainingCompleted,
       String? errorMessage,
       DateTime? lastDataReceived,
       DeviceSleepState? deviceSleepState});
@@ -1222,6 +1224,7 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? currentLeftVoltage = null,
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
+    Object? enduranceTrainingCompleted = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? deviceSleepState = freezed,
@@ -1295,6 +1298,10 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.hallTriggered
           : hallTriggered // ignore: cast_nullable_to_non_nullable
               as bool,
+      enduranceTrainingCompleted: null == enduranceTrainingCompleted
+          ? _value.enduranceTrainingCompleted
+          : enduranceTrainingCompleted // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1366,6 +1373,7 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       double currentLeftVoltage,
       double currentRightVoltage,
       bool hallTriggered,
+      bool enduranceTrainingCompleted,
       String? errorMessage,
       DateTime? lastDataReceived,
       DeviceSleepState? deviceSleepState});
@@ -1406,6 +1414,7 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? currentLeftVoltage = null,
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
+    Object? enduranceTrainingCompleted = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? deviceSleepState = freezed,
@@ -1479,6 +1488,10 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.hallTriggered
           : hallTriggered // ignore: cast_nullable_to_non_nullable
               as bool,
+      enduranceTrainingCompleted: null == enduranceTrainingCompleted
+          ? _value.enduranceTrainingCompleted
+          : enduranceTrainingCompleted // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1516,6 +1529,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.currentLeftVoltage = 1.5,
       this.currentRightVoltage = 1.5,
       this.hallTriggered = false,
+      this.enduranceTrainingCompleted = false,
       this.errorMessage,
       this.lastDataReceived,
       this.deviceSleepState})
@@ -1587,6 +1601,9 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @JsonKey()
   final bool hallTriggered;
   @override
+  @JsonKey()
+  final bool enduranceTrainingCompleted;
+  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
@@ -1595,7 +1612,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
   }
 
   @override
@@ -1637,6 +1654,10 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.currentRightVoltage == currentRightVoltage) &&
             (identical(other.hallTriggered, hallTriggered) ||
                 other.hallTriggered == hallTriggered) &&
+            (identical(other.enduranceTrainingCompleted,
+                    enduranceTrainingCompleted) ||
+                other.enduranceTrainingCompleted ==
+                    enduranceTrainingCompleted) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -1665,6 +1686,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         currentLeftVoltage,
         currentRightVoltage,
         hallTriggered,
+        enduranceTrainingCompleted,
         errorMessage,
         lastDataReceived,
         deviceSleepState
@@ -1699,6 +1721,7 @@ abstract class _TrainingModeState implements TrainingModeState {
       final double currentLeftVoltage,
       final double currentRightVoltage,
       final bool hallTriggered,
+      final bool enduranceTrainingCompleted,
       final String? errorMessage,
       final DateTime? lastDataReceived,
       final DeviceSleepState? deviceSleepState}) = _$TrainingModeStateImpl;
@@ -1737,6 +1760,8 @@ abstract class _TrainingModeState implements TrainingModeState {
   double get currentRightVoltage;
   @override
   bool get hallTriggered;
+  @override
+  bool get enduranceTrainingCompleted;
   @override
   String? get errorMessage;
   @override

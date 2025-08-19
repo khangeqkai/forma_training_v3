@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import '../../../train/domain/entities/endurance_profile_entity.dart';
 
@@ -19,9 +20,9 @@ class EnduranceSessionService {
     
     switch (profile.targetHands) {
       case TargetHands.left:
-        // Only left hand is active
+        // Only left hand is active - start at rep 1 of set 1
         leftCurrentSet = 1;
-        leftCurrentRep = 1;
+        leftCurrentRep = 1; // Start at rep 1 (user needs to complete this rep)
         leftTotalSets = profile.sets;
         leftTotalRepsInCurrentSet = firstSetReps;
         // Right hand inactive
@@ -31,9 +32,9 @@ class EnduranceSessionService {
         rightTotalRepsInCurrentSet = 0;
         break;
       case TargetHands.right:
-        // Only right hand is active
+        // Only right hand is active - start at rep 1 of set 1
         rightCurrentSet = 1;
-        rightCurrentRep = 1;
+        rightCurrentRep = 1; // Start at rep 1 (user needs to complete this rep)
         rightTotalSets = profile.sets;
         rightTotalRepsInCurrentSet = firstSetReps;
         // Left hand inactive
@@ -43,13 +44,13 @@ class EnduranceSessionService {
         leftTotalRepsInCurrentSet = 0;
         break;
       case TargetHands.both:
-        // Both hands are active with same progress
+        // Both hands are active - start at rep 1 of set 1
         leftCurrentSet = 1;
-        leftCurrentRep = 1;
+        leftCurrentRep = 1; // Start at rep 1 (user needs to complete this rep)
         leftTotalSets = profile.sets;
         leftTotalRepsInCurrentSet = firstSetReps;
         rightCurrentSet = 1;
-        rightCurrentRep = 1;
+        rightCurrentRep = 1; // Start at rep 1 (user needs to complete this rep)
         rightTotalSets = profile.sets;
         rightTotalRepsInCurrentSet = firstSetReps;
         break;
@@ -86,16 +87,33 @@ class EnduranceSessionService {
     required EnduranceProfileEntity profile,
     required HandSelection currentHand,
   }) {
+    EnduranceRepResult result;
+    
     switch (profile.targetHands) {
       case TargetHands.left:
         final updatedSession = _completeRepForHand(session, profile, HandSelection.left);
-        return EnduranceRepResult(session: updatedSession, newHand: currentHand);
+        result = EnduranceRepResult(session: updatedSession, newHand: currentHand);
+        break;
       case TargetHands.right:
         final updatedSession = _completeRepForHand(session, profile, HandSelection.right);
-        return EnduranceRepResult(session: updatedSession, newHand: currentHand);
+        result = EnduranceRepResult(session: updatedSession, newHand: currentHand);
+        break;
       case TargetHands.both:
-        return _completeRepForBothHands(session, profile, currentHand);
+        result = _completeRepForBothHands(session, profile, currentHand);
+        break;
     }
+    
+    // Check if training is completed after this rep
+    final isCompleted = isEnduranceTrainingCompleted(
+      session: result.session,
+      profile: profile,
+    );
+    
+    return EnduranceRepResult(
+      session: result.session,
+      newHand: result.newHand,
+      isCompleted: isCompleted,
+    );
   }
 
   /// Complete a rep for a specific hand (left or right only mode)
@@ -121,12 +139,15 @@ class EnduranceSessionService {
           
           return session.copyWith(
             leftCurrentSet: newLeftSet,
-            leftCurrentRep: 1,
+            leftCurrentRep: 1, // Reset to 0 when starting new set
             leftTotalRepsInCurrentSet: newSetReps,
           );
         } else {
-          // Training completed - keep current state
-          return session;
+          // Training completed - increment set to indicate completion
+          return session.copyWith(
+            leftCurrentSet: newLeftSet, // This will be totalSets + 1
+            leftCurrentRep: 1, // Reset to 0 when training completed
+          );
         }
       } else {
         // Just increment the rep
@@ -149,12 +170,15 @@ class EnduranceSessionService {
           
           return session.copyWith(
             rightCurrentSet: newRightSet,
-            rightCurrentRep: 1,
+            rightCurrentRep: 1, // Reset to 0 when starting new set
             rightTotalRepsInCurrentSet: newSetReps,
           );
         } else {
-          // Training completed - keep current state
-          return session;
+          // Training completed - increment set to indicate completion
+          return session.copyWith(
+            rightCurrentSet: newRightSet, // This will be totalSets + 1
+            rightCurrentRep: 1, // Reset to 0 when training completed
+          );
         }
       } else {
         // Just increment the rep
@@ -196,16 +220,18 @@ class EnduranceSessionService {
           return EnduranceRepResult(
             session: session.copyWith(
               rightCurrentSet: newRightSet,
-              rightCurrentRep: 1,
+              rightCurrentRep: 1, // Reset to 0 when starting new set
               rightTotalRepsInCurrentSet: newSetReps,
             ),
             newHand: HandSelection.left, // Switch to left
           );
         } else {
-          // Right hand completed all sets, but still switch to left
-          // Left hand might still have sets to complete
+          // Right hand completed all sets - increment set counter and switch to left
           return EnduranceRepResult(
-            session: session,
+            session: session.copyWith(
+              rightCurrentSet: newRightSet, // This will be totalSets + 1
+              rightCurrentRep: 1, // Reset to 0 when training completed
+            ),
             newHand: HandSelection.left, // Switch to left even after last set
           );
         }
@@ -235,16 +261,18 @@ class EnduranceSessionService {
           return EnduranceRepResult(
             session: session.copyWith(
               leftCurrentSet: newLeftSet,
-              leftCurrentRep: 1,
+              leftCurrentRep: 1, // Reset to 0 when starting new set
               leftTotalRepsInCurrentSet: newSetReps,
             ),
             newHand: HandSelection.right, // Switch to right
           );
         } else {
-          // Left hand completed all sets, but still switch to right
-          // Right hand might still have sets to complete
+          // Left hand completed all sets - increment set counter and switch to right
           return EnduranceRepResult(
-            session: session,
+            session: session.copyWith(
+              leftCurrentSet: newLeftSet, // This will be totalSets + 1
+              leftCurrentRep: 1, // Reset to 0 when training completed
+            ),
             newHand: HandSelection.right, // Switch to right even after last set
           );
         }
@@ -253,15 +281,53 @@ class EnduranceSessionService {
     
     return EnduranceRepResult(session: session, newHand: currentHand);
   }
+
+  /// Check if endurance training is completed for the given profile and session
+  bool isEnduranceTrainingCompleted({
+    required TrainingSessionEntity session,
+    required EnduranceProfileEntity profile,
+  }) {
+    debugPrint('🔍 [EnduranceService] Checking completion:');
+    debugPrint('  - Target hands: ${profile.targetHands}');
+    debugPrint('  - Left: set ${session.leftCurrentSet}/${session.leftTotalSets}, rep ${session.leftCurrentRep}/${session.leftTotalRepsInCurrentSet}');
+    debugPrint('  - Right: set ${session.rightCurrentSet}/${session.rightTotalSets}, rep ${session.rightCurrentRep}/${session.rightTotalRepsInCurrentSet}');
+    
+    bool isCompleted = false;
+    
+    switch (profile.targetHands) {
+      case TargetHands.left:
+        // Left hand only: completed when left hand exceeds total sets
+        isCompleted = session.leftCurrentSet > session.leftTotalSets;
+        debugPrint('  - Left only mode: ${session.leftCurrentSet} > ${session.leftTotalSets} = $isCompleted');
+        break;
+      case TargetHands.right:
+        // Right hand only: completed when right hand exceeds total sets
+        isCompleted = session.rightCurrentSet > session.rightTotalSets;
+        debugPrint('  - Right only mode: ${session.rightCurrentSet} > ${session.rightTotalSets} = $isCompleted');
+        break;
+      case TargetHands.both:
+        // Both hands: completed when both hands have exceeded their total sets
+        final leftDone = session.leftCurrentSet > session.leftTotalSets;
+        final rightDone = session.rightCurrentSet > session.rightTotalSets;
+        isCompleted = leftDone && rightDone;
+        debugPrint('  - Both hands mode: left done=$leftDone, right done=$rightDone, overall=$isCompleted');
+        break;
+    }
+    
+    debugPrint('  - Final result: $isCompleted');
+    return isCompleted;
+  }
 }
 
 /// Result class for endurance rep completion
 class EnduranceRepResult {
   final TrainingSessionEntity session;
   final HandSelection newHand;
+  final bool isCompleted;
 
   const EnduranceRepResult({
     required this.session,
     required this.newHand,
+    this.isCompleted = false,
   });
 }

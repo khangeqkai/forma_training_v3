@@ -209,6 +209,12 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                 : null, // No max value for endurance mode
             hasReachedThreshold: _hasReachedThreshold,
           ),
+
+        // Add value label next to the dot for endurance mode
+        if (trainingState.trainingType == 'endurance' && 
+            trainingState.isTrainingActive && 
+            trainingState.currentSession?.currentValue != null)
+          _buildDotValueLabel(context, trainingState, chartTopPadding),
       ],
     );
   }
@@ -288,6 +294,27 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             ),
           ),
         ),
+        // Add current value dot for endurance mode
+        if (trainingState.trainingType == 'endurance' && 
+            trainingState.isTrainingActive && 
+            trainingState.currentSession?.currentValue != null)
+          LineChartBarData(
+            spots: [
+              FlSpot(59.0, trainingState.currentSession?.currentValue ?? 0.0), // Far right position
+            ],
+            isCurved: false,
+            color: Colors.transparent, // Hide the line
+            barWidth: 0.0,
+            dotData: FlDotData(
+              show: true,
+              getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
+                radius: 8.0, // Slightly larger for visibility
+                color: Theme.of(context).colorScheme.primary,
+                strokeWidth: 3.0,
+                strokeColor: Theme.of(context).colorScheme.surface,
+              ),
+            ),
+          ),
         // Add endurance target zone lines if in endurance mode
         if (enduranceScale != null) ..._createEnduranceTargetLines(enduranceScale),
       ],
@@ -453,5 +480,82 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           // No dashArray = solid line
         ),
     ];
+  }
+
+  /// Build value label positioned next to the current value dot
+  Widget _buildDotValueLabel(BuildContext context, dynamic trainingState, double chartTopPadding) {
+    final profileState = ref.read(profileControllerProvider);
+    final isMetric = profileState.isMetricUnits;
+    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
+    
+    // Convert value for display
+    final displayValue = isMetric ? currentValue : UnitConversionService.kgToLbs(currentValue);
+    final unitLabel = isMetric ? 'kg' : 'lbs';
+    final valueText = '${displayValue.toStringAsFixed(1)}$unitLabel';
+    
+    // Calculate chart dimensions
+    final chartPadding = MobileAlignmentUtils.getChartPadding(context);
+    final availableChartHeight = MediaQuery.of(context).size.height - 
+        MediaQuery.of(context).padding.top - 
+        MediaQuery.of(context).padding.bottom - 
+        chartTopPadding;
+    
+    // Get current chart scale to position the label
+    EnduranceChartScale? enduranceScale;
+    if (trainingState.trainingType == 'endurance') {
+      enduranceScale = _calculateEnduranceChartScale();
+    }
+    
+    double chartMinY = 0.0;
+    double chartMaxY = 20.0;
+    
+    if (enduranceScale != null) {
+      chartMinY = enduranceScale.minY;
+      chartMaxY = enduranceScale.maxY;
+    } else {
+      // Fallback scaling logic
+      double maxDataValue = 20.0;
+      if (_chartData.isNotEmpty) {
+        for (final spot in _chartData) {
+          if (spot.y > maxDataValue) {
+            maxDataValue = spot.y;
+          }
+        }
+      }
+      final bufferedMaxValue = maxDataValue + 2.0;
+      final scaledMaxY = ((bufferedMaxValue / 20.0).ceil() * 20.0).toDouble();
+      chartMaxY = scaledMaxY < 20.0 ? 20.0 : scaledMaxY;
+    }
+    
+    // Calculate the relative position of the current value within the chart
+    final valueRatio = (currentValue - chartMinY) / (chartMaxY - chartMinY);
+    final dotYPosition = chartTopPadding + (availableChartHeight * (1.0 - valueRatio));
+    
+    return Positioned(
+      top: dotYPosition - 15, // Position slightly above the dot
+      right: chartPadding.right + 15, // Position to the right of the chart
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveUtils.responsiveSpacing(context, 8.0),
+          vertical: ResponsiveUtils.responsiveSpacing(context, 4.0),
+        ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(8.0),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+            width: 1.0,
+          ),
+        ),
+        child: Text(
+          valueText,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.bold,
+            fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+          ),
+        ),
+      ),
+    );
   }
 }

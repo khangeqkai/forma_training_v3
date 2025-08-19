@@ -56,7 +56,11 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_effort_display_widget.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_hand_indicators_widget.dart\")",
       "Bash(for file in \"lib/features/device/presentation/controllers/training_mode_controller.dart\" \"lib/features/train/presentation/widgets/centralized_real_time_force_chart.dart\" \"lib/features/train/presentation/widgets/endurance_state_widgets.dart\" \"lib/features/train/presentation/widgets/endurance_training_display_widget.dart\")",
-      "Bash(done)"
+      "Bash(done)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_session_service.dart lib/features/device/presentation/controllers/training_mode_controller.dart lib/features/train/presentation/pages/training_session_page.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_session_service.dart lib/features/train/presentation/widgets/endurance_hand_indicators_widget.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/presentation/controllers/training_mode_controller.dart lib/features/train/presentation/pages/training_session_page.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_session_service.dart lib/features/train/presentation/widgets/endurance_hand_indicators_widget.dart lib/features/device/presentation/controllers/training_mode_controller.dart\")"
     ],
     "deny": []
   }

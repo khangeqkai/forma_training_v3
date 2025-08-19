@@ -238,14 +238,34 @@ class EnduranceHandSelectionWidget extends ConsumerWidget {
     
     if (trainingState.currentSession != null && selectedProfile != null) {
       if (hand == HandSelection.left) {
-        setsProgress = 'sets:${trainingState.currentSession!.leftCurrentSet}/${trainingState.currentSession!.leftTotalSets}';
-        repsProgress = 'reps:${trainingState.currentSession!.leftCurrentRep}/${trainingState.currentSession!.leftTotalRepsInCurrentSet}';
+        // Display what user is currently working on (1-based system)
+        final currentSet = trainingState.currentSession!.leftCurrentSet;
+        final currentRep = trainingState.currentSession!.leftCurrentRep;
+        final totalSets = trainingState.currentSession!.leftTotalSets;
+        final totalReps = trainingState.currentSession!.leftTotalRepsInCurrentSet;
+        
+        // Cap displayed values at totals to handle completion state
+        final displayCurrentSet = currentSet.clamp(1, totalSets);
+        final displayCurrentRep = currentRep.clamp(1, totalReps);
+        
+        setsProgress = 'sets:$displayCurrentSet/$totalSets';
+        repsProgress = 'reps:$displayCurrentRep/$totalReps';
       } else {
-        setsProgress = 'sets:${trainingState.currentSession!.rightCurrentSet}/${trainingState.currentSession!.rightTotalSets}';
-        repsProgress = 'reps:${trainingState.currentSession!.rightCurrentRep}/${trainingState.currentSession!.rightTotalRepsInCurrentSet}';
+        // Display what user is currently working on (1-based system)
+        final currentSet = trainingState.currentSession!.rightCurrentSet;
+        final currentRep = trainingState.currentSession!.rightCurrentRep;
+        final totalSets = trainingState.currentSession!.rightTotalSets;
+        final totalReps = trainingState.currentSession!.rightTotalRepsInCurrentSet;
+        
+        // Cap displayed values at totals to handle completion state
+        final displayCurrentSet = currentSet.clamp(1, totalSets);
+        final displayCurrentRep = currentRep.clamp(1, totalReps);
+        
+        setsProgress = 'sets:$displayCurrentSet/$totalSets';
+        repsProgress = 'reps:$displayCurrentRep/$totalReps';
       }
     } else {
-      // Default values
+      // Default values (1-based system)
       setsProgress = 'sets:1/2';
       repsProgress = 'reps:1/12';
     }
