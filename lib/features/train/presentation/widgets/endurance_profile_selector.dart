@@ -7,7 +7,7 @@ import 'endurance_profile_card.dart';
 
 class EnduranceProfileSelector extends ConsumerWidget {
   final VoidCallback? onEdit;
-  final VoidCallback? onTap;
+  final Function(EnduranceProfileEntity)? onTap;
   final Function(EnduranceProfileEntity)? onDelete;
 
   const EnduranceProfileSelector({
@@ -31,7 +31,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
     if (profiles.isEmpty) {
       return EnduranceProfileCard(
         profile: EnduranceProfileEntity.defaultProfile,
-        onTap: onTap,
+        onTap: () => onTap?.call(EnduranceProfileEntity.defaultProfile),
         onEdit: onEdit,
         onDelete: null, // Default profile cannot be deleted
       );
@@ -46,7 +46,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
           ),
           child: EnduranceProfileCard(
             profile: profile,
-            onTap: onTap,
+            onTap: () => onTap?.call(profile),
             onEdit: onEdit,
             onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
           ),

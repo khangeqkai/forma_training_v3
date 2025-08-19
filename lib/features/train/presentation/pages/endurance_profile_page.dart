@@ -167,7 +167,10 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     }
   }
 
-  void _handleStartTraining() {
+  void _handleStartTraining(EnduranceProfileEntity profile) {
+    // First select the profile in the controller
+    ref.read(enduranceProfileControllerProvider.notifier).selectProfile(profile);
+    
     final deviceState = ref.read(deviceControllerProvider);
     final isConnected = deviceState.connectedDevices.isNotEmpty;
 

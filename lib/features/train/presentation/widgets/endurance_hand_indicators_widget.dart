@@ -8,6 +8,7 @@ import '../../../../core/theme/gradients.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
+import '../../domain/entities/endurance_profile_entity.dart';
 
 class EnduranceHandIndicatorsWidget extends ConsumerWidget {
   final bool hasReachedThreshold;
@@ -66,68 +67,84 @@ class EnduranceHandIndicatorsWidget extends ConsumerWidget {
                   ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator), // Move up by polygon height to align bottom edge
               left: 0,
               right: 0,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final containerWidth = constraints.maxWidth / 2; // Same calculation as L container
-                  final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator);
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final enduranceProfileState = ref.watch(enduranceProfileControllerProvider);
+                  final selectedProfile = enduranceProfileState.selectedProfile;
                   
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    child: Row(
-                      children: [
-                        // L container area - show SVG only if left is selected
-                        Container(
-                          width: containerWidth,
-                          alignment: Alignment.center,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (Widget child, Animation<double> animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: animation,
-                                  child: child,
+                  // Determine which containers are visible
+                  final showLeftContainer = selectedProfile?.targetHands == TargetHands.left || 
+                                           selectedProfile?.targetHands == TargetHands.both;
+                  final showRightContainer = selectedProfile?.targetHands == TargetHands.right || 
+                                            selectedProfile?.targetHands == TargetHands.both;
+                  
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final containerCount = (showLeftContainer ? 1 : 0) + (showRightContainer ? 1 : 0);
+                      final containerWidth = containerCount > 0 ? constraints.maxWidth / containerCount : 0.0;
+                      final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator);
+                      
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: Row(
+                          children: [
+                            // L container area - show SVG only if left is selected AND container is visible
+                            if (showLeftContainer)
+                              Container(
+                                width: containerWidth,
+                                alignment: Alignment.center,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 300),
+                                  transitionBuilder: (Widget child, Animation<double> animation) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: ScaleTransition(
+                                        scale: animation,
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: selectedHand == HandSelection.left
+                                      ? SvgPicture.asset(
+                                          'assets/Icons/Polygon_3.svg',
+                                          key: const ValueKey('left_polygon'),
+                                          width: iconSize,
+                                          height: iconSize,
+                                        )
+                                      : const SizedBox.shrink(),
                                 ),
-                              );
-                            },
-                            child: selectedHand == HandSelection.left
-                                ? SvgPicture.asset(
-                                    'assets/Icons/Polygon_3.svg',
-                                    key: const ValueKey('left_polygon'),
-                                    width: iconSize,
-                                    height: iconSize,
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ),
-                        // R container area - show SVG only if right is selected
-                        Container(
-                          width: containerWidth,
-                          alignment: Alignment.center,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (Widget child, Animation<double> animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: animation,
-                                  child: child,
+                              ),
+                            // R container area - show SVG only if right is selected AND container is visible
+                            if (showRightContainer)
+                              Container(
+                                width: containerWidth,
+                                alignment: Alignment.center,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 300),
+                                  transitionBuilder: (Widget child, Animation<double> animation) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: ScaleTransition(
+                                        scale: animation,
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: selectedHand == HandSelection.right
+                                      ? SvgPicture.asset(
+                                          'assets/Icons/Polygon_3.svg',
+                                          key: const ValueKey('right_polygon'),
+                                          width: iconSize,
+                                          height: iconSize,
+                                        )
+                                      : const SizedBox.shrink(),
                                 ),
-                              );
-                            },
-                            child: selectedHand == HandSelection.right
-                                ? SvgPicture.asset(
-                                    'assets/Icons/Polygon_3.svg',
-                                    key: const ValueKey('right_polygon'),
-                                    width: iconSize,
-                                    height: iconSize,
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
+                              ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   );
                 },
               ),
@@ -145,6 +162,8 @@ class EnduranceHandSelectionWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trainingState = ref.watch(trainingModeControllerProvider);
+    final enduranceProfileState = ref.watch(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
     final hasData = trainingState.currentSession?.currentValue != null;
     
     return AnimatedOpacity(
@@ -153,34 +172,44 @@ class EnduranceHandSelectionWidget extends ConsumerWidget {
       opacity: hasData ? 1.0 : 0.0,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final containerWidth = constraints.maxWidth / 2;
+          // Determine which containers to show based on profile target hands
+          final showLeftContainer = selectedProfile?.targetHands == TargetHands.left || 
+                                   selectedProfile?.targetHands == TargetHands.both;
+          final showRightContainer = selectedProfile?.targetHands == TargetHands.right || 
+                                    selectedProfile?.targetHands == TargetHands.both;
+          
+          // Calculate container width based on how many containers we're showing
+          final containerCount = (showLeftContainer ? 1 : 0) + (showRightContainer ? 1 : 0);
+          final containerWidth = containerCount > 0 ? constraints.maxWidth / containerCount : 0.0;
           final containerHeight = ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight);
           
           return Row(
             children: [
-              // Left Container (L) with L hand progress
-              _buildEnduranceHandContainer(
-                context: context,
-                ref: ref,
-                containerWidth: containerWidth,
-                containerHeight: containerHeight,
-                hand: HandSelection.left,
-                label: 'L',
-                alignment: Alignment.topLeft,
-                padding: const EdgeInsets.only(left: AppSpacing.md, top: AppSpacing.sm),
-              ),
+              // Left Container (L) with L hand progress - conditional display
+              if (showLeftContainer)
+                _buildEnduranceHandContainer(
+                  context: context,
+                  ref: ref,
+                  containerWidth: containerWidth,
+                  containerHeight: containerHeight,
+                  hand: HandSelection.left,
+                  label: 'L',
+                  alignment: Alignment.topLeft,
+                  padding: const EdgeInsets.only(left: AppSpacing.md, top: AppSpacing.sm),
+                ),
               
-              // Right Container (R) with R hand progress
-              _buildEnduranceHandContainer(
-                context: context,
-                ref: ref,
-                containerWidth: containerWidth,
-                containerHeight: containerHeight,
-                hand: HandSelection.right,
-                label: 'R',
-                alignment: Alignment.topRight,
-                padding: const EdgeInsets.only(right: AppSpacing.md, top: AppSpacing.sm),
-              ),
+              // Right Container (R) with R hand progress - conditional display
+              if (showRightContainer)
+                _buildEnduranceHandContainer(
+                  context: context,
+                  ref: ref,
+                  containerWidth: containerWidth,
+                  containerHeight: containerHeight,
+                  hand: HandSelection.right,
+                  label: 'R',
+                  alignment: Alignment.topRight,
+                  padding: const EdgeInsets.only(right: AppSpacing.md, top: AppSpacing.sm),
+                ),
             ],
           );
         },
