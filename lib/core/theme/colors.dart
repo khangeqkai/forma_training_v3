@@ -18,6 +18,13 @@ class AppColors {
   /// Red color used when current value is outside the target zone
   static const Color enduranceTargetZoneOutOfRange = Color(0x80F95A5A);
 
+  /// Full opacity endurance colors for UI states
+  /// Success green used for completed holds and success states
+  static const Color enduranceSuccess = Color(0xFF78F16D);
+  
+  /// Warning red used for timers, depletion animations, and warnings
+  static const Color enduranceWarning = Color(0xFFF95A5A);
+
   // Private constructor to prevent instantiation
   const AppColors._();
 }
