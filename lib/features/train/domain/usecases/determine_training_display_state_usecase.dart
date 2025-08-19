@@ -80,6 +80,9 @@ class DetermineTrainingDisplayStateUseCase {
       TrainingDisplayState.activeReading => TrainingDisplayData(
         forceValue: currentValue ?? 0.0,
       ),
+      TrainingDisplayState.hold => TrainingDisplayData(
+        timeRemaining: timeRemaining ?? 0,
+      ),
       TrainingDisplayState.restTimer => TrainingDisplayData(
         timeRemaining: timeRemaining ?? 0,
       ),
