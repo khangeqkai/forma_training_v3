@@ -353,9 +353,9 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     // Create a copy to avoid modifying the original list
     final sortedDevices = List<TrainingDeviceEntity>.from(devices);
     
-    // Sort devices: default devices first (Due 20mm True Edge), then by creation date
+    // Sort devices: default devices first (Due True Edge), then by creation date
     sortedDevices.sort((a, b) {
-      // Default devices (Due 20mm True Edge) always come first
+      // Default devices (Due True Edge) always come first
       if (a.isDefault && !b.isDefault) return -1;
       if (!a.isDefault && b.isDefault) return 1;
       
