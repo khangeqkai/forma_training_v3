@@ -73,7 +73,8 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/device_selector_widget.dart lib/features/train/presentation/pages/endurance_profile_edit_page.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/device_selector_widget.dart lib/features/train/presentation/pages/endurance_profile_edit_page.dart lib/features/train/presentation/controllers/max_pull_session_controller.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/ lib/features/train/presentation/widgets/\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/training_devices/data/repositories/training_device_repository_impl.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/training_devices/data/repositories/training_device_repository_impl.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/training_devices/\")"
     ],
     "deny": []
   }
