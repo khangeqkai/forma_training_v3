@@ -110,55 +110,6 @@ class TrainingDeviceController extends _$TrainingDeviceController {
     }
   }
 
-  Future<bool> updateDevice({
-    required TrainingDeviceEntity device,
-    double? sizeMm,
-    String? nickname,
-    Color? color,
-  }) async {
-    state = state.copyWith(isLoading: true, error: null);
-
-    try {
-      final updatedDevice = device.copyWith(
-        sizeMm: sizeMm ?? device.sizeMm,
-        nickname: nickname?.trim() ?? device.nickname,
-        color: color ?? device.color,
-        updatedAt: DateTime.now(),
-      );
-
-      final usecase = ref.read(updateTrainingDeviceUsecaseProvider);
-      final result = await usecase(updatedDevice);
-
-      return result.fold(
-        (failure) {
-          state = state.copyWith(
-            isLoading: false,
-            error: failure.message,
-          );
-          return false;
-        },
-        (updated) {
-          // Update in current list
-          final updatedList = state.devices
-              .map((d) => d.id == updated.id ? updated : d)
-              .toList();
-          
-          state = state.copyWith(
-            isLoading: false,
-            devices: updatedList,
-            error: null,
-          );
-          return true;
-        },
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to update device. Please try again.',
-      );
-      return false;
-    }
-  }
 
   Future<bool> deleteDevice(String deviceId) async {
     // Check if device is default

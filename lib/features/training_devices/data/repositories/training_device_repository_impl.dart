@@ -77,26 +77,6 @@ class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
     }
   }
 
-  @override
-  Future<Either<Failure, TrainingDeviceEntity>> updateTrainingDevice(
-      TrainingDeviceEntity device) async {
-    try {
-      final model = TrainingDeviceModelX.fromEntity(device);
-      
-      // Use local data source for offline-first approach
-      // PowerSync will handle syncing to remote automatically
-      final result = await localDataSource.updateTrainingDevice(model);
-      
-      return Right(result.toEntity());
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to update training device. Please try again.',
-        'update_training_device_failed',
-      ));
-    }
-  }
 
   @override
   Future<Either<Failure, void>> deleteTrainingDevice(String deviceId) async {

@@ -1,22 +1,22 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/training_device_entity.dart';
+import '../controllers/training_device_controller.dart';
 
-class DeviceListItemWidget extends StatelessWidget {
+class DeviceListItemWidget extends ConsumerWidget {
   final TrainingDeviceEntity device;
   final int orderNumber;
-  final VoidCallback? onTap;
 
   const DeviceListItemWidget({
     super.key,
     required this.device,
     required this.orderNumber,
-    this.onTap,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ClipRRect(
@@ -38,7 +38,7 @@ class DeviceListItemWidget extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: onTap,
+              onTap: !device.isDefault ? () => _showDeleteConfirmation(context, ref) : null,
               borderRadius: BorderRadius.circular(
                 ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
               child: Padding(
@@ -81,6 +81,61 @@ class DeviceListItemWidget extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context, WidgetRef ref) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(
+            device.nickname,
+            style: Theme.of(dialogContext).textTheme.titleLarge,
+          ),
+          content: Text(
+            'Size: ${device.sizeMm.toInt()}mm\n\nWhat would you like to do with this device?',
+            style: Theme.of(dialogContext).textTheme.bodyMedium,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(dialogContext).pop();
+                final success = await ref
+                    .read(trainingDeviceControllerProvider.notifier)
+                    .deleteDevice(device.id);
+                    
+                if (context.mounted) {
+                  if (success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: const Text('Device deleted successfully'),
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                      ),
+                    );
+                  } else {
+                    final error = ref.read(trainingDeviceControllerProvider).error;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(error ?? 'Failed to delete device'),
+                        backgroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: Text(
+                'Delete Device',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

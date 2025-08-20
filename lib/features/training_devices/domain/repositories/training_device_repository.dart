@@ -9,9 +9,6 @@ abstract class TrainingDeviceRepository {
   Future<Either<Failure, List<TrainingDeviceEntity>>> getUserTrainingDevices(
       String userId);
   
-  Future<Either<Failure, TrainingDeviceEntity>> updateTrainingDevice(
-      TrainingDeviceEntity device);
-  
   Future<Either<Failure, void>> deleteTrainingDevice(String deviceId);
   
   Future<Either<Failure, TrainingDeviceEntity?>> getTrainingDevice(

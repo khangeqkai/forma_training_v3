@@ -8,7 +8,6 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
 import '../widgets/device_list_item_widget.dart';
-import '../widgets/edit_device_dialog.dart';
 import '../widgets/create_device_dialog.dart';
 import '../../domain/entities/training_device_entity.dart';
 
@@ -171,7 +170,6 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
               child: DeviceListItemWidget(
                 device: device,
                 orderNumber: index + 1,
-                onTap: () => _showEditDeviceDialog(device),
               ),
             );
           }),
@@ -368,19 +366,6 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     return sortedDevices;
   }
 
-  void _showEditDeviceDialog(TrainingDeviceEntity device) {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return EditDeviceDialog(
-          device: device,
-          onUpdate: () {
-            _loadDevices(); // Refresh the list after update
-          },
-        );
-      },
-    );
-  }
 
   void _navigateToAddDevice() {
     showDialog<void>(

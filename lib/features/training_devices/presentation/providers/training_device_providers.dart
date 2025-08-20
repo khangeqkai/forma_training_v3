@@ -7,7 +7,6 @@ import '../../data/repositories/training_device_repository_impl.dart';
 import '../../domain/repositories/training_device_repository.dart';
 import '../../domain/usecases/create_training_device_usecase.dart';
 import '../../domain/usecases/get_user_training_devices_usecase.dart';
-import '../../domain/usecases/update_training_device_usecase.dart';
 import '../../domain/usecases/delete_training_device_usecase.dart';
 import '../../../train/presentation/providers/endurance_profile_providers.dart';
 
@@ -53,13 +52,6 @@ GetUserTrainingDevicesUsecase getUserTrainingDevicesUsecase(
   );
 }
 
-@riverpod
-UpdateTrainingDeviceUsecase updateTrainingDeviceUsecase(
-    Ref ref) {
-  return UpdateTrainingDeviceUsecase(
-    ref.watch(trainingDeviceRepositoryProvider),
-  );
-}
 
 @riverpod
 DeleteTrainingDeviceUsecase deleteTrainingDeviceUsecase(

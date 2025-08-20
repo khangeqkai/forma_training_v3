@@ -6,7 +6,6 @@ import '../models/training_device_model.dart';
 abstract class TrainingDeviceRemoteDataSource {
   Future<TrainingDeviceModel> createTrainingDevice(TrainingDeviceModel device);
   Future<List<TrainingDeviceModel>> getUserTrainingDevices(String userId);
-  Future<TrainingDeviceModel> updateTrainingDevice(TrainingDeviceModel device);
   Future<void> deleteTrainingDevice(String deviceId);
   Future<TrainingDeviceModel?> getTrainingDevice(String deviceId);
 }
@@ -60,32 +59,6 @@ class TrainingDeviceRemoteDataSourceImpl implements TrainingDeviceRemoteDataSour
       throw const DatabaseFailure(
         'Failed to get user training devices remotely',
         'get_user_training_devices_remote_failed',
-      );
-    }
-  }
-
-  @override
-  Future<TrainingDeviceModel> updateTrainingDevice(TrainingDeviceModel device) async {
-    try {
-      final updatedDevice = device.copyWith(updatedAt: DateTime.now());
-      
-      final response = await supabaseClient
-          .from(trainingDevicesTable)
-          .update(updatedDevice.toJson())
-          .eq('id', device.id)
-          .select()
-          .single();
-
-      return TrainingDeviceModel.fromJson(response);
-    } on PostgrestException catch (e) {
-      throw DatabaseFailure(
-        'Failed to update training device: ${e.message}',
-        'update_training_device_remote_failed',
-      );
-    } catch (e) {
-      throw const DatabaseFailure(
-        'Failed to update training device remotely',
-        'update_training_device_remote_failed',
       );
     }
   }

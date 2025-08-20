@@ -106,26 +106,6 @@ final getUserTrainingDevicesUsecaseProvider =
 // ignore: unused_element
 typedef GetUserTrainingDevicesUsecaseRef
     = AutoDisposeProviderRef<GetUserTrainingDevicesUsecase>;
-String _$updateTrainingDeviceUsecaseHash() =>
-    r'321d08e81d5cef01f7037a3d53cc7a931111e21c';
-
-/// See also [updateTrainingDeviceUsecase].
-@ProviderFor(updateTrainingDeviceUsecase)
-final updateTrainingDeviceUsecaseProvider =
-    AutoDisposeProvider<UpdateTrainingDeviceUsecase>.internal(
-  updateTrainingDeviceUsecase,
-  name: r'updateTrainingDeviceUsecaseProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$updateTrainingDeviceUsecaseHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef UpdateTrainingDeviceUsecaseRef
-    = AutoDisposeProviderRef<UpdateTrainingDeviceUsecase>;
 String _$deleteTrainingDeviceUsecaseHash() =>
     r'6dfb17bbc9cf7e57276b6b06535500daf2e24af4';
 

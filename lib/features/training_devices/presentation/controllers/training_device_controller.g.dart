@@ -7,7 +7,7 @@ part of 'training_device_controller.dart';
 // **************************************************************************
 
 String _$trainingDeviceControllerHash() =>
-    r'ea9601a2cfe90c62f39be3adb1da43a06502a035';
+    r'fd3d8dfc9446d2254921f3c66d07675d1e72e684';
 
 /// See also [TrainingDeviceController].
 @ProviderFor(TrainingDeviceController)
