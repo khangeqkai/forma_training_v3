@@ -19,6 +19,7 @@ class EnduranceProfileModel with _$EnduranceProfileModel {
     @Default('percentMaxPull') String powerMode,
     @Default(20) int manualPowerKg,
     @Default(false) bool isDefault,
+    String? preferredDeviceId,
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _EnduranceProfileModel;
@@ -42,6 +43,7 @@ extension EnduranceProfileModelX on EnduranceProfileModel {
       powerMode: _stringToPowerMode(powerMode),
       manualPowerKg: manualPowerKg,
       isDefault: isDefault,
+      preferredDeviceId: preferredDeviceId,
     );
     
     return entity;
@@ -60,6 +62,7 @@ extension EnduranceProfileModelX on EnduranceProfileModel {
       powerMode: _powerModeToString(entity.powerMode),
       manualPowerKg: entity.manualPowerKg,
       isDefault: entity.isDefault,
+      preferredDeviceId: entity.preferredDeviceId,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );

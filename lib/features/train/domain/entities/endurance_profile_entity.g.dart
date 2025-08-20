@@ -37,6 +37,7 @@ _$EnduranceProfileEntityImpl _$$EnduranceProfileEntityImplFromJson(
           PowerMode.percentMaxPull,
       manualPowerKg: (json['manualPowerKg'] as num?)?.toInt() ?? 20,
       isDefault: json['isDefault'] as bool? ?? true,
+      preferredDeviceId: json['preferredDeviceId'] as String?,
     );
 
 Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
@@ -52,6 +53,7 @@ Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
       'powerMode': _$PowerModeEnumMap[instance.powerMode]!,
       'manualPowerKg': instance.manualPowerKg,
       'isDefault': instance.isDefault,
+      'preferredDeviceId': instance.preferredDeviceId,
     };
 
 const _$TargetHandsEnumMap = {

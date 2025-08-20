@@ -67,7 +67,11 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/providers/\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/services/endurance_animation_service.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/rolling_number_widget.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/ lib/features/device/domain/services/\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/ lib/features/device/domain/services/\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/device_selector_widget.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/endurance_profile_edit_page.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/device_selector_widget.dart lib/features/train/presentation/pages/endurance_profile_edit_page.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/device_selector_widget.dart lib/features/train/presentation/pages/endurance_profile_edit_page.dart lib/features/train/presentation/controllers/max_pull_session_controller.dart\")"
     ],
     "deny": []
   }

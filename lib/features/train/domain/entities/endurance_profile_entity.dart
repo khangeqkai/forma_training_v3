@@ -66,6 +66,8 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     @Default(PowerMode.percentMaxPull) PowerMode powerMode,
     @Default(20) int manualPowerKg,
     @Default(true) bool isDefault,
+    // Device selection for target calculations
+    String? preferredDeviceId,
   }) = _EnduranceProfileEntity;
 
   // Computed properties for convenience

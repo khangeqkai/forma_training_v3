@@ -5,6 +5,7 @@ import '../../domain/entities/max_pull_session_entity.dart';
 import '../../domain/usecases/save_max_pull_session_usecase.dart';
 import '../../domain/usecases/get_max_pull_sessions_usecase.dart';
 import '../providers/max_pull_session_providers.dart';
+import '../../../training_devices/presentation/providers/training_device_providers.dart';
 
 part 'max_pull_session_controller.g.dart';
 part 'max_pull_session_controller.freezed.dart';
@@ -47,11 +48,45 @@ class MaxPullSessionController extends _$MaxPullSessionController {
     state = state.copyWith(isSaving: true, error: null);
 
     try {
+      // Fetch device snapshot data if deviceId is provided
+      String? deviceName;
+      double? deviceSizeMm;
+      String? deviceColorHex;
+      
+      if (deviceId != null) {
+        try {
+          final devicesUsecase = ref.read(getUserTrainingDevicesUsecaseProvider);
+          final devicesResult = await devicesUsecase(userId);
+          
+          devicesResult.fold(
+            (failure) {
+              // Device fetch failed - continue without snapshot
+            },
+            (devices) {
+              try {
+                final device = devices.firstWhere((d) => d.id == deviceId);
+                deviceName = device.nickname;
+                deviceSizeMm = device.sizeMm;
+                deviceColorHex = device.colorHex;
+              } catch (e) {
+                // Device not found - continue without snapshot
+              }
+            },
+          );
+        } catch (e) {
+          // Error during device fetch - continue without snapshot
+        }
+      }
+
       final usecase = ref.read(saveMaxPullSessionUsecaseProvider);
       final params = SaveMaxPullSessionParams(
         userId: userId,
         sessionRating: sessionRating,
         deviceId: deviceId,
+        // Device snapshot fields for historical preservation
+        deviceName: deviceName,
+        deviceSizeMm: deviceSizeMm,
+        deviceColorHex: deviceColorHex,
         notes: notes,
         currentWeight: currentWeight,
         boulderingScale: boulderingScale,

@@ -13,6 +13,7 @@ import '../widgets/sets_configuration_section.dart';
 import '../widgets/work_rest_duration_section.dart';
 import '../widgets/target_hands_selector.dart';
 import '../widgets/profile_text_field.dart';
+import '../widgets/device_selector_widget.dart';
 
 class EnduranceProfileEditPage extends ConsumerStatefulWidget {
   final EnduranceProfileEntity profile;
@@ -41,6 +42,7 @@ class _EnduranceProfileEditPageState
   late int _restBetweenSetsSeconds;
   late List<SetConfig> _setsConfig;
   late TargetHands _selectedTargetHands;
+  String? _selectedDeviceId;
 
   @override
   void initState() {
@@ -58,6 +60,7 @@ class _EnduranceProfileEditPageState
     _restBetweenSetsSeconds = widget.profile.restBetweenSetsSeconds % 60;
     _setsConfig = List<SetConfig>.from(widget.profile.setsConfig);
     _selectedTargetHands = widget.profile.targetHands;
+    _selectedDeviceId = widget.profile.preferredDeviceId;
   }
 
   @override
@@ -73,6 +76,18 @@ class _EnduranceProfileEditPageState
     final authState = ref.read(authControllerProvider);
     if (authState.user == null) return;
 
+    // Validate required fields
+    if (_nameController.text.trim().isEmpty) {
+      _showErrorMessage('Profile name is required');
+      return;
+    }
+
+    // For non-manual power modes, require device selection
+    if (_powerMode != PowerMode.manual && _selectedDeviceId == null) {
+      _showErrorMessage('Please select a training device for percentage-based power targets');
+      return;
+    }
+
     final updatedProfile = widget.profile.copyWith(
       name: _nameController.text.trim(),
       manualPowerKg: _manualPowerKg,
@@ -82,6 +97,7 @@ class _EnduranceProfileEditPageState
       restBetweenSetsSeconds: int.tryParse(_restBetweenSetsController.text) ?? 300,
       setsConfig: _setsConfig,
       targetHands: _selectedTargetHands,
+      preferredDeviceId: _selectedDeviceId,
     );
 
     // Save the profile to database - create if new, update if existing
@@ -103,17 +119,24 @@ class _EnduranceProfileEditPageState
       // Show error message
       final profileState = ref.read(enduranceProfileControllerProvider);
       if (profileState.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              profileState.error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.errorContainer,
-          ),
-        );
+        _showErrorMessage(profileState.error!);
       }
     }
+  }
+
+  void _showErrorMessage(String message) {
+    if (!mounted) return;
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.errorContainer,
+        duration: const Duration(seconds: 4),
+      ),
+    );
   }
 
   @override
@@ -247,12 +270,28 @@ class _EnduranceProfileEditPageState
                                 onPowerModeChanged: (newMode) {
                                   setState(() {
                                     _powerMode = newMode;
+                                    // Note: Do not auto-select device - require explicit user choice
                                   });
                                 },
                               ),
                               SizedBox(
                                   height: ResponsiveUtils.responsiveSpacing(
                                       context, AppSpacing.lg)),
+
+                              // Device Selector - only show for percentage-based power modes
+                              if (_powerMode != PowerMode.manual) ...[
+                                DeviceSelectorWidget(
+                                  selectedDeviceId: _selectedDeviceId,
+                                  onDeviceSelected: (deviceId) {
+                                    setState(() {
+                                      _selectedDeviceId = deviceId;
+                                    });
+                                  },
+                                ),
+                                SizedBox(
+                                    height: ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.lg)),
+                              ],
                               
                               // Sets Configuration (combined reps and power management)
                               SetsConfigurationSection(
@@ -302,6 +341,9 @@ class _EnduranceProfileEditPageState
                                   });
                                 },
                               ),
+                              SizedBox(
+                                  height: ResponsiveUtils.responsiveSpacing(
+                                      context, AppSpacing.lg)),
                               
                               // Extra padding for save button - needs 100px minimum to avoid overlap
                               SizedBox(

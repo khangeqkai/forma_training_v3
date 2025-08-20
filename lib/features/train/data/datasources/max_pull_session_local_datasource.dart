@@ -26,16 +26,19 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
     try {
       final results = await db.execute('''
         INSERT INTO $maxPullSessionsTable(
-          id, user_id, session_rating, device_id, notes, current_weight,
-          bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
+          id, user_id, session_rating, device_id, device_name, device_size_mm, device_color_hex,
+          notes, current_weight, bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
           max_pull_left, max_pull_right, workload_left, workload_right, temporal_data_blob,
           created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         session.userId,
         session.sessionRating,
         session.deviceId,
+        session.deviceName,
+        session.deviceSizeMm != null ? double.parse(session.deviceSizeMm!.toStringAsFixed(1)) : null,
+        session.deviceColorHex,
         session.notes,
         session.currentWeight != null ? double.parse(session.currentWeight!.toStringAsFixed(1)) : null,
         session.boulderingScale,

@@ -18,6 +18,10 @@ class SaveMaxPullSessionUseCase {
       userId: params.userId,
       sessionRating: params.sessionRating,
       deviceId: params.deviceId,
+      // Device snapshot fields for historical preservation
+      deviceName: params.deviceName,
+      deviceSizeMm: params.deviceSizeMm,
+      deviceColorHex: params.deviceColorHex,
       notes: params.notes,
       currentWeight: params.currentWeight,
       boulderingScale: params.boulderingScale,
@@ -49,6 +53,10 @@ class SaveMaxPullSessionParams {
   final String userId;
   final String sessionRating;
   final String? deviceId;
+  // Device snapshot fields for historical preservation
+  final String? deviceName;
+  final double? deviceSizeMm;
+  final String? deviceColorHex;
   final String? notes;
   final double? currentWeight;
   final String? boulderingScale;
@@ -66,6 +74,9 @@ class SaveMaxPullSessionParams {
     required this.userId,
     required this.sessionRating,
     this.deviceId,
+    this.deviceName,
+    this.deviceSizeMm,
+    this.deviceColorHex,
     this.notes,
     this.currentWeight,
     this.boulderingScale,

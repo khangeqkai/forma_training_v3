@@ -14,6 +14,10 @@ class MaxPullSessionModel with _$MaxPullSessionModel {
     @JsonKey(name: 'user_id') required String userId,
     @JsonKey(name: 'session_rating') required String sessionRating,
     @JsonKey(name: 'device_id') String? deviceId,
+    // Device snapshot fields for historical preservation
+    @JsonKey(name: 'device_name') String? deviceName,
+    @JsonKey(name: 'device_size_mm') double? deviceSizeMm,
+    @JsonKey(name: 'device_color_hex') String? deviceColorHex,
     String? notes,
     @JsonKey(name: 'current_weight') double? currentWeight,
     @JsonKey(name: 'bouldering_scale') String? boulderingScale,
@@ -39,6 +43,9 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         userId: userId,
         sessionRating: sessionRating,
         deviceId: deviceId,
+        deviceName: deviceName,
+        deviceSizeMm: deviceSizeMm,
+        deviceColorHex: deviceColorHex,
         notes: notes,
         currentWeight: currentWeight,
         boulderingScale: boulderingScale,
@@ -60,6 +67,11 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         userId: entity.userId,
         sessionRating: entity.sessionRating,
         deviceId: entity.deviceId,
+        deviceName: entity.deviceName,
+        deviceSizeMm: entity.deviceSizeMm != null 
+            ? double.parse(entity.deviceSizeMm!.toStringAsFixed(1))
+            : null,
+        deviceColorHex: entity.deviceColorHex,
         notes: entity.notes,
         currentWeight: entity.currentWeight != null 
             ? double.parse(entity.currentWeight!.toStringAsFixed(1))
@@ -93,6 +105,11 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       userId: safeGet<String>('user_id') ?? '',
       sessionRating: safeGet<String>('session_rating') ?? '',
       deviceId: safeGet<String>('device_id'),
+      deviceName: safeGet<String>('device_name'),
+      deviceSizeMm: safeGet<num>('device_size_mm')?.toDouble() != null 
+          ? double.parse(safeGet<num>('device_size_mm')!.toDouble().toStringAsFixed(1))
+          : null,
+      deviceColorHex: safeGet<String>('device_color_hex'),
       notes: safeGet<String>('notes'),
       currentWeight: safeGet<num>('current_weight')?.toDouble() != null 
           ? double.parse(safeGet<num>('current_weight')!.toDouble().toStringAsFixed(1))

@@ -197,7 +197,9 @@ mixin _$EnduranceProfileEntity {
   TargetHands get targetHands => throw _privateConstructorUsedError;
   PowerMode get powerMode => throw _privateConstructorUsedError;
   int get manualPowerKg => throw _privateConstructorUsedError;
-  bool get isDefault => throw _privateConstructorUsedError;
+  bool get isDefault =>
+      throw _privateConstructorUsedError; // Device selection for target calculations
+  String? get preferredDeviceId => throw _privateConstructorUsedError;
 
   /// Serializes this EnduranceProfileEntity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -225,7 +227,8 @@ abstract class $EnduranceProfileEntityCopyWith<$Res> {
       TargetHands targetHands,
       PowerMode powerMode,
       int manualPowerKg,
-      bool isDefault});
+      bool isDefault,
+      String? preferredDeviceId});
 }
 
 /// @nodoc
@@ -254,6 +257,7 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
     Object? powerMode = null,
     Object? manualPowerKg = null,
     Object? isDefault = null,
+    Object? preferredDeviceId = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -296,6 +300,10 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
               as bool,
+      preferredDeviceId: freezed == preferredDeviceId
+          ? _value.preferredDeviceId
+          : preferredDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -319,7 +327,8 @@ abstract class _$$EnduranceProfileEntityImplCopyWith<$Res>
       TargetHands targetHands,
       PowerMode powerMode,
       int manualPowerKg,
-      bool isDefault});
+      bool isDefault,
+      String? preferredDeviceId});
 }
 
 /// @nodoc
@@ -347,6 +356,7 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
     Object? powerMode = null,
     Object? manualPowerKg = null,
     Object? isDefault = null,
+    Object? preferredDeviceId = freezed,
   }) {
     return _then(_$EnduranceProfileEntityImpl(
       id: null == id
@@ -389,6 +399,10 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
               as bool,
+      preferredDeviceId: freezed == preferredDeviceId
+          ? _value.preferredDeviceId
+          : preferredDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -406,7 +420,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       this.targetHands = TargetHands.both,
       this.powerMode = PowerMode.percentMaxPull,
       this.manualPowerKg = 20,
-      this.isDefault = true})
+      this.isDefault = true,
+      this.preferredDeviceId})
       : _setsConfig = setsConfig,
         super._();
 
@@ -446,10 +461,13 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
   @override
   @JsonKey()
   final bool isDefault;
+// Device selection for target calculations
+  @override
+  final String? preferredDeviceId;
 
   @override
   String toString() {
-    return 'EnduranceProfileEntity(id: $id, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault)';
+    return 'EnduranceProfileEntity(id: $id, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, manualPowerKg: $manualPowerKg, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId)';
   }
 
   @override
@@ -474,7 +492,9 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
             (identical(other.manualPowerKg, manualPowerKg) ||
                 other.manualPowerKg == manualPowerKg) &&
             (identical(other.isDefault, isDefault) ||
-                other.isDefault == isDefault));
+                other.isDefault == isDefault) &&
+            (identical(other.preferredDeviceId, preferredDeviceId) ||
+                other.preferredDeviceId == preferredDeviceId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -490,7 +510,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       targetHands,
       powerMode,
       manualPowerKg,
-      isDefault);
+      isDefault,
+      preferredDeviceId);
 
   /// Create a copy of EnduranceProfileEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -520,7 +541,8 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
       final TargetHands targetHands,
       final PowerMode powerMode,
       final int manualPowerKg,
-      final bool isDefault}) = _$EnduranceProfileEntityImpl;
+      final bool isDefault,
+      final String? preferredDeviceId}) = _$EnduranceProfileEntityImpl;
   const _EnduranceProfileEntity._() : super._();
 
   factory _EnduranceProfileEntity.fromJson(Map<String, dynamic> json) =
@@ -545,7 +567,9 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
   @override
   int get manualPowerKg;
   @override
-  bool get isDefault;
+  bool get isDefault; // Device selection for target calculations
+  @override
+  String? get preferredDeviceId;
 
   /// Create a copy of EnduranceProfileEntity
   /// with the given fields replaced by the non-null parameter values.

@@ -22,7 +22,14 @@ mixin _$MaxPullSessionEntity {
   @JsonKey(name: 'session_rating')
   String get sessionRating => throw _privateConstructorUsedError;
   @JsonKey(name: 'device_id')
-  String? get deviceId => throw _privateConstructorUsedError;
+  String? get deviceId =>
+      throw _privateConstructorUsedError; // Device snapshot fields for historical preservation
+  @JsonKey(name: 'device_name')
+  String? get deviceName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'device_size_mm')
+  double? get deviceSizeMm => throw _privateConstructorUsedError;
+  @JsonKey(name: 'device_color_hex')
+  String? get deviceColorHex => throw _privateConstructorUsedError;
   String? get notes => throw _privateConstructorUsedError;
   @JsonKey(name: 'current_weight')
   double? get currentWeight => throw _privateConstructorUsedError;
@@ -68,6 +75,9 @@ abstract class $MaxPullSessionEntityCopyWith<$Res> {
       @JsonKey(name: 'user_id') String userId,
       @JsonKey(name: 'session_rating') String sessionRating,
       @JsonKey(name: 'device_id') String? deviceId,
+      @JsonKey(name: 'device_name') String? deviceName,
+      @JsonKey(name: 'device_size_mm') double? deviceSizeMm,
+      @JsonKey(name: 'device_color_hex') String? deviceColorHex,
       String? notes,
       @JsonKey(name: 'current_weight') double? currentWeight,
       @JsonKey(name: 'bouldering_scale') String? boulderingScale,
@@ -107,6 +117,9 @@ class _$MaxPullSessionEntityCopyWithImpl<$Res,
     Object? userId = null,
     Object? sessionRating = null,
     Object? deviceId = freezed,
+    Object? deviceName = freezed,
+    Object? deviceSizeMm = freezed,
+    Object? deviceColorHex = freezed,
     Object? notes = freezed,
     Object? currentWeight = freezed,
     Object? boulderingScale = freezed,
@@ -137,6 +150,18 @@ class _$MaxPullSessionEntityCopyWithImpl<$Res,
       deviceId: freezed == deviceId
           ? _value.deviceId
           : deviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceName: freezed == deviceName
+          ? _value.deviceName
+          : deviceName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceSizeMm: freezed == deviceSizeMm
+          ? _value.deviceSizeMm
+          : deviceSizeMm // ignore: cast_nullable_to_non_nullable
+              as double?,
+      deviceColorHex: freezed == deviceColorHex
+          ? _value.deviceColorHex
+          : deviceColorHex // ignore: cast_nullable_to_non_nullable
               as String?,
       notes: freezed == notes
           ? _value.notes
@@ -207,6 +232,9 @@ abstract class _$$MaxPullSessionEntityImplCopyWith<$Res>
       @JsonKey(name: 'user_id') String userId,
       @JsonKey(name: 'session_rating') String sessionRating,
       @JsonKey(name: 'device_id') String? deviceId,
+      @JsonKey(name: 'device_name') String? deviceName,
+      @JsonKey(name: 'device_size_mm') double? deviceSizeMm,
+      @JsonKey(name: 'device_color_hex') String? deviceColorHex,
       String? notes,
       @JsonKey(name: 'current_weight') double? currentWeight,
       @JsonKey(name: 'bouldering_scale') String? boulderingScale,
@@ -243,6 +271,9 @@ class __$$MaxPullSessionEntityImplCopyWithImpl<$Res>
     Object? userId = null,
     Object? sessionRating = null,
     Object? deviceId = freezed,
+    Object? deviceName = freezed,
+    Object? deviceSizeMm = freezed,
+    Object? deviceColorHex = freezed,
     Object? notes = freezed,
     Object? currentWeight = freezed,
     Object? boulderingScale = freezed,
@@ -273,6 +304,18 @@ class __$$MaxPullSessionEntityImplCopyWithImpl<$Res>
       deviceId: freezed == deviceId
           ? _value.deviceId
           : deviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceName: freezed == deviceName
+          ? _value.deviceName
+          : deviceName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceSizeMm: freezed == deviceSizeMm
+          ? _value.deviceSizeMm
+          : deviceSizeMm // ignore: cast_nullable_to_non_nullable
+              as double?,
+      deviceColorHex: freezed == deviceColorHex
+          ? _value.deviceColorHex
+          : deviceColorHex // ignore: cast_nullable_to_non_nullable
               as String?,
       notes: freezed == notes
           ? _value.notes
@@ -338,6 +381,9 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
       @JsonKey(name: 'user_id') required this.userId,
       @JsonKey(name: 'session_rating') required this.sessionRating,
       @JsonKey(name: 'device_id') this.deviceId,
+      @JsonKey(name: 'device_name') this.deviceName,
+      @JsonKey(name: 'device_size_mm') this.deviceSizeMm,
+      @JsonKey(name: 'device_color_hex') this.deviceColorHex,
       this.notes,
       @JsonKey(name: 'current_weight') this.currentWeight,
       @JsonKey(name: 'bouldering_scale') this.boulderingScale,
@@ -367,6 +413,16 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
   @override
   @JsonKey(name: 'device_id')
   final String? deviceId;
+// Device snapshot fields for historical preservation
+  @override
+  @JsonKey(name: 'device_name')
+  final String? deviceName;
+  @override
+  @JsonKey(name: 'device_size_mm')
+  final double? deviceSizeMm;
+  @override
+  @JsonKey(name: 'device_color_hex')
+  final String? deviceColorHex;
   @override
   final String? notes;
   @override
@@ -409,7 +465,7 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
 
   @override
   String toString() {
-    return 'MaxPullSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'MaxPullSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName, deviceSizeMm: $deviceSizeMm, deviceColorHex: $deviceColorHex, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -423,6 +479,12 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
                 other.sessionRating == sessionRating) &&
             (identical(other.deviceId, deviceId) ||
                 other.deviceId == deviceId) &&
+            (identical(other.deviceName, deviceName) ||
+                other.deviceName == deviceName) &&
+            (identical(other.deviceSizeMm, deviceSizeMm) ||
+                other.deviceSizeMm == deviceSizeMm) &&
+            (identical(other.deviceColorHex, deviceColorHex) ||
+                other.deviceColorHex == deviceColorHex) &&
             (identical(other.notes, notes) || other.notes == notes) &&
             (identical(other.currentWeight, currentWeight) ||
                 other.currentWeight == currentWeight) &&
@@ -451,25 +513,29 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      userId,
-      sessionRating,
-      deviceId,
-      notes,
-      currentWeight,
-      boulderingScale,
-      boulderingGrade,
-      sportClimbingScale,
-      sportClimbingGrade,
-      maxPullLeft,
-      maxPullRight,
-      workloadLeft,
-      workloadRight,
-      const DeepCollectionEquality().hash(temporalDataBlob),
-      createdAt,
-      updatedAt);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        id,
+        userId,
+        sessionRating,
+        deviceId,
+        deviceName,
+        deviceSizeMm,
+        deviceColorHex,
+        notes,
+        currentWeight,
+        boulderingScale,
+        boulderingGrade,
+        sportClimbingScale,
+        sportClimbingGrade,
+        maxPullLeft,
+        maxPullRight,
+        workloadLeft,
+        workloadRight,
+        const DeepCollectionEquality().hash(temporalDataBlob),
+        createdAt,
+        updatedAt
+      ]);
 
   /// Create a copy of MaxPullSessionEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -488,6 +554,9 @@ abstract class _MaxPullSessionEntity implements MaxPullSessionEntity {
       @JsonKey(name: 'user_id') required final String userId,
       @JsonKey(name: 'session_rating') required final String sessionRating,
       @JsonKey(name: 'device_id') final String? deviceId,
+      @JsonKey(name: 'device_name') final String? deviceName,
+      @JsonKey(name: 'device_size_mm') final double? deviceSizeMm,
+      @JsonKey(name: 'device_color_hex') final String? deviceColorHex,
       final String? notes,
       @JsonKey(name: 'current_weight') final double? currentWeight,
       @JsonKey(name: 'bouldering_scale') final String? boulderingScale,
@@ -517,7 +586,16 @@ abstract class _MaxPullSessionEntity implements MaxPullSessionEntity {
   String get sessionRating;
   @override
   @JsonKey(name: 'device_id')
-  String? get deviceId;
+  String? get deviceId; // Device snapshot fields for historical preservation
+  @override
+  @JsonKey(name: 'device_name')
+  String? get deviceName;
+  @override
+  @JsonKey(name: 'device_size_mm')
+  double? get deviceSizeMm;
+  @override
+  @JsonKey(name: 'device_color_hex')
+  String? get deviceColorHex;
   @override
   String? get notes;
   @override

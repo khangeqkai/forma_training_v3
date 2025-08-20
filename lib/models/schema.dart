@@ -52,6 +52,10 @@ Schema schema = const Schema(([
     Column.text('user_id'),
     Column.text('session_rating'),
     Column.text('device_id'),
+    // Device snapshot fields for historical preservation
+    Column.text('device_name'),
+    Column.real('device_size_mm'),
+    Column.text('device_color_hex'),
     Column.text('notes'),
     Column.real('current_weight'),
     Column.text('bouldering_scale'),
@@ -80,6 +84,7 @@ Schema schema = const Schema(([
     Column.text('power_mode'),
     Column.integer('manual_power_kg'),
     Column.integer('is_default'),
+    Column.text('preferred_device_id'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [

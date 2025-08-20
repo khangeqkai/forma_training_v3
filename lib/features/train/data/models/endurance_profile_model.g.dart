@@ -21,6 +21,7 @@ _$EnduranceProfileModelImpl _$$EnduranceProfileModelImplFromJson(
       powerMode: json['powerMode'] as String? ?? 'percentMaxPull',
       manualPowerKg: (json['manualPowerKg'] as num?)?.toInt() ?? 20,
       isDefault: json['isDefault'] as bool? ?? false,
+      preferredDeviceId: json['preferredDeviceId'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
@@ -39,6 +40,7 @@ Map<String, dynamic> _$$EnduranceProfileModelImplToJson(
       'powerMode': instance.powerMode,
       'manualPowerKg': instance.manualPowerKg,
       'isDefault': instance.isDefault,
+      'preferredDeviceId': instance.preferredDeviceId,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
     };

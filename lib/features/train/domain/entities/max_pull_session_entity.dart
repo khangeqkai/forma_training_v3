@@ -10,6 +10,10 @@ class MaxPullSessionEntity with _$MaxPullSessionEntity {
     @JsonKey(name: 'user_id') required String userId,
     @JsonKey(name: 'session_rating') required String sessionRating,
     @JsonKey(name: 'device_id') String? deviceId,
+    // Device snapshot fields for historical preservation
+    @JsonKey(name: 'device_name') String? deviceName,
+    @JsonKey(name: 'device_size_mm') double? deviceSizeMm,
+    @JsonKey(name: 'device_color_hex') String? deviceColorHex,
     String? notes,
     @JsonKey(name: 'current_weight') double? currentWeight,
     @JsonKey(name: 'bouldering_scale') String? boulderingScale,
