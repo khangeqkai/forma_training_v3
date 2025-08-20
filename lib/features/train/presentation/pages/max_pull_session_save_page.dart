@@ -65,12 +65,12 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     if (user != null) {
       await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
       
-      // Auto-select "Due 20mm True Edge" if available
+      // Auto-select "Due True Edge" if available
       await Future.delayed(const Duration(milliseconds: 100));
       final deviceState = ref.read(trainingDeviceControllerProvider);
       
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
-        // Look for "Due 20mm True Edge" device
+        // Look for "Due True Edge" device
         final targetDevice = deviceState.devices.firstWhere(
           (device) => device.nickname.toLowerCase().contains('due') && 
                       device.nickname.toLowerCase().contains('20mm') &&
