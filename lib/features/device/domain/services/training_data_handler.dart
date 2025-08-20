@@ -156,28 +156,26 @@ class TrainingDataHandler {
       // Add current reading to the interval's accumulator
       _currentIntervalReadings.add(value);
       
-      // Check if 0.1 second (100ms) has passed
-      if (timestamp.difference(_currentIntervalStart!).inMilliseconds >= 100) {
-        // Calculate average for this 0.1 second interval
+      // Check if 0.05 second (50ms) has passed
+      if (timestamp.difference(_currentIntervalStart!).inMilliseconds >= 50) {
+        // Calculate average for this 0.05 second interval
         if (_currentIntervalReadings.isNotEmpty) {
           final intervalAverage = _currentIntervalReadings.reduce((a, b) => a + b) / _currentIntervalReadings.length;
           
           // Only add to effort if average > 5kg
-          // Scale by 0.1 since we're measuring 0.1 second intervals instead of full seconds
+          // Scale by 0.05 since we're measuring 0.05 second intervals instead of full seconds
           if (intervalAverage > 5.0) {
-            final effortContribution = intervalAverage * 0.1; // 0.1 second worth of effort
+            final effortContribution = intervalAverage * 0.05; // 0.05 second worth of effort
             
             if (selectedHand == HandSelection.left) {
               _leftEffortTotal += effortContribution;
             } else if (selectedHand == HandSelection.right) {
               _rightEffortTotal += effortContribution;
             }
-            
-            debugPrint('🔥 [Effort] Added ${effortContribution.toStringAsFixed(2)}kg (${intervalAverage.toStringAsFixed(1)}kg*0.1s) to ${selectedHand.name} hand. Total: L=${_leftEffortTotal.toStringAsFixed(1)}, R=${_rightEffortTotal.toStringAsFixed(1)}');
           }
         }
         
-        // Reset for next 0.1 second interval
+        // Reset for next 0.05 second interval
         _currentIntervalReadings.clear();
         _currentIntervalStart = timestamp;
       }
