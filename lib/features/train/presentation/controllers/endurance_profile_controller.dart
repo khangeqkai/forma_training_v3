@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../providers/endurance_profile_providers.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 
 part 'endurance_profile_controller.g.dart';
 part 'endurance_profile_controller.freezed.dart';
@@ -42,8 +43,15 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           // Always ensure default profile is included in the list
           final allProfiles = <EnduranceProfileEntity>[];
           
-          // Add default profile first
-          allProfiles.add(EnduranceProfileEntity.defaultProfile);
+          // Get default device ID if available
+          final deviceState = ref.read(trainingDeviceControllerProvider);
+          final defaultDevice = deviceState.devices.where((d) => d.isDefault).firstOrNull;
+          
+          // Add default profile first, with default device if available
+          final defaultProfile = defaultDevice != null 
+              ? EnduranceProfileEntity.defaultProfile.copyWith(preferredDeviceId: defaultDevice.id)
+              : EnduranceProfileEntity.defaultProfile;
+          allProfiles.add(defaultProfile);
           
           // Add user-created profiles (filter out any that might have 'default' id to avoid duplicates)
           allProfiles.addAll(profiles.where((p) => p.id != 'default'));
@@ -55,11 +63,11 @@ class EnduranceProfileController extends _$EnduranceProfileController {
             final customProfiles = profiles.where((p) => !p.isDefault);
             selected = customProfiles.isNotEmpty 
                 ? customProfiles.first 
-                : EnduranceProfileEntity.defaultProfile;
+                : defaultProfile;
           }
           // If selected profile is not in the list anymore, select default
           else if (!allProfiles.any((p) => p.id == selected!.id)) {
-            selected = EnduranceProfileEntity.defaultProfile;
+            selected = defaultProfile;
           }
           
           state = state.copyWith(
@@ -99,7 +107,16 @@ class EnduranceProfileController extends _$EnduranceProfileController {
         (createdProfile) {
           // Add to current list (maintain default profile at beginning) and select it
           final updatedProfiles = <EnduranceProfileEntity>[];
-          updatedProfiles.add(EnduranceProfileEntity.defaultProfile);
+          
+          // Get default device ID if available
+          final deviceState = ref.read(trainingDeviceControllerProvider);
+          final defaultDevice = deviceState.devices.where((d) => d.isDefault).firstOrNull;
+          
+          // Add default profile first, with default device if available
+          final defaultProfile = defaultDevice != null 
+              ? EnduranceProfileEntity.defaultProfile.copyWith(preferredDeviceId: defaultDevice.id)
+              : EnduranceProfileEntity.defaultProfile;
+          updatedProfiles.add(defaultProfile);
           updatedProfiles.add(createdProfile);
           updatedProfiles.addAll(state.profiles.where((p) => p.id != 'default'));
           
@@ -199,9 +216,11 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           // If deleted profile was selected, select default
           EnduranceProfileEntity? newSelected = state.selectedProfile;
           if (state.selectedProfile?.id == profileId) {
+            // Find the default profile in the updated list (it should be first)
+            final defaultInList = updatedList.where((p) => p.id == 'default').firstOrNull;
             newSelected = updatedList.isNotEmpty 
-                ? updatedList.first 
-                : EnduranceProfileEntity.defaultProfile;
+                ? (defaultInList ?? updatedList.first)
+                : null;
           }
           
           state = state.copyWith(
