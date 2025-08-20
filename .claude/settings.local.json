@@ -65,7 +65,9 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_session_service.dart lib/features/device/presentation/controllers/training_mode_controller.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/endurance_state_widgets.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/providers/\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/services/endurance_animation_service.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/services/endurance_animation_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/rolling_number_widget.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/ lib/features/device/domain/services/\")"
     ],
     "deny": []
   }
