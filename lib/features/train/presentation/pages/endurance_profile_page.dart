@@ -36,7 +36,6 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
   void _loadProfiles() {
     final authState = ref.read(authControllerProvider);
     if (authState.user != null) {
-      print('🚀 [EnduranceProfilePage] Loading profiles and devices for user: ${authState.user!.id}');
       
       ref.read(enduranceProfileControllerProvider.notifier)
           .loadProfiles(authState.user!.id);
