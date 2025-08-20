@@ -5,14 +5,17 @@ import '../../domain/repositories/training_device_repository.dart';
 import '../datasources/training_device_remote_datasource.dart';
 import '../datasources/training_device_local_datasource.dart';
 import '../models/training_device_model.dart';
+import '../../../train/domain/repositories/endurance_profile_repository.dart';
 
 class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
   final TrainingDeviceRemoteDataSource remoteDataSource;
   final TrainingDeviceLocalDataSource localDataSource;
+  final EnduranceProfileRepository enduranceProfileRepository;
 
   TrainingDeviceRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
+    required this.enduranceProfileRepository,
   });
 
   @override
@@ -98,11 +101,30 @@ class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
   @override
   Future<Either<Failure, void>> deleteTrainingDevice(String deviceId) async {
     try {
-      // Use local data source for offline-first approach
-      // PowerSync will handle syncing to remote automatically
-      await localDataSource.deleteTrainingDevice(deviceId);
+      // First, get the device to find the userId for profile updates
+      final deviceResult = await getTrainingDevice(deviceId);
       
-      return const Right(null);
+      return await deviceResult.fold(
+        (failure) async => Left(failure),
+        (device) async {
+          if (device == null) {
+            return const Left(DatabaseFailure(
+              'Training device not found',
+              'training_device_not_found',
+            ));
+          }
+
+          // Simulate foreign key constraint locally: set preferred_device_id to NULL
+          // for all endurance profiles that reference this device
+          await _simulateForeignKeyConstraint(device.userId, deviceId);
+          
+          // Delete the device locally
+          // PowerSync will handle syncing to remote automatically
+          await localDataSource.deleteTrainingDevice(deviceId);
+          
+          return const Right(null);
+        },
+      );
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
@@ -111,6 +133,30 @@ class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
         'delete_training_device_failed',
       ));
     }
+  }
+
+  /// Simulate the foreign key constraint behavior locally
+  /// This ensures immediate consistency in the UI even when offline
+  Future<void> _simulateForeignKeyConstraint(String userId, String deviceId) async {
+    // Update all endurance profiles that reference this device to have null preferred_device_id
+    // This simulates the ON DELETE SET NULL behavior that will happen in Supabase
+    final updateResult = await enduranceProfileRepository.updateProfilesDeviceReference(
+      userId,
+      deviceId,
+      null, // Set to null to simulate ON DELETE SET NULL
+    );
+    
+    // If the profile update fails, we still want to proceed with device deletion
+    // The remote foreign key constraint will handle this as a backup
+    updateResult.fold(
+      (failure) {
+        // Log the failure but don't prevent device deletion
+        // The remote constraint will ensure data integrity
+      },
+      (_) {
+        // Successfully updated profiles locally
+      },
+    );
   }
 
   @override

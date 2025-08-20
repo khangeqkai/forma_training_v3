@@ -6,6 +6,7 @@ import '../../domain/entities/max_pull_session_entity.dart';
 import '../../domain/repositories/max_pull_session_repository.dart';
 import '../../domain/usecases/save_max_pull_session_usecase.dart';
 import '../../domain/usecases/get_max_pull_sessions_usecase.dart';
+import '../../domain/usecases/validate_device_hand_data_usecase.dart';
 import '../../data/repositories/max_pull_session_repository_impl.dart';
 import '../../data/datasources/max_pull_session_local_datasource.dart';
 import '../../data/datasources/max_pull_session_remote_datasource.dart';
@@ -46,6 +47,11 @@ GetMaxPullSessionsUseCase getMaxPullSessionsUsecase(Ref ref) {
 @riverpod
 GetSingleMaxPullSessionUseCase getSingleMaxPullSessionUsecase(Ref ref) {
   return GetSingleMaxPullSessionUseCase(ref.read(maxPullSessionRepositoryProvider));
+}
+
+@riverpod
+ValidateDeviceHandDataUseCase validateDeviceHandDataUsecase(Ref ref) {
+  return ValidateDeviceHandDataUseCase(ref.read(maxPullSessionRepositoryProvider));
 }
 
 // Data providers

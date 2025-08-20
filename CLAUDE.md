@@ -14,6 +14,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 *This directive overrides any default backward compatibility practices until the app reaches production.*
 
+## 🚫 **NO FALLBACK MECHANISMS POLICY**
+
+**CRITICAL**: This application **NEVER** uses fallback mechanisms or silent error recovery.
+
+- **❌ NO Silent Fallbacks**: Never return default values when actual data is missing
+- **❌ NO Automatic Mode Switching**: Never switch to alternative modes when primary mode fails
+- **❌ NO Default Value Substitution**: Never substitute placeholder values (like 40kg) when real data unavailable
+- **✅ EXPLICIT ERRORS**: Always throw clear, actionable error messages when requirements not met
+- **✅ USER CHOICE**: Force users to make explicit decisions rather than assuming fallbacks
+- **✅ FAIL FAST**: Better to fail immediately with clear error than provide misleading results
+
+**Examples of Prohibited Fallbacks:**
+- Returning 40kg default when no max pull data exists
+- Switching from percentage mode to manual mode automatically
+- Using "any device" when specific device selection required
+- Showing placeholder data when actual device data missing
+
+**Correct Approach:**
+- Throw descriptive errors: "No valid max pull data found for this device"
+- Block functionality until requirements met: "Select device to continue"
+- Force explicit user action: "Complete max pull session or switch to manual mode"
+
+*This policy ensures users understand exactly what's happening and prevents silent failures that lead to incorrect training targets.*
+
 ## Development Environment
 
 ### Essential Commands

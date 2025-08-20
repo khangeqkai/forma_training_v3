@@ -52,26 +52,33 @@ Implement device selection for endurance profiles to ensure accurate power targe
 
 ## Device Deletion Handling
 
-### Cascade Deletion Approach
+### SET NULL + Smart UX Approach
 When user deletes a training device:
 
-**Impact Analysis**
+**Database Behavior**
+- Foreign key constraint: `preferred_device_id REFERENCES training_devices(id) ON DELETE SET NULL`
+- Endurance profiles' `preferred_device_id` becomes NULL (preserves profile configurations)
+- Max pull sessions remain unchanged for historical accuracy
+- No data loss occurs during device deletion
+
+**Impact Analysis & User Warning**
 - System identifies all endurance profiles using deleted device
 - Shows confirmation modal listing affected profiles
+- Warns that profiles will need device reselection before training
 - Clearly states historical sessions will be preserved
 
-**Deletion Process**
-- Delete endurance profiles referencing the device
-- Delete the device from training devices table
-- Preserve max pull sessions for historical accuracy
-- No orphaned profile references remain
+**Post-Deletion Profile State**
+- Profiles become "device-orphaned" but remain intact
+- Profile cards display "⚠️ DEVICE MISSING" warning
+- Start Training button disabled until device reselected
+- All profile settings (power %, hands, timing) preserved
 
 **Confirmation Flow**
 User sees comprehensive impact before confirming:
-- Number of endurance profiles to be deleted
-- List of specific profile names
+- Number of endurance profiles affected (not deleted)
+- List of specific profile names that will need device reselection
 - Number of historical sessions preserved
-- Clear action buttons: Cancel vs Delete Device & Profiles
+- Clear action buttons: Cancel vs Delete Device (Profiles Need Reselection)
 
 ## Historical Data Management
 
@@ -145,10 +152,12 @@ Enhance existing max pull sessions table (which already stores device_id) with c
 - Both hands: use weaker hand as limiting factor from selected device sessions
 
 **Hand-Specific Data Validation**
-- Device considered "has data" only if required hand data exists
-- Left hand profile: device must have sessions with valid maxPullLeft values
-- Right hand profile: device must have sessions with valid maxPullRight values
-- Both hands profile: device must have sessions with both hand values
+- Device considered "has data" only if required hand data exists above 3kg threshold
+- Left hand profile: device must have sessions with maxPullLeft >= 3kg
+- Right hand profile: device must have sessions with maxPullRight >= 3kg  
+- Both hands profile: device must have sessions with both hands >= 3kg
+- Invalid data (< 3kg) filtered out completely from statistics calculations
+- No silent fallbacks - throw errors when insufficient valid data exists
 
 **Device-Specific Hand Combination Logic**
 - All calculations are device-specific (no aggregation across devices)
@@ -199,6 +208,12 @@ Enhance existing max pull sessions table (which already stores device_id) with c
 3. Force user to either complete max pull session or switch to manual mode
 4. No automatic fallbacks or mode switching
 
+**Implemented Error Messages**
+- "No valid max pull data found for this device. Please complete at least one max pull session with this device."
+- Statistics service returns null when no valid hand data exists (all values < 3kg)
+- Provider throws errors instead of returning default 40kg fallback values
+- UI will display error state instead of misleading target calculations
+
 ## Profile Management Workflows
 
 ### Profile Creation Flow
@@ -222,6 +237,14 @@ Enhance existing max pull sessions table (which already stores device_id) with c
 3. Selected device has sufficient data for chosen targetHands
 4. If validation fails: show device selection modal before proceeding
 5. User options: update profile permanently or select device for this session only
+
+**Orphaned Profile Handling (When preferred_device_id is NULL)**
+- Profile cards show "⚠️ DEVICE MISSING" warning badge
+- Start Training button disabled with tooltip: "Select device to continue"
+- Tap on profile opens device selection modal immediately
+- User must select new device before training can proceed
+- No silent fallbacks or default device assumptions
+- Clear error message: "This profile needs a device selection to calculate training targets"
 
 **One-Time Device Override Logic**
 - User can select different device just for current session
@@ -254,22 +277,66 @@ Enhance existing max pull sessions table (which already stores device_id) with c
 
 ## Implementation Priority
 
-### Phase 1: Database Schema and Core Selection
-- Add preferred_device_id field to endurance_profiles table
-- Add device snapshot fields to max_pull_sessions table
-- Implement device selector in profile creation
-- Basic data validation and error handling
+### Phase 1: Database Foundation (✅ COMPLETED)
+- ✅ Add preferred_device_id field to endurance_profiles table
+- ✅ Add device snapshot fields to max_pull_sessions table (device_name, device_size_mm, device_color_hex)
+- ✅ Update entity models and data transfer objects
+- ✅ Fix SQL INSERT statements to populate device snapshots
+- ✅ Test database schema updates
 
-### Phase 2: Target Calculation Integration
-- Update endurance target calculation service with device filtering
-- Implement hand selection integration with device-specific data
-- Add proper error handling for insufficient data scenarios
+### Phase 2: UI Integration (✅ COMPLETED)
+- ✅ Create DeviceSelectorWidget with CupertinoPicker styling
+- ✅ Integrate device selector into endurance profile creation page
+- ✅ Position device selector below power target section
+- ✅ Remove auto-selection to require explicit user choice
+- ✅ Fix CupertinoPicker selection behavior
+- ✅ Add device selection validation and save logic
 
-### Phase 3: Deletion and Historical Management
-- Cascade deletion confirmation flow with impact analysis
-- Device metadata preservation in new sessions
-- Enhanced historical display with status indicators
-- Complete data source separation (current vs historical)
+### Phase 3: Device-Specific Target Calculations (✅ COMPLETED)
+- ✅ Add device-specific filtering methods to repositories and data sources
+- ✅ Create device-specific providers (maxPullStatisticsByDevice, etc.)
+- ✅ Update MaxPullDataService with device filtering capabilities
+- ✅ Integrate device-specific statistics into chart and training widgets
+- ✅ Implement automatic device detection in target calculations
+
+### Phase 4: Data Validation and Error Handling (✅ COMPLETED)
+- ✅ Add 3kg minimum threshold for valid hand data
+- ✅ Remove silent fallback behavior - throw errors for missing data
+- ✅ Filter out invalid hand values (< 3kg) from statistics calculations
+- ✅ Return null statistics when no valid hand data exists
+- ✅ Throw descriptive errors when device has no valid max pull data
+- ✅ Add device display to endurance profile cards
+
+### Phase 5: Hand-Specific Data Validation (✅ COMPLETED)
+- ✅ Add hand-specific data validation in endurance profile creation UI
+- ✅ Check device + target hands combination has sufficient data
+- ✅ Show specific warnings for missing hand data
+- ✅ Prevent profile creation until requirements are met
+
+### Phase 6: Device Deletion & Orphaned Profile Handling (⏳ PENDING)
+- ⏳ Add foreign key constraint with SET NULL on device deletion
+- ⏳ Enhanced profile cards showing device missing warnings
+- ⏳ Training start validation for orphaned profiles
+- ⏳ Device deletion confirmation flow with impact analysis
+- ⏳ Device reselection workflow for orphaned profiles
+
+## Implementation Status Report
+
+### ✅ **What's Working Now**
+**Database Layer**: Complete device snapshot preservation and preferred device storage
+**UI Layer**: Full device selection interface with required validation + device display in profile cards
+**Target Calculations**: Automatic device-specific statistics when preferred device is set
+**Data Validation**: 3kg minimum threshold and error handling for missing data
+**Error Handling**: No more silent fallbacks - clear error messages for users
+**User Experience**: Profile cards show which device they're configured for
+
+### ✅ **Recently Completed (Phase 5)**
+**Hand-Specific Validation**: Added validation in profile creation UI to check if selected device has sufficient data for chosen target hands (left/right/both). System now prevents profile creation when device lacks valid data for selected configuration.
+
+### ⏳ **Upcoming Work (Phase 6)**
+**Device Deletion Handling**: SET NULL foreign key constraint + enhanced UX validation
+**Orphaned Profile Management**: Device missing warnings and training start validation
+**Device Reselection Workflow**: Allow users to update device preference for orphaned profiles
 
 ## Success Criteria
 

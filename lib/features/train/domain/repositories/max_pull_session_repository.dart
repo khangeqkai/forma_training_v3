@@ -43,4 +43,18 @@ abstract class MaxPullSessionRepository {
 
   /// Watch max pull sessions for a user (for reactive UI)
   Stream<List<MaxPullSessionEntity>> watchMaxPullSessions(String userId);
+
+  /// Get max pull sessions for a specific device
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDevice(
+    String userId,
+    String deviceId,
+  );
+
+  /// Get max pull sessions for a specific device within a date range
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDeviceAndDateRange(
+    String userId,
+    String deviceId,
+    DateTime startDate,
+    DateTime endDate,
+  );
 }

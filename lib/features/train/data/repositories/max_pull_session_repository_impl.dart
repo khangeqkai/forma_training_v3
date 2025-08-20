@@ -224,6 +224,78 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
         .map((models) => models.map((model) => model.toEntity()).toList());
   }
 
+  @override
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDevice(
+      String userId, String deviceId) async {
+    try {
+      // Try local data source first for offline-first approach
+      final localResults = await localDataSource.getMaxPullSessionsByDevice(userId, deviceId);
+      if (localResults.isNotEmpty) {
+        return Right(localResults.map((model) => model.toEntity()).toList());
+      }
+
+      // If no local results, try remote data source
+      try {
+        final remoteResults = await remoteDataSource.getMaxPullSessionsByDevice(userId, deviceId);
+        // Store in local database for future use
+        for (final session in remoteResults) {
+          await _upsertMaxPullSessionLocally(session);
+        }
+        return Right(remoteResults.map((model) => model.toEntity()).toList());
+      } on NetworkFailure {
+        // Return empty list if network fails but local is empty
+        return const Right([]);
+      } catch (e) {
+        // Return empty list if remote fails but local is empty
+        return const Right([]);
+      }
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get max pull sessions by device. Please try again.',
+        'get_max_pull_sessions_by_device_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDeviceAndDateRange(
+      String userId, String deviceId, DateTime startDate, DateTime endDate) async {
+    try {
+      // Try local data source first for offline-first approach
+      final localResults = await localDataSource.getMaxPullSessionsByDeviceAndDateRange(
+          userId, deviceId, startDate, endDate);
+      if (localResults.isNotEmpty) {
+        return Right(localResults.map((model) => model.toEntity()).toList());
+      }
+
+      // If no local results, try remote data source
+      try {
+        final remoteResults = await remoteDataSource.getMaxPullSessionsByDeviceAndDateRange(
+            userId, deviceId, startDate, endDate);
+        // Store in local database for future use
+        for (final session in remoteResults) {
+          await _upsertMaxPullSessionLocally(session);
+        }
+        return Right(remoteResults.map((model) => model.toEntity()).toList());
+      } on NetworkFailure {
+        // Return empty list if network fails but local is empty
+        return const Right([]);
+      } catch (e) {
+        // Return empty list if remote fails but local is empty
+        return const Right([]);
+      }
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get max pull sessions by device and date range. Please try again.',
+        'get_max_pull_sessions_by_device_and_date_range_failed',
+      ));
+    }
+  }
+
   /// Upsert max pull session locally to avoid conflicts when syncing from remote
   Future<void> _upsertMaxPullSessionLocally(MaxPullSessionModel session) async {
     try {

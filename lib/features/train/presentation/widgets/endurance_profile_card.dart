@@ -1,9 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 
-class EnduranceProfileCard extends StatelessWidget {
+class EnduranceProfileCard extends ConsumerWidget {
   final EnduranceProfileEntity profile;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
@@ -18,7 +20,7 @@ class EnduranceProfileCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     
     return Container(
       constraints: const BoxConstraints(
@@ -58,7 +60,7 @@ class EnduranceProfileCard extends StatelessWidget {
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       _buildSetsAndRepsSection(context),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      _buildProfileDetails(context),
+                      _buildProfileDetails(context, ref),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       _buildStartButton(context),
                     ],
@@ -185,7 +187,7 @@ class EnduranceProfileCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileDetails(BuildContext context) {
+  Widget _buildProfileDetails(BuildContext context, WidgetRef ref) {
     // Calculate power range based on mode
     String powerValue;
     if (profile.setsConfig.isNotEmpty) {
@@ -211,6 +213,19 @@ class EnduranceProfileCard extends StatelessWidget {
       }
       return '${seconds}s';
     }
+
+    // Get device information if preferredDeviceId is set
+    final deviceState = ref.watch(trainingDeviceControllerProvider);
+    final selectedDevice = profile.preferredDeviceId != null 
+        ? deviceState.devices.where((device) => device.id == profile.preferredDeviceId).firstOrNull
+        : null;
+    
+    
+    final deviceDisplayValue = profile.preferredDeviceId != null 
+        ? (deviceState.isLoading 
+            ? 'Loading...' 
+            : (selectedDevice?.nickname ?? 'Device Not Found'))
+        : null;
 
     return Column(
       children: [
@@ -241,6 +256,16 @@ class EnduranceProfileCard extends StatelessWidget {
           label: 'Target Hands',
           value: profile.targetHands.displayName,
         ),
+        // Show device information if available
+        if (profile.preferredDeviceId != null) ...[
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          _buildDetailRow(
+            context,
+            icon: Icons.fitness_center,
+            label: 'Training Device',
+            value: deviceDisplayValue!,
+          ),
+        ],
       ],
     );
   }
@@ -400,61 +425,139 @@ class EnduranceProfileCard extends StatelessWidget {
   }
 
   Widget _buildStartButton(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: ResponsiveUtils.isSmallMobile(context) 
-          ? AppComponentHeights.buttonMedium 
-          : AppComponentHeights.buttonLarge,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.8),
-            Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.6),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
+    // Check if profile is orphaned (device missing)
+    final isOrphaned = _isProfileOrphaned(context);
+    final isEnabled = onTap != null && !isOrphaned;
+    
+    return Column(
+      children: [
+        // Show device missing warning if profile is orphaned
+        if (isOrphaned) ...[
+          _buildDeviceMissingWarning(context),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
-          ),
-          child: Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.flash_on_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
-                ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                Text(
-                  'Start Training',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+        
+        Container(
+          width: double.infinity,
+          height: ResponsiveUtils.isSmallMobile(context) 
+              ? AppComponentHeights.buttonMedium 
+              : AppComponentHeights.buttonLarge,
+          decoration: BoxDecoration(
+            gradient: isEnabled 
+                ? LinearGradient(
+                    colors: [
+                      Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.8),
+                      Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.6),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : LinearGradient(
+                    colors: [
+                      Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                      Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+            borderRadius: BorderRadius.circular(
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
+            ),
+            boxShadow: isEnabled ? [
+              BoxShadow(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ] : [],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: isEnabled ? onTap : null,
+              borderRadius: BorderRadius.circular(
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
+              ),
+              child: Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      isOrphaned ? Icons.warning_rounded : Icons.flash_on_rounded,
+                      color: isEnabled 
+                          ? Theme.of(context).colorScheme.primary 
+                          : Theme.of(context).colorScheme.outline,
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                    ),
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    Text(
+                      isOrphaned ? 'Select Device' : 'Start Training',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: isEnabled 
+                            ? Theme.of(context).colorScheme.primary 
+                            : Theme.of(context).colorScheme.outline,
+                        fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  /// Check if the profile is orphaned (device missing for percentage modes)
+  bool _isProfileOrphaned(BuildContext context) {
+    // For manual mode, no device is needed
+    if (profile.powerMode == PowerMode.manual) {
+      return false;
+    }
+    
+    // For percentage modes, need a valid device
+    return profile.preferredDeviceId == null;
+  }
+
+  /// Build device missing warning banner
+  Widget _buildDeviceMissingWarning(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+        ),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.warning_rounded,
+            color: Theme.of(context).colorScheme.onErrorContainer,
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.small),
+          ),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          Expanded(
+            child: Text(
+              'Device missing - Select a device to continue',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onErrorContainer,
+                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

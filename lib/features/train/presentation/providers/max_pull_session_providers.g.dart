@@ -126,6 +126,26 @@ final getSingleMaxPullSessionUsecaseProvider =
 // ignore: unused_element
 typedef GetSingleMaxPullSessionUsecaseRef
     = AutoDisposeProviderRef<GetSingleMaxPullSessionUseCase>;
+String _$validateDeviceHandDataUsecaseHash() =>
+    r'61b84b9f613296fa4060400f927bcf67ce2a65b8';
+
+/// See also [validateDeviceHandDataUsecase].
+@ProviderFor(validateDeviceHandDataUsecase)
+final validateDeviceHandDataUsecaseProvider =
+    AutoDisposeProvider<ValidateDeviceHandDataUseCase>.internal(
+  validateDeviceHandDataUsecase,
+  name: r'validateDeviceHandDataUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$validateDeviceHandDataUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ValidateDeviceHandDataUsecaseRef
+    = AutoDisposeProviderRef<ValidateDeviceHandDataUseCase>;
 String _$maxPullSessionsHash() => r'e39a95d2676fcbc73c63f70facbf2fc6d8e1020b';
 
 /// See also [maxPullSessions].

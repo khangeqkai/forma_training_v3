@@ -103,6 +103,8 @@ class MaxPullStatisticsService {
       );
     }
     
+    const double minValidValue = 3.0; // 3kg minimum threshold for valid data
+    
     final today = DateTime.now();
     final todayStart = DateTime(today.year, today.month, today.day);
     final todayEnd = todayStart.add(const Duration(days: 1));
@@ -112,14 +114,28 @@ class MaxPullStatisticsService {
              session.createdAt.isBefore(todayEnd);
     }).toList();
     
-    // Extract hand-specific values
-    final handValues = sessions.map((session) {
-      return hand == HandType.left ? session.maxPullLeft : session.maxPullRight;
-    }).toList();
+    // Extract hand-specific values and filter out invalid data (< 3kg)
+    final handValues = sessions
+        .map((session) => hand == HandType.left ? session.maxPullLeft : session.maxPullRight)
+        .where((value) => value >= minValidValue)
+        .toList();
     
-    final todayHandValues = todaySessions.map((session) {
-      return hand == HandType.left ? session.maxPullLeft : session.maxPullRight;
-    }).toList();
+    // If no valid hand data after filtering, return null statistics
+    if (handValues.isEmpty) {
+      return const MaxPullStatistics(
+        allTimeMax: null,
+        averageMax: null,
+        todaysMax: null,
+        leftHandMax: null,
+        rightHandMax: null,
+        combinedMax: null,
+      );
+    }
+    
+    final todayHandValues = todaySessions
+        .map((session) => hand == HandType.left ? session.maxPullLeft : session.maxPullRight)
+        .where((value) => value >= minValidValue)
+        .toList();
     
     // Calculate statistics
     final allTimeMax = handValues.reduce((a, b) => a > b ? a : b);

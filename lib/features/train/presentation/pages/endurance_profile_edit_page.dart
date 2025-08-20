@@ -5,8 +5,10 @@ import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/widgets/standardized_save_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
+import '../providers/max_pull_session_providers.dart';
 import '../widgets/duration_section.dart';
 import '../widgets/power_target_dropdown_section.dart';
 import '../widgets/sets_configuration_section.dart';
@@ -86,6 +88,40 @@ class _EnduranceProfileEditPageState
     if (_powerMode != PowerMode.manual && _selectedDeviceId == null) {
       _showErrorMessage('Please select a training device for percentage-based power targets');
       return;
+    }
+
+    // Validate device has sufficient data for target hands (only for percentage modes)
+    if (_powerMode != PowerMode.manual && _selectedDeviceId != null) {
+      final deviceState = ref.read(trainingDeviceControllerProvider);
+      final selectedDevice = deviceState.devices
+          .where((device) => device.id == _selectedDeviceId)
+          .firstOrNull;
+
+      if (selectedDevice != null) {
+        final validationUseCase = ref.read(validateDeviceHandDataUsecaseProvider);
+        final validationResult = await validationUseCase.call(
+          userId: authState.user!.id,
+          deviceId: selectedDevice.id,
+          deviceName: selectedDevice.nickname,
+          targetHands: _selectedTargetHands,
+        );
+
+        final result = validationResult.fold(
+          (failure) {
+            _showErrorMessage('Failed to validate device data: ${failure.message}');
+            return null;
+          },
+          (result) => result,
+        );
+
+        // If validation failed or returned null, don't continue
+        if (result == null || !result.isValid) {
+          if (result?.errorMessage != null) {
+            _showErrorMessage(result!.errorMessage!);
+          }
+          return;
+        }
+      }
     }
 
     final updatedProfile = widget.profile.copyWith(

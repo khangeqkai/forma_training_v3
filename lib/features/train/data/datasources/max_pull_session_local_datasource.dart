@@ -18,6 +18,15 @@ abstract class MaxPullSessionLocalDataSource {
   Future<MaxPullSessionModel> updateMaxPullSession(MaxPullSessionModel session);
   Future<void> deleteMaxPullSession(String sessionId);
   Stream<List<MaxPullSessionModel>> watchMaxPullSessions(String userId);
+  
+  // Device-specific filtering methods for endurance target calculations
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDevice(String userId, String deviceId);
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDeviceAndDateRange(
+    String userId,
+    String deviceId,
+    DateTime startDate,
+    DateTime endDate,
+  );
 }
 
 class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource {
@@ -242,6 +251,45 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         return <MaxPullSessionModel>[];
       }
     });
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDevice(String userId, String deviceId) async {
+    try {
+      final results = await db.getAll('''
+        SELECT * FROM $maxPullSessionsTable 
+        WHERE user_id = ? AND device_id = ? 
+        ORDER BY created_at DESC
+      ''', [userId, deviceId]);
+
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure('Failed to get max pull sessions by device',
+          'get_max_pull_sessions_by_device_failed');
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDeviceAndDateRange(
+      String userId, String deviceId, DateTime startDate, DateTime endDate) async {
+    try {
+      final results = await db.getAll('''
+        SELECT * FROM $maxPullSessionsTable 
+        WHERE user_id = ? AND device_id = ? 
+        AND created_at >= ? AND created_at <= ?
+        ORDER BY created_at DESC
+      ''', [
+        userId,
+        deviceId,
+        startDate.toIso8601String(),
+        endDate.toIso8601String(),
+      ]);
+
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure('Failed to get max pull sessions by device and date range',
+          'get_max_pull_sessions_by_device_and_date_range_failed');
+    }
   }
 
   /// Encode temporal data blob to base64

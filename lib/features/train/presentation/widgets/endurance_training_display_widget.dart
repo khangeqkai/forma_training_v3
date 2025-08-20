@@ -393,8 +393,10 @@ class _EnduranceTrainingDisplayWidgetState
         break;
     }
 
-    // Get max pull statistics from provider - handle async loading
-    final maxPullStatsAsync = ref.read(maxPullStatisticsProvider());
+    // Get max pull statistics from provider - use device-specific stats if preferred device is set
+    final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
+        ? ref.read(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
+        : ref.read(maxPullStatisticsProvider());
     
     return maxPullStatsAsync.when(
       data: (maxPullStats) {

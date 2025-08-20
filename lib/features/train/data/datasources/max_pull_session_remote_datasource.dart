@@ -14,6 +14,15 @@ abstract class MaxPullSessionRemoteDataSource {
   );
   Future<MaxPullSessionModel> updateMaxPullSession(MaxPullSessionModel session);
   Future<void> deleteMaxPullSession(String sessionId);
+  
+  // Device-specific filtering methods for endurance target calculations
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDevice(String userId, String deviceId);
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDeviceAndDateRange(
+    String userId,
+    String deviceId,
+    DateTime startDate,
+    DateTime endDate,
+  );
 }
 
 class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSource {
@@ -173,6 +182,59 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
       throw const NetworkFailure(
         'Failed to delete max pull session. Please try again.',
         'delete_max_pull_session_failed',
+      );
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDevice(String userId, String deviceId) async {
+    try {
+      final response = await _supabaseClient
+          .from('maxpull_sessions')
+          .select()
+          .eq('user_id', userId)
+          .eq('device_id', deviceId)
+          .order('created_at', ascending: false);
+
+      return (response as List)
+          .map((json) => MaxPullSessionModel.fromJson(json))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } catch (e) {
+      throw const NetworkFailure(
+        'Failed to get max pull sessions by device. Please try again.',
+        'get_max_pull_sessions_by_device_failed',
+      );
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getMaxPullSessionsByDeviceAndDateRange(
+    String userId,
+    String deviceId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    try {
+      final response = await _supabaseClient
+          .from('maxpull_sessions')
+          .select()
+          .eq('user_id', userId)
+          .eq('device_id', deviceId)
+          .gte('created_at', startDate.toIso8601String())
+          .lte('created_at', endDate.toIso8601String())
+          .order('created_at', ascending: false);
+
+      return (response as List)
+          .map((json) => MaxPullSessionModel.fromJson(json))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } catch (e) {
+      throw const NetworkFailure(
+        'Failed to get max pull sessions by device and date range. Please try again.',
+        'get_max_pull_sessions_by_device_and_date_range_failed',
       );
     }
   }

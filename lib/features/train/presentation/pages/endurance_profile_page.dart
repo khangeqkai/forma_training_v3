@@ -8,6 +8,7 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../widgets/endurance_profile_selector.dart';
@@ -35,8 +36,14 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
   void _loadProfiles() {
     final authState = ref.read(authControllerProvider);
     if (authState.user != null) {
+      print('🚀 [EnduranceProfilePage] Loading profiles and devices for user: ${authState.user!.id}');
+      
       ref.read(enduranceProfileControllerProvider.notifier)
           .loadProfiles(authState.user!.id);
+      
+      // Also load training devices so profile cards can display device names
+      ref.read(trainingDeviceControllerProvider.notifier)
+          .getUserDevices(authState.user!.id);
     }
   }
 

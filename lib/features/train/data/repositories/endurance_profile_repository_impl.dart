@@ -151,6 +151,41 @@ class EnduranceProfileRepositoryImpl implements EnduranceProfileRepository {
         .map((models) => models.map((model) => model.toEntity()).toList());
   }
 
+  @override
+  Future<Either<Failure, void>> updateProfilesDeviceReference(
+      String userId, String deviceId, String? newDeviceId) async {
+    try {
+      // Use local data source for offline-first approach
+      // PowerSync will handle syncing to remote automatically
+      await localDataSource.updateProfilesDeviceReference(userId, deviceId, newDeviceId);
+      return const Right(null);
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to update profile device references. Please try again.',
+        'update_profile_device_references_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<EnduranceProfileEntity>>> getProfilesByDeviceId(
+      String userId, String deviceId) async {
+    try {
+      // Use local data source for offline-first approach
+      final localResults = await localDataSource.getProfilesByDeviceId(userId, deviceId);
+      return Right(localResults.map((model) => model.toEntity()).toList());
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get profiles by device ID. Please try again.',
+        'get_profiles_by_device_id_failed',
+      ));
+    }
+  }
+
   /// Upsert endurance profile locally to avoid conflicts when syncing from remote
   Future<void> _upsertEnduranceProfileLocally(EnduranceProfileModel profile) async {
     try {

@@ -382,8 +382,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         break;
     }
     
-    // Watch max pull statistics - this will use cached data or fallback to defaults
-    final maxPullStatsAsync = ref.watch(maxPullStatisticsProvider());
+    // Watch max pull statistics - use device-specific stats if preferred device is set
+    final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
+        ? ref.watch(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
+        : ref.watch(maxPullStatisticsProvider());
     
     // Use default statistics if async data is not available yet
     final maxPullStats = maxPullStatsAsync.when(

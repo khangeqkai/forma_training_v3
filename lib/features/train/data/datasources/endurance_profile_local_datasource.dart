@@ -11,6 +11,12 @@ abstract class EnduranceProfileLocalDataSource {
   Future<EnduranceProfileModel> updateEnduranceProfile(EnduranceProfileModel profile);
   Future<void> deleteEnduranceProfile(String profileId);
   Stream<List<EnduranceProfileModel>> watchEnduranceProfiles(String userId);
+  
+  /// Update preferred_device_id for profiles referencing a specific device
+  Future<void> updateProfilesDeviceReference(String userId, String deviceId, String? newDeviceId);
+  
+  /// Get profiles that reference a specific device
+  Future<List<EnduranceProfileModel>> getProfilesByDeviceId(String userId, String deviceId);
 }
 
 class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSource {
@@ -185,6 +191,40 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         return <EnduranceProfileModel>[];
       }
     });
+  }
+
+  @override
+  Future<void> updateProfilesDeviceReference(String userId, String deviceId, String? newDeviceId) async {
+    try {
+      await db.execute('''
+        UPDATE $enduranceProfilesTable 
+        SET preferred_device_id = ?, updated_at = datetime()
+        WHERE user_id = ? AND preferred_device_id = ?
+      ''', [
+        newDeviceId, // Usually null for device deletion (simulating ON DELETE SET NULL)
+        userId,
+        deviceId,
+      ]);
+    } catch (e) {
+      throw const DatabaseFailure('Failed to update profile device references',
+          'update_profile_device_references_failed');
+    }
+  }
+
+  @override
+  Future<List<EnduranceProfileModel>> getProfilesByDeviceId(String userId, String deviceId) async {
+    try {
+      final results = await db.execute('''
+        SELECT * FROM $enduranceProfilesTable 
+        WHERE user_id = ? AND preferred_device_id = ?
+        ORDER BY created_at DESC
+      ''', [userId, deviceId]);
+
+      return results.map((row) => EnduranceProfileModelLocalX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure('Failed to get profiles by device ID',
+          'get_profiles_by_device_id_failed');
+    }
   }
 }
 

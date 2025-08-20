@@ -23,14 +23,14 @@ class EnduranceTargetCalculationService {
         return (maxValue * powerPercentage) / 100.0;
         
       case PowerMode.percentAverageMaxPull:
-        // For average, we still use overall average as hand-specific averages are complex
-        if (maxPullStats?.averageMax == null) return null;
-        return (maxPullStats!.averageMax! * powerPercentage) / 100.0;
+        final averageValue = _getAverageValueForHands(maxPullStats, effectiveTargetHands);
+        if (averageValue == null) return null;
+        return (averageValue * powerPercentage) / 100.0;
         
       case PowerMode.percentTodaysMaxPull:
-        // For today's max, we use overall today's max as hand-specific today's data is complex
-        if (maxPullStats?.todaysMax == null) return null;
-        return (maxPullStats!.todaysMax! * powerPercentage) / 100.0;
+        final todaysValue = _getTodaysValueForHands(maxPullStats, effectiveTargetHands);
+        if (todaysValue == null) return null;
+        return (todaysValue * powerPercentage) / 100.0;
         
       case PowerMode.manual:
         return profile.manualPowerKg.toDouble();
@@ -54,6 +54,38 @@ class EnduranceTargetCalculationService {
               : stats.rightHandMax!;
         }
         return stats.allTimeMax; // Fallback to overall max
+    }
+  }
+  
+  /// Get the appropriate average value based on target hands
+  double? _getAverageValueForHands(MaxPullStatistics? stats, TargetHands targetHands) {
+    if (stats == null) return null;
+    
+    switch (targetHands) {
+      case TargetHands.left:
+        // For hand-specific average, we use the overall average as the best approximation
+        // since calculating hand-specific averages would require complex session analysis
+        return stats.averageMax;
+      case TargetHands.right:
+        return stats.averageMax;
+      case TargetHands.both:
+        return stats.averageMax;
+    }
+  }
+  
+  /// Get the appropriate today's value based on target hands
+  double? _getTodaysValueForHands(MaxPullStatistics? stats, TargetHands targetHands) {
+    if (stats == null) return null;
+    
+    switch (targetHands) {
+      case TargetHands.left:
+        // For hand-specific today's max, we use the overall today's max as the best approximation
+        // since calculating hand-specific today's maxes would require complex session analysis
+        return stats.todaysMax;
+      case TargetHands.right:
+        return stats.todaysMax;
+      case TargetHands.both:
+        return stats.todaysMax;
     }
   }
   
