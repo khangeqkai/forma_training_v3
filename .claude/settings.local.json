@@ -74,7 +74,13 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/device_selector_widget.dart lib/features/train/presentation/pages/endurance_profile_edit_page.dart lib/features/train/presentation/controllers/max_pull_session_controller.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/ lib/features/train/presentation/widgets/\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/training_devices/data/repositories/training_device_repository_impl.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/training_devices/\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/training_devices/\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"rg -n \"\"assign.*default.*device|default.*device.*profile\"\" --type dart lib/\")",
+      "WebSearch",
+      "WebFetch(domain:wmgclimbing.wordpress.com)",
+      "WebFetch(domain:latticetraining.com)",
+      "WebFetch(domain:strengthclimbing.com)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/\")"
     ],
     "deny": []
   }

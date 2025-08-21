@@ -27,8 +27,8 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         INSERT INTO $enduranceProfilesTable(
           id, user_id, name, work_duration_seconds, rest_duration_seconds,
           sets_config_json, rest_between_sets_seconds, target_hands, power_mode,
-          manual_power_kg, is_default, preferred_device_id, created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+          is_default, preferred_device_id, created_at, updated_at
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         profile.userId,
@@ -39,7 +39,6 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
-        profile.manualPowerKg,
         profile.isDefault ? 1 : 0,
         profile.preferredDeviceId,
       ]);
@@ -64,8 +63,8 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         INSERT INTO $enduranceProfilesTable(
           id, user_id, name, work_duration_seconds, rest_duration_seconds,
           sets_config_json, rest_between_sets_seconds, target_hands, power_mode,
-          manual_power_kg, is_default, preferred_device_id, created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          is_default, preferred_device_id, created_at, updated_at
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
       ''', [
         profile.id,
@@ -77,7 +76,6 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
-        profile.manualPowerKg,
         profile.isDefault ? 1 : 0,
         profile.preferredDeviceId,
         profile.createdAt.toIso8601String(),
@@ -137,7 +135,7 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         UPDATE $enduranceProfilesTable 
         SET name = ?, work_duration_seconds = ?, rest_duration_seconds = ?,
             sets_config_json = ?, rest_between_sets_seconds = ?, target_hands = ?,
-            power_mode = ?, manual_power_kg = ?, is_default = ?, preferred_device_id = ?, updated_at = datetime()
+            power_mode = ?, is_default = ?, preferred_device_id = ?, updated_at = datetime()
         WHERE id = ?
         RETURNING *
       ''', [
@@ -148,7 +146,6 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
-        profile.manualPowerKg,
         profile.isDefault ? 1 : 0,
         profile.preferredDeviceId,
         profile.id,
@@ -240,7 +237,6 @@ extension EnduranceProfileModelLocalX on EnduranceProfileModel {
       restBetweenSetsSeconds: row['rest_between_sets_seconds'] as int,
       targetHands: row['target_hands'] as String,
       powerMode: row['power_mode'] as String,
-      manualPowerKg: row['manual_power_kg'] as int,
       isDefault: (row['is_default'] as int) == 1,
       preferredDeviceId: row['preferred_device_id'] as String?,
       createdAt: DateTime.parse(row['created_at'] as String),

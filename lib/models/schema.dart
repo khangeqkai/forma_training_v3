@@ -82,7 +82,6 @@ Schema schema = const Schema(([
     Column.integer('rest_between_sets_seconds'),
     Column.text('target_hands'),
     Column.text('power_mode'),
-    Column.integer('manual_power_kg'),
     Column.integer('is_default'),
     Column.text('preferred_device_id'),
     Column.text('created_at'),

@@ -18,8 +18,8 @@ class EnduranceProfileDetailsSection extends ConsumerWidget {
     String powerValue;
     if (profile.setsConfig.isNotEmpty) {
       if (profile.powerMode == PowerMode.manual) {
-        final minKg = (profile.manualPowerKg * profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b) / 100).round();
-        final maxKg = (profile.manualPowerKg * profile.setsConfig.map((s) => s.power).reduce((a, b) => a > b ? a : b) / 100).round();
+        final minKg = profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b);
+        final maxKg = profile.setsConfig.map((s) => s.power).reduce((a, b) => a > b ? a : b);
         powerValue = minKg == maxKg ? '${minKg}kg' : '${minKg}kg - ${maxKg}kg';
       } else {
         final minPercent = profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b);

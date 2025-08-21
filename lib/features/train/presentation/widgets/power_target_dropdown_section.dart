@@ -4,15 +4,11 @@ import '../../domain/entities/endurance_profile_entity.dart';
 
 class PowerTargetDropdownSection extends StatelessWidget {
   final PowerMode powerMode;
-  final int percentage;
-  final int manualKg;
   final Function(PowerMode) onPowerModeChanged;
 
   const PowerTargetDropdownSection({
     super.key,
     required this.powerMode,
-    required this.percentage,
-    required this.manualKg,
     required this.onPowerModeChanged,
   });
 

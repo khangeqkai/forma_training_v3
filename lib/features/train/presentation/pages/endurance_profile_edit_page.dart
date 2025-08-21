@@ -35,7 +35,6 @@ class EnduranceProfileEditPage extends ConsumerStatefulWidget {
 class _EnduranceProfileEditPageState
     extends ConsumerState<EnduranceProfileEditPage> {
   late TextEditingController _nameController;
-  late int _manualPowerKg;
   late PowerMode _powerMode;
   late TextEditingController _workDurationController;
   late TextEditingController _restDurationController;
@@ -50,7 +49,6 @@ class _EnduranceProfileEditPageState
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.profile.name);
-    _manualPowerKg = widget.profile.manualPowerKg;
     _powerMode = widget.profile.powerMode;
     _workDurationController = TextEditingController(
         text: widget.profile.workDurationSeconds.toString());
@@ -126,7 +124,6 @@ class _EnduranceProfileEditPageState
 
     final updatedProfile = widget.profile.copyWith(
       name: _nameController.text.trim(),
-      manualPowerKg: _manualPowerKg,
       powerMode: _powerMode,
       workDurationSeconds: int.tryParse(_workDurationController.text) ?? 20,
       restDurationSeconds: int.tryParse(_restDurationController.text) ?? 20,
@@ -301,8 +298,6 @@ class _EnduranceProfileEditPageState
                               // Power Target section
                               PowerTargetDropdownSection(
                                 powerMode: _powerMode,
-                                percentage: 40, // This field is no longer used but widget expects it
-                                manualKg: _manualPowerKg,
                                 onPowerModeChanged: (newMode) {
                                   setState(() {
                                     _powerMode = newMode;
@@ -333,7 +328,6 @@ class _EnduranceProfileEditPageState
                               SetsConfigurationSection(
                                 setsConfig: _setsConfig,
                                 powerMode: _powerMode,
-                                manualPowerKg: _manualPowerKg,
                                 onSetsConfigChanged: (newSetsConfig) {
                                   setState(() {
                                     _setsConfig = newSetsConfig;

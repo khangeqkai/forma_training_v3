@@ -38,7 +38,7 @@ class EnduranceProfileController extends _$EnduranceProfileController {
             error: failure.message,
           );
         },
-        (profiles) {
+        (profiles) async {
           
           // Always ensure default profile is included in the list
           final allProfiles = <EnduranceProfileEntity>[];
@@ -47,10 +47,45 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           final deviceState = ref.read(trainingDeviceControllerProvider);
           final defaultDevice = deviceState.devices.where((d) => d.isDefault).firstOrNull;
           
-          // Add default profile first, with default device if available
-          final defaultProfile = defaultDevice != null 
-              ? EnduranceProfileEntity.defaultProfile.copyWith(preferredDeviceId: defaultDevice.id)
-              : EnduranceProfileEntity.defaultProfile;
+          // Calculate endurance target based on climbing grades
+          // NO FALLBACKS - if calculation fails, show error to user
+          late final EnduranceProfileEntity defaultProfile;
+          
+          try {
+            final calculateTargetUsecase = ref.read(calculateEnduranceTargetUsecaseProvider);
+            final targetResult = await calculateTargetUsecase(userId);
+            
+            await targetResult.fold(
+              (failure) async {
+                // NO FALLBACK - throw error to force user to complete profile
+                throw Exception('Cannot create endurance profile: ${failure.message}');
+              },
+              (target) async {
+                if (target == null) {
+                  // User has no climbing metrics at all - force them to complete profile
+                  throw Exception('Complete your climbing profile to use endurance training');
+                }
+                
+                // Use calculated target with manual mode - power values are direct kg amounts
+                defaultProfile = EnduranceProfileEntity.defaultProfile.copyWith(
+                  preferredDeviceId: defaultDevice?.id,
+                  powerMode: PowerMode.manual,
+                  setsConfig: [
+                    SetConfig(reps: 12, power: target.targetWeightKg.round()), // Direct kg value for set 1
+                    SetConfig(reps: 12, power: target.targetWeightKg.round()), // Direct kg value for set 2
+                  ],
+                );
+              },
+            );
+          } catch (e) {
+            // NO FALLBACK - propagate error to user
+            state = state.copyWith(
+              isLoading: false,
+              error: e.toString().replaceAll('Exception: ', ''),
+            );
+            return;
+          }
+          
           allProfiles.add(defaultProfile);
           
           // Add user-created profiles (filter out any that might have 'default' id to avoid duplicates)

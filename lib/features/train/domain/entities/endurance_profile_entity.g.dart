@@ -22,6 +22,7 @@ _$EnduranceProfileEntityImpl _$$EnduranceProfileEntityImplFromJson(
         Map<String, dynamic> json) =>
     _$EnduranceProfileEntityImpl(
       id: json['id'] as String,
+      userId: json['userId'] as String,
       name: json['name'] as String,
       workDurationSeconds: (json['workDurationSeconds'] as num).toInt(),
       restDurationSeconds: (json['restDurationSeconds'] as num).toInt(),
@@ -35,7 +36,6 @@ _$EnduranceProfileEntityImpl _$$EnduranceProfileEntityImplFromJson(
               TargetHands.both,
       powerMode: $enumDecodeNullable(_$PowerModeEnumMap, json['powerMode']) ??
           PowerMode.percentMaxPull,
-      manualPowerKg: (json['manualPowerKg'] as num?)?.toInt() ?? 20,
       isDefault: json['isDefault'] as bool? ?? true,
       preferredDeviceId: json['preferredDeviceId'] as String?,
     );
@@ -44,6 +44,7 @@ Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
         _$EnduranceProfileEntityImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'userId': instance.userId,
       'name': instance.name,
       'workDurationSeconds': instance.workDurationSeconds,
       'restDurationSeconds': instance.restDurationSeconds,
@@ -51,7 +52,6 @@ Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
       'restBetweenSetsSeconds': instance.restBetweenSetsSeconds,
       'targetHands': _$TargetHandsEnumMap[instance.targetHands]!,
       'powerMode': _$PowerModeEnumMap[instance.powerMode]!,
-      'manualPowerKg': instance.manualPowerKg,
       'isDefault': instance.isDefault,
       'preferredDeviceId': instance.preferredDeviceId,
     };

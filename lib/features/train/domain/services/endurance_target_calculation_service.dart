@@ -33,7 +33,8 @@ class EnduranceTargetCalculationService {
         return (todaysValue * powerPercentage) / 100.0;
         
       case PowerMode.manual:
-        return profile.manualPowerKg.toDouble();
+        // In manual mode, power is direct kg value - no calculation needed
+        return powerPercentage.toDouble();
     }
   }
   

@@ -6,7 +6,6 @@ class PowerTargetManagementSection extends StatelessWidget {
   final int sets;
   final List<int> powerPercentagePerSet;
   final PowerMode powerMode;
-  final int manualPowerKg;
   final Function(List<int>) onPowerPercentagePerSetChanged;
 
   const PowerTargetManagementSection({
@@ -14,7 +13,6 @@ class PowerTargetManagementSection extends StatelessWidget {
     required this.sets,
     required this.powerPercentagePerSet,
     required this.powerMode,
-    required this.manualPowerKg,
     required this.onPowerPercentagePerSetChanged,
   });
 
@@ -34,7 +32,7 @@ class PowerTargetManagementSection extends StatelessWidget {
     
     // Update the specific set's power percentage
     if (setIndex < updatedPower.length) {
-      final newPower = (updatedPower[setIndex] + delta).clamp(5, 100);
+      final newPower = (updatedPower[setIndex] + delta).clamp(powerMode == PowerMode.manual ? 1 : 5, powerMode == PowerMode.manual ? 200 : 100);
       updatedPower[setIndex] = newPower;
       onPowerPercentagePerSetChanged(updatedPower);
     }
@@ -124,9 +122,8 @@ class PowerTargetManagementSection extends StatelessWidget {
     String unitSuffix;
     
     if (powerMode == PowerMode.manual) {
-      // For manual mode, calculate the actual kg value
-      final actualKg = (manualPowerKg * powerPercentage / 100).round();
-      displayValue = actualKg.toString();
+      // For manual mode, power is direct kg value
+      displayValue = powerPercentage.toString();
       unitSuffix = ' kg';
     } else {
       // For percentage modes, show the percentage

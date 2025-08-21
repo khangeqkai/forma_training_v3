@@ -5,14 +5,12 @@ import '../../domain/entities/endurance_profile_entity.dart';
 class SetsConfigurationSection extends StatelessWidget {
   final List<SetConfig> setsConfig;
   final PowerMode powerMode;
-  final int manualPowerKg;
   final Function(List<SetConfig>) onSetsConfigChanged;
 
   const SetsConfigurationSection({
     super.key,
     required this.setsConfig,
     required this.powerMode,
-    required this.manualPowerKg,
     required this.onSetsConfigChanged,
   });
 
@@ -250,10 +248,10 @@ class SetsConfigurationSection extends StatelessWidget {
               child: _buildCompactCounter(
                 context,
                 powerMode == PowerMode.manual 
-                    ? (manualPowerKg * config.power / 100).round().toString()
-                    : config.power.toString(),
-                () => _updateSetConfig(setNumber - 1, newPower: (config.power - 5).clamp(5, 100)),
-                () => _updateSetConfig(setNumber - 1, newPower: (config.power + 5).clamp(5, 100)),
+                    ? config.power.toString()  // Direct kg value
+                    : config.power.toString(), // Percentage value
+                () => _updateSetConfig(setNumber - 1, newPower: (config.power - (powerMode == PowerMode.manual ? 1 : 5)).clamp(powerMode == PowerMode.manual ? 1 : 5, powerMode == PowerMode.manual ? 200 : 100)),
+                () => _updateSetConfig(setNumber - 1, newPower: (config.power + (powerMode == PowerMode.manual ? 1 : 5)).clamp(powerMode == PowerMode.manual ? 1 : 5, powerMode == PowerMode.manual ? 200 : 100)),
               ),
             ),
           ),

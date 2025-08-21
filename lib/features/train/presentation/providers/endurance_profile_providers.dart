@@ -9,6 +9,9 @@ import '../../domain/usecases/create_endurance_profile_usecase.dart';
 import '../../domain/usecases/delete_endurance_profile_usecase.dart';
 import '../../domain/usecases/get_endurance_profiles_usecase.dart';
 import '../../domain/usecases/update_endurance_profile_usecase.dart';
+import '../../domain/usecases/calculate_endurance_target_usecase.dart';
+import '../../domain/services/finger_strength_lookup_service.dart';
+import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 
 part 'endurance_profile_providers.g.dart';
 
@@ -64,5 +67,18 @@ DeleteEnduranceProfileUsecase deleteEnduranceProfileUsecase(
     Ref ref) {
   return DeleteEnduranceProfileUsecase(
     ref.watch(enduranceProfileRepositoryProvider),
+  );
+}
+
+@riverpod
+FingerStrengthLookupService fingerStrengthLookupService(Ref ref) {
+  return FingerStrengthLookupService();
+}
+
+@riverpod
+CalculateEnduranceTargetUsecase calculateEnduranceTargetUsecase(Ref ref) {
+  return CalculateEnduranceTargetUsecase(
+    ref.watch(climbingMetricsRepositoryProvider),
+    ref.watch(fingerStrengthLookupServiceProvider),
   );
 }

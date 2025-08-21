@@ -58,6 +58,8 @@ flutter:
   assets:
     - docs/bouldering_grades_scales.csv
     - docs/sport_climbing_grades_scales.csv
+    - docs/bouldering_finger_strength_ratios.csv
+    - docs/sport_climbing_finger_strength_ratios.csv
     - assets/Icons/
     - assets/hooker_mountain_background.png
     - assets/forma_logo_white.png

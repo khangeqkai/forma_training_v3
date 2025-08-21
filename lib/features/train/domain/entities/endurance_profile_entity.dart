@@ -57,6 +57,7 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
 
   const factory EnduranceProfileEntity({
     required String id,
+    required String userId,
     required String name,
     required int workDurationSeconds,
     required int restDurationSeconds,
@@ -64,7 +65,6 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     @Default(300) int restBetweenSetsSeconds, // Default 5 minutes
     @Default(TargetHands.both) TargetHands targetHands,
     @Default(PowerMode.percentMaxPull) PowerMode powerMode,
-    @Default(20) int manualPowerKg,
     @Default(true) bool isDefault,
     // Device selection for target calculations
     String? preferredDeviceId,
@@ -80,6 +80,7 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
 
   static EnduranceProfileEntity get defaultProfile => const EnduranceProfileEntity(
     id: 'default',
+    userId: '',
     name: 'Endurance (Aerobic Capacity) — Intervals',
     workDurationSeconds: 20,
     restDurationSeconds: 20,
@@ -90,7 +91,6 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     restBetweenSetsSeconds: 300, // 5 minutes
     targetHands: TargetHands.both,
     powerMode: PowerMode.percentMaxPull,
-    manualPowerKg: 20,
     isDefault: true,
   );
 }
