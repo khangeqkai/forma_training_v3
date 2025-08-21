@@ -66,3 +66,4 @@ app_config.dart
 
 # Claude Code configuration
 .claude_code_config.json
+.claude/settings.local.json
