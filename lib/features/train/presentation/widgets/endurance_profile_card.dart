@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
-import '../../../training_devices/presentation/controllers/training_device_controller.dart';
+import 'marquee_text_widget.dart';
+import 'endurance_profile_card_sections.dart';
 
-class EnduranceProfileCard extends ConsumerWidget {
+class EnduranceProfileCard extends ConsumerStatefulWidget {
   final EnduranceProfileEntity profile;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
@@ -20,69 +21,132 @@ class EnduranceProfileCard extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    
-    return Container(
-      constraints: const BoxConstraints(
-        minWidth: 300,
-        maxWidth: 400,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+  ConsumerState<EnduranceProfileCard> createState() => _EnduranceProfileCardState();
+}
+
+class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
+    with SingleTickerProviderStateMixin {
+  bool _isExpanded = false;
+  late AnimationController _animationController;
+  late Animation<double> _expandAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _expandAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _toggleExpansion() {
+    setState(() {
+      _isExpanded = !_isExpanded;
+    });
+    if (_isExpanded) {
+      _animationController.forward();
+    } else {
+      _animationController.reverse();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _expandAnimation,
+      builder: (context, child) {
+        return Container(
+          constraints: _isExpanded ? const BoxConstraints(
+            minWidth: 300,
+            maxWidth: 400,
+          ) : null,
+          child: SizedBox(
+            height: _isExpanded 
+                ? null 
+                : (ResponsiveUtils.isSmallMobile(context) 
+                    ? AppComponentHeights.trainingCardSmall 
+                    : AppComponentHeights.trainingCardStandard),
+            width: double.infinity,
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(
                   ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-                width: 0.5,
-              ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-                child: Padding(
-                  padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(
+                        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                      width: 0.5,
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildHeader(context),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      _buildSetsAndRepsSection(context),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      _buildProfileDetails(context, ref),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      _buildStartButton(context),
-                    ],
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: _isExpanded ? null : _toggleExpansion,
+                      borderRadius: BorderRadius.circular(
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+                      child: _isExpanded 
+                          ? _buildExpandedCard(context) 
+                          : _buildCollapsedCard(context),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
+        // Collapse button
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: _toggleExpansion,
+            borderRadius: BorderRadius.circular(
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+            ),
+            child: Container(
+              width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+              height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                ),
+              ),
+              child: Icon(
+                Icons.keyboard_arrow_up,
+                color: Theme.of(context).colorScheme.primary,
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                profile.name,
+                widget.profile.name,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
@@ -92,44 +156,20 @@ class EnduranceProfileCard extends ConsumerWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (profile.isDefault) ...[
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(
-                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-                    ),
-                  ),
-                  child: Text(
-                    'DEFAULT',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
-                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
         // Show edit and delete buttons for non-default profiles
-        if (!profile.isDefault && (onEdit != null || onDelete != null)) ...[
+        if (!widget.profile.isDefault && (widget.onEdit != null || widget.onDelete != null)) ...[
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Row(
             children: [
               // Edit button
-              if (onEdit != null) ...[
+              if (widget.onEdit != null) ...[
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: onEdit,
+                    onTap: widget.onEdit,
                     borderRadius: BorderRadius.circular(
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
@@ -153,12 +193,12 @@ class EnduranceProfileCard extends ConsumerWidget {
               ],
               
               // Delete button
-              if (onDelete != null) ...[
+              if (widget.onDelete != null) ...[
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: onDelete,
+                    onTap: widget.onDelete,
                     borderRadius: BorderRadius.circular(
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
@@ -187,247 +227,11 @@ class EnduranceProfileCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildProfileDetails(BuildContext context, WidgetRef ref) {
-    // Calculate power range based on mode
-    String powerValue;
-    if (profile.setsConfig.isNotEmpty) {
-      if (profile.powerMode == PowerMode.manual) {
-        final minKg = (profile.manualPowerKg * profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b) / 100).round();
-        final maxKg = (profile.manualPowerKg * profile.setsConfig.map((s) => s.power).reduce((a, b) => a > b ? a : b) / 100).round();
-        powerValue = minKg == maxKg ? '${minKg}kg' : '${minKg}kg - ${maxKg}kg';
-      } else {
-        final minPercent = profile.setsConfig.map((s) => s.power).reduce((a, b) => a < b ? a : b);
-        final maxPercent = profile.setsConfig.map((s) => s.power).reduce((a, b) => a > b ? a : b);
-        powerValue = minPercent == maxPercent ? '$minPercent%' : '$minPercent% - $maxPercent%';
-      }
-    } else {
-      powerValue = profile.powerMode == PowerMode.manual ? '0kg' : '0%';
-    }
-    
-    // Format durations to show minutes:seconds
-    String formatDuration(int seconds) {
-      final minutes = seconds ~/ 60;
-      final remainingSeconds = seconds % 60;
-      if (minutes > 0) {
-        return '${minutes}m ${remainingSeconds}s';
-      }
-      return '${seconds}s';
-    }
-
-    // Get device information if preferredDeviceId is set
-    final deviceState = ref.watch(trainingDeviceControllerProvider);
-    final selectedDevice = profile.preferredDeviceId != null 
-        ? deviceState.devices.where((device) => device.id == profile.preferredDeviceId).firstOrNull
-        : null;
-    
-    
-    final deviceDisplayValue = profile.preferredDeviceId != null 
-        ? (deviceState.isLoading 
-            ? 'Loading...' 
-            : (selectedDevice?.nickname ?? 'Device Not Found'))
-        : null;
-
-    return Column(
-      children: [
-        _buildDetailRow(
-          context,
-          icon: Icons.bolt,
-          label: profile.powerMode.displayName,
-          value: powerValue,
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        _buildDetailRow(
-          context,
-          icon: Icons.spa,
-          label: 'Rest Duration',
-          value: formatDuration(profile.restDurationSeconds),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        _buildDetailRow(
-          context,
-          icon: Icons.timer_off,
-          label: 'Rest Between Sets',
-          value: formatDuration(profile.restBetweenSetsSeconds),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        _buildDetailRow(
-          context,
-          icon: Icons.sign_language,
-          label: 'Target Hands',
-          value: profile.targetHands.displayName,
-        ),
-        // Show device information if available
-        if (profile.preferredDeviceId != null) ...[
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          _buildDetailRow(
-            context,
-            icon: Icons.fitness_center,
-            label: 'Training Device',
-            value: deviceDisplayValue!,
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildDetailRow(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-        ),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-          width: 0.5,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, 6)),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, 6),
-              ),
-            ),
-            child: Icon(
-              icon,
-              color: Theme.of(context).colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.small),
-            ),
-          ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          Expanded(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-              vertical: ResponsiveUtils.responsiveSpacing(context, 2),
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-              ),
-            ),
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSetsAndRepsSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-      child: Row(
-        children: [
-          // Sets section (left)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Sets',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                Center(
-                  child: Text(
-                    profile.sets.toString(),
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
-                      fontWeight: FontWeight.w500,
-                      height: 1.0,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Hold Duration section (right)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Hold Duration',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                Center(
-                  child: RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: profile.workDurationSeconds.toString(),
-                          style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: 60 * ResponsiveUtils.responsiveFontScale(context),
-                            fontWeight: FontWeight.w500,
-                            height: 1.0,
-                          ),
-                        ),
-                        TextSpan(
-                          text: 's',
-                          style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: 30 * ResponsiveUtils.responsiveFontScale(context),
-                            fontWeight: FontWeight.w400,
-                            height: 1.0,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildStartButton(BuildContext context) {
     // Check if profile is orphaned (device missing)
     final isOrphaned = _isProfileOrphaned(context);
-    final isEnabled = onTap != null && !isOrphaned;
+    final isEnabled = widget.onTap != null && !isOrphaned;
     
     return Column(
       children: [
@@ -474,7 +278,7 @@ class EnduranceProfileCard extends ConsumerWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: isEnabled ? onTap : null,
+              onTap: isEnabled ? widget.onTap : null,
               borderRadius: BorderRadius.circular(
                 ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
               ),
@@ -514,12 +318,12 @@ class EnduranceProfileCard extends ConsumerWidget {
   /// Check if the profile is orphaned (device missing for percentage modes)
   bool _isProfileOrphaned(BuildContext context) {
     // For manual mode, no device is needed
-    if (profile.powerMode == PowerMode.manual) {
+    if (widget.profile.powerMode == PowerMode.manual) {
       return false;
     }
     
     // For percentage modes, need a valid device
-    return profile.preferredDeviceId == null;
+    return widget.profile.preferredDeviceId == null;
   }
 
   /// Build device missing warning banner
@@ -561,4 +365,118 @@ class EnduranceProfileCard extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildCollapsedCard(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.isMobile(context)
+            ? AppSpacing.lg
+            : AppSpacing.xl,
+        vertical: ResponsiveUtils.isMobile(context)
+            ? AppSpacing.md
+            : AppSpacing.lg,
+      ),
+      child: Row(
+        children: [
+          // Icon
+          SizedBox(
+            width: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
+            height: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
+            child: Icon(
+              Icons.timer,
+              color: Theme.of(context).colorScheme.primary,
+              size: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
+            ),
+          ),
+          
+          SizedBox(
+            width: ResponsiveUtils.isMobile(context)
+                ? AppSpacing.md
+                : AppSpacing.lg),
+          
+          // Text content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: AutoScrollingText(
+                        text: widget.profile.name,
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(
+                              fontSize:
+                                  (ResponsiveUtils.isSmallMobile(context)
+                                          ? 22
+                                          : 25) *
+                                      ResponsiveUtils.responsiveFontScale(
+                                          context),
+                              color: Theme.of(context).colorScheme.primary,
+                              height: 1.0,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${widget.profile.sets} sets • ${widget.profile.workDurationSeconds}s holds',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(
+                        fontSize:
+                            (ResponsiveUtils.isSmallMobile(context)
+                                    ? 11
+                                    : 12) *
+                                ResponsiveUtils.responsiveFontScale(
+                                    context),
+                        color: Theme.of(context).colorScheme.primary,
+                        height: 1.2,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          
+          // Info icon
+          SizedBox(
+            width: ResponsiveUtils.responsiveIconSize(context, 24),
+            height: ResponsiveUtils.responsiveIconSize(context, 24),
+            child: Icon(
+              Icons.info_outline,
+              color: Theme.of(context).colorScheme.primary,
+              size: ResponsiveUtils.responsiveIconSize(context, 20),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpandedCard(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildHeader(context),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          EnduranceSetsAndRepsSection(profile: widget.profile),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          EnduranceProfileDetailsSection(profile: widget.profile),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          _buildStartButton(context),
+        ],
+      ),
+    );
+  }
+
 }
