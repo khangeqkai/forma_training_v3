@@ -6,8 +6,8 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
+import '../../../train/presentation/pages/endurance_profile_page.dart';
 import 'benchmarks_page.dart';
-import 'trainings_page.dart';
 
 class AddPage extends ConsumerWidget {
   const AddPage({super.key});
@@ -285,7 +285,7 @@ class AddPage extends ConsumerWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const TrainingsPage(),
+        builder: (context) => const EnduranceProfilePage(),
       ),
     );
   }
