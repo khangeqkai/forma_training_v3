@@ -239,7 +239,7 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                             color: Colors.transparent,
                           ),
                           child: Icon(
-                            Icons.timer,
+                            Icons.fitness_center,
                             color: Theme.of(context).colorScheme.primary,
                             size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
                           ),
@@ -249,7 +249,7 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                                 context, AppSpacing.smMd)),
                         Expanded(
                           child: Text(
-                            AppStrings.endurance,
+                            AppStrings.trainings,
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineSmall
