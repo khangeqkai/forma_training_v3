@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
+import '../../domain/constants/training_icon_constants.dart';
 import 'marquee_text_widget.dart';
 import 'endurance_profile_card_sections.dart';
 
@@ -95,7 +96,7 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
-                      onTap: _isExpanded ? null : _toggleExpansion,
+                      onTap: _toggleExpansion,
                       borderRadius: BorderRadius.circular(
                           ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
                       child: _isExpanded 
@@ -169,7 +170,10 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: widget.onEdit,
+                    onTap: () {
+                      widget.onEdit?.call();
+                    },
+                    onTapDown: (_) {}, // Prevent event bubbling
                     borderRadius: BorderRadius.circular(
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
@@ -198,7 +202,10 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: widget.onDelete,
+                    onTap: () {
+                      widget.onDelete?.call();
+                    },
+                    onTapDown: (_) {}, // Prevent event bubbling
                     borderRadius: BorderRadius.circular(
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
@@ -278,7 +285,10 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: isEnabled ? widget.onTap : null,
+              onTap: isEnabled ? () {
+                widget.onTap?.call();
+              } : null,
+              onTapDown: isEnabled ? (_) {} : null, // Prevent event bubbling
               borderRadius: BorderRadius.circular(
                 ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
               ),
@@ -366,6 +376,37 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
     );
   }
 
+  /// Build profile icon with placeholder when no icon selected
+  Widget _buildProfileIcon(BuildContext context) {
+    final selectedIcon = TrainingIcons.getIcon(widget.profile.iconName);
+    
+    if (selectedIcon != null) {
+      return Icon(
+        selectedIcon,
+        color: Theme.of(context).colorScheme.primary,
+        size: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
+      );
+    } else {
+      // Show placeholder when no icon selected
+      return Container(
+        width: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
+        height: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+            width: 1.5,
+          ),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Icon(
+          Icons.add,
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+          size: ResponsiveUtils.isSmallMobile(context) ? 12 : 14,
+        ),
+      );
+    }
+  }
+
   Widget _buildCollapsedCard(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -378,23 +419,7 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
       ),
       child: Row(
         children: [
-          // Icon
-          SizedBox(
-            width: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-            height: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-            child: Icon(
-              Icons.timer,
-              color: Theme.of(context).colorScheme.primary,
-              size: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-            ),
-          ),
-          
-          SizedBox(
-            width: ResponsiveUtils.isMobile(context)
-                ? AppSpacing.md
-                : AppSpacing.lg),
-          
-          // Text content
+          // Text content (now taking full width)
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,16 +468,22 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
             ),
           ),
           
-          // Info icon
-          SizedBox(
-            width: ResponsiveUtils.responsiveIconSize(context, 24),
-            height: ResponsiveUtils.responsiveIconSize(context, 24),
-            child: Icon(
-              Icons.info_outline,
-              color: Theme.of(context).colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 20),
+          // Training icon (moved from left to right) - only show if profile has an icon
+          if (widget.profile.iconName != null && widget.profile.iconName!.isNotEmpty) ...[
+            SizedBox(
+              width: ResponsiveUtils.isMobile(context)
+                  ? AppSpacing.md
+                  : AppSpacing.lg),
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: Icon(
+                TrainingIcons.getIcon(widget.profile.iconName)!,
+                color: Theme.of(context).colorScheme.primary,
+                size: 14,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

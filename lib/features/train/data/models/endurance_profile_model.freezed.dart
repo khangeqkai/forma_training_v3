@@ -30,6 +30,7 @@ mixin _$EnduranceProfileModel {
   int get restBetweenSetsSeconds => throw _privateConstructorUsedError;
   String get targetHands => throw _privateConstructorUsedError;
   String get powerMode => throw _privateConstructorUsedError;
+  String? get iconName => throw _privateConstructorUsedError;
   bool get isDefault => throw _privateConstructorUsedError;
   String? get preferredDeviceId => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -61,6 +62,7 @@ abstract class $EnduranceProfileModelCopyWith<$Res> {
       int restBetweenSetsSeconds,
       String targetHands,
       String powerMode,
+      String? iconName,
       bool isDefault,
       String? preferredDeviceId,
       DateTime createdAt,
@@ -92,6 +94,7 @@ class _$EnduranceProfileModelCopyWithImpl<$Res,
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
+    Object? iconName = freezed,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
     Object? createdAt = null,
@@ -134,6 +137,10 @@ class _$EnduranceProfileModelCopyWithImpl<$Res,
           ? _value.powerMode
           : powerMode // ignore: cast_nullable_to_non_nullable
               as String,
+      iconName: freezed == iconName
+          ? _value.iconName
+          : iconName // ignore: cast_nullable_to_non_nullable
+              as String?,
       isDefault: null == isDefault
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
@@ -173,6 +180,7 @@ abstract class _$$EnduranceProfileModelImplCopyWith<$Res>
       int restBetweenSetsSeconds,
       String targetHands,
       String powerMode,
+      String? iconName,
       bool isDefault,
       String? preferredDeviceId,
       DateTime createdAt,
@@ -202,6 +210,7 @@ class __$$EnduranceProfileModelImplCopyWithImpl<$Res>
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
+    Object? iconName = freezed,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
     Object? createdAt = null,
@@ -244,6 +253,10 @@ class __$$EnduranceProfileModelImplCopyWithImpl<$Res>
           ? _value.powerMode
           : powerMode // ignore: cast_nullable_to_non_nullable
               as String,
+      iconName: freezed == iconName
+          ? _value.iconName
+          : iconName // ignore: cast_nullable_to_non_nullable
+              as String?,
       isDefault: null == isDefault
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
@@ -277,6 +290,7 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
       this.restBetweenSetsSeconds = 300,
       this.targetHands = 'both',
       this.powerMode = 'percentMaxPull',
+      this.iconName,
       this.isDefault = false,
       this.preferredDeviceId,
       required this.createdAt,
@@ -307,6 +321,8 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
   @JsonKey()
   final String powerMode;
   @override
+  final String? iconName;
+  @override
   @JsonKey()
   final bool isDefault;
   @override
@@ -318,7 +334,7 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
 
   @override
   String toString() {
-    return 'EnduranceProfileModel(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfigJson: $setsConfigJson, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'EnduranceProfileModel(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfigJson: $setsConfigJson, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, iconName: $iconName, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -341,6 +357,8 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
                 other.targetHands == targetHands) &&
             (identical(other.powerMode, powerMode) ||
                 other.powerMode == powerMode) &&
+            (identical(other.iconName, iconName) ||
+                other.iconName == iconName) &&
             (identical(other.isDefault, isDefault) ||
                 other.isDefault == isDefault) &&
             (identical(other.preferredDeviceId, preferredDeviceId) ||
@@ -364,6 +382,7 @@ class _$EnduranceProfileModelImpl implements _EnduranceProfileModel {
       restBetweenSetsSeconds,
       targetHands,
       powerMode,
+      iconName,
       isDefault,
       preferredDeviceId,
       createdAt,
@@ -397,6 +416,7 @@ abstract class _EnduranceProfileModel implements EnduranceProfileModel {
       final int restBetweenSetsSeconds,
       final String targetHands,
       final String powerMode,
+      final String? iconName,
       final bool isDefault,
       final String? preferredDeviceId,
       required final DateTime createdAt,
@@ -423,6 +443,8 @@ abstract class _EnduranceProfileModel implements EnduranceProfileModel {
   String get targetHands;
   @override
   String get powerMode;
+  @override
+  String? get iconName;
   @override
   bool get isDefault;
   @override

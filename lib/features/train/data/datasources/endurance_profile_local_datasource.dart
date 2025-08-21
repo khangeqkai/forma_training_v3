@@ -27,8 +27,8 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         INSERT INTO $enduranceProfilesTable(
           id, user_id, name, work_duration_seconds, rest_duration_seconds,
           sets_config_json, rest_between_sets_seconds, target_hands, power_mode,
-          is_default, preferred_device_id, created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+          icon_name, is_default, preferred_device_id, created_at, updated_at
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         profile.userId,
@@ -39,6 +39,7 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
+        profile.iconName,
         profile.isDefault ? 1 : 0,
         profile.preferredDeviceId,
       ]);
@@ -63,8 +64,8 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         INSERT INTO $enduranceProfilesTable(
           id, user_id, name, work_duration_seconds, rest_duration_seconds,
           sets_config_json, rest_between_sets_seconds, target_hands, power_mode,
-          is_default, preferred_device_id, created_at, updated_at
-        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          icon_name, is_default, preferred_device_id, created_at, updated_at
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
       ''', [
         profile.id,
@@ -76,6 +77,7 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         profile.restBetweenSetsSeconds,
         profile.targetHands,
         profile.powerMode,
+        profile.iconName,
         profile.isDefault ? 1 : 0,
         profile.preferredDeviceId,
         profile.createdAt.toIso8601String(),
@@ -237,6 +239,7 @@ extension EnduranceProfileModelLocalX on EnduranceProfileModel {
       restBetweenSetsSeconds: row['rest_between_sets_seconds'] as int,
       targetHands: row['target_hands'] as String,
       powerMode: row['power_mode'] as String,
+      iconName: row['icon_name'] as String?,
       isDefault: (row['is_default'] as int) == 1,
       preferredDeviceId: row['preferred_device_id'] as String?,
       createdAt: DateTime.parse(row['created_at'] as String),

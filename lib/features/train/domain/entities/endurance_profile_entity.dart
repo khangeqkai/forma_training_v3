@@ -65,6 +65,7 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     @Default(300) int restBetweenSetsSeconds, // Default 5 minutes
     @Default(TargetHands.both) TargetHands targetHands,
     @Default(PowerMode.percentMaxPull) PowerMode powerMode,
+    String? iconName,
     @Default(true) bool isDefault,
     // Device selection for target calculations
     String? preferredDeviceId,
@@ -91,6 +92,7 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     restBetweenSetsSeconds: 300, // 5 minutes
     targetHands: TargetHands.both,
     powerMode: PowerMode.percentMaxPull,
+    iconName: null, // No default icon
     isDefault: true,
   );
 }

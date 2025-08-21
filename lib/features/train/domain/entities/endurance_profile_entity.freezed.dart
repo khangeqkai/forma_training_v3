@@ -197,6 +197,7 @@ mixin _$EnduranceProfileEntity {
       throw _privateConstructorUsedError; // Default 5 minutes
   TargetHands get targetHands => throw _privateConstructorUsedError;
   PowerMode get powerMode => throw _privateConstructorUsedError;
+  String? get iconName => throw _privateConstructorUsedError;
   bool get isDefault =>
       throw _privateConstructorUsedError; // Device selection for target calculations
   String? get preferredDeviceId => throw _privateConstructorUsedError;
@@ -227,6 +228,7 @@ abstract class $EnduranceProfileEntityCopyWith<$Res> {
       int restBetweenSetsSeconds,
       TargetHands targetHands,
       PowerMode powerMode,
+      String? iconName,
       bool isDefault,
       String? preferredDeviceId});
 }
@@ -256,6 +258,7 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
+    Object? iconName = freezed,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
   }) {
@@ -296,6 +299,10 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.powerMode
           : powerMode // ignore: cast_nullable_to_non_nullable
               as PowerMode,
+      iconName: freezed == iconName
+          ? _value.iconName
+          : iconName // ignore: cast_nullable_to_non_nullable
+              as String?,
       isDefault: null == isDefault
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
@@ -327,6 +334,7 @@ abstract class _$$EnduranceProfileEntityImplCopyWith<$Res>
       int restBetweenSetsSeconds,
       TargetHands targetHands,
       PowerMode powerMode,
+      String? iconName,
       bool isDefault,
       String? preferredDeviceId});
 }
@@ -355,6 +363,7 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
     Object? restBetweenSetsSeconds = null,
     Object? targetHands = null,
     Object? powerMode = null,
+    Object? iconName = freezed,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
   }) {
@@ -395,6 +404,10 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.powerMode
           : powerMode // ignore: cast_nullable_to_non_nullable
               as PowerMode,
+      iconName: freezed == iconName
+          ? _value.iconName
+          : iconName // ignore: cast_nullable_to_non_nullable
+              as String?,
       isDefault: null == isDefault
           ? _value.isDefault
           : isDefault // ignore: cast_nullable_to_non_nullable
@@ -420,6 +433,7 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       this.restBetweenSetsSeconds = 300,
       this.targetHands = TargetHands.both,
       this.powerMode = PowerMode.percentMaxPull,
+      this.iconName,
       this.isDefault = true,
       this.preferredDeviceId})
       : _setsConfig = setsConfig,
@@ -458,6 +472,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
   @JsonKey()
   final PowerMode powerMode;
   @override
+  final String? iconName;
+  @override
   @JsonKey()
   final bool isDefault;
 // Device selection for target calculations
@@ -466,7 +482,7 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
 
   @override
   String toString() {
-    return 'EnduranceProfileEntity(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId)';
+    return 'EnduranceProfileEntity(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, iconName: $iconName, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId)';
   }
 
   @override
@@ -489,6 +505,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
                 other.targetHands == targetHands) &&
             (identical(other.powerMode, powerMode) ||
                 other.powerMode == powerMode) &&
+            (identical(other.iconName, iconName) ||
+                other.iconName == iconName) &&
             (identical(other.isDefault, isDefault) ||
                 other.isDefault == isDefault) &&
             (identical(other.preferredDeviceId, preferredDeviceId) ||
@@ -508,6 +526,7 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       restBetweenSetsSeconds,
       targetHands,
       powerMode,
+      iconName,
       isDefault,
       preferredDeviceId);
 
@@ -539,6 +558,7 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
       final int restBetweenSetsSeconds,
       final TargetHands targetHands,
       final PowerMode powerMode,
+      final String? iconName,
       final bool isDefault,
       final String? preferredDeviceId}) = _$EnduranceProfileEntityImpl;
   const _EnduranceProfileEntity._() : super._();
@@ -564,6 +584,8 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
   TargetHands get targetHands;
   @override
   PowerMode get powerMode;
+  @override
+  String? get iconName;
   @override
   bool get isDefault; // Device selection for target calculations
   @override

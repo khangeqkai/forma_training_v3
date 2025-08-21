@@ -17,6 +17,7 @@ class EnduranceProfileModel with _$EnduranceProfileModel {
     @Default(300) int restBetweenSetsSeconds,
     @Default('both') String targetHands,
     @Default('percentMaxPull') String powerMode,
+    String? iconName,
     @Default(false) bool isDefault,
     String? preferredDeviceId,
     required DateTime createdAt,
@@ -41,6 +42,7 @@ extension EnduranceProfileModelX on EnduranceProfileModel {
       restBetweenSetsSeconds: restBetweenSetsSeconds,
       targetHands: _stringToTargetHands(targetHands),
       powerMode: _stringToPowerMode(powerMode),
+      iconName: iconName,
       isDefault: isDefault,
       preferredDeviceId: preferredDeviceId,
     );
@@ -59,6 +61,7 @@ extension EnduranceProfileModelX on EnduranceProfileModel {
       restBetweenSetsSeconds: entity.restBetweenSetsSeconds,
       targetHands: _targetHandsToString(entity.targetHands),
       powerMode: _powerModeToString(entity.powerMode),
+      iconName: entity.iconName,
       isDefault: entity.isDefault,
       preferredDeviceId: entity.preferredDeviceId,
       createdAt: DateTime.now(),

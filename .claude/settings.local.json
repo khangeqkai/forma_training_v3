@@ -80,7 +80,10 @@
       "WebFetch(domain:wmgclimbing.wordpress.com)",
       "WebFetch(domain:latticetraining.com)",
       "WebFetch(domain:strengthclimbing.com)",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/training_icon_selector_widget.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/constants/training_icon_constants.dart\")",
+      "Bash(awk:*)"
     ],
     "deny": []
   }
