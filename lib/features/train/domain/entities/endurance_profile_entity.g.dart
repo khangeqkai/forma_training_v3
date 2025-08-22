@@ -60,8 +60,8 @@ Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
 
 const _$TargetHandsEnumMap = {
   TargetHands.left: 'left',
-  TargetHands.right: 'right',
   TargetHands.both: 'both',
+  TargetHands.right: 'right',
 };
 
 const _$PowerModeEnumMap = {
