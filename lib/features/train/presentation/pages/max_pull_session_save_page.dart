@@ -17,7 +17,14 @@ import '../services/max_pull_metrics_adjustment_service.dart';
 import '../controllers/max_pull_session_controller.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
-  const MaxPullSessionSavePage({super.key});
+  final bool returnToTrainings;
+  final String? preferredDeviceId;
+  
+  const MaxPullSessionSavePage({
+    super.key,
+    this.returnToTrainings = false,
+    this.preferredDeviceId,
+  });
 
   @override
   ConsumerState<MaxPullSessionSavePage> createState() => _MaxPullSessionSavePageState();
@@ -65,25 +72,35 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     if (user != null) {
       await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
       
-      // Auto-select "Due True Edge" if available
+      // Wait for devices to load
       await Future.delayed(const Duration(milliseconds: 100));
       final deviceState = ref.read(trainingDeviceControllerProvider);
       
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
-        // Look for "Due True Edge" device
-        final targetDevice = deviceState.devices.firstWhere(
-          (device) => device.nickname.toLowerCase().contains('due') && 
-                      device.nickname.toLowerCase().contains('20mm') &&
-                      device.nickname.toLowerCase().contains('true edge'),
-          orElse: () => deviceState.devices.firstWhere(
-            (device) => device.sizeMm == 20 && 
-                        device.nickname.toLowerCase().contains('due'),
+        TrainingDeviceEntity? targetDevice;
+        
+        // First priority: Use preferredDeviceId if provided (from endurance profile)
+        if (widget.preferredDeviceId != null) {
+          targetDevice = deviceState.devices.firstWhere(
+            (device) => device.id == widget.preferredDeviceId,
+            orElse: () => deviceState.devices.first,
+          );
+        } else {
+          // Fallback: Auto-select "Due True Edge" if available
+          targetDevice = deviceState.devices.firstWhere(
+            (device) => device.nickname.toLowerCase().contains('due') && 
+                        device.nickname.toLowerCase().contains('20mm') &&
+                        device.nickname.toLowerCase().contains('true edge'),
             orElse: () => deviceState.devices.firstWhere(
-              (device) => device.sizeMm == 20,
-              orElse: () => deviceState.devices.first, // Fallback to first device
+              (device) => device.sizeMm == 20 && 
+                          device.nickname.toLowerCase().contains('due'),
+              orElse: () => deviceState.devices.firstWhere(
+                (device) => device.sizeMm == 20,
+                orElse: () => deviceState.devices.first, // Fallback to first device
+              ),
             ),
-          ),
-        );
+          );
+        }
         
         setState(() {
           _selectedDevice = targetDevice;
@@ -264,7 +281,8 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
 
 
   void _handleBackNavigation(BuildContext context) {
-    // Return to Max Pull training page without stopping the session
+    // Always just pop back to training session without stopping the session
+    // This allows the training session to resume properly
     Navigator.of(context).pop();
   }
 
@@ -358,7 +376,18 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     if (!context.mounted) return;
     await _stopTrainingMode(context);
     if (context.mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (widget.returnToTrainings) {
+        // For returnToTrainings flow, we need to pop back through the stack
+        // Stack: Trainings -> TrainingSession -> MaxPullSave (current)
+        // We want to return to Trainings with a success result
+        
+        // Pop the save page first
+        Navigator.of(context).pop();
+        // Then pop the training session page with success result
+        Navigator.of(context).pop(true);
+      } else {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     }
   }
 
@@ -366,7 +395,15 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     // Stop training mode and exit the flow
     await _stopTrainingMode(context);
     if (context.mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (widget.returnToTrainings) {
+        // For returnToTrainings flow, pop back to trainings without success
+        // Pop the save page first
+        Navigator.of(context).pop();
+        // Then pop the training session page with no success result
+        Navigator.of(context).pop(false);
+      } else {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     }
   }
 

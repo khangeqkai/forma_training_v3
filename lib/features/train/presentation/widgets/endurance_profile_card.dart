@@ -318,14 +318,9 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
     );
   }
 
-  /// Check if the profile is orphaned (device missing for percentage modes)
+  /// Check if the profile is orphaned (device missing for all modes)
   bool _isProfileOrphaned(BuildContext context) {
-    // For manual mode, no device is needed
-    if (widget.profile.powerMode == PowerMode.manual) {
-      return false;
-    }
-    
-    // For percentage modes, need a valid device
+    // All modes require a device for force readings
     return widget.profile.preferredDeviceId == null;
   }
 

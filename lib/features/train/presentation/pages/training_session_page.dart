@@ -24,10 +24,14 @@ import '../../../navigation/domain/entities/navigation_state.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
+  final bool returnToTrainings;
+  final String? preferredDeviceId;
 
   const TrainingSessionPage({
     super.key,
     required this.trainingType,
+    this.returnToTrainings = false,
+    this.preferredDeviceId,
   });
 
   @override
@@ -169,7 +173,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       if (mounted) {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => const MaxPullSessionSavePage(),
+            builder: (context) => MaxPullSessionSavePage(
+              returnToTrainings: widget.returnToTrainings,
+              preferredDeviceId: widget.preferredDeviceId,
+            ),
           ),
         ).then((_) async {
           // When returning from save page, resume training if still active

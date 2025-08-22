@@ -14,6 +14,8 @@ import '../controllers/endurance_profile_controller.dart';
 import '../widgets/endurance_profile_selector.dart';
 import 'endurance_profile_edit_page.dart';
 import 'training_session_page.dart';
+import '../widgets/actionable_validation_dialog.dart';
+import '../../domain/services/endurance_training_validation_service.dart';
 
 class EnduranceProfilePage extends ConsumerStatefulWidget {
   const EnduranceProfilePage({super.key});
@@ -173,10 +175,11 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     }
   }
 
-  void _handleStartTraining(EnduranceProfileEntity profile) {
+  Future<void> _handleStartTraining(EnduranceProfileEntity profile) async {
     // First select the profile in the controller
     ref.read(enduranceProfileControllerProvider.notifier).selectProfile(profile);
     
+    // Step 1: Check BLE connection (existing logic)
     final deviceState = ref.read(deviceControllerProvider);
     final isConnected = deviceState.connectedDevices.isNotEmpty;
 
@@ -186,8 +189,41 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
         context: context,
         builder: (BuildContext context) => const DevicePairingDialog(),
       );
-    } else {
-      // Navigate to training session if connected
+      return;
+    }
+
+    // Step 2: Validate device data requirements (NEW)
+    final validationService = ref.read(enduranceTrainingValidationServiceProvider);
+    final dataValidationResult = await validationService.validateDeviceDataRequirements(profile);
+    if (!dataValidationResult.isValid) {
+      if (mounted) {
+        // Special handling for percentage mode validation failures that can be resolved
+        if (validationService.shouldShowActionableDialog(profile, dataValidationResult.errorMessage!) && profile.preferredDeviceId != null) {
+          final deviceState = ref.read(trainingDeviceControllerProvider);
+          final selectedDevice = deviceState.devices
+              .where((device) => device.id == profile.preferredDeviceId)
+              .firstOrNull;
+          
+          if (selectedDevice != null) {
+            _showActionableValidationDialog(
+              errorMessage: dataValidationResult.errorMessage!,
+              deviceId: selectedDevice.id,
+              deviceName: selectedDevice.nickname,
+              profile: profile,
+            );
+          } else {
+            _showTrainingErrorMessage(dataValidationResult.errorMessage!);
+          }
+        } else {
+          // Regular error message for other validation failures
+          _showTrainingErrorMessage(dataValidationResult.errorMessage!);
+        }
+      }
+      return;
+    }
+
+    // Step 3: Navigate to training session if all checks pass
+    if (mounted) {
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -195,6 +231,47 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
         ),
       );
     }
+  }
+
+  /// Show actionable validation dialog for percentage mode failures that can be resolved
+  void _showActionableValidationDialog({
+    required String errorMessage,
+    required String deviceId,
+    required String deviceName,
+    required EnduranceProfileEntity profile,
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) => ActionableValidationDialog(
+        errorMessage: errorMessage,
+        deviceId: deviceId,
+        deviceName: deviceName,
+        profile: profile,
+        onRetryTraining: _handleStartTraining,
+      ),
+    );
+  }
+
+  /// Show error message for training start failures
+  void _showTrainingErrorMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.errorContainer,
+        duration: const Duration(seconds: 5), // Longer duration for important messages
+        action: SnackBarAction(
+          label: 'Dismiss',
+          textColor: Theme.of(context).colorScheme.onErrorContainer,
+          onPressed: () {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -302,3 +379,4 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     );
   }
 }
+
