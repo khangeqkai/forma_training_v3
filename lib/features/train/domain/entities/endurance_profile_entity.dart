@@ -16,8 +16,8 @@ class SetConfig with _$SetConfig {
 
 enum TargetHands {
   left,
-  right,
-  both;
+  both,
+  right;
 
   String get displayName {
     switch (this) {
