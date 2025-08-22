@@ -15,12 +15,12 @@ class EnduranceTrainingValidationService {
   Future<ValidationResult> validateDeviceDataRequirements(EnduranceProfileEntity profile) async {
     final authState = ref.read(authControllerProvider);
     if (authState.user == null) {
-      return ValidationResult(false, 'User not authenticated');
+      return const ValidationResult(false, 'User not authenticated');
     }
 
     // All modes require device selection for force readings
     if (profile.preferredDeviceId == null) {
-      return ValidationResult(false, 'Please select a training device for this profile');
+      return const ValidationResult(false, 'Please select a training device for this profile');
     }
 
     // Get device information
@@ -30,12 +30,12 @@ class EnduranceTrainingValidationService {
         .firstOrNull;
 
     if (selectedDevice == null) {
-      return ValidationResult(false, 'Selected training device not found. Please update the profile.');
+      return const ValidationResult(false, 'Selected training device not found. Please update the profile.');
     }
 
     // For manual mode, only device existence is required (no historical data validation)
     if (profile.powerMode == PowerMode.manual) {
-      return ValidationResult(true, null);
+      return const ValidationResult(true, null);
     }
 
     // For percentage modes, validate device has required historical data
@@ -61,7 +61,7 @@ class EnduranceTrainingValidationService {
             return ValidationResult(false, customMessage);
           }
           
-          return ValidationResult(true, null);
+          return const ValidationResult(true, null);
         },
       );
       
@@ -81,7 +81,7 @@ class EnduranceTrainingValidationService {
         return todayValidation;
       }
       
-      return ValidationResult(true, null);
+      return const ValidationResult(true, null);
     } catch (e) {
       return ValidationResult(false, 'Error validating device data: $e');
     }
@@ -95,7 +95,7 @@ class EnduranceTrainingValidationService {
     String deviceName,
   ) async {
     if (profile.powerMode != PowerMode.percentTodaysMaxPull) {
-      return ValidationResult(true, null);
+      return const ValidationResult(true, null);
     }
     
     try {
@@ -127,7 +127,7 @@ class EnduranceTrainingValidationService {
             return ValidationResult(false, 'Complete a valid $handDescription max pull session with $deviceName today (minimum 3kg required).');
           }
           
-          return ValidationResult(true, null);
+          return const ValidationResult(true, null);
         },
       );
     } catch (e) {

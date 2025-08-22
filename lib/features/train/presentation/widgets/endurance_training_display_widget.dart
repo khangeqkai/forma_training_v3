@@ -48,7 +48,6 @@ class _EnduranceTrainingDisplayWidgetState
   bool _isShowingDown = false;
   bool _isInRestPhase = false;
   bool _shouldShowInitialPull = false;
-  bool _isFailedRep = false;
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
@@ -158,7 +157,6 @@ class _EnduranceTrainingDisplayWidgetState
       _isShowingDown = true;
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
-      _isFailedRep = false;  // This is a successful rep
     });
     
     // Show success gradient background
@@ -170,14 +168,10 @@ class _EnduranceTrainingDisplayWidgetState
   }
 
   void _completeHoldSequence() {
-    // Store the failed rep state before resetting
-    final wasFailedRep = _isFailedRep;
-    
     setState(() {
       _isShowingDown = false;
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
-      _isFailedRep = false;  // Reset failed rep flag
     });
     
     // Hide success gradient background and complete rep after widget tree is done building
@@ -415,14 +409,11 @@ class _EnduranceTrainingDisplayWidgetState
         _isInHoldPhase = false;
         _isShowingDown = true;
         _remainingHoldTime = 0;
-        _isFailedRep = true;  // Mark as failed rep
       });
       
       // Show failure gradient background
       Future(() {
         if (mounted) {
-          // TODO: Add failure gradient provider similar to success gradient
-          // For now, use success gradient with different color
           ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
         }
       });

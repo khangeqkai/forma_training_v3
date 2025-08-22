@@ -83,7 +83,7 @@ class EnduranceDownStateWidget extends ConsumerWidget {
               child: Container(
                 width: double.infinity,
                 padding: EnduranceWidgetUtils.getStandardPadding(context),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: backgroundColor,
                 ),
                 child: Center(
@@ -93,7 +93,7 @@ class EnduranceDownStateWidget extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: TrainingDisplayConstants.enduranceFontSize * ResponsiveUtils.responsiveFontScale(context),
                     ),
@@ -309,7 +309,7 @@ class EnduranceHoldStateWidget extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                                   color: Color.lerp(
                                     AppColors.enduranceWarning,
-                                    Colors.white,
+                                    Theme.of(context).colorScheme.onSurface,
                                     opacity,
                                   ),
                                   fontWeight: FontWeight.bold,
