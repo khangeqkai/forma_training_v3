@@ -116,6 +116,57 @@ class EnduranceSessionService {
     );
   }
 
+  /// Mark current rep as failed - user must retry the same rep
+  EnduranceRepResult failCurrentRep({
+    required TrainingSessionEntity session,
+    required EnduranceProfileEntity profile,
+    required HandSelection currentHand,
+  }) {
+    // Mark the rep as failed in session
+    var updatedSession = session.copyWith(isCurrentRepFailed: true);
+    
+    // Increment failed rep counter based on current hand
+    switch (profile.targetHands) {
+      case TargetHands.left:
+        updatedSession = updatedSession.copyWith(
+          leftFailedReps: updatedSession.leftFailedReps + 1,
+        );
+        break;
+      case TargetHands.right:
+        updatedSession = updatedSession.copyWith(
+          rightFailedReps: updatedSession.rightFailedReps + 1,
+        );
+        break;
+      case TargetHands.both:
+        if (currentHand == HandSelection.left) {
+          updatedSession = updatedSession.copyWith(
+            leftFailedReps: updatedSession.leftFailedReps + 1,
+          );
+        } else if (currentHand == HandSelection.right) {
+          updatedSession = updatedSession.copyWith(
+            rightFailedReps: updatedSession.rightFailedReps + 1,
+          );
+        }
+        break;
+    }
+    
+    // IMPORTANT: Do NOT increment rep counter - user must retry the same rep
+    // Do NOT switch hands - same hand continues with the same rep
+    
+    // Check if training is completed (it shouldn't be, but just in case)
+    final isCompleted = isEnduranceTrainingCompleted(
+      session: updatedSession,
+      profile: profile,
+    );
+    
+    // Reset the failed flag and return with same hand, same rep
+    return EnduranceRepResult(
+      session: updatedSession.copyWith(isCurrentRepFailed: false),
+      newHand: currentHand,  // Keep the same hand
+      isCompleted: isCompleted,
+    );
+  }
+
   /// Complete a rep for a specific hand (left or right only mode)
   TrainingSessionEntity _completeRepForHand(
     TrainingSessionEntity session,

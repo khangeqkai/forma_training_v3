@@ -48,6 +48,7 @@ class _EnduranceTrainingDisplayWidgetState
   bool _isShowingDown = false;
   bool _isInRestPhase = false;
   bool _shouldShowInitialPull = false;
+  bool _isFailedRep = false;
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
@@ -157,6 +158,7 @@ class _EnduranceTrainingDisplayWidgetState
       _isShowingDown = true;
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
+      _isFailedRep = false;  // This is a successful rep
     });
     
     // Show success gradient background
@@ -168,10 +170,14 @@ class _EnduranceTrainingDisplayWidgetState
   }
 
   void _completeHoldSequence() {
+    // Store the failed rep state before resetting
+    final wasFailedRep = _isFailedRep;
+    
     setState(() {
       _isShowingDown = false;
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
+      _isFailedRep = false;  // Reset failed rep flag
     });
     
     // Hide success gradient background and complete rep after widget tree is done building
@@ -361,16 +367,66 @@ class _EnduranceTrainingDisplayWidgetState
 
 
   void _startGracePeriod() {
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    
+    if (selectedProfile == null) return;
+    
     _animationService.startGracePeriod(
       () {
         if (mounted) {
-          setState(() {
-            _isInHoldPhase = false;
-          });
+          // Grace period expired - this is a failed rep
+          _handleFailedRep();
         }
       },
       this,
+      gracePeriodSeconds: selectedProfile.outOfZoneGracePeriodSeconds,
     );
+  }
+  
+  void _handleFailedRep() {
+    final currentValue = widget.currentValue ?? 0.0;
+    
+    // Mark rep as failed
+    ref.read(trainingModeControllerProvider.notifier).failEnduranceRep();
+    
+    // Check if user has already released
+    if (currentValue < 1.0) {
+      // User has released - immediately move to rest/next rep
+      setState(() {
+        _isInHoldPhase = false;
+        _remainingHoldTime = 0;
+      });
+      
+      // Determine what type of rest to show
+      final restType = _determineRestType();
+      if (restType == RestType.betweenSets) {
+        _startRestBetweenSets();
+      } else if (restType == RestType.betweenReps) {
+        _startRestBetweenReps();
+      } else {
+        setState(() {
+          _shouldShowInitialPull = true;
+        });
+      }
+    } else {
+      // User is still pulling - show DOWN status
+      setState(() {
+        _isInHoldPhase = false;
+        _isShowingDown = true;
+        _remainingHoldTime = 0;
+        _isFailedRep = true;  // Mark as failed rep
+      });
+      
+      // Show failure gradient background
+      Future(() {
+        if (mounted) {
+          // TODO: Add failure gradient provider similar to success gradient
+          // For now, use success gradient with different color
+          ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
+        }
+      });
+    }
   }
 
 
@@ -480,7 +536,7 @@ class _EnduranceTrainingDisplayWidgetState
         pullMessage: _getPullMessage(selectedProfile.targetHands),
       );
     } else if (_isShowingDown) {
-      // Show "DOWN" message after successful hold completion
+      // Show "DOWN" message - always green as it's an action instruction
       return const EnduranceDownStateWidget();
     } else if ((_isInHoldPhase || _animationService.isInGracePeriod) && _remainingHoldTime > 0) {
       // Show hold countdown during hold phase or grace period

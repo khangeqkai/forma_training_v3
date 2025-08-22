@@ -69,6 +69,8 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     @Default(true) bool isDefault,
     // Device selection for target calculations
     String? preferredDeviceId,
+    // Grace period for being out of target zone before marking rep as failed
+    @Default(3) int outOfZoneGracePeriodSeconds,
   }) = _EnduranceProfileEntity;
 
   // Computed properties for convenience
@@ -94,5 +96,6 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     powerMode: PowerMode.percentMaxPull,
     iconName: null, // No default icon
     isDefault: true,
+    outOfZoneGracePeriodSeconds: 3, // 3 seconds grace period
   );
 }

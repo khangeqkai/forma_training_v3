@@ -116,8 +116,8 @@ class EnduranceAnimationService {
     });
   }
   
-  /// Start grace period
-  void startGracePeriod(VoidCallback onGracePeriodEnd, TickerProvider vsync) {
+  /// Start grace period with configurable duration
+  void startGracePeriod(VoidCallback onGracePeriodEnd, TickerProvider vsync, {int gracePeriodSeconds = 3}) {
     _isInGracePeriod = true;
     
     // Pause animation and start pulsing
@@ -127,8 +127,8 @@ class EnduranceAnimationService {
     }
     startPulseAnimation(vsync);
     
-    // Start 3-second grace period timer
-    _gracePeriodTimer = Timer(const Duration(seconds: 3), () {
+    // Start configurable grace period timer
+    _gracePeriodTimer = Timer(Duration(seconds: gracePeriodSeconds), () {
       _isInGracePeriod = false;
       _isAnimationPaused = false;
       stopPulseAnimation();

@@ -52,7 +52,7 @@ class EndurancePullStateWidget extends ConsumerWidget {
   }
 }
 
-/// Down state widget for successful hold completion
+/// Down state widget - always green as it's an action instruction
 class EnduranceDownStateWidget extends ConsumerWidget {
   const EnduranceDownStateWidget({super.key});
   
@@ -60,6 +60,9 @@ class EnduranceDownStateWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(trainingDisplayConfigProvider('endurance'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
+    
+    // Always use green - DOWN is an instruction to release, not a status
+    const backgroundColor = AppColors.enduranceSuccess;
     
     return Positioned(
       top: EnduranceWidgetUtils.getTopPosition(context),
@@ -80,8 +83,8 @@ class EnduranceDownStateWidget extends ConsumerWidget {
               child: Container(
                 width: double.infinity,
                 padding: EnduranceWidgetUtils.getStandardPadding(context),
-                decoration: const BoxDecoration(
-                  color: AppColors.enduranceSuccess,
+                decoration: BoxDecoration(
+                  color: backgroundColor,
                 ),
                 child: Center(
                   child: Text(

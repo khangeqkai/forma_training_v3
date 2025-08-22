@@ -200,7 +200,9 @@ mixin _$EnduranceProfileEntity {
   String? get iconName => throw _privateConstructorUsedError;
   bool get isDefault =>
       throw _privateConstructorUsedError; // Device selection for target calculations
-  String? get preferredDeviceId => throw _privateConstructorUsedError;
+  String? get preferredDeviceId =>
+      throw _privateConstructorUsedError; // Grace period for being out of target zone before marking rep as failed
+  int get outOfZoneGracePeriodSeconds => throw _privateConstructorUsedError;
 
   /// Serializes this EnduranceProfileEntity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -230,7 +232,8 @@ abstract class $EnduranceProfileEntityCopyWith<$Res> {
       PowerMode powerMode,
       String? iconName,
       bool isDefault,
-      String? preferredDeviceId});
+      String? preferredDeviceId,
+      int outOfZoneGracePeriodSeconds});
 }
 
 /// @nodoc
@@ -261,6 +264,7 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
     Object? iconName = freezed,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
+    Object? outOfZoneGracePeriodSeconds = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -311,6 +315,10 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.preferredDeviceId
           : preferredDeviceId // ignore: cast_nullable_to_non_nullable
               as String?,
+      outOfZoneGracePeriodSeconds: null == outOfZoneGracePeriodSeconds
+          ? _value.outOfZoneGracePeriodSeconds
+          : outOfZoneGracePeriodSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -336,7 +344,8 @@ abstract class _$$EnduranceProfileEntityImplCopyWith<$Res>
       PowerMode powerMode,
       String? iconName,
       bool isDefault,
-      String? preferredDeviceId});
+      String? preferredDeviceId,
+      int outOfZoneGracePeriodSeconds});
 }
 
 /// @nodoc
@@ -366,6 +375,7 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
     Object? iconName = freezed,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
+    Object? outOfZoneGracePeriodSeconds = null,
   }) {
     return _then(_$EnduranceProfileEntityImpl(
       id: null == id
@@ -416,6 +426,10 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.preferredDeviceId
           : preferredDeviceId // ignore: cast_nullable_to_non_nullable
               as String?,
+      outOfZoneGracePeriodSeconds: null == outOfZoneGracePeriodSeconds
+          ? _value.outOfZoneGracePeriodSeconds
+          : outOfZoneGracePeriodSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -435,7 +449,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       this.powerMode = PowerMode.percentMaxPull,
       this.iconName,
       this.isDefault = true,
-      this.preferredDeviceId})
+      this.preferredDeviceId,
+      this.outOfZoneGracePeriodSeconds = 3})
       : _setsConfig = setsConfig,
         super._();
 
@@ -479,10 +494,14 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
 // Device selection for target calculations
   @override
   final String? preferredDeviceId;
+// Grace period for being out of target zone before marking rep as failed
+  @override
+  @JsonKey()
+  final int outOfZoneGracePeriodSeconds;
 
   @override
   String toString() {
-    return 'EnduranceProfileEntity(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, iconName: $iconName, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId)';
+    return 'EnduranceProfileEntity(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, iconName: $iconName, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId, outOfZoneGracePeriodSeconds: $outOfZoneGracePeriodSeconds)';
   }
 
   @override
@@ -510,7 +529,11 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
             (identical(other.isDefault, isDefault) ||
                 other.isDefault == isDefault) &&
             (identical(other.preferredDeviceId, preferredDeviceId) ||
-                other.preferredDeviceId == preferredDeviceId));
+                other.preferredDeviceId == preferredDeviceId) &&
+            (identical(other.outOfZoneGracePeriodSeconds,
+                    outOfZoneGracePeriodSeconds) ||
+                other.outOfZoneGracePeriodSeconds ==
+                    outOfZoneGracePeriodSeconds));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -528,7 +551,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       powerMode,
       iconName,
       isDefault,
-      preferredDeviceId);
+      preferredDeviceId,
+      outOfZoneGracePeriodSeconds);
 
   /// Create a copy of EnduranceProfileEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -560,7 +584,8 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
       final PowerMode powerMode,
       final String? iconName,
       final bool isDefault,
-      final String? preferredDeviceId}) = _$EnduranceProfileEntityImpl;
+      final String? preferredDeviceId,
+      final int outOfZoneGracePeriodSeconds}) = _$EnduranceProfileEntityImpl;
   const _EnduranceProfileEntity._() : super._();
 
   factory _EnduranceProfileEntity.fromJson(Map<String, dynamic> json) =
@@ -589,7 +614,10 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
   @override
   bool get isDefault; // Device selection for target calculations
   @override
-  String? get preferredDeviceId;
+  String?
+      get preferredDeviceId; // Grace period for being out of target zone before marking rep as failed
+  @override
+  int get outOfZoneGracePeriodSeconds;
 
   /// Create a copy of EnduranceProfileEntity
   /// with the given fields replaced by the non-null parameter values.

@@ -40,6 +40,10 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(1) int rightCurrentRep,
     @Default(0) int rightTotalSets,
     @Default(0) int rightTotalRepsInCurrentSet,
+    // Failed rep tracking
+    @Default(0) int leftFailedReps,
+    @Default(0) int rightFailedReps,
+    @Default(false) bool isCurrentRepFailed,
   }) = _TrainingSessionEntity;
 }
 

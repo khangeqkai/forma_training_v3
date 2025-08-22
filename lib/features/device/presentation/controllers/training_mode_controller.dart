@@ -560,6 +560,46 @@ class TrainingModeController extends _$TrainingModeController {
     }
   }
 
+  /// Mark current endurance rep as failed and move to next
+  void failEnduranceRep() {
+    final currentSession = state.currentSession;
+    if (currentSession == null || state.trainingType != 'endurance') return;
+
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    if (selectedProfile == null) return;
+
+    debugPrint('❌ [TrainingController] Marking endurance rep as failed...');
+    debugPrint('  - Current hand: ${state.selectedHand}');
+
+    // Use service to fail endurance rep
+    final result = _enduranceSessionService.failCurrentRep(
+      session: currentSession,
+      profile: selectedProfile,
+      currentHand: state.selectedHand,
+    );
+
+    final failedReps = state.selectedHand == HandSelection.left 
+        ? result.session.leftFailedReps 
+        : result.session.rightFailedReps;
+
+    debugPrint('❌ [TrainingController] Rep marked as failed:');
+    debugPrint('  - Total failed reps: $failedReps');
+    debugPrint('  - New hand: ${result.newHand}');
+    debugPrint('  - Is completed: ${result.isCompleted}');
+
+    state = state.copyWith(
+      currentSession: result.session,
+      selectedHand: result.newHand,
+    );
+
+    // Check if training is completed
+    if (result.isCompleted) {
+      debugPrint('🏁 [TrainingController] Training completed! Calling completion handler...');
+      _handleEnduranceTrainingCompletion();
+    }
+  }
+
   /// Handle completion of endurance training
   void _handleEnduranceTrainingCompletion() async {
     debugPrint('🏁 [TrainingMode] Endurance training completed - setting completion flag');

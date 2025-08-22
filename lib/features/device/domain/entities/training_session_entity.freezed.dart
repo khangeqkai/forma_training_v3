@@ -48,7 +48,11 @@ mixin _$TrainingSessionEntity {
   int get rightCurrentSet => throw _privateConstructorUsedError;
   int get rightCurrentRep => throw _privateConstructorUsedError;
   int get rightTotalSets => throw _privateConstructorUsedError;
-  int get rightTotalRepsInCurrentSet => throw _privateConstructorUsedError;
+  int get rightTotalRepsInCurrentSet =>
+      throw _privateConstructorUsedError; // Failed rep tracking
+  int get leftFailedReps => throw _privateConstructorUsedError;
+  int get rightFailedReps => throw _privateConstructorUsedError;
+  bool get isCurrentRepFailed => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -94,7 +98,10 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       int rightCurrentSet,
       int rightCurrentRep,
       int rightTotalSets,
-      int rightTotalRepsInCurrentSet});
+      int rightTotalRepsInCurrentSet,
+      int leftFailedReps,
+      int rightFailedReps,
+      bool isCurrentRepFailed});
 }
 
 /// @nodoc
@@ -144,6 +151,9 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? rightCurrentRep = null,
     Object? rightTotalSets = null,
     Object? rightTotalRepsInCurrentSet = null,
+    Object? leftFailedReps = null,
+    Object? rightFailedReps = null,
+    Object? isCurrentRepFailed = null,
   }) {
     return _then(_value.copyWith(
       sessionId: null == sessionId
@@ -270,6 +280,18 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.rightTotalRepsInCurrentSet
           : rightTotalRepsInCurrentSet // ignore: cast_nullable_to_non_nullable
               as int,
+      leftFailedReps: null == leftFailedReps
+          ? _value.leftFailedReps
+          : leftFailedReps // ignore: cast_nullable_to_non_nullable
+              as int,
+      rightFailedReps: null == rightFailedReps
+          ? _value.rightFailedReps
+          : rightFailedReps // ignore: cast_nullable_to_non_nullable
+              as int,
+      isCurrentRepFailed: null == isCurrentRepFailed
+          ? _value.isCurrentRepFailed
+          : isCurrentRepFailed // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -314,7 +336,10 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       int rightCurrentSet,
       int rightCurrentRep,
       int rightTotalSets,
-      int rightTotalRepsInCurrentSet});
+      int rightTotalRepsInCurrentSet,
+      int leftFailedReps,
+      int rightFailedReps,
+      bool isCurrentRepFailed});
 }
 
 /// @nodoc
@@ -362,6 +387,9 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? rightCurrentRep = null,
     Object? rightTotalSets = null,
     Object? rightTotalRepsInCurrentSet = null,
+    Object? leftFailedReps = null,
+    Object? rightFailedReps = null,
+    Object? isCurrentRepFailed = null,
   }) {
     return _then(_$TrainingSessionEntityImpl(
       sessionId: null == sessionId
@@ -488,6 +516,18 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.rightTotalRepsInCurrentSet
           : rightTotalRepsInCurrentSet // ignore: cast_nullable_to_non_nullable
               as int,
+      leftFailedReps: null == leftFailedReps
+          ? _value.leftFailedReps
+          : leftFailedReps // ignore: cast_nullable_to_non_nullable
+              as int,
+      rightFailedReps: null == rightFailedReps
+          ? _value.rightFailedReps
+          : rightFailedReps // ignore: cast_nullable_to_non_nullable
+              as int,
+      isCurrentRepFailed: null == isCurrentRepFailed
+          ? _value.isCurrentRepFailed
+          : isCurrentRepFailed // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -526,7 +566,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.rightCurrentSet = 1,
       this.rightCurrentRep = 1,
       this.rightTotalSets = 0,
-      this.rightTotalRepsInCurrentSet = 0})
+      this.rightTotalRepsInCurrentSet = 0,
+      this.leftFailedReps = 0,
+      this.rightFailedReps = 0,
+      this.isCurrentRepFailed = false})
       : _dataPoints = dataPoints,
         _gestureEventTimes = gestureEventTimes;
 
@@ -631,10 +674,20 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   @override
   @JsonKey()
   final int rightTotalRepsInCurrentSet;
+// Failed rep tracking
+  @override
+  @JsonKey()
+  final int leftFailedReps;
+  @override
+  @JsonKey()
+  final int rightFailedReps;
+  @override
+  @JsonKey()
+  final bool isCurrentRepFailed;
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed)';
   }
 
   @override
@@ -704,7 +757,13 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
             (identical(other.rightTotalRepsInCurrentSet,
                     rightTotalRepsInCurrentSet) ||
                 other.rightTotalRepsInCurrentSet ==
-                    rightTotalRepsInCurrentSet));
+                    rightTotalRepsInCurrentSet) &&
+            (identical(other.leftFailedReps, leftFailedReps) ||
+                other.leftFailedReps == leftFailedReps) &&
+            (identical(other.rightFailedReps, rightFailedReps) ||
+                other.rightFailedReps == rightFailedReps) &&
+            (identical(other.isCurrentRepFailed, isCurrentRepFailed) ||
+                other.isCurrentRepFailed == isCurrentRepFailed));
   }
 
   @override
@@ -740,7 +799,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         rightCurrentSet,
         rightCurrentRep,
         rightTotalSets,
-        rightTotalRepsInCurrentSet
+        rightTotalRepsInCurrentSet,
+        leftFailedReps,
+        rightFailedReps,
+        isCurrentRepFailed
       ]);
 
   /// Create a copy of TrainingSessionEntity
@@ -785,7 +847,10 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final int rightCurrentSet,
       final int rightCurrentRep,
       final int rightTotalSets,
-      final int rightTotalRepsInCurrentSet}) = _$TrainingSessionEntityImpl;
+      final int rightTotalRepsInCurrentSet,
+      final int leftFailedReps,
+      final int rightFailedReps,
+      final bool isCurrentRepFailed}) = _$TrainingSessionEntityImpl;
 
   @override
   String get sessionId;
@@ -849,7 +914,13 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   int get rightTotalSets;
   @override
-  int get rightTotalRepsInCurrentSet;
+  int get rightTotalRepsInCurrentSet; // Failed rep tracking
+  @override
+  int get leftFailedReps;
+  @override
+  int get rightFailedReps;
+  @override
+  bool get isCurrentRepFailed;
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
