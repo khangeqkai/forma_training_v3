@@ -137,7 +137,7 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         UPDATE $enduranceProfilesTable 
         SET name = ?, work_duration_seconds = ?, rest_duration_seconds = ?,
             sets_config_json = ?, rest_between_sets_seconds = ?, target_hands = ?,
-            power_mode = ?, is_default = ?, preferred_device_id = ?, updated_at = datetime()
+            power_mode = ?, is_default = ?, preferred_device_id = ?, icon_name = ?, updated_at = datetime()
         WHERE id = ?
         RETURNING *
       ''', [
@@ -150,6 +150,7 @@ class EnduranceProfileLocalDataSourceImpl implements EnduranceProfileLocalDataSo
         profile.powerMode,
         profile.isDefault ? 1 : 0,
         profile.preferredDeviceId,
+        profile.iconName,
         profile.id,
       ]);
 

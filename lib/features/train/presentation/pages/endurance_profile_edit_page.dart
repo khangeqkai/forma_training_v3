@@ -139,7 +139,8 @@ class _EnduranceProfileEditPageState
     );
 
     // Save the profile to database - create if new, update if existing
-    final success = widget.isNewProfile
+    // Special case: if editing default profile, create a new profile instead
+    final success = widget.isNewProfile || widget.profile.id == 'default'
         ? await ref.read(enduranceProfileControllerProvider.notifier)
             .createProfile(
               userId: authState.user!.id,
