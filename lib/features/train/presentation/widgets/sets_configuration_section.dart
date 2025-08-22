@@ -69,12 +69,12 @@ class SetsConfigurationSection extends StatelessWidget {
                     ),
                     child: Container(
                       padding: EdgeInsets.all(
-                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                       ),
                       child: Icon(
                         Icons.remove,
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        size: ResponsiveUtils.responsiveIconSize(context, 20),
+                        size: ResponsiveUtils.responsiveIconSize(context, 24),
                       ),
                     ),
                   ),
@@ -102,12 +102,12 @@ class SetsConfigurationSection extends StatelessWidget {
                     ),
                     child: Container(
                       padding: EdgeInsets.all(
-                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                       ),
                       child: Icon(
                         Icons.add,
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        size: ResponsiveUtils.responsiveIconSize(context, 20),
+                        size: ResponsiveUtils.responsiveIconSize(context, 24),
                       ),
                     ),
                   ),
@@ -133,20 +133,11 @@ class SetsConfigurationSection extends StatelessWidget {
             children: [
               // Table headers (only once at the top)
               if (setsConfig.isNotEmpty) _buildTableHeader(context),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)), // Minimal gap after header
               
               // Sets rows
               ...List.generate(setsConfig.length, (index) {
-                return Padding(
-                  padding: EdgeInsets.only(
-                    top: index == 0 
-                        ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)
-                        : 0,
-                    bottom: index < setsConfig.length - 1 
-                        ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
-                        : 0,
-                  ),
-                  child: _buildSetRow(context, index + 1, setsConfig[index]),
-                );
+                return _buildSetRow(context, index + 1, setsConfig[index]);
               }),
             ],
           ),
@@ -158,7 +149,7 @@ class SetsConfigurationSection extends StatelessWidget {
   Widget _buildTableHeader(BuildContext context) {
     return Row(
       children: [
-        // Set header - 1/3 width
+        // Set header - smaller width (1/5)
         Expanded(
           flex: 1,
           child: Center(
@@ -173,9 +164,9 @@ class SetsConfigurationSection extends StatelessWidget {
           ),
         ),
         
-        // Reps header - 1/3 width
+        // Reps header - larger width (2/5)
         Expanded(
-          flex: 1,
+          flex: 2,
           child: Center(
             child: Text(
               'Reps',
@@ -188,9 +179,9 @@ class SetsConfigurationSection extends StatelessWidget {
           ),
         ),
         
-        // Power header - 1/3 width
+        // Power header - larger width (2/5)
         Expanded(
-          flex: 1,
+          flex: 2,
           child: Center(
             child: Text(
               powerMode == PowerMode.manual ? 'Power (kg)' : 'Power (%)',
@@ -208,11 +199,11 @@ class SetsConfigurationSection extends StatelessWidget {
 
   Widget _buildSetRow(BuildContext context, int setNumber, SetConfig config) {
     return SizedBox(
-      height: 50, // Fixed height to prevent wrapping
+      height: ResponsiveUtils.responsiveSpacing(context, 60), // Reduced height for tighter layout
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Set column - 1/3 width
+          // Set column - smaller width (1/5)
           Expanded(
             flex: 1,
             child: Center(
@@ -228,9 +219,9 @@ class SetsConfigurationSection extends StatelessWidget {
             ),
           ),
           
-          // Reps column - 1/3 width
+          // Reps column - larger width (2/5)
           Expanded(
-            flex: 1,
+            flex: 2,
             child: Center(
               child: _buildCompactCounter(
                 context,
@@ -241,17 +232,17 @@ class SetsConfigurationSection extends StatelessWidget {
             ),
           ),
           
-          // Power column - 1/3 width
+          // Power column - larger width (2/5)
           Expanded(
-            flex: 1,
+            flex: 2,
             child: Center(
               child: _buildCompactCounter(
                 context,
                 powerMode == PowerMode.manual 
                     ? config.power.toString()  // Direct kg value
                     : config.power.toString(), // Percentage value
-                () => _updateSetConfig(setNumber - 1, newPower: (config.power - (powerMode == PowerMode.manual ? 1 : 5)).clamp(powerMode == PowerMode.manual ? 1 : 5, powerMode == PowerMode.manual ? 200 : 100)),
-                () => _updateSetConfig(setNumber - 1, newPower: (config.power + (powerMode == PowerMode.manual ? 1 : 5)).clamp(powerMode == PowerMode.manual ? 1 : 5, powerMode == PowerMode.manual ? 200 : 100)),
+                () => _updateSetConfig(setNumber - 1, newPower: (config.power - 1).clamp(powerMode == PowerMode.manual ? 1 : 1, powerMode == PowerMode.manual ? 200 : 100)),
+                () => _updateSetConfig(setNumber - 1, newPower: (config.power + 1).clamp(powerMode == PowerMode.manual ? 1 : 1, powerMode == PowerMode.manual ? 200 : 100)),
               ),
             ),
           ),
@@ -276,33 +267,37 @@ class SetsConfigurationSection extends StatelessWidget {
               ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
             ),
             child: Container(
-              padding: const EdgeInsets.all(2),
+              padding: EdgeInsets.all(
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              ),
               child: Transform.rotate(
                 angle: -1.5708, // -90 degrees to point left
                 child: Icon(
                   Icons.change_history,
                   color: Theme.of(context).colorScheme.primary,
-                  size: 18,
+                  size: ResponsiveUtils.responsiveIconSize(context, 24),
                 ),
               ),
             ),
           ),
         ),
         
-        // Value display
+        // Value display - reduced spacing
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Container(
-          width: 32,
+          width: ResponsiveUtils.responsiveSpacing(context, 32),
           alignment: Alignment.center,
           child: Text(
             value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Poppins',
                 ),
           ),
         ),
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         
         // Increase button
         Material(
@@ -316,13 +311,15 @@ class SetsConfigurationSection extends StatelessWidget {
               ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
             ),
             child: Container(
-              padding: const EdgeInsets.all(2),
+              padding: EdgeInsets.all(
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              ),
               child: Transform.rotate(
                 angle: 1.5708, // 90 degrees to point right
                 child: Icon(
                   Icons.change_history,
                   color: Theme.of(context).colorScheme.primary,
-                  size: 18,
+                  size: ResponsiveUtils.responsiveIconSize(context, 24),
                 ),
               ),
             ),
