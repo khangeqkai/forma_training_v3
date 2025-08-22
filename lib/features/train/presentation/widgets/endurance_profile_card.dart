@@ -116,32 +116,25 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
-        // Collapse button
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: _toggleExpansion,
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+        // Profile icon (if exists)
+        if (widget.profile.iconName != null && widget.profile.iconName!.isNotEmpty) ...[
+          Container(
+            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+            height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+              ),
             ),
-            child: Container(
-              width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-              height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-                ),
-              ),
-              child: Icon(
-                Icons.keyboard_arrow_up,
-                color: Theme.of(context).colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
-              ),
+            child: Icon(
+              TrainingIcons.getIcon(widget.profile.iconName)!,
+              color: Theme.of(context).colorScheme.primary,
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
             ),
           ),
-        ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,37 +367,6 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
         ],
       ),
     );
-  }
-
-  /// Build profile icon with placeholder when no icon selected
-  Widget _buildProfileIcon(BuildContext context) {
-    final selectedIcon = TrainingIcons.getIcon(widget.profile.iconName);
-    
-    if (selectedIcon != null) {
-      return Icon(
-        selectedIcon,
-        color: Theme.of(context).colorScheme.primary,
-        size: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-      );
-    } else {
-      // Show placeholder when no icon selected
-      return Container(
-        width: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-        height: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Icon(
-          Icons.add,
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-          size: ResponsiveUtils.isSmallMobile(context) ? 12 : 14,
-        ),
-      );
-    }
   }
 
   Widget _buildCollapsedCard(BuildContext context) {
