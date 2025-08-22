@@ -255,6 +255,14 @@ class _EnduranceTrainingDisplayWidgetState
     
     if (selectedProfile == null) return;
     
+    // Skip rest phase if duration is 0
+    if (selectedProfile.restDurationSeconds == 0) {
+      setState(() {
+        _shouldShowInitialPull = true;
+      });
+      return;
+    }
+    
     setState(() {
       // CRITICAL: Reset ALL hold-related state before starting rest
       _isInHoldPhase = false;
@@ -285,6 +293,14 @@ class _EnduranceTrainingDisplayWidgetState
     final selectedProfile = enduranceProfileState.selectedProfile;
     
     if (selectedProfile == null) return;
+    
+    // Skip rest phase if duration is 0
+    if (selectedProfile.restBetweenSetsSeconds == 0) {
+      setState(() {
+        _shouldShowInitialPull = true;
+      });
+      return;
+    }
     
     setState(() {
       // CRITICAL: Reset ALL hold-related state before starting rest
