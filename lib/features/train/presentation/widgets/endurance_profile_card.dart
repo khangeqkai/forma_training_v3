@@ -171,8 +171,8 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
                     child: Container(
-                      width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-                      height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                      width: ResponsiveUtils.responsiveIconSize(context, 56),
+                      height: ResponsiveUtils.responsiveIconSize(context, 56),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(
@@ -182,7 +182,7 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                       child: Icon(
                         Icons.edit_outlined,
                         color: Theme.of(context).colorScheme.primary,
-                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
                       ),
                     ),
                   ),
@@ -203,8 +203,8 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
                     ),
                     child: Container(
-                      width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-                      height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                      width: ResponsiveUtils.responsiveIconSize(context, 56),
+                      height: ResponsiveUtils.responsiveIconSize(context, 56),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.error.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(
@@ -214,7 +214,7 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                       child: Icon(
                         Icons.delete_outline,
                         color: Theme.of(context).colorScheme.error,
-                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
                       ),
                     ),
                   ),
