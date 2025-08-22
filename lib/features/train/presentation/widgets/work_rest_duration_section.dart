@@ -16,12 +16,12 @@ class WorkRestDurationSection extends StatelessWidget {
   });
 
   void _updateWorkDuration(int delta) {
-    final newDuration = (workDurationSeconds + delta).clamp(5, 300); // 5s to 5min
+    final newDuration = (workDurationSeconds + delta).clamp(1, 300); // 1s to 5min
     onWorkDurationChanged(newDuration);
   }
 
   void _updateRestDuration(int delta) {
-    final newDuration = (restDurationSeconds + delta).clamp(5, 300); // 5s to 5min
+    final newDuration = (restDurationSeconds + delta).clamp(0, 300); // 0s to 5min
     onRestDurationChanged(newDuration);
   }
 
@@ -58,8 +58,8 @@ class WorkRestDurationSection extends StatelessWidget {
                   context,
                   'Work',
                   workDurationSeconds,
-                  () => _updateWorkDuration(-5), // Decrease by 5s
-                  () => _updateWorkDuration(5),  // Increase by 5s
+                  () => _updateWorkDuration(-1), // Decrease by 1s
+                  () => _updateWorkDuration(1),  // Increase by 1s
                 ),
               ),
               
@@ -71,8 +71,8 @@ class WorkRestDurationSection extends StatelessWidget {
                   context,
                   'Rest',
                   restDurationSeconds,
-                  () => _updateRestDuration(-5), // Decrease by 5s
-                  () => _updateRestDuration(5),  // Increase by 5s
+                  () => _updateRestDuration(-1), // Decrease by 1s
+                  () => _updateRestDuration(1),  // Increase by 1s
                 ),
               ),
             ],
@@ -134,14 +134,14 @@ class WorkRestDurationSection extends StatelessWidget {
             ),
             child: Container(
               padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
               ),
               child: Transform.rotate(
                 angle: -1.5708, // -90 degrees to point left
                 child: Icon(
                   Icons.change_history,
                   color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 18),
+                  size: ResponsiveUtils.responsiveIconSize(context, 22),
                 ),
               ),
             ),
@@ -149,8 +149,7 @@ class WorkRestDurationSection extends StatelessWidget {
         ),
         
         // Duration display
-        SizedBox(
-          width: ResponsiveUtils.responsiveSpacing(context, 80),
+        Expanded(
           child: Center(
             child: Column(
               children: [
@@ -158,7 +157,7 @@ class WorkRestDurationSection extends StatelessWidget {
                   seconds.toString(),
                   style: Theme.of(context).textTheme.displayLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: 64 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: 40 * ResponsiveUtils.responsiveFontScale(context),
                         fontWeight: FontWeight.w500,
                         height: 1.0,
                         fontFamily: 'Poppins',
@@ -168,7 +167,7 @@ class WorkRestDurationSection extends StatelessWidget {
                   'seconds',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
                       ),
                 ),
               ],
@@ -189,14 +188,14 @@ class WorkRestDurationSection extends StatelessWidget {
             ),
             child: Container(
               padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
               ),
               child: Transform.rotate(
                 angle: 1.5708, // 90 degrees to point right
                 child: Icon(
                   Icons.change_history,
                   color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 18),
+                  size: ResponsiveUtils.responsiveIconSize(context, 22),
                 ),
               ),
             ),

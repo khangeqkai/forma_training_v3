@@ -18,14 +18,30 @@ class DurationSection extends StatelessWidget {
   });
 
   void _updateMinutes(int delta) {
-    final newMinutes = (minutes + delta).clamp(0, 59);
+    // Calculate total seconds first to ensure minimum of 0
+    final totalSeconds = (minutes * 60) + seconds;
+    final newTotalSeconds = (totalSeconds + (delta * 60)).clamp(0, 3599); // 0s to 59min 59s
+    final newMinutes = newTotalSeconds ~/ 60;
+    final newSeconds = newTotalSeconds % 60;
+    
     if (newMinutes != minutes) {
       onMinutesChanged(newMinutes);
+    }
+    if (newSeconds != seconds) {
+      onSecondsChanged(newSeconds);
     }
   }
 
   void _updateSeconds(int delta) {
-    final newSeconds = (seconds + delta).clamp(0, 59);
+    // Calculate total seconds and ensure minimum of 0
+    final totalSeconds = (minutes * 60) + seconds;
+    final newTotalSeconds = (totalSeconds + delta).clamp(0, 3599); // 0s to 59min 59s
+    final newMinutes = newTotalSeconds ~/ 60;
+    final newSeconds = newTotalSeconds % 60;
+    
+    if (newMinutes != minutes) {
+      onMinutesChanged(newMinutes);
+    }
     if (newSeconds != seconds) {
       onSecondsChanged(newSeconds);
     }
@@ -113,22 +129,21 @@ class DurationSection extends StatelessWidget {
                 ),
                 child: Container(
                   padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                   ),
                   child: Transform.rotate(
                     angle: -1.5708, // -90 degrees to point left
                     child: Icon(
                       Icons.change_history,
                       color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      size: ResponsiveUtils.responsiveIconSize(context, 22),
                     ),
                   ),
                 ),
               ),
             ),
-            // Fixed width container for number to handle 59 with responsive scaling
-            SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, 80),
+            // Flexible container for number to handle 59 with responsive scaling
+            Expanded(
               child: Center(
                 child: Column(
                   children: [
@@ -136,7 +151,7 @@ class DurationSection extends StatelessWidget {
                       value.toString(),
                       style: Theme.of(context).textTheme.displayLarge?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontSize: 64 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: 40 * ResponsiveUtils.responsiveFontScale(context),
                             fontWeight: FontWeight.w500,
                             height: 1.0,
                             fontFamily: 'Poppins',
@@ -146,7 +161,7 @@ class DurationSection extends StatelessWidget {
                       label.toLowerCase(),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                            fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
                           ),
                     ),
                   ],
@@ -167,14 +182,14 @@ class DurationSection extends StatelessWidget {
                 ),
                 child: Container(
                   padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                   ),
                   child: Transform.rotate(
                     angle: 1.5708, // 90 degrees to point right
                     child: Icon(
                       Icons.change_history,
                       color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      size: ResponsiveUtils.responsiveIconSize(context, 22),
                     ),
                   ),
                 ),
