@@ -69,6 +69,9 @@ class TrainingLifecycleService {
         // Set initial hand selection using service
         selectedHand = _enduranceSessionService.getInitialHandSelection(selectedProfile.targetHands);
       }
+    } else if (trainingType == 'max_pull') {
+      // Set default hand selection for max pull training
+      selectedHand = HandSelection.right;
     }
 
     // Enable notifications
