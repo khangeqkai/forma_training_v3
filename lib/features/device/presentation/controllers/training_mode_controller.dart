@@ -9,7 +9,7 @@ import '../../domain/services/training_session_controller.dart';
 import '../../domain/services/training_ui_manager.dart';
 import '../../domain/services/endurance_session_service.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
-import '../../../train/data/services/high_frequency_data_collection_service_v2.dart';
+import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../train/presentation/controllers/endurance_profile_controller.dart';
 import 'device_controller.dart';
 
@@ -21,7 +21,7 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingDataHandler _dataHandler;
   late final TrainingSessionController _sessionController;
   final TrainingUiManager _uiManager = TrainingUiManager();
-  final HighFrequencyDataCollectionServiceV2 _hfDataService = HighFrequencyDataCollectionServiceV2();
+  final HighFrequencyDataCollectionService _hfDataService = HighFrequencyDataCollectionService();
   final EnduranceSessionService _enduranceSessionService = EnduranceSessionService();
 
   @override

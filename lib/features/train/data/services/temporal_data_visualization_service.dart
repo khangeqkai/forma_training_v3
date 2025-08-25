@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
-import 'high_frequency_data_collection_service_v2.dart';
+import 'high_frequency_data_collection_service.dart';
 
 /// Service for visualizing temporal data from max pull sessions
 class TemporalDataVisualizationService {
@@ -15,7 +15,7 @@ class TemporalDataVisualizationService {
 
     try {
       // Decompress the temporal data
-      final dataPoints = await HighFrequencyDataCollectionServiceV2.decompressTemporalData(
+      final dataPoints = await HighFrequencyDataCollectionService.decompressTemporalData(
         temporalDataBlob,
         sessionStartTime,
       );

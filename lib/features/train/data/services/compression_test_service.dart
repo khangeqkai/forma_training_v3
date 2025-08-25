@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import 'dual_stream_compression_service.dart';
-import 'high_frequency_data_collection_service_v2.dart';
+import 'high_frequency_data_collection_service.dart';
 
 /// Test service to validate dual-stream compression implementation
 class CompressionTestService {
@@ -167,9 +167,9 @@ class CompressionTestService {
     return true;
   }
   
-  /// Test the HighFrequencyDataCollectionServiceV2 integration
+  /// Test the HighFrequencyDataCollectionService integration
   static Future<Map<String, dynamic>> testServiceIntegration() async {
-    final service = HighFrequencyDataCollectionServiceV2();
+    final service = HighFrequencyDataCollectionService();
     
     // Generate test session
     final testData = generateTestData(sampleCount: 300, sideChanges: 3);
