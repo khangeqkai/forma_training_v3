@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import '../../../train/domain/entities/endurance_profile_entity.dart';
+import '../../../train/domain/services/max_pull_statistics_service.dart';
 import 'endurance_session_service.dart';
 
 /// Service for handling endurance training skip operations
@@ -12,15 +13,17 @@ class EnduranceSkipService {
     required TrainingSessionEntity session,
     required EnduranceProfileEntity profile,
     required HandSelection currentHand,
+    MaxPullStatistics? maxPullStats,
   }) {
     debugPrint('⏩ [EnduranceSkipService] Atomic skip - fail and progress rep...');
     debugPrint('  - Current hand: $currentHand');
 
-    // First, mark the rep as failed to increment failed counter
-    final failResult = _enduranceSessionService.failCurrentRep(
+    // First, mark the rep as failed to increment failed counter (with data collection)
+    final failResult = _enduranceSessionService.failCurrentRepWithDataCollection(
       session: session,
       profile: profile,
       currentHand: currentHand,
+      maxPullStats: maxPullStats, // Real max pull statistics passed from caller
     );
 
     // Then progress to the next rep using the failed session

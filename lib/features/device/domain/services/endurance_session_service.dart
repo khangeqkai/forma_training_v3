@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import '../../../train/domain/entities/endurance_profile_entity.dart';
+import '../../../train/domain/services/endurance_target_calculation_service.dart';
+import '../../../train/domain/services/max_pull_statistics_service.dart';
+import 'dart:math' as math;
 
 /// Service for managing endurance training session logic
 class EnduranceSessionService {
+  final EnduranceTargetCalculationService _targetCalculationService = EnduranceTargetCalculationService();
   /// Initialize endurance session progress based on profile configuration
   TrainingSessionEntity initializeEnduranceSession({
     required TrainingSessionEntity session,
@@ -79,6 +83,59 @@ class EnduranceSessionService {
         // For both hands mode, always start with right hand
         return HandSelection.right;
     }
+  }
+
+  /// Complete a rep for endurance training with data collection
+  EnduranceRepResult completeEnduranceRepWithDataCollection({
+    required TrainingSessionEntity session,
+    required EnduranceProfileEntity profile,
+    required HandSelection currentHand,
+    required MaxPullStatistics? maxPullStats,
+    required bool isCompleted, // true = completed, false = failed
+  }) {
+    // First collect data if we have timing information
+    TrainingSessionEntity updatedSession = session;
+    
+    if (session.currentRepStartTime != null) {
+      // Calculate target force and power percentage for current rep
+      final currentSet = currentHand == HandSelection.left ? session.leftCurrentSet : session.rightCurrentSet;
+      
+      final targetForce = _targetCalculationService.calculateTargetPower(
+        profile: profile,
+        currentSet: currentSet,
+        maxPullStats: maxPullStats,
+        specificHand: profile.targetHands == TargetHands.both ? currentHand.toTargetHands() : null,
+      );
+      
+      final powerPercentage = _getPowerPercentageForSet(profile, currentSet);
+      
+      if (targetForce != null) {
+        // Collect rep data with force metrics
+        updatedSession = completeRepWithData(
+          session: updatedSession,
+          hand: currentHand,
+          setNumber: currentSet,
+          repNumber: currentHand == HandSelection.left ? session.leftCurrentRep : session.rightCurrentRep,
+          isCompleted: isCompleted,
+          targetForceKg: targetForce,
+          targetPowerPercentage: powerPercentage,
+          tolerancePercentage: 10.0, // ±10% tolerance as used in target calculation
+        );
+        
+        debugPrint('📊 [EnduranceSessionService] Data collected for rep completion');
+      } else {
+        debugPrint('⚠️ [EnduranceSessionService] Could not calculate target force - skipping data collection');
+      }
+    } else {
+      debugPrint('⚠️ [EnduranceSessionService] No rep start time - skipping data collection');
+    }
+    
+    // Now complete the rep progression using existing logic
+    return completeEnduranceRep(
+      session: updatedSession,
+      profile: profile,
+      currentHand: currentHand,
+    );
   }
 
   /// Complete a rep for endurance training and return updated session and hand selection
@@ -165,6 +222,115 @@ class EnduranceSessionService {
       session: updatedSession.copyWith(isCurrentRepFailed: false),
       newHand: currentHand,
       isCompleted: isCompleted,
+    );
+  }
+
+  /// Mark current rep as failed with data collection
+  EnduranceRepResult failCurrentRepWithDataCollection({
+    required TrainingSessionEntity session,
+    required EnduranceProfileEntity profile,
+    required HandSelection currentHand,
+    required MaxPullStatistics? maxPullStats,
+  }) {
+    // First collect data if we have timing information
+    TrainingSessionEntity updatedSession = session;
+    
+    if (session.currentRepStartTime != null) {
+      // Calculate target force and power percentage for current rep
+      final currentSet = currentHand == HandSelection.left ? session.leftCurrentSet : session.rightCurrentSet;
+      
+      final targetForce = _targetCalculationService.calculateTargetPower(
+        profile: profile,
+        currentSet: currentSet,
+        maxPullStats: maxPullStats,
+        specificHand: profile.targetHands == TargetHands.both ? currentHand.toTargetHands() : null,
+      );
+      
+      final powerPercentage = _getPowerPercentageForSet(profile, currentSet);
+      
+      if (targetForce != null) {
+        // Collect rep data with force metrics (marked as failed)
+        updatedSession = completeRepWithData(
+          session: updatedSession,
+          hand: currentHand,
+          setNumber: currentSet,
+          repNumber: currentHand == HandSelection.left ? session.leftCurrentRep : session.rightCurrentRep,
+          isCompleted: false, // This is a failed rep
+          targetForceKg: targetForce,
+          targetPowerPercentage: powerPercentage,
+          tolerancePercentage: 10.0, // ±10% tolerance as used in target calculation
+        );
+        
+        debugPrint('📊 [EnduranceSessionService] Data collected for failed rep');
+      } else {
+        debugPrint('⚠️ [EnduranceSessionService] Could not calculate target force for failed rep');
+      }
+    } else {
+      debugPrint('⚠️ [EnduranceSessionService] No rep start time for failed rep - creating minimal skip record');
+      
+      // For skipped reps without timing, still record them with minimal data
+      final currentSet = currentHand == HandSelection.left ? session.leftCurrentSet : session.rightCurrentSet;
+      final repNumber = currentHand == HandSelection.left ? session.leftCurrentRep : session.rightCurrentRep;
+      
+      // Calculate target force for the skipped rep
+      final targetForce = _targetCalculationService.calculateTargetPower(
+        profile: profile,
+        currentSet: currentSet,
+        maxPullStats: maxPullStats,
+        specificHand: profile.targetHands == TargetHands.both ? currentHand.toTargetHands() : null,
+      );
+      
+      final powerPercentage = _getPowerPercentageForSet(profile, currentSet);
+      
+      // Create minimal skip record (no timing data available)
+      final handKey = currentHand == HandSelection.left ? 'left_hand' : 'right_hand';
+      final setKey = 'set_$currentSet';
+      final repKey = 'rep_$repNumber';
+      
+      // Get existing per-rep data or create new structure
+      Map<String, dynamic> perRepData = Map<String, dynamic>.from(updatedSession.perRepData);
+      
+      // Ensure hand structure exists
+      if (!perRepData.containsKey(handKey)) {
+        perRepData[handKey] = <String, dynamic>{};
+      }
+      Map<String, dynamic> handData = Map<String, dynamic>.from(perRepData[handKey] as Map<String, dynamic>);
+      
+      // Ensure set structure exists
+      if (!handData.containsKey(setKey)) {
+        handData[setKey] = <String, dynamic>{};
+      }
+      Map<String, dynamic> setData = Map<String, dynamic>.from(handData[setKey] as Map<String, dynamic>);
+      
+      // Create minimal skip record for rep
+      setData[repKey] = {
+        'status': 'failed',
+        'time_seconds': 0.0, // No timing data available
+        'target_force_kg': targetForce ?? 0.0,
+        'average_force_kg': 0.0, // No force data collected
+        'peak_force_kg': 0.0, // No force data collected
+        'time_in_target_zone_seconds': 0.0, // Never reached target
+        'zone_exits_count': 0, // Never entered zone
+        'target_power_percentage': powerPercentage,
+        'force_std_dev_in_zone': 0.0, // No data
+        'skip_reason': 'skipped_before_start', // Mark as skipped without attempt
+      };
+      
+      // Update nested structures
+      handData[setKey] = setData;
+      perRepData[handKey] = handData;
+      
+      // Update session with skip record
+      updatedSession = updatedSession.copyWith(perRepData: perRepData);
+      
+      debugPrint('📊 [EnduranceSessionService] Skip record created: $handKey $setKey $repKey');
+    }
+    
+    // Now mark the rep as failed using existing logic
+    return failCurrentRep(
+      session: updatedSession,
+      profile: profile,
+      currentHand: currentHand,
     );
   }
 
@@ -369,6 +535,203 @@ class EnduranceSessionService {
     debugPrint('  - Final result: $isCompleted');
     return isCompleted;
   }
+
+  // === DATA COLLECTION METHODS ===
+
+  /// Start timing for current rep
+  TrainingSessionEntity startRepTiming(TrainingSessionEntity session) {
+    return session.copyWith(currentRepStartTime: DateTime.now());
+  }
+
+  /// Complete rep with timing and force data collection
+  TrainingSessionEntity completeRepWithData({
+    required TrainingSessionEntity session,
+    required HandSelection hand,
+    required int setNumber,
+    required int repNumber,
+    required bool isCompleted, // true = completed, false = failed
+    required double targetForceKg,
+    required int targetPowerPercentage,
+    required double tolerancePercentage,
+  }) {
+    final repEndTime = DateTime.now();
+    final repStartTime = session.currentRepStartTime;
+    
+    if (repStartTime == null) {
+      debugPrint('⚠️ [EnduranceSessionService] Rep completed without start time');
+      return session;
+    }
+
+    // Calculate rep duration
+    final repDurationSeconds = repEndTime.difference(repStartTime).inMilliseconds / 1000.0;
+    
+    // Calculate force metrics from raw data points
+    final forceMetrics = calculateRepForceMetrics(
+      session: session,
+      repStartTime: repStartTime,
+      repEndTime: repEndTime,
+      targetForceKg: targetForceKg,
+      tolerancePercentage: tolerancePercentage,
+    );
+    
+    // Build rep data
+    final repData = {
+      'status': isCompleted ? 'completed' : 'failed',
+      'time_seconds': repDurationSeconds,
+      'target_force_kg': targetForceKg,
+      'average_force_kg': forceMetrics.averageForceKg,
+      'peak_force_kg': forceMetrics.peakForceKg,
+      'time_in_target_zone_seconds': forceMetrics.timeInTargetZoneSeconds,
+      'zone_exits_count': forceMetrics.zoneExitsCount,
+      'target_power_percentage': targetPowerPercentage,
+      'force_std_dev_in_zone': forceMetrics.forceStdDevInZone,
+    };
+
+    // Update per-rep data structure
+    final updatedPerRepData = Map<String, dynamic>.from(session.perRepData);
+    final handKey = hand == HandSelection.left ? 'left_hand' : 'right_hand';
+    final setKey = 'set_$setNumber';
+    final repKey = 'rep_$repNumber';
+
+    // Ensure nested structure exists
+    if (!updatedPerRepData.containsKey(handKey)) {
+      updatedPerRepData[handKey] = <String, dynamic>{};
+    }
+    final handData = updatedPerRepData[handKey] as Map<String, dynamic>;
+    
+    if (!handData.containsKey(setKey)) {
+      handData[setKey] = <String, dynamic>{};
+    }
+    final setData = handData[setKey] as Map<String, dynamic>;
+    
+    setData[repKey] = repData;
+
+    // Add to total work time (only if rep was attempted)
+    final newTotalWorkTime = session.totalWorkTimeSeconds + repDurationSeconds.round();
+
+    debugPrint('📊 [EnduranceSessionService] Rep data collected: $handKey $setKey $repKey');
+    debugPrint('  - Status: ${repData['status']}');
+    debugPrint('  - Duration: ${repDurationSeconds.toStringAsFixed(1)}s');
+    debugPrint('  - Total work time: ${newTotalWorkTime}s');
+
+    return session.copyWith(
+      perRepData: updatedPerRepData,
+      totalWorkTimeSeconds: newTotalWorkTime,
+      currentRepStartTime: null, // Reset for next rep
+    );
+  }
+
+  /// Get current rep data for ongoing collection during rep
+  Map<String, dynamic> getCurrentRepContext({
+    required TrainingSessionEntity session,
+    required HandSelection hand,
+  }) {
+    final setNumber = hand == HandSelection.left ? session.leftCurrentSet : session.rightCurrentSet;
+    final repNumber = hand == HandSelection.left ? session.leftCurrentRep : session.rightCurrentRep;
+    
+    return {
+      'hand': hand,
+      'set_number': setNumber,
+      'rep_number': repNumber,
+      'start_time': session.currentRepStartTime,
+      'has_start_time': session.currentRepStartTime != null,
+    };
+  }
+
+  /// Calculate force metrics from raw data points during rep duration
+  ForceMetrics calculateRepForceMetrics({
+    required TrainingSessionEntity session,
+    required DateTime repStartTime,
+    required DateTime repEndTime,
+    required double targetForceKg,
+    required double tolerancePercentage,
+  }) {
+    // Filter data points to rep duration only
+    final repDataPoints = session.dataPoints
+        .where((point) => 
+            point.timestamp.isAfter(repStartTime) && 
+            point.timestamp.isBefore(repEndTime))
+        .toList();
+
+    if (repDataPoints.isEmpty) {
+      debugPrint('⚠️ [EnduranceSessionService] No data points found for rep duration');
+      return ForceMetrics.empty();
+    }
+
+    // Calculate basic force statistics
+    final forceValues = repDataPoints.map((point) => point.value).toList();
+    final averageForce = forceValues.reduce((a, b) => a + b) / forceValues.length;
+    final peakForce = forceValues.reduce((a, b) => a > b ? a : b);
+
+    // Calculate target zone boundaries
+    final toleranceRange = targetForceKg * (tolerancePercentage / 100.0);
+    final lowerBound = targetForceKg - toleranceRange;
+    final upperBound = targetForceKg + toleranceRange;
+
+    // Track time in target zone and zone exits
+    double timeInTargetZone = 0.0;
+    int zoneExitsCount = 0;
+    bool wasInZone = false;
+    List<double> inZoneValues = [];
+
+    for (int i = 0; i < repDataPoints.length; i++) {
+      final point = repDataPoints[i];
+      final isInZone = point.value >= lowerBound && point.value <= upperBound;
+      
+      if (isInZone) {
+        inZoneValues.add(point.value);
+        // Calculate time increment (assuming ~60Hz data)
+        if (i > 0) {
+          final timeDelta = point.timestamp.difference(repDataPoints[i - 1].timestamp);
+          timeInTargetZone += timeDelta.inMilliseconds / 1000.0;
+        }
+      }
+      
+      // Detect zone exits (transition from in-zone to out-of-zone)
+      if (wasInZone && !isInZone) {
+        zoneExitsCount++;
+      }
+      
+      wasInZone = isInZone;
+    }
+
+    // Calculate standard deviation for in-zone values
+    double? forceStdDevInZone;
+    if (inZoneValues.length > 1) {
+      final inZoneAverage = inZoneValues.reduce((a, b) => a + b) / inZoneValues.length;
+      final variance = inZoneValues
+          .map((value) => math.pow(value - inZoneAverage, 2))
+          .reduce((a, b) => a + b) / inZoneValues.length;
+      forceStdDevInZone = math.sqrt(variance);
+    }
+
+    debugPrint('📊 [ForceMetrics] Calculated for ${forceValues.length} data points:');
+    debugPrint('  - Average: ${averageForce.toStringAsFixed(1)}kg');
+    debugPrint('  - Peak: ${peakForce.toStringAsFixed(1)}kg');
+    debugPrint('  - Target zone time: ${timeInTargetZone.toStringAsFixed(1)}s');
+    debugPrint('  - Zone exits: $zoneExitsCount');
+
+    return ForceMetrics(
+      averageForceKg: averageForce,
+      peakForceKg: peakForce,
+      timeInTargetZoneSeconds: timeInTargetZone,
+      zoneExitsCount: zoneExitsCount,
+      forceStdDevInZone: forceStdDevInZone,
+      dataPointsCount: forceValues.length,
+    );
+  }
+
+  /// Get power percentage for specific set from profile configuration
+  int _getPowerPercentageForSet(EnduranceProfileEntity profile, int currentSet) {
+    // Ensure set index is valid (1-based to 0-based)
+    final setIndex = currentSet - 1;
+    if (setIndex < 0 || setIndex >= profile.setsConfig.length) {
+      // Fallback to first set configuration if invalid index
+      return profile.setsConfig.isNotEmpty ? profile.setsConfig.first.power : 40;
+    }
+    
+    return profile.setsConfig[setIndex].power;
+  }
 }
 
 /// Result class for endurance rep completion
@@ -382,4 +745,50 @@ class EnduranceRepResult {
     required this.newHand,
     this.isCompleted = false,
   });
+}
+
+/// Force metrics calculated from raw data points during rep
+class ForceMetrics {
+  final double averageForceKg;
+  final double peakForceKg;
+  final double timeInTargetZoneSeconds;
+  final int zoneExitsCount;
+  final double? forceStdDevInZone;
+  final int dataPointsCount;
+
+  const ForceMetrics({
+    required this.averageForceKg,
+    required this.peakForceKg,
+    required this.timeInTargetZoneSeconds,
+    required this.zoneExitsCount,
+    required this.forceStdDevInZone,
+    required this.dataPointsCount,
+  });
+
+  /// Create empty metrics for cases with no data
+  factory ForceMetrics.empty() => const ForceMetrics(
+    averageForceKg: 0.0,
+    peakForceKg: 0.0,
+    timeInTargetZoneSeconds: 0.0,
+    zoneExitsCount: 0,
+    forceStdDevInZone: null,
+    dataPointsCount: 0,
+  );
+
+  /// Check if metrics contain valid data
+  bool get hasData => dataPointsCount > 0;
+}
+
+/// Extension to convert HandSelection to TargetHands
+extension HandSelectionX on HandSelection {
+  TargetHands toTargetHands() {
+    switch (this) {
+      case HandSelection.left:
+        return TargetHands.left;
+      case HandSelection.right:
+        return TargetHands.right;
+      case HandSelection.none:
+        return TargetHands.both; // Default fallback
+    }
+  }
 }

@@ -4,6 +4,7 @@ import '../entities/training_session_entity.dart';
 import 'endurance_session_service.dart';
 import 'endurance_skip_service.dart';
 import '../../../train/presentation/controllers/endurance_profile_controller.dart';
+import '../../../train/presentation/providers/max_pull_data_provider.dart';
 
 /// Consolidated service for all endurance training operations
 class EnduranceOperationsManager {
@@ -41,22 +42,65 @@ class EnduranceOperationsManager {
     debugPrint('🎯 [EnduranceOps] Completing endurance rep...');
     debugPrint('  - Current hand: $selectedHand');
 
-    // Use service to complete endurance rep
-    final result = _enduranceSessionService.completeEnduranceRep(
-      session: currentSession,
-      profile: selectedProfile,
-      currentHand: selectedHand,
-    );
+    // Get max pull statistics from provider - use device-specific stats if preferred device is set
+    final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
+        ? ref.read(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
+        : ref.read(maxPullStatisticsProvider());
 
-    debugPrint('🎯 [EnduranceOps] Rep completed, result:');
-    debugPrint('  - New hand: ${result.newHand}');
-    debugPrint('  - Is completed: ${result.isCompleted}');
+    // Handle async max pull stats and complete rep with data collection
+    return maxPullStatsAsync.when(
+      data: (maxPullStats) {
+        final result = _enduranceSessionService.completeEnduranceRepWithDataCollection(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+          maxPullStats: maxPullStats, // Real max pull statistics!
+          isCompleted: true, // This is a successful rep completion
+        );
 
-    return (
-      session: result.session,
-      newHand: result.newHand,
-      isCompleted: result.isCompleted,
-      shouldSetCompletionFlag: result.isCompleted,
+        debugPrint('🎯 [EnduranceOps] Rep completed with max pull stats, result:');
+        debugPrint('  - New hand: ${result.newHand}');
+        debugPrint('  - Is completed: ${result.isCompleted}');
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
+      loading: () {
+        debugPrint('⏳ [EnduranceOps] Max pull stats loading - completing rep without data collection');
+        // Fallback to basic completion without data collection while loading
+        final result = _enduranceSessionService.completeEnduranceRep(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+        );
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
+      error: (error, stackTrace) {
+        debugPrint('❌ [EnduranceOps] Max pull stats error: $error - completing rep without data collection');
+        // Fallback to basic completion without data collection on error
+        final result = _enduranceSessionService.completeEnduranceRep(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+        );
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
     );
   }
 
@@ -115,18 +159,69 @@ class EnduranceOperationsManager {
       );
     }
 
-    // Use service to perform atomic skip operation
-    final result = _enduranceSkipService.skipEnduranceRepAtomic(
-      session: currentSession,
-      profile: selectedProfile,
-      currentHand: selectedHand,
-    );
+    debugPrint('⏩ [EnduranceOps] Atomic skip triggered...');
+    debugPrint('  - Current hand: $selectedHand');
 
-    return (
-      session: result.session,
-      newHand: result.newHand,
-      isCompleted: result.isCompleted,
-      shouldSetCompletionFlag: result.isCompleted,
+    // Get max pull statistics from provider - use device-specific stats if preferred device is set
+    final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
+        ? ref.read(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
+        : ref.read(maxPullStatisticsProvider());
+
+    // Handle async max pull stats and perform atomic skip with data collection
+    return maxPullStatsAsync.when(
+      data: (maxPullStats) {
+        final result = _enduranceSkipService.skipEnduranceRepAtomic(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+          maxPullStats: maxPullStats, // Real max pull statistics!
+        );
+
+        debugPrint('⏩ [EnduranceOps] Atomic skip completed with max pull stats:');
+        debugPrint('  - New hand: ${result.newHand}');
+        debugPrint('  - Is completed: ${result.isCompleted}');
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
+      loading: () {
+        debugPrint('⏳ [EnduranceOps] Max pull stats loading - atomic skip without data collection');
+        // Fallback to skip without data collection while loading
+        final result = _enduranceSkipService.skipEnduranceRepAtomic(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+          maxPullStats: null, // No stats available while loading
+        );
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
+      error: (error, stackTrace) {
+        debugPrint('❌ [EnduranceOps] Max pull stats error: $error - atomic skip without data collection');
+        // Fallback to skip without data collection on error
+        final result = _enduranceSkipService.skipEnduranceRepAtomic(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+          maxPullStats: null, // No stats available on error
+        );
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
     );
   }
 
@@ -155,27 +250,83 @@ class EnduranceOperationsManager {
     debugPrint('❌ [EnduranceOps] Marking endurance rep as failed...');
     debugPrint('  - Current hand: $selectedHand');
 
-    // Use service to fail endurance rep
-    final result = _enduranceSessionService.failCurrentRep(
-      session: currentSession,
-      profile: selectedProfile,
-      currentHand: selectedHand,
-    );
+    // Get max pull statistics from provider - use device-specific stats if preferred device is set
+    final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
+        ? ref.read(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
+        : ref.read(maxPullStatisticsProvider());
 
-    final failedReps = selectedHand == HandSelection.left 
-        ? result.session.leftFailedReps 
-        : result.session.rightFailedReps;
+    // Handle async max pull stats and fail rep with data collection
+    return maxPullStatsAsync.when(
+      data: (maxPullStats) {
+        final result = _enduranceSessionService.failCurrentRepWithDataCollection(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+          maxPullStats: maxPullStats, // Real max pull statistics!
+        );
 
-    debugPrint('❌ [EnduranceOps] Rep marked as failed:');
-    debugPrint('  - Total failed reps: $failedReps');
-    debugPrint('  - New hand: ${result.newHand}');
-    debugPrint('  - Is completed: ${result.isCompleted}');
+        final failedReps = selectedHand == HandSelection.left 
+            ? result.session.leftFailedReps 
+            : result.session.rightFailedReps;
 
-    return (
-      session: result.session,
-      newHand: result.newHand,
-      isCompleted: result.isCompleted,
-      shouldSetCompletionFlag: result.isCompleted,
+        debugPrint('❌ [EnduranceOps] Rep marked as failed with max pull stats:');
+        debugPrint('  - Total failed reps: $failedReps');
+        debugPrint('  - New hand: ${result.newHand}');
+        debugPrint('  - Is completed: ${result.isCompleted}');
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
+      loading: () {
+        debugPrint('⏳ [EnduranceOps] Max pull stats loading - failing rep without data collection');
+        // Fallback to basic failure without data collection while loading
+        final result = _enduranceSessionService.failCurrentRep(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+        );
+
+        final failedReps = selectedHand == HandSelection.left 
+            ? result.session.leftFailedReps 
+            : result.session.rightFailedReps;
+
+        debugPrint('❌ [EnduranceOps] Rep marked as failed (loading):');
+        debugPrint('  - Total failed reps: $failedReps');
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
+      error: (error, stackTrace) {
+        debugPrint('❌ [EnduranceOps] Max pull stats error: $error - failing rep without data collection');
+        // Fallback to basic failure without data collection on error
+        final result = _enduranceSessionService.failCurrentRep(
+          session: currentSession,
+          profile: selectedProfile,
+          currentHand: selectedHand,
+        );
+
+        final failedReps = selectedHand == HandSelection.left 
+            ? result.session.leftFailedReps 
+            : result.session.rightFailedReps;
+
+        debugPrint('❌ [EnduranceOps] Rep marked as failed (error):');
+        debugPrint('  - Total failed reps: $failedReps');
+
+        return (
+          session: result.session,
+          newHand: result.newHand,
+          isCompleted: result.isCompleted,
+          shouldSetCompletionFlag: result.isCompleted,
+        );
+      },
     );
   }
 

@@ -75,13 +75,13 @@ class TrainingStateManager {
     bool shouldSwitchHand = false;
     
     if (updatedSession != null) {
-      // Add to high-frequency data collection for max pull sessions
-      if (currentState.trainingType == 'max_pull') {
+      // Add to high-frequency data collection for max pull and endurance sessions
+      if (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance') {
         final collected = _hfDataService.addDataPoint(
           updatedSession.currentValue, 
           currentState.selectedHand,
         );
-        if (collected) {
+        if (collected && currentState.trainingType == 'max_pull') {
           final stats = _hfDataService.getStatistics();
           debugPrint('📊 [HFDataCollection] Collected ${updatedSession.currentValue.toStringAsFixed(1)}kg (${currentState.selectedHand.name}) - ${stats['totalPointsCollected']} total points');
         }

@@ -14,6 +14,7 @@ import '../../domain/services/training_lifecycle_service.dart';
 import '../../domain/services/endurance_operations_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
+import '../../../train/presentation/providers/endurance_session_providers.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -350,9 +351,10 @@ class TrainingModeController extends _$TrainingModeController {
     return sleepState.calculateCurrentState();
   }
 
-  /// Get compressed temporal data for max pull sessions
+  /// Get compressed temporal data for training sessions
   Future<Uint8List?> getTemporalDataBlob() async {
-    if (state.trainingType != 'max_pull') {
+    // Collect temporal data for both max_pull and endurance sessions
+    if (state.trainingType != 'max_pull' && state.trainingType != 'endurance') {
       return null;
     }
     
@@ -411,6 +413,20 @@ class TrainingModeController extends _$TrainingModeController {
     );
   }
 
+  /// Start timing for current rep (called when hold timer begins)
+  void startRepTiming() {
+    // Delay the state modification to avoid widget lifecycle conflicts
+    Future.microtask(() {
+      final currentSession = state.currentSession;
+      if (currentSession == null || state.trainingType != 'endurance') return;
+
+      final updatedSession = _enduranceSessionService.startRepTiming(currentSession);
+      state = state.copyWith(currentSession: updatedSession);
+      
+      debugPrint('⏱️ [TrainingMode] Started rep timing');
+    });
+  }
+
   /// Skip endurance rep atomically (fail + complete in one operation)
   void skipEnduranceRepAtomic() {
     final currentSession = state.currentSession;
@@ -466,7 +482,34 @@ class TrainingModeController extends _$TrainingModeController {
       enduranceTrainingCompleted: true,
     );
     
-    debugPrint('🏁 [TrainingMode] Completion flag set, now stopping training...');
+    debugPrint('🏁 [TrainingMode] Completion flag set, now saving session data...');
+    
+    // Complete and save endurance session to database before stopping training
+    final currentSession = state.currentSession;
+    if (currentSession != null && state.trainingType == 'endurance') {
+      try {
+        // Complete the session first (sets endTime and status)
+        final completedSession = _sessionController.completeSession(currentSession);
+        
+        // Update state with completed session
+        state = state.copyWith(currentSession: completedSession);
+        
+        final saveService = ref.read(enduranceSessionSaveServiceProvider);
+        final result = await saveService.saveEnduranceSession(
+          trainingSession: completedSession,
+          ref: ref,
+        );
+        
+        result.fold(
+          (failure) => debugPrint('❌ [TrainingMode] Failed to save endurance session: ${failure.message}'),
+          (savedSession) => debugPrint('✅ [TrainingMode] Successfully saved endurance session: ${savedSession.id}'),
+        );
+      } catch (e) {
+        debugPrint('❌ [TrainingMode] Error saving endurance session: $e');
+      }
+    }
+    
+    debugPrint('🏁 [TrainingMode] Session save completed, now stopping training...');
     
     // Stop training mode (this will send stop command to BLE device)
     await stopTrainingMode(force: true); // Use force=true for immediate stop

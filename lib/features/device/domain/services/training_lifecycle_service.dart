@@ -74,10 +74,10 @@ class TrainingLifecycleService {
     // Enable notifications
     await _bleManager.enableDataStreamNotifications(onDataReceived);
 
-    // Initialize high-frequency data collection for max pull sessions
-    if (trainingType == 'max_pull') {
+    // Initialize high-frequency data collection for max pull and endurance sessions
+    if (trainingType == 'max_pull' || trainingType == 'endurance') {
       _hfDataService.reset();
-      debugPrint('🚀 [HFDataCollection] Initialized for max pull session');
+      debugPrint('🚀 [HFDataCollection] Initialized for $trainingType session');
     }
 
     // Enable auto-switching for max pull training
