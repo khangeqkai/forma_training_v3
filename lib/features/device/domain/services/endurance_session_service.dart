@@ -116,7 +116,7 @@ class EnduranceSessionService {
     );
   }
 
-  /// Mark current rep as failed - user must retry the same rep
+  /// Mark current rep as failed - rep will be skipped and user progresses to next rep
   EnduranceRepResult failCurrentRep({
     required TrainingSessionEntity session,
     required EnduranceProfileEntity profile,
@@ -150,8 +150,8 @@ class EnduranceSessionService {
         break;
     }
     
-    // IMPORTANT: Do NOT increment rep counter - user must retry the same rep
-    // Do NOT switch hands - same hand continues with the same rep
+    // IMPORTANT: This only marks the rep as failed and increments failed counter
+    // UI layer handles progression to next rep via completeEnduranceRep()
     
     // Check if training is completed (it shouldn't be, but just in case)
     final isCompleted = isEnduranceTrainingCompleted(
@@ -159,10 +159,11 @@ class EnduranceSessionService {
       profile: profile,
     );
     
-    // Reset the failed flag and return with same hand, same rep
+    // Reset the failed flag and return current state
+    // UI layer will handle rep progression via completeEnduranceRep()
     return EnduranceRepResult(
       session: updatedSession.copyWith(isCurrentRepFailed: false),
-      newHand: currentHand,  // Keep the same hand
+      newHand: currentHand,
       isCompleted: isCompleted,
     );
   }
