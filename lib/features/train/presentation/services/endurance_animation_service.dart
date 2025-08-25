@@ -180,6 +180,23 @@ class EnduranceAnimationService {
     }
   }
   
+  /// Cancel all timers without disposing controllers (safe for reuse)
+  void cancelAllTimers() {
+    _holdTimer?.cancel();
+    _gracePeriodTimer?.cancel();
+    _restTimer?.cancel();
+    _animationController?.stop();
+    _animationController?.reset();
+    
+    // Reset state flags
+    _isAnimationPaused = false;
+    _isInGracePeriod = false;
+    
+    // Stop pulse animation if running
+    _pulseAnimationController?.stop();
+    _pulseAnimationController?.reset();
+  }
+
   /// Cancel all timers and dispose controllers
   void dispose() {
     _holdTimer?.cancel();

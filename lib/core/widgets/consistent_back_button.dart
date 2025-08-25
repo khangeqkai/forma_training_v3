@@ -122,3 +122,49 @@ class StandardizedBackButton extends StatelessWidget {
     );
   }
 }
+
+// Skip rep button that mirrors StandardizedBackButton positioning on the right side
+// Place this inside a Stack widget for endurance training skip functionality
+class StandardizedSkipRepButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final Color? iconColor;
+  final Color? backgroundColor;
+
+  const StandardizedSkipRepButton({
+    super.key,
+    this.onPressed,
+    this.iconColor,
+    this.backgroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    final isDisabled = onPressed == null;
+
+    // Mirror the StandardizedBackButton positioning on the right side
+    return Positioned(
+      right: sideSpacing,
+      bottom: bottomPadding +
+          8.0 +
+          (isSmallScreen
+              ? 15.0
+              : 15.0), // AppSpacing.sm + vertical center offset
+      child: Opacity(
+        opacity: isDisabled ? 0.5 : 1.0, // Visual feedback for disabled state
+        child: CircularIconButton(
+          icon: Icons.skip_next,
+          onPressed: onPressed,
+          iconColor: iconColor ?? Theme.of(context).colorScheme.onSurface,
+          backgroundColor:
+              backgroundColor ?? Theme.of(context).colorScheme.surface,
+          isSelected: false,
+          enableHapticFeedback: !isDisabled,
+        ),
+      ),
+    );
+  }
+}

@@ -551,11 +551,106 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(
       currentSession: result.session,
       selectedHand: result.newHand,
+      // Preserve skip flags during rep completion
+      isSkipInProgress: state.isSkipInProgress,
+      skipRepTriggered: state.skipRepTriggered,
     );
 
     // Check if training is completed
     if (result.isCompleted) {
       debugPrint('🏁 [TrainingController] Training completed! Calling completion handler...');
+      _handleEnduranceTrainingCompletion();
+    }
+  }
+
+  /// Skip current endurance rep or rest period based on context
+  void skipEnduranceRep() {
+    final currentSession = state.currentSession;
+    if (currentSession == null || state.trainingType != 'endurance') return;
+
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    if (selectedProfile == null) return;
+
+    // Prevent double-skip during grace period or automatic transitions
+    if (state.isSkipInProgress) {
+      debugPrint('⏩ [TrainingController] Skip already in progress, ignoring...');
+      return;
+    }
+
+    // Set skip in progress flag to prevent double execution and notify UI
+    state = state.copyWith(
+      isSkipInProgress: true,
+      skipRepTriggered: true,
+    );
+
+    debugPrint('⏩ [TrainingController] Skip triggered during endurance training...');
+    debugPrint('  - Current hand: ${state.selectedHand}');
+
+    // The UI will determine the skip behavior based on current state:
+    // - During rest between reps: skip the entire rep (fail + progress)
+    // - During rest between sets: skip only the rest (just progress)
+    // - During hold/pull/down: skip the rep (fail + progress)
+
+    // Don't reset flags immediately - let the UI process the skip first
+    // The flags will be reset after the UI handles the skip
+  }
+
+  /// Reset skip flags after UI has processed the skip
+  void resetSkipFlags() {
+    state = state.copyWith(
+      isSkipInProgress: false,
+      skipRepTriggered: false,
+    );
+  }
+
+  /// Skip endurance rep atomically (fail + complete in one operation)
+  void skipEnduranceRepAtomic() {
+    final currentSession = state.currentSession;
+    if (currentSession == null || state.trainingType != 'endurance') return;
+
+    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+    final selectedProfile = enduranceProfileState.selectedProfile;
+    if (selectedProfile == null) return;
+
+    debugPrint('⏩ [TrainingController] Atomic skip - fail and progress rep...');
+    debugPrint('  - Current hand: ${state.selectedHand}');
+
+    // First, mark the rep as failed to increment failed counter
+    final failResult = _enduranceSessionService.failCurrentRep(
+      session: currentSession,
+      profile: selectedProfile,
+      currentHand: state.selectedHand,
+    );
+
+    // Then progress to the next rep using the failed session
+    final completeResult = _enduranceSessionService.completeEnduranceRep(
+      session: failResult.session,
+      profile: selectedProfile,
+      currentHand: state.selectedHand,
+    );
+
+    final failedReps = state.selectedHand == HandSelection.left 
+        ? completeResult.session.leftFailedReps 
+        : completeResult.session.rightFailedReps;
+
+    debugPrint('⏩ [TrainingController] Atomic skip completed:');
+    debugPrint('  - Failed reps: $failedReps');
+    debugPrint('  - New hand: ${completeResult.newHand}');
+    debugPrint('  - Is completed: ${completeResult.isCompleted}');
+
+    // Update state once with both changes
+    state = state.copyWith(
+      currentSession: completeResult.session,
+      selectedHand: completeResult.newHand,
+      // Preserve skip flags
+      isSkipInProgress: state.isSkipInProgress,
+      skipRepTriggered: state.skipRepTriggered,
+    );
+
+    // Check if training is completed
+    if (completeResult.isCompleted) {
+      debugPrint('🏁 [TrainingController] Training completed after atomic skip!');
       _handleEnduranceTrainingCompletion();
     }
   }
@@ -591,6 +686,9 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(
       currentSession: result.session,
       selectedHand: result.newHand,
+      // Preserve skip flags during rep failure
+      isSkipInProgress: state.isSkipInProgress,
+      skipRepTriggered: state.skipRepTriggered,
     );
 
     // Check if training is completed

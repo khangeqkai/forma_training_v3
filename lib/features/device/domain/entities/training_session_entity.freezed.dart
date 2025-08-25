@@ -1219,6 +1219,8 @@ mixin _$TrainingModeState {
   double get currentRightVoltage => throw _privateConstructorUsedError;
   bool get hallTriggered => throw _privateConstructorUsedError;
   bool get enduranceTrainingCompleted => throw _privateConstructorUsedError;
+  bool get isSkipInProgress => throw _privateConstructorUsedError;
+  bool get skipRepTriggered => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
   DeviceSleepState? get deviceSleepState => throw _privateConstructorUsedError;
@@ -1255,6 +1257,8 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       double currentRightVoltage,
       bool hallTriggered,
       bool enduranceTrainingCompleted,
+      bool isSkipInProgress,
+      bool skipRepTriggered,
       String? errorMessage,
       DateTime? lastDataReceived,
       DeviceSleepState? deviceSleepState});
@@ -1296,6 +1300,8 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
     Object? enduranceTrainingCompleted = null,
+    Object? isSkipInProgress = null,
+    Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? deviceSleepState = freezed,
@@ -1373,6 +1379,14 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.enduranceTrainingCompleted
           : enduranceTrainingCompleted // ignore: cast_nullable_to_non_nullable
               as bool,
+      isSkipInProgress: null == isSkipInProgress
+          ? _value.isSkipInProgress
+          : isSkipInProgress // ignore: cast_nullable_to_non_nullable
+              as bool,
+      skipRepTriggered: null == skipRepTriggered
+          ? _value.skipRepTriggered
+          : skipRepTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1445,6 +1459,8 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       double currentRightVoltage,
       bool hallTriggered,
       bool enduranceTrainingCompleted,
+      bool isSkipInProgress,
+      bool skipRepTriggered,
       String? errorMessage,
       DateTime? lastDataReceived,
       DeviceSleepState? deviceSleepState});
@@ -1486,6 +1502,8 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
     Object? enduranceTrainingCompleted = null,
+    Object? isSkipInProgress = null,
+    Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? deviceSleepState = freezed,
@@ -1563,6 +1581,14 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.enduranceTrainingCompleted
           : enduranceTrainingCompleted // ignore: cast_nullable_to_non_nullable
               as bool,
+      isSkipInProgress: null == isSkipInProgress
+          ? _value.isSkipInProgress
+          : isSkipInProgress // ignore: cast_nullable_to_non_nullable
+              as bool,
+      skipRepTriggered: null == skipRepTriggered
+          ? _value.skipRepTriggered
+          : skipRepTriggered // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1601,6 +1627,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.currentRightVoltage = 1.5,
       this.hallTriggered = false,
       this.enduranceTrainingCompleted = false,
+      this.isSkipInProgress = false,
+      this.skipRepTriggered = false,
       this.errorMessage,
       this.lastDataReceived,
       this.deviceSleepState})
@@ -1675,6 +1703,12 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @JsonKey()
   final bool enduranceTrainingCompleted;
   @override
+  @JsonKey()
+  final bool isSkipInProgress;
+  @override
+  @JsonKey()
+  final bool skipRepTriggered;
+  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
@@ -1683,7 +1717,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
   }
 
   @override
@@ -1729,6 +1763,10 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                     enduranceTrainingCompleted) ||
                 other.enduranceTrainingCompleted ==
                     enduranceTrainingCompleted) &&
+            (identical(other.isSkipInProgress, isSkipInProgress) ||
+                other.isSkipInProgress == isSkipInProgress) &&
+            (identical(other.skipRepTriggered, skipRepTriggered) ||
+                other.skipRepTriggered == skipRepTriggered) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -1758,6 +1796,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         currentRightVoltage,
         hallTriggered,
         enduranceTrainingCompleted,
+        isSkipInProgress,
+        skipRepTriggered,
         errorMessage,
         lastDataReceived,
         deviceSleepState
@@ -1793,6 +1833,8 @@ abstract class _TrainingModeState implements TrainingModeState {
       final double currentRightVoltage,
       final bool hallTriggered,
       final bool enduranceTrainingCompleted,
+      final bool isSkipInProgress,
+      final bool skipRepTriggered,
       final String? errorMessage,
       final DateTime? lastDataReceived,
       final DeviceSleepState? deviceSleepState}) = _$TrainingModeStateImpl;
@@ -1833,6 +1875,10 @@ abstract class _TrainingModeState implements TrainingModeState {
   bool get hallTriggered;
   @override
   bool get enduranceTrainingCompleted;
+  @override
+  bool get isSkipInProgress;
+  @override
+  bool get skipRepTriggered;
   @override
   String? get errorMessage;
   @override

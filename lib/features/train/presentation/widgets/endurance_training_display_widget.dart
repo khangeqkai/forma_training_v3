@@ -62,6 +62,14 @@ class _EnduranceTrainingDisplayWidgetState
   void didUpdateWidget(EnduranceTrainingDisplayWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     
+    // Check if skip was triggered from external source (skip button)
+    final trainingState = ref.read(trainingModeControllerProvider);
+    if (trainingState.skipRepTriggered) {
+      debugPrint('🔄 [EnduranceDisplay] External skip triggered, cancelling all timers and resetting state');
+      _handleExternalSkip();
+      return;
+    }
+    
     // CRITICAL: During rest phases, ignore ALL user input - rest timer must complete uninterrupted
     if (_isInRestPhase) {
       return;
@@ -163,6 +171,120 @@ class _EnduranceTrainingDisplayWidgetState
     Future(() {
       if (mounted) {
         ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
+      }
+    });
+  }
+
+  /// Handle external skip trigger based on current state
+  void _handleExternalSkip() {
+    debugPrint('🔄 [EnduranceDisplay] Handling external skip...');
+    debugPrint('  - In rest phase: $_isInRestPhase');
+    debugPrint('  - Rest type: $_currentRestType');
+    debugPrint('  - In hold phase: $_isInHoldPhase');
+    debugPrint('  - Showing down: $_isShowingDown');
+    
+    // Cancel all timers without disposing controllers (allows reuse)
+    _animationService.cancelAllTimers();
+    
+    // Reset the skip flags immediately after processing
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(trainingModeControllerProvider.notifier).resetSkipFlags();
+      }
+    });
+    
+    if (_isInRestPhase) {
+      // Handle skip during rest periods
+      if (_currentRestType == RestType.betweenSets) {
+        // Skip only the rest between sets - proceed to next set
+        debugPrint('🔄 [EnduranceDisplay] Skipping rest between sets');
+        _skipRestBetweenSets();
+      } else if (_currentRestType == RestType.betweenReps) {
+        // Skip the entire rep during rest between reps
+        debugPrint('🔄 [EnduranceDisplay] Skipping entire rep during rest between reps');
+        _skipEntireRep();
+      }
+    } else {
+      // Handle skip during active training (hold, down, pull)
+      debugPrint('🔄 [EnduranceDisplay] Skipping current rep during active training');
+      _skipCurrentRep();
+    }
+  }
+
+  /// Skip only the rest period between sets
+  void _skipRestBetweenSets() {
+    setState(() {
+      _isInRestPhase = false;
+      _remainingRestTime = 0;
+      _currentRestType = RestType.none;
+      _shouldShowInitialPull = true; // Ready for next set
+    });
+    
+    Future(() {
+      if (mounted) {
+        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+        // No rep progression needed - just end the rest
+      }
+    });
+  }
+
+  /// Skip entire rep during rest between reps
+  void _skipEntireRep() {
+    setState(() {
+      _isInRestPhase = false;
+      _remainingRestTime = 0;
+      _currentRestType = RestType.none;
+    });
+    
+    Future(() {
+      if (mounted) {
+        ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+        
+        // Fail and progress the rep atomically
+        ref.read(trainingModeControllerProvider.notifier).skipEnduranceRepAtomic();
+        
+        // Check what comes next after skipping the rep
+        final restType = _determineRestType();
+        if (restType == RestType.betweenSets) {
+          _startRestBetweenSets();
+        } else if (restType == RestType.betweenReps) {
+          _startRestBetweenReps();
+        } else {
+          setState(() {
+            _shouldShowInitialPull = true;
+          });
+        }
+      }
+    });
+  }
+
+  /// Skip current rep during active training
+  void _skipCurrentRep() {
+    // Reset current active state
+    setState(() {
+      _isInHoldPhase = false;
+      _isShowingDown = false;
+      _remainingHoldTime = 0;
+    });
+    
+    Future(() {
+      if (mounted) {
+        ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+        
+        // Fail and progress the rep atomically
+        ref.read(trainingModeControllerProvider.notifier).skipEnduranceRepAtomic();
+        
+        // Determine what comes next
+        final restType = _determineRestType();
+        if (restType == RestType.betweenSets) {
+          _startRestBetweenSets();
+        } else if (restType == RestType.betweenReps) {
+          _startRestBetweenReps();
+        } else {
+          setState(() {
+            _shouldShowInitialPull = true;
+          });
+        }
       }
     });
   }

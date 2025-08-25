@@ -163,6 +163,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
   }
 
+  /// Determine if skip button should be disabled based on current endurance state
+  bool _isSkipButtonDisabled() {
+    // Allow skip during all states - including rest periods
+    // Users should be able to skip rest between sets or skip reps during rest between reps
+    return false; // Always allow skip - context-sensitive behavior handled by UI
+  }
+
   Future<void> _handleBackNavigation() async {
     // For max_pull training, pause the session and navigate to save page
     if (widget.trainingType == 'max_pull') {
@@ -352,6 +359,19 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     onPressed: _handleBackNavigation,
                     iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
                   ),
+                  // Skip rep button for endurance mode only - available during most states
+                  if (widget.trainingType == 'endurance' && _hasReachedThreshold && !_isSkipButtonDisabled())
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final trainingState = ref.watch(trainingModeControllerProvider);
+                        return StandardizedSkipRepButton(
+                          onPressed: trainingState.isSkipInProgress ? null : () {
+                            ref.read(trainingModeControllerProvider.notifier).skipEnduranceRep();
+                          },
+                          iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
+                        );
+                      },
+                    ),
                 ],
               ),
             );
