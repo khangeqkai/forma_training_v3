@@ -216,6 +216,9 @@ class _EnduranceTrainingDisplayWidgetState
         if (currentSession.leftCurrentSet > currentSession.leftTotalSets) {
           // Training complete
           return RestType.none;
+        } else if (currentSession.leftCurrentSet == 1) {
+          // First rep of first set for both hands - no rest, go straight to PULL
+          return RestType.none;
         } else {
           // Both hands just completed the same set - show rest between sets
           return RestType.betweenSets;
@@ -233,6 +236,10 @@ class _EnduranceTrainingDisplayWidgetState
       if (currentSession.leftCurrentRep == 1 && currentSession.leftCurrentSet > 1) {
         return RestType.betweenSets;
       }
+      // Check if first rep of first set - no rest needed for failed first rep
+      if (currentSession.leftCurrentRep == 1 && currentSession.leftCurrentSet == 1) {
+        return RestType.none;
+      }
     } else if (selectedProfile.targetHands == TargetHands.right) {
       // Check if training is complete
       if (currentSession.rightCurrentSet > currentSession.rightTotalSets) {
@@ -241,6 +248,10 @@ class _EnduranceTrainingDisplayWidgetState
       // Check if just completed a set (at rep 1 of a new set)  
       if (currentSession.rightCurrentRep == 1 && currentSession.rightCurrentSet > 1) {
         return RestType.betweenSets;
+      }
+      // Check if first rep of first set - no rest needed for failed first rep
+      if (currentSession.rightCurrentRep == 1 && currentSession.rightCurrentSet == 1) {
+        return RestType.none;
       }
     }
     
@@ -381,18 +392,21 @@ class _EnduranceTrainingDisplayWidgetState
   void _handleFailedRep() {
     final currentValue = widget.currentValue ?? 0.0;
     
-    // Mark rep as failed
+    // Mark rep as failed (increment failed counter)
     ref.read(trainingModeControllerProvider.notifier).failEnduranceRep();
     
     // Check if user has already released
     if (currentValue < 1.0) {
-      // User has released - immediately move to rest/next rep
+      // User has released - skip the failed rep and move to next
       setState(() {
         _isInHoldPhase = false;
         _remainingHoldTime = 0;
       });
       
-      // Determine what type of rest to show
+      // Skip to next rep by calling completeEnduranceRep
+      ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
+      
+      // Determine what type of rest to show after skipping the rep
       final restType = _determineRestType();
       if (restType == RestType.betweenSets) {
         _startRestBetweenSets();
