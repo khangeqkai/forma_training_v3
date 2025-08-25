@@ -44,6 +44,11 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(0) int leftFailedReps,
     @Default(0) int rightFailedReps,
     @Default(false) bool isCurrentRepFailed,
+    // Timing tracking for current rep
+    DateTime? currentRepStartTime,
+    @Default(0) int totalWorkTimeSeconds,
+    // Per-rep data collection
+    @Default({}) Map<String, dynamic> perRepData,
   }) = _TrainingSessionEntity;
 }
 

@@ -52,7 +52,12 @@ mixin _$TrainingSessionEntity {
       throw _privateConstructorUsedError; // Failed rep tracking
   int get leftFailedReps => throw _privateConstructorUsedError;
   int get rightFailedReps => throw _privateConstructorUsedError;
-  bool get isCurrentRepFailed => throw _privateConstructorUsedError;
+  bool get isCurrentRepFailed =>
+      throw _privateConstructorUsedError; // Timing tracking for current rep
+  DateTime? get currentRepStartTime => throw _privateConstructorUsedError;
+  int get totalWorkTimeSeconds =>
+      throw _privateConstructorUsedError; // Per-rep data collection
+  Map<String, dynamic> get perRepData => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -101,7 +106,10 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       int rightTotalRepsInCurrentSet,
       int leftFailedReps,
       int rightFailedReps,
-      bool isCurrentRepFailed});
+      bool isCurrentRepFailed,
+      DateTime? currentRepStartTime,
+      int totalWorkTimeSeconds,
+      Map<String, dynamic> perRepData});
 }
 
 /// @nodoc
@@ -154,6 +162,9 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? leftFailedReps = null,
     Object? rightFailedReps = null,
     Object? isCurrentRepFailed = null,
+    Object? currentRepStartTime = freezed,
+    Object? totalWorkTimeSeconds = null,
+    Object? perRepData = null,
   }) {
     return _then(_value.copyWith(
       sessionId: null == sessionId
@@ -292,6 +303,18 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.isCurrentRepFailed
           : isCurrentRepFailed // ignore: cast_nullable_to_non_nullable
               as bool,
+      currentRepStartTime: freezed == currentRepStartTime
+          ? _value.currentRepStartTime
+          : currentRepStartTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      totalWorkTimeSeconds: null == totalWorkTimeSeconds
+          ? _value.totalWorkTimeSeconds
+          : totalWorkTimeSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      perRepData: null == perRepData
+          ? _value.perRepData
+          : perRepData // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>,
     ) as $Val);
   }
 }
@@ -339,7 +362,10 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       int rightTotalRepsInCurrentSet,
       int leftFailedReps,
       int rightFailedReps,
-      bool isCurrentRepFailed});
+      bool isCurrentRepFailed,
+      DateTime? currentRepStartTime,
+      int totalWorkTimeSeconds,
+      Map<String, dynamic> perRepData});
 }
 
 /// @nodoc
@@ -390,6 +416,9 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? leftFailedReps = null,
     Object? rightFailedReps = null,
     Object? isCurrentRepFailed = null,
+    Object? currentRepStartTime = freezed,
+    Object? totalWorkTimeSeconds = null,
+    Object? perRepData = null,
   }) {
     return _then(_$TrainingSessionEntityImpl(
       sessionId: null == sessionId
@@ -528,6 +557,18 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.isCurrentRepFailed
           : isCurrentRepFailed // ignore: cast_nullable_to_non_nullable
               as bool,
+      currentRepStartTime: freezed == currentRepStartTime
+          ? _value.currentRepStartTime
+          : currentRepStartTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      totalWorkTimeSeconds: null == totalWorkTimeSeconds
+          ? _value.totalWorkTimeSeconds
+          : totalWorkTimeSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      perRepData: null == perRepData
+          ? _value._perRepData
+          : perRepData // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>,
     ));
   }
 }
@@ -569,9 +610,13 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.rightTotalRepsInCurrentSet = 0,
       this.leftFailedReps = 0,
       this.rightFailedReps = 0,
-      this.isCurrentRepFailed = false})
+      this.isCurrentRepFailed = false,
+      this.currentRepStartTime,
+      this.totalWorkTimeSeconds = 0,
+      final Map<String, dynamic> perRepData = const {}})
       : _dataPoints = dataPoints,
-        _gestureEventTimes = gestureEventTimes;
+        _gestureEventTimes = gestureEventTimes,
+        _perRepData = perRepData;
 
   @override
   final String sessionId;
@@ -684,10 +729,26 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   @override
   @JsonKey()
   final bool isCurrentRepFailed;
+// Timing tracking for current rep
+  @override
+  final DateTime? currentRepStartTime;
+  @override
+  @JsonKey()
+  final int totalWorkTimeSeconds;
+// Per-rep data collection
+  final Map<String, dynamic> _perRepData;
+// Per-rep data collection
+  @override
+  @JsonKey()
+  Map<String, dynamic> get perRepData {
+    if (_perRepData is EqualUnmodifiableMapView) return _perRepData;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_perRepData);
+  }
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed, currentRepStartTime: $currentRepStartTime, totalWorkTimeSeconds: $totalWorkTimeSeconds, perRepData: $perRepData)';
   }
 
   @override
@@ -763,7 +824,12 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
             (identical(other.rightFailedReps, rightFailedReps) ||
                 other.rightFailedReps == rightFailedReps) &&
             (identical(other.isCurrentRepFailed, isCurrentRepFailed) ||
-                other.isCurrentRepFailed == isCurrentRepFailed));
+                other.isCurrentRepFailed == isCurrentRepFailed) &&
+            (identical(other.currentRepStartTime, currentRepStartTime) ||
+                other.currentRepStartTime == currentRepStartTime) &&
+            (identical(other.totalWorkTimeSeconds, totalWorkTimeSeconds) ||
+                other.totalWorkTimeSeconds == totalWorkTimeSeconds) &&
+            const DeepCollectionEquality().equals(other._perRepData, _perRepData));
   }
 
   @override
@@ -802,7 +868,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         rightTotalRepsInCurrentSet,
         leftFailedReps,
         rightFailedReps,
-        isCurrentRepFailed
+        isCurrentRepFailed,
+        currentRepStartTime,
+        totalWorkTimeSeconds,
+        const DeepCollectionEquality().hash(_perRepData)
       ]);
 
   /// Create a copy of TrainingSessionEntity
@@ -850,7 +919,10 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final int rightTotalRepsInCurrentSet,
       final int leftFailedReps,
       final int rightFailedReps,
-      final bool isCurrentRepFailed}) = _$TrainingSessionEntityImpl;
+      final bool isCurrentRepFailed,
+      final DateTime? currentRepStartTime,
+      final int totalWorkTimeSeconds,
+      final Map<String, dynamic> perRepData}) = _$TrainingSessionEntityImpl;
 
   @override
   String get sessionId;
@@ -920,7 +992,13 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   int get rightFailedReps;
   @override
-  bool get isCurrentRepFailed;
+  bool get isCurrentRepFailed; // Timing tracking for current rep
+  @override
+  DateTime? get currentRepStartTime;
+  @override
+  int get totalWorkTimeSeconds; // Per-rep data collection
+  @override
+  Map<String, dynamic> get perRepData;
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
