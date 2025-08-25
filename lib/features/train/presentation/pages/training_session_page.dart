@@ -26,12 +26,14 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
   final bool returnToTrainings;
   final String? preferredDeviceId;
+  final TargetHands? targetHands;
 
   const TrainingSessionPage({
     super.key,
     required this.trainingType,
     this.returnToTrainings = false,
     this.preferredDeviceId,
+    this.targetHands,
   });
 
   @override
@@ -48,9 +50,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     super.initState();
     // Set default hand selection for max pull mode immediately
     if (widget.trainingType == 'max_pull') {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        // Set R as default selection for max pull mode
-        ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // Respect targetHands from originating profile, or use default right
+        if (widget.targetHands != null) {
+          _setMaxPullHandSelection(widget.targetHands!);
+          // Add small delay to ensure state update propagates
+          await Future.delayed(const Duration(milliseconds: 50));
+        } else {
+          // Default behavior for direct max pull access
+          ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
+          await Future.delayed(const Duration(milliseconds: 50));
+        }
         _startTrainingMode();
       });
     } else if (widget.trainingType == 'endurance') {
@@ -94,6 +104,22 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           trainingController.selectHand(HandSelection.right); // Default to right for both
           break;
       }
+    }
+  }
+
+  void _setMaxPullHandSelection(TargetHands targetHands) {
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    
+    switch (targetHands) {
+      case TargetHands.left:
+        trainingController.selectHand(HandSelection.left);
+        break;
+      case TargetHands.right:
+        trainingController.selectHand(HandSelection.right);
+        break;
+      case TargetHands.both:
+        trainingController.selectHand(HandSelection.right); // Default to right for both
+        break;
     }
   }
 

@@ -188,6 +188,7 @@ class ActionableValidationDialog extends StatelessWidget {
           trainingType: 'max_pull',
           returnToTrainings: true, // Flag to indicate return destination
           preferredDeviceId: profile.preferredDeviceId, // Pass device from endurance profile
+          targetHands: profile.targetHands, // Pass target hands from endurance profile
         ),
       ),
     );

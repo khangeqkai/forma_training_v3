@@ -118,7 +118,7 @@ class TrainingModeController extends _$TrainingModeController {
         isStarting: false,
         isTrainingActive: true,
         currentSession: result.session,
-        selectedHand: result.selectedHand,
+        selectedHand: state.selectedHand, // Preserve current selectedHand instead of using result
         recentDataBuffer: [],
         lastGestureState: 0,
         currentGestureState: 0,
