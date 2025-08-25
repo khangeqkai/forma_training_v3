@@ -207,18 +207,23 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
     MaxPullSessionEntity session,
     List<TemporalForceData> data,
   ) {
-    final summary = TemporalDataDecoder.getSummary(data);
-    
-    return Column(
-      children: [
-        // Summary stats
-        _buildSummaryCard(context, session, summary),
+    return FutureBuilder<TemporalDataSummary>(
+      future: TemporalDataDecoder.getSummary(data, session.temporalDataBlob, session.createdAt),
+      builder: (context, snapshot) {
+        final summary = snapshot.data ?? TemporalDataSummary.empty();
         
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-        
-        // Chart
-        Expanded(child: _buildChart(context, data)),
-      ],
+        return Column(
+          children: [
+            // Summary stats
+            _buildSummaryCard(context, session, summary),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            
+            // Chart
+            Expanded(child: _buildChart(context, data)),
+          ],
+        );
+      },
     );
   }
 

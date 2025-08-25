@@ -2,35 +2,79 @@ import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import 'dual_stream_compression_service.dart';
 
-/// Enhanced high-frequency data collection service with dual-stream compression
-/// Provides 50-55% storage reduction compared to original implementation
+/// Enhanced high-frequency data collection service with rest period tracking
+/// Provides 50-55% storage reduction with rest period analysis capabilities
 class HighFrequencyDataCollectionService {
-  // Note: _bufferSize removed as dual-stream approach doesn't use buffering
+  // Rest period tracking constants
   static const double _minForceThreshold = 5.0; // Minimum force to record (kg)
+  static const double _restMarkerDelta = -127.0; // Impossible delta value for rest markers
+  static const Duration _minRestDuration = Duration(milliseconds: 1000); // Minimum 1s rest
   
-  // Store raw samples for dual-stream processing
+  // Store enhanced samples with rest period markers
   final List<(double, HandSelection)> _samples = [];
   
-  // Track session start time for timestamp reconstruction
+  // State machine for rest period tracking
+  bool _isInEffortPeriod = false;
+  DateTime? _lastEffortEndTime;
   DateTime? _sessionStartTime;
   
-  /// Add a data point to the collection
-  /// Returns true if the data was collected
+  /// Add a data point to the collection with rest period tracking
+  /// Returns true if the data was collected (including rest markers)
   bool addDataPoint(double force, HandSelection hand) {
-    // Set session start time on first valid sample
-    _sessionStartTime ??= DateTime.now();
+    final now = DateTime.now();
+    _sessionStartTime ??= now;
     
-    // Filter: only collect if force exceeds threshold and hand is selected
-    if (force <= _minForceThreshold || hand == HandSelection.none) {
-      return false;
+    final isValidEffort = force > _minForceThreshold && hand != HandSelection.none;
+    
+    // State transition logic
+    if (!_isInEffortPeriod && isValidEffort) {
+      // TRANSITION: Rest → Effort
+      _handleRestToEffortTransition(now);
+      _isInEffortPeriod = true;
+    } else if (_isInEffortPeriod && !isValidEffort) {
+      // TRANSITION: Effort → Rest  
+      _isInEffortPeriod = false;
+      _lastEffortEndTime = now;
+      debugPrint('📊 [Enhanced] Effort period ended, starting rest timer');
     }
     
-    // Store the raw sample for later compression
-    _samples.add((force, hand));
+    // Collect force data only during effort periods
+    if (isValidEffort) {
+      _samples.add((force, hand));
+      debugPrint('📊 [Enhanced] Collected ${force.toStringAsFixed(1)}kg (${hand.name}) - ${_samples.length} total samples');
+      return true;
+    }
     
-    debugPrint('📊 [HFDataV2] Collected ${force.toStringAsFixed(1)}kg (${hand.name}) - ${_samples.length} total samples');
+    return false;
+  }
+  
+  /// Handle transition from rest period back to effort period
+  void _handleRestToEffortTransition(DateTime now) {
+    if (_lastEffortEndTime == null) {
+      // First effort period of session - no rest to record
+      debugPrint('📊 [Enhanced] Starting first effort period');
+      return;
+    }
     
-    return true;
+    final restDuration = now.difference(_lastEffortEndTime!);
+    
+    // Only record rest periods longer than minimum duration
+    if (restDuration >= _minRestDuration) {
+      final restSeconds = restDuration.inSeconds;
+      
+      // Insert rest markers: [REST_START, duration, REST_END]
+      // Using _restMarkerDelta (-127) as impossible force value
+      // Hand selection can be anything (inherited from previous state)
+      final lastHand = _samples.isNotEmpty ? _samples.last.$2 : HandSelection.none;
+      
+      _samples.add((_restMarkerDelta, lastHand)); // Rest start marker
+      _samples.add((restSeconds.toDouble(), lastHand)); // Duration in seconds
+      _samples.add((_restMarkerDelta, lastHand)); // Rest end marker
+      
+      debugPrint('📊 [Enhanced] Recorded rest period: ${restSeconds}s (${_samples.length} samples)');
+    } else {
+      debugPrint('📊 [Enhanced] Rest period too short (${restDuration.inMilliseconds}ms) - ignored');
+    }
   }
   
   /// Get final compressed data using dual-stream algorithm
@@ -70,18 +114,30 @@ class HighFrequencyDataCollectionService {
   void reset() {
     _samples.clear();
     _sessionStartTime = null;
-    debugPrint('🔄 [HFDataV2] Service reset for new session');
+    _isInEffortPeriod = false;
+    _lastEffortEndTime = null;
+    debugPrint('🔄 [Enhanced] Service reset for new session with rest period tracking');
   }
   
-  /// Get current statistics for debugging
+  /// Get current statistics for debugging  
   Map<String, dynamic> getStatistics() {
+    // Count rest periods by counting -127 markers
+    int restPeriodCount = 0;
+    for (final sample in _samples) {
+      if (sample.$1 == _restMarkerDelta) {
+        restPeriodCount++;
+      }
+    }
+    
     return {
       'totalSamplesCollected': _samples.length,
       'sessionStartTime': _sessionStartTime?.toIso8601String(),
       'estimatedUncompressedSize': _samples.length * 8, // bytes
-      'compressionAlgorithm': 'dual-stream',
-      'lastSampleTime': _samples.isNotEmpty ? 
-          _samples.last : null,
+      'compressionAlgorithm': 'dual-stream-enhanced',
+      'restPeriodMarkers': restPeriodCount,
+      'restPeriodsDetected': restPeriodCount ~/ 2, // Each rest period = 2 markers
+      'currentState': _isInEffortPeriod ? 'effort' : 'rest',
+      'lastSampleTime': _samples.isNotEmpty ? _samples.last : null,
     };
   }
   

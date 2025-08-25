@@ -40,7 +40,7 @@ class DualStreamCompressionService {
     }
   }
   
-  /// Decompress temporal data using dual-stream algorithm
+  /// Decompress temporal data with rest period support
   static Future<List<(DateTime, HandSelection, double)>> decompress(
     Uint8List? blob,
     DateTime sessionStart,
@@ -62,18 +62,43 @@ class DualStreamCompressionService {
       // Step 4: Decode side flags
       final sides = _decodeSideFlags(sideBytes, sampleCount);
       
-      // Step 5: Reconstruct with timestamps
+      // Step 5: Reconstruct with timestamps and rest periods
       final result = <(DateTime, HandSelection, double)>[];
+      DateTime currentTime = sessionStart;
+      
       for (int i = 0; i < sampleCount; i++) {
-        // Calculate timestamp (assuming 60Hz = 16.67ms per sample)
-        final timestamp = sessionStart.add(Duration(milliseconds: (i * 16.67).round()));
-        result.add((timestamp, sides[i], weights[i]));
+        final force = weights[i];
+        final hand = sides[i];
+        
+        // Check for rest period markers (-127)
+        if (force == -127.0) {
+          if (i + 2 < sampleCount && weights[i + 2] == -127.0) {
+            // Found rest period: -127, duration, -127
+            final restDurationSeconds = weights[i + 1].toInt();
+            
+            debugPrint('📊 [Enhanced] Detected rest period: ${restDurationSeconds}s at sample $i');
+            
+            // Skip the rest period samples (don't add to result)
+            // Advance timestamp by rest duration
+            currentTime = currentTime.add(Duration(seconds: restDurationSeconds));
+            
+            // Skip the duration and end marker samples
+            i += 2;
+            continue;
+          }
+        }
+        
+        // Regular force sample - add to result
+        result.add((currentTime, hand, force));
+        
+        // Advance timestamp by normal 60Hz interval (16.67ms)
+        currentTime = currentTime.add(Duration(milliseconds: (16.67).round()));
       }
       
-      debugPrint('📊 [DualStream] Decompressed ${result.length} data points');
+      debugPrint('📊 [Enhanced] Decompressed ${result.length} force samples with rest periods processed');
       return result;
     } catch (e) {
-      debugPrint('❌ [DualStream] Decompression error: $e');
+      debugPrint('❌ [Enhanced] Decompression error: $e');
       return [];
     }
   }

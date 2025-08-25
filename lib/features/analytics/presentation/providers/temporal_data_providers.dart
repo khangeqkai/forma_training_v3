@@ -22,10 +22,11 @@ Future<List<TemporalForceData>> temporalData(
 Future<TemporalDataSummary> temporalDataSummary(
   Ref ref,
   Uint8List temporalDataBlob,
+  DateTime sessionStart,
 ) async {
   try {
     final data = await TemporalDataDecoder.decode(temporalDataBlob);
-    return TemporalDataDecoder.getSummary(data);
+    return TemporalDataDecoder.getSummary(data, temporalDataBlob, sessionStart);
   } catch (e) {
     throw Exception('Failed to get temporal data summary: $e');
   }

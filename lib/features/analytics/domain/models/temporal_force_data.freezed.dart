@@ -201,6 +201,197 @@ abstract class _TemporalForceData implements TemporalForceData {
       throw _privateConstructorUsedError;
 }
 
+RestPeriodData _$RestPeriodDataFromJson(Map<String, dynamic> json) {
+  return _RestPeriodData.fromJson(json);
+}
+
+/// @nodoc
+mixin _$RestPeriodData {
+  int get durationSeconds => throw _privateConstructorUsedError;
+  DateTime get startTime => throw _privateConstructorUsedError;
+  DateTime get endTime => throw _privateConstructorUsedError;
+
+  /// Serializes this RestPeriodData to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of RestPeriodData
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $RestPeriodDataCopyWith<RestPeriodData> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $RestPeriodDataCopyWith<$Res> {
+  factory $RestPeriodDataCopyWith(
+          RestPeriodData value, $Res Function(RestPeriodData) then) =
+      _$RestPeriodDataCopyWithImpl<$Res, RestPeriodData>;
+  @useResult
+  $Res call({int durationSeconds, DateTime startTime, DateTime endTime});
+}
+
+/// @nodoc
+class _$RestPeriodDataCopyWithImpl<$Res, $Val extends RestPeriodData>
+    implements $RestPeriodDataCopyWith<$Res> {
+  _$RestPeriodDataCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of RestPeriodData
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? durationSeconds = null,
+    Object? startTime = null,
+    Object? endTime = null,
+  }) {
+    return _then(_value.copyWith(
+      durationSeconds: null == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      startTime: null == startTime
+          ? _value.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      endTime: null == endTime
+          ? _value.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$RestPeriodDataImplCopyWith<$Res>
+    implements $RestPeriodDataCopyWith<$Res> {
+  factory _$$RestPeriodDataImplCopyWith(_$RestPeriodDataImpl value,
+          $Res Function(_$RestPeriodDataImpl) then) =
+      __$$RestPeriodDataImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({int durationSeconds, DateTime startTime, DateTime endTime});
+}
+
+/// @nodoc
+class __$$RestPeriodDataImplCopyWithImpl<$Res>
+    extends _$RestPeriodDataCopyWithImpl<$Res, _$RestPeriodDataImpl>
+    implements _$$RestPeriodDataImplCopyWith<$Res> {
+  __$$RestPeriodDataImplCopyWithImpl(
+      _$RestPeriodDataImpl _value, $Res Function(_$RestPeriodDataImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of RestPeriodData
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? durationSeconds = null,
+    Object? startTime = null,
+    Object? endTime = null,
+  }) {
+    return _then(_$RestPeriodDataImpl(
+      durationSeconds: null == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      startTime: null == startTime
+          ? _value.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      endTime: null == endTime
+          ? _value.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$RestPeriodDataImpl implements _RestPeriodData {
+  const _$RestPeriodDataImpl(
+      {required this.durationSeconds,
+      required this.startTime,
+      required this.endTime});
+
+  factory _$RestPeriodDataImpl.fromJson(Map<String, dynamic> json) =>
+      _$$RestPeriodDataImplFromJson(json);
+
+  @override
+  final int durationSeconds;
+  @override
+  final DateTime startTime;
+  @override
+  final DateTime endTime;
+
+  @override
+  String toString() {
+    return 'RestPeriodData(durationSeconds: $durationSeconds, startTime: $startTime, endTime: $endTime)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$RestPeriodDataImpl &&
+            (identical(other.durationSeconds, durationSeconds) ||
+                other.durationSeconds == durationSeconds) &&
+            (identical(other.startTime, startTime) ||
+                other.startTime == startTime) &&
+            (identical(other.endTime, endTime) || other.endTime == endTime));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, durationSeconds, startTime, endTime);
+
+  /// Create a copy of RestPeriodData
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$RestPeriodDataImplCopyWith<_$RestPeriodDataImpl> get copyWith =>
+      __$$RestPeriodDataImplCopyWithImpl<_$RestPeriodDataImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$RestPeriodDataImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _RestPeriodData implements RestPeriodData {
+  const factory _RestPeriodData(
+      {required final int durationSeconds,
+      required final DateTime startTime,
+      required final DateTime endTime}) = _$RestPeriodDataImpl;
+
+  factory _RestPeriodData.fromJson(Map<String, dynamic> json) =
+      _$RestPeriodDataImpl.fromJson;
+
+  @override
+  int get durationSeconds;
+  @override
+  DateTime get startTime;
+  @override
+  DateTime get endTime;
+
+  /// Create a copy of RestPeriodData
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$RestPeriodDataImplCopyWith<_$RestPeriodDataImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
 TemporalDataSummary _$TemporalDataSummaryFromJson(Map<String, dynamic> json) {
   return _TemporalDataSummary.fromJson(json);
 }
@@ -214,7 +405,11 @@ mixin _$TemporalDataSummary {
   double? get maxRight => throw _privateConstructorUsedError;
   double? get avgLeft => throw _privateConstructorUsedError;
   double? get avgRight => throw _privateConstructorUsedError;
-  double get durationMs => throw _privateConstructorUsedError;
+  double get durationMs =>
+      throw _privateConstructorUsedError; // NEW: Rest period analytics
+  List<RestPeriodData> get restPeriods => throw _privateConstructorUsedError;
+  int get totalRestSeconds => throw _privateConstructorUsedError;
+  int get effortPeriods => throw _privateConstructorUsedError;
 
   /// Serializes this TemporalDataSummary to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -240,7 +435,10 @@ abstract class $TemporalDataSummaryCopyWith<$Res> {
       double? maxRight,
       double? avgLeft,
       double? avgRight,
-      double durationMs});
+      double durationMs,
+      List<RestPeriodData> restPeriods,
+      int totalRestSeconds,
+      int effortPeriods});
 }
 
 /// @nodoc
@@ -266,6 +464,9 @@ class _$TemporalDataSummaryCopyWithImpl<$Res, $Val extends TemporalDataSummary>
     Object? avgLeft = freezed,
     Object? avgRight = freezed,
     Object? durationMs = null,
+    Object? restPeriods = null,
+    Object? totalRestSeconds = null,
+    Object? effortPeriods = null,
   }) {
     return _then(_value.copyWith(
       totalDataPoints: null == totalDataPoints
@@ -300,6 +501,18 @@ class _$TemporalDataSummaryCopyWithImpl<$Res, $Val extends TemporalDataSummary>
           ? _value.durationMs
           : durationMs // ignore: cast_nullable_to_non_nullable
               as double,
+      restPeriods: null == restPeriods
+          ? _value.restPeriods
+          : restPeriods // ignore: cast_nullable_to_non_nullable
+              as List<RestPeriodData>,
+      totalRestSeconds: null == totalRestSeconds
+          ? _value.totalRestSeconds
+          : totalRestSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      effortPeriods: null == effortPeriods
+          ? _value.effortPeriods
+          : effortPeriods // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -320,7 +533,10 @@ abstract class _$$TemporalDataSummaryImplCopyWith<$Res>
       double? maxRight,
       double? avgLeft,
       double? avgRight,
-      double durationMs});
+      double durationMs,
+      List<RestPeriodData> restPeriods,
+      int totalRestSeconds,
+      int effortPeriods});
 }
 
 /// @nodoc
@@ -344,6 +560,9 @@ class __$$TemporalDataSummaryImplCopyWithImpl<$Res>
     Object? avgLeft = freezed,
     Object? avgRight = freezed,
     Object? durationMs = null,
+    Object? restPeriods = null,
+    Object? totalRestSeconds = null,
+    Object? effortPeriods = null,
   }) {
     return _then(_$TemporalDataSummaryImpl(
       totalDataPoints: null == totalDataPoints
@@ -378,6 +597,18 @@ class __$$TemporalDataSummaryImplCopyWithImpl<$Res>
           ? _value.durationMs
           : durationMs // ignore: cast_nullable_to_non_nullable
               as double,
+      restPeriods: null == restPeriods
+          ? _value._restPeriods
+          : restPeriods // ignore: cast_nullable_to_non_nullable
+              as List<RestPeriodData>,
+      totalRestSeconds: null == totalRestSeconds
+          ? _value.totalRestSeconds
+          : totalRestSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      effortPeriods: null == effortPeriods
+          ? _value.effortPeriods
+          : effortPeriods // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -393,7 +624,11 @@ class _$TemporalDataSummaryImpl implements _TemporalDataSummary {
       required this.maxRight,
       required this.avgLeft,
       required this.avgRight,
-      required this.durationMs});
+      required this.durationMs,
+      final List<RestPeriodData> restPeriods = const [],
+      this.totalRestSeconds = 0,
+      this.effortPeriods = 0})
+      : _restPeriods = restPeriods;
 
   factory _$TemporalDataSummaryImpl.fromJson(Map<String, dynamic> json) =>
       _$$TemporalDataSummaryImplFromJson(json);
@@ -414,10 +649,27 @@ class _$TemporalDataSummaryImpl implements _TemporalDataSummary {
   final double? avgRight;
   @override
   final double durationMs;
+// NEW: Rest period analytics
+  final List<RestPeriodData> _restPeriods;
+// NEW: Rest period analytics
+  @override
+  @JsonKey()
+  List<RestPeriodData> get restPeriods {
+    if (_restPeriods is EqualUnmodifiableListView) return _restPeriods;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_restPeriods);
+  }
+
+  @override
+  @JsonKey()
+  final int totalRestSeconds;
+  @override
+  @JsonKey()
+  final int effortPeriods;
 
   @override
   String toString() {
-    return 'TemporalDataSummary(totalDataPoints: $totalDataPoints, leftDataPoints: $leftDataPoints, rightDataPoints: $rightDataPoints, maxLeft: $maxLeft, maxRight: $maxRight, avgLeft: $avgLeft, avgRight: $avgRight, durationMs: $durationMs)';
+    return 'TemporalDataSummary(totalDataPoints: $totalDataPoints, leftDataPoints: $leftDataPoints, rightDataPoints: $rightDataPoints, maxLeft: $maxLeft, maxRight: $maxRight, avgLeft: $avgLeft, avgRight: $avgRight, durationMs: $durationMs, restPeriods: $restPeriods, totalRestSeconds: $totalRestSeconds, effortPeriods: $effortPeriods)';
   }
 
   @override
@@ -438,13 +690,30 @@ class _$TemporalDataSummaryImpl implements _TemporalDataSummary {
             (identical(other.avgRight, avgRight) ||
                 other.avgRight == avgRight) &&
             (identical(other.durationMs, durationMs) ||
-                other.durationMs == durationMs));
+                other.durationMs == durationMs) &&
+            const DeepCollectionEquality()
+                .equals(other._restPeriods, _restPeriods) &&
+            (identical(other.totalRestSeconds, totalRestSeconds) ||
+                other.totalRestSeconds == totalRestSeconds) &&
+            (identical(other.effortPeriods, effortPeriods) ||
+                other.effortPeriods == effortPeriods));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, totalDataPoints, leftDataPoints,
-      rightDataPoints, maxLeft, maxRight, avgLeft, avgRight, durationMs);
+  int get hashCode => Object.hash(
+      runtimeType,
+      totalDataPoints,
+      leftDataPoints,
+      rightDataPoints,
+      maxLeft,
+      maxRight,
+      avgLeft,
+      avgRight,
+      durationMs,
+      const DeepCollectionEquality().hash(_restPeriods),
+      totalRestSeconds,
+      effortPeriods);
 
   /// Create a copy of TemporalDataSummary
   /// with the given fields replaced by the non-null parameter values.
@@ -472,7 +741,10 @@ abstract class _TemporalDataSummary implements TemporalDataSummary {
       required final double? maxRight,
       required final double? avgLeft,
       required final double? avgRight,
-      required final double durationMs}) = _$TemporalDataSummaryImpl;
+      required final double durationMs,
+      final List<RestPeriodData> restPeriods,
+      final int totalRestSeconds,
+      final int effortPeriods}) = _$TemporalDataSummaryImpl;
 
   factory _TemporalDataSummary.fromJson(Map<String, dynamic> json) =
       _$TemporalDataSummaryImpl.fromJson;
@@ -492,7 +764,13 @@ abstract class _TemporalDataSummary implements TemporalDataSummary {
   @override
   double? get avgRight;
   @override
-  double get durationMs;
+  double get durationMs; // NEW: Rest period analytics
+  @override
+  List<RestPeriodData> get restPeriods;
+  @override
+  int get totalRestSeconds;
+  @override
+  int get effortPeriods;
 
   /// Create a copy of TemporalDataSummary
   /// with the given fields replaced by the non-null parameter values.

@@ -162,7 +162,7 @@ class _TemporalDataProviderElement
 }
 
 String _$temporalDataSummaryHash() =>
-    r'd1d62ac1127491211ac5241b84130aa7ab026ef4';
+    r'b95d655bc5bce6583a144a99efa3ad5fcd132884';
 
 /// See also [temporalDataSummary].
 @ProviderFor(temporalDataSummary)
@@ -177,9 +177,11 @@ class TemporalDataSummaryFamily
   /// See also [temporalDataSummary].
   TemporalDataSummaryProvider call(
     Uint8List temporalDataBlob,
+    DateTime sessionStart,
   ) {
     return TemporalDataSummaryProvider(
       temporalDataBlob,
+      sessionStart,
     );
   }
 
@@ -189,6 +191,7 @@ class TemporalDataSummaryFamily
   ) {
     return call(
       provider.temporalDataBlob,
+      provider.sessionStart,
     );
   }
 
@@ -213,10 +216,12 @@ class TemporalDataSummaryProvider
   /// See also [temporalDataSummary].
   TemporalDataSummaryProvider(
     Uint8List temporalDataBlob,
+    DateTime sessionStart,
   ) : this._internal(
           (ref) => temporalDataSummary(
             ref as TemporalDataSummaryRef,
             temporalDataBlob,
+            sessionStart,
           ),
           from: temporalDataSummaryProvider,
           name: r'temporalDataSummaryProvider',
@@ -228,6 +233,7 @@ class TemporalDataSummaryProvider
           allTransitiveDependencies:
               TemporalDataSummaryFamily._allTransitiveDependencies,
           temporalDataBlob: temporalDataBlob,
+          sessionStart: sessionStart,
         );
 
   TemporalDataSummaryProvider._internal(
@@ -238,9 +244,11 @@ class TemporalDataSummaryProvider
     required super.debugGetCreateSourceHash,
     required super.from,
     required this.temporalDataBlob,
+    required this.sessionStart,
   }) : super.internal();
 
   final Uint8List temporalDataBlob;
+  final DateTime sessionStart;
 
   @override
   Override overrideWith(
@@ -257,6 +265,7 @@ class TemporalDataSummaryProvider
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
         temporalDataBlob: temporalDataBlob,
+        sessionStart: sessionStart,
       ),
     );
   }
@@ -269,13 +278,15 @@ class TemporalDataSummaryProvider
   @override
   bool operator ==(Object other) {
     return other is TemporalDataSummaryProvider &&
-        other.temporalDataBlob == temporalDataBlob;
+        other.temporalDataBlob == temporalDataBlob &&
+        other.sessionStart == sessionStart;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
     hash = _SystemHash.combine(hash, temporalDataBlob.hashCode);
+    hash = _SystemHash.combine(hash, sessionStart.hashCode);
 
     return _SystemHash.finish(hash);
   }
@@ -287,6 +298,9 @@ mixin TemporalDataSummaryRef
     on AutoDisposeFutureProviderRef<TemporalDataSummary> {
   /// The parameter `temporalDataBlob` of this provider.
   Uint8List get temporalDataBlob;
+
+  /// The parameter `sessionStart` of this provider.
+  DateTime get sessionStart;
 }
 
 class _TemporalDataSummaryProviderElement
@@ -297,6 +311,9 @@ class _TemporalDataSummaryProviderElement
   @override
   Uint8List get temporalDataBlob =>
       (origin as TemporalDataSummaryProvider).temporalDataBlob;
+  @override
+  DateTime get sessionStart =>
+      (origin as TemporalDataSummaryProvider).sessionStart;
 }
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

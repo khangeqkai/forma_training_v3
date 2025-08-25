@@ -17,7 +17,20 @@ class TemporalForceData with _$TemporalForceData {
       _$TemporalForceDataFromJson(json);
 }
 
-/// Summary statistics for temporal force data
+/// Rest period data extracted from temporal session
+@freezed  
+class RestPeriodData with _$RestPeriodData {
+  const factory RestPeriodData({
+    required int durationSeconds,
+    required DateTime startTime,
+    required DateTime endTime,
+  }) = _RestPeriodData;
+
+  factory RestPeriodData.fromJson(Map<String, dynamic> json) =>
+      _$RestPeriodDataFromJson(json);
+}
+
+/// Enhanced summary statistics with rest period analysis
 @freezed
 class TemporalDataSummary with _$TemporalDataSummary {
   const factory TemporalDataSummary({
@@ -29,6 +42,10 @@ class TemporalDataSummary with _$TemporalDataSummary {
     required double? avgLeft,
     required double? avgRight,
     required double durationMs,
+    // NEW: Rest period analytics
+    @Default([]) List<RestPeriodData> restPeriods,
+    @Default(0) int totalRestSeconds,
+    @Default(0) int effortPeriods,
   }) = _TemporalDataSummary;
   
   factory TemporalDataSummary.fromJson(Map<String, dynamic> json) =>
@@ -43,6 +60,9 @@ class TemporalDataSummary with _$TemporalDataSummary {
     avgLeft: null,
     avgRight: null,
     durationMs: 0.0,
+    restPeriods: [],
+    totalRestSeconds: 0,
+    effortPeriods: 0,
   );
 }
 
@@ -69,5 +89,40 @@ extension TemporalDataSummaryX on TemporalDataSummary {
       final remainingSeconds = seconds % 60;
       return '${minutes}m ${remainingSeconds.toStringAsFixed(1)}s';
     }
+  }
+  
+  // NEW: Rest period analysis methods
+  
+  /// Get effort to rest ratio (effort seconds / rest seconds)
+  double get effortToRestRatio {
+    if (totalRestSeconds == 0) return double.infinity;
+    final effortSeconds = durationSeconds - totalRestSeconds;
+    return effortSeconds / totalRestSeconds;
+  }
+  
+  /// Get average rest duration in seconds
+  double get averageRestDuration {
+    if (restPeriods.isEmpty) return 0.0;
+    return totalRestSeconds / restPeriods.length;
+  }
+  
+  /// Get total effort time in seconds
+  double get totalEffortSeconds => durationSeconds - totalRestSeconds;
+  
+  /// Get rest periods formatted as text
+  String get restPeriodsFormatted {
+    if (restPeriods.isEmpty) return 'No rest periods';
+    final durations = restPeriods.map((r) => '${r.durationSeconds}s').join(', ');
+    return 'Rest periods: $durations';
+  }
+  
+  /// Check if session has rest period data
+  bool get hasRestPeriods => restPeriods.isNotEmpty;
+  
+  /// Get effort/rest summary for display
+  String get effortRestSummary {
+    if (!hasRestPeriods) return 'Continuous effort session';
+    final ratio = effortToRestRatio;
+    return 'Effort:Rest = ${ratio.toStringAsFixed(1)}:1 ($effortPeriods efforts, ${restPeriods.length} rests)';
   }
 }
