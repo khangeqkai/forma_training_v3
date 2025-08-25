@@ -12,6 +12,7 @@ import '../utils/endurance_display_utils.dart';
 import 'training_display_widget.dart';
 import 'endurance_state_widgets.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../device/domain/services/endurance_session_service.dart';
 
 enum RestType {
   none,
@@ -49,6 +50,7 @@ class _EnduranceTrainingDisplayWidgetState
   bool _shouldShowInitialPull = false;
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
+  final _sessionService = EnduranceSessionService();
   final _targetCalculationService = EnduranceTargetCalculationService();
   
   @override
@@ -134,6 +136,9 @@ class _EnduranceTrainingDisplayWidgetState
       _remainingHoldTime = duration;
       _shouldShowInitialPull = false;
     });
+    
+    // === START TIMING TRACKING ===
+    ref.read(trainingModeControllerProvider.notifier).startRepTiming();
     
     _animationService.startHoldTimer(
       duration: duration,

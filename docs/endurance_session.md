@@ -55,10 +55,10 @@ This document defines the lean data structure for endurance training sessions, f
 - **Type**: JSON object
 - **Description**: User's max pull values (left/right hands) used for target calculations
 - **Why Essential**: Max pull improves over time, need to know baseline for this session's targets
-- **Includes**: Left hand max pull (kg), right hand max pull (kg), date of max pull test
+- **Includes**: Left/right hand max pull (kg), date of test, device ID, device-specific flag
 - **Edge Cases**: 
   - No max pull data available - session cannot proceed
-  - Max pull from different device - noted in snapshot
+  - Max pull from different device - tracked with device_id and device_specific fields
 
 ### 8. Calculated Target Values
 - **Type**: JSON object  

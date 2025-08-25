@@ -83,7 +83,14 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/training_icon_selector_widget.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/constants/training_icon_constants.dart\")",
-      "Bash(awk:*)"
+      "Bash(awk:*)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_operations_manager.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/presentation/controllers/training_mode_controller.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/utils/endurance_display_utils.dart lib/features/train/presentation/providers/max_pull_data_provider.dart lib/features/train/domain/services/endurance_target_calculation_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/endurance_session_save_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/data/datasources/endurance_session_local_datasource.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/endurance_session_save_service.dart lib/features/train/domain/entities/endurance_session_entity.dart lib/features/train/data/models/endurance_session_model.dart lib/features/train/data/datasources/endurance_session_local_datasource.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/data/models/endurance_session_model.dart\")"
     ],
     "deny": []
   }
