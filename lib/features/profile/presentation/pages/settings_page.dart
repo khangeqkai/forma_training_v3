@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../powersync.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
@@ -104,6 +105,13 @@ class SettingsPage extends ConsumerWidget {
                               title: 'Clear Cache',
                               subtitle: 'Free up storage space',
                               onTap: () => _handleClearCache(context),
+                            ),
+                            _buildDivider(context),
+                            ProfileMenuItemWidget(
+                              icon: Icons.refresh,
+                              title: 'Reset Database',
+                              subtitle: 'Apply new schema changes (Development)',
+                              onTap: () => _handleResetDatabase(context),
                             ),
                           ],
                         ),
@@ -286,6 +294,72 @@ class SettingsPage extends ConsumerWidget {
 
   void _handleReportBug(BuildContext context) {
     _showComingSoonSnackBar(context, 'Bug reporting');
+  }
+
+  void _handleResetDatabase(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Reset Database'),
+          content: const Text(
+            'This will reset the local database to apply new schema changes. All local data will be re-synced from the server. Continue?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                final navigator = Navigator.of(context);
+                final scaffoldMessenger = ScaffoldMessenger.of(context);
+                
+                navigator.pop();
+                
+                // Show loading indicator
+                showDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (BuildContext context) {
+                    return const AlertDialog(
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text('Resetting database...'),
+                        ],
+                      ),
+                    );
+                  },
+                );
+                
+                try {
+                  await resetDatabase();
+                  navigator.pop(); // Close loading dialog
+                  scaffoldMessenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Database reset successfully! New schema applied.'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                } catch (e) {
+                  navigator.pop(); // Close loading dialog
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('Failed to reset database: $e'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              child: const Text('Reset'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _showComingSoonSnackBar(BuildContext context, String feature) {
