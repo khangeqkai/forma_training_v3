@@ -5,6 +5,7 @@ const climbingMetricsTable = 'climbing_metrics';
 const trainingDevicesTable = 'training_devices';
 const maxPullSessionsTable = 'maxpull_sessions';
 const enduranceProfilesTable = 'endurance_profiles';
+const enduranceSessionsTable = 'endurance_sessions';
 
 Schema schema = const Schema(([
   Table(userProfilesTable, [
@@ -85,6 +86,26 @@ Schema schema = const Schema(([
     Column.text('icon_name'),
     Column.integer('is_default'),
     Column.text('preferred_device_id'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ], indexes: [
+    // Index to allow efficient lookup by user_id
+    Index('user_id', [IndexedColumn('user_id')])
+  ]),
+  Table(enduranceSessionsTable, [
+    Column.text('user_id'),
+    Column.integer('session_duration_seconds'),
+    Column.integer('total_work_time_seconds'),
+    // Training effort totals (force-time integral per hand)
+    Column.real('left_effort_total'),
+    Column.real('right_effort_total'),
+    Column.text('per_rep_json'),  // JSONB stored as TEXT in SQLite
+    Column.text('endurance_profile_snapshot'),  // JSONB stored as TEXT
+    Column.text('device_snapshot'),  // JSONB stored as TEXT
+    Column.text('user_profile_snapshot'),  // JSONB stored as TEXT
+    Column.text('max_pull_snapshot'),  // JSONB stored as TEXT
+    Column.text('calculated_target_values'),  // JSONB stored as TEXT
+    Column.text('temporal_data_blob'),  // Base64 encoded binary data (BYTEA in Supabase)
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [
