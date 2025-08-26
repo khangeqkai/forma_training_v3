@@ -93,7 +93,9 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/data/models/endurance_session_model.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/training_lifecycle_service.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/actionable_validation_dialog.dart lib/features/train/presentation/pages/training_session_page.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/actionable_validation_dialog.dart lib/features/train/presentation/pages/training_session_page.dart lib/features/device/presentation/controllers/training_mode_controller.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/actionable_validation_dialog.dart lib/features/train/presentation/pages/training_session_page.dart lib/features/device/presentation/controllers/training_mode_controller.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/ lib/features/train/presentation/widgets/actionable_validation_dialog.dart\")"
     ],
     "deny": []
   }
