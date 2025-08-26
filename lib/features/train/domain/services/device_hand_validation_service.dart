@@ -49,19 +49,39 @@ class DeviceHandValidationService {
     required String deviceName,
     required TargetHands targetHands,
     required bool hasAnyData,
+    List<MaxPullSessionEntity>? deviceSessions,
   }) {
     if (!hasAnyData) {
       return 'No max pull sessions found for $deviceName. Please complete at least one max pull session with this device.';
     }
     
+    // Check what data exists to provide more specific error messages
+    final hasLeftData = deviceSessions?.any((s) => s.maxPullLeft >= minValidPullValue) ?? false;
+    final hasRightData = deviceSessions?.any((s) => s.maxPullRight >= minValidPullValue) ?? false;
+    final hasBothData = deviceSessions?.any((s) => 
+      s.maxPullLeft >= minValidPullValue && s.maxPullRight >= minValidPullValue) ?? false;
+    
     switch (targetHands) {
       case TargetHands.left:
+        if (hasRightData && !hasLeftData) {
+          return '$deviceName has right-hand data only. Please complete a left-hand max pull session (minimum ${minValidPullValue.toStringAsFixed(0)}kg required).';
+        }
         return '$deviceName has no valid left-hand data (minimum ${minValidPullValue.toStringAsFixed(0)}kg required). Please complete a left-hand max pull session.';
         
       case TargetHands.right:
+        if (hasLeftData && !hasRightData) {
+          return '$deviceName has left-hand data only. Please complete a right-hand max pull session (minimum ${minValidPullValue.toStringAsFixed(0)}kg required).';
+        }
         return '$deviceName has no valid right-hand data (minimum ${minValidPullValue.toStringAsFixed(0)}kg required). Please complete a right-hand max pull session.';
         
       case TargetHands.both:
+        if (hasLeftData && !hasRightData) {
+          return '$deviceName has only left-hand data. Please complete a right-hand max pull session to enable both-hands training (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required).';
+        } else if (hasRightData && !hasLeftData) {
+          return '$deviceName has only right-hand data. Please complete a left-hand max pull session to enable both-hands training (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required).';
+        } else if ((hasLeftData || hasRightData) && !hasBothData) {
+          return '$deviceName has separate hand data but no session with both hands valid. Please complete a max pull session with both hands (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required).';
+        }
         return '$deviceName lacks valid data for both hands (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required). Please complete max pull sessions for both hands.';
     }
   }

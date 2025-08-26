@@ -42,6 +42,7 @@ class ValidateDeviceHandDataUseCase {
               deviceName: deviceName,
               targetHands: targetHands,
               hasAnyData: hasAnyData,
+              deviceSessions: sessions,
             );
             
             return Right(DeviceHandValidationResult(

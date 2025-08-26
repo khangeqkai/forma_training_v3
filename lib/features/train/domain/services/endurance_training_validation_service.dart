@@ -123,8 +123,13 @@ class EnduranceTrainingValidationService {
           // Check if today's sessions have valid data for target hands
           final hasValidTodayData = hasValidTodayDataForTargetHands(todaySessions, profile.targetHands);
           if (!hasValidTodayData) {
-            final handDescription = getTargetHandsDescription(profile.targetHands);
-            return ValidationResult(false, 'Complete a valid $handDescription max pull session with $deviceName today (minimum 3kg required).');
+            // Generate specific error message based on what data exists today
+            final errorMessage = getTodaysMaxPullErrorMessage(
+              todaySessions,
+              profile.targetHands,
+              deviceName,
+            );
+            return ValidationResult(false, errorMessage);
           }
           
           return const ValidationResult(true, null);
@@ -139,15 +144,25 @@ class EnduranceTrainingValidationService {
   String getCustomErrorMessage(PowerMode powerMode, String deviceName, String originalError) {
     switch (powerMode) {
       case PowerMode.percentTodaysMaxPull:
-        // Special message for today's max pull - most common failure scenario
-        if (originalError.toLowerCase().contains('today')) {
-          return 'Complete a max pull session with $deviceName today before starting endurance training.';
+        // For Today's Max Pull, the original error from device validation is already specific
+        // Just ensure it mentions "today" if not already present
+        if (!originalError.toLowerCase().contains('today')) {
+          // Add "today" context to the error message
+          return originalError.replaceAll(
+            'Please complete',
+            'Please complete today'
+          ).replaceAll(
+            'Complete a',
+            'Complete today a'
+          );
         }
-        return 'Complete a max pull session with $deviceName today to use "% Today\'s Max Pull" mode.';
+        return originalError;
         
       case PowerMode.percentMaxPull:
       case PowerMode.percentAverageMaxPull:
-        return 'Complete at least one max pull session with $deviceName before using percentage-based targets.';
+        // For historical percentage modes, use the specific error from validation
+        // The device_hand_validation_service already provides detailed messages
+        return originalError;
         
       case PowerMode.manual:
         return originalError; // Shouldn't happen for manual mode
@@ -178,6 +193,54 @@ class EnduranceTrainingValidationService {
         return 'right-hand';
       case TargetHands.both:
         return 'both-hands';
+    }
+  }
+  
+  /// Generate specific error message for Today's Max Pull mode based on what data exists
+  String getTodaysMaxPullErrorMessage(
+    List<MaxPullSessionEntity> todaySessions,
+    TargetHands targetHands,
+    String deviceName,
+  ) {
+    const double minValidValue = 3.0;
+    
+    // Check what data exists today
+    final hasLeftToday = todaySessions.any((s) => s.maxPullLeft >= minValidValue);
+    final hasRightToday = todaySessions.any((s) => s.maxPullRight >= minValidValue);
+    final hasBothToday = todaySessions.any((s) => 
+      s.maxPullLeft >= minValidValue && s.maxPullRight >= minValidValue);
+    
+    switch (targetHands) {
+      case TargetHands.left:
+        if (hasRightToday && !hasLeftToday) {
+          return 'You have right-hand data for $deviceName today, but need left-hand data. Complete a left-hand max pull session (minimum ${minValidValue.toStringAsFixed(0)}kg required).';
+        } else if (hasBothToday && todaySessions.any((s) => s.maxPullLeft < minValidValue)) {
+          return 'Your left-hand measurement for $deviceName today is below ${minValidValue.toStringAsFixed(0)}kg. Complete a valid left-hand max pull session.';
+        }
+        return 'Complete a valid left-hand max pull session with $deviceName today (minimum ${minValidValue.toStringAsFixed(0)}kg required).';
+        
+      case TargetHands.right:
+        if (hasLeftToday && !hasRightToday) {
+          return 'You have left-hand data for $deviceName today, but need right-hand data. Complete a right-hand max pull session (minimum ${minValidValue.toStringAsFixed(0)}kg required).';
+        } else if (hasBothToday && todaySessions.any((s) => s.maxPullRight < minValidValue)) {
+          return 'Your right-hand measurement for $deviceName today is below ${minValidValue.toStringAsFixed(0)}kg. Complete a valid right-hand max pull session.';
+        }
+        return 'Complete a valid right-hand max pull session with $deviceName today (minimum ${minValidValue.toStringAsFixed(0)}kg required).';
+        
+      case TargetHands.both:
+        if (hasLeftToday && !hasRightToday) {
+          return 'You have only left-hand data for $deviceName today. Complete a right-hand max pull session to enable both-hands training (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
+        } else if (hasRightToday && !hasLeftToday) {
+          return 'You have only right-hand data for $deviceName today. Complete a left-hand max pull session to enable both-hands training (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
+        } else if ((hasLeftToday || hasRightToday) && !hasBothToday) {
+          // Has separate sessions but no single session with both hands valid
+          return 'You have separate hand measurements for $deviceName today, but need both hands valid in a single session. Complete a max pull session with both hands (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
+        } else if (todaySessions.any((s) => s.maxPullLeft < minValidValue || s.maxPullRight < minValidValue)) {
+          // Has data but one hand is below threshold
+          final weakHand = todaySessions.any((s) => s.maxPullLeft < minValidValue) ? 'left' : 'right';
+          return 'Your $weakHand-hand measurement for $deviceName today is below ${minValidValue.toStringAsFixed(0)}kg. Complete a valid both-hands max pull session.';
+        }
+        return 'Complete a valid both-hands max pull session with $deviceName today (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
     }
   }
 

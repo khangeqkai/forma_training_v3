@@ -127,7 +127,7 @@ class ActionableValidationDialog extends StatelessWidget {
                               ResponsiveUtils.responsiveFontScale(context),
                         ),
                         children: [
-                          const TextSpan(text: 'Would you like to measure your max with device tag: '),
+                          TextSpan(text: _getCallToActionText()),
                           TextSpan(
                             text: deviceName,
                             style: TextStyle(
@@ -176,6 +176,25 @@ class ActionableValidationDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Get appropriate call-to-action text based on the error message
+  String _getCallToActionText() {
+    final lowerError = errorMessage.toLowerCase();
+    
+    // Check for specific hand requirements
+    if (lowerError.contains('left-hand') || lowerError.contains('left hand')) {
+      return 'Would you like to measure your left-hand max with ';
+    } else if (lowerError.contains('right-hand') || lowerError.contains('right hand')) {
+      return 'Would you like to measure your right-hand max with ';
+    } else if (lowerError.contains('both-hands') || lowerError.contains('both hands')) {
+      return 'Would you like to measure your both-hands max with ';
+    } else if (lowerError.contains('today')) {
+      return 'Would you like to measure today\'s max with ';
+    }
+    
+    // Default generic message
+    return 'Would you like to measure your max with ';
   }
 
   /// Start max pull training from validation failure
