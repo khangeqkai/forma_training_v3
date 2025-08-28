@@ -19,6 +19,7 @@ import '../widgets/endurance_training_display_widget.dart';
 import '../widgets/endurance_effort_display_widget.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
+import 'endurance_session_save_page.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
 import '../../../navigation/domain/entities/navigation_state.dart';
 
@@ -197,7 +198,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _handleBackNavigation() async {
-    // For max_pull training, pause the session and navigate to save page
+    // For both max_pull and endurance training, pause the session and navigate to save page
     if (widget.trainingType == 'max_pull') {
       if (_trainingStarted) {
         // Pause training (stop data collection but preserve session state)
@@ -218,8 +219,29 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           }
         });
       }
+    } else if (widget.trainingType == 'endurance') {
+      // For endurance training, navigate to endurance save page
+      if (_trainingStarted) {
+        // Pause training (stop data collection but preserve session state)
+        await _pauseTrainingForNavigation();
+      }
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => EnduranceSessionSavePage(
+              returnToTrainings: widget.returnToTrainings,
+              preferredDeviceId: widget.preferredDeviceId,
+            ),
+          ),
+        ).then((_) async {
+          // When returning from save page, resume training if still active
+          if (mounted && _trainingStarted) {
+            await _resumeTrainingFromNavigation();
+          }
+        });
+      }
     } else {
-      // Stop training mode completely for endurance and other training types
+      // Stop training mode completely for other training types
       if (_trainingStarted) {
         // Reset lifecycle flag since this is manual stop
         final lifecycleManager = ref.read(appLifecycleManagerProvider);
@@ -255,24 +277,33 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         
         // Check for completion flag first (immediate detection)
         if (current.enduranceTrainingCompleted && !(previous?.enduranceTrainingCompleted ?? false)) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
             if (mounted) {
-              Navigator.of(context).pop(); // Navigate back to endurance page
+              final navigator = Navigator.of(context);
+              // Navigate to save page when endurance training completes
+              if (_trainingStarted) {
+                await _pauseTrainingForNavigation();
+              }
+              if (mounted) {
+                navigator.push(
+                  MaterialPageRoute(
+                    builder: (context) => EnduranceSessionSavePage(
+                      returnToTrainings: widget.returnToTrainings,
+                      preferredDeviceId: widget.preferredDeviceId,
+                    ),
+                  ),
+                ).then((_) async {
+                  // When returning from save page, check if we need to resume or pop
+                  if (mounted && _trainingStarted && !ref.read(trainingModeControllerProvider).enduranceTrainingCompleted) {
+                    await _resumeTrainingFromNavigation();
+                  } else if (mounted) {
+                    // If training was completed and saved, pop back
+                    navigator.pop();
+                  }
+                });
+              }
             }
           });
-        }
-        // Fallback: check for training stopped
-        else if (previous?.isTrainingActive == true && current.isTrainingActive == false) {
-          final controller = ref.read(trainingModeControllerProvider.notifier);
-          final isCompleted = controller.isEnduranceTrainingCompleted;
-          
-          if (isCompleted) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                Navigator.of(context).pop(); // Navigate back to endurance page
-              }
-            });
-          }
         }
       }
     });

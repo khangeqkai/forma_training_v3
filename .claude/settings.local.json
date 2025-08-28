@@ -95,7 +95,14 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/actionable_validation_dialog.dart lib/features/train/presentation/pages/training_session_page.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/widgets/actionable_validation_dialog.dart lib/features/train/presentation/pages/training_session_page.dart lib/features/device/presentation/controllers/training_mode_controller.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/ lib/features/train/presentation/widgets/actionable_validation_dialog.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/ lib/features/train/presentation/widgets/actionable_validation_dialog.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/endurance_session_save_page.dart lib/features/train/presentation/pages/training_session_page.dart lib/features/device/presentation/controllers/training_mode_controller.dart lib/features/train/domain/services/endurance_session_save_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/presentation/pages/endurance_session_save_page.dart lib/features/train/presentation/pages/training_session_page.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/data/datasources/endurance_session_local_datasource.dart lib/features/train/data/repositories/endurance_session_repository_impl.dart lib/features/train/domain/services/endurance_session_save_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_session_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/ lib/features/device/domain/services/endurance_session_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/climbing_grade_session_service.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/data/datasources/climbing_grade_datasource.dart\")"
     ],
     "deny": []
   }

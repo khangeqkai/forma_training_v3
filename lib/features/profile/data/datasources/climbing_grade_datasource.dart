@@ -21,12 +21,12 @@ class ClimbingGradeDataSourceImpl implements ClimbingGradeDataSource {
     try {
       // Load bouldering grades
       final boulderingData =
-          await rootBundle.loadString('bouldering_grades_scales.csv');
+          await rootBundle.loadString('docs/bouldering_grades_scales.csv');
       final boulderingGrades = _parseBoulderingGrades(boulderingData);
 
       // Load sport climbing grades
       final sportClimbingData =
-          await rootBundle.loadString('sport_climbing_grades_scales.csv');
+          await rootBundle.loadString('docs/sport_climbing_grades_scales.csv');
       final sportClimbingGrades = _parseSportClimbingGrades(sportClimbingData);
 
       _cachedGrades = {

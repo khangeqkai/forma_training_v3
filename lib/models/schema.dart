@@ -94,6 +94,8 @@ Schema schema = const Schema(([
   ]),
   Table(enduranceSessionsTable, [
     Column.text('user_id'),
+    Column.text('session_rating'),  // Session rating (same as max pull sessions)
+    Column.text('notes'),  // Session notes (same as max pull sessions)
     Column.integer('session_duration_seconds'),
     Column.integer('total_work_time_seconds'),
     // Training effort totals (force-time integral per hand)

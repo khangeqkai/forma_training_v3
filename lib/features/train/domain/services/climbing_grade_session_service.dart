@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
@@ -68,14 +69,41 @@ class ClimbingGradeSessionService {
     required String currentGrade,
     required int delta,
   }) {
-    final scaleGrades = gradeData[const ClimbingType.bouldering()]?[currentScale];
-    if (scaleGrades == null) return null;
-
-    final currentIndex = scaleGrades.indexOf(currentGrade);
-    if (currentIndex == -1) return null;
-
-    final newIndex = (currentIndex + delta).clamp(0, scaleGrades.length - 1);
-    return scaleGrades[newIndex];
+    debugPrint('🏔️ [GradeService] Adjusting bouldering grade:');
+    debugPrint('  - Current scale: $currentScale');
+    debugPrint('  - Current grade: $currentGrade');
+    debugPrint('  - Delta: $delta');
+    debugPrint('  - Grade data keys: ${gradeData.keys.toList()}');
+    
+    const boulderingType = ClimbingType.bouldering();
+    final boulderingData = gradeData[boulderingType];
+    debugPrint('  - Bouldering data exists: ${boulderingData != null}');
+    
+    if (boulderingData != null) {
+      debugPrint('  - Available scales: ${boulderingData.keys.toList()}');
+      final scaleGrades = boulderingData[currentScale];
+      debugPrint('  - Scale grades for $currentScale: ${scaleGrades?.length ?? 0} grades');
+      
+      if (scaleGrades != null) {
+        final currentIndex = scaleGrades.indexOf(currentGrade);
+        debugPrint('  - Current grade index: $currentIndex (of ${scaleGrades.length})');
+        
+        if (currentIndex != -1) {
+          final newIndex = (currentIndex + delta).clamp(0, scaleGrades.length - 1);
+          final newGrade = scaleGrades[newIndex];
+          debugPrint('  - New index: $newIndex, New grade: $newGrade');
+          return newGrade;
+        } else {
+          debugPrint('  - ❌ Current grade "$currentGrade" not found in scale grades: $scaleGrades');
+        }
+      } else {
+        debugPrint('  - ❌ Scale "$currentScale" not found');
+      }
+    } else {
+      debugPrint('  - ❌ Bouldering data not found in grade data');
+    }
+    
+    return null;
   }
 
   /// Adjust sport climbing grade by delta steps

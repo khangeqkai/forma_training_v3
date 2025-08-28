@@ -11,6 +11,8 @@ _$EnduranceSessionModelImpl _$$EnduranceSessionModelImplFromJson(
     _$EnduranceSessionModelImpl(
       id: json['id'] as String,
       userId: json['user_id'] as String,
+      sessionRating: json['session_rating'] as String?,
+      notes: json['notes'] as String?,
       sessionDurationSeconds: (json['session_duration_seconds'] as num).toInt(),
       totalWorkTimeSeconds: (json['total_work_time_seconds'] as num).toInt(),
       leftEffortTotal: (json['left_effort_total'] as num).toDouble(),
@@ -31,6 +33,8 @@ Map<String, dynamic> _$$EnduranceSessionModelImplToJson(
     <String, dynamic>{
       'id': instance.id,
       'user_id': instance.userId,
+      'session_rating': instance.sessionRating,
+      'notes': instance.notes,
       'session_duration_seconds': instance.sessionDurationSeconds,
       'total_work_time_seconds': instance.totalWorkTimeSeconds,
       'left_effort_total': instance.leftEffortTotal,

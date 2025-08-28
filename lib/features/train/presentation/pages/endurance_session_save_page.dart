@@ -1,287 +1,561 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/providers/app_lifecycle_provider.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../training_devices/domain/entities/training_device_entity.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
+import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
+import '../../domain/entities/session_rating_entity.dart';
+import '../widgets/max_pull_save_form_fields.dart';
+import '../widgets/max_pull_save_bottom_action_bar.dart';
+import '../../../profile/domain/entities/climbing_grade_entity.dart';
+import '../../domain/services/climbing_grade_session_service.dart';
+import '../services/max_pull_save_modal_handler.dart';
+import '../services/max_pull_metrics_adjustment_service.dart';
+import '../providers/endurance_session_providers.dart';
 
 class EnduranceSessionSavePage extends ConsumerStatefulWidget {
-  const EnduranceSessionSavePage({super.key});
+  final bool returnToTrainings;
+  final String? preferredDeviceId;
+  
+  const EnduranceSessionSavePage({
+    super.key,
+    this.returnToTrainings = false,
+    this.preferredDeviceId,
+  });
 
   @override
-  ConsumerState<EnduranceSessionSavePage> createState() =>
-      _EnduranceSessionSavePageState();
+  ConsumerState<EnduranceSessionSavePage> createState() => _EnduranceSessionSavePageState();
 }
 
 class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSavePage> {
+  SessionRating? _selectedRating;
+  TrainingDeviceEntity? _selectedDevice;
+  late TextEditingController _notesController;
+  late FocusNode _notesFocusNode;
+  late MaxPullSaveModalHandler _modalHandler;
+  late MaxPullMetricsAdjustmentService _metricsService;
+  double? _currentWeight;
   
-  Future<void> _handleDiscard() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        title: Text(
-          'Discard Session?',
-          style: TextStyle(color: Theme.of(context).colorScheme.primary),
-        ),
-        content: Text(
-          'Are you sure you want to discard this training session? This action cannot be undone.',
-          style: TextStyle(color: Theme.of(context).colorScheme.primary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7)),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              'Discard',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
+  // Climbing grade state
+  String? _currentBoulderingScale;
+  String? _currentBoulderingGrade;
+  String? _currentSportClimbingScale;
+  String? _currentSportClimbingGrade;
+  Map<ClimbingType, Map<String, List<String>>> _gradeData = {};
 
-    if (confirmed == true && mounted) {
-      // Stop training mode completely
-      final trainingController = ref.read(trainingModeControllerProvider.notifier);
-      await trainingController.stopTrainingMode(force: true);
+  @override
+  void initState() {
+    super.initState();
+    _notesController = TextEditingController();
+    _notesFocusNode = FocusNode();
+    _modalHandler = MaxPullSaveModalHandler();
+    _metricsService = MaxPullMetricsAdjustmentService(ref);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUserDevices();
+      _loadUserClimbingMetrics();
+      _loadClimbingGradeData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    _notesFocusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadUserDevices() async {
+    final user = ref.read(currentUserProvider);
+    if (user != null) {
+      await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
       
-      // Navigate back to endurance profile page
-      if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        Navigator.of(context).pop();
+      // Wait for devices to load
+      await Future.delayed(const Duration(milliseconds: 100));
+      final deviceState = ref.read(trainingDeviceControllerProvider);
+      
+      if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
+        TrainingDeviceEntity? targetDevice;
+        
+        // First priority: Use preferredDeviceId if provided (from endurance profile)
+        if (widget.preferredDeviceId != null) {
+          targetDevice = deviceState.devices.firstWhere(
+            (device) => device.id == widget.preferredDeviceId,
+            orElse: () => deviceState.devices.first,
+          );
+        } else {
+          // Fallback: Auto-select "Due True Edge" if available
+          targetDevice = deviceState.devices.firstWhere(
+            (device) => device.nickname.toLowerCase().contains('due') && 
+                        device.nickname.toLowerCase().contains('20mm') &&
+                        device.nickname.toLowerCase().contains('true edge'),
+            orElse: () => deviceState.devices.firstWhere(
+              (device) => device.sizeMm == 20 && 
+                          device.nickname.toLowerCase().contains('due'),
+              orElse: () => deviceState.devices.firstWhere(
+                (device) => device.sizeMm == 20,
+                orElse: () => deviceState.devices.first, // Fallback to first device
+              ),
+            ),
+          );
+        }
+        
+        setState(() {
+          _selectedDevice = targetDevice;
+        });
       }
     }
   }
 
-  Future<void> _handleSave() async {
-    // For now, just show a placeholder message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Endurance session saved (placeholder)',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-      ),
-    );
-    
-    // Stop training mode completely
-    final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    await trainingController.stopTrainingMode(force: true);
-    
-    // Navigate back to endurance profile page
-    if (mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      Navigator.of(context).pop();
+  Future<void> _loadUserClimbingMetrics() async {
+    final user = ref.read(currentUserProvider);
+    if (user != null) {
+      try {
+        await ref.read(climbingMetricsControllerProvider.notifier).getClimbingMetrics(user.id);
+        
+        // Wait a moment for state to update, then read again
+        await Future.delayed(const Duration(milliseconds: 100));
+        final metricsState = ref.read(climbingMetricsControllerProvider);
+        
+        if (metricsState.metrics != null) {
+          final metrics = metricsState.metrics!;
+          setState(() {
+            _currentWeight = metrics.weightKg;
+            _currentBoulderingScale = metrics.boulderingScale;
+            _currentBoulderingGrade = metrics.boulderingGrade;
+            _currentSportClimbingScale = metrics.sportClimbingScale;
+            _currentSportClimbingGrade = metrics.sportClimbingGrade;
+          });
+        } else {
+          // Set a default weight if no metrics exist
+          setState(() {
+            _currentWeight = 70.0; // Default 70kg
+          });
+        }
+      } catch (e) {
+        // Set a default weight on error
+        setState(() {
+          _currentWeight = 70.0; // Default 70kg
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final trainingState = ref.watch(trainingModeControllerProvider);
-    
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (!didPop) {
-          // Return to training session without stopping
-          Navigator.of(context).pop();
-        }
-      },
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Theme.of(context).colorScheme.primaryContainer,
-                Theme.of(context).colorScheme.secondary,
-              ],
-            ),
-          ),
-          child: Stack(
-            children: [
-              SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
-                      
-                      // Header
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-                            height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-                            decoration: const BoxDecoration(
-                              color: Colors.transparent,
-                            ),
-                            child: Icon(
-                              Icons.timer,
-                              color: Theme.of(context).colorScheme.primary,
-                              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
-                            ),
-                          ),
-                          SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd),
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Save Endurance Session',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary,
-                                        fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                                            ResponsiveUtils.responsiveFontScale(context),
-                                        height: 1.0,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-                      
-                      // Session info placeholder
-                      Expanded(
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.timer,
-                                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.massive),
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                              ),
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                              Text(
-                                'Endurance Session Complete',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      color: Theme.of(context).colorScheme.primary,
-                                      fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                                          ResponsiveUtils.responsiveFontScale(context),
-                                    ),
-                              ),
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                              if (trainingState.currentSession != null)
-                                Text(
-                                  'Current Value: ${trainingState.currentSession!.currentValue.toStringAsFixed(1)} kg',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyLarge
-                                      ?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                        fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize! *
-                                            ResponsiveUtils.responsiveFontScale(context),
-                                      ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      
-                      // Action buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: _handleDiscard,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(context).colorScheme.error,
-                                minimumSize: Size(
-                                  double.infinity,
-                                  ResponsiveUtils.responsiveSpacing(context, AppComponentHeights.buttonMedium),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    ResponsiveUtils.responsiveSpacing(context, AppBorderRadius.medium),
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'Discard',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: Theme.of(context).colorScheme.onError,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: Theme.of(context).textTheme.labelLarge!.fontSize! *
-                                          ResponsiveUtils.responsiveFontScale(context),
-                                    ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: _handleSave,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(context).colorScheme.tertiary,
-                                minimumSize: Size(
-                                  double.infinity,
-                                  ResponsiveUtils.responsiveSpacing(context, AppComponentHeights.buttonMedium),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    ResponsiveUtils.responsiveSpacing(context, AppBorderRadius.medium),
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'Save',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: Theme.of(context).colorScheme.onTertiary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: Theme.of(context).textTheme.labelLarge!.fontSize! *
-                                          ResponsiveUtils.responsiveFontScale(context),
-                                    ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
-                    ],
-                  ),
-                ),
-              ),
-              StandardizedBackButton(
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false, // Prevent automatic resizing
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context)
+                  .colorScheme
+                  .primaryContainer, // Auth gradient start
+              Theme.of(context).colorScheme.secondary, // Auth gradient end
             ],
           ),
+        ),
+        child: Stack(
+          children: [
+            // Main content with SafeArea containing the title (like other pages)
+            SafeArea(
+              child: Column(
+                children: [
+                  // Fixed title at top
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                        _buildSavePageTitle(context),
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                      ],
+                    ),
+                  ),
+                  // Scrollable form content
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(
+                        bottom: 100, // Space for bottom action bar
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                        ),
+                        child: Consumer(
+                          builder: (context, ref, child) {
+                            final metricsState = ref.watch(climbingMetricsControllerProvider);
+                            
+                            // Update local state when metrics become available
+                            if (metricsState.metrics != null && 
+                                (_currentBoulderingScale == null || _currentSportClimbingScale == null)) {
+                              final metrics = metricsState.metrics!;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                setState(() {
+                                  _currentWeight = metrics.weightKg;
+                                  _currentBoulderingScale = metrics.boulderingScale;
+                                  _currentBoulderingGrade = metrics.boulderingGrade;
+                                  _currentSportClimbingScale = metrics.sportClimbingScale;
+                                  _currentSportClimbingGrade = metrics.sportClimbingGrade;
+                                });
+                              });
+                            }
+                            
+                            return MaxPullSaveFormFields(
+                              selectedRating: _selectedRating,
+                              selectedDevice: _selectedDevice,
+                              notesController: _notesController,
+                              notesFocusNode: _notesFocusNode,
+                              currentWeight: _currentWeight,
+                              currentBoulderingScale: _currentBoulderingScale,
+                              currentBoulderingGrade: _currentBoulderingGrade,
+                              currentSportClimbingScale: _currentSportClimbingScale,
+                              currentSportClimbingGrade: _currentSportClimbingGrade,
+                              gradeData: _gradeData,
+                              onRatingTap: () => _showSessionRatingPicker(context),
+                              onDeviceTap: () => _showDevicePicker(context),
+                              onNotesChanged: () => setState(() {}),
+                              onWeightDecrease: () => _adjustWeight(-1),
+                              onWeightIncrease: () => _adjustWeight(1),
+                              onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
+                              onBoulderingIncrease: () => _adjustBoulderingGrade(1),
+                              onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
+                              onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+                              onEnsureDefaultGrades: _ensureDefaultGrades,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Bottom navigation bar positioned outside SafeArea (like main navigation)
+            MaxPullSaveBottomActionBar(
+              onBack: () => _handleBackNavigation(context),
+              onSave: () => _handleSave(context),
+              onNo: () => _handleNo(context),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _buildSavePageTitle(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.save_outlined,
+          color: Theme.of(context).colorScheme.onInverseSurface,
+          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.titleOverlay),
+        ),
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+        Text(
+          'Endurance Save',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: Theme.of(context).colorScheme.onInverseSurface,
+            fontWeight: FontWeight.bold,
+            fontSize: (ResponsiveUtils.isSmallMobile(context) 
+                ? AppFontSizes.titleOverlaySmall 
+                : AppFontSizes.titleOverlayStandard) *
+                ResponsiveUtils.responsiveFontScale(context),
+            height: AppLineHeights.normal,
+          ),
+        ),
+      ],
+    );
+  }
+
+
+  void _handleBackNavigation(BuildContext context) {
+    // Always just pop back to training session without stopping the session
+    // This allows the training session to resume properly
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _handleSave(BuildContext context) async {
+    debugPrint('🔄 [EnduranceSave] Save button pressed');
+    
+    // Show rating dialog first if no rating selected
+    if (_selectedRating == null) {
+      debugPrint('⚠️ [EnduranceSave] No rating selected, showing picker');
+      _showSessionRatingPicker(context);
+      // Return early to let user select rating, they can press Save again
+      return;
+    }
+    
+    final user = ref.read(currentUserProvider);
+    if (user == null) {
+      debugPrint('❌ [EnduranceSave] No user found');
+      return;
+    }
+
+    debugPrint('✅ [EnduranceSave] User found: ${user.id}');
+    debugPrint('🔍 [EnduranceSave] Selected rating: ${_selectedRating?.value} (${_selectedRating?.displayName})');
+    debugPrint('🔍 [EnduranceSave] Notes text: "${_notesController.text}"');
+
+    // Save climbing metrics if they exist and user has made changes
+    final metricsState = ref.read(climbingMetricsControllerProvider);
+    if (metricsState.metrics != null && 
+        (_metricsService.hasMetricsChanged(
+          currentMetrics: metricsState.metrics!,
+          weight: _currentWeight,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+        ))) {
+      try {
+        debugPrint('🔄 [EnduranceSave] Updating climbing metrics');
+        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
+          currentMetrics: metricsState.metrics!,
+          weight: _currentWeight,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+        );
+        debugPrint('✅ [EnduranceSave] Climbing metrics updated');
+      } catch (e) {
+        debugPrint('❌ [EnduranceSave] Error updating climbing metrics: $e');
+      }
+    }
+    
+    // Extract session data from training mode controller
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final currentSession = trainingState.currentSession;
+    
+    debugPrint('🔄 [EnduranceSave] Current session: ${currentSession?.sessionId}');
+    
+    if (currentSession != null) {
+      try {
+        debugPrint('🔄 [EnduranceSave] Starting endurance session save...');
+        
+        // Get the save service and save the endurance session with rating and notes
+        final saveService = ref.read(enduranceSessionSaveServiceProvider);
+        final result = await saveService.saveEnduranceSession(
+          trainingSession: currentSession,
+          ref: ref,
+          sessionRating: _selectedRating!.value,
+          notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+        );
+        
+        result.fold(
+          (failure) {
+            debugPrint('❌ [EnduranceSave] Save failed: ${failure.message}');
+            // Show error but don't prevent navigation
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Warning: ${failure.message}'),
+                  backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                ),
+              );
+            }
+          },
+          (savedSession) {
+            // Successfully saved
+            debugPrint('✅ [EnduranceSave] Session saved successfully: ${savedSession.id}');
+          },
+        );
+      } catch (e) {
+        debugPrint('❌ [EnduranceSave] Exception during save: $e');
+        // Show error but don't prevent navigation - this is not critical for user flow
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Warning: Failed to save session data: $e'),
+              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            ),
+          );
+        }
+      }
+    } else {
+      debugPrint('⚠️ [EnduranceSave] No current session found');
+    }
+    
+    if (!context.mounted) return;
+    
+    debugPrint('🔄 [EnduranceSave] Stopping training mode');
+    
+    try {
+      // Stop training mode
+      final lifecycleManager = ref.read(appLifecycleManagerProvider);
+      lifecycleManager.resetLifecyclePauseFlag();
+      
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.stopTrainingMode(force: true);
+      
+      debugPrint('✅ [EnduranceSave] Training mode stopped successfully');
+    } catch (e) {
+      debugPrint('❌ [EnduranceSave] Error stopping training mode: $e');
+    }
+    
+    if (context.mounted) {
+      debugPrint('🔄 [EnduranceSave] Navigating back...');
+      
+      // Simple navigation - just pop back to the previous screen
+      Navigator.of(context).pop();
+      
+      debugPrint('✅ [EnduranceSave] Navigation completed');
+    }
+  }
+
+  Future<void> _handleNo(BuildContext context) async {
+    debugPrint('🔄 [EnduranceSave] No button pressed - discarding session');
+    
+    // Stop training mode
+    try {
+      final lifecycleManager = ref.read(appLifecycleManagerProvider);
+      lifecycleManager.resetLifecyclePauseFlag();
+      
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.stopTrainingMode(force: true);
+      
+      debugPrint('✅ [EnduranceSave] Training mode stopped for discard');
+    } catch (e) {
+      debugPrint('❌ [EnduranceSave] Error stopping training mode: $e');
+    }
+    
+    if (context.mounted) {
+      debugPrint('🔄 [EnduranceSave] Navigating back after discard');
+      
+      // Simple navigation - just pop back to the previous screen
+      Navigator.of(context).pop();
+      
+      debugPrint('✅ [EnduranceSave] Discard navigation completed');
+    }
+  }
+
+  void _showSessionRatingPicker(BuildContext context) async {
+    await _modalHandler.showSessionRatingPicker(
+      context: context,
+      notesFocusNode: _notesFocusNode,
+      currentRating: _selectedRating,
+      onRatingChanged: (rating) {
+        setState(() {
+          _selectedRating = rating;
+        });
+      },
+    );
+  }
+
+  void _showDevicePicker(BuildContext context) async {
+    await _modalHandler.showDevicePicker(
+      context: context,
+      ref: ref,
+      notesFocusNode: _notesFocusNode,
+      currentDevice: _selectedDevice,
+      onDeviceChanged: (device) {
+        setState(() {
+          _selectedDevice = device;
+        });
+      },
+    );
+  }
+
+  void _adjustWeight(int delta) async {
+    final newWeight = await _metricsService.adjustWeight(
+      currentWeight: _currentWeight,
+      delta: delta,
+    );
+    setState(() {
+      _currentWeight = newWeight;
+    });
+  }
+
+  Future<void> _loadClimbingGradeData() async {
+    debugPrint('📊 [EnduranceSave] Loading climbing grade data...');
+    final service = ref.read(climbingGradeSessionServiceProvider);
+    final result = await service.loadClimbingGradeData();
+    debugPrint('📊 [EnduranceSave] Loaded grade data with keys: ${result.keys.toList()}');
+    
+    setState(() {
+      _gradeData = result;
+    });
+    
+    debugPrint('📊 [EnduranceSave] Grade data set in state: ${_gradeData.keys.toList()}');
+  }
+
+  void _adjustBoulderingGrade(int delta) {
+    debugPrint('🔧 [EnduranceSave] Adjusting bouldering grade by $delta');
+    debugPrint('  - Current scale: $_currentBoulderingScale');
+    debugPrint('  - Current grade: $_currentBoulderingGrade');
+    debugPrint('  - Grade data keys: ${_gradeData.keys.toList()}');
+    
+    final newGrade = _metricsService.adjustBoulderingGrade(
+      gradeData: _gradeData,
+      currentScale: _currentBoulderingScale,
+      currentGrade: _currentBoulderingGrade,
+      delta: delta,
+    );
+    
+    debugPrint('  - New grade: $newGrade');
+    
+    if (newGrade != null) {
+      setState(() {
+        _currentBoulderingGrade = newGrade;
+      });
+      debugPrint('  - Updated to: $_currentBoulderingGrade');
+    } else {
+      debugPrint('  - ❌ Grade adjustment returned null');
+    }
+  }
+
+  void _adjustSportClimbingGrade(int delta) {
+    debugPrint('🔧 [EnduranceSave] Adjusting sport climbing grade by $delta');
+    debugPrint('  - Current scale: $_currentSportClimbingScale');
+    debugPrint('  - Current grade: $_currentSportClimbingGrade');
+    debugPrint('  - Grade data keys: ${_gradeData.keys.toList()}');
+    
+    final newGrade = _metricsService.adjustSportClimbingGrade(
+      gradeData: _gradeData,
+      currentScale: _currentSportClimbingScale,
+      currentGrade: _currentSportClimbingGrade,
+      delta: delta,
+    );
+    
+    debugPrint('  - New grade: $newGrade');
+    
+    if (newGrade != null) {
+      setState(() {
+        _currentSportClimbingGrade = newGrade;
+      });
+      debugPrint('  - Updated to: $_currentSportClimbingGrade');
+    } else {
+      debugPrint('  - ❌ Grade adjustment returned null');
+    }
+  }
+
+  
+  void _ensureDefaultGrades() {
+    final defaults = _metricsService.ensureDefaultGrades(
+      gradeData: _gradeData,
+      currentBoulderingScale: _currentBoulderingScale,
+      currentBoulderingGrade: _currentBoulderingGrade,
+      currentSportClimbingScale: _currentSportClimbingScale,
+      currentSportClimbingGrade: _currentSportClimbingGrade,
+    );
+    
+    setState(() {
+      _currentBoulderingScale = defaults.boulderingScale;
+      _currentBoulderingGrade = defaults.boulderingGrade;
+      _currentSportClimbingScale = defaults.sportClimbingScale;
+      _currentSportClimbingGrade = defaults.sportClimbingGrade;
+    });
+  }
+
 }

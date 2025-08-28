@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../models/schema.dart';
 import '../../../../powersync.dart';
@@ -44,21 +45,35 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
   @override
   Future<EnduranceSessionModel> createEnduranceSession(EnduranceSessionModel session) async {
     try {
+      debugPrint('🔍 [EnduranceDataSource] Received session with session_rating: "${session.sessionRating}" and notes: "${session.notes}"');
       // Convert temporal data blob to base64 string for storage
       final temporalDataBase64 = session.temporalDataBlob != null 
           ? base64Encode(session.temporalDataBlob!) 
           : null;
+          
+      final parameters = [
+        session.userId,
+        session.sessionRating,
+        session.notes,
+        session.sessionDurationSeconds,
+        session.totalWorkTimeSeconds,
+        session.leftEffortTotal,
+        session.rightEffortTotal,
+        jsonEncode(session.perRepJson),
+        jsonEncode(session.enduranceProfileSnapshot),
+        jsonEncode(session.deviceSnapshot),
+        jsonEncode(session.userProfileSnapshot),
+        jsonEncode(session.maxPullSnapshot),
+        temporalDataBase64,
+      ];
+      debugPrint('🔍 [EnduranceDataSource] Parameter count: ${parameters.length}');
+      for (int i = 0; i < parameters.length; i++) {
+        final param = parameters[i];
+        debugPrint('🔍 [EnduranceDataSource] Param $i: ${param.runtimeType} = "${param.toString().length > 100 ? '${param.toString().substring(0, 100)}...' : param}"');
+      }
       
-      final results = await db.execute('''
-        INSERT INTO $enduranceSessionsTable(
-          id, user_id, session_duration_seconds, total_work_time_seconds, 
-          left_effort_total, right_effort_total, per_rep_json,
-          endurance_profile_snapshot, device_snapshot, user_profile_snapshot, 
-          max_pull_snapshot, temporal_data_blob,
-          created_at, updated_at
-        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
-        RETURNING *
-      ''', [
+      // Let's try without session_rating and notes first to see if it works
+      final basicParameters = [
         session.userId,
         session.sessionDurationSeconds,
         session.totalWorkTimeSeconds,
@@ -70,15 +85,52 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
         jsonEncode(session.userProfileSnapshot),
         jsonEncode(session.maxPullSnapshot),
         temporalDataBase64,
-      ]);
+      ];
+      
+      debugPrint('🔍 [EnduranceDataSource] Testing basic insert first with ${basicParameters.length} parameters');
+      
+      try {
+        final results = await db.execute('''
+          INSERT INTO $enduranceSessionsTable(
+            id, user_id, session_duration_seconds, total_work_time_seconds, 
+            left_effort_total, right_effort_total, per_rep_json,
+            endurance_profile_snapshot, device_snapshot, user_profile_snapshot, 
+            max_pull_snapshot, temporal_data_blob,
+            created_at, updated_at
+          ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
+          RETURNING *
+        ''', basicParameters);
+        
+        debugPrint('✅ [EnduranceDataSource] Basic insert succeeded, now adding session_rating and notes manually');
+        
+        // If basic insert worked, the issue is with our new fields
+        // Let's try to update the row with the new fields
+        final sessionId = results.first['id'] as String;
+        await db.execute('''
+          UPDATE $enduranceSessionsTable 
+          SET session_rating = ?, notes = ?
+          WHERE id = ?
+        ''', [session.sessionRating, session.notes, sessionId]);
+        
+        debugPrint('✅ [EnduranceDataSource] Successfully updated session with rating and notes');
+        
+        // Return the updated session
+        final updatedResults = await db.execute('''
+          SELECT * FROM $enduranceSessionsTable WHERE id = ?
+        ''', [sessionId]);
+        
+        if (updatedResults.isEmpty) {
+          throw const DatabaseFailure('Failed to retrieve created endurance session',
+              'create_endurance_session_failed');
+        }
 
-      if (results.isEmpty) {
-        throw const DatabaseFailure('Failed to create endurance session',
-            'create_endurance_session_failed');
+        final createdSession = EnduranceSessionModelX.fromRow(updatedResults.first);
+        return createdSession;
+        
+      } catch (e) {
+        debugPrint('❌ [EnduranceDataSource] Even basic insert failed: $e');
+        rethrow;
       }
-
-      final createdSession = EnduranceSessionModelX.fromRow(results.first);
-      return createdSession;
     } catch (e) {
       throw DatabaseFailure('Failed to create endurance session: $e',
           'create_endurance_session_failed');

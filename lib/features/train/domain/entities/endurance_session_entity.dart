@@ -11,6 +11,10 @@ class EnduranceSessionEntity with _$EnduranceSessionEntity {
     required String id,
     @JsonKey(name: 'user_id') required String userId,
     
+    // Session rating and notes (similar to max pull sessions)
+    @JsonKey(name: 'session_rating') String? sessionRating,
+    String? notes,
+    
     // Session-level essential fields (cannot be computed)
     @JsonKey(name: 'session_duration_seconds') required int sessionDurationSeconds,
     @JsonKey(name: 'total_work_time_seconds') required int totalWorkTimeSeconds,

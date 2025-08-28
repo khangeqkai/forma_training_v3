@@ -306,7 +306,7 @@ class EnduranceSessionService {
       setData[repKey] = {
         'status': 'failed',
         'time_seconds': 0.0, // No timing data available
-        'target_force_kg': targetForce ?? 0.0,
+        'target_force_kg': targetForce != null ? double.parse(targetForce.toStringAsFixed(1)) : 0.0,
         'average_force_kg': 0.0, // No force data collected
         'peak_force_kg': 0.0, // No force data collected
         'time_in_target_zone_seconds': 0.0, // Never reached target
@@ -577,8 +577,8 @@ class EnduranceSessionService {
     // Build rep data
     final repData = {
       'status': isCompleted ? 'completed' : 'failed',
-      'time_seconds': repDurationSeconds,
-      'target_force_kg': targetForceKg,
+      'time_seconds': double.parse(repDurationSeconds.toStringAsFixed(1)),
+      'target_force_kg': double.parse(targetForceKg.toStringAsFixed(1)),
       'average_force_kg': forceMetrics.averageForceKg,
       'peak_force_kg': forceMetrics.peakForceKg,
       'time_in_target_zone_seconds': forceMetrics.timeInTargetZoneSeconds,
@@ -712,11 +712,11 @@ class EnduranceSessionService {
     debugPrint('  - Zone exits: $zoneExitsCount');
 
     return ForceMetrics(
-      averageForceKg: averageForce,
-      peakForceKg: peakForce,
-      timeInTargetZoneSeconds: timeInTargetZone,
+      averageForceKg: double.parse(averageForce.toStringAsFixed(1)),
+      peakForceKg: double.parse(peakForce.toStringAsFixed(1)),
+      timeInTargetZoneSeconds: double.parse(timeInTargetZone.toStringAsFixed(1)),
       zoneExitsCount: zoneExitsCount,
-      forceStdDevInZone: forceStdDevInZone,
+      forceStdDevInZone: forceStdDevInZone != null ? double.parse(forceStdDevInZone.toStringAsFixed(1)) : null,
       dataPointsCount: forceValues.length,
     );
   }

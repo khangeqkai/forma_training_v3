@@ -19,6 +19,10 @@ mixin _$EnduranceSessionEntity {
   String get id => throw _privateConstructorUsedError;
   @JsonKey(name: 'user_id')
   String get userId =>
+      throw _privateConstructorUsedError; // Session rating and notes (similar to max pull sessions)
+  @JsonKey(name: 'session_rating')
+  String? get sessionRating => throw _privateConstructorUsedError;
+  String? get notes =>
       throw _privateConstructorUsedError; // Session-level essential fields (cannot be computed)
   @JsonKey(name: 'session_duration_seconds')
   int get sessionDurationSeconds => throw _privateConstructorUsedError;
@@ -69,6 +73,8 @@ abstract class $EnduranceSessionEntityCopyWith<$Res> {
   $Res call(
       {String id,
       @JsonKey(name: 'user_id') String userId,
+      @JsonKey(name: 'session_rating') String? sessionRating,
+      String? notes,
       @JsonKey(name: 'session_duration_seconds') int sessionDurationSeconds,
       @JsonKey(name: 'total_work_time_seconds') int totalWorkTimeSeconds,
       @JsonKey(name: 'left_effort_total') double leftEffortTotal,
@@ -107,6 +113,8 @@ class _$EnduranceSessionEntityCopyWithImpl<$Res,
   $Res call({
     Object? id = null,
     Object? userId = null,
+    Object? sessionRating = freezed,
+    Object? notes = freezed,
     Object? sessionDurationSeconds = null,
     Object? totalWorkTimeSeconds = null,
     Object? leftEffortTotal = null,
@@ -129,6 +137,14 @@ class _$EnduranceSessionEntityCopyWithImpl<$Res,
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
+      sessionRating: freezed == sessionRating
+          ? _value.sessionRating
+          : sessionRating // ignore: cast_nullable_to_non_nullable
+              as String?,
+      notes: freezed == notes
+          ? _value.notes
+          : notes // ignore: cast_nullable_to_non_nullable
+              as String?,
       sessionDurationSeconds: null == sessionDurationSeconds
           ? _value.sessionDurationSeconds
           : sessionDurationSeconds // ignore: cast_nullable_to_non_nullable
@@ -193,6 +209,8 @@ abstract class _$$EnduranceSessionEntityImplCopyWith<$Res>
   $Res call(
       {String id,
       @JsonKey(name: 'user_id') String userId,
+      @JsonKey(name: 'session_rating') String? sessionRating,
+      String? notes,
       @JsonKey(name: 'session_duration_seconds') int sessionDurationSeconds,
       @JsonKey(name: 'total_work_time_seconds') int totalWorkTimeSeconds,
       @JsonKey(name: 'left_effort_total') double leftEffortTotal,
@@ -230,6 +248,8 @@ class __$$EnduranceSessionEntityImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? userId = null,
+    Object? sessionRating = freezed,
+    Object? notes = freezed,
     Object? sessionDurationSeconds = null,
     Object? totalWorkTimeSeconds = null,
     Object? leftEffortTotal = null,
@@ -252,6 +272,14 @@ class __$$EnduranceSessionEntityImplCopyWithImpl<$Res>
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
+      sessionRating: freezed == sessionRating
+          ? _value.sessionRating
+          : sessionRating // ignore: cast_nullable_to_non_nullable
+              as String?,
+      notes: freezed == notes
+          ? _value.notes
+          : notes // ignore: cast_nullable_to_non_nullable
+              as String?,
       sessionDurationSeconds: null == sessionDurationSeconds
           ? _value.sessionDurationSeconds
           : sessionDurationSeconds // ignore: cast_nullable_to_non_nullable
@@ -310,6 +338,8 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
   const _$EnduranceSessionEntityImpl(
       {required this.id,
       @JsonKey(name: 'user_id') required this.userId,
+      @JsonKey(name: 'session_rating') this.sessionRating,
+      this.notes,
       @JsonKey(name: 'session_duration_seconds')
       required this.sessionDurationSeconds,
       @JsonKey(name: 'total_work_time_seconds')
@@ -344,6 +374,12 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
   @override
   @JsonKey(name: 'user_id')
   final String userId;
+// Session rating and notes (similar to max pull sessions)
+  @override
+  @JsonKey(name: 'session_rating')
+  final String? sessionRating;
+  @override
+  final String? notes;
 // Session-level essential fields (cannot be computed)
   @override
   @JsonKey(name: 'session_duration_seconds')
@@ -424,7 +460,7 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
 
   @override
   String toString() {
-    return 'EnduranceSessionEntity(id: $id, userId: $userId, sessionDurationSeconds: $sessionDurationSeconds, totalWorkTimeSeconds: $totalWorkTimeSeconds, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, perRepJson: $perRepJson, enduranceProfileSnapshot: $enduranceProfileSnapshot, deviceSnapshot: $deviceSnapshot, userProfileSnapshot: $userProfileSnapshot, maxPullSnapshot: $maxPullSnapshot, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'EnduranceSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, notes: $notes, sessionDurationSeconds: $sessionDurationSeconds, totalWorkTimeSeconds: $totalWorkTimeSeconds, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, perRepJson: $perRepJson, enduranceProfileSnapshot: $enduranceProfileSnapshot, deviceSnapshot: $deviceSnapshot, userProfileSnapshot: $userProfileSnapshot, maxPullSnapshot: $maxPullSnapshot, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -434,6 +470,9 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
             other is _$EnduranceSessionEntityImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.userId, userId) || other.userId == userId) &&
+            (identical(other.sessionRating, sessionRating) ||
+                other.sessionRating == sessionRating) &&
+            (identical(other.notes, notes) || other.notes == notes) &&
             (identical(other.sessionDurationSeconds, sessionDurationSeconds) ||
                 other.sessionDurationSeconds == sessionDurationSeconds) &&
             (identical(other.totalWorkTimeSeconds, totalWorkTimeSeconds) ||
@@ -465,6 +504,8 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
       runtimeType,
       id,
       userId,
+      sessionRating,
+      notes,
       sessionDurationSeconds,
       totalWorkTimeSeconds,
       leftEffortTotal,
@@ -492,6 +533,8 @@ abstract class _EnduranceSessionEntity implements EnduranceSessionEntity {
   const factory _EnduranceSessionEntity(
       {required final String id,
       @JsonKey(name: 'user_id') required final String userId,
+      @JsonKey(name: 'session_rating') final String? sessionRating,
+      final String? notes,
       @JsonKey(name: 'session_duration_seconds')
       required final int sessionDurationSeconds,
       @JsonKey(name: 'total_work_time_seconds')
@@ -522,7 +565,12 @@ abstract class _EnduranceSessionEntity implements EnduranceSessionEntity {
   String get id;
   @override
   @JsonKey(name: 'user_id')
-  String get userId; // Session-level essential fields (cannot be computed)
+  String get userId; // Session rating and notes (similar to max pull sessions)
+  @override
+  @JsonKey(name: 'session_rating')
+  String? get sessionRating;
+  @override
+  String? get notes; // Session-level essential fields (cannot be computed)
   @override
   @JsonKey(name: 'session_duration_seconds')
   int get sessionDurationSeconds;

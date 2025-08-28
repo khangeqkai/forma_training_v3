@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/endurance_session_entity.dart';
@@ -19,10 +20,13 @@ class EnduranceSessionRepositoryImpl implements EnduranceSessionRepository {
   Future<Either<Failure, EnduranceSessionEntity>> createEnduranceSession(
       EnduranceSessionEntity session) async {
     try {
+      debugPrint('🔍 [EnduranceRepository] Received entity with session_rating: "${session.sessionRating}" and notes: "${session.notes}"');
       final model = EnduranceSessionModelX.fromEntity(session);
+      debugPrint('🔍 [EnduranceRepository] Converted to model with session_rating: "${model.sessionRating}" and notes: "${model.notes}"');
       // Use local data source for offline-first approach
       // PowerSync will handle syncing to remote automatically
       final result = await localDataSource.createEnduranceSession(model);
+      debugPrint('🔍 [EnduranceRepository] DataSource returned model with session_rating: "${result.sessionRating}" and notes: "${result.notes}"');
       return Right(result.toEntity());
     } on Failure catch (failure) {
       return Left(failure);

@@ -14,7 +14,6 @@ import '../../domain/services/training_lifecycle_service.dart';
 import '../../domain/services/endurance_operations_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
-import '../../../train/presentation/providers/endurance_session_providers.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -482,39 +481,22 @@ class TrainingModeController extends _$TrainingModeController {
       enduranceTrainingCompleted: true,
     );
     
-    debugPrint('🏁 [TrainingMode] Completion flag set, now saving session data...');
+    debugPrint('🏁 [TrainingMode] Completion flag set');
     
-    // Complete and save endurance session to database before stopping training
+    // Complete the session (sets endTime and status) but don't save automatically
     final currentSession = state.currentSession;
     if (currentSession != null && state.trainingType == 'endurance') {
-      try {
-        // Complete the session first (sets endTime and status)
-        final completedSession = _sessionController.completeSession(currentSession);
-        
-        // Update state with completed session
-        state = state.copyWith(currentSession: completedSession);
-        
-        final saveService = ref.read(enduranceSessionSaveServiceProvider);
-        final result = await saveService.saveEnduranceSession(
-          trainingSession: completedSession,
-          ref: ref,
-        );
-        
-        result.fold(
-          (failure) => debugPrint('❌ [TrainingMode] Failed to save endurance session: ${failure.message}'),
-          (savedSession) => debugPrint('✅ [TrainingMode] Successfully saved endurance session: ${savedSession.id}'),
-        );
-      } catch (e) {
-        debugPrint('❌ [TrainingMode] Error saving endurance session: $e');
-      }
+      // Complete the session first (sets endTime and status)
+      final completedSession = _sessionController.completeSession(currentSession);
+      
+      // Update state with completed session
+      state = state.copyWith(currentSession: completedSession);
+      
+      debugPrint('🏁 [TrainingMode] Session completed, user will be navigated to save page');
     }
     
-    debugPrint('🏁 [TrainingMode] Session save completed, now stopping training...');
-    
-    // Stop training mode (this will send stop command to BLE device)
-    await stopTrainingMode(force: true); // Use force=true for immediate stop
-    
-    debugPrint('🏁 [TrainingMode] Training stopped, completion handler finished');
+    // Note: Don't stop training or save automatically - let the save page handle it
+    debugPrint('🏁 [TrainingMode] Completion handler finished - waiting for user save decision');
   }
 
   /// Check if current endurance training is completed

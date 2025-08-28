@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
 import '../../domain/entities/endurance_session_entity.dart';
@@ -12,6 +12,10 @@ class EnduranceSessionModel with _$EnduranceSessionModel {
   const factory EnduranceSessionModel({
     required String id,
     @JsonKey(name: 'user_id') required String userId,
+    
+    // Session rating and notes (similar to max pull sessions)
+    @JsonKey(name: 'session_rating') String? sessionRating,
+    String? notes,
     
     // Session-level essential fields (cannot be computed)
     @JsonKey(name: 'session_duration_seconds') required int sessionDurationSeconds,
@@ -46,6 +50,8 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
   EnduranceSessionEntity toEntity() => EnduranceSessionEntity(
     id: id,
     userId: userId,
+    sessionRating: sessionRating,
+    notes: notes,
     sessionDurationSeconds: sessionDurationSeconds,
     totalWorkTimeSeconds: totalWorkTimeSeconds,
     leftEffortTotal: leftEffortTotal,
@@ -64,6 +70,8 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
       EnduranceSessionModel(
         id: entity.id,
         userId: entity.userId,
+        sessionRating: entity.sessionRating,
+        notes: entity.notes,
         sessionDurationSeconds: entity.sessionDurationSeconds,
         totalWorkTimeSeconds: entity.totalWorkTimeSeconds,
         leftEffortTotal: entity.leftEffortTotal,
@@ -104,6 +112,8 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
     return EnduranceSessionModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
+      sessionRating: safeGet<String>('session_rating'),
+      notes: safeGet<String>('notes'),
       sessionDurationSeconds: safeGet<num>('session_duration_seconds')?.toInt() ?? 0,
       totalWorkTimeSeconds: safeGet<num>('total_work_time_seconds')?.toInt() ?? 0,
       leftEffortTotal: safeGet<num>('left_effort_total')?.toDouble() ?? 0.0,
@@ -129,11 +139,13 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
 
   /// Convert model to map for database insertion/update
   Map<String, dynamic> toDatabaseMap() {
-    return {
+    final map = <String, dynamic>{
       'id': id,
       'user_id': userId,
       'session_duration_seconds': sessionDurationSeconds,
       'total_work_time_seconds': totalWorkTimeSeconds,
+      'left_effort_total': leftEffortTotal,
+      'right_effort_total': rightEffortTotal,
       'per_rep_json': json.encode(perRepJson),
       'endurance_profile_snapshot': json.encode(enduranceProfileSnapshot),
       'device_snapshot': json.encode(deviceSnapshot),
@@ -143,6 +155,25 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };
+    
+    // Add session_rating and notes only if they are not null
+    // This allows the save to work even if the database columns don't exist yet
+    if (sessionRating != null) {
+      map['session_rating'] = sessionRating;
+      debugPrint('🔍 [EnduranceModel] Adding session_rating to database map: "$sessionRating"');
+    } else {
+      debugPrint('⚠️ [EnduranceModel] sessionRating is null, not adding to database map');
+    }
+    if (notes != null) {
+      map['notes'] = notes;
+      debugPrint('🔍 [EnduranceModel] Adding notes to database map: "$notes"');
+    } else {
+      debugPrint('⚠️ [EnduranceModel] notes is null, not adding to database map');
+    }
+    
+    debugPrint('🔍 [EnduranceModel] Final database map keys: ${map.keys.toList()}');
+    
+    return map;
   }
 
   /// Decode base64 encoded temporal data blob

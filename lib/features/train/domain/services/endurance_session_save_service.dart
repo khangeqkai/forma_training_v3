@@ -7,7 +7,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../entities/endurance_session_entity.dart';
 import '../repositories/endurance_session_repository.dart';
 import '../../presentation/controllers/endurance_profile_controller.dart';
-import '../../presentation/providers/max_pull_data_provider.dart';
+import '../../presentation/providers/max_pull_session_providers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
@@ -23,10 +23,14 @@ class EnduranceSessionSaveService {
   /// Save completed endurance training session to database
   Future<Either<Failure, EnduranceSessionEntity>> saveEnduranceSession({
     required TrainingSessionEntity trainingSession,
-    required Ref ref,
+    required WidgetRef ref,
+    String? sessionRating,
+    String? notes,
   }) async {
     try {
       debugPrint('📊 [EnduranceSessionSave] Starting session save process...');
+      debugPrint('📊 [EnduranceSessionSave] Session rating: "$sessionRating"');
+      debugPrint('📊 [EnduranceSessionSave] Notes: "$notes"');
       
       // Get required data from providers
       final authState = ref.read(authControllerProvider);
@@ -72,8 +76,8 @@ class EnduranceSessionSaveService {
           : 0;
 
       final totalWorkTime = trainingSession.totalWorkTimeSeconds;
-      final leftEffort = trainingSession.leftEffortTotal;
-      final rightEffort = trainingSession.rightEffortTotal;
+      final leftEffort = double.parse(trainingSession.leftEffortTotal.toStringAsFixed(1));
+      final rightEffort = double.parse(trainingSession.rightEffortTotal.toStringAsFixed(1));
 
       debugPrint('📊 [EnduranceSessionSave] Session metrics:');
       debugPrint('  - Duration: ${sessionDuration}s');
@@ -82,36 +86,82 @@ class EnduranceSessionSaveService {
       debugPrint('  - Right effort: ${rightEffort.toStringAsFixed(1)}');
       debugPrint('  - Per-rep data entries: ${trainingSession.perRepData.length}');
 
-      // Get max pull statistics for snapshot
+      // Get max pull statistics for snapshot - directly from repository to avoid loading state
       Map<String, dynamic> maxPullSnapshot = {};
       try {
-        final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
-            ? ref.read(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
-            : ref.read(maxPullStatisticsProvider());
+        debugPrint('📊 [EnduranceSessionSave] Getting max pull statistics for snapshot...');
+        
+        // Get the repository directly to fetch fresh data
+        final maxPullRepository = ref.read(maxPullSessionRepositoryProvider);
+        final maxPullResult = selectedProfile.preferredDeviceId != null
+            ? await maxPullRepository.getMaxPullSessionsByDevice(userId, selectedProfile.preferredDeviceId!)
+            : await maxPullRepository.getMaxPullSessions(userId);
 
-        maxPullStatsAsync.when(
-          data: (maxPullStats) {
+        maxPullResult.fold(
+          (failure) {
+            debugPrint('⚠️ [EnduranceSessionSave] Failed to get max pull data: ${failure.message}');
             maxPullSnapshot = {
-              'all_time_max': maxPullStats.allTimeMax,
-              'average_max': maxPullStats.averageMax,
-              'todays_max': maxPullStats.todaysMax,
-              'left_hand_max': maxPullStats.leftHandMax,
-              'right_hand_max': maxPullStats.rightHandMax,
-              'session_count': 1, // Simplified for now
-              'max_pull_test_date': DateTime.now().toIso8601String(), // Current snapshot date
-              'device_id': selectedProfile.preferredDeviceId, // Track which device these values are from
-              'device_specific': selectedProfile.preferredDeviceId != null, // Flag if device-specific or general
+              'status': 'error', 
+              'error': failure.message,
+              'device_id': selectedProfile.preferredDeviceId,
+              'device_specific': selectedProfile.preferredDeviceId != null,
             };
           },
-          loading: () {
-            maxPullSnapshot = {'status': 'loading'};
-          },
-          error: (error, stackTrace) {
-            maxPullSnapshot = {'status': 'error', 'error': error.toString()};
+          (maxPullSessions) {
+            if (maxPullSessions.isEmpty) {
+              debugPrint('⚠️ [EnduranceSessionSave] No max pull sessions found');
+              maxPullSnapshot = {
+                'status': 'no_data',
+                'message': 'No max pull sessions found for this device',
+                'device_id': selectedProfile.preferredDeviceId,
+                'device_specific': selectedProfile.preferredDeviceId != null,
+              };
+            } else {
+              // Calculate statistics from the actual sessions
+              // Use the max of left and right for overall max
+              final forces = maxPullSessions.map((s) => s.maxPullLeft + s.maxPullRight).toList();
+              final leftForces = maxPullSessions.map((s) => s.maxPullLeft).where((f) => f > 0).toList();
+              final rightForces = maxPullSessions.map((s) => s.maxPullRight).where((f) => f > 0).toList();
+              
+              final allTimeMax = forces.isNotEmpty ? forces.reduce((a, b) => a > b ? a : b) : 0.0;
+              final averageMax = forces.isNotEmpty ? forces.reduce((a, b) => a + b) / forces.length : 0.0;
+              
+              // Get today's sessions for today's max
+              final today = DateTime.now();
+              final todaySessions = maxPullSessions.where((s) => 
+                s.createdAt.year == today.year && 
+                s.createdAt.month == today.month && 
+                s.createdAt.day == today.day
+              ).toList();
+              final todaysMax = todaySessions.isNotEmpty 
+                  ? todaySessions.map((s) => s.maxPullLeft + s.maxPullRight).reduce((a, b) => a > b ? a : b) 
+                  : 0.0;
+
+              maxPullSnapshot = {
+                'all_time_max': allTimeMax,
+                'average_max': averageMax,
+                'todays_max': todaysMax,
+                'left_hand_max': leftForces.isNotEmpty ? leftForces.reduce((a, b) => a > b ? a : b) : 0.0,
+                'right_hand_max': rightForces.isNotEmpty ? rightForces.reduce((a, b) => a > b ? a : b) : 0.0,
+                'session_count': maxPullSessions.length,
+                'snapshot_date': DateTime.now().toIso8601String(),
+                'device_id': selectedProfile.preferredDeviceId,
+                'device_specific': selectedProfile.preferredDeviceId != null,
+                'most_recent_session_date': maxPullSessions.isNotEmpty ? maxPullSessions.last.createdAt.toIso8601String() : null,
+              };
+              
+              debugPrint('✅ [EnduranceSessionSave] Max pull snapshot created: all_time_max=${allTimeMax.toStringAsFixed(1)}kg, sessions=${maxPullSessions.length}');
+            }
           },
         );
       } catch (e) {
-        maxPullSnapshot = {'status': 'error', 'error': e.toString()};
+        debugPrint('❌ [EnduranceSessionSave] Error creating max pull snapshot: $e');
+        maxPullSnapshot = {
+          'status': 'error', 
+          'error': e.toString(),
+          'device_id': selectedProfile.preferredDeviceId,
+          'device_specific': selectedProfile.preferredDeviceId != null,
+        };
       }
 
       // Create snapshots for historical preservation
@@ -188,6 +238,8 @@ class EnduranceSessionSaveService {
       final enduranceSession = EnduranceSessionEntity(
         id: DateTime.now().millisecondsSinceEpoch.toString(), // Generate unique session ID
         userId: userId,
+        sessionRating: sessionRating,
+        notes: notes,
         sessionDurationSeconds: sessionDuration,
         totalWorkTimeSeconds: totalWorkTime,
         leftEffortTotal: leftEffort,
@@ -201,6 +253,8 @@ class EnduranceSessionSaveService {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
+
+      debugPrint('📊 [EnduranceSessionSave] Created entity with session_rating: "${enduranceSession.sessionRating}" and notes: "${enduranceSession.notes}"');
 
       debugPrint('📊 [EnduranceSessionSave] Saving to repository...');
 
