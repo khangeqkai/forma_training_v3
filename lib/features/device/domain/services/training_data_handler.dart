@@ -8,7 +8,6 @@ class TrainingDataHandler {
   final List<double> _dataBuffer = [];
 
   // Debug tracking
-  int _processedDataCount = 0;
   DateTime? _lastSummaryLogTime;
   
   // Effort calculation tracking (0.1 seco  nd intervals)
@@ -18,10 +17,6 @@ class TrainingDataHandler {
   double _rightEffortTotal = 0.0;
   
   // Summary tracking for 10-second intervals
-  int _summaryDataCount = 0;
-  int _summaryErrorCount = 0;
-  int _summaryOutOfRangeCount = 0;
-  int _summaryGestureCount = 0;
   double _summaryMinValue = double.infinity;
   double _summaryMaxValue = double.negativeInfinity;
 
@@ -34,13 +29,11 @@ class TrainingDataHandler {
     HandSelection selectedHand,
   ) {
 
-    _processedDataCount++;
 
     final processedData =
         _dataProcessor.processTrainingData(Uint8List.fromList(data));
 
     if (processedData.containsKey('error')) {
-      _summaryErrorCount++;
       return null;
     }
 
@@ -56,7 +49,6 @@ class TrainingDataHandler {
       final hallTriggered = processedData['hall_triggered'] as bool;
 
       // Track summary data
-      _summaryDataCount++;
       _summaryMinValue = float < _summaryMinValue ? float : _summaryMinValue;
       _summaryMaxValue = float > _summaryMaxValue ? float : _summaryMaxValue;
       
@@ -65,23 +57,8 @@ class TrainingDataHandler {
       _lastSummaryLogTime ??= now;
       
       if (now.difference(_lastSummaryLogTime!).inSeconds >= 10) {
-        final avgInterval = _summaryDataCount > 0 ? 10000 / _summaryDataCount : 0.0;
-        debugPrint(
-            '🔧 [DataHandler] 10s Summary - '
-            'Processed: $_summaryDataCount, '
-            'Errors: $_summaryErrorCount, '
-            'Out of range: $_summaryOutOfRangeCount, '
-            'Gestures: $_summaryGestureCount, '
-            'Value range: ${_summaryMinValue.toStringAsFixed(2)}-${_summaryMaxValue.toStringAsFixed(2)}kg, '
-            'Avg interval: ${avgInterval.toStringAsFixed(1)}ms, '
-            'Buffer: ${_dataBuffer.length}, '
-            'Active: $isTrainingActive');
         
         // Reset summary counters
-        _summaryDataCount = 0;
-        _summaryErrorCount = 0;
-        _summaryOutOfRangeCount = 0;
-        _summaryGestureCount = 0;
         _summaryMinValue = double.infinity;
         _summaryMaxValue = double.negativeInfinity;
         _lastSummaryLogTime = now;
@@ -90,7 +67,6 @@ class TrainingDataHandler {
       // Validate data range
       if (float < BleConstants.trainingDataMinValue ||
           float > BleConstants.trainingDataMaxValue) {
-        _summaryOutOfRangeCount++;
         return null;
       }
 
@@ -100,7 +76,6 @@ class TrainingDataHandler {
               gestureState == BleConstants.gestureFlipDetected;
 
       if (gestureEdgeDetected) {
-        _summaryGestureCount++;
         debugPrint('🎯 [DataHandler] Gesture edge detected! Current: $gestureState, Last: $lastGestureState');
       }
 
@@ -253,15 +228,8 @@ class TrainingDataHandler {
 
   /// Clear data buffer
   void clearDataBuffer() {
-    debugPrint(
-        '🔧 [DataHandler] Clearing data buffer - Had ${_dataBuffer.length} points, Processed: $_processedDataCount total, Effort L=${_leftEffortTotal.toStringAsFixed(1)}, R=${_rightEffortTotal.toStringAsFixed(1)}');
     _dataBuffer.clear();
-    _processedDataCount = 0;
     _lastSummaryLogTime = null;
-    _summaryDataCount = 0;
-    _summaryErrorCount = 0;
-    _summaryOutOfRangeCount = 0;
-    _summaryGestureCount = 0;
     _summaryMinValue = double.infinity;
     _summaryMaxValue = double.negativeInfinity;
     

@@ -76,7 +76,6 @@ class DualStreamCompressionService {
             // Found rest period: -127, duration, -127
             final restDurationSeconds = weights[i + 1].toInt();
             
-            debugPrint('📊 [Enhanced] Detected rest period: ${restDurationSeconds}s at sample $i');
             
             // Skip the rest period samples (don't add to result)
             // Advance timestamp by rest duration
@@ -95,7 +94,6 @@ class DualStreamCompressionService {
         currentTime = currentTime.add(Duration(milliseconds: (16.67).round()));
       }
       
-      debugPrint('📊 [Enhanced] Decompressed ${result.length} force samples with rest periods processed');
       return result;
     } catch (e) {
       debugPrint('❌ [Enhanced] Decompression error: $e');

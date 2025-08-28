@@ -56,15 +56,12 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   @override
   void initState() {
     super.initState();
-    debugPrint('📊 [CentralizedRealTimeChart] Initializing chart widget');
     _startUpdateTimer();
   }
 
   @override
   void dispose() {
-    final stats = _chartUseCase.getPerformanceStats();
-    debugPrint(
-        '📊 [CentralizedRealTimeChart] Disposing chart widget - Total updates: ${stats.totalUpdates}, Data changes: ${stats.totalChartUpdates}, FlSpots: ${_chartData.length}');
+    _chartUseCase.getPerformanceStats();
     _updateTimer?.cancel();
 
     // Clear chart data to prevent memory leaks
@@ -75,8 +72,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   }
 
   void _startUpdateTimer() {
-    debugPrint(
-        '📊 [CentralizedRealTimeChart] Starting 60Hz update timer - 16ms intervals, 0.05kg threshold');
     _updateTimer = Timer.periodic(_updateInterval, (_) {
       _updateChartData();
     });
@@ -406,7 +401,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     }
     
     // debugPrint('🎯 [EnduranceChart] Target zone calculated: ${targetZone.toString()}');
-    // debugPrint('🎯 [EnduranceChart] Using stats for ${selectedProfile.targetHands}: L=${maxPullStats.leftHandMax?.toStringAsFixed(1)}kg, R=${maxPullStats.rightHandMax?.toStringAsFixed(1)}kg');
     final scale = _enduranceTargetService.calculateOptimalChartScale(targetZone);
     // debugPrint('🎯 [EnduranceChart] Chart scale: minY=${scale.minY.toStringAsFixed(1)}kg, maxY=${scale.maxY.toStringAsFixed(1)}kg');
     return scale;

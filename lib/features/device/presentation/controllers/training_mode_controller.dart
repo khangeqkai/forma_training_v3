@@ -245,7 +245,6 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(selectedHand: newHand);
 
     // Log the hand switch for debugging
-    debugPrint('🔄 [AutoSwitch] Gesture detected! Switched from ${currentHand.name} to ${newHand.name} hand');
   }
 
 
@@ -422,7 +421,6 @@ class TrainingModeController extends _$TrainingModeController {
       final updatedSession = _enduranceSessionService.startRepTiming(currentSession);
       state = state.copyWith(currentSession: updatedSession);
       
-      debugPrint('⏱️ [TrainingMode] Started rep timing');
     });
   }
 

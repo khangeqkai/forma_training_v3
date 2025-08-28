@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../entities/training_session_entity.dart';
 import '../entities/device_sleep_state_entity.dart';
@@ -80,7 +79,6 @@ class TrainingLifecycleService {
     // Initialize high-frequency data collection for max pull and endurance sessions
     if (trainingType == 'max_pull' || trainingType == 'endurance') {
       _hfDataService.reset();
-      debugPrint('🚀 [HFDataCollection] Initialized for $trainingType session');
     }
 
     // Enable auto-switching for max pull training

@@ -39,8 +39,6 @@ class EnduranceOperationsManager {
       );
     }
 
-    debugPrint('🎯 [EnduranceOps] Completing endurance rep...');
-    debugPrint('  - Current hand: $selectedHand');
 
     // Get max pull statistics from provider - use device-specific stats if preferred device is set
     final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
@@ -58,9 +56,6 @@ class EnduranceOperationsManager {
           isCompleted: true, // This is a successful rep completion
         );
 
-        debugPrint('🎯 [EnduranceOps] Rep completed with max pull stats, result:');
-        debugPrint('  - New hand: ${result.newHand}');
-        debugPrint('  - Is completed: ${result.isCompleted}');
 
         return (
           session: result.session,
@@ -70,7 +65,6 @@ class EnduranceOperationsManager {
         );
       },
       loading: () {
-        debugPrint('⏳ [EnduranceOps] Max pull stats loading - completing rep without data collection');
         // Fallback to basic completion without data collection while loading
         final result = _enduranceSessionService.completeEnduranceRep(
           session: currentSession,
@@ -86,7 +80,6 @@ class EnduranceOperationsManager {
         );
       },
       error: (error, stackTrace) {
-        debugPrint('❌ [EnduranceOps] Max pull stats error: $error - completing rep without data collection');
         // Fallback to basic completion without data collection on error
         final result = _enduranceSessionService.completeEnduranceRep(
           session: currentSession,
@@ -126,8 +119,6 @@ class EnduranceOperationsManager {
       return (shouldTriggerSkip: false, isSkipInProgress: true);
     }
 
-    debugPrint('⏩ [EnduranceOps] Skip triggered during endurance training...');
-    debugPrint('  - Current hand: $selectedHand');
 
     // The UI will determine the skip behavior based on current state:
     // - During rest between reps: skip the entire rep (fail + progress)
@@ -159,8 +150,6 @@ class EnduranceOperationsManager {
       );
     }
 
-    debugPrint('⏩ [EnduranceOps] Atomic skip triggered...');
-    debugPrint('  - Current hand: $selectedHand');
 
     // Get max pull statistics from provider - use device-specific stats if preferred device is set
     final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
@@ -177,9 +166,6 @@ class EnduranceOperationsManager {
           maxPullStats: maxPullStats, // Real max pull statistics!
         );
 
-        debugPrint('⏩ [EnduranceOps] Atomic skip completed with max pull stats:');
-        debugPrint('  - New hand: ${result.newHand}');
-        debugPrint('  - Is completed: ${result.isCompleted}');
 
         return (
           session: result.session,
@@ -189,7 +175,6 @@ class EnduranceOperationsManager {
         );
       },
       loading: () {
-        debugPrint('⏳ [EnduranceOps] Max pull stats loading - atomic skip without data collection');
         // Fallback to skip without data collection while loading
         final result = _enduranceSkipService.skipEnduranceRepAtomic(
           session: currentSession,
@@ -206,7 +191,6 @@ class EnduranceOperationsManager {
         );
       },
       error: (error, stackTrace) {
-        debugPrint('❌ [EnduranceOps] Max pull stats error: $error - atomic skip without data collection');
         // Fallback to skip without data collection on error
         final result = _enduranceSkipService.skipEnduranceRepAtomic(
           session: currentSession,
@@ -247,8 +231,6 @@ class EnduranceOperationsManager {
       );
     }
 
-    debugPrint('❌ [EnduranceOps] Marking endurance rep as failed...');
-    debugPrint('  - Current hand: $selectedHand');
 
     // Get max pull statistics from provider - use device-specific stats if preferred device is set
     final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
@@ -265,14 +247,7 @@ class EnduranceOperationsManager {
           maxPullStats: maxPullStats, // Real max pull statistics!
         );
 
-        final failedReps = selectedHand == HandSelection.left 
-            ? result.session.leftFailedReps 
-            : result.session.rightFailedReps;
 
-        debugPrint('❌ [EnduranceOps] Rep marked as failed with max pull stats:');
-        debugPrint('  - Total failed reps: $failedReps');
-        debugPrint('  - New hand: ${result.newHand}');
-        debugPrint('  - Is completed: ${result.isCompleted}');
 
         return (
           session: result.session,
@@ -282,7 +257,6 @@ class EnduranceOperationsManager {
         );
       },
       loading: () {
-        debugPrint('⏳ [EnduranceOps] Max pull stats loading - failing rep without data collection');
         // Fallback to basic failure without data collection while loading
         final result = _enduranceSessionService.failCurrentRep(
           session: currentSession,
@@ -290,12 +264,7 @@ class EnduranceOperationsManager {
           currentHand: selectedHand,
         );
 
-        final failedReps = selectedHand == HandSelection.left 
-            ? result.session.leftFailedReps 
-            : result.session.rightFailedReps;
 
-        debugPrint('❌ [EnduranceOps] Rep marked as failed (loading):');
-        debugPrint('  - Total failed reps: $failedReps');
 
         return (
           session: result.session,
@@ -305,7 +274,6 @@ class EnduranceOperationsManager {
         );
       },
       error: (error, stackTrace) {
-        debugPrint('❌ [EnduranceOps] Max pull stats error: $error - failing rep without data collection');
         // Fallback to basic failure without data collection on error
         final result = _enduranceSessionService.failCurrentRep(
           session: currentSession,
@@ -313,12 +281,7 @@ class EnduranceOperationsManager {
           currentHand: selectedHand,
         );
 
-        final failedReps = selectedHand == HandSelection.left 
-            ? result.session.leftFailedReps 
-            : result.session.rightFailedReps;
 
-        debugPrint('❌ [EnduranceOps] Rep marked as failed (error):');
-        debugPrint('  - Total failed reps: $failedReps');
 
         return (
           session: result.session,

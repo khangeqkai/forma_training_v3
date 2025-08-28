@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import 'training_data_handler.dart';
@@ -77,14 +76,10 @@ class TrainingStateManager {
     if (updatedSession != null) {
       // Add to high-frequency data collection for max pull and endurance sessions
       if (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance') {
-        final collected = _hfDataService.addDataPoint(
+        _hfDataService.addDataPoint(
           updatedSession.currentValue, 
           currentState.selectedHand,
         );
-        if (collected && currentState.trainingType == 'max_pull') {
-          final stats = _hfDataService.getStatistics();
-          debugPrint('📊 [HFDataCollection] Collected ${updatedSession.currentValue.toStringAsFixed(1)}kg (${currentState.selectedHand.name}) - ${stats['totalPointsCollected']} total points');
-        }
       }
       
       // Check if gesture events were added to the session

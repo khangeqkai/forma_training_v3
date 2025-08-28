@@ -28,9 +28,6 @@ class EnduranceSessionSaveService {
     String? notes,
   }) async {
     try {
-      debugPrint('📊 [EnduranceSessionSave] Starting session save process...');
-      debugPrint('📊 [EnduranceSessionSave] Session rating: "$sessionRating"');
-      debugPrint('📊 [EnduranceSessionSave] Notes: "$notes"');
       
       // Get required data from providers
       final authState = ref.read(authControllerProvider);
@@ -39,8 +36,6 @@ class EnduranceSessionSaveService {
         return const Left(DatabaseFailure('User not authenticated', 'user_not_authenticated'));
       }
       
-      debugPrint('📊 [EnduranceSessionSave] User ID: $userId');
-      debugPrint('📊 [EnduranceSessionSave] User email: ${authState.user?.email}');
 
       final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
       final selectedProfile = enduranceProfileState.selectedProfile;
@@ -57,16 +52,13 @@ class EnduranceSessionSaveService {
         final result = await climbingMetricsRepository.getClimbingMetrics(userId);
         result.fold(
           (failure) {
-            debugPrint('📊 [EnduranceSessionSave] Climbing metrics not found: ${failure.message}');
             climbingMetrics = null;
           },
           (metrics) {
-            debugPrint('📊 [EnduranceSessionSave] Climbing metrics loaded: weight=${metrics.weightKg}kg, bouldering=${metrics.boulderingGrade}');
             climbingMetrics = metrics;
           },
         );
       } catch (e) {
-        debugPrint('❌ [EnduranceSessionSave] Error loading climbing metrics: $e');
         climbingMetrics = null;
       }
 
@@ -79,17 +71,9 @@ class EnduranceSessionSaveService {
       final leftEffort = double.parse(trainingSession.leftEffortTotal.toStringAsFixed(1));
       final rightEffort = double.parse(trainingSession.rightEffortTotal.toStringAsFixed(1));
 
-      debugPrint('📊 [EnduranceSessionSave] Session metrics:');
-      debugPrint('  - Duration: ${sessionDuration}s');
-      debugPrint('  - Work time: ${totalWorkTime}s');
-      debugPrint('  - Left effort: ${leftEffort.toStringAsFixed(1)}');
-      debugPrint('  - Right effort: ${rightEffort.toStringAsFixed(1)}');
-      debugPrint('  - Per-rep data entries: ${trainingSession.perRepData.length}');
-
       // Get max pull statistics for snapshot - directly from repository to avoid loading state
       Map<String, dynamic> maxPullSnapshot = {};
       try {
-        debugPrint('📊 [EnduranceSessionSave] Getting max pull statistics for snapshot...');
         
         // Get the repository directly to fetch fresh data
         final maxPullRepository = ref.read(maxPullSessionRepositoryProvider);
@@ -99,7 +83,6 @@ class EnduranceSessionSaveService {
 
         maxPullResult.fold(
           (failure) {
-            debugPrint('⚠️ [EnduranceSessionSave] Failed to get max pull data: ${failure.message}');
             maxPullSnapshot = {
               'status': 'error', 
               'error': failure.message,
@@ -109,7 +92,6 @@ class EnduranceSessionSaveService {
           },
           (maxPullSessions) {
             if (maxPullSessions.isEmpty) {
-              debugPrint('⚠️ [EnduranceSessionSave] No max pull sessions found');
               maxPullSnapshot = {
                 'status': 'no_data',
                 'message': 'No max pull sessions found for this device',
@@ -150,12 +132,10 @@ class EnduranceSessionSaveService {
                 'most_recent_session_date': maxPullSessions.isNotEmpty ? maxPullSessions.last.createdAt.toIso8601String() : null,
               };
               
-              debugPrint('✅ [EnduranceSessionSave] Max pull snapshot created: all_time_max=${allTimeMax.toStringAsFixed(1)}kg, sessions=${maxPullSessions.length}');
             }
           },
         );
       } catch (e) {
-        debugPrint('❌ [EnduranceSessionSave] Error creating max pull snapshot: $e');
         maxPullSnapshot = {
           'status': 'error', 
           'error': e.toString(),
@@ -214,9 +194,6 @@ class EnduranceSessionSaveService {
             'sport_climbing_scale': climbingMetrics!.sportClimbingScale,
             'sport_climbing_grade': climbingMetrics!.sportClimbingGrade,
           });
-          debugPrint('📊 [EnduranceSessionSave] Added climbing metrics: weight=${climbingMetrics!.weightKg}kg, bouldering=${climbingMetrics!.boulderingGrade}');
-        } else {
-          debugPrint('⚠️ [EnduranceSessionSave] No climbing metrics available');
         }
       }
 
@@ -226,13 +203,9 @@ class EnduranceSessionSaveService {
         // Get temporal data from training mode controller
         final trainingController = ref.read(trainingModeControllerProvider.notifier);
         temporalDataBlob = await trainingController.getTemporalDataBlob();
-        debugPrint('📊 [EnduranceSessionSave] Temporal data blob size: ${temporalDataBlob?.length ?? 0} bytes');
       } catch (e) {
-        debugPrint('⚠️ [EnduranceSessionSave] Failed to get temporal data: $e');
         temporalDataBlob = null;
       }
-
-      debugPrint('📊 [EnduranceSessionSave] Creating endurance session entity...');
 
       // Create endurance session entity
       final enduranceSession = EnduranceSessionEntity(
@@ -254,22 +227,11 @@ class EnduranceSessionSaveService {
         updatedAt: DateTime.now(),
       );
 
-      debugPrint('📊 [EnduranceSessionSave] Created entity with session_rating: "${enduranceSession.sessionRating}" and notes: "${enduranceSession.notes}"');
-
-      debugPrint('📊 [EnduranceSessionSave] Saving to repository...');
-
       // Save to repository
       final result = await repository.createEnduranceSession(enduranceSession);
 
-      result.fold(
-        (failure) => debugPrint('❌ [EnduranceSessionSave] Failed to save: ${failure.message}'),
-        (savedSession) => debugPrint('✅ [EnduranceSessionSave] Successfully saved session: ${savedSession.id}'),
-      );
-
       return result;
-    } catch (e, stackTrace) {
-      debugPrint('❌ [EnduranceSessionSave] Unexpected error: $e');
-      debugPrint('Stack trace: $stackTrace');
+    } catch (e) {
       return Left(DatabaseFailure('Failed to save endurance session: $e', 'save_endurance_session_failed'));
     }
   }

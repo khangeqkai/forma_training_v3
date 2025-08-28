@@ -13,9 +13,6 @@ class ChartPerformanceMonitor {
   DateTime? _lastSummaryLogTime;
   
   // Summary tracking for 10-second intervals
-  int _summaryUpdateCount = 0;
-  int _summaryDataChangeCount = 0;
-  int _summarySkippedCount = 0;
   
   /// Default constructor
   ChartPerformanceMonitor();
@@ -62,11 +59,8 @@ class ChartPerformanceMonitor {
     if (!kDebugMode) return; // Only log in debug mode
 
     // Track summary data
-    _summaryUpdateCount++;
     if (metrics.shouldUpdate) {
-      _summaryDataChangeCount++;
     } else {
-      _summarySkippedCount++;
     }
 
     // Log summary every 10 seconds
@@ -74,22 +68,9 @@ class ChartPerformanceMonitor {
     _lastSummaryLogTime ??= now;
     
     if (now.difference(_lastSummaryLogTime!).inSeconds >= 10) {
-      final avgUpdateInterval = _summaryUpdateCount > 0 
-          ? 10000 / _summaryUpdateCount 
-          : 0.0;
       
-      debugPrint('📊 [RealTimeChart] 10s Summary - '
-          'Updates: $_summaryUpdateCount, '
-          'Chart changes: $_summaryDataChangeCount, '
-          'Skipped: $_summarySkippedCount, '
-          'Avg interval: ${avgUpdateInterval.toStringAsFixed(1)}ms, '
-          'Buffer: ${metrics.bufferLength}, '
-          'Last value: ${metrics.lastValue?.toStringAsFixed(2) ?? "N/A"}');
       
       // Reset summary counters
-      _summaryUpdateCount = 0;
-      _summaryDataChangeCount = 0;
-      _summarySkippedCount = 0;
       _lastSummaryLogTime = now;
     }
   }
@@ -140,9 +121,6 @@ class ChartPerformanceMonitor {
     _lastUpdateTime = null;
     _lastChartUpdateTime = null;
     _lastSummaryLogTime = null;
-    _summaryUpdateCount = 0;
-    _summaryDataChangeCount = 0;
-    _summarySkippedCount = 0;
   }
 
   /// Gets current update count

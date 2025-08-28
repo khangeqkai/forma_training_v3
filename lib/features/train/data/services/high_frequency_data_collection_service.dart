@@ -35,13 +35,11 @@ class HighFrequencyDataCollectionService {
       // TRANSITION: Effort → Rest  
       _isInEffortPeriod = false;
       _lastEffortEndTime = now;
-      debugPrint('📊 [Enhanced] Effort period ended, starting rest timer');
     }
     
     // Collect force data only during effort periods
     if (isValidEffort) {
       _samples.add((force, hand));
-      debugPrint('📊 [Enhanced] Collected ${force.toStringAsFixed(1)}kg (${hand.name}) - ${_samples.length} total samples');
       return true;
     }
     
@@ -52,7 +50,6 @@ class HighFrequencyDataCollectionService {
   void _handleRestToEffortTransition(DateTime now) {
     if (_lastEffortEndTime == null) {
       // First effort period of session - no rest to record
-      debugPrint('📊 [Enhanced] Starting first effort period');
       return;
     }
     
@@ -71,9 +68,7 @@ class HighFrequencyDataCollectionService {
       _samples.add((restSeconds.toDouble(), lastHand)); // Duration in seconds
       _samples.add((_restMarkerDelta, lastHand)); // Rest end marker
       
-      debugPrint('📊 [Enhanced] Recorded rest period: ${restSeconds}s (${_samples.length} samples)');
     } else {
-      debugPrint('📊 [Enhanced] Rest period too short (${restDuration.inMilliseconds}ms) - ignored');
     }
   }
   
@@ -116,7 +111,6 @@ class HighFrequencyDataCollectionService {
     _sessionStartTime = null;
     _isInEffortPeriod = false;
     _lastEffortEndTime = null;
-    debugPrint('🔄 [Enhanced] Service reset for new session with rest period tracking');
   }
   
   /// Get current statistics for debugging  

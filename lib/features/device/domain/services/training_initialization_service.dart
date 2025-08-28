@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../entities/training_session_entity.dart';
 import 'training_ble_manager.dart';
@@ -68,7 +67,6 @@ class TrainingInitializationService {
     // Initialize high-frequency data collection for max pull sessions
     if (trainingType == 'max_pull') {
       _hfDataService.reset();
-      debugPrint('🚀 [HFDataCollection] Initialized for max pull session');
     }
 
     // Enable auto-switching for max pull training
