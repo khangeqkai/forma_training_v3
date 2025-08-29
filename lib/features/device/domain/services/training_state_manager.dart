@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import 'training_data_handler.dart';
@@ -74,12 +75,17 @@ class TrainingStateManager {
     bool shouldSwitchHand = false;
     
     if (updatedSession != null) {
-      // Add to high-frequency data collection for max pull and endurance sessions
+      // Add to high-frequency data collection with event detection
       if (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance') {
-        _hfDataService.addDataPoint(
+        final eventsGenerated = _hfDataService.addDataPoint(
           updatedSession.currentValue, 
           currentState.selectedHand,
         );
+        
+        // Log event generation for debugging
+        if (eventsGenerated > 0) {
+          debugPrint('🎯 [TrainingStateManager] Generated $eventsGenerated events for sample');
+        }
       }
       
       // Check if gesture events were added to the session

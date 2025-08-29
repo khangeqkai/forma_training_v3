@@ -93,7 +93,7 @@ class TrainingModeController extends _$TrainingModeController {
     }
   }
 
-  /// Start training mode
+  /// Start training mode with event-based compression
   Future<void> startTrainingMode(String deviceId, {String trainingType = ''}) async {
     if (state.isTrainingActive || state.isStarting) {
       return;
@@ -244,7 +244,14 @@ class TrainingModeController extends _$TrainingModeController {
     // Update the selected hand in state
     state = state.copyWith(selectedHand: newHand);
 
+    // Record hand switch event for high-frequency data collection
+    if (state.isTrainingActive && 
+        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
+      _hfDataService.processHandChange(newHand);
+    }
+
     // Log the hand switch for debugging
+    debugPrint('🔄 [TrainingModeController] Automatic hand switch: ${currentHand.name} → ${newHand.name}');
   }
 
 
@@ -273,6 +280,13 @@ class TrainingModeController extends _$TrainingModeController {
   /// Select which hand for max pull tracking
   void selectHand(HandSelection hand) {
     state = state.copyWith(selectedHand: hand);
+    
+    // Record hand switch event for max pull and endurance sessions
+    if (state.isTrainingActive && 
+        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
+      _hfDataService.processHandChange(hand);
+      debugPrint('🤲 [TrainingModeController] Manual hand switch to ${hand.name}');
+    }
   }
 
   /// Update max values for specific hand
@@ -508,6 +522,38 @@ class TrainingModeController extends _$TrainingModeController {
       currentSession: currentSession,
       ref: ref,
     );
+  }
+
+  /// Initialize event-based compression for training session
+  void initializeEventBasedCompression(String trainingMode) {
+    _hfDataService.initialize(trainingMode: trainingMode);
+    debugPrint('🎯 [TrainingModeController] Event-based compression initialized for $trainingMode');
+  }
+
+  /// Process manual rest start/end with event recording
+  void processManualRest({required bool isStartingRest}) {
+    if (state.isTrainingActive && 
+        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
+      _hfDataService.processManualRest(isStartingRest: isStartingRest);
+    }
+  }
+
+  /// Process BLE connection changes with event recording
+  void processBleConnectionChange(bool isConnected) {
+    if (state.isTrainingActive && 
+        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
+      _hfDataService.processBleConnectionChange(isConnected);
+    }
+  }
+
+  /// Get high-frequency data service statistics for debugging
+  Map<String, dynamic> getHfDataStatistics() {
+    return _hfDataService.getStatistics();
+  }
+
+  /// Get compression preview without actually compressing
+  Map<String, dynamic> getCompressionPreview() {
+    return _hfDataService.previewCompressionStats();
   }
 
 }
