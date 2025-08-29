@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../domain/entities/training_event_entity.dart';
-import '../../domain/entities/event_based_training_timeline_entity.dart';
 import '../../domain/services/event_detection_service.dart';
 import '../../domain/services/event_based_compression_service.dart';
 
@@ -134,6 +133,12 @@ class HighFrequencyDataCollectionService {
   
   /// Process data point for standard modes (collect all data)
   int _processStandardDataPoint(double force, HandSelection hand, DateTime timestamp) {
+    // Skip temporal data collection for endurance mode
+    if (_trainingMode == 'endurance') {
+      debugPrint('⏭️ [HFDataService] Skipping temporal data collection for endurance mode');
+      return 0;
+    }
+    
     // Process through event detection
     final detectedEvents = _eventDetection.processForceData(
       force: force,
@@ -159,9 +164,9 @@ class HighFrequencyDataCollectionService {
     return detectedEvents.length;
   }
   
-  /// Handle manual hand selection changes
+  /// Handle manual hand selection changes (max pull mode only)
   void processHandChange(HandSelection newHand) {
-    if (!_isInitialized) return;
+    if (!_isInitialized || _trainingMode != 'max_pull') return;
     
     final handChangeEvents = _eventDetection.processHandChange(
       newHand: newHand,
@@ -175,9 +180,9 @@ class HighFrequencyDataCollectionService {
     }
   }
   
-  /// Handle manual rest start/end
+  /// Handle manual rest start/end (max pull mode only)
   void processManualRest({required bool isStartingRest}) {
-    if (!_isInitialized) return;
+    if (!_isInitialized || _trainingMode != 'max_pull') return;
     
     final restEvents = _eventDetection.processManualRest(
       isStartingRest: isStartingRest,
@@ -192,9 +197,9 @@ class HighFrequencyDataCollectionService {
     }
   }
   
-  /// Handle app lifecycle changes
+  /// Handle app lifecycle changes (max pull mode only)
   void processAppLifecycleChange(String lifecycleState) {
-    if (!_isInitialized) return;
+    if (!_isInitialized || _trainingMode != 'max_pull') return;
     
     final lifecycleEvents = _eventDetection.processAppLifecycleChange(
       lifecycleState: lifecycleState,
@@ -252,16 +257,6 @@ class HighFrequencyDataCollectionService {
     }
   }
   
-  /// Decompress temporal data blob for enhanced analytics
-  static Future<EventBasedTrainingTimeline?> decompressTemporalData(
-    Uint8List? blob,
-    DateTime sessionStart,
-  ) async {
-    return await EventBasedCompressionService.decompress(
-      compressedData: blob,
-      sessionStartTime: sessionStart,
-    );
-  }
   
   /// Reset the service for a new session
   void reset() {
