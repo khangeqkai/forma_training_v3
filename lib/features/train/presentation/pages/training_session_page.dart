@@ -9,6 +9,7 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+import '../providers/endurance_session_providers.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
@@ -192,9 +193,26 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   /// Check if force is over 5kg (actively pulling)
   bool _isForceHigh() {
+    // During endurance rest periods, ignore BLE data completely
+    if (widget.trainingType == 'endurance') {
+      final isCountdownVisible = ref.read(enduranceCountdownVisibilityProvider);
+      if (isCountdownVisible) {
+        return false; // Never consider force high during rest periods
+      }
+    }
+    
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
     return currentValue > 5.0;
+  }
+
+  /// Check if we should hide the chart during endurance rest periods (RH/LH IN X)
+  bool _shouldHideChartDuringRest() {
+    if (widget.trainingType != 'endurance') return false;
+    
+    // Use provider to track countdown visibility
+    final isCountdownVisible = ref.watch(enduranceCountdownVisibilityProvider);
+    return isCountdownVisible;
   }
 
   /// Determine if skip button should be disabled based on current endurance state
@@ -518,11 +536,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
     return Stack(
       children: [
-        // Chart takes full available space (disable chart's training display for endurance)
+        // Chart takes full available space (freeze BLE data during RH/LH IN X periods)
         Padding(
           padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: const CentralizedRealTimeForceChart(
+          child: CentralizedRealTimeForceChart(
             showTrainingDisplay: false, // Disable chart's PULL display for endurance
+            freezeBleData: _shouldHideChartDuringRest(), // Freeze BLE data during rest periods
           ),
         ),
         // Title overlay

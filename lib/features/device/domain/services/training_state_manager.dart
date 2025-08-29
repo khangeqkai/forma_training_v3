@@ -16,6 +16,7 @@ class TrainingStateData {
   final bool hallTriggered;
   final bool isAutoSwitchingEnabled;
   final List<double> recentDataBuffer;
+  final bool ignoreForceData;
 
   const TrainingStateData({
     required this.currentSession,
@@ -29,6 +30,7 @@ class TrainingStateData {
     required this.hallTriggered,
     required this.isAutoSwitchingEnabled,
     required this.recentDataBuffer,
+    required this.ignoreForceData,
   });
 }
 
@@ -67,6 +69,7 @@ class TrainingStateManager {
       currentState.isTrainingActive,
       currentState.lastGestureState,
       currentState.selectedHand,
+      ignoreForceData: currentState.ignoreForceData,
     );
 
     if (result == null) return null;

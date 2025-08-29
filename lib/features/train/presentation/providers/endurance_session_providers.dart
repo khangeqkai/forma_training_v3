@@ -8,6 +8,23 @@ import '../../data/datasources/endurance_session_remote_datasource.dart';
 
 part 'endurance_session_providers.g.dart';
 
+// Simple notifier to track when we're in "LH IN X" / "RH IN X" countdown
+@riverpod
+class EnduranceCountdownVisibility extends _$EnduranceCountdownVisibility {
+  @override
+  bool build() {
+    return false; // false = show chart, true = hide chart during countdown
+  }
+  
+  void showCountdown() {
+    state = true; // Hide chart during "LH IN X" / "RH IN X" 
+  }
+  
+  void hideCountdown() {
+    state = false; // Show chart normally
+  }
+}
+
 // Data sources
 @riverpod
 EnduranceSessionLocalDataSource enduranceSessionLocalDataSource(Ref ref) {

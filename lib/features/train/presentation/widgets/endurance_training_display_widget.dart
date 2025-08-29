@@ -7,6 +7,7 @@ import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/services/endurance_target_calculation_service.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
+import '../providers/endurance_session_providers.dart';
 import '../services/endurance_animation_service.dart';
 import '../utils/endurance_display_utils.dart';
 import 'training_display_widget.dart';
@@ -47,6 +48,7 @@ class _EnduranceTrainingDisplayWidgetState
   bool _isShowingDown = false;
   bool _isInRestPhase = false;
   bool _shouldShowInitialPull = false;
+  bool _isPostRestDown = false; // Flag to track if DOWN is due to force after rest
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
@@ -80,7 +82,13 @@ class _EnduranceTrainingDisplayWidgetState
     
     // Handle "DOWN" state cleanup - when user releases below 1kg
     if (_isShowingDown && currentValue < 1.0) {
-      _completeHoldSequence();
+      if (_isPostRestDown) {
+        // This is a post-rest DOWN - just transition to PULL without completing rep
+        _transitionToNextPull();
+      } else {
+        // This is a successful hold DOWN - complete the rep
+        _completeHoldSequence();
+      }
       return;
     }
     
@@ -266,6 +274,7 @@ class _EnduranceTrainingDisplayWidgetState
     setState(() {
       _isInHoldPhase = false;
       _isShowingDown = false;
+      _isPostRestDown = false; // Reset post-rest flag
       _remainingHoldTime = 0;
     });
     
@@ -291,9 +300,32 @@ class _EnduranceTrainingDisplayWidgetState
     });
   }
 
+  void _transitionToNextPull() {
+    final wasRestBetweenSets = _currentRestType == RestType.betweenSets;
+    
+    setState(() {
+      _isShowingDown = false;
+      _isPostRestDown = false;
+      _isInHoldPhase = false;
+      _remainingHoldTime = 0;
+      _currentRestType = RestType.none; // Reset rest type
+      _shouldShowInitialPull = true; // Show PULL state
+    });
+    
+    // Hide all gradients to show normal red training gradient from MainNavigationPage
+    Future(() {
+      if (mounted) {
+        ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+        // Always hide rest gradient to ensure clean transition to red training background
+        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+      }
+    });
+  }
+
   void _completeHoldSequence() {
     setState(() {
       _isShowingDown = false;
+      _isPostRestDown = false; // Reset flag
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
     });
@@ -344,12 +376,16 @@ class _EnduranceTrainingDisplayWidgetState
       // CRITICAL: Reset ALL hold-related state before starting rest
       _isInHoldPhase = false;
       _isShowingDown = false;
+      _isPostRestDown = false; // Reset post-rest flag
       _remainingHoldTime = 0;
       // Start rest state
       _isInRestPhase = true;
       _currentRestType = RestType.betweenReps;
       _remainingRestTime = selectedProfile.restDurationSeconds;
     });
+    
+    // HIDE CHART: Signal that we're showing "LH IN X" / "RH IN X" countdown
+    ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
     
     _animationService.startRestTimer(
       duration: selectedProfile.restDurationSeconds,
@@ -383,12 +419,16 @@ class _EnduranceTrainingDisplayWidgetState
       // CRITICAL: Reset ALL hold-related state before starting rest
       _isInHoldPhase = false;
       _isShowingDown = false;
+      _isPostRestDown = false; // Reset post-rest flag
       _remainingHoldTime = 0;
       // Start rest state
       _isInRestPhase = true;
       _currentRestType = RestType.betweenSets;
       _remainingRestTime = selectedProfile.restBetweenSetsSeconds;
     });
+    
+    // HIDE CHART: Signal that we're showing rest between sets countdown (same as rest between reps)
+    ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
     
     // Show rest gradient background
     Future(() {
@@ -412,28 +452,64 @@ class _EnduranceTrainingDisplayWidgetState
   }
 
   void _stopRestTimer() {
-    setState(() {
-      // CRITICAL: Completely reset ALL state when rest ends
-      _isInRestPhase = false;
-      _remainingRestTime = 0;
-      _currentRestType = RestType.none;
-      _isInHoldPhase = false;
-      _isShowingDown = false;
-      _remainingHoldTime = 0;
-      _shouldShowInitialPull = true;
-    });
+    // SHOW CHART: Rest timer ended, show chart normally
+    ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
     
-    // Hide rest gradient background
-    Future(() {
-      if (mounted) {
-        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
-        
-        // SMART: If user is already in target zone when rest ends, start hold timer immediately
-        if (widget.hasReachedThreshold && _isCurrentValueInTargetZone()) {
-          _checkAndStartHoldTimer();
+    final currentValue = widget.currentValue ?? 0.0;
+    
+    // Check if user is generating force after rest period ends
+    if (currentValue > 5.0) {
+      // User is still pulling - show DOWN with gradient background
+      setState(() {
+        _isInRestPhase = false;
+        _remainingRestTime = 0;
+        _currentRestType = RestType.none;
+        _isInHoldPhase = false;
+        _isShowingDown = true; // Show DOWN state
+        _isPostRestDown = true; // Mark as post-rest DOWN
+        _remainingHoldTime = 0;
+        _shouldShowInitialPull = false; // Don't show PULL since showing DOWN
+      });
+      
+      // Show appropriate gradient for DOWN state based on context
+      Future(() {
+        if (mounted) {
+          if (_currentRestType == RestType.betweenSets) {
+            // Keep rest gradient (blue) for DOWN during rest between sets
+            // This indicates user shouldn't be pulling during rest
+            // Rest gradient is already showing, so no need to change it
+          } else {
+            // Show success gradient (green) for DOWN after rest between reps
+            ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
+          }
         }
-      }
-    });
+      });
+    } else {
+      // User is not pulling - show normal PULL state
+      setState(() {
+        // CRITICAL: Completely reset ALL state when rest ends
+        _isInRestPhase = false;
+        _remainingRestTime = 0;
+        _currentRestType = RestType.none;
+        _isInHoldPhase = false;
+        _isShowingDown = false;
+        _isPostRestDown = false; // Reset post-rest flag
+        _remainingHoldTime = 0;
+        _shouldShowInitialPull = true; // Show PULL RH/LH
+      });
+      
+      // Hide rest gradient background
+      Future(() {
+        if (mounted) {
+          ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+          
+          // SMART: If user is already in target zone when rest ends, start hold timer immediately
+          if (widget.hasReachedThreshold && _isCurrentValueInTargetZone()) {
+            _checkAndStartHoldTimer();
+          }
+        }
+      });
+    }
   }
 
 

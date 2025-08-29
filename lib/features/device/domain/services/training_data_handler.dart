@@ -26,8 +26,9 @@ class TrainingDataHandler {
     TrainingSessionEntity? currentSession,
     bool isTrainingActive,
     int lastGestureState,
-    HandSelection selectedHand,
-  ) {
+    HandSelection selectedHand, {
+    bool ignoreForceData = false,
+  }) {
 
 
     final processedData =
@@ -99,6 +100,7 @@ class TrainingDataHandler {
           leftVoltage,
           rightVoltage,
           hallTriggered,
+          ignoreForceData: ignoreForceData,
         );
         return (updatedSession, hallSensorState);
       }
@@ -120,12 +122,13 @@ class TrainingDataHandler {
     HandSelection selectedHand,
     double leftVoltage,
     double rightVoltage,
-    bool hallTriggered,
-  ) {
+    bool hallTriggered, {
+    bool ignoreForceData = false,
+  }) {
     final timestamp = DateTime.now();
     
-    // Effort calculation logic - only count if selected hand is not none
-    if (selectedHand != HandSelection.none) {
+    // Effort calculation logic - only count if selected hand is not none AND not ignoring force data
+    if (selectedHand != HandSelection.none && !ignoreForceData) {
       _currentIntervalStart ??= timestamp;
       
       // Add current reading to the interval's accumulator

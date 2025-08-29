@@ -14,6 +14,7 @@ import '../../domain/services/training_lifecycle_service.dart';
 import '../../domain/services/endurance_operations_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
+import '../../../train/presentation/providers/endurance_session_providers.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -186,6 +187,10 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
+    // Check if we should ignore force data during endurance rest periods
+    final shouldIgnoreForceData = state.trainingType == 'endurance' && 
+        ref.read(enduranceCountdownVisibilityProvider);
+    
     final stateData = TrainingStateData(
       currentSession: state.currentSession,
       isTrainingActive: state.isTrainingActive,
@@ -198,6 +203,7 @@ class TrainingModeController extends _$TrainingModeController {
       hallTriggered: state.hallTriggered,
       isAutoSwitchingEnabled: state.isAutoSwitchingEnabled,
       recentDataBuffer: state.recentDataBuffer,
+      ignoreForceData: shouldIgnoreForceData,
     );
     
     final result = _stateManager.handleTrainingData(
