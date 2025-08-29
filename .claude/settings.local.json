@@ -102,7 +102,8 @@
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/device/domain/services/endurance_session_service.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/ lib/features/device/domain/services/endurance_session_service.dart\")",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/train/domain/services/climbing_grade_session_service.dart\")",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/data/datasources/climbing_grade_datasource.dart\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze lib/features/profile/data/datasources/climbing_grade_datasource.dart\")",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"find lib/features/train/data/services/high_frequency_data_collection_service.dart -exec wc -l {} \\;\")"
     ],
     "deny": []
   }
