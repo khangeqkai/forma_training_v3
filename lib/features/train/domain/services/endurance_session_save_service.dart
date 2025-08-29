@@ -8,7 +8,6 @@ import '../entities/endurance_session_entity.dart';
 import '../repositories/endurance_session_repository.dart';
 import '../../presentation/controllers/endurance_profile_controller.dart';
 import '../../presentation/providers/max_pull_session_providers.dart';
-import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
@@ -197,15 +196,9 @@ class EnduranceSessionSaveService {
         }
       }
 
-      // Get compressed temporal data from high-frequency data service
-      Uint8List? temporalDataBlob;
-      try {
-        // Get temporal data from training mode controller
-        final trainingController = ref.read(trainingModeControllerProvider.notifier);
-        temporalDataBlob = await trainingController.getTemporalDataBlob();
-      } catch (e) {
-        temporalDataBlob = null;
-      }
+      // Temporal data collection disabled for endurance sessions
+      // Only max pull sessions collect temporal data
+      const Uint8List? temporalDataBlob = null;
 
       // Create endurance session entity
       final enduranceSession = EnduranceSessionEntity(
