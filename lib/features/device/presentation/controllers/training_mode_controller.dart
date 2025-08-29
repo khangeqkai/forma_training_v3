@@ -365,8 +365,9 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Get compressed temporal data for training sessions
   Future<Uint8List?> getTemporalDataBlob() async {
-    // Collect temporal data for both max_pull and endurance sessions
-    if (state.trainingType != 'max_pull' && state.trainingType != 'endurance') {
+    // Only collect temporal data for max_pull sessions
+    // Endurance mode temporal data collection has been disabled
+    if (state.trainingType != 'max_pull') {
       return null;
     }
     
