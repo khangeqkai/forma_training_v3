@@ -130,10 +130,8 @@ class EnduranceRestStateWidget extends ConsumerWidget {
     final config = ref.watch(trainingDisplayConfigProvider('endurance'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
     
-    // Use blue color for rest between sets, orange for rest between reps
-    final barColor = isRestBetweenSets 
-        ? AppColors.enduranceRestBlue  // Blue for rest between sets
-        : AppColors.enduranceWarning;  // Orange for rest between reps
+    // Use blue color for both rest between sets and rest between reps (LH/RH countdown)
+    final barColor = AppColors.enduranceRestBlue;  // Blue for all rest periods
     
     return Positioned(
       top: EnduranceWidgetUtils.getTopPosition(context),
@@ -190,7 +188,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
+                          color: Theme.of(context).colorScheme.primary,  // White text for all rest periods
                           fontWeight: FontWeight.bold,
                           fontSize: TrainingDisplayConstants.enduranceFontSize * ResponsiveUtils.responsiveFontScale(context),
                         ),

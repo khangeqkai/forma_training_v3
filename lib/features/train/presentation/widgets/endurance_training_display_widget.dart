@@ -387,6 +387,13 @@ class _EnduranceTrainingDisplayWidgetState
     // HIDE CHART: Signal that we're showing "LH IN X" / "RH IN X" countdown
     ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
     
+    // Show rest gradient background (same blue as rest between sets)
+    Future(() {
+      if (mounted) {
+        ref.read(restGradientNotifierProvider.notifier).showRestGradient();
+      }
+    });
+    
     _animationService.startRestTimer(
       duration: selectedProfile.restDurationSeconds,
       vsync: this,
