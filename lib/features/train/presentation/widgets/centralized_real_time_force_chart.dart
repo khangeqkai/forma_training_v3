@@ -23,10 +23,12 @@ import '../../../device/domain/entities/training_session_entity.dart';
 /// Real-time force chart using the centralized training display system
 class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
   final bool showTrainingDisplay;
+  final bool freezeBleData; // Hide live BLE data updates but keep zones
   
   const CentralizedRealTimeForceChart({
     super.key,
     this.showTrainingDisplay = true,
+    this.freezeBleData = false,
   });
 
   @override
@@ -79,6 +81,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
 
   void _updateChartData() {
     final trainingState = ref.read(trainingModeControllerProvider);
+
+    // Don't update chart data when BLE data is frozen (during RH/LH IN X periods)
+    if (widget.freezeBleData) {
+      return;
+    }
 
     // Create parameters for chart processing
     final params = ChartProcessingParams(
@@ -206,10 +213,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             hasReachedThreshold: _hasReachedThreshold,
           ),
 
-        // Add value label next to the dot for endurance mode
+        // Add value label next to the dot for endurance mode - hide when BLE data is frozen
         if (trainingState.trainingType == 'endurance' && 
             trainingState.isTrainingActive && 
-            trainingState.currentSession?.currentValue != null)
+            trainingState.currentSession?.currentValue != null &&
+            !widget.freezeBleData)
           _buildDotValueLabel(context, trainingState, chartTopPadding),
       ],
     );
@@ -269,31 +277,33 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         show: false, // Remove chart border/outline
       ),
       lineBarsData: [
-        // Main force line
-        LineChartBarData(
-          spots: _chartData,
-          isCurved: true,
-          curveSmoothness: 0.65, // Increased from 0.4 for smoother curves
-          preventCurveOverShooting: true, // Prevent curve from going above/below actual data points
-          color: Theme.of(context).colorScheme.primary,
-          barWidth: TrainingDisplayConstants.chartLineWidth,
-          dotData: const FlDotData(show: false),
-          belowBarData: BarAreaData(
-            show: true,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.chartGradientStartAlpha),
-                Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.chartGradientEndAlpha),
-              ],
+        // Main force line - hide when BLE data is frozen
+        if (!widget.freezeBleData)
+          LineChartBarData(
+            spots: _chartData,
+            isCurved: true,
+            curveSmoothness: 0.65, // Increased from 0.4 for smoother curves
+            preventCurveOverShooting: true, // Prevent curve from going above/below actual data points
+            color: Theme.of(context).colorScheme.primary,
+            barWidth: TrainingDisplayConstants.chartLineWidth,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.chartGradientStartAlpha),
+                  Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.chartGradientEndAlpha),
+                ],
+              ),
             ),
           ),
-        ),
-        // Add current value dot for endurance mode
+        // Add current value dot for endurance mode - hide when BLE data is frozen
         if (trainingState.trainingType == 'endurance' && 
             trainingState.isTrainingActive && 
-            trainingState.currentSession?.currentValue != null)
+            trainingState.currentSession?.currentValue != null &&
+            !widget.freezeBleData)
           LineChartBarData(
             spots: [
               FlSpot(59.0, trainingState.currentSession?.currentValue ?? 0.0), // Far right position
