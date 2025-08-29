@@ -15,36 +15,46 @@ class TemporalDataVisualizationService {
 
     try {
       // Decompress the temporal data
-      final dataPoints = await HighFrequencyDataCollectionService.decompressTemporalData(
+      final timeline = await HighFrequencyDataCollectionService.decompressTemporalData(
         temporalDataBlob,
         sessionStartTime,
       );
 
-      if (dataPoints.isEmpty) {
+      if (timeline == null || timeline.timelinePoints.isEmpty) {
         return TemporalDataAnalysis.empty();
       }
 
-      // Separate left and right hand data
+      // Separate left and right hand data from timeline points
       final leftHandData = <TemporalDataPoint>[];
       final rightHandData = <TemporalDataPoint>[];
 
-      for (final (timestamp, hand, force) in dataPoints) {
+      for (final point in timeline.timelinePoints) {
+        // Determine hand selection from events at this point
+        HandSelection currentHand = HandSelection.none;
+        for (final event in point.events) {
+          if (event.eventId == 8 && event.payload != null) { // HAND_SWITCH
+            currentHand = event.payload == 0 ? HandSelection.left : 
+                         event.payload == 1 ? HandSelection.right : 
+                         HandSelection.none;
+          }
+        }
+        
         final dataPoint = TemporalDataPoint(
-          timestamp: timestamp,
-          force: double.parse(force.toStringAsFixed(1)), // Ensure 1 decimal place precision
-          hand: hand,
+          timestamp: point.timestamp,
+          force: double.parse(point.force.toStringAsFixed(1)), // Ensure 1 decimal place precision
+          hand: currentHand,
         );
 
-        if (hand == HandSelection.left) {
+        if (currentHand == HandSelection.left) {
           leftHandData.add(dataPoint);
-        } else if (hand == HandSelection.right) {
+        } else if (currentHand == HandSelection.right) {
           rightHandData.add(dataPoint);
         }
       }
 
       // Calculate statistics
-      final totalDataPoints = dataPoints.length;
-      final sessionDuration = dataPoints.last.$1.difference(dataPoints.first.$1);
+      final totalDataPoints = timeline.timelinePoints.length;
+      final sessionDuration = timeline.sessionDuration;
       
       final leftStats = _calculateHandStatistics(leftHandData);
       final rightStats = _calculateHandStatistics(rightHandData);

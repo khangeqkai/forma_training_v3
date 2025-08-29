@@ -67,6 +67,7 @@ class TrainingInitializationService {
     // Initialize high-frequency data collection for max pull sessions
     if (trainingType == 'max_pull') {
       _hfDataService.reset();
+      _hfDataService.initialize(trainingMode: trainingType);
     }
 
     // Enable auto-switching for max pull training

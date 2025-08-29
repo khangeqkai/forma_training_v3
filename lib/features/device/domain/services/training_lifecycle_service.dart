@@ -79,6 +79,7 @@ class TrainingLifecycleService {
     // Initialize high-frequency data collection for max pull and endurance sessions
     if (trainingType == 'max_pull' || trainingType == 'endurance') {
       _hfDataService.reset();
+      _hfDataService.initialize(trainingMode: trainingType);
     }
 
     // Enable auto-switching for max pull training

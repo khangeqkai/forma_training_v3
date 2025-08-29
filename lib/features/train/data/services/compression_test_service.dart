@@ -174,12 +174,11 @@ class CompressionTestService {
     // Generate test session
     final testData = generateTestData(sampleCount: 300, sideChanges: 3);
     
-    // Add data points to service
-    int addedCount = 0;
+    // Add data points to service and count events generated
+    int totalEventsGenerated = 0;
     for (final sample in testData) {
-      if (service.addDataPoint(sample.$1, sample.$2)) {
-        addedCount++;
-      }
+      final eventsGenerated = service.addDataPoint(sample.$1, sample.$2);
+      totalEventsGenerated += eventsGenerated;
     }
     
     // Get compression preview
@@ -194,7 +193,7 @@ class CompressionTestService {
     
     return {
       'testDataCount': testData.length,
-      'addedCount': addedCount,
+      'totalEventsGenerated': totalEventsGenerated,
       'compressedSize': compressed?.length ?? 0,
       'previewStats': previewStats,
       'serviceStats': stats,
