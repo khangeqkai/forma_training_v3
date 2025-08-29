@@ -55,11 +55,28 @@ class EnduranceDisplayUtils {
     
     return maxPullStatsAsync.when(
       data: (maxPullStats) {
-        // Calculate target zone for the actual current set
+        // For both-hand mode, use the specific hand for zone calculation
+        TargetHands specificHandForZone;
+        switch (selectedProfile.targetHands) {
+          case TargetHands.left:
+          case TargetHands.right:
+            specificHandForZone = selectedProfile.targetHands;
+            break;
+          case TargetHands.both:
+            // Use currently selected hand to get hand-specific zone
+            final selectedHand = trainingState.selectedHand;
+            specificHandForZone = selectedHand == HandSelection.left 
+                ? TargetHands.left 
+                : TargetHands.right;
+            break;
+        }
+        
+        // Calculate target zone for the actual current set with hand-specific calculation
         final targetZone = targetCalculationService.calculateTargetZone(
           profile: selectedProfile,
           currentSet: currentSet,
           maxPullStats: maxPullStats,
+          specificHand: specificHandForZone,
         );
         
         if (targetZone == null) {

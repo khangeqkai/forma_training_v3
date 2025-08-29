@@ -48,7 +48,8 @@ class EnduranceTargetCalculationService {
       case TargetHands.right:
         return stats.rightHandMax;
       case TargetHands.both:
-        // For both hands, use the weaker hand as the limiting factor
+        // For both hands mode called directly, use the weaker hand as the limiting factor
+        // This case should rarely be hit now that we pass specific hands for zone calculations
         if (stats.leftHandMax != null && stats.rightHandMax != null) {
           return stats.leftHandMax! < stats.rightHandMax! 
               ? stats.leftHandMax! 

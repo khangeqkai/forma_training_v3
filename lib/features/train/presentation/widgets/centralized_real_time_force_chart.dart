@@ -389,11 +389,27 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       error: (_, __) => MaxPullDataService.getDefaultStatistics(),
     );
     
+    // For both-hand mode, use the currently selected hand for zone calculation
+    TargetHands specificHandForZone;
+    switch (selectedProfile.targetHands) {
+      case TargetHands.left:
+      case TargetHands.right:
+        specificHandForZone = selectedProfile.targetHands;
+        break;
+      case TargetHands.both:
+        // Use currently selected hand to get hand-specific zone
+        final selectedHand = trainingState.selectedHand;
+        specificHandForZone = selectedHand == HandSelection.left 
+            ? TargetHands.left 
+            : TargetHands.right;
+        break;
+    }
+    
     final targetZone = _enduranceTargetService.calculateTargetZone(
       profile: selectedProfile,
       currentSet: currentSet,
       maxPullStats: maxPullStats,
-      specificHand: selectedProfile.targetHands, // Use profile's target hands
+      specificHand: specificHandForZone, // Use hand-specific calculation
     );
     
     if (targetZone == null) {
