@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
-import 'high_frequency_data_collection_service.dart';
+import '../../domain/services/event_based_compression_service.dart';
 
 /// Service for visualizing temporal data from max pull sessions
 class TemporalDataVisualizationService {
@@ -14,10 +14,10 @@ class TemporalDataVisualizationService {
     }
 
     try {
-      // Decompress the temporal data
-      final timeline = await HighFrequencyDataCollectionService.decompressTemporalData(
-        temporalDataBlob,
-        sessionStartTime,
+      // Decompress the temporal data directly via compression service
+      final timeline = await EventBasedCompressionService.decompress(
+        compressedData: temporalDataBlob,
+        sessionStartTime: sessionStartTime,
       );
 
       if (timeline == null || timeline.timelinePoints.isEmpty) {
