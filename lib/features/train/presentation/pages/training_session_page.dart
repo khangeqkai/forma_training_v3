@@ -234,9 +234,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             ),
           ),
         ).then((_) async {
-          // When returning from save page, resume training if still active
-          if (mounted && _trainingStarted) {
-            await _resumeTrainingFromNavigation();
+          // When returning from save page, check if training mode is still active
+          // If not, it means user saved/discarded the session, so exit training
+          if (mounted) {
+            final trainingState = ref.read(trainingModeControllerProvider);
+            if (!trainingState.isTrainingActive || trainingState.enduranceTrainingCompleted) {
+              // Training was stopped/completed, exit to previous page
+              Navigator.of(context).pop();
+            } else if (_trainingStarted) {
+              // Training is still active, resume it
+              await _resumeTrainingFromNavigation();
+            }
           }
         });
       }
@@ -293,12 +301,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     ),
                   ),
                 ).then((_) async {
-                  // When returning from save page, check if we need to resume or pop
-                  if (mounted && _trainingStarted && !ref.read(trainingModeControllerProvider).enduranceTrainingCompleted) {
-                    await _resumeTrainingFromNavigation();
-                  } else if (mounted) {
-                    // If training was completed and saved, pop back
-                    navigator.pop();
+                  // When returning from save page after completion, check if training was saved/discarded
+                  if (mounted) {
+                    final trainingState = ref.read(trainingModeControllerProvider);
+                    if (!trainingState.isTrainingActive) {
+                      // Training was stopped/saved, exit to previous page
+                      navigator.pop();
+                    }
+                    // No need to resume training after completion - it's already done
                   }
                 });
               }
