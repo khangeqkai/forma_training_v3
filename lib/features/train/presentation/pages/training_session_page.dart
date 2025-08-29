@@ -190,11 +190,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
   }
 
+  /// Check if force is over 5kg (actively pulling)
+  bool _isForceHigh() {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
+    return currentValue > 5.0;
+  }
+
   /// Determine if skip button should be disabled based on current endurance state
   bool _isSkipButtonDisabled() {
-    // Allow skip during all states - including rest periods
-    // Users should be able to skip rest between sets or skip reps during rest between reps
-    return false; // Always allow skip - context-sensitive behavior handled by UI
+    return _isForceHigh(); // Disable when force is high
   }
 
   Future<void> _handleBackNavigation() async {
@@ -423,16 +428,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   ),
                   // Standardized back button
                   StandardizedBackButton(
-                    onPressed: _handleBackNavigation,
+                    onPressed: _isForceHigh() ? null : _handleBackNavigation,
                     iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
                   ),
                   // Skip rep button for endurance mode only - available during most states
-                  if (widget.trainingType == 'endurance' && _hasReachedThreshold && !_isSkipButtonDisabled())
+                  if (widget.trainingType == 'endurance' && _hasReachedThreshold)
                     Consumer(
                       builder: (context, ref, child) {
                         final trainingState = ref.watch(trainingModeControllerProvider);
                         return StandardizedSkipRepButton(
-                          onPressed: trainingState.isSkipInProgress ? null : () {
+                          onPressed: trainingState.isSkipInProgress || _isSkipButtonDisabled() ? null : () {
                             ref.read(trainingModeControllerProvider.notifier).skipEnduranceRep();
                           },
                           iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),

@@ -100,6 +100,7 @@ class StandardizedBackButton extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
     final sideSpacing = isSmallScreen ? 8.0 : 16.0;
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    final isDisabled = onPressed == null;
 
     // Match bottom navigation exact positioning
     // This creates a positioned widget at the bottom left, matching the nav bar Add button
@@ -110,14 +111,17 @@ class StandardizedBackButton extends StatelessWidget {
           (isSmallScreen
               ? 15.0
               : 15.0), // AppSpacing.sm + vertical center offset
-      child: CircularIconButton(
-        icon: icon,
-        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
-        iconColor: iconColor ?? Theme.of(context).colorScheme.onSurface,
-        backgroundColor:
-            backgroundColor ?? Theme.of(context).colorScheme.surface,
-        isSelected: false,
-        enableHapticFeedback: true,
+      child: Opacity(
+        opacity: isDisabled ? 0.5 : 1.0, // Blur effect when disabled
+        child: CircularIconButton(
+          icon: icon,
+          onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+          iconColor: iconColor ?? Theme.of(context).colorScheme.onSurface,
+          backgroundColor:
+              backgroundColor ?? Theme.of(context).colorScheme.surface,
+          isSelected: false,
+          enableHapticFeedback: !isDisabled,
+        ),
       ),
     );
   }
