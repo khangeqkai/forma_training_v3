@@ -69,10 +69,6 @@ extension EnduranceSessionEntityX on EnduranceSessionEntity {
     return Duration(seconds: totalRestTimeSeconds);
   }
 
-  /// Check if session has temporal data blob
-  bool get hasTemporalData {
-    return temporalDataBlob != null && temporalDataBlob!.isNotEmpty;
-  }
 
   /// Get completed reps for left hand from per-rep JSON
   int get leftCompletedReps {
