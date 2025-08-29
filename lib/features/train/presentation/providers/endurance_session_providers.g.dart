@@ -86,5 +86,22 @@ final enduranceSessionSaveServiceProvider =
 // ignore: unused_element
 typedef EnduranceSessionSaveServiceRef
     = AutoDisposeProviderRef<EnduranceSessionSaveService>;
+String _$enduranceCountdownVisibilityHash() =>
+    r'c047b2396c6f3a725f12a75b2603a608fc16ce53';
+
+/// See also [EnduranceCountdownVisibility].
+@ProviderFor(EnduranceCountdownVisibility)
+final enduranceCountdownVisibilityProvider =
+    AutoDisposeNotifierProvider<EnduranceCountdownVisibility, bool>.internal(
+  EnduranceCountdownVisibility.new,
+  name: r'enduranceCountdownVisibilityProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$enduranceCountdownVisibilityHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$EnduranceCountdownVisibility = AutoDisposeNotifier<bool>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

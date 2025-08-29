@@ -7,7 +7,7 @@ part of 'training_mode_controller.dart';
 // **************************************************************************
 
 String _$trainingModeControllerHash() =>
-    r'c0937b52a9443750afbdf2bf5b493cfcaf793272';
+    r'04a0f3d96fd8e81befcf2a628d6a26ad3b1ffaab';
 
 /// See also [TrainingModeController].
 @ProviderFor(TrainingModeController)
