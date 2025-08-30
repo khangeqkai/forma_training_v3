@@ -81,13 +81,13 @@ class HandSelectionWidget extends ConsumerWidget {
         if (isForceHigh && !isSelected) {
           // Show snackbar when trying to swap while force is above 5kg
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text(
+            const SnackBar(
+              content: Text(
                 'Drop to below 5kg',
                 style: TextStyle(color: Colors.black),
               ),
               backgroundColor: Colors.white,
-              duration: const Duration(seconds: 2),
+              duration: Duration(seconds: 2),
             ),
           );
           return;
