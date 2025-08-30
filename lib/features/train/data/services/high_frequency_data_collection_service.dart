@@ -3,6 +3,7 @@ import '../../../device/domain/entities/training_session_entity.dart';
 import '../../domain/entities/training_event_entity.dart';
 import '../../domain/services/event_detection_service.dart';
 import '../../domain/services/event_based_compression_service.dart';
+import '../../domain/services/rle_delta_compression_service.dart';
 
 /// Enhanced high-frequency data collection service with event-based compression
 /// Implements the comprehensive event-based dual-stream compression algorithm
@@ -102,7 +103,8 @@ class HighFrequencyDataCollectionService {
       debugPrint('⏸️ [HFDataService] Started rest (${force.toStringAsFixed(1)}kg)');
     }
     
-    // Only collect data when actively pulling
+    // For RLE+Delta compression, we need to collect ALL data points (including zeros)
+    // This allows the compression algorithm to efficiently store rest periods
     if (_isCurrentlyPulling) {
       // Process through event detection for pulling state events
       final stateEvents = _eventDetection.processForceData(
@@ -113,7 +115,7 @@ class HighFrequencyDataCollectionService {
       );
       detectedEvents.addAll(stateEvents);
       
-      // Store the force data
+      // Store the force data (active pulling)
       _forceData.add((force, hand));
       
       // Log data collection
@@ -123,6 +125,10 @@ class HighFrequencyDataCollectionService {
             .join(', ');
         debugPrint('📍 [HFDataService] Sample ${_forceData.length}: $eventNames');
       }
+    } else {
+      // Store zero/rest data for RLE compression
+      // Use HandSelection.none for rest periods
+      _forceData.add((0.0, HandSelection.none));
     }
     
     // Add all detected events
@@ -230,7 +236,8 @@ class HighFrequencyDataCollectionService {
     }
   }
   
-  /// Get final compressed data using event-based compression algorithm
+  /// Get final compressed data using RLE + Delta compression algorithm for max pull
+  /// Falls back to event-based compression for other training modes
   Future<Uint8List?> getFinalCompressedData() async {
     if (!_isInitialized || _forceData.isEmpty) {
       debugPrint('📦 [HFDataService] No data to compress');
@@ -238,21 +245,50 @@ class HighFrequencyDataCollectionService {
     }
     
     try {
-      // Use event-based dual-stream compression
-      final compressed = await EventBasedCompressionService.compress(
-        forceData: _forceData,
-        events: _events,
-      );
-      
-      if (compressed != null) {
-        final originalSizeEstimate = (_forceData.length * 8) + (_events.length * 12); // Rough estimate
-        debugPrint('🗜️ [HFDataService] Event-based compression: ${_forceData.length} samples + ${_events.length} events → ${compressed.length} bytes '
-            '(~${(100 * compressed.length / originalSizeEstimate).toStringAsFixed(1)}% ratio)');
+      // For max pull mode: Use the new RLE + Delta + Side Packing algorithm
+      // This provides better compression (3-7x) for typical max pull sessions
+      if (_trainingMode == 'max_pull') {
+        debugPrint('🚀 [HFDataService] Using RLE+Delta compression for max pull mode');
+        
+        // First analyze compression potential
+        final stats = RleDeltaCompressionService.analyzeCompressionPotential(
+          forceData: _forceData,
+        );
+        debugPrint('📊 [HFDataService] Compression analysis: ${stats['zeroPercentage']} zeros, '
+            '${stats['activeSamples']} active samples, ${stats['compressionFactor']} expected');
+        
+        // Compress using RLE + Delta algorithm
+        final compressed = await RleDeltaCompressionService.compress(
+          forceData: _forceData,
+        );
+        
+        if (compressed != null) {
+          final originalSize = _forceData.length * 3; // ~3 bytes per sample
+          debugPrint('🗜️ [HFDataService] RLE+Delta compression: ${_forceData.length} samples → ${compressed.length} bytes '
+              '(${(100 * compressed.length / originalSize).toStringAsFixed(1)}% ratio, '
+              '${(originalSize / compressed.length).toStringAsFixed(1)}x compression)');
+        }
+        
+        return compressed;
+      } else {
+        // For other modes: Use event-based dual-stream compression
+        debugPrint('📦 [HFDataService] Using event-based compression for $_trainingMode mode');
+        
+        final compressed = await EventBasedCompressionService.compress(
+          forceData: _forceData,
+          events: _events,
+        );
+        
+        if (compressed != null) {
+          final originalSizeEstimate = (_forceData.length * 8) + (_events.length * 12); // Rough estimate
+          debugPrint('🗜️ [HFDataService] Event-based compression: ${_forceData.length} samples + ${_events.length} events → ${compressed.length} bytes '
+              '(~${(100 * compressed.length / originalSizeEstimate).toStringAsFixed(1)}% ratio)');
+        }
+        
+        return compressed;
       }
-      
-      return compressed;
     } catch (e) {
-      debugPrint('❌ [HFDataService] Event-based compression failed: $e');
+      debugPrint('❌ [HFDataService] Compression failed: $e');
       return null;
     }
   }
