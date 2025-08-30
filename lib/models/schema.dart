@@ -67,7 +67,7 @@ Schema schema = const Schema(([
     Column.real('max_pull_right'),
     Column.real('workload_left'),
     Column.real('workload_right'),
-    Column.text('temporal_data_blob'),  // Gzipped Int16 array with encoded hand+force values (BYTEA in Supabase)
+    Column.text('temporal_data_blob'),  // RLE+Delta+Zstd compressed temporal data, Base64 encoded (BYTEA in Supabase)
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [
