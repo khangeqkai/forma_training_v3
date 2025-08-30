@@ -12,6 +12,7 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
+import '../../../device/presentation/controllers/training_mode_controller.dart';
 
 /// Service for saving endurance training sessions to the database
 class EnduranceSessionSaveService {
@@ -196,9 +197,19 @@ class EnduranceSessionSaveService {
         }
       }
 
-      // Temporal data collection disabled for endurance sessions
-      // Only max pull sessions collect temporal data
-      const Uint8List? temporalDataBlob = null;
+      // Get temporal data blob from training mode controller
+      // Endurance sessions now use dual-stream compression for temporal data
+      Uint8List? temporalDataBlob;
+      try {
+        final trainingModeController = ref.read(trainingModeControllerProvider.notifier);
+        temporalDataBlob = await trainingModeController.getTemporalDataBlob();
+        if (temporalDataBlob != null) {
+          debugPrint('📊 [EnduranceSessionSave] Temporal data collected: ${temporalDataBlob.length} bytes');
+        }
+      } catch (e) {
+        debugPrint('⚠️ [EnduranceSessionSave] Failed to get temporal data: $e');
+        temporalDataBlob = null;
+      }
 
       // Create endurance session entity
       final enduranceSession = EnduranceSessionEntity(

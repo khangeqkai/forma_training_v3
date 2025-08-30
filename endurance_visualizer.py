@@ -1,0 +1,1077 @@
+#!/usr/bin/env python3
+"""
+Endurance Training Temporal Data Visualizer
+Decompresses and visualizes dual-stream compressed endurance training data
+(Weight/Side data stream + Rep events stream)
+"""
+
+import sys
+import tkinter as tk
+from tkinter import ttk, scrolledtext, messagebox
+
+# Check for required modules
+missing_modules = []
+try:
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+except ImportError:
+    missing_modules.append("matplotlib")
+
+try:
+    import numpy as np
+except ImportError:
+    missing_modules.append("numpy") 
+
+try:
+    import zstandard as zstd
+except ImportError:
+    missing_modules.append("zstandard")
+
+if missing_modules:
+    print("❌ Missing required modules:")
+    for module in missing_modules:
+        print(f"   - {module}")
+    print("\n🔧 To install missing modules, run:")
+    print("   pip install matplotlib numpy zstandard")
+    input("\nPress Enter to exit...")
+    sys.exit(1)
+
+import base64
+import struct
+from datetime import datetime, timedelta
+import json
+from typing import List, Tuple, Dict, Optional
+from dataclasses import dataclass
+from enum import Enum
+
+
+class HandSelection(Enum):
+    LEFT = 0
+    RIGHT = 1
+    NONE = 2
+
+
+class RepEventType(Enum):
+    REP_START = 0
+    REP_SUCCESS = 1
+    REP_SKIP = 2
+    REP_FAILED = 3
+
+
+@dataclass
+class ForceSample:
+    timestamp_ms: float
+    force_kg: float
+    hand: HandSelection
+    
+    def __str__(self):
+        return f"[{self.timestamp_ms:7.1f}ms] {self.force_kg:5.1f}kg ({self.hand.name})"
+
+
+@dataclass
+class RepEvent:
+    sample_number: int
+    timestamp_ms: float
+    event_type: RepEventType
+    
+    def __str__(self):
+        return f"Rep {self.event_type.name} at sample {self.sample_number} ({self.timestamp_ms:7.1f}ms)"
+
+
+@dataclass
+class RestPeriod:
+    start_time_ms: float
+    end_time_ms: float
+    duration_seconds: float
+    
+    def __str__(self):
+        return f"Rest: {self.duration_seconds:.1f}s ({self.start_time_ms:.1f}-{self.end_time_ms:.1f}ms)"
+
+
+@dataclass
+class DecompressedEnduranceData:
+    force_samples: List[ForceSample]
+    rep_events: List[RepEvent]
+    rest_periods: List[RestPeriod]
+    session_stats: Dict
+    sample_rate_hz: int = 60
+
+
+class DualStreamDecompressor:
+    """Decompresses Endurance dual-stream compressed temporal data blobs"""
+    
+    # Constants from Flutter service
+    NOISE_THRESHOLD = 5.0  # kg - below this is treated as 0
+    SCALE_FACTOR = 10.0    # Convert to 0.1kg precision
+    
+    # Main data stream tags
+    TAG_ZERO_RUN = 0x00
+    TAG_ACTIVE_SAMPLE = 0x01
+    
+    # Rep event codes (2-bit)
+    EVENT_REP_START = 0b00
+    EVENT_REP_SUCCESS = 0b01
+    EVENT_REP_SKIP = 0b10
+    EVENT_REP_FAILED = 0b11
+    
+    @staticmethod
+    def decompress_blob(blob_data: str) -> Optional[DecompressedEnduranceData]:
+        """
+        Decompress base64-encoded dual-stream compressed endurance data
+        Args:
+            blob_data: Base64-encoded GZIP compressed dual-stream binary data
+        """
+        try:
+            # Parse blob data - handle different input formats
+            blob_data = blob_data.strip().replace('\n', '').replace(' ', '')
+            
+            # Debug output
+            print(f"🔍 Blob data length: {len(blob_data)}")
+            print(f"🔍 First 50 chars: {blob_data[:50]}")
+            
+            # If it starts with quotes, remove them
+            if blob_data.startswith('"') and blob_data.endswith('"'):
+                blob_data = blob_data[1:-1]
+                print(f"🔍 Removed quotes, new length: {len(blob_data)}")
+            
+            # Check what format the data is in
+            compressed_binary = None
+            
+            # Check if it starts with \x (hex string format)
+            if blob_data.startswith('\\x'):
+                try:
+                    # Remove \x prefixes and convert to bytes
+                    hex_data = blob_data.replace('\\x', '')
+                    hex_decoded = bytes.fromhex(hex_data)
+                    print(f"✅ Hex string decode successful: {len(hex_decoded)} bytes")
+                    
+                    # Check if the hex-decoded data is actually base64
+                    try:
+                        decoded_str = hex_decoded.decode('ascii')
+                        # Check if it looks like base64
+                        base64_chars = set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=')
+                        if all(c in base64_chars for c in decoded_str):
+                            print("🔍 Hex-decoded data appears to be base64, attempting base64 decode...")
+                            # Fix base64 padding if needed
+                            missing_padding = len(decoded_str) % 4
+                            if missing_padding:
+                                decoded_str += '=' * (4 - missing_padding)
+                            compressed_binary = base64.b64decode(decoded_str)
+                            print(f"✅ Double-decode successful: {len(compressed_binary)} bytes")
+                        else:
+                            compressed_binary = hex_decoded
+                    except (UnicodeDecodeError, Exception):
+                        # Not ASCII or not base64, use hex-decoded data as-is
+                        compressed_binary = hex_decoded
+                        
+                except Exception as hex_error:
+                    print(f"❌ Hex string decode failed: {hex_error}")
+            else:
+                # Check if it's base64 (contains base64 characters and proper length)
+                base64_chars = set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=')
+                is_base64_like = all(c in base64_chars for c in blob_data) and (len(blob_data) % 4 == 0 or blob_data.endswith('='))
+                
+                if is_base64_like:
+                    try:
+                        # Fix base64 padding if needed
+                        missing_padding = len(blob_data) % 4
+                        if missing_padding:
+                            blob_data += '=' * (4 - missing_padding)
+                        
+                        compressed_binary = base64.b64decode(blob_data)
+                        print(f"✅ Base64 decode successful: {len(compressed_binary)} bytes")
+                    except Exception as base64_error:
+                        print(f"❌ Base64 decode failed: {base64_error}")
+                
+                # If base64 failed, try plain hex
+                if compressed_binary is None and all(c in '0123456789ABCDEFabcdef' for c in blob_data):
+                    try:
+                        compressed_binary = bytes.fromhex(blob_data)
+                        print(f"✅ Plain hex decode successful: {len(compressed_binary)} bytes")
+                    except Exception as hex_error:
+                        print(f"❌ Plain hex decode failed: {hex_error}")
+            
+            if compressed_binary is None:
+                print(f"❌ Failed to decode blob data (tried hex string, base64, and plain hex)")
+                return None
+            
+            # Decoded data should be Zstd compressed
+            print(f"🔍 Decoded data first 10 bytes: {compressed_binary[:10]}")
+            print(f"🔍 Decoded data as hex: {compressed_binary[:10].hex()}")
+            
+            # Check if data is Zstd compressed or raw dual-stream
+            # Zstd magic number is 0xFD2FB528 (little-endian: 28B52FFD)
+            if len(compressed_binary) >= 4 and compressed_binary[:4] == b'\x28\xB5\x2F\xFD':
+                print("🔍 Attempting Zstd decompression...")
+                try:
+                    dctx = zstd.ZstdDecompressor()
+                    binary_stream = dctx.decompress(compressed_binary)
+                    print(f"✅ Zstd decompress successful: {len(binary_stream)} bytes")
+                    print(f"🔍 Dual-stream first 10 bytes: {binary_stream[:10]}")
+                    print(f"🔍 Dual-stream as hex: {binary_stream[:10].hex()}")
+                except Exception as zstd_error:
+                    print(f"❌ Zstd decompress failed: {zstd_error}")
+                    return None
+            else:
+                print("🔍 Data appears to be raw dual-stream (no Zstd compression)")
+                binary_stream = compressed_binary
+            
+            # Split dual-stream format
+            main_stream, event_stream = DualStreamDecompressor._split_dual_stream(binary_stream)
+            if main_stream is None or event_stream is None:
+                print("❌ Failed to split dual-stream format")
+                return None
+            
+            # Decompress main data stream (weight + side)
+            samples = DualStreamDecompressor._decompress_main_stream(main_stream)
+            if not samples:
+                print("❌ Failed to decompress main data stream")
+                return None
+            
+            # Decompress event stream (rep events)
+            events = DualStreamDecompressor._decompress_event_stream(event_stream, len(samples))
+            
+            # Extract rest periods from zero sequences
+            rest_periods = DualStreamDecompressor._extract_rest_periods(samples)
+            
+            # Calculate session statistics
+            stats = DualStreamDecompressor._calculate_stats(samples, events, rest_periods)
+            
+            print(f"✅ Decompressed: {len(samples)} force samples, {len(events)} rep events, {len(rest_periods)} rest periods")
+            
+            return DecompressedEnduranceData(
+                force_samples=samples,
+                rep_events=events,
+                rest_periods=rest_periods,
+                session_stats=stats
+            )
+            
+        except Exception as e:
+            print(f"❌ Decompression error: {e}")
+            import traceback
+            traceback.print_exc()
+            return None
+    
+    @staticmethod
+    def _split_dual_stream(binary_stream: bytes) -> Tuple[Optional[bytes], Optional[bytes]]:
+        """Split the dual-stream format: [4-byte length][main data][event data]"""
+        try:
+            if len(binary_stream) < 4:
+                print(f"❌ Binary stream too short: {len(binary_stream)} bytes")
+                return None, None
+            
+            # Debug: show first few bytes
+            print(f"🔍 [Dual-Stream] First 10 bytes: {binary_stream[:10].hex()}")
+            
+            # Read 4-byte length prefix (little-endian uint32)
+            main_length = struct.unpack('<I', binary_stream[:4])[0]
+            print(f"📊 [Dual-Stream] Main data length from header: {main_length} bytes")
+            print(f"📊 [Dual-Stream] Total stream length: {len(binary_stream)} bytes")
+            
+            # Sanity check: if main_length is larger than total stream, this might not be dual-stream format
+            if main_length > len(binary_stream):
+                print(f"⚠️ [Dual-Stream] Length prefix ({main_length}) > total stream ({len(binary_stream)})")
+                print(f"🔍 [Dual-Stream] This might be RLE+Delta data, not dual-stream format")
+                print(f"🔍 [Dual-Stream] Treating entire stream as main data (no events)")
+                # Treat entire stream as main data with empty event stream
+                return binary_stream, b''
+            
+            if len(binary_stream) < 4 + main_length:
+                print(f"❌ Binary stream truncated. Expected {4 + main_length}, got {len(binary_stream)}")
+                return None, None
+            
+            # Split streams
+            main_stream = binary_stream[4:4 + main_length]
+            event_stream = binary_stream[4 + main_length:]
+            
+            print(f"📊 [Dual-Stream] Split successful: {len(main_stream)} main + {len(event_stream)} event bytes")
+            return main_stream, event_stream
+            
+        except Exception as e:
+            print(f"❌ [Dual-Stream] Split failed: {e}")
+            return None, None
+    
+    @staticmethod
+    def _decompress_main_stream(main_stream: bytes) -> Optional[List[ForceSample]]:
+        """Decompress main data stream (weight + side) using RLE+Delta"""
+        try:
+            samples = []
+            offset = 0
+            last_active_value = 0
+            timestamp_ms = 0.0
+            sample_interval_ms = 1000.0 / 60.0  # 60Hz = 16.67ms per sample
+            
+            print(f"📊 [Main-Stream] Decompressing {len(main_stream)} bytes")
+            
+            while offset < len(main_stream):
+                if offset >= len(main_stream):
+                    break
+                    
+                tag = main_stream[offset]
+                offset += 1
+                
+                if tag == DualStreamDecompressor.TAG_ZERO_RUN:
+                    # Read run length
+                    run_length, offset = DualStreamDecompressor._read_varint(main_stream, offset)
+                    
+                    # Emit N zero samples
+                    for i in range(run_length):
+                        samples.append(ForceSample(
+                            timestamp_ms=timestamp_ms,
+                            force_kg=0.0,
+                            hand=HandSelection.NONE
+                        ))
+                        timestamp_ms += sample_interval_ms
+                        
+                elif tag == DualStreamDecompressor.TAG_ACTIVE_SAMPLE:
+                    # Read packed data
+                    packed, offset = DualStreamDecompressor._read_varint(main_stream, offset)
+                    
+                    # Extract side bit and delta
+                    side_bit = packed & 1
+                    zigzag_delta = packed >> 1
+                    delta = DualStreamDecompressor._zigzag_decode(zigzag_delta)
+                    
+                    # Reconstruct value
+                    value = last_active_value + delta
+                    last_active_value = value
+                    
+                    # Convert back to kg
+                    force_kg = value / DualStreamDecompressor.SCALE_FACTOR
+                    hand = HandSelection.LEFT if side_bit == 0 else HandSelection.RIGHT
+                    
+                    samples.append(ForceSample(
+                        timestamp_ms=timestamp_ms,
+                        force_kg=force_kg,
+                        hand=hand
+                    ))
+                    timestamp_ms += sample_interval_ms
+                    
+                else:
+                    print(f"⚠️ [Main-Stream] Unknown tag: 0x{tag:02x} at offset {offset-1}")
+                    print(f"🔍 [Main-Stream] Next 20 bytes: {main_stream[offset-1:offset+19].hex()}")
+                    print(f"🔍 [Main-Stream] Trying to continue parsing...")
+                    # Don't break immediately - might be data corruption, try to continue
+                    continue
+            
+            print(f"📊 [Main-Stream] Decompressed {len(samples)} samples")
+            return samples
+            
+        except Exception as e:
+            print(f"❌ [Main-Stream] Decompression failed: {e}")
+            import traceback
+            traceback.print_exc()
+            return None
+    
+    @staticmethod
+    def _decompress_event_stream(event_stream: bytes, total_samples: int) -> List[RepEvent]:
+        """Decompress event stream (rep events) using delta encoding"""
+        try:
+            events = []
+            offset = 0
+            last_sample_number = 0
+            sample_interval_ms = 1000.0 / 60.0  # 60Hz = 16.67ms per sample
+            
+            print(f"📊 [Event-Stream] Decompressing {len(event_stream)} bytes")
+            
+            while offset < len(event_stream):
+                if offset >= len(event_stream):
+                    break
+                
+                # Read packed event data
+                packed, offset = DualStreamDecompressor._read_varint(event_stream, offset)
+                
+                # Extract delta and event code
+                delta_samples = packed >> 2
+                event_code = packed & 0b11
+                
+                # Calculate absolute sample number
+                current_sample = last_sample_number + delta_samples
+                last_sample_number = current_sample
+                
+                # Convert to event type
+                event_type_map = {
+                    DualStreamDecompressor.EVENT_REP_START: RepEventType.REP_START,
+                    DualStreamDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,
+                    DualStreamDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,
+                    DualStreamDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,
+                }
+                
+                event_type = event_type_map.get(event_code)
+                if event_type is None:
+                    print(f"⚠️ [Event-Stream] Unknown event code: {event_code}")
+                    continue
+                
+                # Calculate timestamp
+                timestamp_ms = current_sample * sample_interval_ms
+                
+                events.append(RepEvent(
+                    sample_number=current_sample,
+                    timestamp_ms=timestamp_ms,
+                    event_type=event_type
+                ))
+            
+            print(f"📊 [Event-Stream] Decompressed {len(events)} events")
+            return events
+            
+        except Exception as e:
+            print(f"❌ [Event-Stream] Decompression failed: {e}")
+            import traceback
+            traceback.print_exc()
+            return []
+    
+    @staticmethod
+    def _extract_rest_periods(samples: List[ForceSample]) -> List[RestPeriod]:
+        """Extract rest periods from zero sequences in the data"""
+        rest_periods = []
+        rest_start_ms = None
+        
+        for sample in samples:
+            if sample.force_kg == 0.0:
+                # Start of rest period
+                if rest_start_ms is None:
+                    rest_start_ms = sample.timestamp_ms
+            else:
+                # End of rest period
+                if rest_start_ms is not None:
+                    duration_seconds = (sample.timestamp_ms - rest_start_ms) / 1000.0
+                    if duration_seconds > 0:
+                        rest_periods.append(RestPeriod(
+                            start_time_ms=rest_start_ms,
+                            end_time_ms=sample.timestamp_ms,
+                            duration_seconds=duration_seconds
+                        ))
+                    rest_start_ms = None
+        
+        # Handle trailing rest period
+        if rest_start_ms is not None and samples:
+            duration_seconds = (samples[-1].timestamp_ms - rest_start_ms) / 1000.0
+            if duration_seconds > 0:
+                rest_periods.append(RestPeriod(
+                    start_time_ms=rest_start_ms,
+                    end_time_ms=samples[-1].timestamp_ms,
+                    duration_seconds=duration_seconds
+                ))
+        
+        print(f"📊 [Rest] Extracted {len(rest_periods)} rest periods")
+        return rest_periods
+    
+    @staticmethod
+    def _calculate_stats(samples: List[ForceSample], events: List[RepEvent], rest_periods: List[RestPeriod]) -> Dict:
+        """Calculate session statistics including rep analysis"""
+        if not samples:
+            return {}
+        
+        # Filter active samples (force > 0)
+        active_samples = [s for s in samples if s.force_kg > 0]
+        left_samples = [s for s in active_samples if s.hand == HandSelection.LEFT]
+        right_samples = [s for s in active_samples if s.hand == HandSelection.RIGHT]
+        
+        # Basic stats
+        total_duration_s = samples[-1].timestamp_ms / 1000.0 if samples else 0
+        total_rest_s = sum(rp.duration_seconds for rp in rest_periods)
+        total_effort_s = total_duration_s - total_rest_s
+        
+        # Force stats
+        all_forces = [s.force_kg for s in active_samples]
+        left_forces = [s.force_kg for s in left_samples]
+        right_forces = [s.force_kg for s in right_samples]
+        
+        # Rep event stats
+        rep_starts = [e for e in events if e.event_type == RepEventType.REP_START]
+        rep_successes = [e for e in events if e.event_type == RepEventType.REP_SUCCESS]
+        rep_skips = [e for e in events if e.event_type == RepEventType.REP_SKIP]
+        rep_fails = [e for e in events if e.event_type == RepEventType.REP_FAILED]
+        
+        total_reps = len(rep_starts)
+        successful_reps = len(rep_successes)
+        skipped_reps = len(rep_skips)
+        failed_reps = len(rep_fails)
+        
+        success_rate = (successful_reps / total_reps * 100) if total_reps > 0 else 0
+        completion_rate = ((successful_reps + failed_reps) / total_reps * 100) if total_reps > 0 else 0
+        
+        return {
+            'total_samples': len(samples),
+            'active_samples': len(active_samples),
+            'zero_samples': len(samples) - len(active_samples),
+            'left_samples': len(left_samples),
+            'right_samples': len(right_samples),
+            
+            'total_duration_s': total_duration_s,
+            'total_effort_s': total_effort_s,
+            'total_rest_s': total_rest_s,
+            'effort_percentage': (total_effort_s / total_duration_s * 100) if total_duration_s > 0 else 0,
+            
+            'max_force_overall': max(all_forces) if all_forces else 0,
+            'avg_force_overall': sum(all_forces) / len(all_forces) if all_forces else 0,
+            'max_force_left': max(left_forces) if left_forces else 0,
+            'max_force_right': max(right_forces) if right_forces else 0,
+            'avg_force_left': sum(left_forces) / len(left_forces) if left_forces else 0,
+            'avg_force_right': sum(right_forces) / len(right_forces) if right_forces else 0,
+            
+            'rest_periods_count': len(rest_periods),
+            'avg_rest_duration_s': total_rest_s / len(rest_periods) if rest_periods else 0,
+            'effort_periods': len(rest_periods) + 1 if rest_periods else 1,
+            
+            # Rep event stats
+            'total_reps': total_reps,
+            'successful_reps': successful_reps,
+            'skipped_reps': skipped_reps,
+            'failed_reps': failed_reps,
+            'success_rate': success_rate,
+            'completion_rate': completion_rate,
+            'total_events': len(events),
+        }
+    
+    @staticmethod
+    def _read_varint(data: bytes, offset: int) -> Tuple[int, int]:
+        """Read variable-length integer"""
+        if offset >= len(data):
+            return 0, offset
+            
+        value = 0
+        shift = 0
+        current_offset = offset
+        
+        while current_offset < len(data):
+            byte = data[current_offset]
+            value |= (byte & 0x7F) << shift
+            current_offset += 1
+            
+            if (byte & 0x80) == 0:
+                break
+            shift += 7
+            
+            if shift >= 64:  # Prevent infinite loops
+                print(f"⚠️ Varint too long at offset {offset}")
+                break
+        
+        return value, current_offset
+    
+    @staticmethod
+    def _zigzag_decode(value: int) -> int:
+        """Decode zigzag-encoded integer"""
+        return value // 2 if value % 2 == 0 else -((value + 1) // 2)
+
+
+class EnduranceVisualizerApp:
+    """Main GUI application for visualizing endurance temporal data"""
+    
+    def __init__(self):
+        self.root = tk.Tk()
+        self.root.title("Endurance Training Temporal Data Visualizer")
+        self.root.geometry("1400x900")
+        
+        self.data: Optional[DecompressedEnduranceData] = None
+        self.setup_ui()
+    
+    def setup_ui(self):
+        """Setup the user interface"""
+        # Main frame
+        main_frame = ttk.Frame(self.root)
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Input section
+        input_frame = ttk.LabelFrame(main_frame, text="Endurance Temporal Data Blob Input", padding=10)
+        input_frame.pack(fill=tk.X, pady=(0, 10))
+        
+        ttk.Label(input_frame, text="Paste endurance temporal data blob (base64, Zstd+Dual-Stream compressed):").pack(anchor=tk.W)
+        
+        self.blob_entry = scrolledtext.ScrolledText(input_frame, height=4, width=80)
+        self.blob_entry.pack(fill=tk.X, pady=5)
+        
+        button_frame = ttk.Frame(input_frame)
+        button_frame.pack(fill=tk.X)
+        
+        ttk.Button(button_frame, text="Analyze Endurance Data", command=self.analyze_blob).pack(side=tk.LEFT)
+        ttk.Button(button_frame, text="Clear", command=self.clear_input).pack(side=tk.LEFT, padx=(5, 0))
+        
+        # Results frame
+        results_frame = ttk.Frame(main_frame)
+        results_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Notebook for tabs
+        self.notebook = ttk.Notebook(results_frame)
+        self.notebook.pack(fill=tk.BOTH, expand=True)
+        
+        # Setup tabs
+        self.setup_overview_tab()
+        self.setup_force_chart_tab()
+        self.setup_rep_analysis_tab()
+        self.setup_rest_analysis_tab()
+        self.setup_samples_tab()
+    
+    def setup_overview_tab(self):
+        """Setup overview tab"""
+        self.overview_frame = ttk.Frame(self.notebook)
+        self.notebook.add(self.overview_frame, text="Overview")
+        
+        self.overview_text = scrolledtext.ScrolledText(self.overview_frame, height=20)
+        self.overview_text.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+    
+    def setup_force_chart_tab(self):
+        """Setup force data chart tab"""
+        self.chart_frame = ttk.Frame(self.notebook)
+        self.notebook.add(self.chart_frame, text="Force Over Time")
+        
+        # Matplotlib figure with force data, rep events, and rest periods
+        self.fig, (self.ax_events, self.ax_rest, self.ax_force) = plt.subplots(3, 1, figsize=(12, 10), 
+                                                                             gridspec_kw={'height_ratios': [1, 1, 4]})
+        self.canvas = FigureCanvasTkAgg(self.fig, self.chart_frame)
+        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+    
+    def setup_rep_analysis_tab(self):
+        """Setup rep events analysis tab"""
+        self.rep_frame = ttk.Frame(self.notebook)
+        self.notebook.add(self.rep_frame, text="Rep Analysis")
+        
+        # Rep events analysis charts
+        self.rep_fig, ((self.ax_success_rate, self.ax_rep_timeline), 
+                      (self.ax_rep_distribution, self.ax_rep_intervals)) = plt.subplots(2, 2, figsize=(12, 8))
+        self.rep_canvas = FigureCanvasTkAgg(self.rep_fig, self.rep_frame)
+        self.rep_canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+    
+    def setup_rest_analysis_tab(self):
+        """Setup rest periods analysis tab"""
+        self.rest_frame = ttk.Frame(self.notebook)
+        self.notebook.add(self.rest_frame, text="Rest Analysis")
+        
+        # Rest period histogram
+        self.rest_fig, (self.ax_hist, self.ax_timeline) = plt.subplots(2, 1, figsize=(12, 6))
+        self.rest_canvas = FigureCanvasTkAgg(self.rest_fig, self.rest_frame)
+        self.rest_canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+    
+    def setup_samples_tab(self):
+        """Setup raw samples tab"""
+        self.samples_frame = ttk.Frame(self.notebook)
+        self.notebook.add(self.samples_frame, text="Raw Data")
+        
+        # Tabbed view for samples and events
+        samples_notebook = ttk.Notebook(self.samples_frame)
+        samples_notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Force samples tab
+        samples_tab = ttk.Frame(samples_notebook)
+        samples_notebook.add(samples_tab, text="Force Samples")
+        self.samples_text = scrolledtext.ScrolledText(samples_tab, height=20, font=("Courier", 9))
+        self.samples_text.pack(fill=tk.BOTH, expand=True)
+        
+        # Rep events tab
+        events_tab = ttk.Frame(samples_notebook)
+        samples_notebook.add(events_tab, text="Rep Events")
+        self.events_text = scrolledtext.ScrolledText(events_tab, height=20, font=("Courier", 9))
+        self.events_text.pack(fill=tk.BOTH, expand=True)
+    
+    def analyze_blob(self):
+        """Analyze the input blob data"""
+        blob_data = self.blob_entry.get("1.0", tk.END).strip()
+        
+        if not blob_data:
+            messagebox.showerror("Error", "Please paste endurance temporal data blob")
+            return
+        
+        try:
+            # Try to decompress
+            self.data = DualStreamDecompressor.decompress_blob(blob_data)
+            
+            if not self.data:
+                messagebox.showerror("Error", "Failed to decompress endurance blob data")
+                return
+            
+            # Update all tabs
+            self.update_overview()
+            self.update_force_chart()
+            self.update_rep_analysis()
+            self.update_rest_analysis()
+            self.update_samples()
+            
+            messagebox.showinfo("Success", f"Successfully analyzed endurance data!\n"
+                              f"Force samples: {len(self.data.force_samples):,}\n"
+                              f"Rep events: {len(self.data.rep_events)}\n"
+                              f"Rest periods: {len(self.data.rest_periods)}\n"
+                              f"Session duration: {self.data.session_stats.get('total_duration_s', 0):.1f}s")
+            
+        except Exception as e:
+            messagebox.showerror("Error", f"Analysis failed: {str(e)}")
+    
+    def update_overview(self):
+        """Update overview tab"""
+        if not self.data:
+            return
+        
+        overview = []
+        overview.append("=== ENDURANCE TRAINING SESSION ANALYSIS ===\n")
+        
+        stats = self.data.session_stats
+        samples = self.data.force_samples
+        events = self.data.rep_events
+        rest_periods = self.data.rest_periods
+        
+        # Basic session info
+        overview.append(f"📊 SESSION OVERVIEW:")
+        overview.append(f"  • Total duration: {stats.get('total_duration_s', 0):.1f} seconds")
+        overview.append(f"  • Effort time: {stats.get('total_effort_s', 0):.1f}s ({stats.get('effort_percentage', 0):.1f}%)")
+        overview.append(f"  • Rest time: {stats.get('total_rest_s', 0):.1f}s")
+        overview.append(f"  • Effort periods: {stats.get('effort_periods', 0)}")
+        overview.append("")
+        
+        # Rep performance stats
+        overview.append(f"🎯 REP PERFORMANCE:")
+        overview.append(f"  • Total reps attempted: {stats.get('total_reps', 0)}")
+        overview.append(f"  • Successful reps: {stats.get('successful_reps', 0)}")
+        overview.append(f"  • Failed reps: {stats.get('failed_reps', 0)}")
+        overview.append(f"  • Skipped reps: {stats.get('skipped_reps', 0)}")
+        overview.append(f"  • Success rate: {stats.get('success_rate', 0):.1f}%")
+        overview.append(f"  • Completion rate: {stats.get('completion_rate', 0):.1f}%")
+        overview.append(f"  • Total events: {stats.get('total_events', 0)}")
+        overview.append("")
+        
+        # Force data stats
+        overview.append(f"🏋️ FORCE DATA:")
+        overview.append(f"  • Total samples: {stats.get('total_samples', 0):,} ({stats.get('total_samples', 0) // 60:.0f}s at 60Hz)")
+        overview.append(f"  • Active samples: {stats.get('active_samples', 0):,}")
+        overview.append(f"  • Zero/rest samples: {stats.get('zero_samples', 0):,}")
+        overview.append("")
+        
+        # Force values
+        overview.append(f"💪 FORCE VALUES:")
+        overview.append(f"  • Overall max: {stats.get('max_force_overall', 0):.1f} kg")
+        overview.append(f"  • Left hand max: {stats.get('max_force_left', 0):.1f} kg")
+        overview.append(f"  • Right hand max: {stats.get('max_force_right', 0):.1f} kg")
+        overview.append("")
+        
+        # Average force
+        overview.append(f"📈 AVERAGE FORCE (active samples only):")
+        overview.append(f"  • Overall average: {stats.get('avg_force_overall', 0):.1f} kg")
+        overview.append(f"  • Left hand average: {stats.get('avg_force_left', 0):.1f} kg")
+        overview.append(f"  • Right hand average: {stats.get('avg_force_right', 0):.1f} kg")
+        overview.append("")
+        
+        # Hand distribution
+        left_samples = stats.get('left_samples', 0)
+        right_samples = stats.get('right_samples', 0)
+        active_total = left_samples + right_samples
+        if active_total > 0:
+            overview.append(f"👐 HAND DISTRIBUTION:")
+            overview.append(f"  • Left hand: {left_samples:,} samples ({100*left_samples/active_total:.1f}%)")
+            overview.append(f"  • Right hand: {right_samples:,} samples ({100*right_samples/active_total:.1f}%)")
+            overview.append("")
+        
+        # Rest periods
+        if rest_periods:
+            overview.append(f"💤 REST PERIODS:")
+            overview.append(f"  • Number of rest periods: {len(rest_periods)}")
+            overview.append(f"  • Average rest duration: {stats.get('avg_rest_duration_s', 0):.1f}s")
+            overview.append(f"  • Total rest time: {stats.get('total_rest_s', 0):.1f}s")
+            overview.append("")
+            
+            # List individual rest periods
+            overview.append(f"  Rest period details:")
+            for i, rest in enumerate(rest_periods[:10]):  # Show first 10
+                start_s = rest.start_time_ms / 1000
+                overview.append(f"    {i+1:2d}. {rest.duration_seconds:5.1f}s (at {start_s:6.1f}s)")
+            if len(rest_periods) > 10:
+                overview.append(f"    ... and {len(rest_periods) - 10} more")
+        
+        # Rep event timeline (first few events)
+        if events:
+            overview.append("")
+            overview.append(f"🎯 REP EVENT TIMELINE (first 10):")
+            for i, event in enumerate(events[:10]):
+                time_s = event.timestamp_ms / 1000
+                overview.append(f"    {i+1:2d}. {event.event_type.name:11s} at {time_s:6.1f}s (sample {event.sample_number})")
+            if len(events) > 10:
+                overview.append(f"    ... and {len(events) - 10} more events")
+        
+        self.overview_text.delete("1.0", tk.END)
+        self.overview_text.insert("1.0", "\n".join(overview))
+    
+    def update_force_chart(self):
+        """Update force data chart with rep events overlay"""
+        if not self.data:
+            return
+        
+        self.ax_events.clear()
+        self.ax_rest.clear()
+        self.ax_force.clear()
+        
+        samples = self.data.force_samples
+        events = self.data.rep_events
+        if not samples:
+            return
+        
+        # Time axis in seconds
+        times = [s.timestamp_ms / 1000.0 for s in samples]
+        forces = [s.force_kg for s in samples]
+        hands = [s.hand for s in samples]
+        
+        # Separate by hand
+        left_times = [t for t, h in zip(times, hands) if h == HandSelection.LEFT]
+        left_forces = [f for f, h in zip(forces, hands) if h == HandSelection.LEFT]
+        right_times = [t for t, h in zip(times, hands) if h == HandSelection.RIGHT]
+        right_forces = [f for f, h in zip(forces, hands) if h == HandSelection.RIGHT]
+        zero_times = [t for t, h in zip(times, hands) if h == HandSelection.NONE]
+        zero_forces = [f for f, h in zip(forces, hands) if h == HandSelection.NONE]
+        
+        # Plot force data
+        if left_times:
+            self.ax_force.plot(left_times, left_forces, 'b-', label='Left Hand', alpha=0.8, linewidth=1)
+        if right_times:
+            self.ax_force.plot(right_times, right_forces, 'r-', label='Right Hand', alpha=0.8, linewidth=1)
+        if zero_times:
+            self.ax_force.plot(zero_times, zero_forces, 'gray', alpha=0.3, linewidth=0.5, label='Rest')
+        
+        self.ax_force.set_ylabel('Force (kg)')
+        self.ax_force.set_xlabel('Time (seconds)')
+        self.ax_force.set_title('Endurance Training Force Over Time')
+        self.ax_force.grid(True, alpha=0.3)
+        self.ax_force.legend()
+        
+        # Create rep events overlay
+        self._create_rep_events_overlay(times)
+        
+        # Create rest period overlay
+        self._create_rest_overlay(times)
+        
+        self.fig.tight_layout()
+        self.canvas.draw()
+    
+    def _create_rep_events_overlay(self, times):
+        """Create rep events overlay strip"""
+        if not self.data or not self.data.rep_events:
+            self.ax_events.text(0.5, 0.5, 'No Rep Events', ha='center', va='center', 
+                               transform=self.ax_events.transAxes)
+            self.ax_events.set_xlim(0, max(times) if times else 1)
+            self.ax_events.set_ylim(0, 1)
+            self.ax_events.set_ylabel('Rep Events')
+            self.ax_events.set_xticks([])
+            return
+        
+        # Plot rep events as colored markers
+        event_colors = {
+            RepEventType.REP_START: 'green',
+            RepEventType.REP_SUCCESS: 'blue',
+            RepEventType.REP_SKIP: 'orange',
+            RepEventType.REP_FAILED: 'red'
+        }
+        
+        event_shapes = {
+            RepEventType.REP_START: '^',
+            RepEventType.REP_SUCCESS: 'o',
+            RepEventType.REP_SKIP: 's',
+            RepEventType.REP_FAILED: 'X'
+        }
+        
+        for event in self.data.rep_events:
+            time_s = event.timestamp_ms / 1000
+            color = event_colors.get(event.event_type, 'black')
+            shape = event_shapes.get(event.event_type, 'o')
+            
+            self.ax_events.scatter([time_s], [0.5], c=color, marker=shape, s=60, alpha=0.8)
+            
+            # Add event type text for non-crowded areas
+            if len(self.data.rep_events) < 50:  # Only show text if not too many events
+                self.ax_events.text(time_s, 0.7, event.event_type.name.split('_')[1][:3], 
+                                  ha='center', va='center', fontsize=6)
+        
+        self.ax_events.set_xlim(self.ax_force.get_xlim())
+        self.ax_events.set_ylim(0, 1)
+        self.ax_events.set_ylabel('Rep Events')
+        self.ax_events.set_title('Rep Events (Green: Start, Blue: Success, Orange: Skip, Red: Failed)')
+        self.ax_events.set_xticklabels([])
+        
+        # Add legend
+        legend_elements = [plt.Line2D([0], [0], marker=shape, color='w', markerfacecolor=color, 
+                                    markersize=8, label=event_type.name.replace('_', ' ').title())
+                          for event_type, color, shape in 
+                          zip(event_colors.keys(), event_colors.values(), event_shapes.values())]
+        self.ax_events.legend(handles=legend_elements, loc='upper right', fontsize=8)
+    
+    def _create_rest_overlay(self, times):
+        """Create rest period overlay strip"""
+        if not self.data or not self.data.rest_periods:
+            self.ax_rest.text(0.5, 0.5, 'No Rest Periods', ha='center', va='center', 
+                             transform=self.ax_rest.transAxes)
+            self.ax_rest.set_xlim(0, max(times) if times else 1)
+            self.ax_rest.set_ylim(0, 1)
+            self.ax_rest.set_ylabel('Rest')
+            self.ax_rest.set_xticks([])
+            return
+        
+        # Plot rest periods as colored blocks
+        for i, rest in enumerate(self.data.rest_periods):
+            start_s = rest.start_time_ms / 1000
+            end_s = rest.end_time_ms / 1000
+            duration = rest.duration_seconds
+            
+            # Color based on duration (shorter = red, longer = blue)
+            color = 'lightcoral' if duration < 5 else 'lightblue' if duration < 15 else 'lightgreen'
+            
+            self.ax_rest.barh(0.5, end_s - start_s, left=start_s, height=0.8, 
+                            color=color, alpha=0.7, edgecolor='black')
+            
+            # Add duration text if rest period is long enough
+            if duration > 2:
+                self.ax_rest.text(start_s + (end_s - start_s)/2, 0.5, f'{duration:.1f}s',
+                                ha='center', va='center', fontsize=8, fontweight='bold')
+        
+        self.ax_rest.set_xlim(self.ax_force.get_xlim())
+        self.ax_rest.set_ylim(0, 1)
+        self.ax_rest.set_ylabel('Rest Periods')
+        self.ax_rest.set_title('Rest Periods (Red: <5s, Blue: 5-15s, Green: >15s)')
+        self.ax_rest.set_xticklabels([])
+    
+    def update_rep_analysis(self):
+        """Update rep events analysis"""
+        if not self.data or not self.data.rep_events:
+            return
+        
+        for ax in [self.ax_success_rate, self.ax_rep_timeline, self.ax_rep_distribution, self.ax_rep_intervals]:
+            ax.clear()
+        
+        events = self.data.rep_events
+        stats = self.data.session_stats
+        
+        # Success rate pie chart
+        success_counts = [
+            stats.get('successful_reps', 0),
+            stats.get('failed_reps', 0),
+            stats.get('skipped_reps', 0)
+        ]
+        labels = ['Success', 'Failed', 'Skipped']
+        colors = ['green', 'red', 'orange']
+        
+        # Only plot if there's data
+        if sum(success_counts) > 0:
+            wedges, texts, autotexts = self.ax_success_rate.pie(success_counts, labels=labels, colors=colors, 
+                                                              autopct='%1.1f%%', startangle=90)
+            self.ax_success_rate.set_title(f'Rep Outcomes (Total: {stats.get("total_reps", 0)})')
+        
+        # Rep events timeline
+        event_times = [e.timestamp_ms / 1000 for e in events]
+        event_types = [e.event_type.value for e in events]
+        event_colors_timeline = {
+            RepEventType.REP_START.value: 'green',
+            RepEventType.REP_SUCCESS.value: 'blue', 
+            RepEventType.REP_SKIP.value: 'orange',
+            RepEventType.REP_FAILED.value: 'red'
+        }
+        colors_timeline = [event_colors_timeline.get(et, 'black') for et in event_types]
+        
+        if event_times:
+            self.ax_rep_timeline.scatter(event_times, event_types, c=colors_timeline, alpha=0.7, s=40)
+            self.ax_rep_timeline.set_xlabel('Time (seconds)')
+            self.ax_rep_timeline.set_ylabel('Event Type')
+            self.ax_rep_timeline.set_title('Rep Events Timeline')
+            self.ax_rep_timeline.set_yticks([0, 1, 2, 3])
+            self.ax_rep_timeline.set_yticklabels(['START', 'SUCCESS', 'SKIP', 'FAILED'])
+            self.ax_rep_timeline.grid(True, alpha=0.3)
+        
+        # Event type distribution
+        event_type_counts = {}
+        for event in events:
+            event_type_counts[event.event_type.name] = event_type_counts.get(event.event_type.name, 0) + 1
+        
+        if event_type_counts:
+            self.ax_rep_distribution.bar(event_type_counts.keys(), event_type_counts.values(), 
+                                       color=['green', 'blue', 'red', 'orange'])
+            self.ax_rep_distribution.set_xlabel('Event Type')
+            self.ax_rep_distribution.set_ylabel('Count')
+            self.ax_rep_distribution.set_title('Event Type Distribution')
+            self.ax_rep_distribution.tick_params(axis='x', rotation=45)
+        
+        # Rep intervals (time between consecutive reps)
+        rep_starts = [e for e in events if e.event_type == RepEventType.REP_START]
+        if len(rep_starts) > 1:
+            intervals = []
+            for i in range(1, len(rep_starts)):
+                interval = (rep_starts[i].timestamp_ms - rep_starts[i-1].timestamp_ms) / 1000.0
+                intervals.append(interval)
+            
+            if intervals:
+                self.ax_rep_intervals.hist(intervals, bins=min(15, len(intervals)), alpha=0.7, 
+                                         color='skyblue', edgecolor='black')
+                self.ax_rep_intervals.set_xlabel('Interval (seconds)')
+                self.ax_rep_intervals.set_ylabel('Frequency')
+                self.ax_rep_intervals.set_title('Rep Start Intervals')
+                self.ax_rep_intervals.grid(True, alpha=0.3)
+        
+        self.rep_fig.tight_layout()
+        self.rep_canvas.draw()
+    
+    def update_rest_analysis(self):
+        """Update rest periods analysis"""
+        if not self.data or not self.data.rest_periods:
+            return
+        
+        self.ax_hist.clear()
+        self.ax_timeline.clear()
+        
+        rest_periods = self.data.rest_periods
+        durations = [rp.duration_seconds for rp in rest_periods]
+        
+        # Histogram of rest durations
+        self.ax_hist.hist(durations, bins=min(20, len(durations)), alpha=0.7, color='skyblue', edgecolor='black')
+        self.ax_hist.set_xlabel('Rest Duration (seconds)')
+        self.ax_hist.set_ylabel('Frequency')
+        self.ax_hist.set_title('Rest Duration Distribution')
+        self.ax_hist.grid(True, alpha=0.3)
+        
+        # Rest duration timeline
+        rest_times = [rp.start_time_ms / 1000 for rp in rest_periods]
+        self.ax_timeline.scatter(rest_times, durations, alpha=0.7, c=durations, cmap='viridis', s=60)
+        self.ax_timeline.set_xlabel('Time (seconds)')
+        self.ax_timeline.set_ylabel('Rest Duration (seconds)')
+        self.ax_timeline.set_title('Rest Duration Over Time')
+        self.ax_timeline.grid(True, alpha=0.3)
+        
+        # Color bar
+        cbar = plt.colorbar(self.ax_timeline.collections[0], ax=self.ax_timeline)
+        cbar.set_label('Rest Duration (s)')
+        
+        self.rest_fig.tight_layout()
+        self.rest_canvas.draw()
+    
+    def update_samples(self):
+        """Update raw samples and events tabs"""
+        if not self.data:
+            return
+        
+        # Update force samples
+        samples_text = []
+        samples_text.append("=== ALL RAW FORCE SAMPLES ===\n")
+        samples_text.append(f"Total samples: {len(self.data.force_samples):,}\n")
+        
+        for i, sample in enumerate(self.data.force_samples):
+            time_s = sample.timestamp_ms / 1000.0
+            samples_text.append(f"{i+1:4d}. [{time_s:7.2f}s] {sample.force_kg:6.1f}kg {sample.hand.name:5s}")
+        
+        self.samples_text.delete("1.0", tk.END)
+        self.samples_text.insert("1.0", "\n".join(samples_text))
+        
+        # Update rep events
+        events_text = []
+        events_text.append("=== ALL REP EVENTS ===\n")
+        events_text.append(f"Total events: {len(self.data.rep_events):,}\n")
+        
+        for i, event in enumerate(self.data.rep_events):
+            time_s = event.timestamp_ms / 1000.0
+            events_text.append(f"{i+1:4d}. [{time_s:7.2f}s] {event.event_type.name:11s} (sample {event.sample_number})")
+        
+        self.events_text.delete("1.0", tk.END)
+        self.events_text.insert("1.0", "\n".join(events_text))
+    
+    def clear_input(self):
+        """Clear input field"""
+        self.blob_entry.delete("1.0", tk.END)
+    
+    def run(self):
+        """Start the application"""
+        self.root.mainloop()
+
+
+if __name__ == "__main__":
+    print("🚀 Starting Endurance Training Temporal Data Visualizer")
+    app = EnduranceVisualizerApp()
+    app.run()

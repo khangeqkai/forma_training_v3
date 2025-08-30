@@ -394,9 +394,9 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Get compressed temporal data for training sessions
   Future<Uint8List?> getTemporalDataBlob() async {
-    // Only collect temporal data for max_pull sessions
-    // Endurance mode temporal data collection has been disabled
-    if (state.trainingType != 'max_pull') {
+    // Collect temporal data for both max_pull and endurance sessions
+    // Each mode uses its own compression algorithm
+    if (state.trainingType != 'max_pull' && state.trainingType != 'endurance') {
       return null;
     }
     
@@ -579,6 +579,57 @@ class TrainingModeController extends _$TrainingModeController {
   /// Get high-frequency data service statistics for debugging
   Map<String, dynamic> getHfDataStatistics() {
     return _hfDataService.getStatistics();
+  }
+  
+  // === Endurance Temporal Data Collection Methods ===
+  
+  /// Update endurance training phase for temporal data collection
+  void updateEndurancePhase(String phase) {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.updateEndurancePhase(phase);
+    }
+  }
+  
+  /// Add endurance rep start event
+  void addEnduranceRepStartEvent() {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.addEnduranceRepStart();
+    }
+  }
+  
+  /// Add endurance rep success event
+  void addEnduranceRepSuccessEvent() {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.addEnduranceRepSuccess();
+    }
+  }
+  
+  /// Add endurance rep failed event
+  void addEnduranceRepFailedEvent() {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.addEnduranceRepFailed();
+    }
+  }
+  
+  /// Add endurance rep skip event (during active pull/hold)
+  void addEnduranceRepSkipEvent() {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.addEnduranceRepSkip();
+    }
+  }
+  
+  /// Add endurance rep rest skip event (during "RH/LH IN X")
+  void addEnduranceRepRestSkipEvent() {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.addEnduranceRepRestSkip();
+    }
+  }
+  
+  /// Add endurance set rest skip event (during "REST X")
+  void addEnduranceSetRestSkipEvent() {
+    if (state.trainingType == 'endurance') {
+      _hfDataService.addEnduranceSetRestSkip();
+    }
   }
 
   /// Get compression preview without actually compressing

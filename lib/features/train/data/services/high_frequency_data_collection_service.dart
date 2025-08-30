@@ -4,6 +4,7 @@ import '../../domain/entities/training_event_entity.dart';
 import '../../domain/services/event_detection_service.dart';
 import '../../domain/services/event_based_compression_service.dart';
 import '../../domain/services/rle_delta_compression_service.dart';
+import 'endurance_dual_stream_compression_service.dart';
 
 /// Enhanced high-frequency data collection service with event-based compression
 /// Implements the comprehensive event-based dual-stream compression algorithm
@@ -23,6 +24,9 @@ class HighFrequencyDataCollectionService {
   DateTime? _sessionStartTime;
   String _trainingMode = '';
   bool _isInitialized = false;
+  
+  // Endurance training state tracking
+  String _endurancePhase = 'rest'; // 'pull', 'down', 'rest'
   
   // Max pull mode state tracking
   bool _isCurrentlyPulling = false;
@@ -139,10 +143,9 @@ class HighFrequencyDataCollectionService {
   
   /// Process data point for standard modes (collect all data)
   int _processStandardDataPoint(double force, HandSelection hand, DateTime timestamp) {
-    // Skip temporal data collection for endurance mode
+    // Enable temporal data collection for endurance mode with dual-stream compression
     if (_trainingMode == 'endurance') {
-      debugPrint('⏭️ [HFDataService] Skipping temporal data collection for endurance mode');
-      return 0;
+      return _processEnduranceDataPoint(force, hand, timestamp);
     }
     
     // Process through event detection
@@ -165,6 +168,56 @@ class HighFrequencyDataCollectionService {
           .map((e) => TrainingEventRegistry.getEventType(e.eventId)?.name ?? 'Unknown')
           .join(', ');
       debugPrint('📍 [HFDataService] Sample ${_forceData.length}: $eventNames');
+    }
+    
+    return detectedEvents.length;
+  }
+  
+  /// Process data point for endurance mode with dual-stream temporal collection
+  int _processEnduranceDataPoint(double force, HandSelection hand, DateTime timestamp) {
+    final detectedEvents = <TrainingEventEntity>[];
+    
+    // Determine effective force based on endurance training phase
+    double effectiveForce;
+    
+    switch (_endurancePhase) {
+      case 'pull':
+      case 'down':
+        // PULL phase: User actively pulling, record actual kg values
+        // DOWN phase: Part of pull phase until user releases below 5kg
+        // Both phases record actual force readings
+        effectiveForce = force;
+        break;
+      case 'rest':
+      default:
+        // REST periods (RH/LH IN X, REST X) and all other states: treat as 0kg
+        // This enables RLE compression to efficiently handle rest periods
+        effectiveForce = 0.0;
+        break;
+    }
+    
+    // Store the data point with precise timing for 60Hz stream
+    _forceData.add((effectiveForce, hand));
+    
+    // NOTE: Endurance events (rep_start, rep_success, etc.) will be added externally
+    // by the training controller when specific endurance state transitions occur.
+    // This method only handles the main 60Hz data stream.
+    
+    // Add any detected non-endurance events (system events, etc.)
+    final systemEvents = _eventDetection.processForceData(
+      force: force,
+      hand: hand,
+      trainingMode: _trainingMode,
+      timestamp: timestamp,
+    );
+    detectedEvents.addAll(systemEvents);
+    
+    // Add all detected events
+    _events.addAll(detectedEvents);
+    
+    // Log data collection progress (less verbose than max pull mode)
+    if (_forceData.length % 300 == 0) { // Log every 5 seconds at 60Hz
+      debugPrint('📊 [HFDataService] Endurance temporal: ${_forceData.length} samples collected');
     }
     
     return detectedEvents.length;
@@ -236,6 +289,66 @@ class HighFrequencyDataCollectionService {
     }
   }
   
+  /// Add endurance-specific event with precise sample index (Option A: Immediate Event Recording)
+  void addEnduranceEvent({
+    required int eventId,
+    DateTime? timestamp,
+  }) {
+    if (!_isInitialized || _trainingMode != 'endurance') {
+      debugPrint('⚠️ [HFDataService] Cannot add endurance event: not initialized or wrong mode');
+      return;
+    }
+    
+    // Calculate precise sample index using interpolation for Option A
+    final currentSampleIndex = _forceData.length;
+    final eventTimestamp = timestamp ?? DateTime.now();
+    
+    // Create the endurance event
+    final event = TrainingEventEntity(
+      eventId: eventId,
+      sampleIndex: currentSampleIndex,
+      timestamp: eventTimestamp,
+    );
+    
+    _events.add(event);
+    
+    final eventName = TrainingEventRegistry.getEventType(eventId)?.name ?? 'Unknown';
+    debugPrint('🎯 [HFDataService] Endurance event: $eventName at sample $currentSampleIndex');
+  }
+  
+  /// Helper methods for specific endurance events
+  void addEnduranceRepStart({DateTime? timestamp}) {
+    addEnduranceEvent(eventId: 12, timestamp: timestamp); // ENDURANCE_REP_START
+  }
+  
+  void addEnduranceRepSuccess({DateTime? timestamp}) {
+    addEnduranceEvent(eventId: 13, timestamp: timestamp); // ENDURANCE_REP_SUCCESS
+  }
+  
+  void addEnduranceRepFailed({DateTime? timestamp}) {
+    addEnduranceEvent(eventId: 14, timestamp: timestamp); // ENDURANCE_REP_FAILED
+  }
+  
+  void addEnduranceRepSkip({DateTime? timestamp}) {
+    addEnduranceEvent(eventId: 15, timestamp: timestamp); // ENDURANCE_REP_SKIP
+  }
+  
+  void addEnduranceRepRestSkip({DateTime? timestamp}) {
+    addEnduranceEvent(eventId: 16, timestamp: timestamp); // ENDURANCE_REP_REST_SKIP
+  }
+  
+  void addEnduranceSetRestSkip({DateTime? timestamp}) {
+    addEnduranceEvent(eventId: 17, timestamp: timestamp); // ENDURANCE_SET_REST_SKIP
+  }
+  
+  /// Update endurance training phase for proper force data handling
+  void updateEndurancePhase(String phase) {
+    if (!_isInitialized || _trainingMode != 'endurance') return;
+    
+    _endurancePhase = phase.toLowerCase();
+    debugPrint('🎯 [HFDataService] Endurance phase updated: $phase');
+  }
+  
   /// Get final compressed data using RLE + Delta compression algorithm for max pull
   /// Falls back to event-based compression for other training modes
   Future<Uint8List?> getFinalCompressedData() async {
@@ -267,6 +380,23 @@ class HighFrequencyDataCollectionService {
           debugPrint('🗜️ [HFDataService] RLE+Delta compression: ${_forceData.length} samples → ${compressed.length} bytes '
               '(${(100 * compressed.length / originalSize).toStringAsFixed(1)}% ratio, '
               '${(originalSize / compressed.length).toStringAsFixed(1)}x compression)');
+        }
+        
+        return compressed;
+      } else if (_trainingMode == 'endurance') {
+        // For endurance mode: Use endurance-specific dual-stream compression
+        debugPrint('🚀 [HFDataService] Using endurance dual-stream compression for $_trainingMode mode');
+        
+        final compressed = await EnduranceDualStreamCompressionService.compress(
+          forceData: _forceData,
+          events: _events,
+        );
+        
+        if (compressed != null) {
+          final originalSize = _forceData.length * 8; // 8 bytes per sample (double + enum)
+          final compressionRatio = originalSize / compressed.length;
+          debugPrint('🗜️ [HFDataService] Endurance dual-stream compression: ${_forceData.length} samples + ${_events.length} events → ${compressed.length} bytes '
+              '(${compressionRatio.toStringAsFixed(1)}x compression)');
         }
         
         return compressed;
@@ -305,6 +435,9 @@ class HighFrequencyDataCollectionService {
     // Reset max pull mode state tracking
     _isCurrentlyPulling = false;
     _restStartTime = null;
+    
+    // Reset endurance training state tracking
+    _endurancePhase = 'rest';
     
     _eventDetection.reset();
     debugPrint('🔄 [HFDataService] Service reset for new session');
@@ -370,7 +503,15 @@ class HighFrequencyDataCollectionService {
       return {'canPreview': false};
     }
     
-    // Analyze force data patterns
+    // For endurance mode: Use endurance-specific preview
+    if (_trainingMode == 'endurance') {
+      return EnduranceDualStreamCompressionService.previewEnduranceCompression(
+        forceData: _forceData,
+        events: _events,
+      );
+    }
+    
+    // For other modes: Original analysis
     final forces = _forceData.map((s) => s.$1).toList();
     final hands = _forceData.map((s) => s.$2).toList();
     

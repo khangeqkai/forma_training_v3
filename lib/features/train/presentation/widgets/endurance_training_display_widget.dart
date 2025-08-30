@@ -49,6 +49,7 @@ class _EnduranceTrainingDisplayWidgetState
   bool _isInRestPhase = false;
   bool _shouldShowInitialPull = false;
   bool _isPostRestDown = false; // Flag to track if DOWN is due to force after rest
+  bool _isFailedDown = false; // Flag to track if DOWN is due to grace period expiration
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
@@ -80,11 +81,37 @@ class _EnduranceTrainingDisplayWidgetState
     final currentValue = widget.currentValue ?? 0.0;
     
     
-    // Handle "DOWN" state cleanup - when user releases below 1kg
-    if (_isShowingDown && currentValue < 1.0) {
+    // Handle "DOWN" state cleanup - when user releases below 5kg
+    if (_isShowingDown && currentValue < 5.0) {
       if (_isPostRestDown) {
         // This is a post-rest DOWN - just transition to PULL without completing rep
         _transitionToNextPull();
+      } else if (_isFailedDown) {
+        // This is a failed rep - user released after grace period expiration
+        // === TEMPORAL DATA: Rep failed event (user released below 5kg after failure) ===
+        ref.read(trainingModeControllerProvider.notifier).addEnduranceRepFailedEvent();
+        
+        setState(() {
+          _isShowingDown = false;
+          _isFailedDown = false;
+          _isInHoldPhase = false;
+          _remainingHoldTime = 0;
+        });
+        
+        // Skip to next rep by calling completeEnduranceRep
+        ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
+        
+        // Determine what type of rest to show after failed rep
+        final restType = _determineRestType();
+        if (restType == RestType.betweenSets) {
+          _startRestBetweenSets();
+        } else if (restType == RestType.betweenReps) {
+          _startRestBetweenReps();
+        } else {
+          setState(() {
+            _shouldShowInitialPull = true;
+          });
+        }
       } else {
         // This is a successful hold DOWN - complete the rep
         _completeHoldSequence();
@@ -146,6 +173,11 @@ class _EnduranceTrainingDisplayWidgetState
     // === START TIMING TRACKING ===
     ref.read(trainingModeControllerProvider.notifier).startRepTiming();
     
+    // === TEMPORAL DATA: Rep start event + phase update ===
+    final controller = ref.read(trainingModeControllerProvider.notifier);
+    controller.updateEndurancePhase('pull');
+    controller.addEnduranceRepStartEvent();
+    
     _animationService.startHoldTimer(
       duration: duration,
       vsync: this,
@@ -176,6 +208,9 @@ class _EnduranceTrainingDisplayWidgetState
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
     });
+    
+    // === TEMPORAL DATA: Update phase to DOWN ===
+    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('down');
     
     // Show success gradient background
     Future(() {
@@ -223,6 +258,9 @@ class _EnduranceTrainingDisplayWidgetState
 
   /// Skip only the rest period between sets
   void _skipRestBetweenSets() {
+    // === TEMPORAL DATA: Set rest skip event ===
+    ref.read(trainingModeControllerProvider.notifier).addEnduranceSetRestSkipEvent();
+    
     setState(() {
       _isInRestPhase = false;
       _remainingRestTime = 0;
@@ -240,6 +278,9 @@ class _EnduranceTrainingDisplayWidgetState
 
   /// Skip entire rep during rest between reps
   void _skipEntireRep() {
+    // === TEMPORAL DATA: Rep rest skip event ===
+    ref.read(trainingModeControllerProvider.notifier).addEnduranceRepRestSkipEvent();
+    
     setState(() {
       _isInRestPhase = false;
       _remainingRestTime = 0;
@@ -270,11 +311,15 @@ class _EnduranceTrainingDisplayWidgetState
 
   /// Skip current rep during active training
   void _skipCurrentRep() {
+    // === TEMPORAL DATA: Rep skip event (during active phase) ===
+    ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSkipEvent();
+    
     // Reset current active state
     setState(() {
       _isInHoldPhase = false;
       _isShowingDown = false;
       _isPostRestDown = false; // Reset post-rest flag
+      _isFailedDown = false; // Reset failed flag
       _remainingHoldTime = 0;
     });
     
@@ -301,10 +346,13 @@ class _EnduranceTrainingDisplayWidgetState
   }
 
   void _transitionToNextPull() {
+    // === TEMPORAL DATA: Update phase to REST (between pulls) ===
+    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('rest');
     
     setState(() {
       _isShowingDown = false;
       _isPostRestDown = false;
+      _isFailedDown = false; // Reset failed flag
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
       _currentRestType = RestType.none; // Reset rest type
@@ -325,6 +373,7 @@ class _EnduranceTrainingDisplayWidgetState
     setState(() {
       _isShowingDown = false;
       _isPostRestDown = false; // Reset flag
+      _isFailedDown = false; // Reset failed flag
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
     });
@@ -333,6 +382,10 @@ class _EnduranceTrainingDisplayWidgetState
     Future(() {
       if (mounted) {
         ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+        
+        // === TEMPORAL DATA: Rep success event ===
+        ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSuccessEvent();
+        
         // Complete the rep and update counters
         ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
         
@@ -363,6 +416,9 @@ class _EnduranceTrainingDisplayWidgetState
     
     if (selectedProfile == null) return;
     
+    // === TEMPORAL DATA: Update phase to REST ===
+    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('rest');
+    
     // Skip rest phase if duration is 0
     if (selectedProfile.restDurationSeconds == 0) {
       setState(() {
@@ -376,6 +432,7 @@ class _EnduranceTrainingDisplayWidgetState
       _isInHoldPhase = false;
       _isShowingDown = false;
       _isPostRestDown = false; // Reset post-rest flag
+      _isFailedDown = false; // Reset failed flag
       _remainingHoldTime = 0;
       // Start rest state
       _isInRestPhase = true;
@@ -413,6 +470,9 @@ class _EnduranceTrainingDisplayWidgetState
     
     if (selectedProfile == null) return;
     
+    // === TEMPORAL DATA: Update phase to REST ===
+    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('rest');
+    
     // Skip rest phase if duration is 0
     if (selectedProfile.restBetweenSetsSeconds == 0) {
       setState(() {
@@ -426,6 +486,7 @@ class _EnduranceTrainingDisplayWidgetState
       _isInHoldPhase = false;
       _isShowingDown = false;
       _isPostRestDown = false; // Reset post-rest flag
+      _isFailedDown = false; // Reset failed flag
       _remainingHoldTime = 0;
       // Start rest state
       _isInRestPhase = true;
@@ -500,6 +561,7 @@ class _EnduranceTrainingDisplayWidgetState
         _isInHoldPhase = false;
         _isShowingDown = false;
         _isPostRestDown = false; // Reset post-rest flag
+        _isFailedDown = false; // Reset failed flag
         _remainingHoldTime = 0;
         _shouldShowInitialPull = true; // Show PULL RH/LH
       });
@@ -544,7 +606,9 @@ class _EnduranceTrainingDisplayWidgetState
     ref.read(trainingModeControllerProvider.notifier).failEnduranceRep();
     
     // Check if user has already released
-    if (currentValue < 1.0) {
+    if (currentValue < 5.0) {
+      // === TEMPORAL DATA: Rep failed event (user released) ===
+      ref.read(trainingModeControllerProvider.notifier).addEnduranceRepFailedEvent();
       // User has released - skip the failed rep and move to next
       setState(() {
         _isInHoldPhase = false;
@@ -566,12 +630,16 @@ class _EnduranceTrainingDisplayWidgetState
         });
       }
     } else {
-      // User is still pulling - show DOWN status
+      // User is still pulling - show DOWN status and mark as failed
       setState(() {
         _isInHoldPhase = false;
         _isShowingDown = true;
+        _isFailedDown = true; // Mark this as a failed DOWN state
         _remainingHoldTime = 0;
       });
+      
+      // === TEMPORAL DATA: Update phase to DOWN (failed) ===
+      ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('down');
       
       // Show failure gradient background
       Future(() {

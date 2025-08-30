@@ -119,6 +119,50 @@ class TrainingEventRegistry {
       category: TrainingEventCategory.coreTraining,
     ),
 
+    // Endurance Training Specific Events (12-19)
+    12: TrainingEventTypeEntity(
+      id: 12,
+      name: 'ENDURANCE_REP_START',
+      description: 'User entered target zone - endurance rep started',
+      requiresPayload: false,
+      category: TrainingEventCategory.coreTraining,
+    ),
+    13: TrainingEventTypeEntity(
+      id: 13,
+      name: 'ENDURANCE_REP_SUCCESS',
+      description: 'Endurance rep successfully completed (hold duration reached)',
+      requiresPayload: false,
+      category: TrainingEventCategory.coreTraining,
+    ),
+    14: TrainingEventTypeEntity(
+      id: 14,
+      name: 'ENDURANCE_REP_FAILED',
+      description: 'Endurance rep failed - user released below 5kg after failure',
+      requiresPayload: false,
+      category: TrainingEventCategory.coreTraining,
+    ),
+    15: TrainingEventTypeEntity(
+      id: 15,
+      name: 'ENDURANCE_REP_SKIP',
+      description: 'Rep skipped during active pull/hold phase',
+      requiresPayload: false,
+      category: TrainingEventCategory.coreTraining,
+    ),
+    16: TrainingEventTypeEntity(
+      id: 16,
+      name: 'ENDURANCE_REP_REST_SKIP',
+      description: 'Rep rest skipped (RH/LH IN X seconds)',
+      requiresPayload: false,
+      category: TrainingEventCategory.coreTraining,
+    ),
+    17: TrainingEventTypeEntity(
+      id: 17,
+      name: 'ENDURANCE_SET_REST_SKIP',
+      description: 'Set rest skipped (REST X seconds)',
+      requiresPayload: false,
+      category: TrainingEventCategory.coreTraining,
+    ),
+
     // System Events (100-199)
     100: TrainingEventTypeEntity(
       id: 100,
@@ -199,7 +243,7 @@ class TrainingEventRegistry {
 
   /// Get events specific to endurance mode
   static List<int> getEnduranceEventIds() {
-    return [1, 2, 3, 5, 6, 7, 8, 9, 100, 101, 102]; // Full set/rep cycle + lifecycle events
+    return [1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 100, 101, 102]; // Full set/rep cycle + endurance-specific events + lifecycle events
   }
 
   /// Check if event is valid for training mode
