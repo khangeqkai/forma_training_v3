@@ -119,8 +119,10 @@ class TemporalDataDecoder {
         return HandSelection.left;
       case training.HandSelection.right:
         return HandSelection.right;
-      default:
-        return HandSelection.right; // Default fallback
+      case training.HandSelection.none:
+        // For rest periods (force = 0), default to left since analytics enum has no 'none'
+        // The actual hand doesn't matter when force is 0
+        return HandSelection.left;
     }
   }
   

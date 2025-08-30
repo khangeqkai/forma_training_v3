@@ -22,6 +22,8 @@ class TemporalDataController extends _$TemporalDataController {
     state = const AsyncValue.loading();
     
     try {
+      // The temporalDataBlob is already the decompressed RLE+Delta data
+      // (Database storage: RLE+Delta → Zstd → Base64 → DB, but on retrieval it's decoded back to RLE+Delta)
       final decodedData = await TemporalDataDecoder.decode(session.temporalDataBlob!);
       state = AsyncValue.data(decodedData);
     } catch (error, stackTrace) {
@@ -50,6 +52,7 @@ class TemporalDataSummaryController extends _$TemporalDataSummaryController {
     state = const AsyncValue.loading();
     
     try {
+      // The temporalDataBlob is already the RLE+Delta data needed for summary
       final summary = await TemporalDataDecoder.getSummary(
         data,
         session.temporalDataBlob,

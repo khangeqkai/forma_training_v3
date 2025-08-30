@@ -9,10 +9,12 @@ part 'temporal_data_providers.g.dart';
 @riverpod
 Future<List<TemporalForceData>> temporalData(
   Ref ref,
-  Uint8List temporalDataBlob,
+  Uint8List storageBlob,
 ) async {
   try {
-    return await TemporalDataDecoder.decode(temporalDataBlob);
+    // The storageBlob is already the decompressed RLE+Delta data
+    // (Database storage: RLE+Delta → Zstd → Base64 → DB, but on retrieval it's decoded back to RLE+Delta)
+    return await TemporalDataDecoder.decode(storageBlob);
   } catch (e) {
     throw Exception('Failed to decode temporal data: $e');
   }
@@ -21,12 +23,13 @@ Future<List<TemporalForceData>> temporalData(
 @riverpod
 Future<TemporalDataSummary> temporalDataSummary(
   Ref ref,
-  Uint8List temporalDataBlob,
+  Uint8List storageBlob,
   DateTime sessionStart,
 ) async {
   try {
-    final data = await TemporalDataDecoder.decode(temporalDataBlob);
-    return TemporalDataDecoder.getSummary(data, temporalDataBlob, sessionStart);
+    // The storageBlob is already the RLE+Delta data
+    final data = await TemporalDataDecoder.decode(storageBlob);
+    return TemporalDataDecoder.getSummary(data, storageBlob, sessionStart);
   } catch (e) {
     throw Exception('Failed to get temporal data summary: $e');
   }
