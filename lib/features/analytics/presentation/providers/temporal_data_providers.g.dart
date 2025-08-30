@@ -6,7 +6,7 @@ part of 'temporal_data_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$temporalDataHash() => r'9681b18a520f6f97bffd35e6c23e072511cd41e9';
+String _$temporalDataHash() => r'2543b967c9721c7c0f3131888c8ff0cbba713c2c';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -40,10 +40,10 @@ class TemporalDataFamily extends Family<AsyncValue<List<TemporalForceData>>> {
 
   /// See also [temporalData].
   TemporalDataProvider call(
-    Uint8List temporalDataBlob,
+    Uint8List storageBlob,
   ) {
     return TemporalDataProvider(
-      temporalDataBlob,
+      storageBlob,
     );
   }
 
@@ -52,7 +52,7 @@ class TemporalDataFamily extends Family<AsyncValue<List<TemporalForceData>>> {
     covariant TemporalDataProvider provider,
   ) {
     return call(
-      provider.temporalDataBlob,
+      provider.storageBlob,
     );
   }
 
@@ -76,11 +76,11 @@ class TemporalDataProvider
     extends AutoDisposeFutureProvider<List<TemporalForceData>> {
   /// See also [temporalData].
   TemporalDataProvider(
-    Uint8List temporalDataBlob,
+    Uint8List storageBlob,
   ) : this._internal(
           (ref) => temporalData(
             ref as TemporalDataRef,
-            temporalDataBlob,
+            storageBlob,
           ),
           from: temporalDataProvider,
           name: r'temporalDataProvider',
@@ -91,7 +91,7 @@ class TemporalDataProvider
           dependencies: TemporalDataFamily._dependencies,
           allTransitiveDependencies:
               TemporalDataFamily._allTransitiveDependencies,
-          temporalDataBlob: temporalDataBlob,
+          storageBlob: storageBlob,
         );
 
   TemporalDataProvider._internal(
@@ -101,10 +101,10 @@ class TemporalDataProvider
     required super.allTransitiveDependencies,
     required super.debugGetCreateSourceHash,
     required super.from,
-    required this.temporalDataBlob,
+    required this.storageBlob,
   }) : super.internal();
 
-  final Uint8List temporalDataBlob;
+  final Uint8List storageBlob;
 
   @override
   Override overrideWith(
@@ -119,7 +119,7 @@ class TemporalDataProvider
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
-        temporalDataBlob: temporalDataBlob,
+        storageBlob: storageBlob,
       ),
     );
   }
@@ -131,14 +131,13 @@ class TemporalDataProvider
 
   @override
   bool operator ==(Object other) {
-    return other is TemporalDataProvider &&
-        other.temporalDataBlob == temporalDataBlob;
+    return other is TemporalDataProvider && other.storageBlob == storageBlob;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, temporalDataBlob.hashCode);
+    hash = _SystemHash.combine(hash, storageBlob.hashCode);
 
     return _SystemHash.finish(hash);
   }
@@ -147,8 +146,8 @@ class TemporalDataProvider
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 mixin TemporalDataRef on AutoDisposeFutureProviderRef<List<TemporalForceData>> {
-  /// The parameter `temporalDataBlob` of this provider.
-  Uint8List get temporalDataBlob;
+  /// The parameter `storageBlob` of this provider.
+  Uint8List get storageBlob;
 }
 
 class _TemporalDataProviderElement
@@ -157,12 +156,11 @@ class _TemporalDataProviderElement
   _TemporalDataProviderElement(super.provider);
 
   @override
-  Uint8List get temporalDataBlob =>
-      (origin as TemporalDataProvider).temporalDataBlob;
+  Uint8List get storageBlob => (origin as TemporalDataProvider).storageBlob;
 }
 
 String _$temporalDataSummaryHash() =>
-    r'b95d655bc5bce6583a144a99efa3ad5fcd132884';
+    r'ec3d169c8bb19bd6a8c7f492a3c16d39581670f9';
 
 /// See also [temporalDataSummary].
 @ProviderFor(temporalDataSummary)
@@ -176,11 +174,11 @@ class TemporalDataSummaryFamily
 
   /// See also [temporalDataSummary].
   TemporalDataSummaryProvider call(
-    Uint8List temporalDataBlob,
+    Uint8List storageBlob,
     DateTime sessionStart,
   ) {
     return TemporalDataSummaryProvider(
-      temporalDataBlob,
+      storageBlob,
       sessionStart,
     );
   }
@@ -190,7 +188,7 @@ class TemporalDataSummaryFamily
     covariant TemporalDataSummaryProvider provider,
   ) {
     return call(
-      provider.temporalDataBlob,
+      provider.storageBlob,
       provider.sessionStart,
     );
   }
@@ -215,12 +213,12 @@ class TemporalDataSummaryProvider
     extends AutoDisposeFutureProvider<TemporalDataSummary> {
   /// See also [temporalDataSummary].
   TemporalDataSummaryProvider(
-    Uint8List temporalDataBlob,
+    Uint8List storageBlob,
     DateTime sessionStart,
   ) : this._internal(
           (ref) => temporalDataSummary(
             ref as TemporalDataSummaryRef,
-            temporalDataBlob,
+            storageBlob,
             sessionStart,
           ),
           from: temporalDataSummaryProvider,
@@ -232,7 +230,7 @@ class TemporalDataSummaryProvider
           dependencies: TemporalDataSummaryFamily._dependencies,
           allTransitiveDependencies:
               TemporalDataSummaryFamily._allTransitiveDependencies,
-          temporalDataBlob: temporalDataBlob,
+          storageBlob: storageBlob,
           sessionStart: sessionStart,
         );
 
@@ -243,11 +241,11 @@ class TemporalDataSummaryProvider
     required super.allTransitiveDependencies,
     required super.debugGetCreateSourceHash,
     required super.from,
-    required this.temporalDataBlob,
+    required this.storageBlob,
     required this.sessionStart,
   }) : super.internal();
 
-  final Uint8List temporalDataBlob;
+  final Uint8List storageBlob;
   final DateTime sessionStart;
 
   @override
@@ -264,7 +262,7 @@ class TemporalDataSummaryProvider
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
-        temporalDataBlob: temporalDataBlob,
+        storageBlob: storageBlob,
         sessionStart: sessionStart,
       ),
     );
@@ -278,14 +276,14 @@ class TemporalDataSummaryProvider
   @override
   bool operator ==(Object other) {
     return other is TemporalDataSummaryProvider &&
-        other.temporalDataBlob == temporalDataBlob &&
+        other.storageBlob == storageBlob &&
         other.sessionStart == sessionStart;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, temporalDataBlob.hashCode);
+    hash = _SystemHash.combine(hash, storageBlob.hashCode);
     hash = _SystemHash.combine(hash, sessionStart.hashCode);
 
     return _SystemHash.finish(hash);
@@ -296,8 +294,8 @@ class TemporalDataSummaryProvider
 // ignore: unused_element
 mixin TemporalDataSummaryRef
     on AutoDisposeFutureProviderRef<TemporalDataSummary> {
-  /// The parameter `temporalDataBlob` of this provider.
-  Uint8List get temporalDataBlob;
+  /// The parameter `storageBlob` of this provider.
+  Uint8List get storageBlob;
 
   /// The parameter `sessionStart` of this provider.
   DateTime get sessionStart;
@@ -309,8 +307,8 @@ class _TemporalDataSummaryProviderElement
   _TemporalDataSummaryProviderElement(super.provider);
 
   @override
-  Uint8List get temporalDataBlob =>
-      (origin as TemporalDataSummaryProvider).temporalDataBlob;
+  Uint8List get storageBlob =>
+      (origin as TemporalDataSummaryProvider).storageBlob;
   @override
   DateTime get sessionStart =>
       (origin as TemporalDataSummaryProvider).sessionStart;

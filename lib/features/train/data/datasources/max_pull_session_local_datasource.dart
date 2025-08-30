@@ -1,5 +1,6 @@
-import 'dart:convert';
+import 'dart:typed_data';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/temporal_blob_storage_service.dart';
 import '../../../../models/schema.dart';
 import '../../../../powersync.dart';
 import '../models/max_pull_session_model.dart';
@@ -58,7 +59,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         double.parse(session.maxPullRight.toStringAsFixed(1)),
         double.parse(session.workloadLeft.toStringAsFixed(1)),
         double.parse(session.workloadRight.toStringAsFixed(1)),
-        _encodeTemporalDataBlob(session.temporalDataBlob),
+        await _encodeTemporalDataBlob(session.temporalDataBlob),
       ]);
 
       if (results.isEmpty) {
@@ -100,7 +101,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         double.parse(session.maxPullRight.toStringAsFixed(1)),
         double.parse(session.workloadLeft.toStringAsFixed(1)),
         double.parse(session.workloadRight.toStringAsFixed(1)),
-        _encodeTemporalDataBlob(session.temporalDataBlob),
+        await _encodeTemporalDataBlob(session.temporalDataBlob),
         session.createdAt.toIso8601String(),
         session.updatedAt.toIso8601String(),
       ]);
@@ -292,13 +293,15 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
     }
   }
 
-  /// Encode temporal data blob to base64
-  String? _encodeTemporalDataBlob(dynamic temporalDataBlob) {
+  /// Encode temporal data blob using the complete storage pipeline
+  /// 
+  /// Pipeline: RLE+Delta compressed data → Zstd compression → Base64 encoding → Database storage
+  Future<String?> _encodeTemporalDataBlob(dynamic temporalDataBlob) async {
     if (temporalDataBlob == null) {
       return null;
     }
     try {
-      return base64Encode(temporalDataBlob);
+      return await TemporalBlobStorageService.prepareForStorage(temporalDataBlob as Uint8List);
     } catch (e) {
       return null;
     }
