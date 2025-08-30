@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 
@@ -83,17 +82,14 @@ class RleDeltaCompressionService {
       
       final compressed = buffer.toBytes();
       
-      // Optional: Apply GZIP for additional compression
-      final gzipCompressed = gzip.encode(compressed);
-      
-      // Calculate compression stats
+      // Calculate compression stats  
       final originalSize = forceData.length * 3; // ~3 bytes per sample (2 for weight + 1 for side)
-      final compressedSize = gzipCompressed.length;
+      final compressedSize = compressed.length;
       final ratio = (100.0 * compressedSize / originalSize).toStringAsFixed(1);
       
       debugPrint('🗜️ [RLE-Delta] Compression complete: $originalSize→$compressedSize bytes ($ratio%)');
       
-      return Uint8List.fromList(gzipCompressed);
+      return compressed;
     } catch (e) {
       debugPrint('❌ [RLE-Delta] Compression failed: $e');
       return null;
@@ -111,23 +107,20 @@ class RleDeltaCompressionService {
     }
     
     try {
-      // First decompress GZIP
-      final decompressed = gzip.decode(compressedData);
-      
       final samples = <(double, double, HandSelection)>[];
       int offset = 0;
       int lastActiveValue = 0;
       double timestampMs = 0.0;
       const double sampleIntervalMs = 1000.0 / 60.0; // 60Hz = 16.67ms per sample
       
-      debugPrint('📊 [RLE-Delta] Decompressing $decompressed.length bytes');
+      debugPrint('📊 [RLE-Delta] Decompressing ${compressedData.length} bytes');
       
-      while (offset < decompressed.length) {
-        final tag = decompressed[offset++];
+      while (offset < compressedData.length) {
+        final tag = compressedData[offset++];
         
         if (tag == _tagZeroRun) {
           // Read run length
-          final (runLength, newOffset) = _readVarint(decompressed, offset);
+          final (runLength, newOffset) = _readVarint(compressedData, offset);
           offset = newOffset;
           
           // Emit N zero samples
@@ -137,7 +130,7 @@ class RleDeltaCompressionService {
           }
         } else if (tag == _tagActiveSample) {
           // Read packed data
-          final (packed, newOffset) = _readVarint(decompressed, offset);
+          final (packed, newOffset) = _readVarint(compressedData, offset);
           offset = newOffset;
           
           // Extract side bit and delta

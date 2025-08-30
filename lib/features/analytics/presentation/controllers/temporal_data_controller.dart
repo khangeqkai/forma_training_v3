@@ -1,7 +1,10 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../../core/services/temporal_blob_storage_service.dart';
 
 part 'temporal_data_controller.g.dart';
 
@@ -22,9 +25,19 @@ class TemporalDataController extends _$TemporalDataController {
     state = const AsyncValue.loading();
     
     try {
-      // The temporalDataBlob is already the decompressed RLE+Delta data
-      // (Database storage: RLE+Delta → Zstd → Base64 → DB, but on retrieval it's decoded back to RLE+Delta)
-      final decodedData = await TemporalDataDecoder.decode(session.temporalDataBlob!);
+      // First, properly decompress the temporal data blob using the full storage pipeline
+      // The temporalDataBlob from DB is: Base64-decoded Zstd-compressed RLE+Delta data
+      // We need to: Zstd decompress → then RLE+Delta decode
+      final base64Encoded = base64Encode(session.temporalDataBlob!);
+      final rleDeltaData = await TemporalBlobStorageService.retrieveFromStorage(base64Encoded);
+      
+      if (rleDeltaData == null) {
+        state = const AsyncValue.data([]);
+        return;
+      }
+      
+      // Now decode the properly decompressed RLE+Delta data
+      final decodedData = await TemporalDataDecoder.decode(rleDeltaData);
       state = AsyncValue.data(decodedData);
     } catch (error, stackTrace) {
       state = AsyncValue.error(error, stackTrace);
@@ -52,10 +65,16 @@ class TemporalDataSummaryController extends _$TemporalDataSummaryController {
     state = const AsyncValue.loading();
     
     try {
-      // The temporalDataBlob is already the RLE+Delta data needed for summary
+      // First decompress the temporal data blob if available
+      Uint8List? rleDeltaData;
+      if (session.temporalDataBlob != null) {
+        final base64Encoded = base64Encode(session.temporalDataBlob!);
+        rleDeltaData = await TemporalBlobStorageService.retrieveFromStorage(base64Encoded);
+      }
+      
       final summary = await TemporalDataDecoder.getSummary(
         data,
-        session.temporalDataBlob,
+        rleDeltaData,
         session.createdAt,
       );
       state = AsyncValue.data(summary);

@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 
@@ -26,8 +25,8 @@ class DualStreamCompressionService {
       // Step 4: Merge streams into single byte array
       final mergedBytes = _mergeStreams(samples.length, weightBytes, sideBytes);
       
-      // Step 5: Apply final zstd compression
-      final compressed = gzip.encode(mergedBytes);
+      // Step 5: Return uncompressed data (Zstd compression handled at storage layer)
+      final compressed = mergedBytes;
       
       debugPrint('🗜️ [DualStream] Compressed ${samples.length} samples: '
           '${mergedBytes.length}→${compressed.length} bytes '
@@ -50,8 +49,8 @@ class DualStreamCompressionService {
     }
     
     try {
-      // Step 1: Decompress zstd
-      final decompressed = Uint8List.fromList(gzip.decode(blob));
+      // Step 1: Use blob directly (decompression handled at storage layer)
+      final decompressed = blob;
       
       // Step 2: Split merged streams
       final (sampleCount, weightBytes, sideBytes) = _splitStreams(decompressed);

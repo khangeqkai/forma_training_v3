@@ -1,6 +1,4 @@
 import 'dart:typed_data';
-import 'dart:io';
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../entities/training_event_entity.dart';
 import '../entities/event_based_training_timeline_entity.dart';
@@ -40,15 +38,11 @@ class EventBasedCompressionService {
         forceData: forceStream,
       );
       
-      // Phase 4: Apply final GZIP compression
-      final compressed = gzip.encode(binaryStream);
-      final base64Encoded = base64Encode(compressed);
-      
+      // Phase 4: Return compressed binary stream (Zstd compression handled at storage layer)
       debugPrint('🗜️ [EventCompression] Compressed ${forceData.length} samples + ${events.length} events: '
-          '${binaryStream.length}→${compressed.length} bytes '
-          '(${(100 * compressed.length / binaryStream.length).toStringAsFixed(1)}% ratio)');
+          '${binaryStream.length} bytes');
       
-      return Uint8List.fromList(base64.decode(base64Encoded)); // Return as compressed binary
+      return binaryStream;
     } catch (e) {
       debugPrint('❌ [EventCompression] Compression error: $e');
       return null;
@@ -65,10 +59,8 @@ class EventBasedCompressionService {
     }
     
     try {
-      // Phase 1: Base64 decode and GZIP decompress
-      final base64Encoded = base64Encode(compressedData);
-      final gzipData = base64.decode(base64Encoded);
-      final binaryStream = Uint8List.fromList(gzip.decode(gzipData));
+      // Phase 1: Use compressed data directly (decompression handled at storage layer)
+      final binaryStream = compressedData;
       
       // Phase 2: Parse binary stream header
       final header = _parseBinaryStreamHeader(binaryStream);
