@@ -83,8 +83,11 @@ class HandSelectionWidget extends ConsumerWidget {
         curve: Curves.easeInOut,
         width: containerWidth,
         height: containerHeight,
-        transform: Matrix4.identity()
-          ..scale(isSelected ? 1.0 : 0.98),
+        transform: Matrix4.diagonal3Values(
+          isSelected ? 1.0 : 0.98,
+          isSelected ? 1.0 : 0.98,
+          1.0,
+        ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppBorderRadius.card),
           gradient: isSelected ? LinearGradient(
