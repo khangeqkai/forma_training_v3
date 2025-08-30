@@ -170,6 +170,14 @@ class TrainingModeController extends _$TrainingModeController {
 
       // Stop timers and cleanup
       _uiManager.stopUiUpdateTimer();
+      
+      // Reset high-frequency data collection service to clear temporal data for next session
+      _hfDataService.reset();
+      debugPrint('🧹 [TrainingModeController] HFDataService reset - temporal data cleared for next session');
+      
+      // Verify reset was successful
+      final stats = _hfDataService.getStatistics();
+      debugPrint('🔍 [TrainingModeController] Post-reset verification: ${stats['totalSamplesCollected']} samples, ${stats['totalEventsGenerated']} events');
 
       state = state.copyWith(
         isStopping: false,
@@ -546,6 +554,9 @@ class TrainingModeController extends _$TrainingModeController {
     debugPrint('🏁 [TrainingMode] Completion handler finished - waiting for user save decision');
   }
 
+  /// Get high frequency data collection service for sample counting
+  HighFrequencyDataCollectionService get hfDataCollectionService => _hfDataService;
+
   /// Check if current endurance training is completed
   bool get isEnduranceTrainingCompleted {
     final currentSession = state.currentSession;
@@ -605,6 +616,7 @@ class TrainingModeController extends _$TrainingModeController {
   /// Add endurance rep success event
   void addEnduranceRepSuccessEvent() {
     if (state.trainingType == 'endurance') {
+      debugPrint('🎯 [TrainingModeController] addEnduranceRepSuccessEvent() called');
       _hfDataService.addEnduranceRepSuccess();
     }
   }

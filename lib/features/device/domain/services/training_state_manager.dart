@@ -39,6 +39,7 @@ class TrainingStateManager {
   final TrainingDataHandler _dataHandler;
   final TrainingSessionController _sessionController;
   final HighFrequencyDataCollectionService _hfDataService;
+  final List<DateTime> _bleDataTimes = []; // ULTRA DEBUG: Track BLE input frequency
   
   TrainingStateManager({
     required TrainingDataHandler dataHandler,
@@ -63,6 +64,17 @@ class TrainingStateManager {
     required List<int> data,
     required TrainingStateData currentState,
   }) {
+    // ULTRA DEBUG: Track raw BLE data frequency at the source
+    _bleDataTimes.add(DateTime.now());
+    while (_bleDataTimes.length > 60) {
+      _bleDataTimes.removeAt(0);
+    }
+    
+    if (_bleDataTimes.length == 60) {
+      final duration = DateTime.now().difference(_bleDataTimes.first).inMilliseconds;
+      final rawRate = (59 * 1000.0 / duration);
+      debugPrint('🔥 [TrainingStateManager] RAW BLE CALL RATE: ${rawRate.toStringAsFixed(1)}Hz');
+    }
     final result = _dataHandler.processTrainingData(
       data,
       currentState.currentSession,
@@ -78,17 +90,36 @@ class TrainingStateManager {
     bool shouldSwitchHand = false;
     
     if (updatedSession != null) {
-      // Add to high-frequency data collection with event detection
-      if (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance') {
+      // Add to high-frequency data collection with event detection (only when training is active)
+      if (currentState.isTrainingActive && 
+          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance')) {
+        
+        // ULTRA DEBUG: Track BLE data input rate
+        _bleDataTimes.add(DateTime.now());
+        while (_bleDataTimes.length > 60) {
+          _bleDataTimes.removeAt(0);
+        }
+        
         final eventsGenerated = _hfDataService.addDataPoint(
           updatedSession.currentValue, 
           currentState.selectedHand,
         );
         
+        // Log BLE data rate every 60 samples
+        if (_bleDataTimes.length == 60) {
+          final duration = DateTime.now().difference(_bleDataTimes.first).inMilliseconds;
+          final bleRate = (59 * 1000.0 / duration);
+          debugPrint('📡 [TrainingStateManager] BLE INPUT RATE: ${bleRate.toStringAsFixed(1)}Hz');
+        }
+        
         // Log event generation for debugging
         if (eventsGenerated > 0) {
           debugPrint('🎯 [TrainingStateManager] Generated $eventsGenerated events for sample');
         }
+      } else if (!currentState.isTrainingActive && 
+                 (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance')) {
+        // Debug: Log when we skip data collection due to inactive training
+        debugPrint('🚫 [TrainingStateManager] Skipping HF data collection - training inactive (${updatedSession.currentValue.toStringAsFixed(1)}kg)');
       }
       
       // Check if gesture events were added to the session

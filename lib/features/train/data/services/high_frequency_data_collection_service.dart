@@ -16,6 +16,7 @@ class HighFrequencyDataCollectionService {
   // Data storage
   final List<(double, HandSelection)> _forceData = [];
   final List<TrainingEventEntity> _events = [];
+  final List<DateTime> _debugCallTimes = []; // ULTRA DEBUG: Track addDataPoint call frequency
   
   // Services
   final EventDetectionService _eventDetection = EventDetectionService();
@@ -37,6 +38,11 @@ class HighFrequencyDataCollectionService {
     required String trainingMode,
     double forceThreshold = _defaultForceThreshold,
   }) {
+    final beforeSamples = _forceData.length;
+    final beforeEvents = _events.length;
+    debugPrint('🚀 [HFDataService] INITIALIZE CALLED - Before cleanup: $beforeSamples samples, $beforeEvents events, initialized: $_isInitialized');
+    debugPrint('🎯 [HFDataService] Initialize called - current state: $beforeSamples samples, $beforeEvents events, initialized: $_isInitialized');
+    
     if (_isInitialized) {
       debugPrint('⚠️ [HFDataService] Already initialized, resetting...');
       reset();
@@ -52,18 +58,36 @@ class HighFrequencyDataCollectionService {
       forceThreshold: forceThreshold,
     );
     
-    debugPrint('🚀 [HFDataService] Initialized for $trainingMode mode, threshold: ${forceThreshold}kg');
+    debugPrint('🚀 [HFDataService] Initialized for $trainingMode mode, threshold: ${forceThreshold}kg - final state: ${_forceData.length} samples, ${_events.length} events');
   }
   
   /// Add a data point with automatic event detection
   /// Returns the number of events generated for this data point
   int addDataPoint(double force, HandSelection hand) {
     if (!_isInitialized) {
-      debugPrint('❌ [HFDataService] Not initialized! Call initialize() first.');
+      debugPrint('❌ [HFDataService] Not initialized! Call initialize() first. Current samples: ${_forceData.length}');
       return 0;
     }
     
+    // ULTRA DEBUG: Track call frequency to detect 2x sample rate issue
     final now = DateTime.now();
+    _debugCallTimes.add(now);
+    
+    // Track call stack to identify multiple data sources
+    final stackTrace = StackTrace.current.toString();
+    final isFromTrainingStateManager = stackTrace.contains('TrainingStateManager');
+    
+    // Keep only last 60 calls for rate calculation (1 second at 60Hz)
+    while (_debugCallTimes.length > 60) {
+      _debugCallTimes.removeAt(0);
+    }
+    
+    // Log sample rate every 60 samples to detect frequency changes
+    if (_forceData.isNotEmpty && _forceData.length % 60 == 0 && _debugCallTimes.length >= 10) {
+      final duration = now.difference(_debugCallTimes.first).inMilliseconds;
+      final rate = ((_debugCallTimes.length - 1) * 1000.0 / duration);
+      debugPrint('📊 [HFDataService] SAMPLE RATE: ${rate.toStringAsFixed(1)}Hz (total: ${_forceData.length} samples) - From TSM: $isFromTrainingStateManager');
+    }
     
     // For max pull mode: Only collect data above threshold
     if (_trainingMode == 'max_pull') {
@@ -295,13 +319,15 @@ class HighFrequencyDataCollectionService {
     DateTime? timestamp,
   }) {
     if (!_isInitialized || _trainingMode != 'endurance') {
-      debugPrint('⚠️ [HFDataService] Cannot add endurance event: not initialized or wrong mode');
+      debugPrint('⚠️ [HFDataService] Cannot add endurance event: not initialized or wrong mode. Initialized: $_isInitialized, mode: $_trainingMode, samples: ${_forceData.length}');
       return;
     }
     
     // Calculate precise sample index using interpolation for Option A
     final currentSampleIndex = _forceData.length;
     final eventTimestamp = timestamp ?? DateTime.now();
+    
+    debugPrint('🎯 [HFDataService] addEnduranceEvent() - eventId: $eventId, sampleIndex: $currentSampleIndex, timestamp: $eventTimestamp, total samples now: ${_forceData.length}');
     
     // Create the endurance event
     final event = TrainingEventEntity(
@@ -322,6 +348,7 @@ class HighFrequencyDataCollectionService {
   }
   
   void addEnduranceRepSuccess({DateTime? timestamp}) {
+    debugPrint('🎯 [HFDataService] addEnduranceRepSuccess() called with ${_forceData.length} samples collected');
     addEnduranceEvent(eventId: 13, timestamp: timestamp); // ENDURANCE_REP_SUCCESS
   }
   
@@ -345,8 +372,9 @@ class HighFrequencyDataCollectionService {
   void updateEndurancePhase(String phase) {
     if (!_isInitialized || _trainingMode != 'endurance') return;
     
+    final previousPhase = _endurancePhase;
     _endurancePhase = phase.toLowerCase();
-    debugPrint('🎯 [HFDataService] Endurance phase updated: $phase');
+    debugPrint('🎯 [HFDataService] Endurance phase: $previousPhase → $phase (sample ${_forceData.length})');
   }
   
   /// Get final compressed data using RLE + Delta compression algorithm for max pull
@@ -426,8 +454,12 @@ class HighFrequencyDataCollectionService {
   
   /// Reset the service for a new session
   void reset() {
+    final beforeSamples = _forceData.length;
+    final beforeEvents = _events.length;
+    
     _forceData.clear();
     _events.clear();
+    _debugCallTimes.clear(); // ULTRA DEBUG: Clear call frequency tracking
     _sessionStartTime = null;
     _trainingMode = '';
     _isInitialized = false;
@@ -440,7 +472,7 @@ class HighFrequencyDataCollectionService {
     _endurancePhase = 'rest';
     
     _eventDetection.reset();
-    debugPrint('🔄 [HFDataService] Service reset for new session');
+    debugPrint('🔄 [HFDataService] Service reset for new session - cleared $beforeSamples samples, $beforeEvents events');
   }
   
   /// Get current statistics for debugging and monitoring  
@@ -477,6 +509,11 @@ class HighFrequencyDataCollectionService {
         'payload': e.payload,
       }).toList(),
     };
+  }
+  
+  /// Get current sample count
+  int getCurrentSampleCount() {
+    return _forceData.length;
   }
   
   /// Get sample rate statistics
