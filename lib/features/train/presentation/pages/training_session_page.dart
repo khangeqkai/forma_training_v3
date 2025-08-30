@@ -18,6 +18,8 @@ import '../widgets/endurance_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../widgets/endurance_training_display_widget.dart';
 import '../widgets/endurance_effort_display_widget.dart';
+import '../widgets/end_max_pull_session_dialog.dart';
+import '../widgets/end_endurance_session_dialog.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import 'endurance_session_save_page.dart';
@@ -221,55 +223,77 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _handleBackNavigation() async {
-    // For both max_pull and endurance training, pause the session and navigate to save page
+    // For max_pull training, show confirmation dialog first
     if (widget.trainingType == 'max_pull') {
-      if (_trainingStarted) {
-        // Pause training (stop data collection but preserve session state)
-        await _pauseTrainingForNavigation();
-      }
       if (mounted) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => MaxPullSessionSavePage(
-              returnToTrainings: widget.returnToTrainings,
-              preferredDeviceId: widget.preferredDeviceId,
-            ),
-          ),
-        ).then((_) async {
-          // When returning from save page, resume training if still active
-          if (mounted && _trainingStarted) {
-            await _resumeTrainingFromNavigation();
+        final shouldEnd = await showDialog<bool>(
+          context: context,
+          builder: (context) => const EndMaxPullSessionDialog(),
+        );
+        
+        // If user confirmed (Yes), navigate to save page
+        if (shouldEnd == true) {
+          if (_trainingStarted) {
+            // Pause training (stop data collection but preserve session state)
+            await _pauseTrainingForNavigation();
           }
-        });
+          if (mounted) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => MaxPullSessionSavePage(
+                  returnToTrainings: widget.returnToTrainings,
+                  preferredDeviceId: widget.preferredDeviceId,
+                ),
+              ),
+            ).then((_) async {
+              // When returning from save page, resume training if still active
+              if (mounted && _trainingStarted) {
+                await _resumeTrainingFromNavigation();
+              }
+            });
+          }
+        }
+        // If user selected No or dismissed dialog, do nothing (stay in session)
       }
     } else if (widget.trainingType == 'endurance') {
-      // For endurance training, navigate to endurance save page
-      if (_trainingStarted) {
-        // Pause training (stop data collection but preserve session state)
-        await _pauseTrainingForNavigation();
-      }
+      // For endurance training, show confirmation dialog first
       if (mounted) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => EnduranceSessionSavePage(
-              returnToTrainings: widget.returnToTrainings,
-              preferredDeviceId: widget.preferredDeviceId,
-            ),
-          ),
-        ).then((_) async {
-          // When returning from save page, check if training mode is still active
-          // If not, it means user saved/discarded the session, so exit training
-          if (mounted) {
-            final trainingState = ref.read(trainingModeControllerProvider);
-            if (!trainingState.isTrainingActive || trainingState.enduranceTrainingCompleted) {
-              // Training was stopped/completed, exit to previous page
-              Navigator.of(context).pop();
-            } else if (_trainingStarted) {
-              // Training is still active, resume it
-              await _resumeTrainingFromNavigation();
-            }
+        final shouldEnd = await showDialog<bool>(
+          context: context,
+          builder: (context) => const EndEnduranceSessionDialog(),
+        );
+        
+        // If user confirmed (Yes), navigate to save page
+        if (shouldEnd == true) {
+          if (_trainingStarted) {
+            // Pause training (stop data collection but preserve session state)
+            await _pauseTrainingForNavigation();
           }
-        });
+          if (mounted) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => EnduranceSessionSavePage(
+                  returnToTrainings: widget.returnToTrainings,
+                  preferredDeviceId: widget.preferredDeviceId,
+                ),
+              ),
+            ).then((_) async {
+              // When returning from save page, check if training mode is still active
+              // If not, it means user saved/discarded the session, so exit training
+              if (mounted) {
+                final trainingState = ref.read(trainingModeControllerProvider);
+                if (!trainingState.isTrainingActive || trainingState.enduranceTrainingCompleted) {
+                  // Training was stopped/completed, exit to previous page
+                  Navigator.of(context).pop();
+                } else if (_trainingStarted) {
+                  // Training is still active, resume it
+                  await _resumeTrainingFromNavigation();
+                }
+              }
+            });
+          }
+        }
+        // If user selected No or dismissed dialog, do nothing (stay in session)
       }
     } else {
       // Stop training mode completely for other training types
