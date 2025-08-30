@@ -19,6 +19,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
   bool _isScanning = false;
   List<BleDeviceEntity> _foundDevices = [];
   String? _error;
+  String? _connectingDeviceId;
 
   @override
   void dispose() {
@@ -47,13 +48,25 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     ref.read(deviceControllerProvider.notifier).stopScan();
   }
 
-  void _connectToDevice(BleDeviceEntity device) {
+  void _connectToDevice(BleDeviceEntity device) async {
     // Stop scanning first
     _stopScan();
 
-    // Close pairing dialog and connect directly
-    Navigator.of(context).pop();
-    ref.read(deviceControllerProvider.notifier).connectToDevice(device);
+    // Set connecting state for this device
+    setState(() {
+      _connectingDeviceId = device.id;
+    });
+
+    // Start connection and wait for completion
+    await ref.read(deviceControllerProvider.notifier).connectToDevice(device);
+    
+    // Clear connecting state and close dialog
+    if (mounted) {
+      setState(() {
+        _connectingDeviceId = null;
+      });
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -311,7 +324,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                           ),
                           AppSizedBox.widthSm,
                           ElevatedButton(
-                            onPressed: () => _connectToDevice(device),
+                            onPressed: _connectingDeviceId == device.id 
+                                ? null 
+                                : () => _connectToDevice(device),
                             style: ElevatedButton.styleFrom(
                               backgroundColor:
                                   Theme.of(context).colorScheme.primary,
@@ -326,7 +341,18 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                 borderRadius: AppBorderRadii.small,
                               ),
                             ),
-                            child: const Text(AppStrings.connect),
+                            child: _connectingDeviceId == device.id
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Theme.of(context).colorScheme.onPrimary,
+                                      ),
+                                    ),
+                                  )
+                                : const Text(AppStrings.connect),
                           ),
                         ],
                       ),
