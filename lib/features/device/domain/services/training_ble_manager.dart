@@ -1,11 +1,9 @@
-import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ble_constants.dart';
 import '../../presentation/providers/ble_testing_providers.dart';
 
 class TrainingBleManager {
   final Ref ref;
-  StreamSubscription? _dataStreamSubscription;
 
   TrainingBleManager(this.ref);
 
@@ -82,9 +80,7 @@ class TrainingBleManager {
     try {
       final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
       await bleTestingDataSource.disableTrainingDataNotifications();
-
-      await _dataStreamSubscription?.cancel();
-      _dataStreamSubscription = null;
+      // Note: Subscription cleanup now handled properly in BleTrainingModeService
     } catch (e) {
       // Silently handle errors
     }
@@ -105,9 +101,4 @@ class TrainingBleManager {
     await Future.delayed(const Duration(milliseconds: 1000));
   }
 
-  /// Dispose resources
-  void dispose() {
-    _dataStreamSubscription?.cancel();
-    _dataStreamSubscription = null;
-  }
 }

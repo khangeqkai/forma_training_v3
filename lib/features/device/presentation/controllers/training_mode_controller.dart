@@ -289,7 +289,6 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Cleanup resources
   void _cleanup() {
-    _bleManager.dispose();
     _uiManager.dispose();
     _dataHandler.clearDataBuffer();
 
