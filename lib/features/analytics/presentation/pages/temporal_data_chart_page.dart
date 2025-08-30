@@ -7,8 +7,16 @@ import '../../../../core/theme/spacing.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import '../../domain/models/temporal_force_data.dart';
-import '../../domain/services/temporal_data_decoder.dart';
 import '../providers/temporal_data_providers.dart';
+import '../controllers/temporal_data_controller.dart';
+
+/// Helper class to hold chart segment data with hand info
+class _ChartSegment {
+  final List<FlSpot> spots;
+  final bool isLeft;
+  
+  _ChartSegment(this.spots, this.isLeft);
+}
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
   const TemporalDataChartPage({super.key});
@@ -207,23 +215,53 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
     MaxPullSessionEntity session,
     List<TemporalForceData> data,
   ) {
-    return FutureBuilder<TemporalDataSummary>(
-      future: TemporalDataDecoder.getSummary(data, session.temporalDataBlob, session.createdAt),
-      builder: (context, snapshot) {
-        final summary = snapshot.data ?? TemporalDataSummary.empty();
-        
-        return Column(
-          children: [
-            // Summary stats
-            _buildSummaryCard(context, session, summary),
-            
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            
-            // Chart
-            Expanded(child: _buildChart(context, data)),
-          ],
-        );
-      },
+    // Load summary data using controller
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(temporalDataSummaryControllerProvider.notifier)
+          .loadSummary(data, session);
+    });
+    
+    final summaryAsync = ref.watch(temporalDataSummaryControllerProvider);
+    
+    return summaryAsync.when(
+      data: (summary) => Column(
+        children: [
+          // Summary stats
+          _buildSummaryCard(context, session, summary),
+          
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          
+          // Chart
+          Expanded(child: _buildChart(context, data)),
+        ],
+      ),
+      loading: () => Column(
+        children: [
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
+          ),
+          
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          
+          // Chart
+          Expanded(child: _buildChart(context, data)),
+        ],
+      ),
+      error: (error, stack) => Column(
+        children: [
+          _buildSummaryCard(context, session, TemporalDataSummary.empty()),
+          
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          
+          // Chart
+          Expanded(child: _buildChart(context, data)),
+        ],
+      ),
     );
   }
 
@@ -268,7 +306,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                     'Max Left',
                     summary.maxLeft != null ? '${summary.maxLeft!.toStringAsFixed(1)}kg' : 'N/A',
                     Icons.trending_up,
-                    color: Colors.blue,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 Expanded(
@@ -277,7 +315,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                     'Max Right',
                     summary.maxRight != null ? '${summary.maxRight!.toStringAsFixed(1)}kg' : 'N/A',
                     Icons.trending_up,
-                    color: Colors.red,
+                    color: Theme.of(context).colorScheme.secondary,
                   ),
                 ),
               ],
@@ -321,8 +359,27 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
   }
 
   Widget _buildChart(BuildContext context, List<TemporalForceData> data) {
-    final leftData = data.where((d) => d.hand == HandSelection.left).toList();
-    final rightData = data.where((d) => d.hand == HandSelection.right).toList();
+    // Create line segments that break at gaps (cleaner visualization)
+    final allSegments = _createGapAwareSegments(data);
+    
+    // Create line bar data for each segment
+    final lineBarsData = <LineChartBarData>[];
+    
+    // Add all segments with appropriate colors
+    for (final segment in allSegments) {
+      if (segment.spots.isNotEmpty) {
+        lineBarsData.add(LineChartBarData(
+          spots: segment.spots,
+          isCurved: false,
+          color: segment.isLeft 
+              ? Theme.of(context).colorScheme.primary 
+              : Theme.of(context).colorScheme.secondary,
+          barWidth: 2,
+          dotData: const FlDotData(show: false),
+          belowBarData: BarAreaData(show: false),
+        ));
+      }
+    }
     
     return Card(
       child: Padding(
@@ -342,9 +399,9 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
             // Legend
             Row(
               children: [
-                _buildLegendItem(context, 'Left Hand', Colors.blue),
+                _buildLegendItem(context, 'Left Hand', Theme.of(context).colorScheme.primary),
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                _buildLegendItem(context, 'Right Hand', Colors.red),
+                _buildLegendItem(context, 'Right Hand', Theme.of(context).colorScheme.secondary),
               ],
             ),
             
@@ -379,24 +436,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                     topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   ),
                   borderData: FlBorderData(show: true),
-                  lineBarsData: [
-                    if (leftData.isNotEmpty)
-                      LineChartBarData(
-                        spots: leftData.map((d) => FlSpot(d.timestampMs, double.parse(d.force.toStringAsFixed(1)))).toList(),
-                        isCurved: false,
-                        color: Colors.blue,
-                        barWidth: 2,
-                        dotData: const FlDotData(show: false),
-                      ),
-                    if (rightData.isNotEmpty)
-                      LineChartBarData(
-                        spots: rightData.map((d) => FlSpot(d.timestampMs, double.parse(d.force.toStringAsFixed(1)))).toList(),
-                        isCurved: false,
-                        color: Colors.red,
-                        barWidth: 2,
-                        dotData: const FlDotData(show: false),
-                      ),
-                  ],
+                  lineBarsData: lineBarsData,
                 ),
               ),
             ),
@@ -423,6 +463,49 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
       ],
     );
   }
+  
+  /// Create gap-aware segments that break at zero values
+  /// This creates visual gaps in the chart during rest periods
+  List<_ChartSegment> _createGapAwareSegments(List<TemporalForceData> data) {
+    final segments = <_ChartSegment>[];
+    List<FlSpot> currentSegment = [];
+    HandSelection? currentHand;
+    
+    for (final point in data) {
+      if (point.force > 0) {
+        // Check if we need to start a new segment (hand change)
+        if (currentHand != null && currentHand != point.hand) {
+          // Hand changed - finish current segment
+          if (currentSegment.isNotEmpty) {
+            segments.add(_ChartSegment(currentSegment, currentHand == HandSelection.left));
+            currentSegment = [];
+          }
+        }
+        
+        // Set current hand and add point
+        currentHand = point.hand;
+        currentSegment.add(FlSpot(
+          point.timestampMs,
+          double.parse(point.force.toStringAsFixed(1)),
+        ));
+      } else {
+        // Zero force - end current segment (creates gap)
+        if (currentSegment.isNotEmpty && currentHand != null) {
+          segments.add(_ChartSegment(currentSegment, currentHand == HandSelection.left));
+          currentSegment = [];
+        }
+        // Note: We don't add zero points, which creates visual gaps
+      }
+    }
+    
+    // Add any remaining segment
+    if (currentSegment.isNotEmpty && currentHand != null) {
+      segments.add(_ChartSegment(currentSegment, currentHand == HandSelection.left));
+    }
+    
+    return segments;
+  }
+
 
   Widget _buildEmptyState(BuildContext context) {
     return Center(
