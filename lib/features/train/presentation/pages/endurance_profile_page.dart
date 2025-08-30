@@ -7,6 +7,7 @@ import '../../../../core/widgets/standardized_add_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
@@ -222,14 +223,33 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
       return;
     }
 
-    // Step 3: Navigate to training session if all checks pass
-    if (mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const TrainingSessionPage(trainingType: 'endurance'),
-        ),
-      );
+    // Step 3: Initialize training mode BEFORE navigation to prevent flicker  
+    final connectedDevice = deviceState.connectedDevices.isNotEmpty
+        ? deviceState.connectedDevices.first
+        : null;
+
+    if (connectedDevice != null) {
+      try {
+        // Initialize and start training mode here on profile page
+        final trainingController = ref.read(trainingModeControllerProvider.notifier);
+        await trainingController.initializeWithDevice(connectedDevice.id);
+        await trainingController.startTrainingMode(connectedDevice.id, trainingType: 'endurance');
+        
+        // Step 4: Navigate to training session ONLY after everything is ready
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const TrainingSessionPage(trainingType: 'endurance'),
+            ),
+          );
+        }
+      } catch (e) {
+        // Show error if training initialization fails
+        if (mounted) {
+          _showTrainingErrorMessage('Failed to start training: $e');
+        }
+      }
     }
   }
 

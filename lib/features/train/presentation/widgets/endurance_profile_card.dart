@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../domain/constants/training_icon_constants.dart';
+import '../../../device/presentation/controllers/training_mode_controller.dart';
 import 'marquee_text_widget.dart';
 import 'endurance_profile_card_sections.dart';
 
@@ -231,7 +232,12 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
   Widget _buildStartButton(BuildContext context) {
     // Check if profile is orphaned (device missing)
     final isOrphaned = _isProfileOrphaned(context);
-    final isEnabled = widget.onTap != null && !isOrphaned;
+    
+    // Check if training is starting (loading state)
+    final trainingState = ref.watch(trainingModeControllerProvider);
+    final isStarting = trainingState.isStarting;
+    
+    final isEnabled = widget.onTap != null && !isOrphaned && !isStarting;
     
     return Column(
       children: [
@@ -289,18 +295,36 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      isOrphaned ? Icons.warning_rounded : Icons.flash_on_rounded,
-                      color: isEnabled 
-                          ? Theme.of(context).colorScheme.primary 
-                          : Theme.of(context).colorScheme.outline,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
-                    ),
+                    // Show loading spinner when starting, otherwise show appropriate icon
+                    if (isStarting) ...[
+                      SizedBox(
+                        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      Icon(
+                        isOrphaned ? Icons.warning_rounded : Icons.flash_on_rounded,
+                        color: isEnabled 
+                            ? Theme.of(context).colorScheme.primary 
+                            : Theme.of(context).colorScheme.outline,
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                      ),
+                    ],
                     SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                     Text(
-                      isOrphaned ? 'Select Device' : 'Start Training',
+                      isStarting 
+                          ? 'Starting...'
+                          : isOrphaned 
+                              ? 'Select Device' 
+                              : 'Start Training',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: isEnabled 
+                        color: isEnabled || isStarting
                             ? Theme.of(context).colorScheme.primary 
                             : Theme.of(context).colorScheme.outline,
                         fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),

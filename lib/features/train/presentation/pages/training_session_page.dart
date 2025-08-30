@@ -52,31 +52,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   @override
   void initState() {
     super.initState();
-    // Set default hand selection for max pull mode immediately
-    if (widget.trainingType == 'max_pull') {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        // Respect targetHands from originating profile, or use default right
-        if (widget.targetHands != null) {
-          _setMaxPullHandSelection(widget.targetHands!);
-          // Add small delay to ensure state update propagates
-          await Future.delayed(const Duration(milliseconds: 50));
-        } else {
-          // Default behavior for direct max pull access
-          ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
-          await Future.delayed(const Duration(milliseconds: 50));
-        }
-        _startTrainingMode();
-      });
-    } else if (widget.trainingType == 'endurance') {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _setEnduranceHandSelection();
-        _startTrainingMode();
-      });
-    } else if (widget.trainingType == 'playground') {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _startTrainingMode();
-      });
-    }
+    // Start training immediately without callback delay to avoid UI flickering
+    _startTrainingImmediately();
   }
 
   @override
@@ -125,6 +102,34 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         trainingController.selectHand(HandSelection.right); // Default to right for both
         break;
     }
+  }
+
+  void _startTrainingImmediately() {
+    // Delay provider modification to avoid widget tree building conflict
+    Future(() async {
+      if (mounted) {
+        // Set hand selection first, then start training
+        if (widget.trainingType == 'max_pull') {
+          if (widget.targetHands != null) {
+            _setMaxPullHandSelection(widget.targetHands!);
+            // Add small delay to ensure state update propagates
+            await Future.delayed(const Duration(milliseconds: 50));
+          } else {
+            ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
+            await Future.delayed(const Duration(milliseconds: 50));
+          }
+          // Start training for max_pull
+          await _startTrainingMode();
+        } else if (widget.trainingType == 'endurance') {
+          // For endurance, only set hand selection - training is already started from profile page
+          _setEnduranceHandSelection();
+          _trainingStarted = true; // Mark as started since it was initialized from profile page
+        } else {
+          // Start training for other modes
+          await _startTrainingMode();
+        }
+      }
+    });
   }
 
   Future<void> _startTrainingMode() async {
@@ -311,9 +316,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Watch training state for reactive UI updates (currently used for future enhancements)
-    ref.watch(trainingModeControllerProvider);
-    
     // Listen for device sleep scenario and navigate to add_page for both training types
     ref.listen<TrainingModeState>(trainingModeControllerProvider, (previous, current) {
       // Check if device went to sleep while app was in background (timer-based only)
@@ -468,6 +470,32 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                             ),
                     ),
                   ),
+                  // Loading overlay when training is starting
+                  if (trainingState.isStarting)
+                    Container(
+                      width: double.infinity,
+                      height: double.infinity,
+                      color: Colors.black.withValues(alpha: 0.7),
+                      child: const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              color: Colors.white,
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              'Initializing training...',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   // Standardized back button
                   StandardizedBackButton(
                     onPressed: _isForceHigh() ? null : _handleBackNavigation,
