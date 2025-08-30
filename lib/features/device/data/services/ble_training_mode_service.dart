@@ -5,6 +5,7 @@ import 'ble_connection_service.dart';
 /// Service for managing BLE training mode operations
 class BleTrainingModeService {
   final BleConnectionService _connectionService;
+  StreamSubscription? _dataStreamSubscription; // CRITICAL FIX: Store subscription
 
   BleTrainingModeService(this._connectionService);
 
@@ -33,11 +34,15 @@ class BleTrainingModeService {
     }
 
     try {
+      // CRITICAL FIX: Cancel existing subscription to prevent double streams
+      await _dataStreamSubscription?.cancel();
+      _dataStreamSubscription = null;
+      
       // Enable notifications
       await characteristic.setNotifyValue(true);
 
-      // Listen for data
-      characteristic.lastValueStream.listen((data) {
+      // CRITICAL FIX: Store the subscription so we can cancel it later
+      _dataStreamSubscription = characteristic.lastValueStream.listen((data) {
         if (data.isNotEmpty) {
           onDataReceived(data);
         }
@@ -60,6 +65,10 @@ class BleTrainingModeService {
     }
 
     try {
+      // CRITICAL FIX: Cancel the subscription first
+      await _dataStreamSubscription?.cancel();
+      _dataStreamSubscription = null;
+      
       await characteristic.setNotifyValue(false);
     } catch (e) {
       rethrow;
@@ -76,5 +85,11 @@ class BleTrainingModeService {
     final hasData = _connectionService.isCharacteristicAvailable(dataUuid);
 
     return hasControl && hasData;
+  }
+  
+  /// CRITICAL FIX: Dispose method to clean up stream subscriptions
+  Future<void> dispose() async {
+    await _dataStreamSubscription?.cancel();
+    _dataStreamSubscription = null;
   }
 }
