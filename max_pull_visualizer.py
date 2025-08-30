@@ -650,15 +650,12 @@ class MaxPullVisualizerApp:
             return
         
         samples_text = []
-        samples_text.append("=== RAW FORCE SAMPLES ===\n")
-        samples_text.append(f"Showing first 200 samples (total: {len(self.data.force_samples):,})\n")
+        samples_text.append("=== ALL RAW FORCE SAMPLES ===\n")
+        samples_text.append(f"Total samples: {len(self.data.force_samples):,}\n")
         
-        for i, sample in enumerate(self.data.force_samples[:200]):
+        for i, sample in enumerate(self.data.force_samples):
             time_s = sample.timestamp_ms / 1000.0
             samples_text.append(f"{i+1:4d}. [{time_s:7.2f}s] {sample.force_kg:6.1f}kg {sample.hand.name:5s}")
-        
-        if len(self.data.force_samples) > 200:
-            samples_text.append(f"\n... and {len(self.data.force_samples) - 200:,} more samples")
         
         self.samples_text.delete("1.0", tk.END)
         self.samples_text.insert("1.0", "\n".join(samples_text))

@@ -136,6 +136,11 @@ class TrainingModeController extends _$TrainingModeController {
     }
   }
 
+  /// Set starting state (for loading overlay)
+  void setStartingState(bool isStarting) {
+    state = state.copyWith(isStarting: isStarting);
+  }
+
   /// Stop training mode
   Future<void> stopTrainingMode({bool force = false}) async {
     if (!force && (!state.isTrainingActive || state.isStopping)) {

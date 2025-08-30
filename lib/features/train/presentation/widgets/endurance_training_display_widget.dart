@@ -54,10 +54,13 @@ class _EnduranceTrainingDisplayWidgetState
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
   
+  bool _repStartTriggered = false; // Flag to ensure REP_START only triggers once
+
   @override
   void initState() {
     super.initState();
-    // Don't start timer in initState, wait for user to enter target zone
+    // Set initial state to show PULL message
+    _shouldShowInitialPull = true;
   }
   
   @override
@@ -70,6 +73,15 @@ class _EnduranceTrainingDisplayWidgetState
       debugPrint('🔄 [EnduranceDisplay] External skip triggered, cancelling all timers and resetting state');
       _handleExternalSkip();
       return;
+    }
+    
+    // === TEMPORAL DATA: Trigger REP_START when training is ready (not starting) ===
+    if (!_repStartTriggered && !trainingState.isStarting && trainingState.isTrainingActive) {
+      _repStartTriggered = true;
+      final controller = ref.read(trainingModeControllerProvider.notifier);
+      controller.updateEndurancePhase('pull');
+      controller.addEnduranceRepStartEvent();
+      debugPrint('🎯 [EnduranceDisplay] REP_START triggered - training ready');
     }
     
     // CRITICAL: During rest phases, ignore ALL user input - rest timer must complete uninterrupted
@@ -173,10 +185,8 @@ class _EnduranceTrainingDisplayWidgetState
     // === START TIMING TRACKING ===
     ref.read(trainingModeControllerProvider.notifier).startRepTiming();
     
-    // === TEMPORAL DATA: Rep start event + phase update ===
-    final controller = ref.read(trainingModeControllerProvider.notifier);
-    controller.updateEndurancePhase('pull');
-    controller.addEnduranceRepStartEvent();
+    // === TEMPORAL DATA: Update phase to pull (REP_START already triggered in initState) ===
+    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('pull');
     
     _animationService.startHoldTimer(
       duration: duration,
@@ -672,8 +682,14 @@ class _EnduranceTrainingDisplayWidgetState
   Widget build(BuildContext context) {
     final enduranceProfileState = ref.watch(enduranceProfileControllerProvider);
     final selectedProfile = enduranceProfileState.selectedProfile;
+    final trainingState = ref.watch(trainingModeControllerProvider);
     
     if (selectedProfile == null) {
+      return const SizedBox.shrink();
+    }
+    
+    // Don't show any endurance UI while training is starting (loading overlay is active)
+    if (trainingState.isStarting) {
       return const SizedBox.shrink();
     }
     
