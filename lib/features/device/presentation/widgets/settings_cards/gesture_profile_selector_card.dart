@@ -150,7 +150,7 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         DropdownButtonFormField<GestureProfile>(
-          value: _selectedProfile,
+          initialValue: _selectedProfile,
           onChanged: widget.hasConnectedDevice && !widget.isOperating
               ? (profile) => setState(() => _selectedProfile = profile!)
               : null,

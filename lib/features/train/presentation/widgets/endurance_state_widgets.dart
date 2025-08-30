@@ -131,7 +131,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
     final style = config.getStyleForState(TrainingDisplayState.hold);
     
     // Use blue color for both rest between sets and rest between reps (LH/RH countdown)
-    final barColor = AppColors.enduranceRestBlue;  // Blue for all rest periods
+    const barColor = AppColors.enduranceRestBlue;  // Blue for all rest periods
     
     return Positioned(
       top: EnduranceWidgetUtils.getTopPosition(context),
@@ -166,7 +166,7 @@ class EnduranceRestStateWidget extends ConsumerWidget {
                           child: FractionallySizedBox(
                             widthFactor: progress,
                             child: Container(
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: barColor,
                               ),
                             ),

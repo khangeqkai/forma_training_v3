@@ -301,7 +301,6 @@ class _EnduranceTrainingDisplayWidgetState
   }
 
   void _transitionToNextPull() {
-    final wasRestBetweenSets = _currentRestType == RestType.betweenSets;
     
     setState(() {
       _isShowingDown = false;

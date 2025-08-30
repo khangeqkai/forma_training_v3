@@ -192,7 +192,7 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         DropdownButtonFormField<int>(
-          value: _selectedSleepTimeout,
+          initialValue: _selectedSleepTimeout,
           onChanged: widget.hasConnectedDevice && !widget.isOperating 
               ? (value) {
                   setState(() => _selectedSleepTimeout = value!);
