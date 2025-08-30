@@ -1,133 +1,108 @@
 import 'package:flutter/foundation.dart';
 import '../models/temporal_force_data.dart';
-import '../../../train/domain/services/event_based_compression_service.dart';
+import '../../../train/domain/services/rle_delta_compression_service.dart';
 import '../../../device/domain/entities/training_session_entity.dart' as training;
 
 /// Enhanced service for decoding temporal data with event-based rest period analysis
 class TemporalDataDecoder {
   
-  /// Decode temporal data blob into structured force measurements
+  /// Decode temporal data blob using RLE+Delta compression format
   static Future<List<TemporalForceData>> decode(Uint8List temporalDataBlob) async {
     try {
-      // Use event-based decompression with rich timeline support
-      final sessionStart = DateTime.now(); // We only need relative timestamps
-      final timeline = await EventBasedCompressionService.decompress(
-        compressedData: temporalDataBlob, 
-        sessionStartTime: sessionStart
+      debugPrint('📊 [TemporalDecoder] Decoding RLE+Delta temporal data...');
+      
+      final rleSamples = await RleDeltaCompressionService.decompress(
+        compressedData: temporalDataBlob,
       );
       
-      if (timeline == null || timeline.timelinePoints.isEmpty) {
+      if (rleSamples == null || rleSamples.isEmpty) {
+        debugPrint('⚠️ [TemporalDecoder] No samples returned from decompression');
         return [];
       }
       
+      debugPrint('✅ [TemporalDecoder] Decoded ${rleSamples.length} samples');
+      
       final forceData = <TemporalForceData>[];
       
-      debugPrint('📊 [TemporalDecoder] Decoding ${timeline.timelinePoints.length} timeline points');
-      
-      // Extract force data from timeline points with persistent hand tracking
-      training.HandSelection currentHand = training.HandSelection.right; // Default starting hand
-      
-      for (final point in timeline.timelinePoints) {
-        // Check for hand switch events at this point
-        for (final event in point.events) {
-          if (event.eventId == 8 && event.payload != null) { // HAND_SWITCH event
-            final newHand = event.payload == 0 ? training.HandSelection.left : 
-                           event.payload == 1 ? training.HandSelection.right : 
-                           training.HandSelection.none;
-            if (newHand != currentHand) {
-              debugPrint('🔄 [TemporalDecoder] Hand switch detected: ${currentHand.name} → ${newHand.name}');
-              currentHand = newHand;
-            }
-          }
-        }
-        
-        // Skip data points without valid hand selection
-        if (currentHand == training.HandSelection.none) {
-          continue;
-        }
-        
-        // Convert to milliseconds relative to start
-        final timestampMs = point.timestamp.difference(sessionStart).inMilliseconds.toDouble();
-        
+      // Convert RLE samples to TemporalForceData
+      for (final (timestampMs, forceKg, hand) in rleSamples) {
         forceData.add(TemporalForceData(
           timestampMs: timestampMs,
-          hand: _convertHandSelection(currentHand),
-          force: point.force,
+          hand: _convertHandSelection(hand),
+          force: forceKg,
         ));
       }
       
-      final leftCount = forceData.where((d) => d.hand == HandSelection.left).length;
-      final rightCount = forceData.where((d) => d.hand == HandSelection.right).length;
-      debugPrint('📊 [TemporalDecoder] Extracted ${forceData.length} data points: $leftCount left, $rightCount right');
+      final leftCount = forceData.where((d) => d.hand == HandSelection.left && d.force > 0).length;
+      final rightCount = forceData.where((d) => d.hand == HandSelection.right && d.force > 0).length;
+      final zeroCount = forceData.where((d) => d.force == 0).length;
+      debugPrint('📊 [TemporalDecoder] Processed ${forceData.length} points: $leftCount left, $rightCount right, $zeroCount zeros');
       
       return forceData;
     } catch (e) {
-      throw Exception('Failed to decode temporal data: $e');
+      throw Exception('Failed to decode RLE+Delta temporal data: $e');
     }
   }
   
-  /// Extract rest periods from event-based decompressed timeline  
+  /// Extract rest periods from RLE+Delta compressed timeline data
   static Future<List<RestPeriodData>> extractRestPeriods(
     Uint8List temporalDataBlob,
     DateTime sessionStart,
   ) async {
     try {
-      // Get event-based timeline with rich event context
-      final timeline = await EventBasedCompressionService.decompress(
+      debugPrint('🔍 [TemporalDecoder] Extracting rest periods from RLE+Delta format...');
+      final rleSamples = await RleDeltaCompressionService.decompress(
         compressedData: temporalDataBlob,
-        sessionStartTime: sessionStart,
       );
       
-      if (timeline == null || timeline.timelinePoints.isEmpty) {
+      if (rleSamples == null || rleSamples.isEmpty) {
+        debugPrint('⚠️ [TemporalDecoder] No samples returned from RLE+Delta decompression');
         return [];
       }
       
+      // Extract rest periods from zero sequences in the data
       final restPeriods = <RestPeriodData>[];
       DateTime? restStartTime;
       
-      debugPrint('🔍 [TemporalDecoder] Extracting rest periods from ${timeline.timelinePoints.length} timeline points');
-      
-      // Parse through timeline points looking for rest events
-      for (final point in timeline.timelinePoints) {
-        for (final event in point.events) {
-          // REST_START event (ID: 6)
-          if (event.eventId == 6) {
-            restStartTime = point.timestamp;
-            debugPrint('⏸️ [TemporalDecoder] REST_START detected at ${point.timestamp}');
-          }
-          // REST_END event (ID: 7) 
-          else if (event.eventId == 7 && restStartTime != null) {
-            final durationSeconds = point.timestamp.difference(restStartTime).inSeconds;
-            
-            restPeriods.add(RestPeriodData(
-              durationSeconds: durationSeconds,
-              startTime: restStartTime,
-              endTime: point.timestamp,
-            ));
-            
-            debugPrint('▶️ [TemporalDecoder] REST_END detected, duration: ${durationSeconds}s');
-            restStartTime = null; // Reset for next rest period
-          }
-          // REST_DURATION event (ID: 102 with payload) - MAX PULL MODE
-          else if (event.eventId == 102 && event.payload != null) {
-            final durationSeconds = event.payload!;
-            // For max pull mode, REST_DURATION represents time when force was below threshold
-            // The rest period starts when we transition from pulling to below-threshold
-            final restEnd = point.timestamp; // This is when we returned to pulling
-            final restStart = restEnd.subtract(Duration(seconds: durationSeconds));
-            
-            restPeriods.add(RestPeriodData(
-              durationSeconds: durationSeconds,
-              startTime: restStart,
-              endTime: restEnd,
-            ));
-            
-            debugPrint('⏱️ [TemporalDecoder] REST_DURATION (max pull): ${durationSeconds}s ending at $restEnd');
+      for (int i = 0; i < rleSamples.length; i++) {
+        final (timestampMs, forceKg, _) = rleSamples[i];
+        final currentTime = sessionStart.add(Duration(milliseconds: timestampMs.round()));
+        
+        if (forceKg == 0.0) {
+          // Start of rest period
+          restStartTime ??= currentTime;
+        } else {
+          // End of rest period
+          if (restStartTime != null) {
+            final durationSeconds = currentTime.difference(restStartTime).inSeconds;
+            if (durationSeconds > 0) {
+              restPeriods.add(RestPeriodData(
+                durationSeconds: durationSeconds,
+                startTime: restStartTime,
+                endTime: currentTime,
+              ));
+              debugPrint('⏱️ [TemporalDecoder] Rest period: ${durationSeconds}s');
+            }
+            restStartTime = null;
           }
         }
       }
       
-      debugPrint('📊 [TemporalDecoder] Extracted ${restPeriods.length} rest periods');
+      // Handle trailing rest period
+      if (restStartTime != null) {
+        final lastSample = rleSamples.last;
+        final endTime = sessionStart.add(Duration(milliseconds: lastSample.$1.round()));
+        final durationSeconds = endTime.difference(restStartTime).inSeconds;
+        if (durationSeconds > 0) {
+          restPeriods.add(RestPeriodData(
+            durationSeconds: durationSeconds,
+            startTime: restStartTime,
+            endTime: endTime,
+          ));
+        }
+      }
+      
+      debugPrint('📊 [TemporalDecoder] Extracted ${restPeriods.length} rest periods from RLE+Delta format');
       return restPeriods;
     } catch (e) {
       debugPrint('❌ [TemporalDecoder] Failed to extract rest periods: $e');
@@ -212,7 +187,3 @@ class TemporalDataDecoder {
   }
 }
 
-enum HandSelection {
-  left,
-  right,
-}

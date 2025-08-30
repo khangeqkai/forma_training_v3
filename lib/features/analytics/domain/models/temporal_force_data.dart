@@ -1,8 +1,12 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../services/temporal_data_decoder.dart';
 
 part 'temporal_force_data.freezed.dart';
 part 'temporal_force_data.g.dart';
+
+enum HandSelection {
+  left,
+  right,
+}
 
 /// Individual force measurement at a specific timestamp
 @freezed
