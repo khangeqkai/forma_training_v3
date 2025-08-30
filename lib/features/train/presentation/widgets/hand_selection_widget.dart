@@ -73,9 +73,25 @@ class HandSelectionWidget extends ConsumerWidget {
   }) {
     final trainingState = ref.watch(trainingModeControllerProvider);
     final isSelected = trainingState.selectedHand == hand;
+    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
+    final isForceHigh = currentValue > 5.0;
     
     return GestureDetector(
       onTap: () {
+        if (isForceHigh && !isSelected) {
+          // Show snackbar when trying to swap while force is above 5kg
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text(
+                'Drop to below 5kg',
+                style: TextStyle(color: Colors.black),
+              ),
+              backgroundColor: Colors.white,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+          return;
+        }
         ref.read(trainingModeControllerProvider.notifier).selectHand(hand);
       },
       child: AnimatedContainer(

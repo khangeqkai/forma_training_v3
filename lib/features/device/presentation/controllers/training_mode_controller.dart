@@ -244,6 +244,17 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Perform automatic hand switching for max pull training
   void _performAutomaticHandSwitch() {
+    // For max pull mode, check if force is above 5kg before allowing automatic switch
+    if (state.trainingType == 'max_pull') {
+      final currentValue = state.currentSession?.currentValue ?? 0.0;
+      final isForceHigh = currentValue > 5.0;
+      
+      if (isForceHigh) {
+        debugPrint('🚫 [TrainingModeController] Automatic hand switch blocked - force ${currentValue}kg > 5kg threshold');
+        return;
+      }
+    }
+    
     final currentHand = state.selectedHand;
     final newHand = _stateManager.getNextHandForAutoSwitch(currentHand);
 
@@ -285,6 +296,18 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Select which hand for max pull tracking
   void selectHand(HandSelection hand) {
+    // For max pull mode, check if force is above 5kg before allowing switch
+    if (state.trainingType == 'max_pull') {
+      final currentValue = state.currentSession?.currentValue ?? 0.0;
+      final isForceHigh = currentValue > 5.0;
+      final isDifferentHand = state.selectedHand != hand;
+      
+      if (isForceHigh && isDifferentHand) {
+        debugPrint('🚫 [TrainingModeController] Hand switch blocked - force ${currentValue}kg > 5kg threshold');
+        return;
+      }
+    }
+    
     state = state.copyWith(selectedHand: hand);
     
     // Record hand switch event for max pull and endurance sessions
