@@ -54,8 +54,8 @@ class HandSelection(Enum):
 class RepEventType(Enum):
     REP_START = 0
     REP_SUCCESS = 1
-    REP_SKIP = 2
-    REP_FAILED = 3
+    REP_FAILED = 2
+    REP_SKIP = 3
 
 
 @dataclass
@@ -108,11 +108,11 @@ class DualStreamDecompressor:
     TAG_ZERO_RUN = 0x00
     TAG_ACTIVE_SAMPLE = 0x01
     
-    # Rep event codes (2-bit)
-    EVENT_REP_START = 0b00
-    EVENT_REP_SUCCESS = 0b01
-    EVENT_REP_SKIP = 0b10
-    EVENT_REP_FAILED = 0b11
+    # Rep event codes (3-bit) - matches Flutter EnduranceDualStreamCompressionService
+    EVENT_REP_START = 0    # ENDURANCE_REP_START (eventId 12)
+    EVENT_REP_SUCCESS = 1  # ENDURANCE_REP_SUCCESS (eventId 13)  
+    EVENT_REP_FAILED = 2   # ENDURANCE_REP_FAILED (eventId 14)
+    EVENT_REP_SKIP = 3     # ENDURANCE_REP_SKIP (eventId 15)
     
     @staticmethod
     def decompress_blob(blob_data: str) -> Optional[DecompressedEnduranceData]:
@@ -381,20 +381,20 @@ class DualStreamDecompressor:
                 # Read packed event data
                 packed, offset = DualStreamDecompressor._read_varint(event_stream, offset)
                 
-                # Extract delta and event code
-                delta_samples = packed >> 2
-                event_code = packed & 0b11
+                # Extract delta and event code (3-bit event code)
+                delta_samples = packed >> 3
+                event_code = packed & 0b111
                 
                 # Calculate absolute sample number
                 current_sample = last_sample_number + delta_samples
                 last_sample_number = current_sample
                 
-                # Convert to event type
+                # Convert to event type (matches Flutter event code mapping)
                 event_type_map = {
-                    DualStreamDecompressor.EVENT_REP_START: RepEventType.REP_START,
-                    DualStreamDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,
-                    DualStreamDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,
-                    DualStreamDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,
+                    DualStreamDecompressor.EVENT_REP_START: RepEventType.REP_START,      # 0 → START
+                    DualStreamDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,  # 1 → SUCCESS
+                    DualStreamDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,    # 2 → FAILED
+                    DualStreamDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,        # 3 → SKIP
                 }
                 
                 event_type = event_type_map.get(event_code)
@@ -647,9 +647,15 @@ class EnduranceVisualizerApp:
         self.samples_frame = ttk.Frame(self.notebook)
         self.notebook.add(self.samples_frame, text="Raw Data")
         
-        # Tabbed view for samples and events
+        # Tabbed view for different raw data views
         samples_notebook = ttk.Notebook(self.samples_frame)
         samples_notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        
+        # Combined timeline tab
+        combined_tab = ttk.Frame(samples_notebook)
+        samples_notebook.add(combined_tab, text="Combined Timeline")
+        self.combined_text = scrolledtext.ScrolledText(combined_tab, height=20, font=("Courier", 9))
+        self.combined_text.pack(fill=tk.BOTH, expand=True)
         
         # Force samples tab
         samples_tab = ttk.Frame(samples_notebook)
@@ -848,19 +854,19 @@ class EnduranceVisualizerApp:
             self.ax_events.set_xticks([])
             return
         
-        # Plot rep events as colored markers
+        # Plot rep events as colored markers  
         event_colors = {
             RepEventType.REP_START: 'green',
-            RepEventType.REP_SUCCESS: 'blue',
-            RepEventType.REP_SKIP: 'orange',
-            RepEventType.REP_FAILED: 'red'
+            RepEventType.REP_SUCCESS: 'blue', 
+            RepEventType.REP_FAILED: 'red',
+            RepEventType.REP_SKIP: 'orange'
         }
         
         event_shapes = {
             RepEventType.REP_START: '^',
             RepEventType.REP_SUCCESS: 'o',
-            RepEventType.REP_SKIP: 's',
-            RepEventType.REP_FAILED: 'X'
+            RepEventType.REP_FAILED: 'X',
+            RepEventType.REP_SKIP: 's'
         }
         
         for event in self.data.rep_events:
@@ -952,10 +958,10 @@ class EnduranceVisualizerApp:
         event_times = [e.timestamp_ms / 1000 for e in events]
         event_types = [e.event_type.value for e in events]
         event_colors_timeline = {
-            RepEventType.REP_START.value: 'green',
-            RepEventType.REP_SUCCESS.value: 'blue', 
-            RepEventType.REP_SKIP.value: 'orange',
-            RepEventType.REP_FAILED.value: 'red'
+            RepEventType.REP_START.value: 'green',      # 0
+            RepEventType.REP_SUCCESS.value: 'blue',     # 1 
+            RepEventType.REP_FAILED.value: 'red',       # 2
+            RepEventType.REP_SKIP.value: 'orange'       # 3
         }
         colors_timeline = [event_colors_timeline.get(et, 'black') for et in event_types]
         
@@ -965,7 +971,7 @@ class EnduranceVisualizerApp:
             self.ax_rep_timeline.set_ylabel('Event Type')
             self.ax_rep_timeline.set_title('Rep Events Timeline')
             self.ax_rep_timeline.set_yticks([0, 1, 2, 3])
-            self.ax_rep_timeline.set_yticklabels(['START', 'SUCCESS', 'SKIP', 'FAILED'])
+            self.ax_rep_timeline.set_yticklabels(['START', 'SUCCESS', 'FAILED', 'SKIP'])
             self.ax_rep_timeline.grid(True, alpha=0.3)
         
         # Event type distribution
@@ -1038,14 +1044,37 @@ class EnduranceVisualizerApp:
         if not self.data:
             return
         
-        # Update force samples
+        # Update combined timeline
+        self.update_combined_timeline()
+        
+        # Update force samples with grouping
         samples_text = []
-        samples_text.append("=== ALL RAW FORCE SAMPLES ===\n")
+        samples_text.append("=== RAW FORCE SAMPLES (GROUPED) ===\n")
         samples_text.append(f"Total samples: {len(self.data.force_samples):,}\n")
         
-        for i, sample in enumerate(self.data.force_samples):
-            time_s = sample.timestamp_ms / 1000.0
-            samples_text.append(f"{i+1:4d}. [{time_s:7.2f}s] {sample.force_kg:6.1f}kg {sample.hand.name:5s}")
+        if self.data.force_samples:
+            i = 0
+            while i < len(self.data.force_samples):
+                current_sample = self.data.force_samples[i]
+                start_index = i
+                start_time = current_sample.timestamp_ms / 1000.0
+                
+                # Find consecutive samples with same force and hand
+                while (i < len(self.data.force_samples) and 
+                       self.data.force_samples[i].force_kg == current_sample.force_kg and 
+                       self.data.force_samples[i].hand == current_sample.hand):
+                    i += 1
+                
+                end_index = i - 1
+                end_time = self.data.force_samples[end_index].timestamp_ms / 1000.0
+                count = end_index - start_index + 1
+                
+                if count == 1:
+                    # Single sample
+                    samples_text.append(f"{start_index+1:4d}. [{start_time:7.2f}s] {current_sample.force_kg:6.1f}kg {current_sample.hand.name:5s}")
+                else:
+                    # Grouped samples
+                    samples_text.append(f"{start_index+1:4d}-{end_index+1:4d} ({count:3d}x): [{start_time:7.2f}s-{end_time:7.2f}s] {current_sample.force_kg:6.1f}kg {current_sample.hand.name:5s}")
         
         self.samples_text.delete("1.0", tk.END)
         self.samples_text.insert("1.0", "\n".join(samples_text))
@@ -1061,6 +1090,73 @@ class EnduranceVisualizerApp:
         
         self.events_text.delete("1.0", tk.END)
         self.events_text.insert("1.0", "\n".join(events_text))
+    
+    def update_combined_timeline(self):
+        """Update combined timeline showing both force samples and rep events"""
+        if not self.data:
+            return
+            
+        combined_text = []
+        combined_text.append("=== COMBINED TIMELINE (FORCE SAMPLES + REP EVENTS) ===\n")
+        combined_text.append(f"Total samples: {len(self.data.force_samples):,} | Total events: {len(self.data.rep_events):,}\n")
+        
+        # Create combined timeline entries
+        timeline_entries = []
+        
+        # Add grouped force samples
+        if self.data.force_samples:
+            i = 0
+            while i < len(self.data.force_samples):
+                current_sample = self.data.force_samples[i]
+                start_index = i
+                start_time = current_sample.timestamp_ms / 1000.0
+                
+                # Find consecutive samples with same force and hand
+                while (i < len(self.data.force_samples) and 
+                       self.data.force_samples[i].force_kg == current_sample.force_kg and 
+                       self.data.force_samples[i].hand == current_sample.hand):
+                    i += 1
+                
+                end_index = i - 1
+                end_time = self.data.force_samples[end_index].timestamp_ms / 1000.0
+                count = end_index - start_index + 1
+                
+                if count == 1:
+                    # Single sample
+                    entry = {
+                        'time': start_time,
+                        'type': 'FORCE',
+                        'text': f"FORCE: [{start_time:7.2f}s] {current_sample.force_kg:6.1f}kg {current_sample.hand.name:5s} (sample {start_index+1})"
+                    }
+                else:
+                    # Grouped samples
+                    entry = {
+                        'time': start_time,
+                        'type': 'FORCE',
+                        'text': f"FORCE: [{start_time:7.2f}s-{end_time:7.2f}s] {current_sample.force_kg:6.1f}kg {current_sample.hand.name:5s} ({count}x samples {start_index+1}-{end_index+1})"
+                    }
+                timeline_entries.append(entry)
+        
+        # Add rep events
+        for event in self.data.rep_events:
+            time_s = event.timestamp_ms / 1000.0
+            entry = {
+                'time': time_s,
+                'type': 'EVENT',
+                'text': f"EVENT: [{time_s:7.2f}s] {event.event_type.name:11s} (sample {event.sample_number})"
+            }
+            timeline_entries.append(entry)
+        
+        # Sort by time
+        timeline_entries.sort(key=lambda x: x['time'])
+        
+        # Format output
+        for i, entry in enumerate(timeline_entries):
+            prefix = "🎯" if entry['type'] == 'EVENT' else "⚖️"
+            combined_text.append(f"{i+1:4d}. {prefix} {entry['text']}")
+        
+        self.combined_text.delete("1.0", tk.END)
+        self.combined_text.insert("1.0", "\n".join(combined_text))
     
     def clear_input(self):
         """Clear input field"""
