@@ -282,28 +282,25 @@ class EnduranceSessionService {
       
       final powerPercentage = _getPowerPercentageForSet(profile, currentSet);
       
-      // Create minimal skip record (no timing data available)
-      final handKey = currentHand == HandSelection.left ? 'left_hand' : 'right_hand';
-      final setKey = 'set_$currentSet';
-      final repKey = 'rep_$repNumber';
+      // Create minimal skip record (no timing data available) - Array structure
+      final handString = currentHand == HandSelection.left ? 'left' : 'right';
       
       // Get existing per-rep data or create new structure
       Map<String, dynamic> perRepData = Map<String, dynamic>.from(updatedSession.perRepData);
       
-      // Ensure hand structure exists
-      if (!perRepData.containsKey(handKey)) {
-        perRepData[handKey] = <String, dynamic>{};
+      // Ensure reps array exists
+      if (!perRepData.containsKey('reps')) {
+        perRepData['reps'] = <Map<String, dynamic>>[];
       }
-      Map<String, dynamic> handData = Map<String, dynamic>.from(perRepData[handKey] as Map<String, dynamic>);
-      
-      // Ensure set structure exists
-      if (!handData.containsKey(setKey)) {
-        handData[setKey] = <String, dynamic>{};
-      }
-      Map<String, dynamic> setData = Map<String, dynamic>.from(handData[setKey] as Map<String, dynamic>);
+      List<Map<String, dynamic>> reps = List<Map<String, dynamic>>.from(
+        (perRepData['reps'] as List<dynamic>).cast<Map<String, dynamic>>()
+      );
       
       // Create minimal skip record for rep
-      setData[repKey] = {
+      final repRecord = {
+        'hand': handString,
+        'set_number': currentSet,
+        'rep_number': repNumber,
         'status': 'failed',
         'time_seconds': 0.0, // No timing data available
         'target_force_kg': targetForce != null ? double.parse(targetForce.toStringAsFixed(1)) : 0.0,
@@ -316,14 +313,14 @@ class EnduranceSessionService {
         'skip_reason': 'skipped_before_start', // Mark as skipped without attempt
       };
       
-      // Update nested structures
-      handData[setKey] = setData;
-      perRepData[handKey] = handData;
+      // Add rep record to array
+      reps.add(repRecord);
+      perRepData['reps'] = reps;
       
       // Update session with skip record
       updatedSession = updatedSession.copyWith(perRepData: perRepData);
       
-      debugPrint('📊 [EnduranceSessionService] Skip record created: $handKey $setKey $repKey');
+      debugPrint('📊 [EnduranceSessionService] Skip record created: ${repRecord['hand']} set ${repRecord['set_number']} rep ${repRecord['rep_number']}');
     }
     
     // Now mark the rep as failed using existing logic
@@ -574,8 +571,11 @@ class EnduranceSessionService {
       tolerancePercentage: tolerancePercentage,
     );
     
-    // Build rep data
+    // Build rep data - Array structure
     final repData = {
+      'hand': hand == HandSelection.left ? 'left' : 'right',
+      'set_number': setNumber,
+      'rep_number': repNumber,
       'status': isCompleted ? 'completed' : 'failed',
       'time_seconds': double.parse(repDurationSeconds.toStringAsFixed(1)),
       'target_force_kg': double.parse(targetForceKg.toStringAsFixed(1)),
@@ -587,29 +587,25 @@ class EnduranceSessionService {
       'force_std_dev_in_zone': forceMetrics.forceStdDevInZone,
     };
 
-    // Update per-rep data structure
+    // Update per-rep data structure - Array approach
     final updatedPerRepData = Map<String, dynamic>.from(session.perRepData);
-    final handKey = hand == HandSelection.left ? 'left_hand' : 'right_hand';
-    final setKey = 'set_$setNumber';
-    final repKey = 'rep_$repNumber';
-
-    // Ensure nested structure exists
-    if (!updatedPerRepData.containsKey(handKey)) {
-      updatedPerRepData[handKey] = <String, dynamic>{};
-    }
-    final handData = updatedPerRepData[handKey] as Map<String, dynamic>;
     
-    if (!handData.containsKey(setKey)) {
-      handData[setKey] = <String, dynamic>{};
+    // Ensure reps array exists
+    if (!updatedPerRepData.containsKey('reps')) {
+      updatedPerRepData['reps'] = <Map<String, dynamic>>[];
     }
-    final setData = handData[setKey] as Map<String, dynamic>;
+    List<Map<String, dynamic>> reps = List<Map<String, dynamic>>.from(
+      (updatedPerRepData['reps'] as List<dynamic>).cast<Map<String, dynamic>>()
+    );
     
-    setData[repKey] = repData;
+    // Add rep data to array
+    reps.add(repData);
+    updatedPerRepData['reps'] = reps;
 
     // Add to total work time (only if rep was attempted)
     final newTotalWorkTime = session.totalWorkTimeSeconds + repDurationSeconds.round();
 
-    debugPrint('📊 [EnduranceSessionService] Rep data collected: $handKey $setKey $repKey');
+    debugPrint('📊 [EnduranceSessionService] Rep data collected: ${repData['hand']} set ${repData['set_number']} rep ${repData['rep_number']}');
     debugPrint('  - Status: ${repData['status']}');
     debugPrint('  - Duration: ${repDurationSeconds.toStringAsFixed(1)}s');
     debugPrint('  - Total work time: ${newTotalWorkTime}s');
