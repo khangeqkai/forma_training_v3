@@ -7,6 +7,7 @@ import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/component_heights.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../train/domain/usecases/delete_max_pull_session_usecase.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import 'temporal_data_chart_page.dart';
 
@@ -228,23 +229,46 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
                             
                             const SizedBox(height: 2),
                             
-                            // Device info
+                            // Device info with color dot
                             if (session.deviceName != null)
-                              Text(
-                                'Device: ${session.deviceName}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      fontSize:
-                                          (ResponsiveUtils.isSmallMobile(context)
-                                                  ? 10
-                                                  : 11) *
-                                              ResponsiveUtils.responsiveFontScale(
-                                                  context),
-                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                      height: 1.2,
+                              Row(
+                                children: [
+                                  // Device color dot
+                                  if (session.deviceColorHex != null) ...[
+                                    Container(
+                                      width: ResponsiveUtils.isSmallMobile(context) ? 6 : 8,
+                                      height: ResponsiveUtils.isSmallMobile(context) ? 6 : 8,
+                                      decoration: BoxDecoration(
+                                        color: _parseDeviceColor(session.deviceColorHex!),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+                                          width: 0.5,
+                                        ),
+                                      ),
                                     ),
+                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                                  ],
+                                  // Device name and size
+                                  Expanded(
+                                    child: Text(
+                                      _buildDeviceDisplayText(session),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            fontSize:
+                                                (ResponsiveUtils.isSmallMobile(context)
+                                                        ? 10
+                                                        : 11) *
+                                                    ResponsiveUtils.responsiveFontScale(
+                                                        context),
+                                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                            height: 1.2,
+                                          ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             
                             const SizedBox(height: 4),
@@ -294,16 +318,25 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
                         ),
                       ),
 
-                      // Chart icon if temporal data exists
-                      SizedBox(
-                        width: ResponsiveUtils.responsiveIconSize(context, 24),
-                        height: ResponsiveUtils.responsiveIconSize(context, 24),
-                        child: Icon(
-                          session.temporalDataBlob != null 
-                              ? Icons.show_chart 
-                              : Icons.info_outline,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      // Delete button
+                      GestureDetector(
+                        onTap: () => _showDeleteConfirmation(context, session),
+                        child: Container(
+                          width: ResponsiveUtils.responsiveIconSize(context, 40),
+                          height: ResponsiveUtils.responsiveIconSize(context, 40),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 8)),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.delete_outline,
+                            color: Theme.of(context).colorScheme.error,
+                            size: ResponsiveUtils.responsiveIconSize(context, 24),
+                          ),
                         ),
                       ),
                     ],
@@ -433,11 +466,186 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     }
   }
 
+  void _showDeleteConfirmation(BuildContext context, MaxPullSessionEntity session) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            'Delete Session',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Are you sure you want to delete this session?',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              Container(
+                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small)),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+                    width: 1,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Max Pull - ${_formatDate(session.createdAt)}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    if (session.deviceName != null) ...[
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
+                      Text(
+                        'Device: ${session.deviceName}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              Text(
+                'This action cannot be undone.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                'No',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deleteSession(context, session);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              child: const Text('Yes'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteSession(BuildContext context, MaxPullSessionEntity session) async {
+    // Extract context values before async operations
+    final messenger = ScaffoldMessenger.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    try {
+      if (!mounted) return;
+      
+      final deleteUseCase = ref.read(deleteMaxPullSessionUsecaseProvider);
+      final result = await deleteUseCase.call(
+        DeleteMaxPullSessionParams(sessionId: session.id),
+      );
+      
+      if (!mounted) return;
+      
+      result.fold(
+        (failure) {
+          // Show error message
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Failed to delete session: ${failure.message}',
+                style: TextStyle(color: colorScheme.onError),
+              ),
+              backgroundColor: colorScheme.error,
+            ),
+          );
+        },
+        (_) {
+          // Show success message
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Session deleted successfully',
+                style: TextStyle(color: colorScheme.onPrimary),
+              ),
+              backgroundColor: colorScheme.primary,
+            ),
+          );
+          
+          // Refresh the sessions list by invalidating the provider
+          ref.invalidate(maxPullSessionsProvider);
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'An error occurred: $e',
+            style: TextStyle(color: colorScheme.onError),
+          ),
+          backgroundColor: colorScheme.error,
+        ),
+      );
+    }
+  }
+
   String _formatDate(DateTime date) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
     return '${months[date.month - 1]} ${date.day.toString().padLeft(2, '0')}, ${date.year}';
+  }
+
+  String _buildDeviceDisplayText(MaxPullSessionEntity session) {
+    String displayText = session.deviceName ?? '';
+    
+    // Add size if available
+    if (session.deviceSizeMm != null) {
+      displayText += ', ${session.deviceSizeMm!.toStringAsFixed(0)}mm';
+    }
+    
+    return displayText;
+  }
+
+  Color _parseDeviceColor(String colorHex) {
+    try {
+      String hex = colorHex.replaceAll('#', ''); // Remove # if present
+      if (hex.length == 6) {
+        hex = 'FF$hex'; // Add alpha if missing (fully opaque)
+      } else if (hex.length != 8) {
+        // Invalid hex, return default color
+        return Theme.of(context).colorScheme.primary;
+      }
+      return Color(int.parse(hex, radix: 16));
+    } catch (e) {
+      // Fall back to default color if parsing fails
+      return Theme.of(context).colorScheme.primary;
+    }
   }
 }
