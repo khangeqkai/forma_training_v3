@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze\")"
     ],
     "deny": [],
     "ask": []
