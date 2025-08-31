@@ -4,8 +4,8 @@ import 'package:gradient_borders/gradient_borders.dart';
 /// Constants for training display components following 8-point grid system
 class TrainingDisplayConstants {
   // Font sizes (8-point grid aligned)
-  static const double baseFontSize = 72.0; // 72 is divisible by 8
-  static const double enduranceFontSize = 64.0; // 64 is divisible by 8
+  static const double baseFontSize = 56.0; // 56 is divisible by 8
+  static const double enduranceFontSize = 56.0; // 56 is divisible by 8 - matched to baseFontSize for consistency
   
   // Offsets and positioning (8-point grid aligned)
   static const double displayVerticalOffset = -32.0; // Changed from -35 to -32 (divisible by 8)

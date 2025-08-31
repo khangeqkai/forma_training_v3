@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/training_display_constants.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/training_display_config_entity.dart';
 import '../services/training_display_service.dart';
@@ -95,7 +96,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? 70) * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
       ),
@@ -126,7 +127,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
       valueText: valueString,
       unitText: unitLabel,
       isMetric: isMetric,
-      baseFontSize: customFontSize ?? 70,
+      baseFontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
       spacing: ResponsiveUtils.responsiveSpacing(context, 16.0),
     );
     
@@ -190,7 +191,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
               ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? 70) * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
       ),
@@ -207,7 +208,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? 70) * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
       ),
