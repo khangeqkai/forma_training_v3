@@ -206,6 +206,15 @@ class EnduranceSessionSaveService {
         debugPrint('⚠️ [EnduranceSessionSave] No temporal data found in session');
       }
 
+      // Validate session has completed at least one rep to satisfy database constraints
+      if (totalWorkTime <= 0) {
+        debugPrint('❌ [EnduranceSessionSave] Session validation failed: no completed reps (totalWorkTime: ${totalWorkTime}s)');
+        return Left(ValidationFailure(
+          'Complete at least one rep to save your training session.',
+          'no_completed_reps'
+        ));
+      }
+
       // Create endurance session entity
       final enduranceSession = EnduranceSessionEntity(
         id: DateTime.now().millisecondsSinceEpoch.toString(), // Generate unique session ID
