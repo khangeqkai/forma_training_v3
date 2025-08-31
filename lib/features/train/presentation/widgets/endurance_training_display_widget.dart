@@ -137,7 +137,11 @@ class _EnduranceTrainingDisplayWidgetState
       } else {
         // This is a successful hold DOWN - complete the rep
         // === TEMPORAL DATA: Rep success event (IMMEDIATE when user drops below 5kg in DOWN state) ===
-        ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSuccessEvent();
+        Future.microtask(() {
+          if (mounted) {
+            ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSuccessEvent();
+          }
+        });
         
         _completeHoldSequence();
       }
