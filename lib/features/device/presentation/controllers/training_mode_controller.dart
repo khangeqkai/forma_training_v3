@@ -516,11 +516,22 @@ class TrainingModeController extends _$TrainingModeController {
     // Complete the session (sets endTime and status) but don't save automatically
     final currentSession = state.currentSession;
     if (currentSession != null && state.trainingType == 'endurance') {
+      // Get temporal data blob BEFORE any cleanup happens
+      Uint8List? temporalDataBlob;
+      if (state.trainingType == 'endurance') {
+        temporalDataBlob = await _hfDataService.getFinalCompressedData();
+      }
+      
       // Complete the session first (sets endTime and status)
       final completedSession = _sessionController.completeSession(currentSession);
       
+      // Add temporal data to completed session
+      final sessionWithTemporalData = temporalDataBlob != null 
+        ? completedSession.copyWith(temporalDataBlob: temporalDataBlob)
+        : completedSession;
+      
       // Update state with completed session
-      state = state.copyWith(currentSession: completedSession);
+      state = state.copyWith(currentSession: sessionWithTemporalData);
       
       debugPrint('🏁 [TrainingMode] Session completed, user will be navigated to save page');
     }

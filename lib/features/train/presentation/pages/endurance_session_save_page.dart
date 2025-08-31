@@ -329,7 +329,7 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
     
     // Extract session data from training mode controller
     final trainingState = ref.read(trainingModeControllerProvider);
-    final currentSession = trainingState.currentSession;
+    final currentSession = trainingState.unsavedSession ?? trainingState.currentSession;
     
     debugPrint('🔄 [EnduranceSave] Current session: ${currentSession?.sessionId}');
     

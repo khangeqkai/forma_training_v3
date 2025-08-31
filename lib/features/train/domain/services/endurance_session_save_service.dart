@@ -197,18 +197,13 @@ class EnduranceSessionSaveService {
         }
       }
 
-      // Get temporal data blob from training mode controller
-      // Endurance sessions now use dual-stream compression for temporal data
-      Uint8List? temporalDataBlob;
-      try {
-        final trainingModeController = ref.read(trainingModeControllerProvider.notifier);
-        temporalDataBlob = await trainingModeController.getTemporalDataBlob();
-        if (temporalDataBlob != null) {
-          debugPrint('📊 [EnduranceSessionSave] Temporal data collected: ${temporalDataBlob.length} bytes');
-        }
-      } catch (e) {
-        debugPrint('⚠️ [EnduranceSessionSave] Failed to get temporal data: $e');
-        temporalDataBlob = null;
+      // Use temporal data blob that was captured during session completion
+      // Endurance sessions use dual-stream compression for temporal data
+      final temporalDataBlob = trainingSession.temporalDataBlob;
+      if (temporalDataBlob != null) {
+        debugPrint('📊 [EnduranceSessionSave] Temporal data from session: ${temporalDataBlob.length} bytes');
+      } else {
+        debugPrint('⚠️ [EnduranceSessionSave] No temporal data found in session');
       }
 
       // Create endurance session entity
