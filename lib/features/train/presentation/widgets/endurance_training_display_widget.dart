@@ -108,20 +108,24 @@ class _EnduranceTrainingDisplayWidgetState
           _remainingHoldTime = 0;
         });
         
-        // Skip to next rep by calling completeEnduranceRep
-        ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
-        
-        // Determine what type of rest to show after failed rep
-        final restType = _determineRestType();
-        if (restType == RestType.betweenSets) {
-          _startRestBetweenSets();
-        } else if (restType == RestType.betweenReps) {
-          _startRestBetweenReps();
-        } else {
-          setState(() {
-            _shouldShowInitialPull = true;
-          });
-        }
+        // Skip to next rep by calling completeEnduranceRep after widget build completes
+        Future.microtask(() {
+          if (mounted) {
+            ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
+            
+            // Determine what type of rest to show after failed rep
+            final restType = _determineRestType();
+            if (restType == RestType.betweenSets) {
+              _startRestBetweenSets();
+            } else if (restType == RestType.betweenReps) {
+              _startRestBetweenReps();
+            } else {
+              setState(() {
+                _shouldShowInitialPull = true;
+              });
+            }
+          }
+        });
       } else {
         // This is a successful hold DOWN - complete the rep
         // === TEMPORAL DATA: Rep success event (IMMEDIATE when user drops below 5kg in DOWN state) ===
