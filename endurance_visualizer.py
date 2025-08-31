@@ -627,9 +627,8 @@ class EnduranceVisualizerApp:
         self.chart_frame = ttk.Frame(self.notebook)
         self.notebook.add(self.chart_frame, text="Force Over Time")
         
-        # Matplotlib figure with force data, rep events, and rest periods
-        self.fig, (self.ax_events, self.ax_rest, self.ax_force) = plt.subplots(3, 1, figsize=(12, 10), 
-                                                                             gridspec_kw={'height_ratios': [1, 1, 4]})
+        # Matplotlib figure with comprehensive force chart
+        self.fig, self.ax_force = plt.subplots(1, 1, figsize=(12, 8))
         self.canvas = FigureCanvasTkAgg(self.fig, self.chart_frame)
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
     
@@ -812,8 +811,6 @@ class EnduranceVisualizerApp:
         if not self.data:
             return
         
-        self.ax_events.clear()
-        self.ax_rest.clear()
         self.ax_force.clear()
         
         samples = self.data.force_samples
@@ -826,49 +823,76 @@ class EnduranceVisualizerApp:
         forces = [s.force_kg for s in samples]
         hands = [s.hand for s in samples]
         
-        # Separate by hand
-        left_times = [t for t, h in zip(times, hands) if h == HandSelection.LEFT]
-        left_forces = [f for f, h in zip(forces, hands) if h == HandSelection.LEFT]
-        right_times = [t for t, h in zip(times, hands) if h == HandSelection.RIGHT]
-        right_forces = [f for f, h in zip(forces, hands) if h == HandSelection.RIGHT]
-        zero_times = [t for t, h in zip(times, hands) if h == HandSelection.NONE]
-        zero_forces = [f for f, h in zip(forces, hands) if h == HandSelection.NONE]
+        # Separate by hand - only plot non-zero forces
+        left_times = [t for t, h, f in zip(times, hands, forces) if h == HandSelection.LEFT and f > 0]
+        left_forces = [f for t, h, f in zip(times, hands, forces) if h == HandSelection.LEFT and f > 0]
+        right_times = [t for t, h, f in zip(times, hands, forces) if h == HandSelection.RIGHT and f > 0]
+        right_forces = [f for t, h, f in zip(times, hands, forces) if h == HandSelection.RIGHT and f > 0]
         
-        # Plot force data
+        # Plot force data with proper gaps (no connecting lines through zero)
         if left_times:
-            self.ax_force.plot(left_times, left_forces, 'b-', label='Left Hand', alpha=0.8, linewidth=1)
+            self._plot_with_gaps(left_times, left_forces, 'b-', 'Left Hand')
         if right_times:
-            self.ax_force.plot(right_times, right_forces, 'r-', label='Right Hand', alpha=0.8, linewidth=1)
-        if zero_times:
-            self.ax_force.plot(zero_times, zero_forces, 'gray', alpha=0.3, linewidth=0.5, label='Rest')
+            self._plot_with_gaps(right_times, right_forces, 'r-', 'Right Hand')
+        
+        # Add rep events directly on the force chart
+        self._add_rep_events_to_force_chart(samples)
+        
+        # Add rest periods directly on the force chart
+        self._add_rest_periods_to_force_chart()
         
         self.ax_force.set_ylabel('Force (kg)')
         self.ax_force.set_xlabel('Time (seconds)')
-        self.ax_force.set_title('Endurance Training Force Over Time')
+        self.ax_force.set_title('Endurance Training Force Over Time with Rep Events & Rest Periods')
         self.ax_force.grid(True, alpha=0.3)
-        self.ax_force.legend()
         
-        # Create rep events overlay
-        self._create_rep_events_overlay(times)
-        
-        # Create rest period overlay
-        self._create_rest_overlay(times)
+        # Create comprehensive legend: force data + rep events + rest periods
+        self._create_dual_legend()
         
         self.fig.tight_layout()
         self.canvas.draw()
     
-    def _create_rep_events_overlay(self, times):
-        """Create rep events overlay strip"""
-        if not self.data or not self.data.rep_events:
-            self.ax_events.text(0.5, 0.5, 'No Rep Events', ha='center', va='center', 
-                               transform=self.ax_events.transAxes)
-            self.ax_events.set_xlim(0, max(times) if times else 1)
-            self.ax_events.set_ylim(0, 1)
-            self.ax_events.set_ylabel('Rep Events')
-            self.ax_events.set_xticks([])
+    def _plot_with_gaps(self, times, forces, style, label):
+        """Plot force data with proper gaps - no connecting lines through zero periods"""
+        if not times or not forces:
+            return
+            
+        sample_interval = 1000.0 / 60.0 / 1000.0  # 60Hz in seconds = ~0.0167s
+        gap_threshold = sample_interval * 2  # If gap > 2 samples, break the line
+        
+        # Group consecutive points (no gaps between them)
+        segments = []
+        current_segment_times = [times[0]]
+        current_segment_forces = [forces[0]]
+        
+        for i in range(1, len(times)):
+            time_gap = times[i] - times[i-1]
+            
+            if time_gap <= gap_threshold:
+                # Continuous - add to current segment
+                current_segment_times.append(times[i])
+                current_segment_forces.append(forces[i])
+            else:
+                # Gap detected - save current segment and start new one
+                segments.append((current_segment_times[:], current_segment_forces[:]))
+                current_segment_times = [times[i]]
+                current_segment_forces = [forces[i]]
+        
+        # Don't forget the last segment
+        if current_segment_times:
+            segments.append((current_segment_times, current_segment_forces))
+        
+        # Plot each segment separately (creates natural gaps)
+        for i, (seg_times, seg_forces) in enumerate(segments):
+            segment_label = label if i == 0 else None  # Only label first segment for legend
+            self.ax_force.plot(seg_times, seg_forces, style, label=segment_label, alpha=0.8, linewidth=1)
+    
+    def _add_rep_events_to_force_chart(self, samples):
+        """Add rep events as markers directly on the force chart"""
+        if not self.data or not self.data.rep_events or not samples:
             return
         
-        # Plot rep events as colored markers  
+        # Event styling
         event_colors = {
             RepEventType.REP_START: 'green',
             RepEventType.REP_SUCCESS: 'blue', 
@@ -887,30 +911,157 @@ class EnduranceVisualizerApp:
             RepEventType.SET_REST_SKIP: 'v'
         }
         
+        # Get force range for positioning events
+        all_forces = [s.force_kg for s in samples if s.force_kg > 0]
+        if not all_forces:
+            return
+        
+        max_force = max(all_forces)
+        min_force = min(all_forces)
+        force_range = max_force - min_force if max_force > min_force else max_force
+        
+        # Add events to force chart
         for event in self.data.rep_events:
             time_s = event.timestamp_ms / 1000
             color = event_colors.get(event.event_type, 'black')
             shape = event_shapes.get(event.event_type, 'o')
             
-            self.ax_events.scatter([time_s], [0.5], c=color, marker=shape, s=60, alpha=0.8)
+            # Find the closest force sample to get the force value at this time
+            closest_sample = None
+            min_time_diff = float('inf')
             
-            # Add event type text for non-crowded areas
-            if len(self.data.rep_events) < 50:  # Only show text if not too many events
-                self.ax_events.text(time_s, 0.7, event.event_type.name.split('_')[1][:3], 
-                                  ha='center', va='center', fontsize=6)
+            for sample in samples:
+                sample_time_s = sample.timestamp_ms / 1000
+                time_diff = abs(sample_time_s - time_s)
+                if time_diff < min_time_diff:
+                    min_time_diff = time_diff
+                    closest_sample = sample
+            
+            if closest_sample:
+                # Position the event marker at the actual force value at that time
+                force_at_event = closest_sample.force_kg
+                
+                # For zero force events, position them slightly above the baseline for visibility
+                if force_at_event == 0:
+                    y_position = max_force * 0.05  # 5% of max force above zero line
+                else:
+                    y_position = force_at_event
+                
+                # Add the event marker
+                self.ax_force.scatter([time_s], [y_position], c=color, marker=shape, 
+                                    s=120, alpha=0.9, edgecolors='white', linewidths=1.5, 
+                                    zorder=10)  # High zorder to appear on top
+    
+    def _add_rest_periods_to_force_chart(self):
+        """Add rest periods as shaded regions directly on the force chart"""
+        if not self.data or not self.data.rest_periods:
+            return
         
-        self.ax_events.set_xlim(self.ax_force.get_xlim())
-        self.ax_events.set_ylim(0, 1)
-        self.ax_events.set_ylabel('Rep Events')
-        self.ax_events.set_title('Rep Events (Green: Start, Blue: Success, Orange: Skip, Red: Failed, Purple: Rest Skip, Brown: Set Rest Skip)')
-        self.ax_events.set_xticklabels([])
+        # Get force range for positioning
+        all_forces = [s.force_kg for s in self.data.force_samples if s.force_kg > 0]
+        if not all_forces:
+            return
         
-        # Add legend
-        legend_elements = [plt.Line2D([0], [0], marker=shape, color='w', markerfacecolor=color, 
-                                    markersize=8, label=event_type.name.replace('_', ' ').title())
-                          for event_type, color, shape in 
-                          zip(event_colors.keys(), event_colors.values(), event_shapes.values())]
-        self.ax_events.legend(handles=legend_elements, loc='upper right', fontsize=8)
+        max_force = max(all_forces)
+        
+        # Add rest periods as shaded vertical spans
+        for rest in self.data.rest_periods:
+            start_s = rest.start_time_ms / 1000
+            end_s = rest.end_time_ms / 1000
+            duration = rest.duration_seconds
+            
+            # Color based on duration (shorter = red, longer = blue)
+            if duration < 5:
+                color = 'lightcoral'
+                alpha = 0.2
+            elif duration < 15:
+                color = 'lightblue' 
+                alpha = 0.25
+            else:
+                color = 'lightgreen'
+                alpha = 0.3
+            
+            # Add vertical span for the rest period
+            self.ax_force.axvspan(start_s, end_s, color=color, alpha=alpha, zorder=1)
+            
+            # Add duration label if rest period is long enough and not too crowded
+            if duration > 2 and len(self.data.rest_periods) < 20:
+                # Position label in middle of rest period, at 10% of max force height
+                label_time = start_s + (end_s - start_s) / 2
+                label_y = max_force * 0.1
+                
+                self.ax_force.text(label_time, label_y, f'{duration:.1f}s',
+                                 ha='center', va='center', fontsize=8, fontweight='bold',
+                                 bbox=dict(boxstyle="round,pad=0.3", facecolor='white', alpha=0.8))
+    
+    def _create_dual_legend(self):
+        """Create a dual legend showing both force data and rep events"""
+        # Force data legend elements
+        force_elements = []
+        
+        # Get existing force plot legend elements
+        handles, labels = self.ax_force.get_legend_handles_labels()
+        force_elements.extend(list(zip(handles, labels)))
+        
+        # Rep event legend elements
+        event_colors = {
+            RepEventType.REP_START: 'green',
+            RepEventType.REP_SUCCESS: 'blue', 
+            RepEventType.REP_FAILED: 'red',
+            RepEventType.REP_SKIP: 'orange',
+            RepEventType.REP_REST_SKIP: 'purple',
+            RepEventType.SET_REST_SKIP: 'brown'
+        }
+        
+        event_shapes = {
+            RepEventType.REP_START: '^',
+            RepEventType.REP_SUCCESS: 'o',
+            RepEventType.REP_FAILED: 'X',
+            RepEventType.REP_SKIP: 's',
+            RepEventType.REP_REST_SKIP: 'D',
+            RepEventType.SET_REST_SKIP: 'v'
+        }
+        
+        # Add separator
+        if force_elements:
+            force_elements.append((plt.Line2D([0], [0], color='white', alpha=0), ""))  # Spacer
+        
+        # Add rep event elements
+        for event_type in event_colors.keys():
+            color = event_colors[event_type]
+            shape = event_shapes[event_type]
+            label = event_type.name.replace('_', ' ').title()
+            
+            marker_line = plt.Line2D([0], [0], marker=shape, color='w', markerfacecolor=color,
+                                   markersize=8, label=label, markeredgecolor='white', 
+                                   markeredgewidth=1, linestyle='None')
+            force_elements.append((marker_line, label))
+        
+        # Add separator for rest periods
+        if self.data and self.data.rest_periods:
+            force_elements.append((plt.Line2D([0], [0], color='white', alpha=0), ""))  # Spacer
+            
+            # Add rest period elements
+            rest_colors = [
+                ('Rest <5s', 'lightcoral'),
+                ('Rest 5-15s', 'lightblue'), 
+                ('Rest >15s', 'lightgreen')
+            ]
+            
+            for label, color in rest_colors:
+                rest_patch = plt.Rectangle((0, 0), 1, 1, facecolor=color, alpha=0.3, 
+                                         edgecolor='black', linewidth=0.5)
+                force_elements.append((rest_patch, label))
+        
+        # Create the combined legend
+        if force_elements:
+            legend_handles = [elem[0] for elem in force_elements]
+            legend_labels = [elem[1] for elem in force_elements]
+            
+            self.ax_force.legend(handles=legend_handles, labels=legend_labels, 
+                               bbox_to_anchor=(0.5, -0.15), loc='upper center', 
+                               fontsize=8, framealpha=0.95, title="Force Data, Rep Events & Rest Periods",
+                               title_fontsize=9, ncol=3)
     
     def _create_rest_overlay(self, times):
         """Create rest period overlay strip"""

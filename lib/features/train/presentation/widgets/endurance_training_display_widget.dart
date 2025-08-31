@@ -119,6 +119,9 @@ class _EnduranceTrainingDisplayWidgetState
         // Skip to next rep by calling completeEnduranceRep after widget build completes
         Future.microtask(() {
           if (mounted) {
+            // CRITICAL: Hide green gradient from failed DOWN before transitioning to rest
+            ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+            
             ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
             
             // Determine what type of rest to show after failed rep
@@ -201,10 +204,12 @@ class _EnduranceTrainingDisplayWidgetState
     });
     
     // === START TIMING TRACKING ===
-    ref.read(trainingModeControllerProvider.notifier).startRepTiming();
-    
-    // === TEMPORAL DATA: Update phase to pull (REP_START already triggered in initState) ===
-    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('pull');
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(trainingModeControllerProvider.notifier).startRepTiming();
+        ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('pull');
+      }
+    });
     
     _animationService.startHoldTimer(
       duration: duration,
@@ -238,7 +243,11 @@ class _EnduranceTrainingDisplayWidgetState
     });
     
     // === TEMPORAL DATA: Update phase to DOWN ===
-    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('down');
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('down');
+      }
+    });
     
     // Show success gradient background
     Future(() {
@@ -279,7 +288,11 @@ class _EnduranceTrainingDisplayWidgetState
   /// Skip only the rest period between sets
   void _skipRestBetweenSets() {
     // === TEMPORAL DATA: Set rest skip event ===
-    ref.read(trainingModeControllerProvider.notifier).addEnduranceSetRestSkipEvent();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(trainingModeControllerProvider.notifier).addEnduranceSetRestSkipEvent();
+      }
+    });
     
     setState(() {
       _isInRestPhase = false;
@@ -300,7 +313,11 @@ class _EnduranceTrainingDisplayWidgetState
   /// Skip only the rest period between reps (not the rep itself)
   void _skipRestBetweenReps() {
     // SHOW CHART: Rest skipped, re-enable chart visibility
-    ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
+      }
+    });
     
     setState(() {
       _isInRestPhase = false;
@@ -453,7 +470,11 @@ class _EnduranceTrainingDisplayWidgetState
     });
     
     // HIDE CHART: Signal that we're showing "LH IN X" / "RH IN X" countdown
-    ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
+      }
+    });
     
     // Show rest gradient background (same blue as rest between sets)
     Future(() {
@@ -508,7 +529,11 @@ class _EnduranceTrainingDisplayWidgetState
     });
     
     // HIDE CHART: Signal that we're showing rest between sets countdown (same as rest between reps)
-    ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(enduranceCountdownVisibilityProvider.notifier).showCountdown();
+      }
+    });
     
     // Show rest gradient background
     Future(() {
@@ -533,7 +558,11 @@ class _EnduranceTrainingDisplayWidgetState
 
   void _stopRestTimer() {
     // SHOW CHART: Rest timer ended, show chart normally
-    ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
+      }
+    });
     
     final currentValue = widget.currentValue ?? 0.0;
     
