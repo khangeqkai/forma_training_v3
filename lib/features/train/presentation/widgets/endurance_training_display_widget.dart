@@ -77,9 +77,13 @@ class _EnduranceTrainingDisplayWidgetState
     // === TEMPORAL DATA: Trigger REP_START when training is ready (not starting) ===
     if (!_repStartTriggered && !trainingState.isStarting && trainingState.isTrainingActive) {
       _repStartTriggered = true;
-      final controller = ref.read(trainingModeControllerProvider.notifier);
-      controller.updateEndurancePhase('pull');
-      controller.addEnduranceRepStartEvent();
+      Future.microtask(() {
+        if (mounted) {
+          final controller = ref.read(trainingModeControllerProvider.notifier);
+          controller.updateEndurancePhase('pull');
+          controller.addEnduranceRepStartEvent();
+        }
+      });
     }
     
     // CRITICAL: During rest phases, ignore ALL user input - rest timer must complete uninterrupted
@@ -99,7 +103,11 @@ class _EnduranceTrainingDisplayWidgetState
       } else if (_isFailedDown) {
         // This is a failed rep - user released after grace period expiration
         // === TEMPORAL DATA: Rep failed event (user released below 5kg after failure) ===
-        ref.read(trainingModeControllerProvider.notifier).addEnduranceRepFailedEvent();
+        Future.microtask(() {
+          if (mounted) {
+            ref.read(trainingModeControllerProvider.notifier).addEnduranceRepFailedEvent();
+          }
+        });
         
         setState(() {
           _isShowingDown = false;
