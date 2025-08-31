@@ -36,12 +36,11 @@ class DeviceHandValidationService {
     return sessions.any((session) => session.maxPullRight >= minValidPullValue);
   }
   
-  /// Check if device has valid data for both hands (at least one session with both ≥ 3kg)
+  /// Check if device has valid data for both hands (separate sessions OK)
   bool _hasValidBothHandsData(List<MaxPullSessionEntity> sessions) {
-    return sessions.any((session) => 
-      session.maxPullLeft >= minValidPullValue && 
-      session.maxPullRight >= minValidPullValue
-    );
+    final hasValidLeft = sessions.any((session) => session.maxPullLeft >= minValidPullValue);
+    final hasValidRight = sessions.any((session) => session.maxPullRight >= minValidPullValue);
+    return hasValidLeft && hasValidRight;
   }
   
   /// Get specific validation error message for missing data
@@ -58,8 +57,6 @@ class DeviceHandValidationService {
     // Check what data exists to provide more specific error messages
     final hasLeftData = deviceSessions?.any((s) => s.maxPullLeft >= minValidPullValue) ?? false;
     final hasRightData = deviceSessions?.any((s) => s.maxPullRight >= minValidPullValue) ?? false;
-    final hasBothData = deviceSessions?.any((s) => 
-      s.maxPullLeft >= minValidPullValue && s.maxPullRight >= minValidPullValue) ?? false;
     
     switch (targetHands) {
       case TargetHands.left:
@@ -79,9 +76,8 @@ class DeviceHandValidationService {
           return '$deviceName has only left-hand data. Please complete a right-hand max pull session to enable both-hands training (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required).';
         } else if (hasRightData && !hasLeftData) {
           return '$deviceName has only right-hand data. Please complete a left-hand max pull session to enable both-hands training (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required).';
-        } else if ((hasLeftData || hasRightData) && !hasBothData) {
-          return '$deviceName has separate hand data but no session with both hands valid. Please complete a max pull session with both hands (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required).';
         }
+        // Note: Removed the "separate sessions" error case since we now accept separate sessions for both-hands mode
         return '$deviceName lacks valid data for both hands (minimum ${minValidPullValue.toStringAsFixed(0)}kg per hand required). Please complete max pull sessions for both hands.';
     }
   }
@@ -127,8 +123,10 @@ class DeviceHandValidationService {
         return sessions.where((s) => s.maxPullRight >= minValidPullValue).toList();
         
       case TargetHands.both:
+        // For both hands mode, include all sessions that have valid data for either hand
+        // Statistics calculation will handle combining the data appropriately
         return sessions.where((s) => 
-          s.maxPullLeft >= minValidPullValue && 
+          s.maxPullLeft >= minValidPullValue || 
           s.maxPullRight >= minValidPullValue
         ).toList();
     }
@@ -153,14 +151,33 @@ class DeviceHandValidationService {
   }
   
   DeviceHandStatistics _calculateBothHandsStats(List<MaxPullSessionEntity> sessions) {
-    // For both hands, use the weaker hand as the limiting factor
-    final weakerHandValues = sessions.map((s) => 
-      s.maxPullLeft < s.maxPullRight ? s.maxPullLeft : s.maxPullRight
-    ).toList();
+    // For both hands mode, return the overall best statistics (not limited by weaker hand)
+    // The actual training system will use hand-specific values when needed
+    final leftValues = sessions
+        .where((s) => s.maxPullLeft >= minValidPullValue)
+        .map((s) => s.maxPullLeft)
+        .toList();
+    final rightValues = sessions
+        .where((s) => s.maxPullRight >= minValidPullValue)
+        .map((s) => s.maxPullRight)
+        .toList();
+    
+    if (leftValues.isEmpty && rightValues.isEmpty) {
+      // No valid data for either hand
+      final allValues = sessions.map((s) => s.maxPullLeft > s.maxPullRight ? s.maxPullLeft : s.maxPullRight).toList();
+      return DeviceHandStatistics(
+        maxValue: allValues.reduce((a, b) => a > b ? a : b),
+        averageValue: allValues.reduce((a, b) => a + b) / allValues.length,
+        sessionCount: sessions.length,
+      );
+    }
+    
+    // Combine all valid values from both hands to get overall statistics
+    final allValidValues = [...leftValues, ...rightValues];
     
     return DeviceHandStatistics(
-      maxValue: weakerHandValues.reduce((a, b) => a > b ? a : b),
-      averageValue: weakerHandValues.reduce((a, b) => a + b) / weakerHandValues.length,
+      maxValue: allValidValues.reduce((a, b) => a > b ? a : b),
+      averageValue: allValidValues.reduce((a, b) => a + b) / allValidValues.length,
       sessionCount: sessions.length,
     );
   }

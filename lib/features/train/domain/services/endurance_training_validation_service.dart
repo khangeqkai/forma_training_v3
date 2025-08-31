@@ -179,8 +179,10 @@ class EnduranceTrainingValidationService {
       case TargetHands.right:
         return todaySessions.any((session) => session.maxPullRight >= minValidValue);
       case TargetHands.both:
-        return todaySessions.any((session) => 
-          session.maxPullLeft >= minValidValue && session.maxPullRight >= minValidValue);
+        // Check if we have valid data for BOTH hands across ANY sessions (not necessarily the same session)
+        final hasValidLeft = todaySessions.any((session) => session.maxPullLeft >= minValidValue);
+        final hasValidRight = todaySessions.any((session) => session.maxPullRight >= minValidValue);
+        return hasValidLeft && hasValidRight;
     }
   }
 
@@ -232,14 +234,9 @@ class EnduranceTrainingValidationService {
           return 'You have only left-hand data for $deviceName today. Complete a right-hand max pull session to enable both-hands training (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
         } else if (hasRightToday && !hasLeftToday) {
           return 'You have only right-hand data for $deviceName today. Complete a left-hand max pull session to enable both-hands training (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
-        } else if ((hasLeftToday || hasRightToday) && !hasBothToday) {
-          // Has separate sessions but no single session with both hands valid
-          return 'You have separate hand measurements for $deviceName today, but need both hands valid in a single session. Complete a max pull session with both hands (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
-        } else if (todaySessions.any((s) => s.maxPullLeft < minValidValue || s.maxPullRight < minValidValue)) {
-          // Has data but one hand is below threshold
-          final weakHand = todaySessions.any((s) => s.maxPullLeft < minValidValue) ? 'left' : 'right';
-          return 'Your $weakHand-hand measurement for $deviceName today is below ${minValidValue.toStringAsFixed(0)}kg. Complete a valid both-hands max pull session.';
         }
+        // Note: Removed the "separate sessions" error case since we now accept separate sessions for both-hands mode
+        // If we reach here, user has no valid data for both hands
         return 'Complete a valid both-hands max pull session with $deviceName today (minimum ${minValidValue.toStringAsFixed(0)}kg per hand).';
     }
   }
