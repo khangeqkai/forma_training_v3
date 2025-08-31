@@ -272,7 +272,8 @@ class EnduranceHandSelectionWidget extends ConsumerWidget {
     
     return GestureDetector(
       onTap: () {
-        ref.read(trainingModeControllerProvider.notifier).selectHand(hand);
+        // Manual hand switching disabled in endurance training
+        // Hand switching is controlled automatically by the training system
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
