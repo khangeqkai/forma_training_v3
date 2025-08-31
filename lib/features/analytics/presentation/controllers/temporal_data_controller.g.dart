@@ -7,7 +7,7 @@ part of 'temporal_data_controller.dart';
 // **************************************************************************
 
 String _$temporalDataControllerHash() =>
-    r'6fc8afded8b98de32ce34c08585c9f9e9f3b5600';
+    r'b0e26b1ea9f130a20ffe7d893236410a874d1b66';
 
 /// See also [TemporalDataController].
 @ProviderFor(TemporalDataController)

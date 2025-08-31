@@ -5,6 +5,7 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../domain/constants/training_icon_constants.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import 'marquee_text_widget.dart';
 import 'endurance_profile_card_sections.dart';
 
@@ -344,8 +345,20 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
 
   /// Check if the profile is orphaned (device missing for all modes)
   bool _isProfileOrphaned(BuildContext context) {
-    // All modes require a device for force readings
-    return widget.profile.preferredDeviceId == null;
+    // If profile has a preferred device, check if it's still available
+    if (widget.profile.preferredDeviceId != null) {
+      final deviceState = ref.watch(trainingDeviceControllerProvider);
+      return !deviceState.devices.any((d) => d.id == widget.profile.preferredDeviceId);
+    }
+    
+    // For default profile without preferred device, check if any default device exists
+    if (widget.profile.isDefault) {
+      final deviceState = ref.watch(trainingDeviceControllerProvider);
+      return !deviceState.devices.any((d) => d.isDefault);
+    }
+    
+    // Custom profile without device is orphaned
+    return true;
   }
 
   /// Build device missing warning banner

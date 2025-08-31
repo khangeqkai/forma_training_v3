@@ -56,6 +56,8 @@ class RepEventType(Enum):
     REP_SUCCESS = 1
     REP_FAILED = 2
     REP_SKIP = 3
+    REP_REST_SKIP = 4
+    SET_REST_SKIP = 5
 
 
 @dataclass
@@ -109,10 +111,12 @@ class DualStreamDecompressor:
     TAG_ACTIVE_SAMPLE = 0x01
     
     # Rep event codes (3-bit) - matches Flutter EnduranceDualStreamCompressionService
-    EVENT_REP_START = 0    # ENDURANCE_REP_START (eventId 12)
-    EVENT_REP_SUCCESS = 1  # ENDURANCE_REP_SUCCESS (eventId 13)  
-    EVENT_REP_FAILED = 2   # ENDURANCE_REP_FAILED (eventId 14)
-    EVENT_REP_SKIP = 3     # ENDURANCE_REP_SKIP (eventId 15)
+    EVENT_REP_START = 0         # ENDURANCE_REP_START (eventId 12)
+    EVENT_REP_SUCCESS = 1       # ENDURANCE_REP_SUCCESS (eventId 13)  
+    EVENT_REP_FAILED = 2        # ENDURANCE_REP_FAILED (eventId 14)
+    EVENT_REP_SKIP = 3          # ENDURANCE_REP_SKIP (eventId 15)
+    EVENT_REP_REST_SKIP = 4     # ENDURANCE_REP_REST_SKIP (eventId 16)
+    EVENT_SET_REST_SKIP = 5     # ENDURANCE_SET_REST_SKIP (eventId 17)
     
     @staticmethod
     def decompress_blob(blob_data: str) -> Optional[DecompressedEnduranceData]:
@@ -391,10 +395,12 @@ class DualStreamDecompressor:
                 
                 # Convert to event type (matches Flutter event code mapping)
                 event_type_map = {
-                    DualStreamDecompressor.EVENT_REP_START: RepEventType.REP_START,      # 0 → START
-                    DualStreamDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,  # 1 → SUCCESS
-                    DualStreamDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,    # 2 → FAILED
-                    DualStreamDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,        # 3 → SKIP
+                    DualStreamDecompressor.EVENT_REP_START: RepEventType.REP_START,           # 0 → START
+                    DualStreamDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,       # 1 → SUCCESS
+                    DualStreamDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,         # 2 → FAILED
+                    DualStreamDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,             # 3 → SKIP
+                    DualStreamDecompressor.EVENT_REP_REST_SKIP: RepEventType.REP_REST_SKIP,   # 4 → REST_SKIP
+                    DualStreamDecompressor.EVENT_SET_REST_SKIP: RepEventType.SET_REST_SKIP,   # 5 → SET_REST_SKIP
                 }
                 
                 event_type = event_type_map.get(event_code)
@@ -482,11 +488,15 @@ class DualStreamDecompressor:
         rep_successes = [e for e in events if e.event_type == RepEventType.REP_SUCCESS]
         rep_skips = [e for e in events if e.event_type == RepEventType.REP_SKIP]
         rep_fails = [e for e in events if e.event_type == RepEventType.REP_FAILED]
+        rep_rest_skips = [e for e in events if e.event_type == RepEventType.REP_REST_SKIP]
+        set_rest_skips = [e for e in events if e.event_type == RepEventType.SET_REST_SKIP]
         
         total_reps = len(rep_starts)
         successful_reps = len(rep_successes)
         skipped_reps = len(rep_skips)
         failed_reps = len(rep_fails)
+        rep_rest_skipped = len(rep_rest_skips)
+        set_rest_skipped = len(set_rest_skips)
         
         success_rate = (successful_reps / total_reps * 100) if total_reps > 0 else 0
         completion_rate = ((successful_reps + failed_reps) / total_reps * 100) if total_reps > 0 else 0
@@ -519,6 +529,8 @@ class DualStreamDecompressor:
             'successful_reps': successful_reps,
             'skipped_reps': skipped_reps,
             'failed_reps': failed_reps,
+            'rep_rest_skipped': rep_rest_skipped,
+            'set_rest_skipped': set_rest_skipped,
             'success_rate': success_rate,
             'completion_rate': completion_rate,
             'total_events': len(events),
@@ -728,6 +740,8 @@ class EnduranceVisualizerApp:
         overview.append(f"  • Successful reps: {stats.get('successful_reps', 0)}")
         overview.append(f"  • Failed reps: {stats.get('failed_reps', 0)}")
         overview.append(f"  • Skipped reps: {stats.get('skipped_reps', 0)}")
+        overview.append(f"  • Rep rest periods skipped: {stats.get('rep_rest_skipped', 0)}")
+        overview.append(f"  • Set rest periods skipped: {stats.get('set_rest_skipped', 0)}")
         overview.append(f"  • Success rate: {stats.get('success_rate', 0):.1f}%")
         overview.append(f"  • Completion rate: {stats.get('completion_rate', 0):.1f}%")
         overview.append(f"  • Total events: {stats.get('total_events', 0)}")
@@ -859,14 +873,18 @@ class EnduranceVisualizerApp:
             RepEventType.REP_START: 'green',
             RepEventType.REP_SUCCESS: 'blue', 
             RepEventType.REP_FAILED: 'red',
-            RepEventType.REP_SKIP: 'orange'
+            RepEventType.REP_SKIP: 'orange',
+            RepEventType.REP_REST_SKIP: 'purple',
+            RepEventType.SET_REST_SKIP: 'brown'
         }
         
         event_shapes = {
             RepEventType.REP_START: '^',
             RepEventType.REP_SUCCESS: 'o',
             RepEventType.REP_FAILED: 'X',
-            RepEventType.REP_SKIP: 's'
+            RepEventType.REP_SKIP: 's',
+            RepEventType.REP_REST_SKIP: 'D',
+            RepEventType.SET_REST_SKIP: 'v'
         }
         
         for event in self.data.rep_events:
@@ -884,7 +902,7 @@ class EnduranceVisualizerApp:
         self.ax_events.set_xlim(self.ax_force.get_xlim())
         self.ax_events.set_ylim(0, 1)
         self.ax_events.set_ylabel('Rep Events')
-        self.ax_events.set_title('Rep Events (Green: Start, Blue: Success, Orange: Skip, Red: Failed)')
+        self.ax_events.set_title('Rep Events (Green: Start, Blue: Success, Orange: Skip, Red: Failed, Purple: Rest Skip, Brown: Set Rest Skip)')
         self.ax_events.set_xticklabels([])
         
         # Add legend
@@ -943,10 +961,12 @@ class EnduranceVisualizerApp:
         success_counts = [
             stats.get('successful_reps', 0),
             stats.get('failed_reps', 0),
-            stats.get('skipped_reps', 0)
+            stats.get('skipped_reps', 0),
+            stats.get('rep_rest_skipped', 0),
+            stats.get('set_rest_skipped', 0)
         ]
-        labels = ['Success', 'Failed', 'Skipped']
-        colors = ['green', 'red', 'orange']
+        labels = ['Success', 'Failed', 'Skipped', 'Rep Rest Skip', 'Set Rest Skip']
+        colors = ['green', 'red', 'orange', 'purple', 'brown']
         
         # Only plot if there's data
         if sum(success_counts) > 0:
@@ -958,10 +978,12 @@ class EnduranceVisualizerApp:
         event_times = [e.timestamp_ms / 1000 for e in events]
         event_types = [e.event_type.value for e in events]
         event_colors_timeline = {
-            RepEventType.REP_START.value: 'green',      # 0
-            RepEventType.REP_SUCCESS.value: 'blue',     # 1 
-            RepEventType.REP_FAILED.value: 'red',       # 2
-            RepEventType.REP_SKIP.value: 'orange'       # 3
+            RepEventType.REP_START.value: 'green',           # 0
+            RepEventType.REP_SUCCESS.value: 'blue',          # 1 
+            RepEventType.REP_FAILED.value: 'red',            # 2
+            RepEventType.REP_SKIP.value: 'orange',           # 3
+            RepEventType.REP_REST_SKIP.value: 'purple',      # 4
+            RepEventType.SET_REST_SKIP.value: 'brown'        # 5
         }
         colors_timeline = [event_colors_timeline.get(et, 'black') for et in event_types]
         
@@ -970,8 +992,8 @@ class EnduranceVisualizerApp:
             self.ax_rep_timeline.set_xlabel('Time (seconds)')
             self.ax_rep_timeline.set_ylabel('Event Type')
             self.ax_rep_timeline.set_title('Rep Events Timeline')
-            self.ax_rep_timeline.set_yticks([0, 1, 2, 3])
-            self.ax_rep_timeline.set_yticklabels(['START', 'SUCCESS', 'FAILED', 'SKIP'])
+            self.ax_rep_timeline.set_yticks([0, 1, 2, 3, 4, 5])
+            self.ax_rep_timeline.set_yticklabels(['START', 'SUCCESS', 'FAILED', 'SKIP', 'REST_SKIP', 'SET_REST_SKIP'])
             self.ax_rep_timeline.grid(True, alpha=0.3)
         
         # Event type distribution
@@ -980,8 +1002,18 @@ class EnduranceVisualizerApp:
             event_type_counts[event.event_type.name] = event_type_counts.get(event.event_type.name, 0) + 1
         
         if event_type_counts:
-            self.ax_rep_distribution.bar(event_type_counts.keys(), event_type_counts.values(), 
-                                       color=['green', 'blue', 'red', 'orange'])
+            # Dynamic colors based on what event types we actually have
+            color_map = {
+                'REP_START': 'green',
+                'REP_SUCCESS': 'blue', 
+                'REP_FAILED': 'red',
+                'REP_SKIP': 'orange',
+                'REP_REST_SKIP': 'purple',
+                'SET_REST_SKIP': 'brown'
+            }
+            bar_colors = [color_map.get(event_type, 'gray') for event_type in event_type_counts.keys()]
+            
+            self.ax_rep_distribution.bar(event_type_counts.keys(), event_type_counts.values(), color=bar_colors)
             self.ax_rep_distribution.set_xlabel('Event Type')
             self.ax_rep_distribution.set_ylabel('Count')
             self.ax_rep_distribution.set_title('Event Type Distribution')
