@@ -251,8 +251,8 @@ class _EnduranceTrainingDisplayWidgetState
         // Skip only the rest between sets - proceed to next set
         _skipRestBetweenSets();
       } else if (_currentRestType == RestType.betweenReps) {
-        // Skip the entire rep during rest between reps
-        _skipEntireRep();
+        // Skip only the rest period during rest between reps
+        _skipRestBetweenReps();
       }
     } else {
       // Handle skip during active training (hold, down, pull)
@@ -281,35 +281,23 @@ class _EnduranceTrainingDisplayWidgetState
     });
   }
 
-  /// Skip entire rep during rest between reps
-  void _skipEntireRep() {
-    // === TEMPORAL DATA: Rep rest skip event ===
-    ref.read(trainingModeControllerProvider.notifier).addEnduranceRepRestSkipEvent();
+  /// Skip only the rest period between reps (not the rep itself)
+  void _skipRestBetweenReps() {
+    // SHOW CHART: Rest skipped, re-enable chart visibility
+    ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
     
     setState(() {
       _isInRestPhase = false;
       _remainingRestTime = 0;
       _currentRestType = RestType.none;
+      _shouldShowInitialPull = true; // Ready for the actual rep
+      _repStartTriggered = false; // Reset to allow next REP_START event
     });
     
     Future(() {
       if (mounted) {
-        ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
-        
-        // Fail and progress the rep atomically
-        ref.read(trainingModeControllerProvider.notifier).skipEnduranceRepAtomic();
-        
-        // Check what comes next after skipping the rep
-        final restType = _determineRestType();
-        if (restType == RestType.betweenSets) {
-          _startRestBetweenSets();
-        } else if (restType == RestType.betweenReps) {
-          _startRestBetweenReps();
-        } else {
-          setState(() {
-            _shouldShowInitialPull = true;
-          });
-        }
+        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+        // No rep progression needed - just end the rest and show PULL
       }
     });
   }
