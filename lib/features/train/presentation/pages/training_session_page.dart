@@ -48,6 +48,7 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
 class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   bool _trainingStarted = false;
   bool _hasReachedThreshold = false; // For both max_pull and playground
+  bool _isInitializing = true; // Prevent display flicker during initialization
 
   @override
   void initState() {
@@ -127,6 +128,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         } else {
           // Start training for other modes
           await _startTrainingMode();
+        }
+        
+        // Mark initialization complete to stop showing loading state
+        if (mounted) {
+          setState(() {
+            _isInitializing = false;
+          });
         }
       }
     });
@@ -420,9 +428,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal:
-                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                            ResponsiveUtils.responsiveSpacing(context, 24.0), // AppSpacing.pageContent
                       ),
-                      child: widget.trainingType == 'playground'
+                      child: _isInitializing && (widget.trainingType == 'playground' || widget.trainingType == 'max_pull')
+                          ? _buildInitializingContent()
+                          : widget.trainingType == 'playground'
                           ? _buildPlaygroundContent()
                           : widget.trainingType == 'max_pull'
                           ? _buildMaxPullContent()
@@ -433,16 +443,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                               children: [
                                 SizedBox(
                                     height: ResponsiveUtils.responsiveSpacing(
-                                        context, AppSpacing.pageContent)),
+                                        context, 24.0)), // AppSpacing.pageContent
 
                                 // Header section - adjusted for back button space
                                 Padding(
                                   padding: EdgeInsets.only(
                                     left: ResponsiveUtils.responsiveSpacing(
-                                        context, AppSpacing.buttonSpace), // Space for back button
+                                        context, 56.0), // AppSpacing.buttonSpace - Space for back button
                                   ),
                                   child: Text(
-                                    TrainingStrings.titles[widget.trainingType] ?? AppStrings.training,
+                                    'Training', // TrainingStrings.titles[widget.trainingType] ?? AppStrings.training,
                                     style: Theme.of(context)
                                         .textTheme
                                         .headlineSmall
@@ -450,7 +460,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                                           color:
                                               Theme.of(context).colorScheme.primary,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: AppFontSizes.lg *
+                                          fontSize: 20.0 * // AppFontSizes.lg
                                               ResponsiveUtils.responsiveFontScale(
                                                   context),
                                           height: 1.0,
@@ -460,7 +470,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
                                 SizedBox(
                                     height: ResponsiveUtils.responsiveSpacing(
-                                        context, AppSpacing.chartBaseline)),
+                                        context, 34.0)), // AppSpacing.chartBaseline
 
                                 // Main content area
                                 Expanded(
@@ -529,7 +539,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
 
     // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = AppSpacing.lineThickness;
+    const lineThickness = 3.0; // AppSpacing.lineThickness
     final adjustedPadding = backButtonVisualCenter + lineThickness;
 
     return Stack(
@@ -541,7 +551,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(
-          title: AppStrings.playgroundOverlay,
+          title: 'Playground', // AppStrings.playgroundOverlay
           icon: Icons.accessibility_new,
         ),
       ],
@@ -554,7 +564,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
 
     // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = AppSpacing.lineThickness;
+    const lineThickness = 3.0; // AppSpacing.lineThickness
     final adjustedPadding = backButtonVisualCenter + lineThickness;
 
     return Stack(
@@ -566,7 +576,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(
-          title: AppStrings.maxPull,
+          title: 'Max Pull', // AppStrings.maxPull
           icon: Icons.timeline,
         ),
         // Hand indicators (L-R containers and polygons)
@@ -583,7 +593,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
 
     // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = AppSpacing.lineThickness;
+    const lineThickness = 3.0; // AppSpacing.lineThickness
     final adjustedPadding = backButtonVisualCenter + lineThickness;
 
     return Stack(
@@ -598,7 +608,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(
-          title: AppStrings.endurance,
+          title: 'Endurance', // AppStrings.endurance
           icon: Icons.timer,
         ),
         // Custom training display with PULL RH/LH message and kg values
@@ -618,6 +628,62 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           EnduranceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
           EnduranceEffortDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
         ],
+      ],
+    );
+  }
+
+  Widget _buildInitializingContent() {
+    // Use mobile alignment utility for consistent calculation
+    final backButtonVisualCenter =
+        MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
+
+    // Account for full line thickness (3.0px barWidth) to align visual baseline
+    const lineThickness = 3.0; // AppSpacing.lineThickness
+    final adjustedPadding = backButtonVisualCenter + lineThickness;
+
+    return Stack(
+      children: [
+        // Chart takes full available space but shows loading state
+        Padding(
+          padding: EdgeInsets.only(bottom: adjustedPadding),
+          child: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16.0), // AppBorderRadius.lg
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                width: 1.0,
+              ),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    color: Theme.of(context).colorScheme.primary,
+                    strokeWidth: 3,
+                  ),
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16.0)), // AppSpacing.md
+                  Text(
+                    'Initializing training...',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontSize: 16.0 * ResponsiveUtils.responsiveFontScale(context), // AppFontSizes.md
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // Title overlay
+        TrainingTitleOverlayWidget(
+          title: widget.trainingType == 'playground' ? 'Playground' : 'Max Pull', // AppStrings constants
+          icon: widget.trainingType == 'playground' ? Icons.accessibility_new : Icons.timeline,
+        ),
       ],
     );
   }
