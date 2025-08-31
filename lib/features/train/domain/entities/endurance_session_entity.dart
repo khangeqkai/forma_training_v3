@@ -70,68 +70,40 @@ extension EnduranceSessionEntityX on EnduranceSessionEntity {
   }
 
 
-  /// Get completed reps for left hand from per-rep JSON
+  /// Get completed reps for left hand from per-rep JSON (array structure)
   int get leftCompletedReps {
-    final leftHandData = perRepJson['left_hand'] as Map<String, dynamic>? ?? {};
-    int count = 0;
-    for (final setData in leftHandData.values) {
-      if (setData is Map<String, dynamic>) {
-        for (final repData in setData.values) {
-          if (repData is Map<String, dynamic> && repData['status'] == 'completed') {
-            count++;
-          }
-        }
-      }
-    }
-    return count;
+    final reps = perRepJson['reps'] as List<dynamic>? ?? [];
+    return reps.where((rep) {
+      if (rep is! Map<String, dynamic>) return false;
+      return rep['hand'] == 'left' && rep['status'] == 'completed';
+    }).length;
   }
 
-  /// Get completed reps for right hand from per-rep JSON
+  /// Get completed reps for right hand from per-rep JSON (array structure)
   int get rightCompletedReps {
-    final rightHandData = perRepJson['right_hand'] as Map<String, dynamic>? ?? {};
-    int count = 0;
-    for (final setData in rightHandData.values) {
-      if (setData is Map<String, dynamic>) {
-        for (final repData in setData.values) {
-          if (repData is Map<String, dynamic> && repData['status'] == 'completed') {
-            count++;
-          }
-        }
-      }
-    }
-    return count;
+    final reps = perRepJson['reps'] as List<dynamic>? ?? [];
+    return reps.where((rep) {
+      if (rep is! Map<String, dynamic>) return false;
+      return rep['hand'] == 'right' && rep['status'] == 'completed';
+    }).length;
   }
 
-  /// Get failed reps for left hand from per-rep JSON
+  /// Get failed reps for left hand from per-rep JSON (array structure)
   int get leftFailedReps {
-    final leftHandData = perRepJson['left_hand'] as Map<String, dynamic>? ?? {};
-    int count = 0;
-    for (final setData in leftHandData.values) {
-      if (setData is Map<String, dynamic>) {
-        for (final repData in setData.values) {
-          if (repData is Map<String, dynamic> && repData['status'] == 'failed') {
-            count++;
-          }
-        }
-      }
-    }
-    return count;
+    final reps = perRepJson['reps'] as List<dynamic>? ?? [];
+    return reps.where((rep) {
+      if (rep is! Map<String, dynamic>) return false;
+      return rep['hand'] == 'left' && rep['status'] == 'failed';
+    }).length;
   }
 
-  /// Get failed reps for right hand from per-rep JSON
+  /// Get failed reps for right hand from per-rep JSON (array structure)
   int get rightFailedReps {
-    final rightHandData = perRepJson['right_hand'] as Map<String, dynamic>? ?? {};
-    int count = 0;
-    for (final setData in rightHandData.values) {
-      if (setData is Map<String, dynamic>) {
-        for (final repData in setData.values) {
-          if (repData is Map<String, dynamic> && repData['status'] == 'failed') {
-            count++;
-          }
-        }
-      }
-    }
-    return count;
+    final reps = perRepJson['reps'] as List<dynamic>? ?? [];
+    return reps.where((rep) {
+      if (rep is! Map<String, dynamic>) return false;
+      return rep['hand'] == 'right' && rep['status'] == 'failed';
+    }).length;
   }
 
   /// Get total completed reps (both hands)
