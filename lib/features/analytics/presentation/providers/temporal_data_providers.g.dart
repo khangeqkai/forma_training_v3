@@ -6,7 +6,7 @@ part of 'temporal_data_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$temporalDataHash() => r'2543b967c9721c7c0f3131888c8ff0cbba713c2c';
+String _$temporalDataHash() => r'18769ce1a378dfff9a694d6e5ece0b931a58fe14';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -160,7 +160,7 @@ class _TemporalDataProviderElement
 }
 
 String _$temporalDataSummaryHash() =>
-    r'ec3d169c8bb19bd6a8c7f492a3c16d39581670f9';
+    r'a7ad1d738cd88f0869b28c770e39989cd7344c29';
 
 /// See also [temporalDataSummary].
 @ProviderFor(temporalDataSummary)

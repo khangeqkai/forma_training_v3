@@ -7,7 +7,7 @@ part of 'temporal_data_controller.dart';
 // **************************************************************************
 
 String _$temporalDataControllerHash() =>
-    r'e2c001a1f221d1c81d34f6d36426126a1d3c0260';
+    r'6fc8afded8b98de32ce34c08585c9f9e9f3b5600';
 
 /// See also [TemporalDataController].
 @ProviderFor(TemporalDataController)
@@ -25,7 +25,7 @@ final temporalDataControllerProvider = AutoDisposeAsyncNotifierProvider<
 typedef _$TemporalDataController
     = AutoDisposeAsyncNotifier<List<TemporalForceData>>;
 String _$temporalDataSummaryControllerHash() =>
-    r'f7161139fc3b31931114ac7788014c6114d696bf';
+    r'742d6d8be782354855f93233275e1492db3d4928';
 
 /// See also [TemporalDataSummaryController].
 @ProviderFor(TemporalDataSummaryController)

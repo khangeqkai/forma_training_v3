@@ -50,13 +50,11 @@ class TemporalDataDecoder {
     DateTime sessionStart,
   ) async {
     try {
-      debugPrint('🔍 [TemporalDecoder] Extracting rest periods from RLE+Delta format...');
       final rleSamples = await RleDeltaCompressionService.decompress(
         compressedData: temporalDataBlob,
       );
       
       if (rleSamples == null || rleSamples.isEmpty) {
-        debugPrint('⚠️ [TemporalDecoder] No samples returned from RLE+Delta decompression');
         return [];
       }
       
@@ -81,7 +79,6 @@ class TemporalDataDecoder {
                 startTime: restStartTime,
                 endTime: currentTime,
               ));
-              debugPrint('⏱️ [TemporalDecoder] Rest period: ${durationSeconds}s');
             }
             restStartTime = null;
           }
@@ -102,10 +99,8 @@ class TemporalDataDecoder {
         }
       }
       
-      debugPrint('📊 [TemporalDecoder] Extracted ${restPeriods.length} rest periods from RLE+Delta format');
       return restPeriods;
     } catch (e) {
-      debugPrint('❌ [TemporalDecoder] Failed to extract rest periods: $e');
       return []; // Return empty list if extraction fails
     }
   }

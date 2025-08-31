@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
-import '../../../../core/services/temporal_blob_storage_service.dart';
+import '../../../../core/services/zstd_compression_service.dart';
 
 part 'temporal_data_controller.g.dart';
 
@@ -25,19 +26,33 @@ class TemporalDataController extends _$TemporalDataController {
     state = const AsyncValue.loading();
     
     try {
-      // First, properly decompress the temporal data blob using the full storage pipeline
-      // The temporalDataBlob from DB is: Base64-decoded Zstd-compressed RLE+Delta data
-      // We need to: Zstd decompress → then RLE+Delta decode
-      final base64Encoded = base64Encode(session.temporalDataBlob!);
-      final rleDeltaData = await TemporalBlobStorageService.retrieveFromStorage(base64Encoded);
+      // FIXED: Follow correct Python pipeline: Base64 decode → Zstd decompress → RLE-Delta decode
       
-      if (rleDeltaData == null) {
+      // Step 1: Check if temporalDataBlob is already Base64-decoded or still encoded
+      Uint8List binaryData;
+      if (session.temporalDataBlob!.length > 4 && 
+          session.temporalDataBlob![0] == 0x28 && 
+          session.temporalDataBlob![1] == 0xB5 && 
+          session.temporalDataBlob![2] == 0x2F && 
+          session.temporalDataBlob![3] == 0xFD) {
+        // Already Zstd binary data (magic bytes 0x28B52FFD)
+        binaryData = session.temporalDataBlob!;
+      } else {
+        // Need to Base64 decode first (the missing step!)
+        final base64String = String.fromCharCodes(session.temporalDataBlob!);
+        binaryData = base64Decode(base64String);
+      }
+      
+      // Step 2: Zstd decompress
+      final zstdDecompressed = await ZstdCompressionService.decompressTemporalBlob(binaryData);
+      if (zstdDecompressed == null) {
         state = const AsyncValue.data([]);
         return;
       }
       
-      // Now decode the properly decompressed RLE+Delta data
-      final decodedData = await TemporalDataDecoder.decode(rleDeltaData);
+      // Step 3: RLE-Delta decode
+      final decodedData = await TemporalDataDecoder.decode(zstdDecompressed);
+      
       state = AsyncValue.data(decodedData);
     } catch (error, stackTrace) {
       state = AsyncValue.error(error, stackTrace);
@@ -65,16 +80,9 @@ class TemporalDataSummaryController extends _$TemporalDataSummaryController {
     state = const AsyncValue.loading();
     
     try {
-      // First decompress the temporal data blob if available
-      Uint8List? rleDeltaData;
-      if (session.temporalDataBlob != null) {
-        final base64Encoded = base64Encode(session.temporalDataBlob!);
-        rleDeltaData = await TemporalBlobStorageService.retrieveFromStorage(base64Encoded);
-      }
-      
       final summary = await TemporalDataDecoder.getSummary(
         data,
-        rleDeltaData,
+        session.temporalDataBlob,
         session.createdAt,
       );
       state = AsyncValue.data(summary);
