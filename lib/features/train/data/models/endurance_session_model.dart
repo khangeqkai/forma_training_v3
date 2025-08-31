@@ -146,7 +146,14 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
       'total_work_time_seconds': totalWorkTimeSeconds,
       'left_effort_total': leftEffortTotal,
       'right_effort_total': rightEffortTotal,
-      'per_rep_json': json.encode(perRepJson),
+      'per_rep_json': () {
+        final encoded = json.encode(perRepJson);
+        debugPrint('🔍 [EnduranceModel] per_rep_json length: ${encoded.length} chars');
+        if (encoded.length > 1000) {
+          debugPrint('📏 [EnduranceModel] Large JSON detected - first 100 chars: ${encoded.substring(0, 100)}');
+        }
+        return encoded;
+      }(),
       'endurance_profile_snapshot': json.encode(enduranceProfileSnapshot),
       'device_snapshot': json.encode(deviceSnapshot),
       'user_profile_snapshot': json.encode(userProfileSnapshot),

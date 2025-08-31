@@ -12,7 +12,6 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
-import '../../../device/presentation/controllers/training_mode_controller.dart';
 
 /// Service for saving endurance training sessions to the database
 class EnduranceSessionSaveService {
