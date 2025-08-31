@@ -36,10 +36,10 @@ class ActionableValidationDialog extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5), // Dialog content blur
             child: Container(
-              constraints: const BoxConstraints(
+              constraints: BoxConstraints(
                 maxWidth: 420,
                 minHeight: 300,
-                maxHeight: 420,
+                maxHeight: MediaQuery.of(context).size.height * 0.8, // 80% of screen height
               ),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -65,9 +65,10 @@ class ActionableValidationDialog extends StatelessWidget {
               ),
               child: Padding(
                 padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                     // Warning Icon
                     Container(
                       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -175,7 +176,7 @@ class ActionableValidationDialog extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 
   /// Get appropriate call-to-action text based on the error message

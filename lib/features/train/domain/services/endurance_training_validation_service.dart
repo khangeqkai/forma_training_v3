@@ -254,12 +254,18 @@ class EnduranceTrainingValidationService {
         
       case PowerMode.percentMaxPull:
       case PowerMode.percentAverageMaxPull:
-        // Actionable if the failure is due to lack of historical data
-        // Check if error indicates no sessions at all
-        return errorMessage.toLowerCase().contains('no max pull sessions') ||
-               errorMessage.toLowerCase().contains('complete at least one max pull session') ||
-               (errorMessage.toLowerCase().contains('no valid') && 
-                errorMessage.toLowerCase().contains('data'));
+        // Actionable if the failure is due to lack of any data OR missing specific hand data
+        final lowerError = errorMessage.toLowerCase();
+        return lowerError.contains('no max pull sessions') ||
+               lowerError.contains('complete at least one max pull session') ||
+               lowerError.contains('complete a left-hand max pull session') ||
+               lowerError.contains('complete a right-hand max pull session') ||
+               lowerError.contains('complete a max pull session with both hands') ||
+               lowerError.contains('has left-hand data only') ||
+               lowerError.contains('has right-hand data only') ||
+               lowerError.contains('has only left-hand data') ||
+               lowerError.contains('has only right-hand data') ||
+               (lowerError.contains('no valid') && lowerError.contains('data'));
                
       case PowerMode.manual:
         // Manual mode failures are not actionable with max pull session
