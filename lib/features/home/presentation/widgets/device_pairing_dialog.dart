@@ -49,29 +49,51 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
   }
 
   void _connectToDevice(BleDeviceEntity device) async {
-    // Stop scanning first
-    _stopScan();
-
-    // Set connecting state for this device
+    // Set connecting state for this device FIRST (don't stop scanning yet)
     setState(() {
       _connectingDeviceId = device.id;
     });
 
-    // Start connection and wait for completion
-    await ref.read(deviceControllerProvider.notifier).connectToDevice(device);
+    // Start connection without awaiting - let device controller handle it
+    ref.read(deviceControllerProvider.notifier).connectToDevice(device);
     
-    // Clear connecting state and close dialog
-    if (mounted) {
-      setState(() {
-        _connectingDeviceId = null;
-      });
-      Navigator.of(context).pop();
-    }
+    // Stop scanning AFTER connection starts (so devices stay visible during connection)
+    _stopScan();
   }
 
   @override
   Widget build(BuildContext context) {
     final deviceState = ref.watch(deviceControllerProvider);
+
+    // Close dialog when connection succeeds
+    if (_connectingDeviceId != null && 
+        deviceState.selectedDevice?.id == _connectingDeviceId &&
+        deviceState.connectionStep == BleConnectionStep.connected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          // Stop scanning and clear connecting state before closing dialog
+          if (_isScanning) {
+            _stopScan();
+          }
+          setState(() {
+            _connectingDeviceId = null;
+          });
+          Navigator.of(context).pop();
+        }
+      });
+    }
+
+    // Clear connecting state if connection failed or cancelled
+    if (_connectingDeviceId != null && 
+        deviceState.connectionStep == BleConnectionStep.error) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _connectingDeviceId = null;
+          });
+        }
+      });
+    }
 
     // Update local state based on device state
     if (deviceState.isScanning != _isScanning) {
@@ -85,8 +107,11 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     }
 
     // Update found devices - get filtered devices through provider
+    // Don't update device list if we're connecting to preserve loading state
     final filteredDevices = ref.watch(filteredDevicesProvider);
-    if (filteredDevices.length != _foundDevices.length) {
+    if (_connectingDeviceId == null &&
+        (filteredDevices.length != _foundDevices.length || 
+         !_foundDevices.every((device) => filteredDevices.contains(device)))) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           setState(() {
@@ -324,7 +349,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                           ),
                           AppSizedBox.widthSm,
                           ElevatedButton(
-                            onPressed: _connectingDeviceId == device.id 
+                            onPressed: (_connectingDeviceId == device.id || 
+                                       (deviceState.connectionStep == BleConnectionStep.connecting && 
+                                        deviceState.connectingDevice?.id == device.id))
                                 ? null 
                                 : () => _connectToDevice(device),
                             style: ElevatedButton.styleFrom(
@@ -341,7 +368,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                 borderRadius: AppBorderRadii.small,
                               ),
                             ),
-                            child: _connectingDeviceId == device.id
+                            child: (_connectingDeviceId == device.id || 
+                                   (deviceState.connectionStep == BleConnectionStep.connecting && 
+                                    deviceState.connectingDevice?.id == device.id))
                                 ? SizedBox(
                                     width: 16,
                                     height: 16,
@@ -369,6 +398,12 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
           onPressed: () {
             if (_isScanning) {
               _stopScan();
+            }
+            // Clear connecting state when manually closing
+            if (_connectingDeviceId != null) {
+              setState(() {
+                _connectingDeviceId = null;
+              });
             }
             Navigator.of(context).pop();
           },
