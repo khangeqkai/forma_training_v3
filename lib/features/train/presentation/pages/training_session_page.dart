@@ -299,19 +299,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             await _stopTrainingMode();
           }
           if (mounted) {
-            Navigator.of(context).push(
+            Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (context) => MaxPullSessionSavePage(
                   returnToTrainings: widget.returnToTrainings,
                   preferredDeviceId: widget.preferredDeviceId,
                 ),
               ),
-            ).then((_) async {
-              // When returning from save page, exit training session
-              if (mounted) {
-                Navigator.of(context).pop();
-              }
-            });
+            );
           }
         }
         // If user selected No or dismissed dialog, do nothing (stay in session)
@@ -331,19 +326,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             await _stopTrainingMode();
           }
           if (mounted) {
-            Navigator.of(context).push(
+            Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (context) => EnduranceSessionSavePage(
                   returnToTrainings: widget.returnToTrainings,
                   preferredDeviceId: widget.preferredDeviceId,
                 ),
               ),
-            ).then((_) async {
-              // When returning from save page, exit training session
-              if (mounted) {
-                Navigator.of(context).pop();
-              }
-            });
+            );
           }
         }
         // If user selected No or dismissed dialog, do nothing (stay in session)
