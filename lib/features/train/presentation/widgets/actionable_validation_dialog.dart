@@ -198,8 +198,30 @@ class ActionableValidationDialog extends StatelessWidget {
     return 'Would you like to measure your max with ';
   }
 
+  /// Determine the specific missing hand from error message
+  TargetHands _determineMissingHandFromError(String errorMessage) {
+    final lowerError = errorMessage.toLowerCase();
+    
+    // For "both hands" mode, check what specific hand is missing
+    if (lowerError.contains('complete a left-hand max pull session') ||
+        lowerError.contains('need left-hand data') ||
+        lowerError.contains('only right-hand data')) {
+      return TargetHands.left; // Missing left hand data
+    } else if (lowerError.contains('complete a right-hand max pull session') ||
+               lowerError.contains('need right-hand data') ||
+               lowerError.contains('only left-hand data')) {
+      return TargetHands.right; // Missing right hand data
+    }
+    
+    // Default to the original profile target if we can't determine specifics
+    return profile.targetHands;
+  }
+
   /// Start max pull training from validation failure
   Future<void> _startMaxPullFromValidation(BuildContext context) async {
+    // Determine the specific missing hand from the error message
+    final missingHand = _determineMissingHandFromError(errorMessage);
+    
     // Navigate to max pull with context that we came from endurance validation
     final result = await Navigator.push<bool>(
       context,
@@ -208,7 +230,7 @@ class ActionableValidationDialog extends StatelessWidget {
           trainingType: 'max_pull',
           returnToTrainings: true, // Flag to indicate return destination
           preferredDeviceId: profile.preferredDeviceId, // Pass device from endurance profile
-          targetHands: profile.targetHands, // Pass target hands from endurance profile
+          targetHands: missingHand, // Pass the specific missing hand instead of profile.targetHands
         ),
       ),
     );
