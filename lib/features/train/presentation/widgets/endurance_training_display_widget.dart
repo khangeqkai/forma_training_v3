@@ -423,10 +423,16 @@ class _EnduranceTrainingDisplayWidgetState
         } else if (restType == RestType.betweenReps) {
           _startRestBetweenReps();
         } else {
-          // No rest needed (training complete or immediate next pull)
+          // No rest needed - check if training was just completed
           setState(() {
             _shouldShowInitialPull = true;
-            _repStartTriggered = false; // Reset to allow next REP_START event
+            
+            // Only reset _repStartTriggered if training is continuing
+            // Don't reset if training just completed to prevent spurious REP_START
+            final trainingState = ref.read(trainingModeControllerProvider);
+            if (!trainingState.enduranceTrainingCompleted) {
+              _repStartTriggered = false; // Reset to allow next REP_START event
+            }
           });
         }
       }
