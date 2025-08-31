@@ -1,16 +1,40 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/component_heights.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
-import '../widgets/max_pull_sessions_card.dart';
+import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import 'temporal_data_chart_page.dart';
 
-class AnalyticsPage extends ConsumerWidget {
+class AnalyticsPage extends ConsumerStatefulWidget {
   const AnalyticsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AnalyticsPage> createState() => _AnalyticsPageState();
+}
+
+class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -46,97 +70,37 @@ class AnalyticsPage extends ConsumerWidget {
                 ],
               ),
 
-              // Content section
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+              // Tab Bar
+              TabBar(
+                controller: _tabController,
+                labelColor: Theme.of(context).colorScheme.primary,
+                unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                indicatorColor: Theme.of(context).colorScheme.primary,
+                indicatorWeight: 2.0,
+                labelStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                unselectedLabelStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+                tabs: const [
+                  Tab(text: 'Benchmark'),
+                  Tab(text: 'Training'),
+                ],
+              ),
+
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+              // Tab Bar View
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      
-                      // Max Pull Sessions Card
-                      MaxPullSessionsCard(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const TemporalDataChartPage(),
-                            ),
-                          );
-                        },
-                      ),
-                      
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                      
-                      // Placeholder for future analytics cards
-                      Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(
-                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.trending_up,
-                                size: ResponsiveUtils.responsiveIconSize(context, 48),
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                              ),
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                              Text(
-                                'Progress Tracking',
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                              Text(
-                                'Coming Soon',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      
-                      Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(
-                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.insights,
-                                size: ResponsiveUtils.responsiveIconSize(context, 48),
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                              ),
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                              Text(
-                                'Performance Insights',
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                              Text(
-                                'Coming Soon',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      
-                      // Bottom padding for navigation bar
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 100)),
-                    ],
-                  ),
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildBenchmarkTab(context),
+                    _buildTrainingTab(context),
+                  ],
                 ),
               ),
             ],
@@ -144,5 +108,336 @@ class AnalyticsPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildBenchmarkTab(BuildContext context) {
+    final sessionsAsync = ref.watch(maxPullSessionsProvider);
+
+    return sessionsAsync.when(
+      data: (sessions) => _buildSessionsList(context, sessions),
+      loading: () => _buildLoading(context),
+      error: (error, stack) => _buildError(context, error.toString()),
+    );
+  }
+
+  Widget _buildSessionsList(BuildContext context, List<MaxPullSessionEntity> sessions) {
+    if (sessions.isEmpty) {
+      return _buildEmptyState(context);
+    }
+
+    // Sort sessions by date (newest first)
+    final sortedSessions = List<MaxPullSessionEntity>.from(sessions)
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          ...sortedSessions.map((session) => Column(
+            children: [
+              _buildSessionCard(context, session),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            ],
+          )),
+          // Bottom padding for navigation bar
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 100)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSessionCard(BuildContext context, MaxPullSessionEntity session) {
+    final sessionTitle = 'Max Pull - ${_formatDate(session.createdAt)}';
+    
+    return SizedBox(
+      height: ResponsiveUtils.isSmallMobile(context) 
+          ? AppComponentHeights.trainingCardSmall 
+          : AppComponentHeights.trainingCardStandard,
+      width: double.infinity,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                width: 0.5,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _navigateToSessionDetail(context, session),
+                borderRadius: BorderRadius.circular(
+                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.isMobile(context)
+                        ? AppSpacing.lg
+                        : AppSpacing.xl,
+                    vertical: ResponsiveUtils.isMobile(context)
+                        ? AppSpacing.md
+                        : AppSpacing.lg,
+                  ),
+                  child: Row(
+                    children: [
+                      // Device icon
+                      SizedBox(
+                        width: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
+                        height: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
+                        child: Icon(
+                          Icons.fitness_center,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
+                        ),
+                      ),
+
+                      SizedBox(
+                          width: ResponsiveUtils.isMobile(context)
+                              ? AppSpacing.md
+                              : AppSpacing.lg),
+
+                      // Session details
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Session title
+                            Text(
+                              sessionTitle,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    fontSize:
+                                        (ResponsiveUtils.isSmallMobile(context)
+                                                ? 16
+                                                : 18) *
+                                            ResponsiveUtils.responsiveFontScale(
+                                                context),
+                                    color: Theme.of(context).colorScheme.primary,
+                                    height: 1.0,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            
+                            const SizedBox(height: 2),
+                            
+                            // Device info
+                            if (session.deviceName != null)
+                              Text(
+                                'Device: ${session.deviceName}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize:
+                                          (ResponsiveUtils.isSmallMobile(context)
+                                                  ? 10
+                                                  : 11) *
+                                              ResponsiveUtils.responsiveFontScale(
+                                                  context),
+                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                      height: 1.2,
+                                    ),
+                              ),
+                            
+                            const SizedBox(height: 4),
+                            
+                            // Max pull values
+                            Text(
+                              'Left: ${session.maxPullLeft.toStringAsFixed(1)}kg • Right: ${session.maxPullRight.toStringAsFixed(1)}kg',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    fontSize:
+                                        (ResponsiveUtils.isSmallMobile(context)
+                                                ? 11
+                                                : 12) *
+                                            ResponsiveUtils.responsiveFontScale(
+                                                context),
+                                    color: Theme.of(context).colorScheme.primary,
+                                    height: 1.2,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                            
+                            // Notes if available
+                            if (session.notes?.isNotEmpty == true) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                session.notes!,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize:
+                                          (ResponsiveUtils.isSmallMobile(context)
+                                                  ? 10
+                                                  : 11) *
+                                              ResponsiveUtils.responsiveFontScale(
+                                                  context),
+                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                                      height: 1.2,
+                                    ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+
+                      // Chart icon if temporal data exists
+                      SizedBox(
+                        width: ResponsiveUtils.responsiveIconSize(context, 24),
+                        height: ResponsiveUtils.responsiveIconSize(context, 24),
+                        child: Icon(
+                          session.temporalDataBlob != null 
+                              ? Icons.show_chart 
+                              : Icons.info_outline,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: ResponsiveUtils.responsiveIconSize(context, 20),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrainingTab(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.fitness_center_outlined,
+            size: ResponsiveUtils.responsiveIconSize(context, 64),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          Text(
+            'Training Analytics',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          Text(
+            'Coming Soon',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoading(BuildContext context) {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildError(BuildContext context, String error) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: ResponsiveUtils.responsiveIconSize(context, 48),
+            color: Theme.of(context).colorScheme.error,
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          Text(
+            'Error loading sessions',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          Text(
+            error,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.fitness_center_outlined,
+            size: ResponsiveUtils.responsiveIconSize(context, 64),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          Text(
+            'No Sessions Yet',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          Text(
+            'Complete a max pull session to see your analytics',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _navigateToSessionDetail(BuildContext context, MaxPullSessionEntity session) {
+    // If session has temporal data, show the chart
+    if (session.temporalDataBlob != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => TemporalDataChartPage(sessionId: session.id),
+        ),
+      );
+    } else {
+      // Show session details without chart
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('No chart data available for this session'),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+        ),
+      );
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return '${months[date.month - 1]} ${date.day.toString().padLeft(2, '0')}, ${date.year}';
   }
 }

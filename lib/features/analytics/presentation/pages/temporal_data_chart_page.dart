@@ -18,7 +18,9 @@ class _ChartSegment {
 }
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
-  const TemporalDataChartPage({super.key});
+  final String? sessionId;
+  
+  const TemporalDataChartPage({super.key, this.sessionId});
 
   @override
   ConsumerState<TemporalDataChartPage> createState() => _TemporalDataChartPageState();
@@ -30,16 +32,32 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
   @override
   void initState() {
     super.initState();
-    // Auto-select first session with temporal data
+    // Select specific session if provided, otherwise auto-select first session with temporal data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final sessions = ref.read(maxPullSessionsProvider).value ?? [];
       if (sessions.isNotEmpty) {
-        // Try to find a session with temporal data, otherwise use first session
-        final sessionWithData = sessions.where((s) => s.temporalDataBlob != null).isNotEmpty
-            ? sessions.firstWhere((s) => s.temporalDataBlob != null)
-            : sessions.first;
+        MaxPullSessionEntity? sessionToSelect;
+        
+        if (widget.sessionId != null) {
+          // Try to find the specific session by ID
+          try {
+            sessionToSelect = sessions.firstWhere((s) => s.id == widget.sessionId);
+          } catch (e) {
+            // Session not found, fall back to auto-selection
+            sessionToSelect = null;
+          }
+        }
+        
+        // If no specific session found or no sessionId provided, auto-select
+        if (sessionToSelect == null && sessions.isNotEmpty) {
+          final sessionsWithData = sessions.where((s) => s.temporalDataBlob != null);
+          sessionToSelect = sessionsWithData.isNotEmpty
+              ? sessionsWithData.first
+              : sessions.first;
+        }
+        
         setState(() {
-          selectedSession = sessionWithData;
+          selectedSession = sessionToSelect;
         });
       }
       // If no sessions, selectedSession remains null and will show empty state
@@ -66,7 +84,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
 
                   // Title
                   Text(
-                    'Force Curves Analysis',
+                    widget.sessionId != null ? 'Session Analysis' : 'Force Curves Analysis',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
@@ -113,8 +131,8 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
 
     return Column(
       children: [
-        // Session selector
-        if (sessionsWithData.length > 1)
+        // Session selector - only show if no specific session provided and multiple sessions exist
+        if (widget.sessionId == null && sessionsWithData.length > 1)
           _buildSessionSelector(context, sessionsWithData),
         
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
