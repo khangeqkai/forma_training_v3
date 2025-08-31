@@ -243,7 +243,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
             ),
             // Bottom navigation bar positioned outside SafeArea (like main navigation)
             MaxPullSaveBottomActionBar(
-              onBack: () => _handleBackNavigation(context),
               onSave: () => _handleSave(context),
               onNo: () => _handleNo(context),
             ),
@@ -280,11 +279,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   }
 
 
-  void _handleBackNavigation(BuildContext context) {
-    // Always just pop back to training session without stopping the session
-    // This allows the training session to resume properly
-    Navigator.of(context).pop();
-  }
 
   Future<void> _handleSave(BuildContext context) async {
     // Show rating dialog first if no rating selected

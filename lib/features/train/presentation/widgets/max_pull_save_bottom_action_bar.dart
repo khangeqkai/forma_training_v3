@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
-import 'sleep_countdown_back_button.dart';
 
 class MaxPullSaveBottomActionBar extends StatelessWidget {
-  final VoidCallback onBack;
   final VoidCallback onSave;
   final VoidCallback onNo;
   
   const MaxPullSaveBottomActionBar({
     super.key,
-    required this.onBack,
     required this.onSave,
     required this.onNo,
   });
@@ -32,6 +29,7 @@ class MaxPullSaveBottomActionBar extends StatelessWidget {
     final containerHeight = isSmallScreen ? 72.0 : 80.0;
     final sideSpacing = isSmallScreen ? 8.0 : 16.0;
     final buttonHeight = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
+    final buttonSpacing = isSmallScreen ? AppSpacing.navigationButtonSpacing : AppSpacing.buttonSpace;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -39,52 +37,53 @@ class MaxPullSaveBottomActionBar extends StatelessWidget {
       margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing),
       child: Stack(
         children: [
-          // Left button - Back (with sleep countdown)
+          // Center section - Save button (exactly like bottom nav center button)
           Positioned(
-            left: 0,
-            top: (containerHeight - buttonHeight) / 2,
-            width: buttonHeight,
-            height: buttonHeight,
-            child: SleepCountdownBackButton(
-              onPressed: onBack,
-              backgroundColor: colorScheme.surface,
-              iconColor: colorScheme.onSurface,
-            ),
-          ),
-          // Center section - Save button (long like nav center)
-          Positioned(
-            left: buttonHeight + 16,
-            right: buttonHeight + 16,
+            left: buttonSpacing,
+            right: buttonSpacing,
             top: (containerHeight - buttonHeight) / 2,
             height: buttonHeight,
-            child: Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(AppBorderRadius.button),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppBorderRadius.button),
-                  onTap: onSave,
-                  child: Center(
-                    child: Text(
-                      'Save',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: ResponsiveUtils.responsiveFontScale(context) * (isSmallScreen ? 14 : 16),
-                        color: colorScheme.onSurface,
+            child: Center(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Same width constraints as navigation bar center button
+                  final maxWidth = constraints.maxWidth;
+                  final preferredWidth = isSmallScreen ? 168.0 : 184.0;
+                  final centerWidth = maxWidth > preferredWidth ? preferredWidth : maxWidth;
+
+                  return Container(
+                    width: centerWidth,
+                    height: buttonHeight,
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface,
+                      borderRadius: BorderRadius.circular(AppBorderRadius.button),
+                      boxShadow: [
+                        BoxShadow(
+                          color: colorScheme.shadow.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppBorderRadius.button),
+                        onTap: onSave,
+                        child: Center(
+                          child: Text(
+                            'Save',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: ResponsiveUtils.responsiveFontScale(context) * (isSmallScreen ? 14 : 16),
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ),
