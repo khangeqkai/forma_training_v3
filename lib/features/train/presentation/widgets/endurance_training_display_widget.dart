@@ -53,14 +53,12 @@ class _EnduranceTrainingDisplayWidgetState
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
-  final String _instanceId = DateTime.now().millisecondsSinceEpoch.toString();
   
   bool _repStartTriggered = false; // Flag to ensure REP_START only triggers once
 
   @override
   void initState() {
     super.initState();
-    debugPrint('🏠 [EnduranceDisplay-$_instanceId] Widget initState - creating fresh widget instance');
     // Set initial state to show PULL message
     _shouldShowInitialPull = true;
   }
@@ -72,7 +70,6 @@ class _EnduranceTrainingDisplayWidgetState
     // Check if skip was triggered from external source (skip button)
     final trainingState = ref.read(trainingModeControllerProvider);
     if (trainingState.skipRepTriggered) {
-      debugPrint('🔄 [EnduranceDisplay] External skip triggered, cancelling all timers and resetting state');
       _handleExternalSkip();
       return;
     }
@@ -83,7 +80,6 @@ class _EnduranceTrainingDisplayWidgetState
       final controller = ref.read(trainingModeControllerProvider.notifier);
       controller.updateEndurancePhase('pull');
       controller.addEnduranceRepStartEvent();
-      debugPrint('🎯 [EnduranceDisplay] REP_START triggered - training ready');
     }
     
     // CRITICAL: During rest phases, ignore ALL user input - rest timer must complete uninterrupted
@@ -97,7 +93,6 @@ class _EnduranceTrainingDisplayWidgetState
     
     // Handle "DOWN" state cleanup - when user releases below 5kg
     if (_isShowingDown && currentValue < 5.0) {
-      debugPrint('🎯 [EnduranceDisplay] DOWN cleanup triggered! _isPostRestDown=$_isPostRestDown, _isFailedDown=$_isFailedDown');
       if (_isPostRestDown) {
         // This is a post-rest DOWN - just transition to PULL without completing rep
         _transitionToNextPull();
@@ -130,7 +125,6 @@ class _EnduranceTrainingDisplayWidgetState
       } else {
         // This is a successful hold DOWN - complete the rep
         // === TEMPORAL DATA: Rep success event (IMMEDIATE when user drops below 5kg in DOWN state) ===
-        debugPrint('🎯 [EnduranceDisplay] REP_SUCCESS triggered IMMEDIATELY at ${currentValue}kg - DOWN state release');
         ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSuccessEvent();
         
         _completeHoldSequence();
@@ -164,7 +158,6 @@ class _EnduranceTrainingDisplayWidgetState
   
   @override
   void dispose() {
-    debugPrint('🏠 [EnduranceDisplay-$_instanceId] Widget disposing - cleaning up animation service');
     _animationService.dispose();
     super.dispose();
   }
@@ -180,17 +173,11 @@ class _EnduranceTrainingDisplayWidgetState
         !_isInRestPhase &&  // CRITICAL: Don't start hold timer during rest
         _isCurrentValueInTargetZone()) {
       
-      debugPrint('🎯 [EnduranceDisplay-$_instanceId] Profile work duration: ${selectedProfile.workDurationSeconds}s, rest duration: ${selectedProfile.restDurationSeconds}s');
-      debugPrint('🔍 [EnduranceDisplay-$_instanceId] CALLING _startHoldTimer() with parameter: ${selectedProfile.workDurationSeconds}');
       _startHoldTimer(selectedProfile.workDurationSeconds);
     }
   }
   
   void _startHoldTimer(int duration) {
-    final startTime = DateTime.now();
-    debugPrint('🔍 [EnduranceDisplay-$_instanceId] _startHoldTimer() RECEIVED parameter: $duration');
-    debugPrint('⏱️ [EnduranceDisplay-$_instanceId] _startHoldTimer() starting ${duration}s timer at ${startTime.millisecondsSinceEpoch}');
-    
     setState(() {
       _isInHoldPhase = true;
       _remainingHoldTime = duration;
@@ -201,30 +188,12 @@ class _EnduranceTrainingDisplayWidgetState
     ref.read(trainingModeControllerProvider.notifier).startRepTiming();
     
     // === TEMPORAL DATA: Update phase to pull (REP_START already triggered in initState) ===
-    final currentSampleCount = ref.read(trainingModeControllerProvider.notifier).hfDataCollectionService.getCurrentSampleCount();
-    debugPrint('📈 [EnduranceDisplay-$_instanceId] WORK START: $currentSampleCount samples');
     ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('pull');
     
     _animationService.startHoldTimer(
       duration: duration,
       vsync: this,
-      onTimerComplete: () {
-        final callbackFireTime = DateTime.now();
-        final timerDuration = callbackFireTime.difference(startTime).inMilliseconds;
-        debugPrint('⏱️ [EnduranceDisplay-$_instanceId] Work timer CALLBACK fired after ${timerDuration}ms (expected ${duration * 1000}ms)');
-        
-        // Add execution timing to track callback delay
-        final executionStartTime = DateTime.now();
-        final workEndSampleCount = ref.read(trainingModeControllerProvider.notifier).hfDataCollectionService.getCurrentSampleCount();
-        debugPrint('📈 [EnduranceDisplay-$_instanceId] WORK END: $workEndSampleCount samples');
-        debugPrint('🔥 [EnduranceDisplay-$_instanceId] _showDownState() STARTING execution immediately');
-        
-        _showDownState();
-        
-        final executionEndTime = DateTime.now();
-        final executionDuration = executionEndTime.difference(executionStartTime).inMilliseconds;
-        debugPrint('🔥 [EnduranceDisplay-$_instanceId] _showDownState() COMPLETED execution in ${executionDuration}ms');
-      },
+      onTimerComplete: _showDownState,
       onTimerTick: (tick) {
         if (mounted) {
           setState(() {
@@ -241,16 +210,11 @@ class _EnduranceTrainingDisplayWidgetState
   }
   
   void _showDownState() {
-    final showDownStartTime = DateTime.now();
-    debugPrint('🎬 [EnduranceDisplay-$_instanceId] _showDownState() method ENTRY at ${showDownStartTime.millisecondsSinceEpoch}');
-    
     // CRITICAL: Don't show DOWN state during rest phase
     if (_isInRestPhase) {
-      debugPrint('⚠️ [EnduranceDisplay-$_instanceId] _showDownState() blocked - in rest phase');
       return;
     }
     
-    debugPrint('🔄 [EnduranceDisplay-$_instanceId] _showDownState() - WORK TIMER COMPLETED - Entering DOWN state (${widget.currentValue?.toStringAsFixed(1)}kg)');
     setState(() {
       _isShowingDown = true;
       _isInHoldPhase = false;
@@ -266,19 +230,10 @@ class _EnduranceTrainingDisplayWidgetState
         ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
       }
     });
-    
-    final showDownEndTime = DateTime.now();
-    final showDownDuration = showDownEndTime.difference(showDownStartTime).inMilliseconds;
-    debugPrint('🎬 [EnduranceDisplay-$_instanceId] _showDownState() method COMPLETED in ${showDownDuration}ms');
   }
 
   /// Handle external skip trigger based on current state
   void _handleExternalSkip() {
-    debugPrint('🔄 [EnduranceDisplay] Handling external skip...');
-    debugPrint('  - In rest phase: $_isInRestPhase');
-    debugPrint('  - Rest type: $_currentRestType');
-    debugPrint('  - In hold phase: $_isInHoldPhase');
-    debugPrint('  - Showing down: $_isShowingDown');
     
     // Cancel all timers without disposing controllers (allows reuse)
     _animationService.cancelAllTimers();
@@ -294,16 +249,13 @@ class _EnduranceTrainingDisplayWidgetState
       // Handle skip during rest periods
       if (_currentRestType == RestType.betweenSets) {
         // Skip only the rest between sets - proceed to next set
-        debugPrint('🔄 [EnduranceDisplay] Skipping rest between sets');
         _skipRestBetweenSets();
       } else if (_currentRestType == RestType.betweenReps) {
         // Skip the entire rep during rest between reps
-        debugPrint('🔄 [EnduranceDisplay] Skipping entire rep during rest between reps');
         _skipEntireRep();
       }
     } else {
       // Handle skip during active training (hold, down, pull)
-      debugPrint('🔄 [EnduranceDisplay] Skipping current rep during active training');
       _skipCurrentRep();
     }
   }
@@ -506,18 +458,10 @@ class _EnduranceTrainingDisplayWidgetState
       }
     });
     
-    final restStartTime = DateTime.now();
-    debugPrint('⏱️ [EnduranceDisplay-$_instanceId] Starting REST timer (${selectedProfile.restDurationSeconds}s) at ${restStartTime.millisecondsSinceEpoch}');
-    
     _animationService.startRestTimer(
       duration: selectedProfile.restDurationSeconds,
       vsync: this,
-      onTimerComplete: () {
-        final restEndTime = DateTime.now();
-        final actualRestDuration = restEndTime.difference(restStartTime).inMilliseconds;
-        debugPrint('⏱️ [EnduranceDisplay-$_instanceId] REST timer CALLBACK fired after ${actualRestDuration}ms (expected ${selectedProfile.restDurationSeconds * 1000}ms)');
-        _stopRestTimer();
-      },
+      onTimerComplete: _stopRestTimer,
       onTimerTick: (tick) {
         if (mounted) {
           setState(() {
@@ -569,23 +513,10 @@ class _EnduranceTrainingDisplayWidgetState
       }
     });
     
-    final restStartSampleCount = ref.read(trainingModeControllerProvider.notifier).hfDataCollectionService.getCurrentSampleCount();
-    debugPrint('📈 [EnduranceDisplay-$_instanceId] REST START: $restStartSampleCount samples');
-    
-    final setRestStartTime = DateTime.now();
-    debugPrint('⏱️ [EnduranceDisplay] Starting SET REST timer (${selectedProfile.restBetweenSetsSeconds}s) at ${setRestStartTime.millisecondsSinceEpoch}');
-    
     _animationService.startRestTimer(
       duration: selectedProfile.restBetweenSetsSeconds,
       vsync: this,
-      onTimerComplete: () {
-        final setRestEndTime = DateTime.now();
-        final actualSetRestDuration = setRestEndTime.difference(setRestStartTime).inMilliseconds;
-        final restEndSampleCount = ref.read(trainingModeControllerProvider.notifier).hfDataCollectionService.getCurrentSampleCount();
-        debugPrint('📈 [EnduranceDisplay-$_instanceId] REST END: $restEndSampleCount samples');
-        debugPrint('⏱️ [EnduranceDisplay] SET REST timer CALLBACK fired after ${actualSetRestDuration}ms (expected ${selectedProfile.restBetweenSetsSeconds * 1000}ms)');
-        _stopRestTimer();
-      },
+      onTimerComplete: _stopRestTimer,
       onTimerTick: (tick) {
         if (mounted) {
           setState(() {
@@ -601,7 +532,6 @@ class _EnduranceTrainingDisplayWidgetState
     ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
     
     final currentValue = widget.currentValue ?? 0.0;
-    debugPrint('🔄 [EnduranceDisplay] _stopRestTimer() - REST TIMER COMPLETED - transitioning from rest (${currentValue.toStringAsFixed(1)}kg)');
     
     // Check if user is generating force after rest period ends
     if (currentValue > 5.0) {

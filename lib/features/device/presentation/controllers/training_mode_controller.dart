@@ -274,11 +274,7 @@ class TrainingModeController extends _$TrainingModeController {
     // Update the selected hand in state
     state = state.copyWith(selectedHand: newHand);
 
-    // Record hand switch event for high-frequency data collection
-    if (state.isTrainingActive && 
-        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
-      _hfDataService.processHandChange(newHand);
-    }
+    // Hand switch events are no longer needed - max_pull uses only force data
 
     // Log the hand switch for debugging
     debugPrint('🔄 [TrainingModeController] Automatic hand switch: ${currentHand.name} → ${newHand.name}');
@@ -322,12 +318,8 @@ class TrainingModeController extends _$TrainingModeController {
     
     state = state.copyWith(selectedHand: hand);
     
-    // Record hand switch event for max pull and endurance sessions
-    if (state.isTrainingActive && 
-        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
-      _hfDataService.processHandChange(hand);
-      debugPrint('🤲 [TrainingModeController] Manual hand switch to ${hand.name}');
-    }
+    // Hand switch events are no longer needed - max_pull uses only force data
+    debugPrint('🤲 [TrainingModeController] Manual hand switch to ${hand.name}');
   }
 
   /// Update max values for specific hand
@@ -575,21 +567,7 @@ class TrainingModeController extends _$TrainingModeController {
     debugPrint('🎯 [TrainingModeController] Event-based compression initialized for $trainingMode');
   }
 
-  /// Process manual rest start/end with event recording
-  void processManualRest({required bool isStartingRest}) {
-    if (state.isTrainingActive && 
-        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
-      _hfDataService.processManualRest(isStartingRest: isStartingRest);
-    }
-  }
-
-  /// Process BLE connection changes with event recording
-  void processBleConnectionChange(bool isConnected) {
-    if (state.isTrainingActive && 
-        (state.trainingType == 'max_pull' || state.trainingType == 'endurance')) {
-      _hfDataService.processBleConnectionChange(isConnected);
-    }
-  }
+  // Manual rest and BLE connection events removed - not used in any training mode
 
   /// Get high-frequency data service statistics for debugging
   Map<String, dynamic> getHfDataStatistics() {

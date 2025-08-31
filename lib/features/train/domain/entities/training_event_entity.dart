@@ -35,89 +35,9 @@ enum TrainingEventCategory {
   analytics,
 }
 
-/// Universal event registry for all training modes
+/// Event registry for endurance training mode
 class TrainingEventRegistry {
   static const Map<int, TrainingEventTypeEntity> _events = {
-    // Core Training Events (1-99)
-    1: TrainingEventTypeEntity(
-      id: 1,
-      name: 'SET_START',
-      description: 'User began a new set',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    2: TrainingEventTypeEntity(
-      id: 2,
-      name: 'REP_START',
-      description: 'Began a repetition',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    3: TrainingEventTypeEntity(
-      id: 3,
-      name: 'REP_COMPLETE',
-      description: 'Successfully completed a rep',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    4: TrainingEventTypeEntity(
-      id: 4,
-      name: 'PULL_START',
-      description: 'Force crosses threshold, pull attempt begins (max pull mode)',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    5: TrainingEventTypeEntity(
-      id: 5,
-      name: 'SET_COMPLETE',
-      description: 'Finished the current set',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    6: TrainingEventTypeEntity(
-      id: 6,
-      name: 'REST_START',
-      description: 'User paused between reps (manual)',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    7: TrainingEventTypeEntity(
-      id: 7,
-      name: 'REST_END',
-      description: 'User resumed after manual rest',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    8: TrainingEventTypeEntity(
-      id: 8,
-      name: 'HAND_SWITCH',
-      description: 'Switched hands during training',
-      requiresPayload: true,
-      minPayload: 0,
-      maxPayload: 2,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    9: TrainingEventTypeEntity(
-      id: 9,
-      name: 'REP_FAILED',
-      description: 'Failed to complete a rep',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    10: TrainingEventTypeEntity(
-      id: 10,
-      name: 'PULL_COMPLETE',
-      description: 'Successful max pull achieved (max pull mode)',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
-    11: TrainingEventTypeEntity(
-      id: 11,
-      name: 'PULL_FAILED',
-      description: 'Pull attempt failed (max pull mode)',
-      requiresPayload: false,
-      category: TrainingEventCategory.coreTraining,
-    ),
 
     // Endurance Training Specific Events (12-19)
     12: TrainingEventTypeEntity(
@@ -163,33 +83,6 @@ class TrainingEventRegistry {
       category: TrainingEventCategory.coreTraining,
     ),
 
-    // System Events (100-199)
-    100: TrainingEventTypeEntity(
-      id: 100,
-      name: 'SESSION_PAUSE',
-      description: 'App went to background, BLE paused',
-      requiresPayload: false,
-      category: TrainingEventCategory.systemLifecycle,
-    ),
-    101: TrainingEventTypeEntity(
-      id: 101,
-      name: 'SESSION_RESUME',
-      description: 'App returned to foreground',
-      requiresPayload: false,
-      category: TrainingEventCategory.systemLifecycle,
-    ),
-    102: TrainingEventTypeEntity(
-      id: 102,
-      name: 'REST_DURATION',
-      description: 'Duration of rest in seconds',
-      requiresPayload: true,
-      minPayload: 1,
-      maxPayload: 7200, // Max 2 hours
-      category: TrainingEventCategory.systemLifecycle,
-    ),
-
-    // Future: Device Events (200-299)
-    // Future: Analytics Events (300-399)
   };
 
   /// Get event type by ID
@@ -236,30 +129,19 @@ class TrainingEventRegistry {
     return true;
   }
 
-  /// Get events specific to max pull mode
-  static List<int> getMaxPullEventIds() {
-    return [4, 10, 11, 8, 100, 101, 102]; // PULL_START, PULL_COMPLETE, PULL_FAILED, HAND_SWITCH, lifecycle events
-  }
-
   /// Get events specific to endurance mode
   static List<int> getEnduranceEventIds() {
-    return [1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 100, 101, 102]; // Full set/rep cycle + endurance-specific events + lifecycle events
+    return [12, 13, 14, 15, 16, 17]; // Only endurance-specific events actually used
   }
 
   /// Check if event is valid for training mode
   static bool isValidForMode(int eventId, String trainingMode) {
     switch (trainingMode.toLowerCase()) {
-      case 'max_pull':
-      case 'maxpull':
-        return getMaxPullEventIds().contains(eventId);
       case 'endurance':
         return getEnduranceEventIds().contains(eventId);
-      case 'playground':
-        // Playground mode allows all core events for testing
-        return eventId < 200;
       default:
-        // Unknown modes get basic events
-        return [8, 100, 101, 102].contains(eventId);
+        // Only endurance mode uses events
+        return false;
     }
   }
 }

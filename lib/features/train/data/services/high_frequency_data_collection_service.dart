@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../domain/entities/training_event_entity.dart';
-import '../../domain/services/event_detection_service.dart';
-import '../../domain/services/event_based_compression_service.dart';
 import '../../domain/services/rle_delta_compression_service.dart';
 import 'endurance_dual_stream_compression_service.dart';
 
@@ -18,8 +16,6 @@ class HighFrequencyDataCollectionService {
   final List<TrainingEventEntity> _events = [];
   final List<DateTime> _debugCallTimes = []; // ULTRA DEBUG: Track addDataPoint call frequency
   
-  // Services
-  final EventDetectionService _eventDetection = EventDetectionService();
   
   // Session tracking
   DateTime? _sessionStartTime;
@@ -31,7 +27,6 @@ class HighFrequencyDataCollectionService {
   
   // Max pull mode state tracking
   bool _isCurrentlyPulling = false;
-  DateTime? _restStartTime;
   
   /// Initialize the service for a new training session
   void initialize({
@@ -52,11 +47,8 @@ class HighFrequencyDataCollectionService {
     _sessionStartTime = DateTime.now();
     _isInitialized = true;
     
-    // Initialize event detection service
-    _eventDetection.initialize(
-      trainingMode: trainingMode,
-      forceThreshold: forceThreshold,
-    );
+    // No event detection needed - max_pull uses RLE compression (force data only)
+    // Endurance mode manages its own events externally
     
     debugPrint('🚀 [HFDataService] Initialized for $trainingMode mode, threshold: ${forceThreshold}kg - final state: ${_forceData.length} samples, ${_events.length} events');
   }
@@ -92,115 +84,47 @@ class HighFrequencyDataCollectionService {
     // For max pull mode: Only collect data above threshold
     if (_trainingMode == 'max_pull') {
       return _processMaxPullDataPoint(force, hand, now);
+    } else if (_trainingMode == 'endurance') {
+      return _processEnduranceDataPoint(force, hand, now);
     }
     
-    // For other modes: collect all data (existing behavior)
-    return _processStandardDataPoint(force, hand, now);
+    // Unknown mode - shouldn't happen
+    debugPrint('⚠️ [HFDataService] Unknown training mode: $_trainingMode');
+    return 0;
   }
   
   /// Process data point for max pull mode with threshold filtering
   int _processMaxPullDataPoint(double force, HandSelection hand, DateTime timestamp) {
-    final detectedEvents = <TrainingEventEntity>[];
-    
     final isAboveThreshold = force >= _defaultForceThreshold;
     
     if (isAboveThreshold && !_isCurrentlyPulling) {
       // Transitioning from rest to pulling
       _isCurrentlyPulling = true;
-      
-      // Add REST_DURATION event if we were in rest
-      if (_restStartTime != null) {
-        final restDuration = timestamp.difference(_restStartTime!).inSeconds;
-        if (restDuration > 0) {
-          detectedEvents.add(TrainingEventEntity(
-            eventId: 102, // REST_DURATION
-            sampleIndex: _forceData.length, // Current sample index
-            payload: restDuration.clamp(1, 7200), // 1s to 2h max
-            timestamp: timestamp,
-          ));
-          debugPrint('📍 [HFDataService] REST_DURATION: ${restDuration}s');
-        }
-        _restStartTime = null;
-      }
-      
+      // No event tracking needed for RLE compression
       debugPrint('🏁 [HFDataService] Started pulling (${force.toStringAsFixed(1)}kg)');
     } else if (!isAboveThreshold && _isCurrentlyPulling) {
       // Transitioning from pulling to rest
       _isCurrentlyPulling = false;
-      _restStartTime = timestamp;
       debugPrint('⏸️ [HFDataService] Started rest (${force.toStringAsFixed(1)}kg)');
     }
     
     // For RLE+Delta compression, we need to collect ALL data points (including zeros)
     // This allows the compression algorithm to efficiently store rest periods
     if (_isCurrentlyPulling) {
-      // Process through event detection for pulling state events
-      final stateEvents = _eventDetection.processForceData(
-        force: force,
-        hand: hand,
-        trainingMode: _trainingMode,
-        timestamp: timestamp,
-      );
-      detectedEvents.addAll(stateEvents);
-      
       // Store the force data (active pulling)
       _forceData.add((force, hand));
-      
-      // Log data collection
-      if (detectedEvents.isNotEmpty) {
-        final eventNames = detectedEvents
-            .map((e) => TrainingEventRegistry.getEventType(e.eventId)?.name ?? 'Unknown')
-            .join(', ');
-        debugPrint('📍 [HFDataService] Sample ${_forceData.length}: $eventNames');
-      }
     } else {
       // Store zero/rest data for RLE compression
       // Use HandSelection.none for rest periods
       _forceData.add((0.0, HandSelection.none));
     }
     
-    // Add all detected events
-    _events.addAll(detectedEvents);
-    
-    return detectedEvents.length;
+    return 0; // No events generated for max_pull mode
   }
   
-  /// Process data point for standard modes (collect all data)
-  int _processStandardDataPoint(double force, HandSelection hand, DateTime timestamp) {
-    // Enable temporal data collection for endurance mode with dual-stream compression
-    if (_trainingMode == 'endurance') {
-      return _processEnduranceDataPoint(force, hand, timestamp);
-    }
-    
-    // Process through event detection
-    final detectedEvents = _eventDetection.processForceData(
-      force: force,
-      hand: hand,
-      trainingMode: _trainingMode,
-      timestamp: timestamp,
-    );
-    
-    // Add force data point
-    _forceData.add((force, hand));
-    
-    // Add all detected events
-    _events.addAll(detectedEvents);
-    
-    // Log significant events
-    if (detectedEvents.isNotEmpty) {
-      final eventNames = detectedEvents
-          .map((e) => TrainingEventRegistry.getEventType(e.eventId)?.name ?? 'Unknown')
-          .join(', ');
-      debugPrint('📍 [HFDataService] Sample ${_forceData.length}: $eventNames');
-    }
-    
-    return detectedEvents.length;
-  }
   
   /// Process data point for endurance mode with dual-stream temporal collection
   int _processEnduranceDataPoint(double force, HandSelection hand, DateTime timestamp) {
-    final detectedEvents = <TrainingEventEntity>[];
-    
     // Determine effective force based on endurance training phase
     double effectiveForce;
     
@@ -223,95 +147,22 @@ class HighFrequencyDataCollectionService {
     // Store the data point with precise timing for 60Hz stream
     _forceData.add((effectiveForce, hand));
     
-    // NOTE: Endurance events (rep_start, rep_success, etc.) will be added externally
+    // NOTE: Endurance events (rep_start, rep_success, etc.) are added externally
     // by the training controller when specific endurance state transitions occur.
     // This method only handles the main 60Hz data stream.
-    
-    // Add any detected non-endurance events (system events, etc.)
-    final systemEvents = _eventDetection.processForceData(
-      force: force,
-      hand: hand,
-      trainingMode: _trainingMode,
-      timestamp: timestamp,
-    );
-    detectedEvents.addAll(systemEvents);
-    
-    // Add all detected events
-    _events.addAll(detectedEvents);
+    // No need for EventDetectionService in endurance mode as all events are managed externally.
     
     // Log data collection progress (less verbose than max pull mode)
     if (_forceData.length % 300 == 0) { // Log every 5 seconds at 60Hz
       debugPrint('📊 [HFDataService] Endurance temporal: ${_forceData.length} samples collected');
     }
     
-    return detectedEvents.length;
+    return 0; // No events generated internally for endurance mode
   }
   
-  /// Handle manual hand selection changes (max pull mode only)
-  void processHandChange(HandSelection newHand) {
-    if (!_isInitialized || _trainingMode != 'max_pull') return;
-    
-    final handChangeEvents = _eventDetection.processHandChange(
-      newHand: newHand,
-      timestamp: DateTime.now(),
-    );
-    
-    _events.addAll(handChangeEvents);
-    
-    if (handChangeEvents.isNotEmpty) {
-      debugPrint('👋 [HFDataService] Hand change processed: ${handChangeEvents.length} events');
-    }
-  }
   
-  /// Handle manual rest start/end (max pull mode only)
-  void processManualRest({required bool isStartingRest}) {
-    if (!_isInitialized || _trainingMode != 'max_pull') return;
-    
-    final restEvents = _eventDetection.processManualRest(
-      isStartingRest: isStartingRest,
-      timestamp: DateTime.now(),
-    );
-    
-    _events.addAll(restEvents);
-    
-    if (restEvents.isNotEmpty) {
-      final action = isStartingRest ? 'started' : 'ended';
-      debugPrint('😴 [HFDataService] Manual rest $action: ${restEvents.length} events');
-    }
-  }
   
-  /// Handle app lifecycle changes (max pull mode only)
-  void processAppLifecycleChange(String lifecycleState) {
-    if (!_isInitialized || _trainingMode != 'max_pull') return;
-    
-    final lifecycleEvents = _eventDetection.processAppLifecycleChange(
-      lifecycleState: lifecycleState,
-      timestamp: DateTime.now(),
-    );
-    
-    _events.addAll(lifecycleEvents);
-    
-    if (lifecycleEvents.isNotEmpty) {
-      debugPrint('📱 [HFDataService] Lifecycle change ($lifecycleState): ${lifecycleEvents.length} events');
-    }
-  }
   
-  /// Handle BLE connection changes
-  void processBleConnectionChange(bool isConnected) {
-    if (!_isInitialized) return;
-    
-    final bleEvents = _eventDetection.processBleConnectionChange(
-      isConnected: isConnected,
-      timestamp: DateTime.now(),
-    );
-    
-    _events.addAll(bleEvents);
-    
-    if (bleEvents.isNotEmpty) {
-      final status = isConnected ? 'connected' : 'disconnected';
-      debugPrint('📡 [HFDataService] BLE $status: ${bleEvents.length} events');
-    }
-  }
   
   /// Add endurance-specific event with precise sample index (Option A: Immediate Event Recording)
   void addEnduranceEvent({
@@ -428,23 +279,11 @@ class HighFrequencyDataCollectionService {
         }
         
         return compressed;
-      } else {
-        // For other modes: Use event-based dual-stream compression
-        debugPrint('📦 [HFDataService] Using event-based compression for $_trainingMode mode');
-        
-        final compressed = await EventBasedCompressionService.compress(
-          forceData: _forceData,
-          events: _events,
-        );
-        
-        if (compressed != null) {
-          final originalSizeEstimate = (_forceData.length * 8) + (_events.length * 12); // Rough estimate
-          debugPrint('🗜️ [HFDataService] Event-based compression: ${_forceData.length} samples + ${_events.length} events → ${compressed.length} bytes '
-              '(~${(100 * compressed.length / originalSizeEstimate).toStringAsFixed(1)}% ratio)');
-        }
-        
-        return compressed;
       }
+      
+      // Unknown training mode - shouldn't happen
+      debugPrint('⚠️ [HFDataService] Unknown training mode for compression: $_trainingMode');
+      return null;
     } catch (e) {
       debugPrint('❌ [HFDataService] Compression failed: $e');
       return null;
@@ -466,12 +305,10 @@ class HighFrequencyDataCollectionService {
     
     // Reset max pull mode state tracking
     _isCurrentlyPulling = false;
-    _restStartTime = null;
     
     // Reset endurance training state tracking
     _endurancePhase = 'rest';
     
-    _eventDetection.reset();
     debugPrint('🔄 [HFDataService] Service reset for new session - cleared $beforeSamples samples, $beforeEvents events');
   }
   
@@ -500,7 +337,6 @@ class HighFrequencyDataCollectionService {
       'estimatedUncompressedSize': (_forceData.length * 8) + (_events.length * 12), // bytes
       'compressionAlgorithm': 'event-based-dual-stream',
       'eventBreakdown': eventCounts,
-      'stateInfo': _eventDetection.currentStateInfo.toMap(),
       'lastSample': _forceData.isNotEmpty ? _forceData.last : null,
       'recentEvents': _events.take(5).map((e) => {
         'eventId': e.eventId,
@@ -599,19 +435,5 @@ class HighFrequencyDataCollectionService {
     };
   }
   
-  /// Get current state information from event detection
-  TrainingStateInfo get currentStateInfo => _eventDetection.currentStateInfo;
   
-  /// Update configuration during session
-  void updateConfiguration({
-    double? forceThreshold,
-    Duration? restDetectionDuration,
-  }) {
-    if (_isInitialized) {
-      _eventDetection.updateConfiguration(
-        forceThreshold: forceThreshold,
-        restDetectionDuration: restDetectionDuration,
-      );
-    }
-  }
 }

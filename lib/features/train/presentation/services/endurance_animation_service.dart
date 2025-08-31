@@ -33,19 +33,14 @@ class EnduranceAnimationService {
     required Function(int) onTimerTick,
     required bool Function() isInTargetZone,
   }) {
-    debugPrint('🔍 [AnimationService] startHoldTimer() RECEIVED duration parameter: ${duration}s');
-    debugPrint('🎬 [AnimationService] startHoldTimer() called - canceling existing ${_holdTimer != null ? "hold timer" : "no timer"}');
-    
     _holdTimer?.cancel();
     _animationController?.stop();
     _animationController?.reset();
     
     // Create or update animation controller
     if (_animationController == null) {
-      final durationObj = Duration(seconds: duration);
-      debugPrint('🔍 [AnimationService] Creating NEW AnimationController with Duration: ${durationObj.inMilliseconds}ms (from ${duration}s)');
       _animationController = AnimationController(
-        duration: durationObj,
+        duration: Duration(seconds: duration),
         vsync: vsync,
       );
       
@@ -79,8 +74,6 @@ class EnduranceAnimationService {
     required VoidCallback onTimerComplete,
     required Function(int) onTimerTick,
   }) {
-    debugPrint('🎬 [AnimationService] startRestTimer() called - canceling existing ${_restTimer != null ? "rest" : ""}${_holdTimer != null ? " hold" : ""}${_gracePeriodTimer != null ? " grace" : ""} timers');
-    
     // CRITICAL: Cancel ALL existing timers before starting rest
     _holdTimer?.cancel();
     _gracePeriodTimer?.cancel();
@@ -206,14 +199,10 @@ class EnduranceAnimationService {
 
   /// Cancel all timers and dispose controllers
   void dispose() {
-    debugPrint('🧹 [AnimationService] dispose() called - cleaning up ${_holdTimer != null ? "hold" : ""}${_gracePeriodTimer != null ? " grace" : ""}${_restTimer != null ? " rest" : ""} timers');
-    
     _holdTimer?.cancel();
     _gracePeriodTimer?.cancel();
     _restTimer?.cancel();
     _animationController?.dispose();
     _pulseAnimationController?.dispose();
-    
-    debugPrint('🧹 [AnimationService] dispose() completed - all timers and controllers cleaned up');
   }
 }

@@ -113,9 +113,13 @@ class RleDeltaCompressionService {
       double timestampMs = 0.0;
       const double sampleIntervalMs = 1000.0 / 60.0; // 60Hz = 16.67ms per sample
       
-      debugPrint('📊 [RLE-Delta] Decompressing ${compressedData.length} bytes');
+      // debugPrint('📊 [RLE-Delta] Decompressing ${compressedData.length} bytes');
       
       while (offset < compressedData.length) {
+        if (offset >= compressedData.length) {
+          break;
+        }
+        
         final tag = compressedData[offset++];
         
         if (tag == _tagZeroRun) {
@@ -149,12 +153,15 @@ class RleDeltaCompressionService {
           samples.add((timestampMs, forceKg, hand));
           timestampMs += sampleIntervalMs;
         } else {
-          debugPrint('⚠️ [RLE-Delta] Unknown tag: 0x${tag.toRadixString(16)}');
-          break;
+          // Reset delta baseline when we hit corruption to prevent cascade errors
+          if ((offset - 1) < 50) { // Only reset if corruption is near the start
+            lastActiveValue = 0;
+          }
+          continue;
         }
       }
       
-      debugPrint('📊 [RLE-Delta] Decompressed ${samples.length} samples');
+      // debugPrint('📊 [RLE-Delta] Decompressed ${samples.length} samples');
       return samples;
     } catch (e) {
       debugPrint('❌ [RLE-Delta] Decompression failed: $e');
@@ -280,6 +287,10 @@ class RleDeltaCompressionService {
   }
   
   static (int, int) _readVarint(List<int> bytes, int offset) {
+    if (offset >= bytes.length) {
+      return (0, offset);
+    }
+    
     int value = 0;
     int shift = 0;
     int currentOffset = offset;
@@ -291,6 +302,11 @@ class RleDeltaCompressionService {
       
       if ((byte & 0x80) == 0) break;
       shift += 7;
+      
+      if (shift >= 64) { // Prevent infinite loops
+        debugPrint('⚠️ Varint too long at offset $offset');
+        break;
+      }
     }
     
     return (value, currentOffset);
