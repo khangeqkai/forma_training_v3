@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import '../../core/ble_constants.dart';
-import 'device_sleep_state_entity.dart';
 
 part 'training_session_entity.freezed.dart';
 
@@ -49,6 +49,8 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(0) int totalWorkTimeSeconds,
     // Per-rep data collection
     @Default({}) Map<String, dynamic> perRepData,
+    // Temporal data blob for high-frequency data
+    Uint8List? temporalDataBlob,
   }) = _TrainingSessionEntity;
 }
 
@@ -74,6 +76,7 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool isStopping,
     @Default(false) bool hasCharacteristics,
     TrainingSessionEntity? currentSession,
+    TrainingSessionEntity? unsavedSession, // Completed session awaiting save/discard decision
     @Default([]) List<double> recentDataBuffer,
     @Default(0) int lastGestureState,
     @Default(0) int currentGestureState,
@@ -90,7 +93,6 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool skipRepTriggered,
     String? errorMessage,
     DateTime? lastDataReceived,
-    DeviceSleepState? deviceSleepState,
   }) = _TrainingModeState;
 }
 

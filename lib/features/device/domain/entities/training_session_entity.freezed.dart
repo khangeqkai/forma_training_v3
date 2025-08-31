@@ -57,7 +57,9 @@ mixin _$TrainingSessionEntity {
   DateTime? get currentRepStartTime => throw _privateConstructorUsedError;
   int get totalWorkTimeSeconds =>
       throw _privateConstructorUsedError; // Per-rep data collection
-  Map<String, dynamic> get perRepData => throw _privateConstructorUsedError;
+  Map<String, dynamic> get perRepData =>
+      throw _privateConstructorUsedError; // Temporal data blob for high-frequency data
+  Uint8List? get temporalDataBlob => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -109,7 +111,8 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       bool isCurrentRepFailed,
       DateTime? currentRepStartTime,
       int totalWorkTimeSeconds,
-      Map<String, dynamic> perRepData});
+      Map<String, dynamic> perRepData,
+      Uint8List? temporalDataBlob});
 }
 
 /// @nodoc
@@ -165,6 +168,7 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? currentRepStartTime = freezed,
     Object? totalWorkTimeSeconds = null,
     Object? perRepData = null,
+    Object? temporalDataBlob = freezed,
   }) {
     return _then(_value.copyWith(
       sessionId: null == sessionId
@@ -315,6 +319,10 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.perRepData
           : perRepData // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>,
+      temporalDataBlob: freezed == temporalDataBlob
+          ? _value.temporalDataBlob
+          : temporalDataBlob // ignore: cast_nullable_to_non_nullable
+              as Uint8List?,
     ) as $Val);
   }
 }
@@ -365,7 +373,8 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       bool isCurrentRepFailed,
       DateTime? currentRepStartTime,
       int totalWorkTimeSeconds,
-      Map<String, dynamic> perRepData});
+      Map<String, dynamic> perRepData,
+      Uint8List? temporalDataBlob});
 }
 
 /// @nodoc
@@ -419,6 +428,7 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? currentRepStartTime = freezed,
     Object? totalWorkTimeSeconds = null,
     Object? perRepData = null,
+    Object? temporalDataBlob = freezed,
   }) {
     return _then(_$TrainingSessionEntityImpl(
       sessionId: null == sessionId
@@ -569,6 +579,10 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value._perRepData
           : perRepData // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>,
+      temporalDataBlob: freezed == temporalDataBlob
+          ? _value.temporalDataBlob
+          : temporalDataBlob // ignore: cast_nullable_to_non_nullable
+              as Uint8List?,
     ));
   }
 }
@@ -613,7 +627,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.isCurrentRepFailed = false,
       this.currentRepStartTime,
       this.totalWorkTimeSeconds = 0,
-      final Map<String, dynamic> perRepData = const {}})
+      final Map<String, dynamic> perRepData = const {},
+      this.temporalDataBlob})
       : _dataPoints = dataPoints,
         _gestureEventTimes = gestureEventTimes,
         _perRepData = perRepData;
@@ -746,9 +761,13 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
     return EqualUnmodifiableMapView(_perRepData);
   }
 
+// Temporal data blob for high-frequency data
+  @override
+  final Uint8List? temporalDataBlob;
+
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed, currentRepStartTime: $currentRepStartTime, totalWorkTimeSeconds: $totalWorkTimeSeconds, perRepData: $perRepData)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed, currentRepStartTime: $currentRepStartTime, totalWorkTimeSeconds: $totalWorkTimeSeconds, perRepData: $perRepData, temporalDataBlob: $temporalDataBlob)';
   }
 
   @override
@@ -806,8 +825,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.leftCurrentRep == leftCurrentRep) &&
             (identical(other.leftTotalSets, leftTotalSets) ||
                 other.leftTotalSets == leftTotalSets) &&
-            (identical(other.leftTotalRepsInCurrentSet,
-                    leftTotalRepsInCurrentSet) ||
+            (identical(other.leftTotalRepsInCurrentSet, leftTotalRepsInCurrentSet) ||
                 other.leftTotalRepsInCurrentSet == leftTotalRepsInCurrentSet) &&
             (identical(other.rightCurrentSet, rightCurrentSet) ||
                 other.rightCurrentSet == rightCurrentSet) &&
@@ -829,7 +847,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.currentRepStartTime == currentRepStartTime) &&
             (identical(other.totalWorkTimeSeconds, totalWorkTimeSeconds) ||
                 other.totalWorkTimeSeconds == totalWorkTimeSeconds) &&
-            const DeepCollectionEquality().equals(other._perRepData, _perRepData));
+            const DeepCollectionEquality()
+                .equals(other._perRepData, _perRepData) &&
+            const DeepCollectionEquality()
+                .equals(other.temporalDataBlob, temporalDataBlob));
   }
 
   @override
@@ -871,7 +892,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         isCurrentRepFailed,
         currentRepStartTime,
         totalWorkTimeSeconds,
-        const DeepCollectionEquality().hash(_perRepData)
+        const DeepCollectionEquality().hash(_perRepData),
+        const DeepCollectionEquality().hash(temporalDataBlob)
       ]);
 
   /// Create a copy of TrainingSessionEntity
@@ -922,7 +944,8 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final bool isCurrentRepFailed,
       final DateTime? currentRepStartTime,
       final int totalWorkTimeSeconds,
-      final Map<String, dynamic> perRepData}) = _$TrainingSessionEntityImpl;
+      final Map<String, dynamic> perRepData,
+      final Uint8List? temporalDataBlob}) = _$TrainingSessionEntityImpl;
 
   @override
   String get sessionId;
@@ -998,7 +1021,10 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   int get totalWorkTimeSeconds; // Per-rep data collection
   @override
-  Map<String, dynamic> get perRepData;
+  Map<String, dynamic>
+      get perRepData; // Temporal data blob for high-frequency data
+  @override
+  Uint8List? get temporalDataBlob;
 
   /// Create a copy of TrainingSessionEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -1285,6 +1311,8 @@ mixin _$TrainingModeState {
   bool get hasCharacteristics => throw _privateConstructorUsedError;
   TrainingSessionEntity? get currentSession =>
       throw _privateConstructorUsedError;
+  TrainingSessionEntity? get unsavedSession =>
+      throw _privateConstructorUsedError; // Completed session awaiting save/discard decision
   List<double> get recentDataBuffer => throw _privateConstructorUsedError;
   int get lastGestureState => throw _privateConstructorUsedError;
   int get currentGestureState => throw _privateConstructorUsedError;
@@ -1301,7 +1329,6 @@ mixin _$TrainingModeState {
   bool get skipRepTriggered => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived => throw _privateConstructorUsedError;
-  DeviceSleepState? get deviceSleepState => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -1323,6 +1350,7 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       bool isStopping,
       bool hasCharacteristics,
       TrainingSessionEntity? currentSession,
+      TrainingSessionEntity? unsavedSession,
       List<double> recentDataBuffer,
       int lastGestureState,
       int currentGestureState,
@@ -1338,11 +1366,10 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       bool isSkipInProgress,
       bool skipRepTriggered,
       String? errorMessage,
-      DateTime? lastDataReceived,
-      DeviceSleepState? deviceSleepState});
+      DateTime? lastDataReceived});
 
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
-  $DeviceSleepStateCopyWith<$Res>? get deviceSleepState;
+  $TrainingSessionEntityCopyWith<$Res>? get unsavedSession;
 }
 
 /// @nodoc
@@ -1366,6 +1393,7 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? isStopping = null,
     Object? hasCharacteristics = null,
     Object? currentSession = freezed,
+    Object? unsavedSession = freezed,
     Object? recentDataBuffer = null,
     Object? lastGestureState = null,
     Object? currentGestureState = null,
@@ -1382,7 +1410,6 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
-    Object? deviceSleepState = freezed,
   }) {
     return _then(_value.copyWith(
       isTrainingActive: null == isTrainingActive
@@ -1408,6 +1435,10 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
       currentSession: freezed == currentSession
           ? _value.currentSession
           : currentSession // ignore: cast_nullable_to_non_nullable
+              as TrainingSessionEntity?,
+      unsavedSession: freezed == unsavedSession
+          ? _value.unsavedSession
+          : unsavedSession // ignore: cast_nullable_to_non_nullable
               as TrainingSessionEntity?,
       recentDataBuffer: null == recentDataBuffer
           ? _value.recentDataBuffer
@@ -1473,10 +1504,6 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.lastDataReceived
           : lastDataReceived // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      deviceSleepState: freezed == deviceSleepState
-          ? _value.deviceSleepState
-          : deviceSleepState // ignore: cast_nullable_to_non_nullable
-              as DeviceSleepState?,
     ) as $Val);
   }
 
@@ -1499,13 +1526,14 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $DeviceSleepStateCopyWith<$Res>? get deviceSleepState {
-    if (_value.deviceSleepState == null) {
+  $TrainingSessionEntityCopyWith<$Res>? get unsavedSession {
+    if (_value.unsavedSession == null) {
       return null;
     }
 
-    return $DeviceSleepStateCopyWith<$Res>(_value.deviceSleepState!, (value) {
-      return _then(_value.copyWith(deviceSleepState: value) as $Val);
+    return $TrainingSessionEntityCopyWith<$Res>(_value.unsavedSession!,
+        (value) {
+      return _then(_value.copyWith(unsavedSession: value) as $Val);
     });
   }
 }
@@ -1525,6 +1553,7 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       bool isStopping,
       bool hasCharacteristics,
       TrainingSessionEntity? currentSession,
+      TrainingSessionEntity? unsavedSession,
       List<double> recentDataBuffer,
       int lastGestureState,
       int currentGestureState,
@@ -1540,13 +1569,12 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       bool isSkipInProgress,
       bool skipRepTriggered,
       String? errorMessage,
-      DateTime? lastDataReceived,
-      DeviceSleepState? deviceSleepState});
+      DateTime? lastDataReceived});
 
   @override
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
   @override
-  $DeviceSleepStateCopyWith<$Res>? get deviceSleepState;
+  $TrainingSessionEntityCopyWith<$Res>? get unsavedSession;
 }
 
 /// @nodoc
@@ -1568,6 +1596,7 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? isStopping = null,
     Object? hasCharacteristics = null,
     Object? currentSession = freezed,
+    Object? unsavedSession = freezed,
     Object? recentDataBuffer = null,
     Object? lastGestureState = null,
     Object? currentGestureState = null,
@@ -1584,7 +1613,6 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
-    Object? deviceSleepState = freezed,
   }) {
     return _then(_$TrainingModeStateImpl(
       isTrainingActive: null == isTrainingActive
@@ -1610,6 +1638,10 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
       currentSession: freezed == currentSession
           ? _value.currentSession
           : currentSession // ignore: cast_nullable_to_non_nullable
+              as TrainingSessionEntity?,
+      unsavedSession: freezed == unsavedSession
+          ? _value.unsavedSession
+          : unsavedSession // ignore: cast_nullable_to_non_nullable
               as TrainingSessionEntity?,
       recentDataBuffer: null == recentDataBuffer
           ? _value._recentDataBuffer
@@ -1675,10 +1707,6 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.lastDataReceived
           : lastDataReceived // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      deviceSleepState: freezed == deviceSleepState
-          ? _value.deviceSleepState
-          : deviceSleepState // ignore: cast_nullable_to_non_nullable
-              as DeviceSleepState?,
     ));
   }
 }
@@ -1693,6 +1721,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.isStopping = false,
       this.hasCharacteristics = false,
       this.currentSession,
+      this.unsavedSession,
       final List<double> recentDataBuffer = const [],
       this.lastGestureState = 0,
       this.currentGestureState = 0,
@@ -1708,8 +1737,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.isSkipInProgress = false,
       this.skipRepTriggered = false,
       this.errorMessage,
-      this.lastDataReceived,
-      this.deviceSleepState})
+      this.lastDataReceived})
       : _recentDataBuffer = recentDataBuffer,
         _recentGestureEvents = recentGestureEvents;
 
@@ -1730,7 +1758,11 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   final bool hasCharacteristics;
   @override
   final TrainingSessionEntity? currentSession;
+  @override
+  final TrainingSessionEntity? unsavedSession;
+// Completed session awaiting save/discard decision
   final List<double> _recentDataBuffer;
+// Completed session awaiting save/discard decision
   @override
   @JsonKey()
   List<double> get recentDataBuffer {
@@ -1790,12 +1822,10 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
-  @override
-  final DeviceSleepState? deviceSleepState;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, deviceSleepState: $deviceSleepState)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
   }
 
   @override
@@ -1815,6 +1845,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.hasCharacteristics == hasCharacteristics) &&
             (identical(other.currentSession, currentSession) ||
                 other.currentSession == currentSession) &&
+            (identical(other.unsavedSession, unsavedSession) ||
+                other.unsavedSession == unsavedSession) &&
             const DeepCollectionEquality()
                 .equals(other._recentDataBuffer, _recentDataBuffer) &&
             (identical(other.lastGestureState, lastGestureState) ||
@@ -1848,9 +1880,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
-                other.lastDataReceived == lastDataReceived) &&
-            (identical(other.deviceSleepState, deviceSleepState) ||
-                other.deviceSleepState == deviceSleepState));
+                other.lastDataReceived == lastDataReceived));
   }
 
   @override
@@ -1862,6 +1892,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         isStopping,
         hasCharacteristics,
         currentSession,
+        unsavedSession,
         const DeepCollectionEquality().hash(_recentDataBuffer),
         lastGestureState,
         currentGestureState,
@@ -1877,8 +1908,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         isSkipInProgress,
         skipRepTriggered,
         errorMessage,
-        lastDataReceived,
-        deviceSleepState
+        lastDataReceived
       ]);
 
   /// Create a copy of TrainingModeState
@@ -1899,6 +1929,7 @@ abstract class _TrainingModeState implements TrainingModeState {
       final bool isStopping,
       final bool hasCharacteristics,
       final TrainingSessionEntity? currentSession,
+      final TrainingSessionEntity? unsavedSession,
       final List<double> recentDataBuffer,
       final int lastGestureState,
       final int currentGestureState,
@@ -1914,8 +1945,7 @@ abstract class _TrainingModeState implements TrainingModeState {
       final bool isSkipInProgress,
       final bool skipRepTriggered,
       final String? errorMessage,
-      final DateTime? lastDataReceived,
-      final DeviceSleepState? deviceSleepState}) = _$TrainingModeStateImpl;
+      final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
 
   @override
   bool get isTrainingActive;
@@ -1929,6 +1959,9 @@ abstract class _TrainingModeState implements TrainingModeState {
   bool get hasCharacteristics;
   @override
   TrainingSessionEntity? get currentSession;
+  @override
+  TrainingSessionEntity?
+      get unsavedSession; // Completed session awaiting save/discard decision
   @override
   List<double> get recentDataBuffer;
   @override
@@ -1961,8 +1994,6 @@ abstract class _TrainingModeState implements TrainingModeState {
   String? get errorMessage;
   @override
   DateTime? get lastDataReceived;
-  @override
-  DeviceSleepState? get deviceSleepState;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.

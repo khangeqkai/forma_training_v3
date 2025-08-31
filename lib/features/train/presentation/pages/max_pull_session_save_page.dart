@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
@@ -318,12 +317,14 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     
     // Extract session data from training mode controller
     final trainingState = ref.read(trainingModeControllerProvider);
-    final currentSession = trainingState.currentSession;
+    final currentSession = trainingState.unsavedSession ?? trainingState.currentSession;
+    
+    // Extract session data for saving
     
     if (currentSession != null) {
       try {
-        // Get high-frequency temporal data blob
-        final temporalDataBlob = await ref.read(trainingModeControllerProvider.notifier).getTemporalDataBlob();
+        // Use temporal data blob that was captured during session stop
+        final temporalDataBlob = currentSession.temporalDataBlob;
         
         // Save the max pull session with all collected data
         await ref.read(maxPullSessionControllerProvider.notifier).saveMaxPullSession(
@@ -342,6 +343,9 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
           workloadRight: double.parse(currentSession.rightEffortTotal.toStringAsFixed(1)),
           temporalDataBlob: temporalDataBlob,
         );
+        
+        // Clear the unsaved session after successful save
+        ref.read(trainingModeControllerProvider.notifier).clearUnsavedSession();
 
         // Check for any errors in saving the session
         final sessionState = ref.read(maxPullSessionControllerProvider);
@@ -368,7 +372,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     }
     
     if (!context.mounted) return;
-    await _stopTrainingMode(context);
+    // Training was already stopped when session was preserved - no need to stop again
     if (context.mounted) {
       if (widget.returnToTrainings) {
         // For returnToTrainings flow, we need to pop back through the stack
@@ -386,8 +390,9 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   }
 
   Future<void> _handleNo(BuildContext context) async {
-    // Stop training mode and exit the flow
-    await _stopTrainingMode(context);
+    // Discard the unsaved session and exit the flow
+    ref.read(trainingModeControllerProvider.notifier).discardUnsavedSession();
+    // Training was already stopped when session was preserved - no need to stop again
     if (context.mounted) {
       if (widget.returnToTrainings) {
         // For returnToTrainings flow, pop back to trainings without success
@@ -492,19 +497,4 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     });
   }
 
-  Future<void> _stopTrainingMode(BuildContext context) async {
-    if (!context.mounted) return;
-    
-    try {
-      // Reset lifecycle flag since this is manual stop
-      final lifecycleManager = ref.read(appLifecycleManagerProvider);
-      lifecycleManager.resetLifecyclePauseFlag();
-      
-      // Stop the training mode
-      final trainingController = ref.read(trainingModeControllerProvider.notifier);
-      await trainingController.stopTrainingMode(force: true);
-    } catch (e) {
-      // Handle error silently - widget might be disposed
-    }
-  }
 }

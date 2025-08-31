@@ -5,15 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
 import '../../../../core/services/zstd_compression_service.dart';
+import '../../../train/presentation/providers/max_pull_session_providers.dart';
 
 part 'temporal_data_providers.g.dart';
 
 @riverpod
 Future<List<TemporalForceData>> temporalData(
   Ref ref,
-  Uint8List storageBlob,
+  String blobHash,  // Use hash of blob for stable identity
 ) async {
   try {
+    // Get the session that has this blob hash
+    final sessions = await ref.read(maxPullSessionsProvider.future);
+    final session = sessions.firstWhere(
+      (s) => s.temporalDataBlob != null && s.temporalDataBlob.hashCode.toString() == blobHash,
+      orElse: () => throw Exception('Session with blob hash not found'),
+    );
+    
+    final storageBlob = session.temporalDataBlob!;
+    
     // FIXED: Follow correct Python pipeline: Base64 decode → Zstd decompress → RLE-Delta decode
     // Step 1: Check if storageBlob is already Base64-decoded or still encoded
     Uint8List binaryData;
@@ -25,9 +35,21 @@ Future<List<TemporalForceData>> temporalData(
       // Already Zstd binary data (magic bytes 0x28B52FFD)
       binaryData = storageBlob;
     } else {
-      // Need to Base64 decode first (the missing step!)
-      final base64String = String.fromCharCodes(storageBlob);
-      binaryData = base64Decode(base64String);
+      // Check if it's valid Base64 before decoding
+      try {
+        final base64String = String.fromCharCodes(storageBlob);
+        // Base64 strings only contain A-Z, a-z, 0-9, +, /, =
+        final isBase64 = RegExp(r'^[A-Za-z0-9+/]*={0,2}$').hasMatch(base64String);
+        if (isBase64) {
+          binaryData = base64Decode(base64String);
+        } else {
+          // Not Base64, assume it's already binary
+          binaryData = storageBlob;
+        }
+      } catch (e) {
+        // If Base64 decode fails, assume it's already binary
+        binaryData = storageBlob;
+      }
     }
     
     // Step 2: Zstd decompress
@@ -42,44 +64,5 @@ Future<List<TemporalForceData>> temporalData(
     return decodedData;
   } catch (e) {
     throw Exception('Failed to decode temporal data: $e');
-  }
-}
-
-@riverpod
-Future<TemporalDataSummary> temporalDataSummary(
-  Ref ref,
-  Uint8List storageBlob,
-  DateTime sessionStart,
-) async {
-  try {
-    // FIXED: Use same pipeline as temporalData provider
-    // Step 1: Check if storageBlob is already Base64-decoded or still encoded
-    Uint8List binaryData;
-    if (storageBlob.length > 4 && 
-        storageBlob[0] == 0x28 && 
-        storageBlob[1] == 0xB5 && 
-        storageBlob[2] == 0x2F && 
-        storageBlob[3] == 0xFD) {
-      // Already Zstd binary data (magic bytes 0x28B52FFD)
-      binaryData = storageBlob;
-    } else {
-      // Need to Base64 decode first
-      final base64String = String.fromCharCodes(storageBlob);
-      binaryData = base64Decode(base64String);
-    }
-    
-    // Step 2: Zstd decompress
-    final zstdDecompressed = await ZstdCompressionService.decompressTemporalBlob(binaryData);
-    if (zstdDecompressed == null) {
-      return TemporalDataSummary.empty();
-    }
-    
-    // Step 3: RLE-Delta decode
-    final data = await TemporalDataDecoder.decode(zstdDecompressed);
-    
-    // Use the decompressed RLE+Delta data for summary
-    return TemporalDataDecoder.getSummary(data, zstdDecompressed, sessionStart);
-  } catch (e) {
-    throw Exception('Failed to get temporal data summary: $e');
   }
 }

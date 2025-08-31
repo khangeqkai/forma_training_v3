@@ -122,10 +122,16 @@ class RleDeltaCompressionService {
         
         final tag = compressedData[offset++];
         
+        
         if (tag == _tagZeroRun) {
           // Read run length
           final (runLength, newOffset) = _readVarint(compressedData, offset);
           offset = newOffset;
+          
+          // Bounds check to prevent memory exhaustion from corrupted data
+          if (runLength > 1000000) { // Max 1M samples per run
+            return null; // Return null for corrupted data
+          }
           
           // Emit N zero samples
           for (int i = 0; i < runLength; i++) {
@@ -304,10 +310,10 @@ class RleDeltaCompressionService {
       shift += 7;
       
       if (shift >= 64) { // Prevent infinite loops
-        debugPrint('⚠️ Varint too long at offset $offset');
-        break;
+        throw Exception('Varint decoding error: value too large at offset $offset');
       }
     }
+    
     
     return (value, currentOffset);
   }

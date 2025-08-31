@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../entities/training_session_entity.dart';
-import '../entities/device_sleep_state_entity.dart';
 import 'training_ble_manager.dart';
 import 'training_session_controller.dart';
 import 'training_ui_manager.dart';
@@ -9,6 +8,7 @@ import 'training_lifecycle_manager.dart';
 import '../../../train/presentation/controllers/endurance_profile_controller.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
+import '../../presentation/controllers/training_mode_controller.dart';
 
 /// Service for managing complete training lifecycle operations
 class TrainingLifecycleService {
@@ -131,88 +131,16 @@ class TrainingLifecycleService {
     return completedSession;
   }
 
-  /// Pause training for navigation
-  Future<DeviceSleepState> pauseTrainingForNavigation() async {
-    // Send stop command to device to stop data collection
-    await _bleManager.sendStopCommand();
-    
-    // Create sleep state with fixed 150-second timer (2.5 minutes)
-    final stopTimestamp = DateTime.now();
-    const deviceSleepTimer = Duration(seconds: 150);
-    final sleepState = DeviceSleepStateCalculations.createInitialState(
-      deviceSleepTimer: deviceSleepTimer,
-      stopTimestamp: stopTimestamp,
-    );
-    
-    // Disable notifications to save battery
-    await _bleManager.disableDataStreamNotifications();
-    
-    // Stop UI update timer
-    _uiManager.stopUiUpdateTimer();
-
-    return sleepState;
-  }
-
-  /// Resume training from navigation
-  Future<void> resumeTrainingFromNavigation({
-    required String deviceId,
-    required Function(List<int>) onDataReceived,
-  }) async {
-    // Ensure device is ready
-    await _ensureDeviceReady(deviceId);
-    
-    // Send start command to device to resume data collection
-    await _bleManager.sendStartCommand();
-    
-    // Re-enable notifications
-    await _bleManager.enableDataStreamNotifications(onDataReceived);
-    
-    // Restart UI update timer
-    _uiManager.startUiUpdateTimer(() {});
-  }
-
-  /// Handle device sleep scenario when app was in background too long
-  Future<({
-    TrainingSessionEntity? completedSession,
-    DeviceSleepState sleepState,
-  })> handleDeviceSleptWhileInBackground({
-    required String deviceId,
-    required String trainingType,
-    TrainingSessionEntity? currentSession,
-  }) async {
-    TrainingSessionEntity? completedSession;
-    
-    if (currentSession != null) {
-      completedSession = _sessionController.completeSession(currentSession);
-    }
-    
-    // Create sleep state to show that device is asleep
-    final sleepTimestamp = DateTime.now();
-    const deviceSleepTimer = Duration(seconds: 150);
-    final sleepState = DeviceSleepStateCalculations.createInitialState(
-      deviceSleepTimer: deviceSleepTimer,
-      stopTimestamp: sleepTimestamp.subtract(deviceSleepTimer),
-    );
-
-    await TrainingLifecycleManager.handleDeviceSleptWhileInBackground(
-      deviceId: deviceId,
-      trainingType: trainingType,
-      onNavigateToAdd: () {},
-    );
-
-    return (
-      completedSession: completedSession,
-      sleepState: sleepState,
-    );
-  }
 
   /// Initialize lifecycle callbacks when training starts
   void _initializeLifecycleCallbacks(Ref ref) {
     TrainingLifecycleManager.initializeLifecycleCallbacks(
       ref: ref,
-      onResumeTraining: (deviceId, {String trainingType = ''}) async => {},
-      onPauseTraining: ({bool force = false}) async => {},
-      onDeviceSleptWhileInBackground: (deviceId, trainingType) async => {},
+      onStopTraining: () async {
+        // Stop training through the controller when app goes to background
+        final trainingController = ref.read(trainingModeControllerProvider.notifier);
+        await trainingController.stopTrainingMode();
+      },
     );
   }
 

@@ -8,7 +8,6 @@ import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../providers/temporal_data_providers.dart';
-import '../controllers/temporal_data_controller.dart';
 
 /// Helper class to hold chart segment data with hand info
 class _ChartSegment {
@@ -183,7 +182,8 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
       return const Center(child: Text('No temporal data available for this session'));
     }
 
-    final temporalDataAsync = ref.watch(temporalDataProvider(session.temporalDataBlob!));
+    final blobHash = session.temporalDataBlob!.hashCode.toString();
+    final temporalDataAsync = ref.watch(temporalDataProvider(blobHash));
 
     return temporalDataAsync.when(
       data: (data) => _buildChartWithData(context, session, data),
@@ -215,53 +215,39 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
     MaxPullSessionEntity session,
     List<TemporalForceData> data,
   ) {
-    // Load summary data using controller
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(temporalDataSummaryControllerProvider.notifier)
-          .loadSummary(data, session);
-    });
+    // Calculate summary directly from data to avoid rebuild loop
+    final summary = TemporalDataSummary(
+      totalDataPoints: data.length,
+      leftDataPoints: data.where((d) => d.hand == HandSelection.left && d.force > 0).length,
+      rightDataPoints: data.where((d) => d.hand == HandSelection.right && d.force > 0).length,
+      maxLeft: data.where((d) => d.hand == HandSelection.left && d.force > 0).isEmpty 
+          ? null 
+          : data.where((d) => d.hand == HandSelection.left).map((d) => d.force).reduce((a, b) => a > b ? a : b),
+      maxRight: data.where((d) => d.hand == HandSelection.right && d.force > 0).isEmpty 
+          ? null 
+          : data.where((d) => d.hand == HandSelection.right).map((d) => d.force).reduce((a, b) => a > b ? a : b),
+      avgLeft: data.where((d) => d.hand == HandSelection.left && d.force > 0).isEmpty 
+          ? null 
+          : data.where((d) => d.hand == HandSelection.left && d.force > 0).map((d) => d.force).reduce((a, b) => a + b) / data.where((d) => d.hand == HandSelection.left && d.force > 0).length,
+      avgRight: data.where((d) => d.hand == HandSelection.right && d.force > 0).isEmpty 
+          ? null 
+          : data.where((d) => d.hand == HandSelection.right && d.force > 0).map((d) => d.force).reduce((a, b) => a + b) / data.where((d) => d.hand == HandSelection.right && d.force > 0).length,
+      durationMs: data.isNotEmpty ? data.last.timestampMs : 0.0,
+      restPeriods: [], // Skip rest period calculation to avoid re-decoding
+      totalRestSeconds: 0,
+      effortPeriods: 1,
+    );
     
-    final summaryAsync = ref.watch(temporalDataSummaryControllerProvider);
-    
-    return summaryAsync.when(
-      data: (summary) => Column(
-        children: [
-          // Summary stats
-          _buildSummaryCard(context, session, summary),
-          
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          
-          // Chart
-          Expanded(child: _buildChart(context, data)),
-        ],
-      ),
-      loading: () => Column(
-        children: [
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-          ),
-          
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          
-          // Chart
-          Expanded(child: _buildChart(context, data)),
-        ],
-      ),
-      error: (error, stack) => Column(
-        children: [
-          _buildSummaryCard(context, session, TemporalDataSummary.empty()),
-          
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          
-          // Chart
-          Expanded(child: _buildChart(context, data)),
-        ],
-      ),
+    return Column(
+      children: [
+        // Summary stats
+        _buildSummaryCard(context, session, summary),
+        
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        
+        // Chart
+        Expanded(child: _buildChart(context, data)),
+      ],
     );
   }
 

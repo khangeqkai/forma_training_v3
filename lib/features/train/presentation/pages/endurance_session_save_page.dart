@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
@@ -386,9 +385,7 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
     debugPrint('🔄 [EnduranceSave] Stopping training mode');
     
     try {
-      // Stop training mode
-      final lifecycleManager = ref.read(appLifecycleManagerProvider);
-      lifecycleManager.resetLifecyclePauseFlag();
+      // Stop training mode - no lifecycle reset needed in simplified approach
       
       final trainingController = ref.read(trainingModeControllerProvider.notifier);
       await trainingController.stopTrainingMode(force: true);
@@ -413,8 +410,7 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
     
     // Stop training mode
     try {
-      final lifecycleManager = ref.read(appLifecycleManagerProvider);
-      lifecycleManager.resetLifecyclePauseFlag();
+      // No lifecycle reset needed in simplified approach
       
       final trainingController = ref.read(trainingModeControllerProvider.notifier);
       await trainingController.stopTrainingMode(force: true);

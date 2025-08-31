@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
-import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../controllers/endurance_profile_controller.dart';
@@ -45,20 +44,53 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
       _TrainingSessionPageState();
 }
 
-class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
+class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with WidgetsBindingObserver {
   bool _trainingStarted = false;
   bool _hasReachedThreshold = false; // For both max_pull and playground
   bool _isInitializing = true; // Prevent display flicker during initialization
+  bool _hasCheckedForUnsavedSession = false; // Prevent multiple checks
 
   @override
   void initState() {
     super.initState();
-    // Start training immediately without callback delay to avoid UI flickering
-    _startTrainingImmediately();
+    
+    // Add app lifecycle observer to detect when app resumes
+    WidgetsBinding.instance.addObserver(this);
+    
+    // Check if there's an unsaved session first
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForUnsavedSession();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // Reset flag when widget dependencies change (returning from background)
+    _hasCheckedForUnsavedSession = false;
+  }
+
+  /// Check for unsaved session and navigate to save page if found
+  void _checkForUnsavedSession() {
+    if (_hasCheckedForUnsavedSession) return;
+    
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    
+    if (trainingController.hasUnsavedSession()) {
+      _hasCheckedForUnsavedSession = true;
+      _navigateToSavePage();
+    } else {
+      _hasCheckedForUnsavedSession = true;
+      _startTrainingImmediately();
+    }
   }
 
   @override
   void dispose() {
+    // Remove app lifecycle observer
+    WidgetsBinding.instance.removeObserver(this);
+    
     // Stop training mode when leaving the page - do this synchronously without ref
     if (_trainingStarted) {
       // Note: Cannot use ref.read() in dispose as widget is already disposed
@@ -66,6 +98,54 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       _trainingStarted = false;
     }
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    
+    if (state == AppLifecycleState.resumed) {
+      // Reset check flag and check for unsaved session when app resumes
+      _hasCheckedForUnsavedSession = false;
+      
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkForUnsavedSession();
+      });
+    }
+  }
+
+  /// Navigate to appropriate save page based on training type and unsaved session
+  void _navigateToSavePage() {
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    final unsavedSession = trainingController.getUnsavedSession();
+    
+    if (unsavedSession == null) return;
+    
+    // Determine save page based on training type from unsaved session
+    Widget savePage;
+    if (widget.trainingType == 'max_pull') {
+      savePage = MaxPullSessionSavePage(
+        returnToTrainings: widget.returnToTrainings,
+        preferredDeviceId: widget.preferredDeviceId,
+      );
+    } else if (widget.trainingType == 'endurance') {
+      savePage = EnduranceSessionSavePage(
+        returnToTrainings: widget.returnToTrainings,
+        preferredDeviceId: widget.preferredDeviceId,
+      );
+    } else {
+      // Unknown training type, discard session and exit
+      trainingController.discardUnsavedSession();
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    
+    // Navigate to save page
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => savePage),
+      );
+    }
   }
 
   void _setEnduranceHandSelection() {
@@ -173,38 +253,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
   }
 
-  Future<void> _pauseTrainingForNavigation() async {
-    if (!mounted) return;
-    
-    try {
-      // Send stop command to pause data collection (preserves session state)
-      final trainingController =
-          ref.read(trainingModeControllerProvider.notifier);
-      await trainingController.pauseTrainingForNavigation();
-    } catch (e) {
-      // Handle error silently
-    }
-  }
-
-  Future<void> _resumeTrainingFromNavigation() async {
-    if (!mounted) return;
-    
-    try {
-      // Send start command to resume data collection
-      final trainingController =
-          ref.read(trainingModeControllerProvider.notifier);
-      final deviceState = ref.read(deviceControllerProvider);
-      final connectedDevice = deviceState.connectedDevices.isNotEmpty
-          ? deviceState.connectedDevices.first
-          : null;
-      
-      if (connectedDevice != null) {
-        await trainingController.resumeTrainingFromNavigation(connectedDevice.id);
-      }
-    } catch (e) {
-      // Handle error silently
-    }
-  }
 
   /// Check if force is over 5kg (actively pulling)
   bool _isForceHigh() {
@@ -247,8 +295,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         // If user confirmed (Yes), navigate to save page
         if (shouldEnd == true) {
           if (_trainingStarted) {
-            // Pause training (stop data collection but preserve session state)
-            await _pauseTrainingForNavigation();
+            // Stop training and preserve session
+            await _stopTrainingMode();
           }
           if (mounted) {
             Navigator.of(context).push(
@@ -259,9 +307,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 ),
               ),
             ).then((_) async {
-              // When returning from save page, resume training if still active
-              if (mounted && _trainingStarted) {
-                await _resumeTrainingFromNavigation();
+              // When returning from save page, exit training session
+              if (mounted) {
+                Navigator.of(context).pop();
               }
             });
           }
@@ -279,8 +327,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         // If user confirmed (Yes), navigate to save page
         if (shouldEnd == true) {
           if (_trainingStarted) {
-            // Pause training (stop data collection but preserve session state)
-            await _pauseTrainingForNavigation();
+            // Stop training and preserve session
+            await _stopTrainingMode();
           }
           if (mounted) {
             Navigator.of(context).push(
@@ -291,17 +339,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 ),
               ),
             ).then((_) async {
-              // When returning from save page, check if training mode is still active
-              // If not, it means user saved/discarded the session, so exit training
+              // When returning from save page, exit training session
               if (mounted) {
-                final trainingState = ref.read(trainingModeControllerProvider);
-                if (!trainingState.isTrainingActive || trainingState.enduranceTrainingCompleted) {
-                  // Training was stopped/completed, exit to previous page
-                  Navigator.of(context).pop();
-                } else if (_trainingStarted) {
-                  // Training is still active, resume it
-                  await _resumeTrainingFromNavigation();
-                }
+                Navigator.of(context).pop();
               }
             });
           }
@@ -311,9 +351,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     } else {
       // Stop training mode completely for other training types
       if (_trainingStarted) {
-        // Reset lifecycle flag since this is manual stop
-        final lifecycleManager = ref.read(appLifecycleManagerProvider);
-        lifecycleManager.resetLifecyclePauseFlag();
+        // Manual stop - no lifecycle reset needed in simplified approach
         await _stopTrainingMode();
       }
       if (mounted) {
@@ -347,7 +385,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               final navigator = Navigator.of(context);
               // Navigate to save page when endurance training completes
               if (_trainingStarted) {
-                await _pauseTrainingForNavigation();
+                await _stopTrainingMode();
               }
               if (mounted) {
                 navigator.push(

@@ -70,11 +70,6 @@ class TrainingStateManager {
       _bleDataTimes.removeAt(0);
     }
     
-    if (_bleDataTimes.length == 60) {
-      final duration = DateTime.now().difference(_bleDataTimes.first).inMilliseconds;
-      final rawRate = (59 * 1000.0 / duration);
-      debugPrint('🔥 [TrainingStateManager] RAW BLE CALL RATE: ${rawRate.toStringAsFixed(1)}Hz');
-    }
     final result = _dataHandler.processTrainingData(
       data,
       currentState.currentSession,
@@ -105,12 +100,6 @@ class TrainingStateManager {
           currentState.selectedHand,
         );
         
-        // Log BLE data rate every 60 samples
-        if (_bleDataTimes.length == 60) {
-          final duration = DateTime.now().difference(_bleDataTimes.first).inMilliseconds;
-          final bleRate = (59 * 1000.0 / duration);
-          debugPrint('📡 [TrainingStateManager] BLE INPUT RATE: ${bleRate.toStringAsFixed(1)}Hz');
-        }
         
         // Log event generation for debugging
         if (eventsGenerated > 0) {

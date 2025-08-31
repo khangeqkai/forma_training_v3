@@ -6,32 +6,18 @@ class AppLifecycleManager {
   AppLifecycleManager(Ref ref);
 
   bool _isTrainingActive = false;
-  String? _activeDeviceId;
-  String? _activeTrainingType; // Track the training type for proper resume handling
-  bool _wasPausedByLifecycle =
-      false; // Track if training was paused by app lifecycle
-  DateTime? _backgroundTimestamp; // Track when app went to background
-  static const Duration deviceSleepThreshold = Duration(seconds: 150); // 2.5 minutes
 
-  // Callback for accessing TrainingModeController to avoid circular dependency
-  Function(String deviceId)? _onResumeTraining;
-  Function()? _onPauseTraining;
-  Function(String deviceId, String trainingType)? _onDeviceSleptWhileInBackground;
+  // Callback for stopping training when app goes to background
+  Function()? _onStopTraining;
 
   /// Called when app goes to background/inactive state
   Future<void> onAppPaused() async {
-    // Only set timestamp if not already set (prevent duplicate calls from overwriting)
-    _backgroundTimestamp ??= DateTime.now();
-    
-    if (_isTrainingActive &&
-        _activeDeviceId != null &&
-        _onPauseTraining != null) {
+    if (_isTrainingActive && _onStopTraining != null) {
       try {
-        // Mark that training was paused by lifecycle before stopping
-        _wasPausedByLifecycle = true;
-        await _onPauseTraining!();
+        // Stop training and preserve session when app goes to background
+        await _onStopTraining!();
       } catch (e) {
-        _wasPausedByLifecycle = false; // Reset on failure
+        // Handle error silently
       }
     }
 
@@ -41,77 +27,19 @@ class AppLifecycleManager {
 
   /// Called when app resumes from background
   Future<void> onAppResumed() async {
-    if (_wasPausedByLifecycle &&
-        _activeDeviceId != null) {
-      
-      // Calculate how long app was in background
-      final backgroundDuration = _backgroundTimestamp != null 
-          ? DateTime.now().difference(_backgroundTimestamp!)
-          : Duration.zero;
-      
-      // Check if device likely went to sleep while in background
-      if (backgroundDuration > deviceSleepThreshold) {
-        // Device probably went to sleep - handle accordingly
-        if (_onDeviceSleptWhileInBackground != null && _activeTrainingType != null) {
-          try {
-            await _onDeviceSleptWhileInBackground!(_activeDeviceId!, _activeTrainingType!);
-          } catch (e) {
-            // Handle error silently
-          }
-        }
-        
-        // Clear lifecycle state since we're not resuming normally
-        _wasPausedByLifecycle = false;
-        _backgroundTimestamp = null;
-      } else {
-        // Device should still be awake - try to resume normally
-        if (_onResumeTraining != null) {
-          try {
-            await _onResumeTraining!(_activeDeviceId!);
-
-            // Re-enable wake lock for active training
-            await _enableWakeLock();
-
-            // Clear the pause flag since we've resumed
-            _wasPausedByLifecycle = false;
-            _backgroundTimestamp = null;
-          } catch (e) {
-            // If resume fails, might be because device actually did go to sleep
-            // Fall back to device sleep handling
-            if (_onDeviceSleptWhileInBackground != null && _activeTrainingType != null) {
-              try {
-                await _onDeviceSleptWhileInBackground!(_activeDeviceId!, _activeTrainingType!);
-              } catch (e2) {
-                // Handle error silently
-              }
-            }
-            _wasPausedByLifecycle = false;
-            _backgroundTimestamp = null;
-          }
-        }
-      }
-    }
+    // Simple approach: if there was active training, user will see save page when they return
+    // No complex logic needed - the save page handles everything
   }
 
   /// Called when training mode starts - enables wake lock
   Future<void> onTrainingStarted(String deviceId, {String trainingType = ''}) async {
     _isTrainingActive = true;
-    _activeDeviceId = deviceId;
-    _activeTrainingType = trainingType;
-
     await _enableWakeLock();
   }
 
   /// Called when training mode stops - disables wake lock
   Future<void> onTrainingStopped() async {
     _isTrainingActive = false;
-
-    // Only clear device ID and training type if NOT paused by lifecycle (so we can resume)
-    if (!_wasPausedByLifecycle) {
-      _activeDeviceId = null;
-      _activeTrainingType = null;
-    }
-
     await _disableWakeLock();
   }
 
@@ -137,42 +65,16 @@ class AppLifecycleManager {
     }
   }
 
-  /// Set callback functions to avoid circular dependencies
+  /// Set callback function to avoid circular dependencies
   void setCallbacks({
-    required Function(String deviceId) onResumeTraining,
-    required Function() onPauseTraining,
-    required Function(String deviceId, String trainingType) onDeviceSleptWhileInBackground,
+    required Function() onStopTraining,
   }) {
-    _onResumeTraining = onResumeTraining;
-    _onPauseTraining = onPauseTraining;
-    _onDeviceSleptWhileInBackground = onDeviceSleptWhileInBackground;
-  }
-
-  /// Reset lifecycle pause flag when training is manually stopped
-  void resetLifecyclePauseFlag() {
-    _wasPausedByLifecycle = false;
-    _backgroundTimestamp = null;
-  }
-
-  /// Get current background duration (for debugging)
-  Duration? get currentBackgroundDuration {
-    return _backgroundTimestamp != null 
-        ? DateTime.now().difference(_backgroundTimestamp!)
-        : null;
-  }
-
-  /// Check if device is likely asleep based on background duration
-  bool get isDeviceLikelyAsleep {
-    final duration = currentBackgroundDuration;
-    return duration != null && duration > deviceSleepThreshold;
+    _onStopTraining = onStopTraining;
   }
 
   /// Cleanup resources
   Future<void> dispose() async {
     await _disableWakeLock();
     _isTrainingActive = false;
-    _activeDeviceId = null;
-    _activeTrainingType = null;
-    _backgroundTimestamp = null;
   }
 }

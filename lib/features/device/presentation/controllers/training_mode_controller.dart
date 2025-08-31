@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
-import '../../domain/entities/device_sleep_state_entity.dart';
 import '../../domain/services/training_ble_manager.dart';
 import '../../domain/services/training_data_handler.dart';
 import '../../domain/services/training_session_controller.dart';
@@ -19,7 +18,7 @@ import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class TrainingModeController extends _$TrainingModeController {
   late final TrainingBleManager _bleManager;
   late final TrainingDataHandler _dataHandler;
@@ -160,12 +159,22 @@ class TrainingModeController extends _$TrainingModeController {
       await _bleManager.disableDataStreamNotifications();
       await _bleManager.sendStopCommand();
 
-      // Complete current session
+      // Complete current session and preserve it for save/discard decision
       final currentSession = state.currentSession;
+      TrainingSessionEntity? completedSession;
       if (currentSession != null) {
-        final completedSession =
-            _sessionController.completeSession(currentSession);
-        state = state.copyWith(currentSession: completedSession);
+        // Get temporal data blob BEFORE resetting HF service
+        Uint8List? temporalDataBlob;
+        if (state.trainingType == 'max_pull' || state.trainingType == 'endurance') {
+          temporalDataBlob = await _hfDataService.getFinalCompressedData();
+        }
+        
+        completedSession = _sessionController.completeSession(currentSession);
+        
+        // Add temporal data to completed session
+        if (temporalDataBlob != null) {
+          completedSession = completedSession.copyWith(temporalDataBlob: temporalDataBlob);
+        }
       }
 
       // Stop timers and cleanup
@@ -183,9 +192,11 @@ class TrainingModeController extends _$TrainingModeController {
         isStopping: false,
         isTrainingActive: false,
         recentDataBuffer: [],
-        currentSession: null, // Clear the session to release memory
-        deviceSleepState: null, // Clear sleep state when training is stopped
+        currentSession: null, // Clear active session
+        unsavedSession: completedSession, // Preserve completed session for save/discard
       );
+      
+      // Session preserved for save/discard decision
 
       // Notify lifecycle manager that training stopped
       final lifecycleManager = ref.read(appLifecycleManagerProvider);
@@ -297,6 +308,26 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(errorMessage: null);
   }
 
+  /// Discard unsaved session (user chose not to save)
+  void discardUnsavedSession() {
+    state = state.copyWith(unsavedSession: null);
+  }
+
+  /// Clear unsaved session after successful save
+  void clearUnsavedSession() {
+    state = state.copyWith(unsavedSession: null);
+  }
+
+  /// Check if there is an unsaved session
+  bool hasUnsavedSession() {
+    return state.unsavedSession != null;
+  }
+
+  /// Get the unsaved session for saving
+  TrainingSessionEntity? getUnsavedSession() {
+    return state.unsavedSession;
+  }
+
   /// Get training session statistics
   TrainingSessionStats? getSessionStats() {
     return _sessionController.getSessionStats(state.currentSession);
@@ -348,53 +379,6 @@ class TrainingModeController extends _$TrainingModeController {
         : 0.0;
   }
 
-  /// Pause training for navigation (stops data collection but preserves session state)
-  Future<void> pauseTrainingForNavigation() async {
-    if (!state.isTrainingActive) return;
-
-    try {
-      final sleepState = await _lifecycleService.pauseTrainingForNavigation();
-      
-      state = state.copyWith(
-        isTrainingActive: false,
-        deviceSleepState: sleepState,
-      );
-    } catch (e) {
-      debugPrint('Failed to pause training: $e');
-    }
-  }
-
-  /// Resume training from navigation (restarts data collection with preserved session state)
-  Future<void> resumeTrainingFromNavigation(String deviceId) async {
-    if (state.isTrainingActive || state.currentSession == null) return;
-
-    try {
-      await _lifecycleService.resumeTrainingFromNavigation(
-        deviceId: deviceId,
-        onDataReceived: _handleTrainingData,
-      );
-      
-      state = state.copyWith(
-        isTrainingActive: true,
-        lastDataReceived: DateTime.now(),
-        deviceSleepState: null,
-      );
-    } catch (e) {
-      debugPrint('Failed to resume training: $e');
-      state = state.copyWith(
-        errorMessage: 'Failed to resume training: $e',
-      );
-    }
-  }
-
-  /// Get current device sleep state with real-time calculations
-  DeviceSleepState? getCurrentSleepState() {
-    final sleepState = state.deviceSleepState;
-    if (sleepState == null) return null;
-    
-    // Calculate current state based on current time
-    return sleepState.calculateCurrentState();
-  }
 
   /// Get compressed temporal data for training sessions
   Future<Uint8List?> getTemporalDataBlob() async {
