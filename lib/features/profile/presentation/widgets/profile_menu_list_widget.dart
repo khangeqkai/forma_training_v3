@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
@@ -326,21 +327,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
     try {
       // Show loading indicator
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Row(
-              children: [
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                SizedBox(width: 16),
-                Text('Signing out...'),
-              ],
-            ),
-            duration: Duration(seconds: 10),
-          ),
+        SnackBarService.showLoading(
+          context,
+          'Signing out...',
+          duration: const Duration(seconds: 10),
         );
       }
 
@@ -348,40 +338,29 @@ class ProfileMenuListWidget extends ConsumerWidget {
       final authState = ref.read(authControllerProvider);
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        SnackBarService.hide(context);
 
         if (authState.error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Failed to sign out: ${authState.error}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onError),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+          SnackBarService.showError(
+            context,
+            'Failed to sign out: ${authState.error}',
           );
         } else {
           // Reset profile state
           ref.read(profileControllerProvider.notifier).reset();
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Successfully signed out'),
-            ),
+          SnackBarService.showSuccess(
+            context,
+            'Successfully signed out',
           );
         }
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Failed to sign out: ${e.toString()}',
-              style: TextStyle(color: Theme.of(context).colorScheme.onError),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        SnackBarService.hide(context);
+        SnackBarService.showError(
+          context,
+          'Failed to sign out: ${e.toString()}',
         );
       }
     }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../controllers/profile_controller.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
@@ -147,21 +148,10 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
 
     // Show loading indicator
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Row(
-            children: [
-              SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              SizedBox(width: 16),
-              Text('Saving profile...'),
-            ],
-          ),
-          duration: Duration(seconds: 10),
-        ),
+      SnackBarService.showLoading(
+        context,
+        'Saving profile...',
+        duration: const Duration(seconds: 10),
       );
     }
 
@@ -180,21 +170,18 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     }
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      SnackBarService.hide(context);
 
       final updatedState = ref.read(profileControllerProvider);
       if (updatedState.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: ${updatedState.error}'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        SnackBarService.showError(
+          context,
+          'Error: ${updatedState.error}',
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile saved successfully'),
-          ),
+        SnackBarService.showSuccess(
+          context,
+          'Profile saved successfully',
         );
 
         // Navigate back to profile page

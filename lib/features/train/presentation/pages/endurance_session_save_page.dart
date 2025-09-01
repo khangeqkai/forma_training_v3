@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
@@ -351,11 +352,9 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
             debugPrint('❌ [EnduranceSave] Save failed: ${failure.message}');
             // Show error but don't prevent navigation
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Warning: ${failure.message}'),
-                  backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-                ),
+              SnackBarService.showWarning(
+                context,
+                'Warning: ${failure.message}',
               );
             }
           },
@@ -368,11 +367,9 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
         debugPrint('❌ [EnduranceSave] Exception during save: $e');
         // Show error but don't prevent navigation - this is not critical for user flow
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Warning: Failed to save session data: $e'),
-              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-            ),
+          SnackBarService.showWarning(
+            context,
+            'Warning: Failed to save session data: $e',
           );
         }
       }

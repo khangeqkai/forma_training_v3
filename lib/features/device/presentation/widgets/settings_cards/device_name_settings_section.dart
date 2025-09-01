@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
+import '../../../../../core/services/snackbar_service.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
 import '../../../domain/entities/ble_device_entity.dart';
@@ -161,24 +162,18 @@ class _DeviceNameSettingsSectionState
 
   void _showSuccessMessage(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          duration: const Duration(seconds: 2),
-        ),
+      SnackBarService.showSuccess(
+        context,
+        message,
       );
     }
   }
 
   void _showErrorMessage(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.errorContainer,
-          duration: const Duration(seconds: 3),
-        ),
+      SnackBarService.showError(
+        context,
+        message,
       );
     }
   }

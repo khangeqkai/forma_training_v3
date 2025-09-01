@@ -5,6 +5,7 @@ import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
 class HelpSupportPage extends ConsumerWidget {
@@ -398,11 +399,9 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   void _showComingSoonSnackBar(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature will be available soon'),
-        behavior: SnackBarBehavior.floating,
-      ),
+    SnackBarService.showInfo(
+      context,
+      '$feature will be available soon',
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
 
@@ -361,7 +362,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
         if (success) {
           Navigator.of(context).pop();
           widget.onUpdate();
-          _showSuccessSnackBar('Device created successfully');
+          SnackBarService.showSuccess(context, 'Device created successfully');
         } else {
           final error = ref.read(trainingDeviceControllerProvider).error;
           setState(() {
@@ -577,24 +578,4 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
     return luminance > 0.5 ? Colors.black87 : Colors.white;
   }
 
-  void _showSuccessSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        margin: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
 }

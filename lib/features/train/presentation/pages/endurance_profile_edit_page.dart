@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../../core/widgets/standardized_save_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -130,15 +131,9 @@ class _EnduranceProfileEditPageState
   void _showErrorMessage(String message) {
     if (!mounted) return;
     
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.errorContainer,
-        duration: const Duration(seconds: 4),
-      ),
+    SnackBarService.showError(
+      context,
+      message,
     );
   }
 

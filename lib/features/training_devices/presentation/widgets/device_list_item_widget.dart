@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../controllers/training_device_controller.dart';
 
@@ -279,43 +280,15 @@ class DeviceListItemWidget extends ConsumerWidget {
         
     if (context.mounted) {
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Device deleted successfully',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            margin: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            duration: const Duration(seconds: 3),
-          ),
+        SnackBarService.showSuccess(
+          context,
+          'Device deleted successfully',
         );
       } else {
         final error = ref.read(trainingDeviceControllerProvider).error;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              error ?? 'Failed to delete device',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onError,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            margin: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            duration: const Duration(seconds: 4),
-          ),
+        SnackBarService.showError(
+          context,
+          error ?? 'Failed to delete device',
         );
       }
     }

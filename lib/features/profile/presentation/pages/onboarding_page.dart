@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../../core/config/defaults.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/profile_controller.dart';
@@ -43,11 +44,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       final user = ref.read(currentUserProvider);
       if (user == null) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text(AppStrings.onboardingError),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+          SnackBarService.showError(
+            context,
+            AppStrings.onboardingError,
           );
         }
         return;
@@ -78,22 +77,18 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       final finalProfileState = ref.read(profileControllerProvider);
       if (finalProfileState.error != null) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(finalProfileState.error!),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+          SnackBarService.showError(
+            context,
+            finalProfileState.error!,
           );
         }
         return;
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(AppStrings.onboardingError),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        SnackBarService.showError(
+          context,
+          AppStrings.onboardingError,
         );
       }
     }

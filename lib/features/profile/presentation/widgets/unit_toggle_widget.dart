@@ -4,6 +4,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/config/app_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../controllers/profile_controller.dart';
 
 class UnitToggleWidget extends ConsumerWidget {
@@ -119,14 +120,9 @@ class UnitToggleWidget extends ConsumerWidget {
                       .toggleUnits();
                 } catch (e) {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Failed to update unit settings: ${e.toString()}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onError),
-                        ),
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                      ),
+                    SnackBarService.showError(
+                      context,
+                      'Failed to update unit settings: ${e.toString()}',
                     );
                   }
                 }

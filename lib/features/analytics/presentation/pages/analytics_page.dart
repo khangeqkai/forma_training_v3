@@ -6,6 +6,7 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/component_heights.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/domain/usecases/delete_max_pull_session_usecase.dart';
@@ -506,11 +507,9 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
       );
     } else {
       // Show session details without chart
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('No chart data available for this session'),
-          backgroundColor: Theme.of(context).colorScheme.primary,
-        ),
+      SnackBarService.showInfo(
+        context,
+        'No chart data available for this session',
       );
     }
   }
@@ -713,9 +712,6 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
   }
 
   Future<void> _deleteSession(BuildContext context, MaxPullSessionEntity session) async {
-    // Extract context values before async operations
-    final messenger = ScaffoldMessenger.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
     
     try {
       if (!mounted) return;
@@ -730,26 +726,16 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
       result.fold(
         (failure) {
           // Show error message
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                'Failed to delete session: ${failure.message}',
-                style: TextStyle(color: colorScheme.onError),
-              ),
-              backgroundColor: colorScheme.error,
-            ),
+          SnackBarService.showError(
+            context,
+            'Failed to delete session: ${failure.message}',
           );
         },
         (_) {
           // Show success message
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                'Session deleted successfully',
-                style: TextStyle(color: colorScheme.onPrimary),
-              ),
-              backgroundColor: colorScheme.primary,
-            ),
+          SnackBarService.showSuccess(
+            context,
+            'Session deleted successfully',
           );
           
           // Remove the session from the paginated controller
@@ -759,14 +745,9 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     } catch (e) {
       if (!mounted) return;
       
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'An error occurred: $e',
-            style: TextStyle(color: colorScheme.onError),
-          ),
-          backgroundColor: colorScheme.error,
-        ),
+      SnackBarService.showError(
+        context,
+        'An error occurred: $e',
       );
     }
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui'; // For ImageFilter
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/opacity.dart';
 import '../../../../core/theme/typography.dart';
@@ -80,15 +81,9 @@ class HandSelectionWidget extends ConsumerWidget {
       onTap: () {
         if (isForceHigh && !isSelected) {
           // Show snackbar when trying to swap while force is above 5kg
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Drop to below 5kg',
-                style: TextStyle(color: Colors.black),
-              ),
-              backgroundColor: Colors.white,
-              duration: Duration(seconds: 2),
-            ),
+          SnackBarService.showWarning(
+            context,
+            'Drop to below 5kg',
           );
           return;
         }

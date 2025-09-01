@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/durations.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/auth_state.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/email_input_widget.dart';
@@ -25,32 +25,15 @@ class AuthPage extends ConsumerWidget {
           context.mounted &&
           (previous?.error != next.error)) {
         // Clear any existing SnackBars first
-        ScaffoldMessenger.of(context).clearSnackBars();
+        SnackBarService.hide(context);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              next.error ?? 'An unknown error occurred',
-              style: TextStyle(color: Theme.of(context).colorScheme.onError),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            duration: AppDurations.notification,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            action: SnackBarAction(
-              label: AppStrings.dismiss,
-              textColor: Theme.of(context).colorScheme.onError,
-              onPressed: () {
-                if (context.mounted) {
-                  ref.read(authControllerProvider.notifier).clearError();
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                }
-              },
-            ),
-          ),
+        SnackBarService.showError(
+          context,
+          next.error ?? 'An unknown error occurred',
         );
+        
+        // Clear the error after showing the snackbar
+        ref.read(authControllerProvider.notifier).clearError();
       }
     });
 

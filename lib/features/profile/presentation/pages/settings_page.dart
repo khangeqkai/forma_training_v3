@@ -5,6 +5,7 @@ import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../../powersync.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_menu_item_widget.dart';
@@ -603,7 +604,6 @@ class SettingsPage extends ConsumerWidget {
                               child: FilledButton(
                                 onPressed: () async {
                                   final navigator = Navigator.of(context);
-                                  final scaffoldMessenger = ScaffoldMessenger.of(context);
                                   
                                   navigator.pop();
                                   
@@ -677,19 +677,15 @@ class SettingsPage extends ConsumerWidget {
                 try {
                   await resetDatabase();
                   navigator.pop(); // Close loading dialog
-                  scaffoldMessenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Database reset successfully! New schema applied.'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
+                  SnackBarService.showSuccess(
+                    context,
+                    'Database reset successfully! New schema applied.',
                   );
                 } catch (e) {
                   navigator.pop(); // Close loading dialog
-                  scaffoldMessenger.showSnackBar(
-                    SnackBar(
-                      content: Text('Failed to reset database: $e'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
+                  SnackBarService.showError(
+                    context,
+                    'Failed to reset database: $e',
                   );
                                 }
                               },
@@ -710,11 +706,9 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _showComingSoonSnackBar(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature will be available soon'),
-        behavior: SnackBarBehavior.floating,
-      ),
+    SnackBarService.showInfo(
+      context,
+      '$feature will be available soon',
     );
   }
 }
