@@ -29,7 +29,7 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
     super.initState();
 
     // Set default rating if none provided
-    _selectedRating = widget.initialRating ?? const SessionRating.feltGreat();
+    _selectedRating = widget.initialRating ?? const SessionRating.moderate();
 
     // Set scroll controller to correct initial position
     final ratings = SessionRating.allRatings;

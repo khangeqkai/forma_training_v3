@@ -4,53 +4,49 @@ part 'session_rating_entity.freezed.dart';
 
 @freezed
 class SessionRating with _$SessionRating {
-  const factory SessionRating.feltGreat() = _FeltGreat;
-  const factory SessionRating.feltOkay() = _FeltOkay;
-  const factory SessionRating.feltTough() = _FeltTough;
-  const factory SessionRating.feltOff() = _FeltOff;
+  const factory SessionRating.veryEasy() = _VeryEasy;
+  const factory SessionRating.easy() = _Easy;
+  const factory SessionRating.moderate() = _Moderate;
+  const factory SessionRating.hard() = _Hard;
+  const factory SessionRating.veryHard() = _VeryHard;
 
   const SessionRating._();
 
   String get displayName {
     return when(
-      feltGreat: () => '😄 Felt great',
-      feltOkay: () => '🙂 Felt okay',
-      feltTough: () => '😕 Felt tough',
-      feltOff: () => '😞 Felt off',
+      veryEasy: () => 'Very Easy',
+      easy: () => 'Easy',
+      moderate: () => 'Moderate',
+      hard: () => 'Hard',
+      veryHard: () => 'Very Hard',
     );
   }
 
   String get value {
     return when(
-      feltGreat: () => 'felt_great',
-      feltOkay: () => 'felt_okay',
-      feltTough: () => 'felt_tough',
-      feltOff: () => 'felt_off',
-    );
-  }
-
-  String get emoji {
-    return when(
-      feltGreat: () => '😄',
-      feltOkay: () => '🙂',
-      feltTough: () => '😕',
-      feltOff: () => '😞',
+      veryEasy: () => 'very_easy',
+      easy: () => 'easy',
+      moderate: () => 'moderate',
+      hard: () => 'hard',
+      veryHard: () => 'very_hard',
     );
   }
 
   String get description {
     return when(
-      feltGreat: () => 'Felt great',
-      feltOkay: () => 'Felt okay',
-      feltTough: () => 'Felt tough',
-      feltOff: () => 'Felt off',
+      veryEasy: () => 'Very Easy',
+      easy: () => 'Easy',
+      moderate: () => 'Moderate',
+      hard: () => 'Hard',
+      veryHard: () => 'Very Hard',
     );
   }
 
   static List<SessionRating> get allRatings => [
-        const SessionRating.feltGreat(),
-        const SessionRating.feltOkay(),
-        const SessionRating.feltTough(),
-        const SessionRating.feltOff(),
+        const SessionRating.veryEasy(),
+        const SessionRating.easy(),
+        const SessionRating.moderate(),
+        const SessionRating.hard(),
+        const SessionRating.veryHard(),
       ];
 }

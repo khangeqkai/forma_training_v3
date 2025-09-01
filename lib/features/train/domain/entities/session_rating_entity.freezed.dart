@@ -18,51 +18,57 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$SessionRating {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() feltGreat,
-    required TResult Function() feltOkay,
-    required TResult Function() feltTough,
-    required TResult Function() feltOff,
+    required TResult Function() veryEasy,
+    required TResult Function() easy,
+    required TResult Function() moderate,
+    required TResult Function() hard,
+    required TResult Function() veryHard,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? feltGreat,
-    TResult? Function()? feltOkay,
-    TResult? Function()? feltTough,
-    TResult? Function()? feltOff,
+    TResult? Function()? veryEasy,
+    TResult? Function()? easy,
+    TResult? Function()? moderate,
+    TResult? Function()? hard,
+    TResult? Function()? veryHard,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? feltGreat,
-    TResult Function()? feltOkay,
-    TResult Function()? feltTough,
-    TResult Function()? feltOff,
+    TResult Function()? veryEasy,
+    TResult Function()? easy,
+    TResult Function()? moderate,
+    TResult Function()? hard,
+    TResult Function()? veryHard,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(_FeltGreat value) feltGreat,
-    required TResult Function(_FeltOkay value) feltOkay,
-    required TResult Function(_FeltTough value) feltTough,
-    required TResult Function(_FeltOff value) feltOff,
+    required TResult Function(_VeryEasy value) veryEasy,
+    required TResult Function(_Easy value) easy,
+    required TResult Function(_Moderate value) moderate,
+    required TResult Function(_Hard value) hard,
+    required TResult Function(_VeryHard value) veryHard,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_FeltGreat value)? feltGreat,
-    TResult? Function(_FeltOkay value)? feltOkay,
-    TResult? Function(_FeltTough value)? feltTough,
-    TResult? Function(_FeltOff value)? feltOff,
+    TResult? Function(_VeryEasy value)? veryEasy,
+    TResult? Function(_Easy value)? easy,
+    TResult? Function(_Moderate value)? moderate,
+    TResult? Function(_Hard value)? hard,
+    TResult? Function(_VeryHard value)? veryHard,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(_FeltGreat value)? feltGreat,
-    TResult Function(_FeltOkay value)? feltOkay,
-    TResult Function(_FeltTough value)? feltTough,
-    TResult Function(_FeltOff value)? feltOff,
+    TResult Function(_VeryEasy value)? veryEasy,
+    TResult Function(_Easy value)? easy,
+    TResult Function(_Moderate value)? moderate,
+    TResult Function(_Hard value)? hard,
+    TResult Function(_VeryHard value)? veryHard,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
@@ -90,18 +96,18 @@ class _$SessionRatingCopyWithImpl<$Res, $Val extends SessionRating>
 }
 
 /// @nodoc
-abstract class _$$FeltGreatImplCopyWith<$Res> {
-  factory _$$FeltGreatImplCopyWith(
-          _$FeltGreatImpl value, $Res Function(_$FeltGreatImpl) then) =
-      __$$FeltGreatImplCopyWithImpl<$Res>;
+abstract class _$$VeryEasyImplCopyWith<$Res> {
+  factory _$$VeryEasyImplCopyWith(
+          _$VeryEasyImpl value, $Res Function(_$VeryEasyImpl) then) =
+      __$$VeryEasyImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
-class __$$FeltGreatImplCopyWithImpl<$Res>
-    extends _$SessionRatingCopyWithImpl<$Res, _$FeltGreatImpl>
-    implements _$$FeltGreatImplCopyWith<$Res> {
-  __$$FeltGreatImplCopyWithImpl(
-      _$FeltGreatImpl _value, $Res Function(_$FeltGreatImpl) _then)
+class __$$VeryEasyImplCopyWithImpl<$Res>
+    extends _$SessionRatingCopyWithImpl<$Res, _$VeryEasyImpl>
+    implements _$$VeryEasyImplCopyWith<$Res> {
+  __$$VeryEasyImplCopyWithImpl(
+      _$VeryEasyImpl _value, $Res Function(_$VeryEasyImpl) _then)
       : super(_value, _then);
 
   /// Create a copy of SessionRating
@@ -110,18 +116,18 @@ class __$$FeltGreatImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FeltGreatImpl extends _FeltGreat {
-  const _$FeltGreatImpl() : super._();
+class _$VeryEasyImpl extends _VeryEasy {
+  const _$VeryEasyImpl() : super._();
 
   @override
   String toString() {
-    return 'SessionRating.feltGreat()';
+    return 'SessionRating.veryEasy()';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$FeltGreatImpl);
+        (other.runtimeType == runtimeType && other is _$VeryEasyImpl);
   }
 
   @override
@@ -130,36 +136,39 @@ class _$FeltGreatImpl extends _FeltGreat {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() feltGreat,
-    required TResult Function() feltOkay,
-    required TResult Function() feltTough,
-    required TResult Function() feltOff,
+    required TResult Function() veryEasy,
+    required TResult Function() easy,
+    required TResult Function() moderate,
+    required TResult Function() hard,
+    required TResult Function() veryHard,
   }) {
-    return feltGreat();
+    return veryEasy();
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? feltGreat,
-    TResult? Function()? feltOkay,
-    TResult? Function()? feltTough,
-    TResult? Function()? feltOff,
+    TResult? Function()? veryEasy,
+    TResult? Function()? easy,
+    TResult? Function()? moderate,
+    TResult? Function()? hard,
+    TResult? Function()? veryHard,
   }) {
-    return feltGreat?.call();
+    return veryEasy?.call();
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? feltGreat,
-    TResult Function()? feltOkay,
-    TResult Function()? feltTough,
-    TResult Function()? feltOff,
+    TResult Function()? veryEasy,
+    TResult Function()? easy,
+    TResult Function()? moderate,
+    TResult Function()? hard,
+    TResult Function()? veryHard,
     required TResult orElse(),
   }) {
-    if (feltGreat != null) {
-      return feltGreat();
+    if (veryEasy != null) {
+      return veryEasy();
     }
     return orElse();
   }
@@ -167,59 +176,61 @@ class _$FeltGreatImpl extends _FeltGreat {
   @override
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(_FeltGreat value) feltGreat,
-    required TResult Function(_FeltOkay value) feltOkay,
-    required TResult Function(_FeltTough value) feltTough,
-    required TResult Function(_FeltOff value) feltOff,
+    required TResult Function(_VeryEasy value) veryEasy,
+    required TResult Function(_Easy value) easy,
+    required TResult Function(_Moderate value) moderate,
+    required TResult Function(_Hard value) hard,
+    required TResult Function(_VeryHard value) veryHard,
   }) {
-    return feltGreat(this);
+    return veryEasy(this);
   }
 
   @override
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_FeltGreat value)? feltGreat,
-    TResult? Function(_FeltOkay value)? feltOkay,
-    TResult? Function(_FeltTough value)? feltTough,
-    TResult? Function(_FeltOff value)? feltOff,
+    TResult? Function(_VeryEasy value)? veryEasy,
+    TResult? Function(_Easy value)? easy,
+    TResult? Function(_Moderate value)? moderate,
+    TResult? Function(_Hard value)? hard,
+    TResult? Function(_VeryHard value)? veryHard,
   }) {
-    return feltGreat?.call(this);
+    return veryEasy?.call(this);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(_FeltGreat value)? feltGreat,
-    TResult Function(_FeltOkay value)? feltOkay,
-    TResult Function(_FeltTough value)? feltTough,
-    TResult Function(_FeltOff value)? feltOff,
+    TResult Function(_VeryEasy value)? veryEasy,
+    TResult Function(_Easy value)? easy,
+    TResult Function(_Moderate value)? moderate,
+    TResult Function(_Hard value)? hard,
+    TResult Function(_VeryHard value)? veryHard,
     required TResult orElse(),
   }) {
-    if (feltGreat != null) {
-      return feltGreat(this);
+    if (veryEasy != null) {
+      return veryEasy(this);
     }
     return orElse();
   }
 }
 
-abstract class _FeltGreat extends SessionRating {
-  const factory _FeltGreat() = _$FeltGreatImpl;
-  const _FeltGreat._() : super._();
+abstract class _VeryEasy extends SessionRating {
+  const factory _VeryEasy() = _$VeryEasyImpl;
+  const _VeryEasy._() : super._();
 }
 
 /// @nodoc
-abstract class _$$FeltOkayImplCopyWith<$Res> {
-  factory _$$FeltOkayImplCopyWith(
-          _$FeltOkayImpl value, $Res Function(_$FeltOkayImpl) then) =
-      __$$FeltOkayImplCopyWithImpl<$Res>;
+abstract class _$$EasyImplCopyWith<$Res> {
+  factory _$$EasyImplCopyWith(
+          _$EasyImpl value, $Res Function(_$EasyImpl) then) =
+      __$$EasyImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
-class __$$FeltOkayImplCopyWithImpl<$Res>
-    extends _$SessionRatingCopyWithImpl<$Res, _$FeltOkayImpl>
-    implements _$$FeltOkayImplCopyWith<$Res> {
-  __$$FeltOkayImplCopyWithImpl(
-      _$FeltOkayImpl _value, $Res Function(_$FeltOkayImpl) _then)
+class __$$EasyImplCopyWithImpl<$Res>
+    extends _$SessionRatingCopyWithImpl<$Res, _$EasyImpl>
+    implements _$$EasyImplCopyWith<$Res> {
+  __$$EasyImplCopyWithImpl(_$EasyImpl _value, $Res Function(_$EasyImpl) _then)
       : super(_value, _then);
 
   /// Create a copy of SessionRating
@@ -228,18 +239,18 @@ class __$$FeltOkayImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FeltOkayImpl extends _FeltOkay {
-  const _$FeltOkayImpl() : super._();
+class _$EasyImpl extends _Easy {
+  const _$EasyImpl() : super._();
 
   @override
   String toString() {
-    return 'SessionRating.feltOkay()';
+    return 'SessionRating.easy()';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$FeltOkayImpl);
+        (other.runtimeType == runtimeType && other is _$EasyImpl);
   }
 
   @override
@@ -248,36 +259,39 @@ class _$FeltOkayImpl extends _FeltOkay {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() feltGreat,
-    required TResult Function() feltOkay,
-    required TResult Function() feltTough,
-    required TResult Function() feltOff,
+    required TResult Function() veryEasy,
+    required TResult Function() easy,
+    required TResult Function() moderate,
+    required TResult Function() hard,
+    required TResult Function() veryHard,
   }) {
-    return feltOkay();
+    return easy();
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? feltGreat,
-    TResult? Function()? feltOkay,
-    TResult? Function()? feltTough,
-    TResult? Function()? feltOff,
+    TResult? Function()? veryEasy,
+    TResult? Function()? easy,
+    TResult? Function()? moderate,
+    TResult? Function()? hard,
+    TResult? Function()? veryHard,
   }) {
-    return feltOkay?.call();
+    return easy?.call();
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? feltGreat,
-    TResult Function()? feltOkay,
-    TResult Function()? feltTough,
-    TResult Function()? feltOff,
+    TResult Function()? veryEasy,
+    TResult Function()? easy,
+    TResult Function()? moderate,
+    TResult Function()? hard,
+    TResult Function()? veryHard,
     required TResult orElse(),
   }) {
-    if (feltOkay != null) {
-      return feltOkay();
+    if (easy != null) {
+      return easy();
     }
     return orElse();
   }
@@ -285,59 +299,62 @@ class _$FeltOkayImpl extends _FeltOkay {
   @override
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(_FeltGreat value) feltGreat,
-    required TResult Function(_FeltOkay value) feltOkay,
-    required TResult Function(_FeltTough value) feltTough,
-    required TResult Function(_FeltOff value) feltOff,
+    required TResult Function(_VeryEasy value) veryEasy,
+    required TResult Function(_Easy value) easy,
+    required TResult Function(_Moderate value) moderate,
+    required TResult Function(_Hard value) hard,
+    required TResult Function(_VeryHard value) veryHard,
   }) {
-    return feltOkay(this);
+    return easy(this);
   }
 
   @override
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_FeltGreat value)? feltGreat,
-    TResult? Function(_FeltOkay value)? feltOkay,
-    TResult? Function(_FeltTough value)? feltTough,
-    TResult? Function(_FeltOff value)? feltOff,
+    TResult? Function(_VeryEasy value)? veryEasy,
+    TResult? Function(_Easy value)? easy,
+    TResult? Function(_Moderate value)? moderate,
+    TResult? Function(_Hard value)? hard,
+    TResult? Function(_VeryHard value)? veryHard,
   }) {
-    return feltOkay?.call(this);
+    return easy?.call(this);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(_FeltGreat value)? feltGreat,
-    TResult Function(_FeltOkay value)? feltOkay,
-    TResult Function(_FeltTough value)? feltTough,
-    TResult Function(_FeltOff value)? feltOff,
+    TResult Function(_VeryEasy value)? veryEasy,
+    TResult Function(_Easy value)? easy,
+    TResult Function(_Moderate value)? moderate,
+    TResult Function(_Hard value)? hard,
+    TResult Function(_VeryHard value)? veryHard,
     required TResult orElse(),
   }) {
-    if (feltOkay != null) {
-      return feltOkay(this);
+    if (easy != null) {
+      return easy(this);
     }
     return orElse();
   }
 }
 
-abstract class _FeltOkay extends SessionRating {
-  const factory _FeltOkay() = _$FeltOkayImpl;
-  const _FeltOkay._() : super._();
+abstract class _Easy extends SessionRating {
+  const factory _Easy() = _$EasyImpl;
+  const _Easy._() : super._();
 }
 
 /// @nodoc
-abstract class _$$FeltToughImplCopyWith<$Res> {
-  factory _$$FeltToughImplCopyWith(
-          _$FeltToughImpl value, $Res Function(_$FeltToughImpl) then) =
-      __$$FeltToughImplCopyWithImpl<$Res>;
+abstract class _$$ModerateImplCopyWith<$Res> {
+  factory _$$ModerateImplCopyWith(
+          _$ModerateImpl value, $Res Function(_$ModerateImpl) then) =
+      __$$ModerateImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
-class __$$FeltToughImplCopyWithImpl<$Res>
-    extends _$SessionRatingCopyWithImpl<$Res, _$FeltToughImpl>
-    implements _$$FeltToughImplCopyWith<$Res> {
-  __$$FeltToughImplCopyWithImpl(
-      _$FeltToughImpl _value, $Res Function(_$FeltToughImpl) _then)
+class __$$ModerateImplCopyWithImpl<$Res>
+    extends _$SessionRatingCopyWithImpl<$Res, _$ModerateImpl>
+    implements _$$ModerateImplCopyWith<$Res> {
+  __$$ModerateImplCopyWithImpl(
+      _$ModerateImpl _value, $Res Function(_$ModerateImpl) _then)
       : super(_value, _then);
 
   /// Create a copy of SessionRating
@@ -346,18 +363,18 @@ class __$$FeltToughImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FeltToughImpl extends _FeltTough {
-  const _$FeltToughImpl() : super._();
+class _$ModerateImpl extends _Moderate {
+  const _$ModerateImpl() : super._();
 
   @override
   String toString() {
-    return 'SessionRating.feltTough()';
+    return 'SessionRating.moderate()';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$FeltToughImpl);
+        (other.runtimeType == runtimeType && other is _$ModerateImpl);
   }
 
   @override
@@ -366,36 +383,39 @@ class _$FeltToughImpl extends _FeltTough {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() feltGreat,
-    required TResult Function() feltOkay,
-    required TResult Function() feltTough,
-    required TResult Function() feltOff,
+    required TResult Function() veryEasy,
+    required TResult Function() easy,
+    required TResult Function() moderate,
+    required TResult Function() hard,
+    required TResult Function() veryHard,
   }) {
-    return feltTough();
+    return moderate();
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? feltGreat,
-    TResult? Function()? feltOkay,
-    TResult? Function()? feltTough,
-    TResult? Function()? feltOff,
+    TResult? Function()? veryEasy,
+    TResult? Function()? easy,
+    TResult? Function()? moderate,
+    TResult? Function()? hard,
+    TResult? Function()? veryHard,
   }) {
-    return feltTough?.call();
+    return moderate?.call();
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? feltGreat,
-    TResult Function()? feltOkay,
-    TResult Function()? feltTough,
-    TResult Function()? feltOff,
+    TResult Function()? veryEasy,
+    TResult Function()? easy,
+    TResult Function()? moderate,
+    TResult Function()? hard,
+    TResult Function()? veryHard,
     required TResult orElse(),
   }) {
-    if (feltTough != null) {
-      return feltTough();
+    if (moderate != null) {
+      return moderate();
     }
     return orElse();
   }
@@ -403,59 +423,61 @@ class _$FeltToughImpl extends _FeltTough {
   @override
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(_FeltGreat value) feltGreat,
-    required TResult Function(_FeltOkay value) feltOkay,
-    required TResult Function(_FeltTough value) feltTough,
-    required TResult Function(_FeltOff value) feltOff,
+    required TResult Function(_VeryEasy value) veryEasy,
+    required TResult Function(_Easy value) easy,
+    required TResult Function(_Moderate value) moderate,
+    required TResult Function(_Hard value) hard,
+    required TResult Function(_VeryHard value) veryHard,
   }) {
-    return feltTough(this);
+    return moderate(this);
   }
 
   @override
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_FeltGreat value)? feltGreat,
-    TResult? Function(_FeltOkay value)? feltOkay,
-    TResult? Function(_FeltTough value)? feltTough,
-    TResult? Function(_FeltOff value)? feltOff,
+    TResult? Function(_VeryEasy value)? veryEasy,
+    TResult? Function(_Easy value)? easy,
+    TResult? Function(_Moderate value)? moderate,
+    TResult? Function(_Hard value)? hard,
+    TResult? Function(_VeryHard value)? veryHard,
   }) {
-    return feltTough?.call(this);
+    return moderate?.call(this);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(_FeltGreat value)? feltGreat,
-    TResult Function(_FeltOkay value)? feltOkay,
-    TResult Function(_FeltTough value)? feltTough,
-    TResult Function(_FeltOff value)? feltOff,
+    TResult Function(_VeryEasy value)? veryEasy,
+    TResult Function(_Easy value)? easy,
+    TResult Function(_Moderate value)? moderate,
+    TResult Function(_Hard value)? hard,
+    TResult Function(_VeryHard value)? veryHard,
     required TResult orElse(),
   }) {
-    if (feltTough != null) {
-      return feltTough(this);
+    if (moderate != null) {
+      return moderate(this);
     }
     return orElse();
   }
 }
 
-abstract class _FeltTough extends SessionRating {
-  const factory _FeltTough() = _$FeltToughImpl;
-  const _FeltTough._() : super._();
+abstract class _Moderate extends SessionRating {
+  const factory _Moderate() = _$ModerateImpl;
+  const _Moderate._() : super._();
 }
 
 /// @nodoc
-abstract class _$$FeltOffImplCopyWith<$Res> {
-  factory _$$FeltOffImplCopyWith(
-          _$FeltOffImpl value, $Res Function(_$FeltOffImpl) then) =
-      __$$FeltOffImplCopyWithImpl<$Res>;
+abstract class _$$HardImplCopyWith<$Res> {
+  factory _$$HardImplCopyWith(
+          _$HardImpl value, $Res Function(_$HardImpl) then) =
+      __$$HardImplCopyWithImpl<$Res>;
 }
 
 /// @nodoc
-class __$$FeltOffImplCopyWithImpl<$Res>
-    extends _$SessionRatingCopyWithImpl<$Res, _$FeltOffImpl>
-    implements _$$FeltOffImplCopyWith<$Res> {
-  __$$FeltOffImplCopyWithImpl(
-      _$FeltOffImpl _value, $Res Function(_$FeltOffImpl) _then)
+class __$$HardImplCopyWithImpl<$Res>
+    extends _$SessionRatingCopyWithImpl<$Res, _$HardImpl>
+    implements _$$HardImplCopyWith<$Res> {
+  __$$HardImplCopyWithImpl(_$HardImpl _value, $Res Function(_$HardImpl) _then)
       : super(_value, _then);
 
   /// Create a copy of SessionRating
@@ -464,18 +486,18 @@ class __$$FeltOffImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FeltOffImpl extends _FeltOff {
-  const _$FeltOffImpl() : super._();
+class _$HardImpl extends _Hard {
+  const _$HardImpl() : super._();
 
   @override
   String toString() {
-    return 'SessionRating.feltOff()';
+    return 'SessionRating.hard()';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$FeltOffImpl);
+        (other.runtimeType == runtimeType && other is _$HardImpl);
   }
 
   @override
@@ -484,36 +506,39 @@ class _$FeltOffImpl extends _FeltOff {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() feltGreat,
-    required TResult Function() feltOkay,
-    required TResult Function() feltTough,
-    required TResult Function() feltOff,
+    required TResult Function() veryEasy,
+    required TResult Function() easy,
+    required TResult Function() moderate,
+    required TResult Function() hard,
+    required TResult Function() veryHard,
   }) {
-    return feltOff();
+    return hard();
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? feltGreat,
-    TResult? Function()? feltOkay,
-    TResult? Function()? feltTough,
-    TResult? Function()? feltOff,
+    TResult? Function()? veryEasy,
+    TResult? Function()? easy,
+    TResult? Function()? moderate,
+    TResult? Function()? hard,
+    TResult? Function()? veryHard,
   }) {
-    return feltOff?.call();
+    return hard?.call();
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? feltGreat,
-    TResult Function()? feltOkay,
-    TResult Function()? feltTough,
-    TResult Function()? feltOff,
+    TResult Function()? veryEasy,
+    TResult Function()? easy,
+    TResult Function()? moderate,
+    TResult Function()? hard,
+    TResult Function()? veryHard,
     required TResult orElse(),
   }) {
-    if (feltOff != null) {
-      return feltOff();
+    if (hard != null) {
+      return hard();
     }
     return orElse();
   }
@@ -521,42 +546,169 @@ class _$FeltOffImpl extends _FeltOff {
   @override
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(_FeltGreat value) feltGreat,
-    required TResult Function(_FeltOkay value) feltOkay,
-    required TResult Function(_FeltTough value) feltTough,
-    required TResult Function(_FeltOff value) feltOff,
+    required TResult Function(_VeryEasy value) veryEasy,
+    required TResult Function(_Easy value) easy,
+    required TResult Function(_Moderate value) moderate,
+    required TResult Function(_Hard value) hard,
+    required TResult Function(_VeryHard value) veryHard,
   }) {
-    return feltOff(this);
+    return hard(this);
   }
 
   @override
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_FeltGreat value)? feltGreat,
-    TResult? Function(_FeltOkay value)? feltOkay,
-    TResult? Function(_FeltTough value)? feltTough,
-    TResult? Function(_FeltOff value)? feltOff,
+    TResult? Function(_VeryEasy value)? veryEasy,
+    TResult? Function(_Easy value)? easy,
+    TResult? Function(_Moderate value)? moderate,
+    TResult? Function(_Hard value)? hard,
+    TResult? Function(_VeryHard value)? veryHard,
   }) {
-    return feltOff?.call(this);
+    return hard?.call(this);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(_FeltGreat value)? feltGreat,
-    TResult Function(_FeltOkay value)? feltOkay,
-    TResult Function(_FeltTough value)? feltTough,
-    TResult Function(_FeltOff value)? feltOff,
+    TResult Function(_VeryEasy value)? veryEasy,
+    TResult Function(_Easy value)? easy,
+    TResult Function(_Moderate value)? moderate,
+    TResult Function(_Hard value)? hard,
+    TResult Function(_VeryHard value)? veryHard,
     required TResult orElse(),
   }) {
-    if (feltOff != null) {
-      return feltOff(this);
+    if (hard != null) {
+      return hard(this);
     }
     return orElse();
   }
 }
 
-abstract class _FeltOff extends SessionRating {
-  const factory _FeltOff() = _$FeltOffImpl;
-  const _FeltOff._() : super._();
+abstract class _Hard extends SessionRating {
+  const factory _Hard() = _$HardImpl;
+  const _Hard._() : super._();
+}
+
+/// @nodoc
+abstract class _$$VeryHardImplCopyWith<$Res> {
+  factory _$$VeryHardImplCopyWith(
+          _$VeryHardImpl value, $Res Function(_$VeryHardImpl) then) =
+      __$$VeryHardImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$VeryHardImplCopyWithImpl<$Res>
+    extends _$SessionRatingCopyWithImpl<$Res, _$VeryHardImpl>
+    implements _$$VeryHardImplCopyWith<$Res> {
+  __$$VeryHardImplCopyWithImpl(
+      _$VeryHardImpl _value, $Res Function(_$VeryHardImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of SessionRating
+  /// with the given fields replaced by the non-null parameter values.
+}
+
+/// @nodoc
+
+class _$VeryHardImpl extends _VeryHard {
+  const _$VeryHardImpl() : super._();
+
+  @override
+  String toString() {
+    return 'SessionRating.veryHard()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _$VeryHardImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() veryEasy,
+    required TResult Function() easy,
+    required TResult Function() moderate,
+    required TResult Function() hard,
+    required TResult Function() veryHard,
+  }) {
+    return veryHard();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? veryEasy,
+    TResult? Function()? easy,
+    TResult? Function()? moderate,
+    TResult? Function()? hard,
+    TResult? Function()? veryHard,
+  }) {
+    return veryHard?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? veryEasy,
+    TResult Function()? easy,
+    TResult Function()? moderate,
+    TResult Function()? hard,
+    TResult Function()? veryHard,
+    required TResult orElse(),
+  }) {
+    if (veryHard != null) {
+      return veryHard();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(_VeryEasy value) veryEasy,
+    required TResult Function(_Easy value) easy,
+    required TResult Function(_Moderate value) moderate,
+    required TResult Function(_Hard value) hard,
+    required TResult Function(_VeryHard value) veryHard,
+  }) {
+    return veryHard(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(_VeryEasy value)? veryEasy,
+    TResult? Function(_Easy value)? easy,
+    TResult? Function(_Moderate value)? moderate,
+    TResult? Function(_Hard value)? hard,
+    TResult? Function(_VeryHard value)? veryHard,
+  }) {
+    return veryHard?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(_VeryEasy value)? veryEasy,
+    TResult Function(_Easy value)? easy,
+    TResult Function(_Moderate value)? moderate,
+    TResult Function(_Hard value)? hard,
+    TResult Function(_VeryHard value)? veryHard,
+    required TResult orElse(),
+  }) {
+    if (veryHard != null) {
+      return veryHard(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class _VeryHard extends SessionRating {
+  const factory _VeryHard() = _$VeryHardImpl;
+  const _VeryHard._() : super._();
 }

@@ -33,7 +33,7 @@ class MaxPullSaveModalHandler {
     }
 
     // Set default if no value exists
-    final initialRating = currentRating ?? const SessionRating.feltGreat();
+    final initialRating = currentRating ?? const SessionRating.moderate();
     
     // Call the callback to set the default
     if (currentRating == null) {
