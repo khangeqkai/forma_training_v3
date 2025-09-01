@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
@@ -233,24 +235,122 @@ class SettingsPage extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Clear Cache'),
-          content: const Text(
-            'This will clear temporary files and may improve app performance. Continue?',
+        final colorScheme = Theme.of(context).colorScheme;
+        
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 420,
+                    minHeight: 200,
+                    maxHeight: MediaQuery.of(context).size.height * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.9),
+                        colorScheme.secondary.withValues(alpha: 0.9),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    border: GradientBoxBorder(
+                      gradient: LinearGradient(
+                        colors: [
+                          colorScheme.primary.withValues(alpha: 0.5),
+                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      width: 2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Cache Icon
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.primary.withValues(alpha: 0.2),
+                                colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.cleaning_services,
+                            color: colorScheme.primary,
+                            size: ResponsiveUtils.responsiveIconSize(context, 32),
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        Text(
+                          'Clear Cache',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        
+                        Text(
+                          'This will clear temporary files and may improve app performance. Continue?',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.8),
+                            fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  _showComingSoonSnackBar(context, 'Cache clearing');
+                                },
+                                child: const Text('Clear'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _showComingSoonSnackBar(context, 'Cache clearing');
-              },
-              child: const Text('Clear'),
-            ),
-          ],
         );
       },
     );
@@ -268,25 +368,127 @@ class SettingsPage extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('App Information'),
-          content: const Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Forma Training App'),
-              SizedBox(height: 8),
-              Text('Version: 1.0.0 (Beta)'),
-              SizedBox(height: 8),
-              Text('Build: Development'),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
+        final colorScheme = Theme.of(context).colorScheme;
+        
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 420,
+                    minHeight: 200,
+                    maxHeight: MediaQuery.of(context).size.height * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.9),
+                        colorScheme.secondary.withValues(alpha: 0.9),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    border: GradientBoxBorder(
+                      gradient: LinearGradient(
+                        colors: [
+                          colorScheme.primary.withValues(alpha: 0.5),
+                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      width: 2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.primary.withValues(alpha: 0.2),
+                                colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.info_outline,
+                            color: colorScheme.primary,
+                            size: ResponsiveUtils.responsiveIconSize(context, 32),
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        Text(
+                          'App Information',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        Column(
+                          children: [
+                            Text(
+                              'Forma Training App',
+                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                color: colorScheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                            Text(
+                              'Version: 1.0.0 (Beta)',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurface.withValues(alpha: 0.8),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                            Text(
+                              'Build: Development',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurface.withValues(alpha: 0.8),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('OK'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ],
+          ),
         );
       },
     );
@@ -300,40 +502,177 @@ class SettingsPage extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Reset Database'),
-          content: const Text(
-            'This will reset the local database to apply new schema changes. All local data will be re-synced from the server. Continue?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                final navigator = Navigator.of(context);
-                final scaffoldMessenger = ScaffoldMessenger.of(context);
-                
-                navigator.pop();
-                
-                // Show loading indicator
-                showDialog<void>(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (BuildContext context) {
-                    return const AlertDialog(
-                      content: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(),
-                          SizedBox(height: 16),
-                          Text('Resetting database...'),
+        final colorScheme = Theme.of(context).colorScheme;
+        
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 420,
+                    minHeight: 200,
+                    maxHeight: MediaQuery.of(context).size.height * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.9),
+                        colorScheme.secondary.withValues(alpha: 0.9),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    border: GradientBoxBorder(
+                      gradient: LinearGradient(
+                        colors: [
+                          colorScheme.primary.withValues(alpha: 0.5),
+                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
                         ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                    );
-                  },
-                );
+                      width: 2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.errorContainer.withValues(alpha: 0.3),
+                                colorScheme.error.withValues(alpha: 0.2),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.warning_rounded,
+                            color: colorScheme.error,
+                            size: ResponsiveUtils.responsiveIconSize(context, 32),
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        Text(
+                          'Reset Database',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        
+                        Text(
+                          'This will reset the local database to apply new schema changes. All local data will be re-synced from the server. Continue?',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.8),
+                            fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () async {
+                                  final navigator = Navigator.of(context);
+                                  final scaffoldMessenger = ScaffoldMessenger.of(context);
+                                  
+                                  navigator.pop();
+                                  
+                                  // Show glassmorphic loading dialog
+                                  showDialog<void>(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (BuildContext context) {
+                                      final colorScheme = Theme.of(context).colorScheme;
+                                      return BackdropFilter(
+                                        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                                        child: Dialog(
+                                          backgroundColor: Colors.transparent,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(25),
+                                            child: BackdropFilter(
+                                              filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                                              child: Container(
+                                                constraints: const BoxConstraints(
+                                                  maxWidth: 320,
+                                                  minHeight: 150,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    begin: Alignment.topCenter,
+                                                    end: Alignment.bottomCenter,
+                                                    colors: [
+                                                      colorScheme.primaryContainer.withValues(alpha: 0.9),
+                                                      colorScheme.secondary.withValues(alpha: 0.9),
+                                                    ],
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(25),
+                                                  border: GradientBoxBorder(
+                                                    gradient: LinearGradient(
+                                                      colors: [
+                                                        colorScheme.primary.withValues(alpha: 0.5),
+                                                        colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                                                      ],
+                                                      begin: Alignment.topLeft,
+                                                      end: Alignment.bottomRight,
+                                                    ),
+                                                    width: 2,
+                                                  ),
+                                                ),
+                                                child: Padding(
+                                                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                                                  child: Column(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      CircularProgressIndicator(color: colorScheme.primary),
+                                                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                                                      Text(
+                                                        'Resetting database...',
+                                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                                          color: colorScheme.onSurface,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        textAlign: TextAlign.center,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
                 
                 try {
                   await resetDatabase();
@@ -352,12 +691,20 @@ class SettingsPage extends ConsumerWidget {
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
-                }
-              },
-              child: const Text('Reset'),
+                                }
+                              },
+                              child: const Text('Reset'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ],
-        );
+          ),
+        ));
       },
     );
   }
