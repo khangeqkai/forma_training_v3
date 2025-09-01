@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
@@ -518,86 +519,194 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            'Delete Session',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Are you sure you want to delete this session?',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Container(
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small)),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
-                    width: 1,
+        final colorScheme = Theme.of(context).colorScheme;
+        
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 450,
+                    minHeight: 200,
+                    maxHeight: MediaQuery.of(context).size.height * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.9),
+                        colorScheme.secondary.withValues(alpha: 0.9),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    border: GradientBoxBorder(
+                      gradient: LinearGradient(
+                        colors: [
+                          colorScheme.primary.withValues(alpha: 0.5),
+                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      width: 2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Delete Icon
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.errorContainer.withValues(alpha: 0.3),
+                                colorScheme.error.withValues(alpha: 0.2),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.delete_outline,
+                            color: colorScheme.error,
+                            size: ResponsiveUtils.responsiveIconSize(context, 32),
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Title
+                        Text(
+                          'Delete Session',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        
+                        // Content
+                        Text(
+                          'Are you sure you want to delete this session?',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.8),
+                            fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Session info container
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                colorScheme.error.withValues(alpha: 0.05),
+                                colorScheme.errorContainer.withValues(alpha: 0.05),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: colorScheme.error.withValues(alpha: 0.2),
+                              width: 1,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Max Pull - ${_formatDate(session.createdAt)}',
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.error,
+                                  fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                                      ResponsiveUtils.responsiveFontScale(context),
+                                ),
+                              ),
+                              if (session.deviceName != null) ...[
+                                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                                Text(
+                                  'Device: ${session.deviceName}',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.error.withValues(alpha: 0.8),
+                                    fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
+                                        ResponsiveUtils.responsiveFontScale(context),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        
+                        // Warning text
+                        Text(
+                          'This action cannot be undone.',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colorScheme.error,
+                            fontWeight: FontWeight.w600,
+                            fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Action Buttons
+                        Row(
+                          children: [
+                            // Cancel Button
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('No'),
+                              ),
+                            ),
+                            
+                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                            
+                            // Delete Button
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  _deleteSession(context, session);
+                                },
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: colorScheme.error,
+                                  foregroundColor: colorScheme.onError,
+                                ),
+                                child: const Text('Delete'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Max Pull - ${_formatDate(session.createdAt)}',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    if (session.deviceName != null) ...[
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
-                      Text(
-                        'Device: ${session.deviceName}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.8),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Text(
-                'This action cannot be undone.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'No',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _deleteSession(context, session);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-                foregroundColor: Theme.of(context).colorScheme.onError,
-              ),
-              child: const Text('Yes'),
-            ),
-          ],
         );
       },
     );
