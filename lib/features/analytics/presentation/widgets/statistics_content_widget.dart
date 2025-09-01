@@ -94,7 +94,7 @@ class StatisticsContentWidget extends ConsumerWidget {
           // Bar Chart
           _buildBarChart(context, maxLeft, maxRight),
 
-          const SizedBox(height: 40),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
           // Hand Difference Bar
           HandDifferenceBarWidget(maxLeft: maxLeft, maxRight: maxRight),

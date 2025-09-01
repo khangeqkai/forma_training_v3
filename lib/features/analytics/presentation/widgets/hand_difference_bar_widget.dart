@@ -114,13 +114,13 @@ class HandDifferenceBarWidget extends StatelessWidget {
                         ),
                         // Strength difference bar extending from center
                         if (percentage > 0)
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final halfWidth = constraints.maxWidth / 2;
-                              final barWidth = (percentage / 100) * halfWidth;
-                              
-                              return Positioned.fill(
-                                child: Row(
+                          Positioned.fill(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final halfWidth = constraints.maxWidth / 2;
+                                final barWidth = (percentage / 100) * halfWidth;
+                                
+                                return Row(
                                   children: [
                                     // Left half (for left stronger bars)
                                     Expanded(
@@ -161,9 +161,9 @@ class HandDifferenceBarWidget extends StatelessWidget {
                                       ),
                                     ),
                                   ],
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
                       ],
                     ),
