@@ -21,6 +21,13 @@ class GetMaxPullSessionsUseCase {
           limit: params.limit ?? 10,
         );
       
+      case GetMaxPullSessionsType.paginated:
+        return await repository.getPaginatedMaxPullSessions(
+          params.userId,
+          limit: params.limit ?? 20,
+          offset: params.offset ?? 0,
+        );
+      
       case GetMaxPullSessionsType.byDateRange:
         if (params.startDate == null || params.endDate == null) {
           return const Left(ValidationFailure(
@@ -50,13 +57,15 @@ class GetSingleMaxPullSessionUseCase {
 enum GetMaxPullSessionsType {
   all,
   recent,
+  paginated,
   byDateRange,
 }
 
 class GetMaxPullSessionsParams {
   final String userId;
   final GetMaxPullSessionsType type;
-  final int? limit; // For recent sessions
+  final int? limit; // For recent sessions and pagination
+  final int? offset; // For pagination
   final DateTime? startDate; // For date range queries
   final DateTime? endDate; // For date range queries
 
@@ -64,6 +73,7 @@ class GetMaxPullSessionsParams {
     required this.userId,
     required this.type,
     this.limit,
+    this.offset,
     this.startDate,
     this.endDate,
   });
@@ -72,11 +82,18 @@ class GetMaxPullSessionsParams {
   GetMaxPullSessionsParams.all(this.userId)
       : type = GetMaxPullSessionsType.all,
         limit = null,
+        offset = null,
         startDate = null,
         endDate = null;
 
   GetMaxPullSessionsParams.recent(this.userId, {this.limit = 10})
       : type = GetMaxPullSessionsType.recent,
+        offset = null,
+        startDate = null,
+        endDate = null;
+
+  GetMaxPullSessionsParams.paginated(this.userId, {this.limit = 20, this.offset = 0})
+      : type = GetMaxPullSessionsType.paginated,
         startDate = null,
         endDate = null;
 
@@ -85,5 +102,6 @@ class GetMaxPullSessionsParams {
     this.startDate,
     this.endDate,
   )   : type = GetMaxPullSessionsType.byDateRange,
-        limit = null;
+        limit = null,
+        offset = null;
 }

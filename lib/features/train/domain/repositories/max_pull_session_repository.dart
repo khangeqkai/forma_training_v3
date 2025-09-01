@@ -24,6 +24,13 @@ abstract class MaxPullSessionRepository {
     int limit = 10,
   });
 
+  /// Get paginated max pull sessions for a user
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getPaginatedMaxPullSessions(
+    String userId, {
+    int limit = 20,
+    int offset = 0,
+  });
+
   /// Update an existing max pull session
   Future<Either<Failure, MaxPullSessionEntity>> updateMaxPullSession(
     MaxPullSessionEntity session,
