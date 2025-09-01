@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
@@ -180,29 +182,133 @@ class ProfileMenuListWidget extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Sign Out'),
-          content: const Text('Are you sure you want to sign out?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await _performSignOut(context, ref);
-              },
-              child: Text(
-                'Sign Out',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
+        final colorScheme = Theme.of(context).colorScheme;
+        
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 420,
+                    minHeight: 200,
+                    maxHeight: MediaQuery.of(context).size.height * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.9),
+                        colorScheme.secondary.withValues(alpha: 0.9),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    border: GradientBoxBorder(
+                      gradient: LinearGradient(
+                        colors: [
+                          colorScheme.primary.withValues(alpha: 0.5),
+                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      width: 2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Logout Icon
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.errorContainer.withValues(alpha: 0.3),
+                                colorScheme.error.withValues(alpha: 0.2),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.logout_outlined,
+                            color: colorScheme.error,
+                            size: ResponsiveUtils.responsiveIconSize(context, 32),
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Title
+                        Text(
+                          'Sign Out',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        
+                        // Content
+                        Text(
+                          'Are you sure you want to sign out?',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.8),
+                            fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Action Buttons
+                        Row(
+                          children: [
+                            // Cancel Button
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            
+                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                            
+                            // Sign Out Button
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () async {
+                                  Navigator.of(context).pop();
+                                  await _performSignOut(context, ref);
+                                },
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: colorScheme.error,
+                                  foregroundColor: colorScheme.onError,
+                                ),
+                                child: const Text('Sign Out'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ],
+          ),
         );
       },
     );
