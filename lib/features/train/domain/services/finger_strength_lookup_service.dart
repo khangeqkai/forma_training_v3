@@ -33,13 +33,13 @@ class FingerStrengthLookupService {
       // Skip header
       for (var i = 1; i < lines.length; i++) {
         final values = lines[i].split(',');
-        if (values.length >= 7) {
+        if (values.length >= 8) {
           final vGrade = values[1].trim();
           final fontGrade = values[2].trim();
-          final oneHandedPercent = double.tryParse(values[5].trim()) ?? 0;
+          final realisticBenchmark = double.tryParse(values[6].trim()) ?? 0; // New realistic benchmark column
           
-          strengthByScale['V-scale']![vGrade] = oneHandedPercent;
-          strengthByScale['Fontainebleau (Font)']![fontGrade] = oneHandedPercent;
+          strengthByScale['V-scale']![vGrade] = realisticBenchmark;
+          strengthByScale['Fontainebleau (Font)']![fontGrade] = realisticBenchmark;
         }
       }
       
@@ -68,15 +68,15 @@ class FingerStrengthLookupService {
       // Skip header
       for (var i = 1; i < lines.length; i++) {
         final values = lines[i].split(',');
-        if (values.length >= 7) {
+        if (values.length >= 9) {
           final ydsGrade = values[1].trim();
           final frenchGrade = values[2].trim();
           final ewbankGrade = values[3].trim();
-          final oneHandedPercent = double.tryParse(values[6].trim()) ?? 0;
+          final realisticBenchmark = double.tryParse(values[7].trim()) ?? 0; // New realistic benchmark column
           
-          strengthByScale['YDS (USA)']![ydsGrade] = oneHandedPercent;
-          strengthByScale['French (Sport)']![frenchGrade] = oneHandedPercent;
-          strengthByScale['Ewbank (AUS/NZ)']![ewbankGrade] = oneHandedPercent;
+          strengthByScale['YDS (USA)']![ydsGrade] = realisticBenchmark;
+          strengthByScale['French (Sport)']![frenchGrade] = realisticBenchmark;
+          strengthByScale['Ewbank (AUS/NZ)']![ewbankGrade] = realisticBenchmark;
         }
       }
       

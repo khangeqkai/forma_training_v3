@@ -1,29 +1,29 @@
-grade,yds,french,ewbank,normalized_difficulty,finger_strength_two_handed_percent_bodyweight,finger_strength_one_handed_percent_bodyweight,notes
-1,5.6,4,12,1,70,35,Beginner sport climbing strength
-2,5.7,4+,13,2,75,38,Entry-level sport climbing
-3,5.8,5a,14,3,80,40,Recreational level
-4,5.9,5b,15,4,85,43,Intermediate level
-5,5.10a,5c,16,5,90,45,Advanced beginner
-6,5.10b,6a,17,6,95,48,Solid intermediate
-7,5.10c,6a+,18,7,100,50,Strong intermediate
-8,5.10d,6b,19,8,105,53,Advanced intermediate
-9,5.11a,6b+,20,9,110,55,Entry advanced level
-10,5.11b,6c,21,10,115,58,Advanced level
-11,5.11c,6c+,22,11,120,60,Strong advanced
-12,5.11d,7a,23,12,124,62,Lattice data - Advanced climbers (7a-7b+)
-13,5.12a,7a+,24,13,128,64,Advanced to elite transition
-14,5.12b,7b,25,14,132,66,Elite entry level
-15,5.12c,7b+,26,15,136,68,Elite level
-16,5.12d,7c,27,16,138,69,Lattice data - Elite climbers (7c-8b+)
-17,5.13a,7c+,28,17,145,73,Strong elite level
-18,5.13b,8a,29,18,152,76,High elite level
-19,5.13c,8a+,30,19,157,79,Research data - 5.13c climber
-20,5.13d,8b,31,20,165,83,Very high elite
-21,5.14a,8b+,32,21,173,87,Elite to professional transition
-22,5.14b,8c,33,22,180,90,Professional level
-23,5.14c,8c+,34,23,185,93,High professional level
-24,5.14d,9a,35,24,190,95,Lattice data - Higher Elite climbers (8c-9a)
-25,5.15a,9a+,36,25,195,98,World-class level
-26,5.15b,9b,37,26,200,100,Elite world-class
-27,5.15c,9b+,38,27,205,103,Peak performance level
-28,5.15d,9c,39,28,210,105,Theoretical maximum
+grade,yds,french,ewbank,normalized_difficulty,finger_strength_two_handed_percent_bodyweight,finger_strength_one_handed_percent_bodyweight,realistic_benchmark_percent_bodyweight,notes
+1,5.6,4,12,1,70,35,33,Beginner sport climbing strength
+2,5.7,4+,13,2,75,38,35,Entry-level sport climbing
+3,5.8,5a,14,3,80,40,35,Recreational level
+4,5.9,5b,15,4,85,43,35,Intermediate level
+5,5.10a,5c,16,5,90,45,35,Advanced beginner
+6,5.10b,6a,17,6,95,48,40,Solid intermediate
+7,5.10c,6a+,18,7,100,50,40,Strong intermediate
+8,5.10d,6b,19,8,105,53,40,Advanced intermediate
+9,5.11a,6b+,20,9,110,55,40,Entry advanced level
+10,5.11b,6c,21,10,115,58,50,Advanced level
+11,5.11c,6c+,22,11,120,60,50,Strong advanced
+12,5.11d,7a,23,12,124,62,58,Lattice data - Advanced climbers (7a-7b+)
+13,5.12a,7a+,24,13,128,64,58,Advanced to elite transition
+14,5.12b,7b,25,14,132,66,58,Elite entry level
+15,5.12c,7b+,26,15,136,68,58,Elite level
+16,5.12d,7c,27,16,138,69,66,Lattice data - Elite climbers (7c-8b+)
+17,5.13a,7c+,28,17,145,73,66,Strong elite level
+18,5.13b,8a,29,18,152,76,73,High elite level
+19,5.13c,8a+,30,19,157,79,73,Research data - 5.13c climber
+20,5.13d,8b,31,20,165,83,81,Very high elite
+21,5.14a,8b+,32,21,173,87,81,Elite to professional transition
+22,5.14b,8c,33,22,180,90,88,Professional level
+23,5.14c,8c+,34,23,185,93,88,High professional level
+24,5.14d,9a,35,24,190,95,95,Lattice data - Higher Elite climbers (8c-9a)
+25,5.15a,9a+,36,25,195,98,95,World-class level
+26,5.15b,9b,37,26,200,100,105,Elite world-class
+27,5.15c,9b+,38,27,205,103,105,Peak performance level
+28,5.15d,9c,39,28,210,105,115,Theoretical maximum
