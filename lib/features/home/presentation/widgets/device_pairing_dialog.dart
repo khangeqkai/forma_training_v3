@@ -21,13 +21,19 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
   List<BleDeviceEntity> _foundDevices = [];
   String? _error;
   String? _connectingDeviceId;
+  bool _isDisposed = false;
 
   @override
   void dispose() {
-    // Stop scanning when dialog is disposed
+    // Stop scanning when dialog is disposed (before marking as disposed)
     if (_isScanning) {
-      ref.read(deviceControllerProvider.notifier).stopScan();
+      try {
+        ref.read(deviceControllerProvider.notifier).stopScan();
+      } catch (e) {
+        // Ref is no longer valid, which is expected during disposal
+      }
     }
+    _isDisposed = true;
     super.dispose();
   }
 
@@ -71,7 +77,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
         deviceState.selectedDevice?.id == _connectingDeviceId &&
         deviceState.connectionStep == BleConnectionStep.connected) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+        if (mounted && !_isDisposed) {
           // Stop scanning and clear connecting state before closing dialog
           if (_isScanning) {
             _stopScan();
@@ -88,7 +94,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     if (_connectingDeviceId != null && 
         deviceState.connectionStep == BleConnectionStep.error) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+        if (mounted && !_isDisposed) {
           setState(() {
             _connectingDeviceId = null;
           });
@@ -99,7 +105,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     // Update local state based on device state
     if (deviceState.isScanning != _isScanning) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+        if (mounted && !_isDisposed) {
           setState(() {
             _isScanning = deviceState.isScanning;
           });
@@ -114,7 +120,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
         (filteredDevices.length != _foundDevices.length || 
          !_foundDevices.every((device) => filteredDevices.contains(device)))) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+        if (mounted && !_isDisposed) {
           setState(() {
             _foundDevices = List.from(filteredDevices);
           });
@@ -125,7 +131,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     // Update error state
     if (deviceState.error != _error) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+        if (mounted && !_isDisposed) {
           setState(() {
             _error = deviceState.error;
           });
