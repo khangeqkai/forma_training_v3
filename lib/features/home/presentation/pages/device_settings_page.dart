@@ -102,8 +102,10 @@ class DeviceSettingsPage extends ConsumerWidget {
                 ),
               ),
             ),
-            // Standardized back button
-            const StandardizedBackButton(),
+            // Standardized back button with proper callback
+            StandardizedBackButton(
+              onPressed: () => Navigator.of(context).pop(),
+            ),
             ],
           ),
         ),
