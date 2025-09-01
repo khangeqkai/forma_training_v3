@@ -158,5 +158,46 @@ class _TemporalDataProviderElement
   @override
   String get blobHash => (origin as TemporalDataProvider).blobHash;
 }
+
+String _$climbingGradeStrengthCalculatorServiceHash() =>
+    r'73cb423b0686671141356a1593ab83a088c4f9aa';
+
+/// See also [climbingGradeStrengthCalculatorService].
+@ProviderFor(climbingGradeStrengthCalculatorService)
+final climbingGradeStrengthCalculatorServiceProvider =
+    AutoDisposeProvider<ClimbingGradeStrengthCalculatorService>.internal(
+  climbingGradeStrengthCalculatorService,
+  name: r'climbingGradeStrengthCalculatorServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$climbingGradeStrengthCalculatorServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ClimbingGradeStrengthCalculatorServiceRef
+    = AutoDisposeProviderRef<ClimbingGradeStrengthCalculatorService>;
+String _$currentUserClimbingMetricsHash() =>
+    r'5eb2959042662b66f1a5eaff866c110a8cc2b249';
+
+/// See also [currentUserClimbingMetrics].
+@ProviderFor(currentUserClimbingMetrics)
+final currentUserClimbingMetricsProvider =
+    AutoDisposeFutureProvider<ClimbingMetricsEntity?>.internal(
+  currentUserClimbingMetrics,
+  name: r'currentUserClimbingMetricsProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$currentUserClimbingMetricsHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CurrentUserClimbingMetricsRef
+    = AutoDisposeFutureProviderRef<ClimbingMetricsEntity?>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

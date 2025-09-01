@@ -7,6 +7,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../providers/temporal_data_providers.dart';
 import 'hand_difference_bar_widget.dart';
@@ -25,7 +26,7 @@ class StatisticsContentWidget extends ConsumerWidget {
     final temporalDataAsync = ref.watch(temporalDataProvider(blobHash));
 
     return temporalDataAsync.when(
-      data: (data) => _buildStatisticsWithData(context, data),
+      data: (data) => _buildStatisticsWithData(context, ref, data),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
         child: Column(
@@ -53,6 +54,7 @@ class StatisticsContentWidget extends ConsumerWidget {
 
   Widget _buildStatisticsWithData(
     BuildContext context,
+    WidgetRef ref,
     List<TemporalForceData> data,
   ) {
     if (data.isEmpty) {
@@ -92,7 +94,7 @@ class StatisticsContentWidget extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Bar Chart
-          _buildBarChart(context, maxLeft, maxRight),
+          _buildBarChart(context, ref, maxLeft, maxRight),
 
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
@@ -103,7 +105,29 @@ class StatisticsContentWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildBarChart(BuildContext context, double maxLeft, double maxRight) {
+  Widget _buildBarChart(BuildContext context, WidgetRef ref, double maxLeft, double maxRight) {
+    final climbingMetricsAsync = ref.watch(currentUserClimbingMetricsProvider);
+    
+    return climbingMetricsAsync.when(
+      data: (climbingMetrics) => _buildBarChartWithData(
+        context, 
+        ref,
+        maxLeft, 
+        maxRight, 
+        climbingMetrics,
+      ),
+      loading: () => _buildBarChartWithData(context, ref, maxLeft, maxRight, null),
+      error: (error, stack) => _buildBarChartWithData(context, ref, maxLeft, maxRight, null),
+    );
+  }
+
+  Widget _buildBarChartWithData(
+    BuildContext context, 
+    WidgetRef ref,
+    double maxLeft, 
+    double maxRight, 
+    ClimbingMetricsEntity? climbingMetrics,
+  ) {
     return SizedBox(
       height: 300,
       child: ClipRRect(
@@ -132,84 +156,131 @@ class StatisticsContentWidget extends ConsumerWidget {
             child: Padding(
               padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
                   context, AppSpacing.md)),
-              child: BarChart(
-                BarChartData(
-                  alignment: BarChartAlignment.spaceEvenly,
-                  maxY: _calculateMaxY(maxLeft, maxRight),
-                  groupsSpace: 100, // Add explicit spacing between groups
-                  backgroundColor: Colors.transparent,
-                  gridData: const FlGridData(show: false),
-                  borderData: FlBorderData(
-                    show: true,
-                    border: const Border(
-                      left: BorderSide.none,
-                      bottom: BorderSide(color: Colors.white, width: 1),
-                      top: BorderSide.none,
-                      right: BorderSide.none,
-                    ),
-                  ),
-                  titlesData: FlTitlesData(
-                    leftTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 30,
-                        getTitlesWidget: (value, meta) {
-                          String text = '';
-                          if (value == 0 && maxLeft > 0) {
-                            text = 'Left Hand';
-                          }
-                          if (value == 1 && maxRight > 0) {
-                            text = 'Right Hand';
-                          }
-                          return Text(
-                            text,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Colors.white,
-                                ),
-                          );
-                        },
+              child: FutureBuilder<double?>(
+                future: _calculateExpectedStrength(ref, climbingMetrics),
+                builder: (context, expectedStrengthSnapshot) {
+                  final expectedStrength = expectedStrengthSnapshot.data;
+                  final maxY = _calculateMaxY(maxLeft, maxRight, expectedStrength);
+                  
+                  return BarChart(
+                    BarChartData(
+                      alignment: BarChartAlignment.spaceEvenly,
+                      maxY: maxY,
+                      groupsSpace: 100,
+                      backgroundColor: Colors.transparent,
+                      gridData: const FlGridData(show: false),
+                      // Add horizontal reference line if expected strength available
+                      extraLinesData: expectedStrength != null ? ExtraLinesData(
+                        horizontalLines: [
+                          HorizontalLine(
+                            y: expectedStrength,
+                            color: Colors.white.withValues(alpha: 0.8),
+                            strokeWidth: 2,
+                            dashArray: [5, 5], // Dashed line
+                            label: HorizontalLineLabel(
+                              show: true,
+                              alignment: Alignment.topRight,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                              labelResolver: (line) => '${expectedStrength.toStringAsFixed(1)}kg',
+                            ),
+                          ),
+                        ],
+                      ) : null,
+                      borderData: FlBorderData(
+                        show: true,
+                        border: const Border(
+                          left: BorderSide.none,
+                          bottom: BorderSide(color: Colors.white, width: 1),
+                          top: BorderSide.none,
+                          right: BorderSide.none,
+                        ),
+                      ),
+                      titlesData: FlTitlesData(
+                        leftTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 30,
+                            getTitlesWidget: (value, meta) {
+                              String text = '';
+                              if (value == 0 && maxLeft > 0) {
+                                text = 'Left Hand';
+                              }
+                              if (value == 1 && maxRight > 0) {
+                                text = 'Right Hand';
+                              }
+                              return Text(
+                                text,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                    ),
+                              );
+                            },
+                          ),
+                        ),
+                        rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false)),
+                        topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false)),
+                      ),
+                      barGroups: _createBarGroups(maxLeft, maxRight),
+                      barTouchData: BarTouchData(
+                        enabled: false,
+                        touchTooltipData: BarTouchTooltipData(
+                          getTooltipColor: (group) => Colors.transparent,
+                          tooltipBorder: BorderSide.none,
+                          tooltipRoundedRadius: 0,
+                          tooltipPadding: EdgeInsets.zero,
+                          getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                            return _buildTooltipWithComparison(rod.toY, expectedStrength);
+                          },
+                        ),
                       ),
                     ),
-                    rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false)),
-                    topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false)),
-                  ),
-                  barGroups: _createBarGroups(maxLeft, maxRight),
-                  barTouchData: BarTouchData(
-                    enabled:
-                        false, // Disable touch interaction since tooltips are always visible
-                    touchTooltipData: BarTouchTooltipData(
-                      getTooltipColor: (group) =>
-                          Colors.transparent, // Remove background color
-                      tooltipBorder: BorderSide.none, // Remove border
-                      tooltipRoundedRadius: 0, // Remove rounded corners
-                      tooltipPadding: EdgeInsets.zero, // Remove padding
-                      getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                        return BarTooltipItem(
-                          '${rod.toY.toStringAsFixed(1)} kg',
-                          const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  Future<double?> _calculateExpectedStrength(
+    WidgetRef ref,
+    ClimbingMetricsEntity? climbingMetrics,
+  ) async {
+    if (climbingMetrics == null || !climbingMetrics.hasAnyClimbingGrade) {
+      return null;
+    }
+
+    // Use session's recorded body weight if available, otherwise null
+    final bodyWeightKg = session.currentWeight;
+    if (bodyWeightKg == null) {
+      return null;
+    }
+
+    try {
+      final calculatorService = ref.read(climbingGradeStrengthCalculatorServiceProvider);
+      final result = await calculatorService.calculateExpectedStrengthKg(
+        climbingMetrics: climbingMetrics,
+        bodyWeightKg: bodyWeightKg,
+      );
+
+      return result; // Service now returns double? directly
+    } catch (e) {
+      return null; // Return null if any error occurs
+    }
   }
 
   List<BarChartGroupData> _createBarGroups(double maxLeft, double maxRight) {
@@ -263,11 +334,55 @@ class StatisticsContentWidget extends ConsumerWidget {
     return groups;
   }
 
-  double _calculateMaxY(double maxLeft, double maxRight) {
-    final overallMax = [maxLeft, maxRight].reduce((a, b) => a > b ? a : b);
-    if (overallMax == 0) return 100.0;
+  BarTooltipItem? _buildTooltipWithComparison(double actualValue, double? expectedStrength) {
+    // Hide values less than 5kg
+    if (actualValue < 5.0) {
+      return null;
+    }
+    
+    // If no expected strength, show just the kg value
+    if (expectedStrength == null) {
+      return BarTooltipItem(
+        '${actualValue.toStringAsFixed(1)}kg',
+        const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 14,
+        ),
+      );
+    }
+    
+    // Calculate percentage over/under expected: ((actual - expected) / expected) * 100
+    final percentageDifference = (((actualValue - expectedStrength) / expectedStrength) * 100).round();
+    final isAboveExpected = actualValue > expectedStrength;
+    
+    // Choose icon text and color based on performance
+    final iconText = isAboveExpected ? '↗' : '↘';  // Unicode arrows as simple trending indicators
+    final color = isAboveExpected ? Colors.green : Colors.red;
+    
+    return BarTooltipItem(
+      '${actualValue.toStringAsFixed(1)} ${percentageDifference.abs()}% $iconText',
+      TextStyle(
+        color: color,
+        fontWeight: FontWeight.bold,
+        fontSize: 14,
+      ),
+    );
+  }
+
+  double _calculateMaxY(double maxLeft, double maxRight, double? expectedStrength) {
+    final values = [maxLeft, maxRight];
+    
+    // Include expected strength in max calculation if available
+    if (expectedStrength != null) {
+      values.add(expectedStrength);
+    }
+    
+    final actualMax = values.reduce((a, b) => a > b ? a : b);
+    
+    if (actualMax == 0) return 100.0;
 
     // Add 20% padding above the max value, minimum 10kg more
-    return (overallMax * 1.2).clamp(overallMax + 10, double.infinity);
+    return (actualMax * 1.2).clamp(actualMax + 10, double.infinity);
   }
 }

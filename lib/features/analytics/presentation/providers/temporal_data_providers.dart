@@ -4,8 +4,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
+import '../../domain/services/climbing_grade_strength_calculator_service.dart';
 import '../../../../core/services/zstd_compression_service.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import '../../../train/presentation/providers/endurance_profile_providers.dart';
+import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
+import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 part 'temporal_data_providers.g.dart';
 
@@ -65,4 +70,25 @@ Future<List<TemporalForceData>> temporalData(
   } catch (e) {
     throw Exception('Failed to decode temporal data: $e');
   }
+}
+
+@riverpod
+ClimbingGradeStrengthCalculatorService climbingGradeStrengthCalculatorService(Ref ref) {
+  return ClimbingGradeStrengthCalculatorService(
+    ref.read(fingerStrengthLookupServiceProvider),
+  );
+}
+
+@riverpod
+Future<ClimbingMetricsEntity?> currentUserClimbingMetrics(Ref ref) async {
+  final currentUser = ref.watch(currentUserProvider);
+  if (currentUser == null) return null;
+  
+  final usecase = ref.read(getClimbingMetricsUsecaseProvider);
+  final result = await usecase(currentUser.id);
+  
+  return result.fold(
+    (failure) => null,
+    (metrics) => metrics,
+  );
 }
