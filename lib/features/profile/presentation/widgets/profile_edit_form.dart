@@ -273,7 +273,6 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
       builder: (modalContext) => HeightWeightPickerModal(
         initialHeight: _height,
         initialWeight: _weight,
-        isMetric: widget.isMetricUnits,
         onHeightChanged: (height) {
           setState(() {
             _height = height;
@@ -283,10 +282,6 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
           setState(() {
             _weight = weight;
           });
-        },
-        onToggleUnits: () {
-          // Units are controlled by profile settings, not within this modal
-          // We could potentially add this functionality later if needed
         },
       ),
     );

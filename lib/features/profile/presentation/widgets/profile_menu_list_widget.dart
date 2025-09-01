@@ -39,14 +39,16 @@ class ProfileMenuListWidget extends ConsumerWidget {
           context: context,
           icon: Icons.straighten,
           title: 'Unit System',
-          subtitle: profileState.isMetricUnits
-              ? 'Metric (kg, cm)'
-              : 'Imperial (lbs, ft)',
-          onTap: () => _handleToggleUnits(ref),
-          trailing: Switch(
-            value: profileState.isMetricUnits,
-            onChanged: (_) => _handleToggleUnits(ref),
+          subtitle: 'Coming Soon',
+          onTap: () {}, // Disabled
+          trailing: Opacity(
+            opacity: 0.4,
+            child: Switch(
+              value: profileState.isMetricUnits,
+              onChanged: null, // Disabled
+            ),
           ),
+          isDisabled: true,
         ),
         AppSizedBox.heightMd,
         _buildSettingsCard(
@@ -68,6 +70,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
     required VoidCallback onTap,
     Color? iconColor,
     Widget? trailing,
+    bool isDisabled = false,
   }) {
     final theme = Theme.of(context);
 
@@ -87,7 +90,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: onTap,
+              onTap: isDisabled ? null : onTap,
               borderRadius: BorderRadius.circular(20),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -99,7 +102,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
                     // Left icon
                     Icon(
                       icon,
-                      color: iconColor ?? theme.colorScheme.primary,
+                      color: isDisabled 
+                          ? (iconColor ?? theme.colorScheme.primary).withValues(alpha: 0.4)
+                          : (iconColor ?? theme.colorScheme.primary),
                       size: 20,
                     ),
                     const SizedBox(width: 16),
@@ -111,7 +116,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
                           Text(
                             title,
                             style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.primary,
+                              color: isDisabled 
+                                  ? theme.colorScheme.primary.withValues(alpha: 0.4)
+                                  : theme.colorScheme.primary,
                               fontWeight: FontWeight.w400,
                               fontSize: 20,
                             ),
@@ -121,7 +128,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
                             Text(
                               subtitle,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                                color: isDisabled 
+                                    ? theme.colorScheme.primary.withValues(alpha: 0.3)
+                                    : theme.colorScheme.primary.withValues(alpha: 0.7),
                                 fontSize: 14,
                               ),
                             ),
@@ -137,7 +146,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
                         angle: 90 * 3.14159 / 180, // 90 degrees in radians
                         child: Icon(
                           Icons.keyboard_arrow_right,
-                          color: theme.colorScheme.primary.withValues(alpha: 0.6),
+                          color: isDisabled 
+                              ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                              : theme.colorScheme.primary.withValues(alpha: 0.6),
                           size: 24,
                         ),
                       ),
@@ -174,9 +185,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
     });
   }
 
-  void _handleToggleUnits(WidgetRef ref) {
-    ref.read(profileControllerProvider.notifier).toggleUnits();
-  }
 
   void _handleSignOut(BuildContext context, WidgetRef ref) {
     showDialog<void>(

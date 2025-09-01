@@ -490,15 +490,11 @@ class _OnboardingStepOneWidgetState
       builder: (modalContext) => HeightWeightPickerModal(
         initialHeight: updatedState.height,
         initialWeight: updatedState.weight,
-        isMetric: updatedState.isMetric,
         onHeightChanged: (height) {
           ref.read(onboardingControllerProvider.notifier).updateHeight(height);
         },
         onWeightChanged: (weight) {
           ref.read(onboardingControllerProvider.notifier).updateWeight(weight);
-        },
-        onToggleUnits: () {
-          ref.read(onboardingControllerProvider.notifier).toggleUnits();
         },
       ),
     );
