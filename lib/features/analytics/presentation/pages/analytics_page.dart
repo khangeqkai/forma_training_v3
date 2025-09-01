@@ -9,6 +9,7 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/domain/usecases/delete_max_pull_session_usecase.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import '../controllers/paginated_sessions_controller.dart';
 import 'temporal_data_chart_page.dart';
 
 class AnalyticsPage extends ConsumerStatefulWidget {
@@ -21,17 +22,34 @@ class AnalyticsPage extends ConsumerStatefulWidget {
 class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  late ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+    
+    // Load initial sessions when page is created
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(paginatedSessionsControllerProvider.notifier).loadInitialSessions();
+    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      // Load more when user scrolls to within 200px of the bottom
+      ref.read(paginatedSessionsControllerProvider.notifier).loadMoreSessions();
+    }
   }
 
   @override
@@ -112,33 +130,58 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
   }
 
   Widget _buildBenchmarkTab(BuildContext context) {
-    final sessionsAsync = ref.watch(maxPullSessionsProvider);
+    final paginatedState = ref.watch(paginatedSessionsControllerProvider);
 
-    return sessionsAsync.when(
-      data: (sessions) => _buildSessionsList(context, sessions),
-      loading: () => _buildLoading(context),
-      error: (error, stack) => _buildError(context, error.toString()),
-    );
-  }
+    if (paginatedState.isLoading && paginatedState.sessions.isEmpty) {
+      return _buildLoading(context);
+    }
 
-  Widget _buildSessionsList(BuildContext context, List<MaxPullSessionEntity> sessions) {
-    if (sessions.isEmpty) {
+    if (paginatedState.error != null && paginatedState.sessions.isEmpty) {
+      return _buildError(context, paginatedState.error!);
+    }
+
+    if (paginatedState.sessions.isEmpty) {
       return _buildEmptyState(context);
     }
 
-    // Sort sessions by date (newest first)
-    final sortedSessions = List<MaxPullSessionEntity>.from(sessions)
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return _buildPaginatedSessionsList(context, paginatedState);
+  }
 
+  Widget _buildPaginatedSessionsList(BuildContext context, PaginatedSessionsState state) {
     return SingleChildScrollView(
+      controller: _scrollController,
       child: Column(
         children: [
-          ...sortedSessions.map((session) => Column(
+          // Sessions list
+          ...state.sessions.map((session) => Column(
             children: [
               _buildSessionCard(context, session),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             ],
           )),
+          
+          // Loading indicator for more sessions
+          if (state.isLoadingMore) ...[
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const Center(
+              child: CircularProgressIndicator(),
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          ],
+          
+          // End of list indicator
+          if (!state.hasMoreData && state.sessions.isNotEmpty) ...[
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            Text(
+              'You\'ve reached the end of your sessions',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          ],
+          
           // Bottom padding for navigation bar
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 100)),
         ],
@@ -595,8 +638,8 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
             ),
           );
           
-          // Refresh the sessions list by invalidating the provider
-          ref.invalidate(maxPullSessionsProvider);
+          // Remove the session from the paginated controller
+          ref.read(paginatedSessionsControllerProvider.notifier).removeSession(session.id);
         },
       );
     } catch (e) {
