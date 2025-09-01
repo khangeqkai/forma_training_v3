@@ -7,6 +7,7 @@ abstract class MaxPullSessionRemoteDataSource {
   Future<MaxPullSessionModel> getMaxPullSession(String sessionId);
   Future<List<MaxPullSessionModel>> getMaxPullSessions(String userId);
   Future<List<MaxPullSessionModel>> getRecentMaxPullSessions(String userId, int limit);
+  Future<List<MaxPullSessionModel>> getPaginatedMaxPullSessions(String userId, int limit, int offset);
   Future<List<MaxPullSessionModel>> getMaxPullSessionsByDateRange(
     String userId,
     DateTime startDate,
@@ -116,6 +117,31 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
       throw const NetworkFailure(
         'Failed to get recent max pull sessions. Please try again.',
         'get_recent_max_pull_sessions_failed',
+      );
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getPaginatedMaxPullSessions(
+      String userId, int limit, int offset) async {
+    try {
+      final response = await _supabaseClient
+          .from('maxpull_sessions')
+          .select()
+          .eq('user_id', userId)
+          .order('created_at', ascending: false)
+          .limit(limit)
+          .range(offset, offset + limit - 1);
+
+      return (response as List)
+          .map((json) => MaxPullSessionModel.fromJson(json))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw _mapPostgrestException(e);
+    } catch (e) {
+      throw const NetworkFailure(
+        'Failed to get paginated max pull sessions. Please try again.',
+        'get_paginated_max_pull_sessions_failed',
       );
     }
   }

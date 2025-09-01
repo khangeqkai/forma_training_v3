@@ -145,6 +145,41 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   }
 
   @override
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getPaginatedMaxPullSessions(
+      String userId, {int limit = 20, int offset = 0}) async {
+    try {
+      // Try local data source first for offline-first approach
+      final localResults = await localDataSource.getPaginatedMaxPullSessions(userId, limit, offset);
+      if (localResults.isNotEmpty) {
+        return Right(localResults.map((model) => model.toEntity()).toList());
+      }
+
+      // If no local results, try remote data source
+      try {
+        final remoteResults = await remoteDataSource.getPaginatedMaxPullSessions(userId, limit, offset);
+        // Store in local database for future use
+        for (final session in remoteResults) {
+          await _upsertMaxPullSessionLocally(session);
+        }
+        return Right(remoteResults.map((model) => model.toEntity()).toList());
+      } on NetworkFailure {
+        // Return empty list if network fails but local is empty
+        return const Right([]);
+      } catch (e) {
+        // Return empty list if remote fails but local is empty
+        return const Right([]);
+      }
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get paginated max pull sessions. Please try again.',
+        'get_paginated_max_pull_sessions_failed',
+      ));
+    }
+  }
+
+  @override
   Future<Either<Failure, MaxPullSessionEntity>> updateMaxPullSession(
       MaxPullSessionEntity session) async {
     try {

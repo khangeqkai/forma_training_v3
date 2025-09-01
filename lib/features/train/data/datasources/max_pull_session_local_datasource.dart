@@ -11,6 +11,7 @@ abstract class MaxPullSessionLocalDataSource {
   Future<MaxPullSessionModel?> getMaxPullSession(String sessionId);
   Future<List<MaxPullSessionModel>> getMaxPullSessions(String userId);
   Future<List<MaxPullSessionModel>> getRecentMaxPullSessions(String userId, int limit);
+  Future<List<MaxPullSessionModel>> getPaginatedMaxPullSessions(String userId, int limit, int offset);
   Future<List<MaxPullSessionModel>> getMaxPullSessionsByDateRange(
     String userId,
     DateTime startDate,
@@ -164,6 +165,21 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
     } catch (e) {
       throw const DatabaseFailure('Failed to get recent max pull sessions',
           'get_recent_max_pull_sessions_failed');
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getPaginatedMaxPullSessions(
+      String userId, int limit, int offset) async {
+    try {
+      final results = await db.execute(
+          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?',
+          [userId, limit, offset]);
+
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure('Failed to get paginated max pull sessions',
+          'get_paginated_max_pull_sessions_failed');
     }
   }
 
