@@ -677,16 +677,20 @@ class SettingsPage extends ConsumerWidget {
                 try {
                   await resetDatabase();
                   navigator.pop(); // Close loading dialog
-                  SnackBarService.showSuccess(
-                    context,
-                    'Database reset successfully! New schema applied.',
-                  );
+                  if (context.mounted) {
+                    SnackBarService.showSuccess(
+                      context,
+                      'Database reset successfully! New schema applied.',
+                    );
+                  }
                 } catch (e) {
                   navigator.pop(); // Close loading dialog
-                  SnackBarService.showError(
-                    context,
-                    'Failed to reset database: $e',
-                  );
+                  if (context.mounted) {
+                    SnackBarService.showError(
+                      context,
+                      'Failed to reset database: $e',
+                    );
+                  }
                                 }
                               },
                               child: const Text('Reset'),

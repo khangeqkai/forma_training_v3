@@ -745,10 +745,12 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     } catch (e) {
       if (!mounted) return;
       
-      SnackBarService.showError(
-        context,
-        'An error occurred: $e',
-      );
+      if (context.mounted) {
+        SnackBarService.showError(
+          context,
+          'An error occurred: $e',
+        );
+      }
     }
   }
 

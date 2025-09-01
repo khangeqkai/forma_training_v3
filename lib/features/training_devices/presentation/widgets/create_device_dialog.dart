@@ -504,7 +504,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
       const Color(0xFF9F7AEA), const Color(0xFF8B5CF6), const Color(0xFF7C2D12), const Color(0xFF6D28D9),
       
       // Pinks
-      const Color(0xFFFF7675), const Color(0xFFD53F8C), const Color(0xFFEC4899), const Color(0xBE185D),
+      const Color(0xFFFF7675), const Color(0xFFD53F8C), const Color(0xFFEC4899), const Color(0xFFBE185D),
       const Color(0xFFFBB6CE), const Color(0xFFF472B6), const Color(0xFFE879F9), const Color(0xFFC026D3),
       
       // Grays
