@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/responsive_helpers.dart';
@@ -44,131 +46,156 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-        ),
-      ),
-      child: Container(
-        width: ResponsiveUtils.isMobile(context) ? null : 400,
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.8,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header
-            Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0), // Background blur
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(25),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5), // Dialog content blur
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: 420,
+                minHeight: 300,
+                maxHeight: MediaQuery.of(context).size.height * 0.8, // 80% of screen height
               ),
               decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-                    width: 1,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    colorScheme.primaryContainer.withValues(alpha: 0.9),
+                    colorScheme.secondary.withValues(alpha: 0.9),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(25),
+                border: GradientBoxBorder(
+                  gradient: LinearGradient(
+                    colors: [
+                      colorScheme.primary.withValues(alpha: 0.5),
+                      colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+                  width: 2,
                 ),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Filter Sessions',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary,
+              child: Padding(
+                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Filter Icon
+                    Container(
+                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            colorScheme.primary.withValues(alpha: 0.2),
+                            colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(
+                        Icons.filter_list,
+                        color: colorScheme.primary,
+                        size: ResponsiveUtils.responsiveIconSize(context, 32),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(
-                      Icons.close,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    
+                    // Title
+                    Text(
+                      'Filter Sessions',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                ],
-              ),
-            ),
+                    
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
-            // Content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Date Range Filter
-                    _buildSectionTitle(context, 'Date Range'),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                    _buildDateRangeFilter(context),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    
-                    // Session Rating Filter
-                    _buildSectionTitle(context, 'Session Rating'),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                    _buildRatingFilter(context),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    
-                    // Device Filter
-                    _buildSectionTitle(context, 'Device'),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                    _buildDeviceFilter(context),
+                    // Content
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Date Range Filter
+                            _buildSectionTitle(context, 'Date Range'),
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                            _buildDateRangeFilter(context),
+                            
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                            
+                            // Session Rating Filter
+                            _buildSectionTitle(context, 'Session Rating'),
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                            _buildRatingFilter(context),
+                            
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                            
+                            // Device Filter
+                            _buildSectionTitle(context, 'Device'),
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                            _buildDeviceFilter(context),
+                            
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                            
+                            // Action Buttons
+                            Row(
+                              children: [
+                                // Clear Button - Material 3 Outlined Button
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: _clearAllFilters,
+                                    child: const Text('Clear All'),
+                                  ),
+                                ),
+                                
+                                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                                
+                                // Apply Button - Material 3 Filled Button
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed: _applyFilters,
+                                    child: const Text('Apply'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-
-            // Action Buttons
-            Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _clearAllFilters,
-                      child: const Text('Clear All'),
-                    ),
-                  ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _applyFilters,
-                      child: const Text('Apply Filters'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildSectionTitle(BuildContext context, String title) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w600,
-        color: Theme.of(context).colorScheme.primary,
+        color: colorScheme.onSurface,
+        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
+            ResponsiveUtils.responsiveFontScale(context),
       ),
     );
   }
