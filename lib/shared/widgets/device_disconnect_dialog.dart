@@ -263,7 +263,12 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                         Expanded(
                           child: OutlinedButton(
                             onPressed: _isDisconnecting ? null : () => Navigator.of(context).pop(),
-                            child: const Text('Cancel'),
+                            child: Text(
+                              'Cancel',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                fontSize: 10,
+                              ),
+                            ),
                           ),
                         ),
                         
@@ -286,7 +291,15 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                                       valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onError),
                                     ),
                                   )
-                                : const Text('Disconnect'),
+                                : Text(
+                                    'Disconnect',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      fontSize: 10,
+                                      color: colorScheme.onError,
+                                    ),
+                                  ),
                           ),
                         ),
                       ],
