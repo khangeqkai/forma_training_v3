@@ -9,6 +9,7 @@ import '../../../../core/theme/component_heights.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../train/domain/entities/session_rating_entity.dart';
 import '../../../train/domain/usecases/delete_max_pull_session_usecase.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import '../controllers/paginated_sessions_controller.dart';
@@ -263,7 +264,28 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
                             
                             const SizedBox(height: 2),
                             
-                            // Device info with color dot
+                            // Max pull values (moved up)
+                            Text(
+                              'Left: ${session.maxPullLeft.toStringAsFixed(1)}kg • Right: ${session.maxPullRight.toStringAsFixed(1)}kg',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    fontSize:
+                                        (ResponsiveUtils.isSmallMobile(context)
+                                                ? 11
+                                                : 12) *
+                                            ResponsiveUtils.responsiveFontScale(
+                                                context),
+                                    color: Theme.of(context).colorScheme.primary,
+                                    height: 1.2,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                            
+                            const SizedBox(height: 2),
+                            
+                            // Device info with color dot (moved down)
                             if (session.deviceName != null)
                               Row(
                                 children: [
@@ -305,32 +327,11 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
                                 ],
                               ),
                             
-                            const SizedBox(height: 4),
-                            
-                            // Max pull values
-                            Text(
-                              'Left: ${session.maxPullLeft.toStringAsFixed(1)}kg • Right: ${session.maxPullRight.toStringAsFixed(1)}kg',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    fontSize:
-                                        (ResponsiveUtils.isSmallMobile(context)
-                                                ? 11
-                                                : 12) *
-                                            ResponsiveUtils.responsiveFontScale(
-                                                context),
-                                    color: Theme.of(context).colorScheme.primary,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                            
-                            // Notes if available
-                            if (session.notes?.isNotEmpty == true) ...[
+                            // Session rating and notes combined
+                            if (session.sessionRating.isNotEmpty || session.notes?.isNotEmpty == true) ...[
                               const SizedBox(height: 2),
                               Text(
-                                session.notes!,
+                                _buildRatingAndNotesText(session),
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -856,6 +857,38 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     } catch (e) {
       // Fall back to default color if parsing fails
       return Theme.of(context).colorScheme.primary;
+    }
+  }
+
+  String _getSessionRatingDisplayName(String ratingValue) {
+    // Convert string value back to SessionRating object and get display name
+    try {
+      final rating = SessionRating.allRatings.firstWhere(
+        (rating) => rating.value == ratingValue,
+      );
+      return rating.displayName;
+    } catch (e) {
+      // Fallback to the raw value if conversion fails
+      return ratingValue;
+    }
+  }
+
+  String _buildRatingAndNotesText(MaxPullSessionEntity session) {
+    final hasRating = session.sessionRating.isNotEmpty;
+    final hasNotes = session.notes?.isNotEmpty == true;
+    
+    if (hasRating && hasNotes) {
+      // Both rating and notes: "Very Hard John poke me today"
+      return '${_getSessionRatingDisplayName(session.sessionRating)}  ${session.notes!}';
+    } else if (hasRating) {
+      // Only rating: "Very Hard"
+      return _getSessionRatingDisplayName(session.sessionRating);
+    } else if (hasNotes) {
+      // Only notes: "John poke me today"
+      return session.notes!;
+    } else {
+      // Should not happen due to the if condition, but just in case
+      return '';
     }
   }
 }
