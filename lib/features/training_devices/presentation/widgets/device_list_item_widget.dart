@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../controllers/training_device_controller.dart';
@@ -88,55 +89,236 @@ class DeviceListItemWidget extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(
-            device.nickname,
-            style: Theme.of(dialogContext).textTheme.titleLarge,
-          ),
-          content: Text(
-            'Size: ${device.sizeMm.toInt()}mm\n\nWhat would you like to do with this device?',
-            style: Theme.of(dialogContext).textTheme.bodyMedium,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.of(dialogContext).pop();
-                final success = await ref
-                    .read(trainingDeviceControllerProvider.notifier)
-                    .deleteDevice(device.id);
-                    
-                if (context.mounted) {
-                  if (success) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: const Text('Device deleted successfully'),
-                        backgroundColor: Theme.of(context).colorScheme.primary,
+        final colorScheme = Theme.of(dialogContext).colorScheme;
+        
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0), // Background blur
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5), // Dialog content blur
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 420,
+                    minHeight: 200,
+                    maxHeight: MediaQuery.of(dialogContext).size.height * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.9),
+                        colorScheme.secondary.withValues(alpha: 0.9),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
+                    border: GradientBoxBorder(
+                      gradient: LinearGradient(
+                        colors: [
+                          colorScheme.primary.withValues(alpha: 0.5),
+                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                    );
-                  } else {
-                    final error = ref.read(trainingDeviceControllerProvider).error;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(error ?? 'Failed to delete device'),
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                    );
-                  }
-                }
-              },
-              child: Text(
-                'Delete Device',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      width: 2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Warning Icon
+                        Container(
+                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.errorContainer.withValues(alpha: 0.3),
+                                colorScheme.error.withValues(alpha: 0.2),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.warning_rounded,
+                            color: colorScheme.error,
+                            size: ResponsiveUtils.responsiveIconSize(context, 32),
+                          ),
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Device Name Title
+                        Text(
+                          device.nickname,
+                          style: Theme.of(dialogContext).textTheme.headlineSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: (Theme.of(dialogContext).textTheme.headlineSmall?.fontSize ?? 20) *
+                                ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        
+                        // Device Info and Warning
+                        Column(
+                          children: [
+                            // Device color and size info
+                            Container(
+                              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                              decoration: BoxDecoration(
+                                color: device.color.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: device.color.withValues(alpha: 0.4),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: device.color,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.8),
+                                        width: 2,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.2),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                                  Text(
+                                    '${device.sizeMm.toInt()}mm',
+                                    style: Theme.of(dialogContext).textTheme.bodyLarge?.copyWith(
+                                      color: colorScheme.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            
+                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                            
+                            // Warning message
+                            Text(
+                              'Are you sure you want to delete this device?\n\nThis action cannot be undone.',
+                              style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurface.withValues(alpha: 0.8),
+                                fontSize: (Theme.of(dialogContext).textTheme.bodyMedium?.fontSize ?? 14) *
+                                    ResponsiveUtils.responsiveFontScale(context),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                        
+                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        
+                        // Action Buttons
+                        Row(
+                          children: [
+                            // Cancel Button - Material 3 Outlined Button
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.of(dialogContext).pop(),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            
+                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                            
+                            // Delete Button - Material 3 Filled Button with error color
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () => _confirmDelete(dialogContext, context, ref),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: colorScheme.error,
+                                  foregroundColor: colorScheme.onError,
+                                ),
+                                child: const Text('Delete'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ],
+          ),
         );
       },
     );
+  }
+
+  Future<void> _confirmDelete(BuildContext dialogContext, BuildContext context, WidgetRef ref) async {
+    Navigator.of(dialogContext).pop();
+    
+    final success = await ref
+        .read(trainingDeviceControllerProvider.notifier)
+        .deleteDevice(device.id);
+        
+    if (context.mounted) {
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Device deleted successfully',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      } else {
+        final error = ref.read(trainingDeviceControllerProvider).error;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error ?? 'Failed to delete device',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onError,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    }
   }
 }
 
