@@ -32,6 +32,13 @@ class AppColors {
   /// Semi-transparent blue used for rest between sets backgrounds and zones
   static const Color enduranceRestBlueAlpha = Color(0x80007AFF);
 
+  /// Chart colors for temporal data visualization
+  /// Orange color used for left hand force curves
+  static const Color chartLeftHand = Color(0xFFFF6B35);
+  
+  /// Light green color used for right hand force curves  
+  static const Color chartRightHand = Color(0xFFA7E9A5);
+
   // Private constructor to prevent instantiation
   const AppColors._();
 }

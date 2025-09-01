@@ -208,7 +208,7 @@ class EnduranceSessionSaveService {
       // Validate session has completed at least one rep to satisfy database constraints
       if (totalWorkTime <= 0) {
         debugPrint('❌ [EnduranceSessionSave] Session validation failed: no completed reps (totalWorkTime: ${totalWorkTime}s)');
-        return Left(ValidationFailure(
+        return const Left(ValidationFailure(
           'Complete at least one rep to save your training session.',
           'no_completed_reps'
         ));
