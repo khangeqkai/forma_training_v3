@@ -100,12 +100,13 @@ class StandardizedBackButton extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
     final sideSpacing = isSmallScreen ? 8.0 : 16.0;
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    final leftPadding = MediaQuery.of(context).viewPadding.left;
     final isDisabled = onPressed == null;
 
-    // Match bottom navigation exact positioning
+    // Match bottom navigation exact positioning with horizontal safe area
     // This creates a positioned widget at the bottom left, matching the nav bar Add button
     return Positioned(
-      left: sideSpacing,
+      left: leftPadding + sideSpacing,
       bottom: bottomPadding +
           8.0 +
           (isSmallScreen
@@ -147,11 +148,12 @@ class StandardizedSkipRepButton extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
     final sideSpacing = isSmallScreen ? 8.0 : 16.0;
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    final rightPadding = MediaQuery.of(context).viewPadding.right;
     final isDisabled = onPressed == null;
 
-    // Mirror the StandardizedBackButton positioning on the right side
+    // Mirror the StandardizedBackButton positioning on the right side with horizontal safe area
     return Positioned(
-      right: sideSpacing,
+      right: rightPadding + sideSpacing,
       bottom: bottomPadding +
           8.0 +
           (isSmallScreen

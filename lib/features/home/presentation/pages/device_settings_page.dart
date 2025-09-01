@@ -88,14 +88,19 @@ class DeviceSettingsPage extends ConsumerWidget {
                       ],
                     ),
                     
-                    // Tab content
-                    const Expanded(
-                      child: TabBarView(
-                        children: [
-                          DeviceSettingsWidget(),
-                          TrainingTestWidget(),
-                          CalibrationWidget(),
-                        ],
+                    // Tab content with bottom padding for back button
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          bottom: ResponsiveUtils.responsiveSpacing(context, 80), // Space for back button
+                        ),
+                        child: const TabBarView(
+                          children: [
+                            DeviceSettingsWidget(),
+                            TrainingTestWidget(),
+                            CalibrationWidget(),
+                          ],
+                        ),
                       ),
                     ),
                   ],
