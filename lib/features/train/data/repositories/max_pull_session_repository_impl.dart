@@ -331,6 +331,42 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getFilteredMaxPullSessions(
+    String userId, {
+    int limit = 20,
+    int offset = 0,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? sessionRating,
+    String? deviceId,
+  }) async {
+    try {
+      // Try local data source first for offline-first approach
+      final localResults = await localDataSource.getFilteredMaxPullSessions(
+        userId,
+        limit: limit,
+        offset: offset,
+        startDate: startDate,
+        endDate: endDate,
+        sessionRating: sessionRating,
+        deviceId: deviceId,
+      );
+      
+      // For pagination, we return the local results even if empty
+      // since we want to maintain pagination consistency
+      return Right(localResults.map((model) => model.toEntity()).toList());
+      
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get filtered max pull sessions. Please try again.',
+        'get_filtered_max_pull_sessions_failed',
+      ));
+    }
+  }
+
   /// Upsert max pull session locally to avoid conflicts when syncing from remote
   Future<void> _upsertMaxPullSessionLocally(MaxPullSessionModel session) async {
     try {

@@ -4,6 +4,7 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/domain/usecases/get_max_pull_sessions_usecase.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import 'session_filter_controller.dart';
 
 part 'paginated_sessions_controller.freezed.dart';
 part 'paginated_sessions_controller.g.dart';
@@ -36,8 +37,24 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
     
     try {
       final useCase = ref.read(getMaxPullSessionsUsecaseProvider);
+      final filter = ref.read(sessionFilterControllerProvider);
+      
       final result = await useCase.call(
-        GetMaxPullSessionsParams.paginated(user.id, limit: state.pageSize, offset: 0),
+        filter.hasActiveFilters
+            ? GetMaxPullSessionsParams.filtered(
+                user.id,
+                limit: state.pageSize,
+                offset: 0,
+                startDate: filter.startDate,
+                endDate: filter.endDate,
+                sessionRating: filter.sessionRating,
+                deviceId: filter.deviceId,
+              )
+            : GetMaxPullSessionsParams.paginated(
+                user.id,
+                limit: state.pageSize,
+                offset: 0,
+              ),
       );
       
       result.fold(
@@ -76,8 +93,24 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
       final offset = nextPage * state.pageSize;
       
       final useCase = ref.read(getMaxPullSessionsUsecaseProvider);
+      final filter = ref.read(sessionFilterControllerProvider);
+      
       final result = await useCase.call(
-        GetMaxPullSessionsParams.paginated(user.id, limit: state.pageSize, offset: offset),
+        filter.hasActiveFilters
+            ? GetMaxPullSessionsParams.filtered(
+                user.id,
+                limit: state.pageSize,
+                offset: offset,
+                startDate: filter.startDate,
+                endDate: filter.endDate,
+                sessionRating: filter.sessionRating,
+                deviceId: filter.deviceId,
+              )
+            : GetMaxPullSessionsParams.paginated(
+                user.id,
+                limit: state.pageSize,
+                offset: offset,
+              ),
       );
       
       result.fold(

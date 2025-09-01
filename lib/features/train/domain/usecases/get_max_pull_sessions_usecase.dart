@@ -40,6 +40,17 @@ class GetMaxPullSessionsUseCase {
           params.startDate!,
           params.endDate!,
         );
+      
+      case GetMaxPullSessionsType.filtered:
+        return await repository.getFilteredMaxPullSessions(
+          params.userId,
+          limit: params.limit ?? 20,
+          offset: params.offset ?? 0,
+          startDate: params.startDate,
+          endDate: params.endDate,
+          sessionRating: params.sessionRating,
+          deviceId: params.deviceId,
+        );
     }
   }
 }
@@ -59,6 +70,7 @@ enum GetMaxPullSessionsType {
   recent,
   paginated,
   byDateRange,
+  filtered,
 }
 
 class GetMaxPullSessionsParams {
@@ -68,6 +80,8 @@ class GetMaxPullSessionsParams {
   final int? offset; // For pagination
   final DateTime? startDate; // For date range queries
   final DateTime? endDate; // For date range queries
+  final String? sessionRating; // For rating filter
+  final String? deviceId; // For device filter
 
   GetMaxPullSessionsParams({
     required this.userId,
@@ -76,6 +90,8 @@ class GetMaxPullSessionsParams {
     this.offset,
     this.startDate,
     this.endDate,
+    this.sessionRating,
+    this.deviceId,
   });
 
   // Convenience factory constructors
@@ -84,18 +100,24 @@ class GetMaxPullSessionsParams {
         limit = null,
         offset = null,
         startDate = null,
-        endDate = null;
+        endDate = null,
+        sessionRating = null,
+        deviceId = null;
 
   GetMaxPullSessionsParams.recent(this.userId, {this.limit = 10})
       : type = GetMaxPullSessionsType.recent,
         offset = null,
         startDate = null,
-        endDate = null;
+        endDate = null,
+        sessionRating = null,
+        deviceId = null;
 
   GetMaxPullSessionsParams.paginated(this.userId, {this.limit = 20, this.offset = 0})
       : type = GetMaxPullSessionsType.paginated,
         startDate = null,
-        endDate = null;
+        endDate = null,
+        sessionRating = null,
+        deviceId = null;
 
   GetMaxPullSessionsParams.byDateRange(
     this.userId,
@@ -103,5 +125,17 @@ class GetMaxPullSessionsParams {
     this.endDate,
   )   : type = GetMaxPullSessionsType.byDateRange,
         limit = null,
-        offset = null;
+        offset = null,
+        sessionRating = null,
+        deviceId = null;
+
+  GetMaxPullSessionsParams.filtered(
+    this.userId, {
+    this.limit = 20,
+    this.offset = 0,
+    this.startDate,
+    this.endDate,
+    this.sessionRating,
+    this.deviceId,
+  }) : type = GetMaxPullSessionsType.filtered;
 }

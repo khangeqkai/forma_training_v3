@@ -29,6 +29,17 @@ abstract class MaxPullSessionLocalDataSource {
     DateTime startDate,
     DateTime endDate,
   );
+  
+  // Comprehensive filtering method
+  Future<List<MaxPullSessionModel>> getFilteredMaxPullSessions(
+    String userId, {
+    int limit = 20,
+    int offset = 0,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? sessionRating,
+    String? deviceId,
+  });
 }
 
 class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource {
@@ -320,6 +331,55 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       return await TemporalBlobStorageService.prepareForStorage(temporalDataBlob as Uint8List);
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<List<MaxPullSessionModel>> getFilteredMaxPullSessions(
+    String userId, {
+    int limit = 20,
+    int offset = 0,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? sessionRating,
+    String? deviceId,
+  }) async {
+    try {
+      // Build the dynamic query with conditions
+      var query = 'SELECT * FROM $maxPullSessionsTable WHERE user_id = ?';
+      final parameters = <dynamic>[userId];
+
+      // Add date range filter
+      if (startDate != null) {
+        query += ' AND created_at >= ?';
+        parameters.add(startDate.toIso8601String());
+      }
+      if (endDate != null) {
+        query += ' AND created_at <= ?';
+        parameters.add(endDate.toIso8601String());
+      }
+
+      // Add session rating filter
+      if (sessionRating != null) {
+        query += ' AND session_rating = ?';
+        parameters.add(sessionRating);
+      }
+
+      // Add device filter
+      if (deviceId != null) {
+        query += ' AND device_id = ?';
+        parameters.add(deviceId);
+      }
+
+      // Add ordering, limit and offset
+      query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
+      parameters.addAll([limit, offset]);
+
+      final results = await db.execute(query, parameters);
+      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw const DatabaseFailure('Failed to get filtered max pull sessions',
+          'get_filtered_max_pull_sessions_failed');
     }
   }
 

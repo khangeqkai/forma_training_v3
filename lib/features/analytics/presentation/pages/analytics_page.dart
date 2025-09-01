@@ -10,6 +10,8 @@ import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/domain/usecases/delete_max_pull_session_usecase.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import '../controllers/paginated_sessions_controller.dart';
+import '../controllers/session_filter_controller.dart';
+import '../widgets/session_filter_dialog.dart';
 import 'temporal_data_chart_page.dart';
 
 class AnalyticsPage extends ConsumerStatefulWidget {
@@ -66,7 +68,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
             children: [
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
 
-              // Header section with title and pair device button
+              // Header section with title, filter button, and pair device button
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -84,6 +86,9 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
                   ),
 
                   SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                  // Filter button
+                  _buildFilterButton(context),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                   // Pair Device button
                   const PairDeviceButton(),
                 ],
@@ -674,6 +679,92 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     }
     
     return displayText;
+  }
+
+  Widget _buildFilterButton(BuildContext context) {
+    final filter = ref.watch(sessionFilterControllerProvider);
+    final hasActiveFilters = filter.hasActiveFilters;
+    final activeFilterCount = filter.activeFilterCount;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: hasActiveFilters 
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+            ),
+            border: Border.all(
+              color: hasActiveFilters 
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
+                  : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _showFilterDialog(context),
+              borderRadius: BorderRadius.circular(
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                ),
+                child: Icon(
+                  Icons.filter_list,
+                  size: ResponsiveUtils.responsiveIconSize(context, 24),
+                  color: hasActiveFilters 
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+          ),
+        ),
+        
+        // Active filter count badge
+        if (hasActiveFilters && activeFilterCount > 0)
+          Positioned(
+            right: -4,
+            top: -4,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.surface,
+                  width: 2,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  activeFilterCount.toString(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _showFilterDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => const SessionFilterDialog(),
+    );
   }
 
   Color _parseDeviceColor(String colorHex) {

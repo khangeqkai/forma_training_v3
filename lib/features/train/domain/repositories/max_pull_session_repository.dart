@@ -64,4 +64,15 @@ abstract class MaxPullSessionRepository {
     DateTime startDate,
     DateTime endDate,
   );
+
+  /// Get filtered and paginated max pull sessions
+  Future<Either<Failure, List<MaxPullSessionEntity>>> getFilteredMaxPullSessions(
+    String userId, {
+    int limit = 20,
+    int offset = 0,
+    DateTime? startDate,
+    DateTime? endDate,
+    String? sessionRating,
+    String? deviceId,
+  });
 }
