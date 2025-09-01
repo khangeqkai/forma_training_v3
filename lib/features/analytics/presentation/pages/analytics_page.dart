@@ -236,22 +236,6 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
                   ),
                   child: Row(
                     children: [
-                      // Device icon
-                      SizedBox(
-                        width: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-                        height: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-                        child: Icon(
-                          Icons.fitness_center,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-                        ),
-                      ),
-
-                      SizedBox(
-                          width: ResponsiveUtils.isMobile(context)
-                              ? AppSpacing.md
-                              : AppSpacing.lg),
-
                       // Session details
                       Expanded(
                         child: Column(
