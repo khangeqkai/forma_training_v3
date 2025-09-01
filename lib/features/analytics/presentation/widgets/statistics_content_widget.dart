@@ -129,7 +129,7 @@ class StatisticsContentWidget extends ConsumerWidget {
     ClimbingMetricsEntity? climbingMetrics,
   ) {
     return SizedBox(
-      height: 300,
+      height: 340, // Increased height to accommodate legend
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
             ResponsiveUtils.responsiveBorderRadius(
@@ -162,90 +162,132 @@ class StatisticsContentWidget extends ConsumerWidget {
                   final expectedStrength = expectedStrengthSnapshot.data;
                   final maxY = _calculateMaxY(maxLeft, maxRight, expectedStrength);
                   
-                  return BarChart(
-                    BarChartData(
-                      alignment: BarChartAlignment.spaceEvenly,
-                      maxY: maxY,
-                      groupsSpace: 100,
-                      backgroundColor: Colors.transparent,
-                      gridData: const FlGridData(show: false),
-                      // Add horizontal reference line if expected strength available
-                      extraLinesData: expectedStrength != null ? ExtraLinesData(
-                        horizontalLines: [
-                          HorizontalLine(
-                            y: expectedStrength,
-                            color: Colors.white.withValues(alpha: 0.8),
-                            strokeWidth: 2,
-                            dashArray: [5, 5], // Dashed line
-                            label: HorizontalLineLabel(
+                  return Column(
+                    children: [
+                      // Bar Chart
+                      Expanded(
+                        child: BarChart(
+                          BarChartData(
+                            alignment: BarChartAlignment.spaceEvenly,
+                            maxY: maxY,
+                            groupsSpace: 100,
+                            backgroundColor: Colors.transparent,
+                            gridData: const FlGridData(show: false),
+                            // Add horizontal reference line if expected strength available
+                            extraLinesData: expectedStrength != null ? ExtraLinesData(
+                              horizontalLines: [
+                                HorizontalLine(
+                                  y: expectedStrength,
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  strokeWidth: 2,
+                                  dashArray: [5, 5], // Dashed line
+                                  label: HorizontalLineLabel(
+                                    show: true,
+                                    alignment: Alignment.topRight,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                    labelResolver: (line) => '${expectedStrength.toStringAsFixed(1)}kg',
+                                  ),
+                                ),
+                              ],
+                            ) : null,
+                            borderData: FlBorderData(
                               show: true,
-                              alignment: Alignment.topRight,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
+                              border: const Border(
+                                left: BorderSide.none,
+                                bottom: BorderSide(color: Colors.white, width: 1),
+                                top: BorderSide.none,
+                                right: BorderSide.none,
                               ),
-                              labelResolver: (line) => '${expectedStrength.toStringAsFixed(1)}kg',
+                            ),
+                            titlesData: FlTitlesData(
+                              leftTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false),
+                              ),
+                              bottomTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  reservedSize: 30,
+                                  getTitlesWidget: (value, meta) {
+                                    String text = '';
+                                    if (value == 0 && maxLeft > 0) {
+                                      text = 'Left Hand';
+                                    }
+                                    if (value == 1 && maxRight > 0) {
+                                      text = 'Right Hand';
+                                    }
+                                    return Text(
+                                      text,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Colors.white,
+                                          ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              rightTitles: const AxisTitles(
+                                  sideTitles: SideTitles(showTitles: false)),
+                              topTitles: const AxisTitles(
+                                  sideTitles: SideTitles(showTitles: false)),
+                            ),
+                            barGroups: _createBarGroups(maxLeft, maxRight),
+                            barTouchData: BarTouchData(
+                              enabled: false,
+                              touchTooltipData: BarTouchTooltipData(
+                                getTooltipColor: (group) => Colors.transparent,
+                                tooltipBorder: BorderSide.none,
+                                tooltipRoundedRadius: 0,
+                                tooltipPadding: EdgeInsets.zero,
+                                getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                  return _buildTooltipWithComparison(rod.toY, expectedStrength);
+                                },
+                              ),
                             ),
                           ),
-                        ],
-                      ) : null,
-                      borderData: FlBorderData(
-                        show: true,
-                        border: const Border(
-                          left: BorderSide.none,
-                          bottom: BorderSide(color: Colors.white, width: 1),
-                          top: BorderSide.none,
-                          right: BorderSide.none,
                         ),
                       ),
-                      titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 30,
-                            getTitlesWidget: (value, meta) {
-                              String text = '';
-                              if (value == 0 && maxLeft > 0) {
-                                text = 'Left Hand';
-                              }
-                              if (value == 1 && maxRight > 0) {
-                                text = 'Right Hand';
-                              }
-                              return Text(
-                                text,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Colors.white,
-                                    ),
-                              );
-                            },
+                      
+                      // Legend at bottom of container
+                      if (expectedStrength != null) 
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                          ),
+                          child: Row(
+                            children: [
+                              // Dotted line indicator
+                              Container(
+                                width: 20,
+                                height: 2,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white70,
+                                ),
+                                child: CustomPaint(
+                                  painter: DottedLinePainter(),
+                                ),
+                              ),
+                              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                              
+                              // Legend text
+                              Expanded(
+                                child: Text(
+                                  'Expected power for your highest climbing grade',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Colors.white70,
+                                    fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                      ),
-                      barGroups: _createBarGroups(maxLeft, maxRight),
-                      barTouchData: BarTouchData(
-                        enabled: false,
-                        touchTooltipData: BarTouchTooltipData(
-                          getTooltipColor: (group) => Colors.transparent,
-                          tooltipBorder: BorderSide.none,
-                          tooltipRoundedRadius: 0,
-                          tooltipPadding: EdgeInsets.zero,
-                          getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                            return _buildTooltipWithComparison(rod.toY, expectedStrength);
-                          },
-                        ),
-                      ),
-                    ),
+                    ],
                   );
                 },
               ),
@@ -385,4 +427,30 @@ class StatisticsContentWidget extends ConsumerWidget {
     // Add 20% padding above the max value, minimum 10kg more
     return (actualMax * 1.2).clamp(actualMax + 10, double.infinity);
   }
+}
+
+class DottedLinePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white70
+      ..strokeWidth = 2;
+
+    const dashWidth = 3.0;
+    const dashSpace = 2.0;
+    double startX = 0;
+
+    while (startX < size.width) {
+      final endX = (startX + dashWidth).clamp(0.0, size.width);
+      canvas.drawLine(
+        Offset(startX, size.height / 2),
+        Offset(endX, size.height / 2),
+        paint,
+      );
+      startX += dashWidth + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }
