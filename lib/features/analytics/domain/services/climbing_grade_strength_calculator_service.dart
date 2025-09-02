@@ -1,5 +1,6 @@
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../../../train/domain/services/finger_strength_lookup_service.dart';
+import '../entities/expected_strength_result_entity.dart';
 
 class ClimbingGradeStrengthCalculatorService {
   final FingerStrengthLookupService _fingerStrengthLookupService;
@@ -8,13 +9,14 @@ class ClimbingGradeStrengthCalculatorService {
 
   /// Calculates the expected finger strength in kg based on the user's highest climbing grade and body weight
   /// Returns the higher of bouldering or sport climbing expected strength if user has both grades
-  Future<double?> calculateExpectedStrengthKg({
+  Future<ExpectedStrengthResultEntity?> calculateExpectedStrengthWithGrade({
     required ClimbingMetricsEntity climbingMetrics,
     required double bodyWeightKg,
   }) async {
     try {
       double? boulderingExpectedKg;
       double? sportExpectedKg;
+
 
       // Calculate bouldering expected strength if user has bouldering grade
       if (climbingMetrics.hasBoulderingGrade) {
@@ -32,13 +34,40 @@ class ClimbingGradeStrengthCalculatorService {
         );
       }
 
-      // Return the higher of the two expected strengths, or null if neither available
+      // Return dual grades with smart separation logic
       if (boulderingExpectedKg != null && sportExpectedKg != null) {
-        return boulderingExpectedKg > sportExpectedKg ? boulderingExpectedKg : sportExpectedKg;
+        // Always put the higher strength as primary, lower as secondary
+        if (boulderingExpectedKg > sportExpectedKg) {
+          return ExpectedStrengthResultEntity(
+            strengthKg: boulderingExpectedKg,
+            grade: climbingMetrics.boulderingGrade!,
+            gradeType: 'bouldering',
+            secondaryStrengthKg: sportExpectedKg,
+            secondaryGrade: climbingMetrics.sportClimbingGrade!,
+            secondaryGradeType: 'sport',
+          );
+        } else {
+          return ExpectedStrengthResultEntity(
+            strengthKg: sportExpectedKg,
+            grade: climbingMetrics.sportClimbingGrade!,
+            gradeType: 'sport',
+            secondaryStrengthKg: boulderingExpectedKg,
+            secondaryGrade: climbingMetrics.boulderingGrade!,
+            secondaryGradeType: 'bouldering',
+          );
+        }
       } else if (boulderingExpectedKg != null) {
-        return boulderingExpectedKg;
+        return ExpectedStrengthResultEntity(
+          strengthKg: boulderingExpectedKg,
+          grade: climbingMetrics.boulderingGrade!,
+          gradeType: 'bouldering',
+        );
       } else if (sportExpectedKg != null) {
-        return sportExpectedKg;
+        return ExpectedStrengthResultEntity(
+          strengthKg: sportExpectedKg,
+          grade: climbingMetrics.sportClimbingGrade!,
+          gradeType: 'sport',
+        );
       } else {
         return null;
       }
@@ -47,20 +76,36 @@ class ClimbingGradeStrengthCalculatorService {
     }
   }
 
+  /// Calculates the expected finger strength in kg based on the user's highest climbing grade and body weight
+  /// Returns the higher of bouldering or sport climbing expected strength if user has both grades
+  /// Legacy method for backward compatibility
+  Future<double?> calculateExpectedStrengthKg({
+    required ClimbingMetricsEntity climbingMetrics,
+    required double bodyWeightKg,
+  }) async {
+    final result = await calculateExpectedStrengthWithGrade(
+      climbingMetrics: climbingMetrics,
+      bodyWeightKg: bodyWeightKg,
+    );
+    return result?.strengthKg;
+  }
+
   Future<double?> _calculateBoulderingExpectedStrength({
     required ClimbingMetricsEntity climbingMetrics,
     required double bodyWeightKg,
   }) async {
     try {
       final strengthByScale = await _fingerStrengthLookupService.loadBoulderingStrengthData();
-      final vScaleData = strengthByScale['V-scale'];
-      if (vScaleData == null) {
+      
+      // Use the user's selected bouldering scale, not hardcoded V-scale
+      final scaleData = strengthByScale[climbingMetrics.boulderingScale];
+      if (scaleData == null) {
         return null;
       }
 
-      // Get the realistic benchmark percentage for the user's V-grade
-      final userVGrade = climbingMetrics.boulderingGrade;
-      final expectedPercentBodyweight = vScaleData[userVGrade];
+      // Get the realistic benchmark percentage for the user's bouldering grade
+      final userBoulderingGrade = climbingMetrics.boulderingGrade;
+      final expectedPercentBodyweight = scaleData[userBoulderingGrade];
 
       if (expectedPercentBodyweight == null) {
         return null;

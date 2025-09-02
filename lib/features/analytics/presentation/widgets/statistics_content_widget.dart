@@ -8,7 +8,9 @@ import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
+import '../../../profile/domain/entities/user_profile_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
+import '../../domain/entities/expected_strength_result_entity.dart';
 import '../providers/temporal_data_providers.dart';
 import 'hand_difference_bar_widget.dart';
 
@@ -196,11 +198,11 @@ class StatisticsContentWidget extends ConsumerWidget {
             child: Padding(
               padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
                   context, AppSpacing.md)),
-              child: FutureBuilder<double?>(
+              child: FutureBuilder<ExpectedStrengthResultEntity?>(
                 future: _calculateExpectedStrength(ref, climbingMetrics),
                 builder: (context, expectedStrengthSnapshot) {
-                  final expectedStrength = expectedStrengthSnapshot.data;
-                  final maxY = _calculateMaxY(maxLeft, maxRight, expectedStrength);
+                  final expectedStrengthResult = expectedStrengthSnapshot.data;
+                  final maxY = _calculateMaxYWithDualGrades(maxLeft, maxRight, expectedStrengthResult);
                   
                   return Column(
                     children: [
@@ -213,26 +215,9 @@ class StatisticsContentWidget extends ConsumerWidget {
                             groupsSpace: 100,
                             backgroundColor: Colors.transparent,
                             gridData: const FlGridData(show: false),
-                            // Add horizontal reference line if expected strength available
-                            extraLinesData: expectedStrength != null ? ExtraLinesData(
-                              horizontalLines: [
-                                HorizontalLine(
-                                  y: expectedStrength,
-                                  color: Colors.white.withValues(alpha: 0.8),
-                                  strokeWidth: 2,
-                                  dashArray: [5, 5], // Dashed line
-                                  label: HorizontalLineLabel(
-                                    show: true,
-                                    alignment: Alignment.topRight,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12,
-                                    ),
-                                    labelResolver: (line) => '${expectedStrength.toStringAsFixed(1)}kg',
-                                  ),
-                                ),
-                              ],
+                            // Add horizontal reference line(s) if expected strength available
+                            extraLinesData: expectedStrengthResult != null ? ExtraLinesData(
+                              horizontalLines: _buildExpectedStrengthLines(expectedStrengthResult),
                             ) : null,
                             borderData: FlBorderData(
                               show: true,
@@ -285,7 +270,7 @@ class StatisticsContentWidget extends ConsumerWidget {
                                 tooltipRoundedRadius: 0,
                                 tooltipPadding: EdgeInsets.zero,
                                 getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                                  return _buildTooltipWithComparison(rod.toY, expectedStrength);
+                                  return _buildTooltipWithComparison(rod.toY, expectedStrengthResult?.strengthKg);
                                 },
                               ),
                             ),
@@ -294,7 +279,7 @@ class StatisticsContentWidget extends ConsumerWidget {
                       ),
                       
                       // Legend at bottom of container
-                      if (expectedStrength != null) 
+                      if (expectedStrengthResult != null) 
                         Padding(
                           padding: EdgeInsets.only(
                             top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -317,7 +302,7 @@ class StatisticsContentWidget extends ConsumerWidget {
                               // Legend text
                               Expanded(
                                 child: Text(
-                                  'Expected power for your highest climbing grade',
+                                  'Power for your climbing grades based on your bodyweight',
                                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Colors.white70,
                                     fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
@@ -338,11 +323,12 @@ class StatisticsContentWidget extends ConsumerWidget {
     );
   }
 
-  Future<double?> _calculateExpectedStrength(
+  Future<ExpectedStrengthResultEntity?> _calculateExpectedStrength(
     WidgetRef ref,
     ClimbingMetricsEntity? climbingMetrics,
   ) async {
-    if (climbingMetrics == null || !climbingMetrics.hasAnyClimbingGrade) {
+    // Use session's grade snapshot instead of live climbing metrics
+    if (!session.hasClimbingGradeData) {
       return null;
     }
 
@@ -352,14 +338,29 @@ class StatisticsContentWidget extends ConsumerWidget {
       return null;
     }
 
+    // Create a temporary climbing metrics entity from session snapshot
+    final sessionGradeSnapshot = ClimbingMetricsEntity(
+      id: 'session_snapshot', // temporary ID
+      userId: session.userId,
+      gender: climbingMetrics?.gender ?? const Gender.other(), // fallback to current user's gender
+      weightKg: bodyWeightKg,
+      heightCm: climbingMetrics?.heightCm ?? 170.0, // fallback height (not used in strength calc)
+      boulderingScale: session.boulderingScale,
+      boulderingGrade: session.boulderingGrade,
+      sportClimbingScale: session.sportClimbingScale,
+      sportClimbingGrade: session.sportClimbingGrade,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+    );
+
     try {
       final calculatorService = ref.read(climbingGradeStrengthCalculatorServiceProvider);
-      final result = await calculatorService.calculateExpectedStrengthKg(
-        climbingMetrics: climbingMetrics,
+      final result = await calculatorService.calculateExpectedStrengthWithGrade(
+        climbingMetrics: sessionGradeSnapshot,
         bodyWeightKg: bodyWeightKg,
       );
 
-      return result; // Service now returns double? directly
+      return result; // Service now returns ExpectedStrengthResultEntity? directly
     } catch (e) {
       return null; // Return null if any error occurs
     }
@@ -452,12 +453,131 @@ class StatisticsContentWidget extends ConsumerWidget {
     );
   }
 
-  double _calculateMaxY(double maxLeft, double maxRight, double? expectedStrength) {
+  List<HorizontalLine> _buildExpectedStrengthLines(ExpectedStrengthResultEntity result) {
+    final lines = <HorizontalLine>[];
+    
+    
+    if (result.shouldDisplayAsSingleLine) {
+      // Single line with combined grade display
+      lines.addAll([
+        // Main dashed line
+        HorizontalLine(
+          y: result.strengthKg,
+          color: Colors.white.withValues(alpha: 0.8),
+          strokeWidth: 2,
+          dashArray: [5, 5],
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topRight,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            labelResolver: (line) => '${result.strengthKg.toStringAsFixed(1)}kg',
+          ),
+        ),
+        // Grade label on left
+        HorizontalLine(
+          y: result.strengthKg,
+          color: Colors.transparent,
+          strokeWidth: 0,
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topLeft,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            labelResolver: (line) => result.combinedGradeDisplay,
+          ),
+        ),
+      ]);
+    } else {
+      // Two separate lines for dual grades (>5kg apart)
+      lines.addAll([
+        // Primary (higher) strength line
+        HorizontalLine(
+          y: result.strengthKg,
+          color: Colors.white.withValues(alpha: 0.8),
+          strokeWidth: 2,
+          dashArray: [5, 5],
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topRight,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            labelResolver: (line) => '${result.strengthKg.toStringAsFixed(1)}kg',
+          ),
+        ),
+        // Primary grade label
+        HorizontalLine(
+          y: result.strengthKg,
+          color: Colors.transparent,
+          strokeWidth: 0,
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topLeft,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            labelResolver: (line) => result.grade,
+          ),
+        ),
+        // Secondary (lower) strength line
+        HorizontalLine(
+          y: result.secondaryStrengthKg!,
+          color: Colors.white.withValues(alpha: 0.6), // Slightly more transparent
+          strokeWidth: 1.5,
+          dashArray: [3, 3], // Shorter dashes
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topRight,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontWeight: FontWeight.w500,
+              fontSize: 11,
+            ),
+            labelResolver: (line) => '${result.secondaryStrengthKg!.toStringAsFixed(1)}kg',
+          ),
+        ),
+        // Secondary grade label
+        HorizontalLine(
+          y: result.secondaryStrengthKg!,
+          color: Colors.transparent,
+          strokeWidth: 0,
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topLeft,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontWeight: FontWeight.w500,
+              fontSize: 11,
+            ),
+            labelResolver: (line) => result.secondaryGrade!,
+          ),
+        ),
+      ]);
+    }
+    
+    return lines;
+  }
+
+  double _calculateMaxYWithDualGrades(double maxLeft, double maxRight, ExpectedStrengthResultEntity? result) {
     final values = [maxLeft, maxRight];
     
-    // Include expected strength in max calculation if available
-    if (expectedStrength != null) {
-      values.add(expectedStrength);
+    // Include both expected strength values if available
+    if (result != null) {
+      values.add(result.strengthKg);
+      if (result.secondaryStrengthKg != null) {
+        values.add(result.secondaryStrengthKg!);
+      }
     }
     
     final actualMax = values.reduce((a, b) => a > b ? a : b);
