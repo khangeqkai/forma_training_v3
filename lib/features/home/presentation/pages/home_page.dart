@@ -9,6 +9,7 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../controllers/best_max_pull_controller.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
+import '../widgets/seven_day_effort_chart_widget.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -83,31 +84,55 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+        child: Column(
+          children: [
+            // Fixed top section (Header + Calendar)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
 
-              // Header section with welcome and pair device button
-              _buildHeaderSection(context),
+                  // Header section with welcome and pair device button
+                  _buildHeaderSection(context),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-              // Calendar section
-              _buildCalendarSection(context),
+                  // Calendar section
+                  _buildCalendarSection(context),
+                ],
+              ),
+            ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            // Scrollable content section
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-              // Best max pull widgets
-              _buildBestMaxPullSection(context),
+                    // Best max pull widgets
+                    _buildBestMaxPullSection(context),
 
-              const Spacer(),
-            ],
-          ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+                    // 7-day effort chart
+                    _buildSevenDayEffortSection(context),
+
+                    // Bottom padding for comfortable scrolling
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -411,6 +436,17 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           }
         }
       },
+    );
+  }
+
+  Widget _buildSevenDayEffortSection(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      ),
+      child: SevenDayEffortChartWidget(
+        selectedDate: _selectedDay,
+      ),
     );
   }
 
