@@ -251,64 +251,71 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
         outsideDaysVisible: false,
         weekendTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.normal,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.normal,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
         holidayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.normal,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.normal,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
         defaultTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.normal,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.normal,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
         selectedTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.secondaryContainer,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.secondaryContainer,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
         todayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
-        selectedDecoration: BoxDecoration(
-          color: Theme.of(context)
-              .colorScheme
-              .secondaryContainer
-              .withValues(alpha: 0.2),
-          shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            width: 1,
-          ),
-        ),
-        todayDecoration: BoxDecoration(
+        selectedDecoration: const BoxDecoration(
           color: Colors.transparent,
           shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-            width: 1,
-          ),
+        ),
+        todayDecoration: const BoxDecoration(
+          color: Colors.transparent,
+          shape: BoxShape.rectangle,
         ),
         defaultDecoration: const BoxDecoration(
           color: Colors.transparent,
@@ -352,22 +359,26 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
         weekdayStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
-                  fontSize: AppFontSizes.xs,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: AppFontSizes.xs,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
         weekendStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w500,
-                  fontSize: AppFontSizes.xs,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ) ??
             TextStyle(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: AppFontSizes.xs,
+              fontSize: 12,
+              fontFamily: 'Poppins',
             ),
       ),
       onDaySelected: (selectedDay, focusedDay) {
