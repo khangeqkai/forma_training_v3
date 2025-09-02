@@ -27,7 +27,7 @@ final effortStatsCalculationServiceProvider =
 typedef EffortStatsCalculationServiceRef
     = AutoDisposeProviderRef<EffortStatsCalculationService>;
 String _$getSevenDayEffortDataUseCaseHash() =>
-    r'8d194c10490cc3f125921b64881a547de51e65e9';
+    r'e29cef49b22add8365343f5bd836162ca516a664';
 
 /// See also [getSevenDayEffortDataUseCase].
 @ProviderFor(getSevenDayEffortDataUseCase)

@@ -55,7 +55,7 @@ class SevenDayEffortController extends _$SevenDayEffortController {
     );
 
     final result = await _useCase.call(
-      userId: currentUser!.id!,
+      userId: currentUser!.id,
       endDate: endDate,
     );
 
