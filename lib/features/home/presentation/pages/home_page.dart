@@ -88,7 +88,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
               // Header section with welcome and pair device button
               _buildHeaderSection(context),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
               // Calendar section
               _buildCalendarSection(context),
@@ -186,16 +186,9 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
 
 
   Widget _buildCalendarSection(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-          width: 1,
-        ),
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       child: _calendarError
           ? _buildCalendarErrorState(context)
