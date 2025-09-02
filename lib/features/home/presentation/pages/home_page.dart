@@ -7,6 +7,8 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../controllers/best_max_pull_controller.dart';
+import '../widgets/best_max_pull_widgets_row.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -29,9 +31,10 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     _selectedDay = today;
     WidgetsBinding.instance.addObserver(this);
     
-    // Initial battery refresh
+    // Initial battery refresh and load best max pull data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshBatteryIfConnected();
+      _loadBestMaxPullData();
     });
   }
 
@@ -54,6 +57,10 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     if (deviceState.connectedDevices.isNotEmpty) {
       ref.read(deviceControllerProvider.notifier).refreshBatteryLevels();
     }
+  }
+
+  void _loadBestMaxPullData() {
+    ref.read(bestMaxPullControllerProvider.notifier).loadBestStats(upToDate: _selectedDay);
   }
 
   void _resetCalendar() {
@@ -92,6 +99,11 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
 
               // Calendar section
               _buildCalendarSection(context),
+
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+              // Best max pull widgets
+              _buildBestMaxPullSection(context),
 
               const Spacer(),
             ],
@@ -381,6 +393,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
               _selectedDay = selectedDay;
               _focusedDay = focusedDay;
             });
+            // Reload best max pull data for new selected date
+            _loadBestMaxPullData();
           } catch (e) {
             _handleCalendarError();
           }
@@ -397,6 +411,17 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           }
         }
       },
+    );
+  }
+
+  Widget _buildBestMaxPullSection(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      ),
+      child: BestMaxPullWidgetsRow(
+        selectedDate: _selectedDay,
+      ),
     );
   }
 
