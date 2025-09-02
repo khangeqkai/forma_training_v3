@@ -26,6 +26,9 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
     
+    // Add tab change listener to ensure data is loaded when switching to benchmark tab
+    _tabController.addListener(_onTabChanged);
+    
     // Load initial sessions when page is created
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(paginatedSessionsControllerProvider.notifier).loadInitialSessions();
@@ -34,6 +37,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
 
   @override
   void dispose() {
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
@@ -44,6 +48,17 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage>
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
       // Load more when user scrolls to within 200px of the bottom
       ref.read(paginatedSessionsControllerProvider.notifier).loadMoreSessions();
+    }
+  }
+
+  void _onTabChanged() {
+    // When switching to benchmark tab (index 0), ensure sessions are loaded
+    if (_tabController.index == 0) {
+      final currentState = ref.read(paginatedSessionsControllerProvider);
+      // If there are no sessions and not currently loading, reload them
+      if (currentState.sessions.isEmpty && !currentState.isLoading) {
+        ref.read(paginatedSessionsControllerProvider.notifier).loadInitialSessions();
+      }
     }
   }
 
