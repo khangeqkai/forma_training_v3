@@ -103,9 +103,22 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
         return {};
       }
       try {
-        return json.decode(jsonString) as Map<String, dynamic>;
+        var decoded = json.decode(jsonString);
+        
+        // Handle double-encoded JSON (JSON string containing JSON string)
+        if (decoded is String) {
+          decoded = json.decode(decoded);
+        }
+        
+        if (decoded is Map<String, dynamic>) {
+          return decoded;
+        } else {
+          throw Exception('$fieldName is not a valid JSON object: ${decoded.runtimeType}');
+        }
       } catch (e) {
-        throw Exception('Invalid JSON in $fieldName: $e');
+        // For effort calculation purposes, JSON parsing errors shouldn't block the entire session
+        // Return empty map to allow other fields to be used
+        return {};
       }
     }
 

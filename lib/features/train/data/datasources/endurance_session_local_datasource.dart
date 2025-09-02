@@ -160,7 +160,19 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
   @override
   Future<List<EnduranceSessionModel>> getEnduranceSessionsByDateRange(
       String userId, DateTime startDate, DateTime endDate) async {
-    throw const DatabaseFailure('EnduranceSession datasource not implemented yet', 'not_implemented');
+    try {
+      final results = await db.execute('''
+        SELECT * FROM $enduranceSessionsTable 
+        WHERE user_id = ? AND created_at >= ? AND created_at <= ? 
+        ORDER BY created_at DESC
+      ''', [userId, startDate.toIso8601String(), endDate.toIso8601String()]);
+
+      return results.map((row) => EnduranceSessionModelX.fromRow(row)).toList();
+    } catch (e) {
+      throw DatabaseFailure(
+          'Failed to get endurance sessions by date range: ${e.toString()}',
+          'get_endurance_sessions_by_date_range_failed');
+    }
   }
 
   @override
