@@ -45,6 +45,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
 
         // If no specific session found or no sessionId provided, auto-select
         if (sessionToSelect == null && sessions.isNotEmpty) {
+          // Prefer sessions with temporal data, but fallback to any session
           final sessionsWithData =
               sessions.where((s) => s.temporalDataBlob != null);
           sessionToSelect = sessionsWithData.isNotEmpty
@@ -64,8 +65,11 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
   Widget build(BuildContext context) {
     final sessionsAsync = ref.watch(maxPullSessionsProvider);
 
+    // Determine number of tabs based on whether selected session has temporal data
+    final tabCount = (selectedSession?.temporalDataBlob != null) ? 2 : 1;
+
     return DefaultTabController(
-      length: 2,
+      length: tabCount,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Container(
@@ -141,11 +145,12 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                           height: ResponsiveUtils.responsiveSpacing(
                               context, AppSpacing.md)),
 
-                      // Tab Bar
+                      // Tab Bar - conditionally show Chart tab
                       TabBar(
-                        tabs: const [
-                          Tab(text: 'General Statistics'),
-                          Tab(text: 'Chart'),
+                        tabs: [
+                          const Tab(text: 'General Statistics'),
+                          if (selectedSession?.temporalDataBlob != null)
+                            const Tab(text: 'Chart'),
                         ],
                         labelColor: Theme.of(context).colorScheme.primary,
                         unselectedLabelColor: Theme.of(context)
@@ -175,7 +180,8 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                           data: (sessions) => TabBarView(
                             children: [
                               _buildGeneralStatistics(context, sessions),
-                              _buildChartTab(context, sessions),
+                              if (selectedSession?.temporalDataBlob != null)
+                                _buildChartTab(context, sessions),
                             ],
                           ),
                           loading: () =>
@@ -235,22 +241,19 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
 
   Widget _buildGeneralStatistics(
       BuildContext context, List<MaxPullSessionEntity> sessions) {
-    final sessionsWithData =
-        sessions.where((s) => s.temporalDataBlob != null).toList();
-
-    if (sessionsWithData.isEmpty) {
+    if (sessions.isEmpty) {
       return CommonUIBuilders.buildEmptyState(context);
     }
 
     // Auto-select session if not already selected
-    if (selectedSession == null && sessionsWithData.isNotEmpty) {
+    if (selectedSession == null && sessions.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           setState(() {
             selectedSession = widget.sessionId != null
-                ? sessionsWithData.firstWhere((s) => s.id == widget.sessionId,
-                    orElse: () => sessionsWithData.first)
-                : sessionsWithData.first;
+                ? sessions.firstWhere((s) => s.id == widget.sessionId,
+                    orElse: () => sessions.first)
+                : sessions.first;
           });
         }
       });
@@ -263,9 +266,9 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
     return Column(
       children: [
         // Session selector - only show if no specific session provided and multiple sessions exist
-        if (widget.sessionId == null && sessionsWithData.length > 1)
+        if (widget.sessionId == null && sessions.length > 1)
           SessionSelectorWidget(
-            sessions: sessionsWithData,
+            sessions: sessions,
             selectedSession: selectedSession,
             onSessionSelected: (session) {
               setState(() {
@@ -274,17 +277,14 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
             },
           ),
 
-        if (widget.sessionId == null && sessionsWithData.length > 1)
+        if (widget.sessionId == null && sessions.length > 1)
           SizedBox(
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-        // Statistics content
+        // Statistics content - show basic statistics even without temporal data
         Expanded(
-          child: selectedSession!.temporalDataBlob != null
-              ? StatisticsContentWidget(session: selectedSession!)
-              : const Center(
-                  child: Text('No temporal data available for statistics')),
+          child: StatisticsContentWidget(session: selectedSession!),
         ),
       ],
     );

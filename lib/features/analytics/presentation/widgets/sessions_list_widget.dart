@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/services/snackbar_service.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
 import '../pages/temporal_data_chart_page.dart';
@@ -150,20 +149,13 @@ class SessionsListWidget extends ConsumerWidget {
   }
 
   void _navigateToSessionDetail(BuildContext context, MaxPullSessionEntity session) {
-    // If session has temporal data, show the chart
-    if (session.temporalDataBlob != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => TemporalDataChartPage(sessionId: session.id),
-        ),
-      );
-    } else {
-      // Show session details without chart
-      SnackBarService.showInfo(
-        context,
-        'No chart data available for this session',
-      );
-    }
+    // Always navigate to the session detail page
+    // The page will handle whether to show chart tab or not based on temporal data availability
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => TemporalDataChartPage(sessionId: session.id),
+      ),
+    );
   }
 
   void _showDeleteConfirmation(BuildContext context, MaxPullSessionEntity session) {

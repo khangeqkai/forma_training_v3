@@ -22,6 +22,11 @@ class StatisticsContentWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Check if session has temporal data
+    if (session.temporalDataBlob == null) {
+      return _buildBasicStatistics(context, ref);
+    }
+
     final blobHash = session.temporalDataBlob!.hashCode.toString();
     final temporalDataAsync = ref.watch(temporalDataProvider(blobHash));
 
@@ -51,6 +56,41 @@ class StatisticsContentWidget extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildBasicStatistics(BuildContext context, WidgetRef ref) {
+    // Use session's max pull values for consistent display
+    final maxLeft = session.maxPullLeft;
+    final maxRight = session.maxPullRight;
+
+    // Calculate safe area for bottom back button
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    final backButtonSpace =
+        bottomPadding + 8.0 + (isSmallScreen ? 45.0 : 50.0) + 16.0;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) + backButtonSpace,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Bar Chart - same design but with basic session data
+          _buildBarChart(context, ref, maxLeft, maxRight),
+
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+
+          // Hand Difference Bar - using max pull values
+          HandDifferenceBarWidget(maxLeft: maxLeft, maxRight: maxRight),
+        ],
+      ),
+    );
+  }
+
 
   Widget _buildStatisticsWithData(
     BuildContext context,
