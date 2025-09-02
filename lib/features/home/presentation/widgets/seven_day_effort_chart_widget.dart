@@ -32,6 +32,22 @@ class _SevenDayEffortChartWidgetState extends ConsumerState<SevenDayEffortChartW
     });
   }
 
+  /// Format effort values for y-axis labels (4 characters max, no units)
+  String _formatEffortValue(double value) {
+    if (value == 0) return '';
+    
+    if (value < 1000) {
+      // Show full value if under 1000 (e.g., 368)
+      return value.toInt().toString();
+    } else if (value < 10000) {
+      // Show with 1 decimal + k (e.g., 1.9k)
+      return '${(value / 1000).toStringAsFixed(1)}k';
+    } else {
+      // Show as integer + k (e.g., 12k)
+      return '${(value / 1000).toInt()}k';
+    }
+  }
+
   @override
   void didUpdateWidget(SevenDayEffortChartWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -191,8 +207,11 @@ class _SevenDayEffortChartWidgetState extends ConsumerState<SevenDayEffortChartW
               interval: maxY / 4,
               getTitlesWidget: (value, meta) {
                 if (value == 0) return const SizedBox.shrink();
+                final formattedValue = _formatEffortValue(value);
+                if (formattedValue.isEmpty) return const SizedBox.shrink();
+                
                 return Text(
-                  '${value.toInt()}${isMetric ? 'kg' : 'lbs'}',
+                  formattedValue,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                     fontSize: ResponsiveUtils.responsiveFontScale(context) * 10,
@@ -287,7 +306,7 @@ class _SevenDayEffortChartWidgetState extends ConsumerState<SevenDayEffortChartW
                 if (index < 0 || index >= stats.dailyEfforts.length) return null;
                 
                 final effort = stats.dailyEfforts[index];
-                final unit = isMetric ? 'kg' : 'lbs';
+                final unit = isMetric ? 'kg⋅s' : 'lbs⋅s';
                 
                 return LineTooltipItem(
                   '${effort.dayAbbreviation}\n${spot.y.toStringAsFixed(1)} $unit',
