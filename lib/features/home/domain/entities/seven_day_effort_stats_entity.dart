@@ -55,7 +55,9 @@ class DailyEffortDataPoint with _$DailyEffortDataPoint {
   const factory DailyEffortDataPoint({
     required DateTime date,
     required double totalEffort, // Combined left + right workload in kg
-    required int sessionCount,   // Number of max pull sessions on this day
+    required int sessionCount,   // Number of training sessions on this day
+    double? leftEffort,          // Optional left-hand effort breakdown
+    double? rightEffort,         // Optional right-hand effort breakdown
   }) = _DailyEffortDataPoint;
 
   const DailyEffortDataPoint._();

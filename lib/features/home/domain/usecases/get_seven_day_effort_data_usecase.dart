@@ -3,13 +3,16 @@ import '../../../../core/errors/failures.dart';
 import '../entities/seven_day_effort_stats_entity.dart';
 import '../services/effort_stats_calculation_service.dart';
 import '../../../train/domain/repositories/max_pull_session_repository.dart';
+import '../../../train/domain/repositories/endurance_session_repository.dart';
 
 class GetSevenDayEffortDataUseCase {
   final MaxPullSessionRepository _sessionRepository;
+  final EnduranceSessionRepository _enduranceRepository;
   final EffortStatsCalculationService _calculationService;
 
   GetSevenDayEffortDataUseCase(
     this._sessionRepository,
+    this._enduranceRepository,
     this._calculationService,
   );
 
@@ -39,28 +42,40 @@ class GetSevenDayEffortDataUseCase {
         999,
       );
       
-      // Get sessions within the 7-day window
-      final sessionsResult = await _sessionRepository.getMaxPullSessionsByDateRange(
+      // Get both max pull and endurance sessions within the 7-day window
+      final maxPullSessionsResult = await _sessionRepository.getMaxPullSessionsByDateRange(
+        userId,
+        startDate,
+        endOfDay,
+      );
+      
+      final enduranceSessionsResult = await _enduranceRepository.getEnduranceSessionsByDateRange(
         userId,
         startDate,
         endOfDay,
       );
 
-      return sessionsResult.fold(
+      return maxPullSessionsResult.fold(
         (failure) => Left(failure),
-        (sessions) {
-          try {
-            final stats = _calculationService.calculateSevenDayEffort(
-              sessions,
-              filterEndDate,
-            );
-            return Right(stats);
-          } catch (e) {
-            return Left(DatabaseFailure(
-              'Failed to calculate 7-day effort statistics: ${e.toString()}',
-              'calculation_error',
-            ));
-          }
+        (maxPullSessions) {
+          return enduranceSessionsResult.fold(
+            (failure) => Left(failure),
+            (enduranceSessions) {
+              try {
+                final stats = _calculationService.calculateSevenDayEffort(
+                  maxPullSessions,
+                  enduranceSessions,
+                  filterEndDate,
+                );
+                return Right(stats);
+              } catch (e) {
+                return Left(DatabaseFailure(
+                  'Failed to calculate 7-day effort statistics: ${e.toString()}',
+                  'calculation_error',
+                ));
+              }
+            },
+          );
         },
       );
     } catch (e) {

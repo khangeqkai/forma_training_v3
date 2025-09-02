@@ -234,7 +234,11 @@ mixin _$DailyEffortDataPoint {
   DateTime get date => throw _privateConstructorUsedError;
   double get totalEffort =>
       throw _privateConstructorUsedError; // Combined left + right workload in kg
-  int get sessionCount => throw _privateConstructorUsedError;
+  int get sessionCount =>
+      throw _privateConstructorUsedError; // Number of training sessions on this day
+  double? get leftEffort =>
+      throw _privateConstructorUsedError; // Optional left-hand effort breakdown
+  double? get rightEffort => throw _privateConstructorUsedError;
 
   /// Create a copy of DailyEffortDataPoint
   /// with the given fields replaced by the non-null parameter values.
@@ -249,7 +253,12 @@ abstract class $DailyEffortDataPointCopyWith<$Res> {
           $Res Function(DailyEffortDataPoint) then) =
       _$DailyEffortDataPointCopyWithImpl<$Res, DailyEffortDataPoint>;
   @useResult
-  $Res call({DateTime date, double totalEffort, int sessionCount});
+  $Res call(
+      {DateTime date,
+      double totalEffort,
+      int sessionCount,
+      double? leftEffort,
+      double? rightEffort});
 }
 
 /// @nodoc
@@ -271,6 +280,8 @@ class _$DailyEffortDataPointCopyWithImpl<$Res,
     Object? date = null,
     Object? totalEffort = null,
     Object? sessionCount = null,
+    Object? leftEffort = freezed,
+    Object? rightEffort = freezed,
   }) {
     return _then(_value.copyWith(
       date: null == date
@@ -285,6 +296,14 @@ class _$DailyEffortDataPointCopyWithImpl<$Res,
           ? _value.sessionCount
           : sessionCount // ignore: cast_nullable_to_non_nullable
               as int,
+      leftEffort: freezed == leftEffort
+          ? _value.leftEffort
+          : leftEffort // ignore: cast_nullable_to_non_nullable
+              as double?,
+      rightEffort: freezed == rightEffort
+          ? _value.rightEffort
+          : rightEffort // ignore: cast_nullable_to_non_nullable
+              as double?,
     ) as $Val);
   }
 }
@@ -297,7 +316,12 @@ abstract class _$$DailyEffortDataPointImplCopyWith<$Res>
       __$$DailyEffortDataPointImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({DateTime date, double totalEffort, int sessionCount});
+  $Res call(
+      {DateTime date,
+      double totalEffort,
+      int sessionCount,
+      double? leftEffort,
+      double? rightEffort});
 }
 
 /// @nodoc
@@ -316,6 +340,8 @@ class __$$DailyEffortDataPointImplCopyWithImpl<$Res>
     Object? date = null,
     Object? totalEffort = null,
     Object? sessionCount = null,
+    Object? leftEffort = freezed,
+    Object? rightEffort = freezed,
   }) {
     return _then(_$DailyEffortDataPointImpl(
       date: null == date
@@ -330,6 +356,14 @@ class __$$DailyEffortDataPointImplCopyWithImpl<$Res>
           ? _value.sessionCount
           : sessionCount // ignore: cast_nullable_to_non_nullable
               as int,
+      leftEffort: freezed == leftEffort
+          ? _value.leftEffort
+          : leftEffort // ignore: cast_nullable_to_non_nullable
+              as double?,
+      rightEffort: freezed == rightEffort
+          ? _value.rightEffort
+          : rightEffort // ignore: cast_nullable_to_non_nullable
+              as double?,
     ));
   }
 }
@@ -340,7 +374,9 @@ class _$DailyEffortDataPointImpl extends _DailyEffortDataPoint {
   const _$DailyEffortDataPointImpl(
       {required this.date,
       required this.totalEffort,
-      required this.sessionCount})
+      required this.sessionCount,
+      this.leftEffort,
+      this.rightEffort})
       : super._();
 
   @override
@@ -350,10 +386,16 @@ class _$DailyEffortDataPointImpl extends _DailyEffortDataPoint {
 // Combined left + right workload in kg
   @override
   final int sessionCount;
+// Number of training sessions on this day
+  @override
+  final double? leftEffort;
+// Optional left-hand effort breakdown
+  @override
+  final double? rightEffort;
 
   @override
   String toString() {
-    return 'DailyEffortDataPoint(date: $date, totalEffort: $totalEffort, sessionCount: $sessionCount)';
+    return 'DailyEffortDataPoint(date: $date, totalEffort: $totalEffort, sessionCount: $sessionCount, leftEffort: $leftEffort, rightEffort: $rightEffort)';
   }
 
   @override
@@ -365,11 +407,16 @@ class _$DailyEffortDataPointImpl extends _DailyEffortDataPoint {
             (identical(other.totalEffort, totalEffort) ||
                 other.totalEffort == totalEffort) &&
             (identical(other.sessionCount, sessionCount) ||
-                other.sessionCount == sessionCount));
+                other.sessionCount == sessionCount) &&
+            (identical(other.leftEffort, leftEffort) ||
+                other.leftEffort == leftEffort) &&
+            (identical(other.rightEffort, rightEffort) ||
+                other.rightEffort == rightEffort));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, date, totalEffort, sessionCount);
+  int get hashCode => Object.hash(
+      runtimeType, date, totalEffort, sessionCount, leftEffort, rightEffort);
 
   /// Create a copy of DailyEffortDataPoint
   /// with the given fields replaced by the non-null parameter values.
@@ -386,7 +433,9 @@ abstract class _DailyEffortDataPoint extends DailyEffortDataPoint {
   const factory _DailyEffortDataPoint(
       {required final DateTime date,
       required final double totalEffort,
-      required final int sessionCount}) = _$DailyEffortDataPointImpl;
+      required final int sessionCount,
+      final double? leftEffort,
+      final double? rightEffort}) = _$DailyEffortDataPointImpl;
   const _DailyEffortDataPoint._() : super._();
 
   @override
@@ -394,7 +443,11 @@ abstract class _DailyEffortDataPoint extends DailyEffortDataPoint {
   @override
   double get totalEffort; // Combined left + right workload in kg
   @override
-  int get sessionCount;
+  int get sessionCount; // Number of training sessions on this day
+  @override
+  double? get leftEffort; // Optional left-hand effort breakdown
+  @override
+  double? get rightEffort;
 
   /// Create a copy of DailyEffortDataPoint
   /// with the given fields replaced by the non-null parameter values.
