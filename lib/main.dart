@@ -39,13 +39,16 @@ Future<void> _runApp() async {
       .ensureInitialized(); //required to get sqlite filepath from path_provider before UI has initialized
 
   // Set immersive sticky mode for the entire app (auto-hides navigation bar)
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  // Updated for Android 15+ edge-to-edge compatibility
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   
-  // Configure status bar appearance
+  // Configure status bar appearance for edge-to-edge
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
 
