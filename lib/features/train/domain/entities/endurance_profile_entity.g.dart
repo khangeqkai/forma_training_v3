@@ -41,6 +41,7 @@ _$EnduranceProfileEntityImpl _$$EnduranceProfileEntityImplFromJson(
       preferredDeviceId: json['preferredDeviceId'] as String?,
       outOfZoneGracePeriodSeconds:
           (json['outOfZoneGracePeriodSeconds'] as num?)?.toInt() ?? 3,
+      order: (json['order'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
@@ -59,6 +60,7 @@ Map<String, dynamic> _$$EnduranceProfileEntityImplToJson(
       'isDefault': instance.isDefault,
       'preferredDeviceId': instance.preferredDeviceId,
       'outOfZoneGracePeriodSeconds': instance.outOfZoneGracePeriodSeconds,
+      'order': instance.order,
     };
 
 const _$TargetHandsEnumMap = {

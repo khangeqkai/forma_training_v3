@@ -202,7 +202,9 @@ mixin _$EnduranceProfileEntity {
       throw _privateConstructorUsedError; // Device selection for target calculations
   String? get preferredDeviceId =>
       throw _privateConstructorUsedError; // Grace period for being out of target zone before marking rep as failed
-  int get outOfZoneGracePeriodSeconds => throw _privateConstructorUsedError;
+  int get outOfZoneGracePeriodSeconds =>
+      throw _privateConstructorUsedError; // Order for drag and drop functionality
+  int get order => throw _privateConstructorUsedError;
 
   /// Serializes this EnduranceProfileEntity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -233,7 +235,8 @@ abstract class $EnduranceProfileEntityCopyWith<$Res> {
       String? iconName,
       bool isDefault,
       String? preferredDeviceId,
-      int outOfZoneGracePeriodSeconds});
+      int outOfZoneGracePeriodSeconds,
+      int order});
 }
 
 /// @nodoc
@@ -265,6 +268,7 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
     Object? outOfZoneGracePeriodSeconds = null,
+    Object? order = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -319,6 +323,10 @@ class _$EnduranceProfileEntityCopyWithImpl<$Res,
           ? _value.outOfZoneGracePeriodSeconds
           : outOfZoneGracePeriodSeconds // ignore: cast_nullable_to_non_nullable
               as int,
+      order: null == order
+          ? _value.order
+          : order // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -345,7 +353,8 @@ abstract class _$$EnduranceProfileEntityImplCopyWith<$Res>
       String? iconName,
       bool isDefault,
       String? preferredDeviceId,
-      int outOfZoneGracePeriodSeconds});
+      int outOfZoneGracePeriodSeconds,
+      int order});
 }
 
 /// @nodoc
@@ -376,6 +385,7 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
     Object? isDefault = null,
     Object? preferredDeviceId = freezed,
     Object? outOfZoneGracePeriodSeconds = null,
+    Object? order = null,
   }) {
     return _then(_$EnduranceProfileEntityImpl(
       id: null == id
@@ -430,6 +440,10 @@ class __$$EnduranceProfileEntityImplCopyWithImpl<$Res>
           ? _value.outOfZoneGracePeriodSeconds
           : outOfZoneGracePeriodSeconds // ignore: cast_nullable_to_non_nullable
               as int,
+      order: null == order
+          ? _value.order
+          : order // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -450,7 +464,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       this.iconName,
       this.isDefault = true,
       this.preferredDeviceId,
-      this.outOfZoneGracePeriodSeconds = 3})
+      this.outOfZoneGracePeriodSeconds = 3,
+      this.order = 0})
       : _setsConfig = setsConfig,
         super._();
 
@@ -498,10 +513,14 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
   @override
   @JsonKey()
   final int outOfZoneGracePeriodSeconds;
+// Order for drag and drop functionality
+  @override
+  @JsonKey()
+  final int order;
 
   @override
   String toString() {
-    return 'EnduranceProfileEntity(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, iconName: $iconName, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId, outOfZoneGracePeriodSeconds: $outOfZoneGracePeriodSeconds)';
+    return 'EnduranceProfileEntity(id: $id, userId: $userId, name: $name, workDurationSeconds: $workDurationSeconds, restDurationSeconds: $restDurationSeconds, setsConfig: $setsConfig, restBetweenSetsSeconds: $restBetweenSetsSeconds, targetHands: $targetHands, powerMode: $powerMode, iconName: $iconName, isDefault: $isDefault, preferredDeviceId: $preferredDeviceId, outOfZoneGracePeriodSeconds: $outOfZoneGracePeriodSeconds, order: $order)';
   }
 
   @override
@@ -533,7 +552,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
             (identical(other.outOfZoneGracePeriodSeconds,
                     outOfZoneGracePeriodSeconds) ||
                 other.outOfZoneGracePeriodSeconds ==
-                    outOfZoneGracePeriodSeconds));
+                    outOfZoneGracePeriodSeconds) &&
+            (identical(other.order, order) || other.order == order));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -552,7 +572,8 @@ class _$EnduranceProfileEntityImpl extends _EnduranceProfileEntity {
       iconName,
       isDefault,
       preferredDeviceId,
-      outOfZoneGracePeriodSeconds);
+      outOfZoneGracePeriodSeconds,
+      order);
 
   /// Create a copy of EnduranceProfileEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -585,7 +606,8 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
       final String? iconName,
       final bool isDefault,
       final String? preferredDeviceId,
-      final int outOfZoneGracePeriodSeconds}) = _$EnduranceProfileEntityImpl;
+      final int outOfZoneGracePeriodSeconds,
+      final int order}) = _$EnduranceProfileEntityImpl;
   const _EnduranceProfileEntity._() : super._();
 
   factory _EnduranceProfileEntity.fromJson(Map<String, dynamic> json) =
@@ -617,7 +639,9 @@ abstract class _EnduranceProfileEntity extends EnduranceProfileEntity {
   String?
       get preferredDeviceId; // Grace period for being out of target zone before marking rep as failed
   @override
-  int get outOfZoneGracePeriodSeconds;
+  int get outOfZoneGracePeriodSeconds; // Order for drag and drop functionality
+  @override
+  int get order;
 
   /// Create a copy of EnduranceProfileEntity
   /// with the given fields replaced by the non-null parameter values.
