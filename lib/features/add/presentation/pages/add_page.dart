@@ -7,6 +7,9 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
 import '../../../train/presentation/pages/endurance_profile_page.dart';
+import '../../domain/entities/training_profile_entity.dart';
+import '../controllers/training_profile_controller.dart';
+import '../providers/training_profile_providers.dart';
 import 'benchmarks_page.dart';
 
 class AddPage extends ConsumerWidget {
@@ -14,6 +17,8 @@ class AddPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final profilesAsync = ref.watch(trainingProfilesProvider);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -72,48 +77,28 @@ class AddPage extends ConsumerWidget {
 
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
 
-              // Training cards section
+              // Training cards section with drag and drop
               Expanded(
-                child: Column(
-                  children: [
-                    // Playground card
-                    _buildTrainingCard(
-                      context: context,
-                      title: AppStrings.playground,
-                      description: AppStrings.playgroundDescription,
-                      icon: Icons.accessibility_new,
-                      onTap: () =>
-                          _handleTrainingSelection(context, ref, 'playground'),
+                child: profilesAsync.when(
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (error, stack) => Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Error: $error',
+                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        ElevatedButton(
+                          onPressed: () => ref.invalidate(trainingProfilesProvider),
+                          child: const Text('Retry'),
+                        ),
+                      ],
                     ),
-
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md)),
-
-                    // Benchmarks card
-                    _buildTrainingCard(
-                      context: context,
-                      title: AppStrings.benchmarks,
-                      description: AppStrings.benchmarksDescription,
-                      icon: Icons.speed,
-                      onTap: () => _navigateToBenchmarks(context),
-                    ),
-
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md)),
-
-                    // Trainings card
-                    _buildTrainingCard(
-                      context: context,
-                      title: AppStrings.trainings,
-                      description: AppStrings.trainingsDescription,
-                      icon: Icons.fitness_center,
-                      onTap: () => _navigateToTrainings(context),
-                    ),
-
-                    const Spacer(),
-                  ],
+                  ),
+                  data: (profiles) => _buildReorderableTrainingCards(context, ref, profiles),
                 ),
               ),
             ],
@@ -123,12 +108,71 @@ class AddPage extends ConsumerWidget {
     );
   }
 
+  Widget _buildReorderableTrainingCards(BuildContext context, WidgetRef ref, List<TrainingProfileEntity> profiles) {
+    return ReorderableListView.builder(
+      itemCount: profiles.length,
+      onReorder: (oldIndex, newIndex) async {
+        // Handle the reordering
+        final success = await ref
+            .read(trainingProfileControllerProvider.notifier)
+            .reorderProfiles(profiles, oldIndex, newIndex);
+        
+        if (success) {
+          // Invalidate the async provider to refresh the data
+          ref.invalidate(trainingProfilesProvider);
+        } else {
+          // Show error message if reordering failed
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Failed to save profile order'),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+            );
+          }
+        }
+      },
+      itemBuilder: (context, index) {
+        final profile = profiles[index];
+        return Padding(
+          key: ValueKey(profile.id),
+          padding: EdgeInsets.only(
+            bottom: index < profiles.length - 1 
+                ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+                : ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl), // Extra space at bottom
+          ),
+          child: _buildTrainingCardFromProfile(
+            context: context,
+            ref: ref,
+            profile: profile,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTrainingCardFromProfile({
+    required BuildContext context,
+    required WidgetRef ref,
+    required TrainingProfileEntity profile,
+  }) {
+    return _buildTrainingCard(
+      context: context,
+      title: profile.title,
+      description: profile.description,
+      icon: profile.icon,
+      onTap: () => _handleProfileAction(context, ref, profile),
+      showDragHandle: true,
+    );
+  }
+
   Widget _buildTrainingCard({
     required BuildContext context,
     required String title,
     required String description,
     required IconData icon,
     required VoidCallback onTap,
+    bool showDragHandle = false,
   }) {
     return SizedBox(
       height: ResponsiveUtils.isSmallMobile(context) ? AppComponentHeights.trainingCardSmall : AppComponentHeights.trainingCardStandard,
@@ -226,15 +270,24 @@ class AddPage extends ConsumerWidget {
                         ),
                       ),
 
-                      // Info icon
+                      // Info icon or drag handle
                       SizedBox(
                         width: ResponsiveUtils.responsiveIconSize(context, 24),
                         height: ResponsiveUtils.responsiveIconSize(context, 24),
-                        child: Icon(
-                          Icons.info_outline,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, 20),
-                        ),
+                        child: showDragHandle
+                            ? ReorderableDragStartListener(
+                                index: 0, // This will be handled by the ReorderableListView
+                                child: Icon(
+                                  Icons.drag_handle,
+                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                                  size: ResponsiveUtils.responsiveIconSize(context, 20),
+                                ),
+                              )
+                            : Icon(
+                                Icons.info_outline,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: ResponsiveUtils.responsiveIconSize(context, 20),
+                              ),
                       ),
                     ],
                   ),
@@ -247,6 +300,19 @@ class AddPage extends ConsumerWidget {
     );
   }
 
+  void _handleProfileAction(BuildContext context, WidgetRef ref, TrainingProfileEntity profile) {
+    switch (profile.action) {
+      case TrainingProfileAction.navigateToPlayground:
+        _handleTrainingSelection(context, ref, 'playground');
+        break;
+      case TrainingProfileAction.navigateToBenchmarks:
+        _navigateToBenchmarks(context);
+        break;
+      case TrainingProfileAction.navigateToTrainings:
+        _navigateToTrainings(context);
+        break;
+    }
+  }
 
   void _handleTrainingSelection(
       BuildContext context, WidgetRef ref, String trainingType) {
