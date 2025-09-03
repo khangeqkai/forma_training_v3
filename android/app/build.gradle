@@ -62,6 +62,18 @@ android {
         
         // Enable multidex support for large apps
         multiDexEnabled true
+        
+        // Native library 16KB alignment for Android 15+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+
+    packagingOptions {
+        // Ensure 16KB alignment for native libraries
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     signingConfigs {
@@ -78,12 +90,12 @@ android {
             // Use release signing configuration
             signingConfig signingConfigs.release
             
-            // Temporarily disable minification to test build
-            minifyEnabled false
-            shrinkResources false
+            // Enable minification and obfuscation for smaller app size
+            minifyEnabled true
+            shrinkResources true
             
-            // Use ProGuard for optimization when minification is enabled
-            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Use ProGuard for optimization
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
             signingConfig signingConfigs.debug
