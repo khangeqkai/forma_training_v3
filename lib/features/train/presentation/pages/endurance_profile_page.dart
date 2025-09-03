@@ -278,8 +278,11 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
   /// Handles drag and drop reordering of endurance profiles
   Future<void> _handleReorderProfiles(int oldIndex, int newIndex) async {
     try {
-      await ref.read(enduranceProfileControllerProvider.notifier)
-          .reorderProfiles(oldIndex, newIndex);
+      final authState = ref.read(authControllerProvider);
+      if (authState.user != null) {
+        await ref.read(enduranceProfileControllerProvider.notifier)
+            .reorderProfiles(oldIndex, newIndex, authState.user!.id);
+      }
     } catch (e) {
       if (mounted) {
         _showTrainingErrorMessage('Failed to reorder profiles: $e');

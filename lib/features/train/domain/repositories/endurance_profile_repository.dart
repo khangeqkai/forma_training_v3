@@ -21,4 +21,19 @@ abstract class EnduranceProfileRepository {
   /// Used to identify affected profiles before device deletion
   Future<Either<Failure, List<EnduranceProfileEntity>>> getProfilesByDeviceId(
       String userId, String deviceId);
+  
+  // Profile ordering methods for local persistence
+  
+  /// Saves the order of endurance profiles for a user
+  Future<Either<Failure, void>> saveProfileOrder(String userId, List<String> profileIds);
+  
+  /// Gets the saved order of endurance profiles for a user
+  /// Returns null if no custom order has been saved
+  Future<Either<Failure, List<String>?>> getProfileOrder(String userId);
+  
+  /// Clears the saved profile order for a user (resets to default ordering)
+  Future<Either<Failure, void>> clearProfileOrder(String userId);
+  
+  /// Checks if the user has customized their profile order
+  Future<Either<Failure, bool>> hasCustomProfileOrder(String userId);
 }

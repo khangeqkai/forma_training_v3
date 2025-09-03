@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
+import '../../domain/services/endurance_profile_order_service.dart';
 import '../providers/endurance_profile_providers.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 
@@ -151,6 +152,24 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           // Add user-created profiles (filter out any that might have 'default' id to avoid duplicates)
           allProfiles.addAll(profiles.where((p) => p.id != 'default'));
           
+          // Apply saved order if it exists
+          const orderService = EnduranceProfileOrderService();
+          final repository = ref.read(enduranceProfileRepositoryProvider);
+          final orderResult = await repository.getProfileOrder(userId);
+          
+          List<EnduranceProfileEntity> orderedProfiles = allProfiles;
+          orderResult.fold(
+            (failure) {
+              // If we can't get order, just use default order
+            },
+            (savedOrder) {
+              if (savedOrder != null && savedOrder.isNotEmpty) {
+                final validOrder = orderService.validateAndSanitizeOrder(savedOrder, allProfiles);
+                orderedProfiles = orderService.applyOrderToProfiles(allProfiles, validOrder);
+              }
+            },
+          );
+          
           EnduranceProfileEntity? selected = state.selectedProfile;
           
           // If no profile is selected, prefer custom profile over default
@@ -161,13 +180,13 @@ class EnduranceProfileController extends _$EnduranceProfileController {
                 : defaultProfile;
           }
           // If selected profile is not in the list anymore, select default
-          else if (!allProfiles.any((p) => p.id == selected!.id)) {
+          else if (!orderedProfiles.any((p) => p.id == selected!.id)) {
             selected = defaultProfile;
           }
           
           state = state.copyWith(
             isLoading: false,
-            profiles: allProfiles,
+            profiles: orderedProfiles,
             selectedProfile: selected,
             error: null,
           );
@@ -288,37 +307,40 @@ class EnduranceProfileController extends _$EnduranceProfileController {
   }
 
   /// Reorders endurance profiles after drag and drop
-  Future<void> reorderProfiles(int oldIndex, int newIndex) async {
+  Future<void> reorderProfiles(int oldIndex, int newIndex, String userId) async {
     if (state.profiles.isEmpty) return;
 
     try {
-      // Calculate new index for ReorderableList convention
-      final adjustedNewIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
-
-      // Create mutable copy of profiles
-      final reorderedProfiles = List<EnduranceProfileEntity>.from(state.profiles);
-      
-      // Remove item from old position
-      final item = reorderedProfiles.removeAt(oldIndex);
-      
-      // Insert at new position
-      reorderedProfiles.insert(adjustedNewIndex, item);
-      
-      // Update order indices
-      final updatedProfiles = <EnduranceProfileEntity>[];
-      for (int i = 0; i < reorderedProfiles.length; i++) {
-        updatedProfiles.add(reorderedProfiles[i].copyWith(order: i));
-      }
+      // Use order service for reordering logic
+      const orderService = EnduranceProfileOrderService();
+      final reorderedProfiles = orderService.reorderProfiles(
+        state.profiles,
+        oldIndex,
+        newIndex,
+      );
 
       // Update state immediately for UI responsiveness
-      state = state.copyWith(profiles: updatedProfiles);
+      state = state.copyWith(profiles: reorderedProfiles);
       
-      // TODO: Save to repository/database for persistence
-      // This will be implemented when we add the persistence layer
+      // Save order to local persistence
+      final orderedIds = orderService.profilesToOrderedIds(reorderedProfiles);
+      final repository = ref.read(enduranceProfileRepositoryProvider);
+      final saveResult = await repository.saveProfileOrder(userId, orderedIds);
+      
+      saveResult.fold(
+        (failure) {
+          // If persistence fails, show error but keep UI change
+          state = state.copyWith(
+            error: 'Profile order changed but could not be saved: ${failure.message}',
+          );
+        },
+        (_) {
+          // Success - order saved
+        },
+      );
       
     } catch (e) {
       // Revert on error by reloading profiles
-      // For now, just log the error since we don't have persistence yet
       state = state.copyWith(
         error: 'Failed to reorder profiles: $e',
       );

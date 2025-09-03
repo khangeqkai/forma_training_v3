@@ -4,6 +4,7 @@ import '../../domain/entities/endurance_profile_entity.dart';
 import '../../domain/repositories/endurance_profile_repository.dart';
 import '../datasources/endurance_profile_remote_datasource.dart';
 import '../datasources/endurance_profile_local_datasource.dart';
+import '../datasources/endurance_profile_order_datasource.dart';
 import '../models/endurance_profile_model.dart';
 
 class EnduranceProfileRepositoryImpl implements EnduranceProfileRepository {
@@ -182,6 +183,58 @@ class EnduranceProfileRepositoryImpl implements EnduranceProfileRepository {
       return const Left(DatabaseFailure(
         'Failed to get profiles by device ID. Please try again.',
         'get_profiles_by_device_id_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> saveProfileOrder(String userId, List<String> profileIds) async {
+    try {
+      await EnduranceProfileOrderDataSource.setEnduranceProfileOrder(userId, profileIds);
+      return const Right(null);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to save profile order. Please try again.',
+        'save_profile_order_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<String>?>> getProfileOrder(String userId) async {
+    try {
+      final order = await EnduranceProfileOrderDataSource.getEnduranceProfileOrder(userId);
+      return Right(order);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to get profile order. Please try again.',
+        'get_profile_order_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> clearProfileOrder(String userId) async {
+    try {
+      await EnduranceProfileOrderDataSource.clearEnduranceProfileOrder(userId);
+      return const Right(null);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to clear profile order. Please try again.',
+        'clear_profile_order_failed',
+      ));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> hasCustomProfileOrder(String userId) async {
+    try {
+      final hasCustom = await EnduranceProfileOrderDataSource.hasCustomOrder(userId);
+      return Right(hasCustom);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to check custom profile order. Please try again.',
+        'has_custom_profile_order_failed',
       ));
     }
   }
