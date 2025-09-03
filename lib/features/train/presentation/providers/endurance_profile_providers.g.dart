@@ -186,5 +186,45 @@ final calculateEnduranceTargetUsecaseProvider =
 // ignore: unused_element
 typedef CalculateEnduranceTargetUsecaseRef
     = AutoDisposeProviderRef<CalculateEnduranceTargetUsecase>;
+String _$calculateMaxStrengthTargetUsecaseHash() =>
+    r'59e66e7a8a790d308046cdf7773d01c2296e1631';
+
+/// See also [calculateMaxStrengthTargetUsecase].
+@ProviderFor(calculateMaxStrengthTargetUsecase)
+final calculateMaxStrengthTargetUsecaseProvider =
+    AutoDisposeProvider<CalculateMaxStrengthTargetUsecase>.internal(
+  calculateMaxStrengthTargetUsecase,
+  name: r'calculateMaxStrengthTargetUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$calculateMaxStrengthTargetUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CalculateMaxStrengthTargetUsecaseRef
+    = AutoDisposeProviderRef<CalculateMaxStrengthTargetUsecase>;
+String _$calculatePowerEnduranceTargetUsecaseHash() =>
+    r'7b7eabd464cd584ee4364c28141b252ac7b7020b';
+
+/// See also [calculatePowerEnduranceTargetUsecase].
+@ProviderFor(calculatePowerEnduranceTargetUsecase)
+final calculatePowerEnduranceTargetUsecaseProvider =
+    AutoDisposeProvider<CalculatePowerEnduranceTargetUsecase>.internal(
+  calculatePowerEnduranceTargetUsecase,
+  name: r'calculatePowerEnduranceTargetUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$calculatePowerEnduranceTargetUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CalculatePowerEnduranceTargetUsecaseRef
+    = AutoDisposeProviderRef<CalculatePowerEnduranceTargetUsecase>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

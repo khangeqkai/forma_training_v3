@@ -7,7 +7,7 @@ part of 'seven_day_effort_controller.dart';
 // **************************************************************************
 
 String _$sevenDayEffortControllerHash() =>
-    r'e4583fe537ffb462d7021c3f50d4ff04a205bce1';
+    r'88860f7a466bcbf3aaf632101a65b3d6e765d98f';
 
 /// See also [SevenDayEffortController].
 @ProviderFor(SevenDayEffortController)

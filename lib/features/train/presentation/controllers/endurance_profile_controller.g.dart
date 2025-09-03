@@ -7,7 +7,7 @@ part of 'endurance_profile_controller.dart';
 // **************************************************************************
 
 String _$enduranceProfileControllerHash() =>
-    r'4ee71f273a7ee31880fd581bff0707125b7cfba3';
+    r'617eae60209a2f1457b4794439695e8bdc6819e3';
 
 /// See also [EnduranceProfileController].
 @ProviderFor(EnduranceProfileController)
