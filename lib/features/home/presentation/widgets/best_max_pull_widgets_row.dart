@@ -28,12 +28,12 @@ class BestMaxPullWidgetsRow extends ConsumerWidget {
               maxPullDate: stats?.bestLeftHandDate,
               isLoading: false,
             ),
-            loading: () => MaxPullHandWidget(
+            loading: () => const MaxPullHandWidget(
               hand: 'left',
               maxPullValue: 0.0,
               isLoading: true,
             ),
-            error: (error, stack) => MaxPullHandWidget(
+            error: (error, stack) => const MaxPullHandWidget(
               hand: 'left',
               maxPullValue: 0.0,
               isLoading: false,
@@ -53,12 +53,12 @@ class BestMaxPullWidgetsRow extends ConsumerWidget {
               maxPullDate: stats?.bestRightHandDate,
               isLoading: false,
             ),
-            loading: () => MaxPullHandWidget(
+            loading: () => const MaxPullHandWidget(
               hand: 'right',
               maxPullValue: 0.0,
               isLoading: true,
             ),
-            error: (error, stack) => MaxPullHandWidget(
+            error: (error, stack) => const MaxPullHandWidget(
               hand: 'right',
               maxPullValue: 0.0,
               isLoading: false,

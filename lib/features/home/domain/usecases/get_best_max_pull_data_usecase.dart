@@ -51,7 +51,7 @@ class GetBestMaxPullDataUseCase {
         },
       );
     } catch (e) {
-      return Left(DatabaseFailure(
+      return const Left(DatabaseFailure(
         'Failed to calculate best max pull data',
         'calculation_error',
       ));
@@ -83,7 +83,7 @@ class GetBestMaxPullDataUseCase {
         },
       );
     } catch (e) {
-      return Left(DatabaseFailure(
+      return const Left(DatabaseFailure(
         'Failed to calculate best max pull data for date range',
         'calculation_error',
       ));
