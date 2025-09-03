@@ -70,7 +70,7 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                   height: ResponsiveUtils.responsiveSpacing(context, 29),
                   decoration: const BoxDecoration(
                     image: DecorationImage(
-                      image: AssetImage('assets/forma_logo_white.png'),
+                      image: AssetImage('assets/forma_banner.png'),
                       fit: BoxFit.contain,
                     ),
                   ),

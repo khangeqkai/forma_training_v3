@@ -63,7 +63,7 @@ flutter:
     - docs/sport_climbing_finger_strength_ratios.csv
     - assets/Icons/
     - assets/hooker_mountain_background.png
-    - assets/forma_logo_white.png
+    - assets/forma_banner.png
     - assets/analytics_background.png
   
   fonts:
