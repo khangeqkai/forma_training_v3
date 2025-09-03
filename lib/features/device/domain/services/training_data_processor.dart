@@ -23,7 +23,7 @@ class TrainingDataProcessor {
       final weightLow = data[0]; // bits 0-7
       final weightHigh = data[1] & 0x0F; // bits 8-11 (mask lower 4 bits)
       final encodedWeight = (weightHigh << 8) | weightLow;
-      final actualWeightKg = (encodedWeight / 10.0) * 25.0; // Multiply by 25 for UI load testing
+      final actualWeightKg = encodedWeight / 10.0;
 
       // Step 2: Extract Gesture (1 bit)
       final gestureBit = (data[1] >> 4) & 0x01; // Extract bit 4
