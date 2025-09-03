@@ -36,16 +36,18 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     });
   }
 
-  void _loadProfiles() {
+  void _loadProfiles() async {
     final authState = ref.read(authControllerProvider);
     if (authState.user != null) {
       
+      // Load training devices FIRST so profile cards can display device names
+      // and profiles can be assigned to default devices
+      await ref.read(trainingDeviceControllerProvider.notifier)
+          .getUserDevices(authState.user!.id);
+      
+      // Then load profiles (which will use the loaded devices)
       ref.read(enduranceProfileControllerProvider.notifier)
           .loadProfiles(authState.user!.id);
-      
-      // Also load training devices so profile cards can display device names
-      ref.read(trainingDeviceControllerProvider.notifier)
-          .getUserDevices(authState.user!.id);
     }
   }
 

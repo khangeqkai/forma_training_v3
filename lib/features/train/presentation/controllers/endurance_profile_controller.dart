@@ -40,28 +40,35 @@ class EnduranceProfileController extends _$EnduranceProfileController {
         },
         (profiles) async {
           
-          // Always ensure default profile is included in the list
+          // Always ensure default profiles are included in the list
           final allProfiles = <EnduranceProfileEntity>[];
           
           // Get default device ID if available
           final deviceState = ref.read(trainingDeviceControllerProvider);
           final defaultDevice = deviceState.devices.where((d) => d.isDefault).firstOrNull;
           
-          // Calculate endurance target based on climbing grades
+          // Calculate targets for all three profiles based on climbing grades
           // NO FALLBACKS - if calculation fails, show error to user
           late final EnduranceProfileEntity defaultProfile;
+          late final EnduranceProfileEntity maxStrengthProfile;
+          late final EnduranceProfileEntity powerEnduranceProfile;
           
           try {
-            final calculateTargetUsecase = ref.read(calculateEnduranceTargetUsecaseProvider);
-            final targetResult = await calculateTargetUsecase(userId);
+            final calculateEnduranceTargetUsecase = ref.read(calculateEnduranceTargetUsecaseProvider);
+            final calculateMaxStrengthTargetUsecase = ref.read(calculateMaxStrengthTargetUsecaseProvider);
+            final calculatePowerEnduranceTargetUsecase = ref.read(calculatePowerEnduranceTargetUsecaseProvider);
             
-            await targetResult.fold(
+            final enduranceTargetResult = await calculateEnduranceTargetUsecase(userId);
+            final maxStrengthTargetResult = await calculateMaxStrengthTargetUsecase(userId);
+            final powerEnduranceTargetResult = await calculatePowerEnduranceTargetUsecase(userId);
+            
+            await enduranceTargetResult.fold(
               (failure) async {
                 // NO FALLBACK - throw error to force user to complete profile
                 throw Exception('Cannot create endurance profile: ${failure.message}');
               },
-              (target) async {
-                if (target == null) {
+              (enduranceTarget) async {
+                if (enduranceTarget == null) {
                   // User has no climbing metrics at all - force them to complete profile
                   throw Exception('Complete your climbing profile to use endurance training');
                 }
@@ -71,8 +78,59 @@ class EnduranceProfileController extends _$EnduranceProfileController {
                   preferredDeviceId: defaultDevice?.id,
                   powerMode: PowerMode.manual,
                   setsConfig: [
-                    SetConfig(reps: 12, power: target.targetWeightKg.round()), // Direct kg value for set 1
-                    SetConfig(reps: 12, power: target.targetWeightKg.round()), // Direct kg value for set 2
+                    SetConfig(reps: 12, power: enduranceTarget.targetWeightKg.round()), // Direct kg value for set 1
+                    SetConfig(reps: 12, power: enduranceTarget.targetWeightKg.round()), // Direct kg value for set 2
+                  ],
+                );
+              },
+            );
+
+            await maxStrengthTargetResult.fold(
+              (failure) async {
+                // NO FALLBACK - throw error to force user to complete profile
+                throw Exception('Cannot create max strength profile: ${failure.message}');
+              },
+              (maxStrengthTarget) async {
+                if (maxStrengthTarget == null) {
+                  // User has no climbing metrics at all - force them to complete profile
+                  throw Exception('Complete your climbing profile to use max strength training');
+                }
+                
+                // Use calculated target with manual mode - power values are direct kg amounts
+                maxStrengthProfile = EnduranceProfileEntity.maxStrengthProfile.copyWith(
+                  preferredDeviceId: defaultDevice?.id,
+                  powerMode: PowerMode.manual,
+                  setsConfig: [
+                    SetConfig(reps: 1, power: maxStrengthTarget.targetWeightKg.round()), // Direct kg value for set 1
+                    SetConfig(reps: 1, power: maxStrengthTarget.targetWeightKg.round()), // Direct kg value for set 2
+                    SetConfig(reps: 1, power: maxStrengthTarget.targetWeightKg.round()), // Direct kg value for set 3
+                    SetConfig(reps: 1, power: maxStrengthTarget.targetWeightKg.round()), // Direct kg value for set 4
+                    SetConfig(reps: 1, power: maxStrengthTarget.targetWeightKg.round()), // Direct kg value for set 5
+                  ],
+                );
+              },
+            );
+
+            await powerEnduranceTargetResult.fold(
+              (failure) async {
+                // NO FALLBACK - throw error to force user to complete profile
+                throw Exception('Cannot create power endurance profile: ${failure.message}');
+              },
+              (powerEnduranceTarget) async {
+                if (powerEnduranceTarget == null) {
+                  // User has no climbing metrics at all - force them to complete profile
+                  throw Exception('Complete your climbing profile to use power endurance training');
+                }
+                
+                // Use calculated target with manual mode - power values are direct kg amounts
+                powerEnduranceProfile = EnduranceProfileEntity.powerEnduranceProfile.copyWith(
+                  preferredDeviceId: defaultDevice?.id,
+                  powerMode: PowerMode.manual,
+                  setsConfig: [
+                    SetConfig(reps: 6, power: powerEnduranceTarget.targetWeightKg.round()), // Direct kg value for set 1
+                    SetConfig(reps: 6, power: powerEnduranceTarget.targetWeightKg.round()), // Direct kg value for set 2
+                    SetConfig(reps: 6, power: powerEnduranceTarget.targetWeightKg.round()), // Direct kg value for set 3
+                    SetConfig(reps: 6, power: powerEnduranceTarget.targetWeightKg.round()), // Direct kg value for set 4
                   ],
                 );
               },
@@ -87,6 +145,8 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           }
           
           allProfiles.add(defaultProfile);
+          allProfiles.add(maxStrengthProfile);
+          allProfiles.add(powerEnduranceProfile);
           
           // Add user-created profiles (filter out any that might have 'default' id to avoid duplicates)
           allProfiles.addAll(profiles.where((p) => p.id != 'default'));
