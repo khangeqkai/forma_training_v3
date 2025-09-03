@@ -46,11 +46,11 @@ class AppComponentHeights {
   /// Card minimum height (80.0)
   static const double cardMinimum = 80.0;
   
-  /// Training card height - small mobile (80.0)
-  static const double trainingCardSmall = 80.0;
+  /// Training card height - small mobile (96.0)
+  static const double trainingCardSmall = 96.0;
   
-  /// Training card height - standard (88.0)
-  static const double trainingCardStandard = 88.0;
+  /// Training card height - standard (104.0)
+  static const double trainingCardStandard = 104.0;
   
   /// Dialog minimum height (200.0)
   static const double dialogMinimum = 200.0;
