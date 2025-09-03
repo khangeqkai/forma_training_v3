@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
@@ -32,6 +33,7 @@ class _DeviceNameSettingsSectionState
     extends ConsumerState<DeviceNameSettingsSection> {
   final _deviceNameController = TextEditingController();
   bool _isEditingName = false;
+  static const String _requiredPrefix = 'Forma#';
 
   @override
   void initState() {
@@ -82,14 +84,21 @@ class _DeviceNameSettingsSectionState
               child: TextField(
                 controller: _deviceNameController,
                 enabled: widget.hasConnectedDevice && !widget.isOperating && _isEditingName,
+                inputFormatters: _isEditingName ? [_FormaNameInputFormatter()] : null,
                 decoration: InputDecoration(
-                  hintText: 'Enter device name',
+                  hintText: 'Enter device name (must start with ${_requiredPrefix})',
                   border: _isEditingName ? const OutlineInputBorder() : InputBorder.none,
                   contentPadding: EdgeInsets.all(
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                   ),
                   filled: !_isEditingName,
                   fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  helperText: _isEditingName ? 'Cannot delete "${_requiredPrefix}"' : null,
+                  helperStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
+                             ResponsiveUtils.responsiveFontScale(context),
+                  ),
                 ),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
@@ -114,7 +123,7 @@ class _DeviceNameSettingsSectionState
             ] else
               IconButton(
                 onPressed: widget.hasConnectedDevice && !widget.isOperating 
-                    ? () => setState(() => _isEditingName = true)
+                    ? _startNameEdit
                     : null,
                 icon: const Icon(Icons.edit),
                 tooltip: 'Edit name',
@@ -131,6 +140,11 @@ class _DeviceNameSettingsSectionState
     
     if (newName.isEmpty) {
       _showErrorMessage('Device name cannot be empty');
+      return;
+    }
+    
+    if (!newName.startsWith(_requiredPrefix)) {
+      _showErrorMessage('Device name must start with "${_requiredPrefix}"');
       return;
     }
     
@@ -151,6 +165,20 @@ class _DeviceNameSettingsSectionState
       // Reset to original name on error
       _updateDeviceInfo();
     }
+  }
+
+  void _startNameEdit() {
+    setState(() {
+      _isEditingName = true;
+      // Ensure the name starts with the required prefix
+      if (!_deviceNameController.text.startsWith(_requiredPrefix)) {
+        _deviceNameController.text = _requiredPrefix + _deviceNameController.text;
+      }
+      // Position cursor at the end
+      _deviceNameController.selection = TextSelection.collapsed(
+        offset: _deviceNameController.text.length,
+      );
+    });
   }
 
   void _cancelNameEdit() {
@@ -176,5 +204,40 @@ class _DeviceNameSettingsSectionState
         message,
       );
     }
+  }
+}
+
+/// Custom input formatter to prevent deletion of "Forma#" prefix
+class _FormaNameInputFormatter extends TextInputFormatter {
+  static const String _requiredPrefix = 'Forma#';
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // If the new value doesn't start with the required prefix, reject the change
+    if (!newValue.text.startsWith(_requiredPrefix)) {
+      // Keep the old value if it was valid, otherwise ensure prefix exists
+      if (oldValue.text.startsWith(_requiredPrefix)) {
+        return oldValue;
+      } else {
+        // Force the prefix if somehow it got lost
+        return TextEditingValue(
+          text: _requiredPrefix + newValue.text,
+          selection: TextSelection.collapsed(offset: _requiredPrefix.length),
+        );
+      }
+    }
+
+    // If trying to position cursor before the end of the prefix, move it after
+    if (newValue.selection.baseOffset < _requiredPrefix.length) {
+      return TextEditingValue(
+        text: newValue.text,
+        selection: TextSelection.collapsed(offset: _requiredPrefix.length),
+      );
+    }
+
+    return newValue;
   }
 }
