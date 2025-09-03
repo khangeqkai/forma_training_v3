@@ -86,14 +86,14 @@ class _DeviceNameSettingsSectionState
                 enabled: widget.hasConnectedDevice && !widget.isOperating && _isEditingName,
                 inputFormatters: _isEditingName ? [_FormaNameInputFormatter()] : null,
                 decoration: InputDecoration(
-                  hintText: 'Enter device name (must start with ${_requiredPrefix})',
+                  hintText: 'Enter device name (must start with $_requiredPrefix)',
                   border: _isEditingName ? const OutlineInputBorder() : InputBorder.none,
                   contentPadding: EdgeInsets.all(
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                   ),
                   filled: !_isEditingName,
                   fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  helperText: _isEditingName ? 'Cannot delete "${_requiredPrefix}"' : null,
+                  helperText: _isEditingName ? 'Cannot delete "$_requiredPrefix"' : null,
                   helperStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
@@ -144,7 +144,7 @@ class _DeviceNameSettingsSectionState
     }
     
     if (!newName.startsWith(_requiredPrefix)) {
-      _showErrorMessage('Device name must start with "${_requiredPrefix}"');
+      _showErrorMessage('Device name must start with "$_requiredPrefix"');
       return;
     }
     
@@ -225,7 +225,7 @@ class _FormaNameInputFormatter extends TextInputFormatter {
         // Force the prefix if somehow it got lost
         return TextEditingValue(
           text: _requiredPrefix + newValue.text,
-          selection: TextSelection.collapsed(offset: _requiredPrefix.length),
+          selection: const TextSelection.collapsed(offset: _requiredPrefix.length),
         );
       }
     }
@@ -234,7 +234,7 @@ class _FormaNameInputFormatter extends TextInputFormatter {
     if (newValue.selection.baseOffset < _requiredPrefix.length) {
       return TextEditingValue(
         text: newValue.text,
-        selection: TextSelection.collapsed(offset: _requiredPrefix.length),
+        selection: const TextSelection.collapsed(offset: _requiredPrefix.length),
       );
     }
 

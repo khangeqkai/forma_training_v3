@@ -211,15 +211,6 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
     }
   }
 
-  void _onProfileChanged() {
-    // Handle profile change - this would trigger reading the device config
-    // and updating UI accordingly
-    
-    // For now, just trigger a rebuild
-    setState(() {
-      // Profile applied, potentially update current profile
-    });
-  }
 
   void _onDeviceConfigChanged() {
     // Handle device configuration changes (name, sleep timeout, etc.)
