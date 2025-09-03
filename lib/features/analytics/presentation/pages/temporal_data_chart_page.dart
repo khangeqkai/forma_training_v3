@@ -9,6 +9,7 @@ import '../widgets/statistics_content_widget.dart';
 import '../widgets/temporal_chart_widget.dart';
 import '../widgets/session_selector_widget.dart';
 import '../widgets/common_ui_builders.dart';
+import '../widgets/time_interval_dropdown.dart';
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
   final String? sessionId;
@@ -233,9 +234,21 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Just show the chart directly
+    // Show chart with dropdown for time interval selection
     return selectedSession!.temporalDataBlob != null
-        ? TemporalChartWidget(session: selectedSession!)
+        ? Column(
+            children: [
+              // Time interval dropdown
+              const Center(
+                child: TimeIntervalDropdown(),
+              ),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              // Chart
+              Expanded(
+                child: TemporalChartWidget(session: selectedSession!),
+              ),
+            ],
+          )
         : const Center(child: Text('No temporal data available'));
   }
 

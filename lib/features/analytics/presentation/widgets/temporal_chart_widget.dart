@@ -6,7 +6,9 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
+import '../../domain/enums/chart_time_interval.dart';
 import '../providers/temporal_data_providers.dart';
+import '../controllers/chart_time_interval_controller.dart';
 
 /// Helper class to hold chart segment data with hand info
 class _ChartSegment {
@@ -28,9 +30,10 @@ class TemporalChartWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final blobHash = session.temporalDataBlob!.hashCode.toString();
     final temporalDataAsync = ref.watch(temporalDataProvider(blobHash));
+    final selectedInterval = ref.watch(chartTimeIntervalControllerProvider);
 
     return temporalDataAsync.when(
-      data: (data) => _buildChart(context, data),
+      data: (data) => _buildChart(context, data, selectedInterval),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
         child: Column(
@@ -56,12 +59,12 @@ class TemporalChartWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildChart(BuildContext context, List<TemporalForceData> data) {
+  Widget _buildChart(BuildContext context, List<TemporalForceData> data, ChartTimeInterval selectedInterval) {
     if (data.isEmpty) {
       return const Center(child: Text('No data to display'));
     }
 
-    // Create line segments that break at gaps (cleaner visualization)
+    // Use all data for segments (don't filter the actual data)
     final allSegments = _createGapAwareSegments(data);
 
     // Create line bar data for each segment
@@ -98,11 +101,11 @@ class TemporalChartWidget extends ConsumerWidget {
       }
     }
 
-    // Calculate data bounds for scrollable implementation
+    // Calculate data bounds for scrollable implementation using all data
     final minTime = data.first.timestampMs;
     final maxTime = data.last.timestampMs;
     final totalDurationMs = maxTime - minTime;
-    const viewportDurationMs = 1000.0; // 1 second viewport
+    final viewportDurationMs = selectedInterval.milliseconds.toDouble();
 
     // Calculate chart dimensions - make it wide enough for smooth scrolling
     final screenWidth = MediaQuery.of(context).size.width;
@@ -111,10 +114,11 @@ class TemporalChartWidget extends ConsumerWidget {
     final availableWidth =
         screenWidth - chartPadding - 40; // 40 for Y-axis labels
 
-    // Calculate total chart width based on data duration
+    // Calculate total chart width based on viewport vs total duration
+    // The chart should be wide enough so that the viewport shows the desired time range
     final chartWidth = totalDurationMs > viewportDurationMs
         ? (availableWidth * (totalDurationMs / viewportDurationMs))
-            .clamp(availableWidth * 2, double.infinity)
+            .clamp(availableWidth, double.infinity)
         : availableWidth;
 
     // Calculate safe area for bottom back button
@@ -157,9 +161,9 @@ class TemporalChartWidget extends ConsumerWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 30,
-                    interval: 500, // Show every 0.5 seconds
+                    interval: _calculateTimeInterval(selectedInterval),
                     getTitlesWidget: (value, meta) => Text(
-                      '${(value / 1000).toStringAsFixed(1)}s',
+                      _formatTimeLabel(value, selectedInterval),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -242,4 +246,49 @@ class TemporalChartWidget extends ConsumerWidget {
     // Add 10% padding above max value, minimum 10kg more
     return (maxForce * 1.1).clamp(maxForce + 10, double.infinity);
   }
+
+  /// Calculate appropriate time interval for X-axis labels based on selected time range
+  double _calculateTimeInterval(ChartTimeInterval selectedInterval) {
+    switch (selectedInterval) {
+      case ChartTimeInterval.oneSecond:
+        return 200; // Every 0.2 seconds for 1s view
+      case ChartTimeInterval.fiveSeconds:
+        return 1000; // Every 1 second for 5s view
+      case ChartTimeInterval.tenSeconds:
+        return 2000; // Every 2 seconds for 10s view
+      case ChartTimeInterval.thirtySeconds:
+        return 5000; // Every 5 seconds for 30s view
+      case ChartTimeInterval.oneMinute:
+        return 10000; // Every 10 seconds for 1min view
+      case ChartTimeInterval.fiveMinutes:
+        return 30000; // Every 30 seconds for 5min view
+    }
+  }
+
+  /// Format time label based on the selected interval for better readability
+  String _formatTimeLabel(double value, ChartTimeInterval selectedInterval) {
+    final seconds = value / 1000;
+    
+    switch (selectedInterval) {
+      case ChartTimeInterval.oneSecond:
+      case ChartTimeInterval.fiveSeconds:
+      case ChartTimeInterval.tenSeconds:
+        // Show decimal seconds for shorter intervals
+        return '${seconds.toStringAsFixed(1)}s';
+      case ChartTimeInterval.thirtySeconds:
+        // Show whole seconds for 30s view
+        return '${seconds.toInt()}s';
+      case ChartTimeInterval.oneMinute:
+      case ChartTimeInterval.fiveMinutes:
+        // Show minutes and seconds for longer intervals
+        final minutes = (seconds / 60).floor();
+        final remainingSeconds = (seconds % 60).toInt();
+        if (minutes > 0) {
+          return remainingSeconds > 0 ? '${minutes}m${remainingSeconds}s' : '${minutes}m';
+        } else {
+          return '${remainingSeconds}s';
+        }
+    }
+  }
+
 }
