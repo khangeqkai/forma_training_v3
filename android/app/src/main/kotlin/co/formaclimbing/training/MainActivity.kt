@@ -1,4 +1,4 @@
-package co.powersync.demotodolist
+package co.formaclimbing.training
 
 import io.flutter.embedding.android.FlutterActivity
 
