@@ -54,7 +54,8 @@ class CalculateEnduranceTargetUsecase {
           }
           
           // Calculate target weight based on user's body weight
-          final targetWeightKg = (metrics.weightKg * strengthPercentage / 100);
+          // Apply 40% reduction for endurance training (endurance targets are 40% of max pull strength)
+          final targetWeightKg = (metrics.weightKg * strengthPercentage / 100) * 0.4;
           
           // Determine which grade was used
           final boulderingStrength = await _fingerStrengthService.getBoulderingStrengthPercentage(
