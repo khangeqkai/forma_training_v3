@@ -11,7 +11,7 @@ class AppStrings {
   
   // Navigation sections
   static const String benchmarks = 'Benchmarks';
-  static const String trainings = 'Trainings';
+  static const String trainings = 'Training';
   
   // Benchmark types
   static const String acceleration = 'Acceleration';
