@@ -287,6 +287,44 @@ class EnduranceProfileController extends _$EnduranceProfileController {
     }
   }
 
+  /// Reorders endurance profiles after drag and drop
+  Future<void> reorderProfiles(int oldIndex, int newIndex) async {
+    if (state.profiles.isEmpty) return;
+
+    try {
+      // Calculate new index for ReorderableList convention
+      final adjustedNewIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
+
+      // Create mutable copy of profiles
+      final reorderedProfiles = List<EnduranceProfileEntity>.from(state.profiles);
+      
+      // Remove item from old position
+      final item = reorderedProfiles.removeAt(oldIndex);
+      
+      // Insert at new position
+      reorderedProfiles.insert(adjustedNewIndex, item);
+      
+      // Update order indices
+      final updatedProfiles = <EnduranceProfileEntity>[];
+      for (int i = 0; i < reorderedProfiles.length; i++) {
+        updatedProfiles.add(reorderedProfiles[i].copyWith(order: i));
+      }
+
+      // Update state immediately for UI responsiveness
+      state = state.copyWith(profiles: updatedProfiles);
+      
+      // TODO: Save to repository/database for persistence
+      // This will be implemented when we add the persistence layer
+      
+    } catch (e) {
+      // Revert on error by reloading profiles
+      // For now, just log the error since we don't have persistence yet
+      state = state.copyWith(
+        error: 'Failed to reorder profiles: $e',
+      );
+    }
+  }
+
   Future<bool> deleteProfile(String profileId) async {
     state = state.copyWith(isLoading: true, error: null);
 

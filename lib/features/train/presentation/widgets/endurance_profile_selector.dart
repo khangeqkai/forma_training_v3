@@ -9,12 +9,14 @@ class EnduranceProfileSelector extends ConsumerWidget {
   final VoidCallback? onEdit;
   final Function(EnduranceProfileEntity)? onTap;
   final Function(EnduranceProfileEntity)? onDelete;
+  final Function(int oldIndex, int newIndex)? onReorder;
 
   const EnduranceProfileSelector({
     super.key,
     this.onEdit,
     this.onTap,
     this.onDelete,
+    this.onReorder,
   });
 
   @override
@@ -37,21 +39,50 @@ class EnduranceProfileSelector extends ConsumerWidget {
       );
     }
 
-    // Show all profiles as scrollable list of cards
-    return Column(
-      children: profiles.map((profile) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-          ),
-          child: EnduranceProfileCard(
-            profile: profile,
-            onTap: () => onTap?.call(profile),
-            onEdit: onEdit,
-            onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
-          ),
-        );
-      }).toList(),
-    );
+    // Sort profiles by order for display
+    final sortedProfiles = List<EnduranceProfileEntity>.from(profiles)
+      ..sort((a, b) => a.order.compareTo(b.order));
+
+    // Show all profiles as reorderable list if onReorder provided
+    if (onReorder != null && sortedProfiles.length > 1) {
+      return ReorderableListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: sortedProfiles.length,
+        onReorder: onReorder!,
+        itemBuilder: (context, index) {
+          final profile = sortedProfiles[index];
+          return Padding(
+            key: ValueKey(profile.id),
+            padding: EdgeInsets.only(
+              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+            ),
+            child: EnduranceProfileCard(
+              profile: profile,
+              onTap: () => onTap?.call(profile),
+              onEdit: onEdit,
+              onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
+            ),
+          );
+        },
+      );
+    } else {
+      // Regular column layout when no reordering needed
+      return Column(
+        children: sortedProfiles.map((profile) {
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+            ),
+            child: EnduranceProfileCard(
+              profile: profile,
+              onTap: () => onTap?.call(profile),
+              onEdit: onEdit,
+              onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
+            ),
+          );
+        }).toList(),
+      );
+    }
   }
 }

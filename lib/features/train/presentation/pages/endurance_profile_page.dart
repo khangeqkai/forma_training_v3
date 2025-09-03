@@ -275,6 +275,18 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     );
   }
 
+  /// Handles drag and drop reordering of endurance profiles
+  Future<void> _handleReorderProfiles(int oldIndex, int newIndex) async {
+    try {
+      await ref.read(enduranceProfileControllerProvider.notifier)
+          .reorderProfiles(oldIndex, newIndex);
+    } catch (e) {
+      if (mounted) {
+        _showTrainingErrorMessage('Failed to reorder profiles: $e');
+      }
+    }
+  }
+
   /// Show error message for training start failures
   void _showTrainingErrorMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -380,6 +392,7 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                                   onTap: _handleStartTraining,
                                   onEdit: _handleEdit,
                                   onDelete: _handleDelete,
+                                  onReorder: _handleReorderProfiles,
                                 ),
                           ],
                         ),

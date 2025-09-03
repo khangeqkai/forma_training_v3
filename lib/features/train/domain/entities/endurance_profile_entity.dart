@@ -71,6 +71,8 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     String? preferredDeviceId,
     // Grace period for being out of target zone before marking rep as failed
     @Default(3) int outOfZoneGracePeriodSeconds,
+    // Order for drag and drop functionality
+    @Default(0) int order,
   }) = _EnduranceProfileEntity;
 
   // Computed properties for convenience
