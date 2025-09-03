@@ -156,11 +156,11 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
       );
     }
 
-    // Sort devices: most frequently used first (based on isDefault as proxy)
+    // Sort devices: standard device first, then by nickname
     final sortedDevices = List<TrainingDeviceEntity>.from(deviceState.devices);
     sortedDevices.sort((a, b) {
-      if (a.isDefault && !b.isDefault) return -1;
-      if (!a.isDefault && b.isDefault) return 1;
+      if (a.id == '00000000-0000-0000-0000-000000000001' && b.id != '00000000-0000-0000-0000-000000000001') return -1;
+      if (a.id != '00000000-0000-0000-0000-000000000001' && b.id == '00000000-0000-0000-0000-000000000001') return 1;
       return a.nickname.compareTo(b.nickname);
     });
 

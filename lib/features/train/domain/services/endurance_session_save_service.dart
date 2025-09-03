@@ -172,7 +172,6 @@ class EnduranceSessionSaveService {
             'nickname': device.nickname,
             'size_mm': device.sizeMm,
             'color_hex': device.colorHex,
-            'is_default': device.isDefault,
             // Note: Add calibration data and firmware version when available
           };
         }

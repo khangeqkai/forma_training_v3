@@ -17,15 +17,14 @@ class TrainingDeviceLocalDataSourceImpl implements TrainingDeviceLocalDataSource
     try {
       final results = await db.execute('''
         INSERT INTO $trainingDevicesTable (
-          id, user_id, size_mm, nickname, color_hex, is_default, created_at, updated_at
-        ) VALUES (uuid(), ?, ?, ?, ?, ?, datetime(), datetime())
+          id, user_id, size_mm, nickname, color_hex, created_at, updated_at
+        ) VALUES (uuid(), ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
         device.userId,
         device.sizeMm,
         device.nickname,
         device.colorHex,
-        device.isDefault ? 1 : 0,
       ]);
 
       if (results.isEmpty) {

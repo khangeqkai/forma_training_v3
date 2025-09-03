@@ -354,7 +354,7 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
     // For default profile without preferred device, check if any default device exists
     if (widget.profile.isDefault) {
       final deviceState = ref.watch(trainingDeviceControllerProvider);
-      return !deviceState.devices.any((d) => d.isDefault);
+      return !deviceState.devices.any((d) => d.id == '00000000-0000-0000-0000-000000000001');
     }
     
     // Custom profile without device is orphaned

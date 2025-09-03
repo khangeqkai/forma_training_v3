@@ -16,7 +16,6 @@ class TrainingDeviceModel with _$TrainingDeviceModel {
     @JsonKey(name: 'color_hex') required String colorHex,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
-    @JsonKey(name: 'is_default') @Default(false) bool isDefault,
   }) = _TrainingDeviceModel;
 
   factory TrainingDeviceModel.fromJson(Map<String, dynamic> json) =>
@@ -32,7 +31,6 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
         color: _colorFromHex(colorHex),
         createdAt: createdAt,
         updatedAt: updatedAt,
-        isDefault: isDefault,
       );
 
   static TrainingDeviceModel fromEntity(TrainingDeviceEntity entity) =>
@@ -44,7 +42,6 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
         colorHex: entity.colorHex,
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
-        isDefault: entity.isDefault,
       );
 
   static TrainingDeviceModel fromRow(sqlite.Row row) {
@@ -68,7 +65,6 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
           safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
       updatedAt: DateTime.parse(
           safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
-      isDefault: (safeGet<int>('is_default') ?? 0) == 1,
     );
   }
 }

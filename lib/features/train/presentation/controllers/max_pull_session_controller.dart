@@ -6,6 +6,7 @@ import '../../domain/usecases/save_max_pull_session_usecase.dart';
 import '../../domain/usecases/get_max_pull_sessions_usecase.dart';
 import '../providers/max_pull_session_providers.dart';
 import '../../../training_devices/presentation/providers/training_device_providers.dart';
+import '../../../training_devices/domain/entities/training_device_entity.dart';
 
 part 'max_pull_session_controller.g.dart';
 part 'max_pull_session_controller.freezed.dart';
@@ -54,27 +55,37 @@ class MaxPullSessionController extends _$MaxPullSessionController {
       String? deviceColorHex;
       
       if (deviceId != null) {
-        try {
-          final devicesUsecase = ref.read(getUserTrainingDevicesUsecaseProvider);
-          final devicesResult = await devicesUsecase(userId);
-          
-          devicesResult.fold(
-            (failure) {
-              // Device fetch failed - continue without snapshot
-            },
-            (devices) {
-              try {
-                final device = devices.firstWhere((d) => d.id == deviceId);
-                deviceName = device.nickname;
-                deviceSizeMm = device.sizeMm;
-                deviceColorHex = device.colorHex;
-              } catch (e) {
-                // Device not found - continue without snapshot
-              }
-            },
-          );
-        } catch (e) {
-          // Error during device fetch - continue without snapshot
+        // Check if this is the standard device (fixed UUID)
+        if (deviceId == '00000000-0000-0000-0000-000000000001') {
+          // Use standard device info directly
+          final standardDevice = TrainingDeviceEntity.standardDevice;
+          deviceName = standardDevice.nickname;
+          deviceSizeMm = standardDevice.sizeMm;
+          deviceColorHex = standardDevice.colorHex;
+        } else {
+          // Look up custom device from database
+          try {
+            final devicesUsecase = ref.read(getUserTrainingDevicesUsecaseProvider);
+            final devicesResult = await devicesUsecase(userId);
+            
+            devicesResult.fold(
+              (failure) {
+                // Device fetch failed - continue without snapshot
+              },
+              (devices) {
+                try {
+                  final device = devices.firstWhere((d) => d.id == deviceId);
+                  deviceName = device.nickname;
+                  deviceSizeMm = device.sizeMm;
+                  deviceColorHex = device.colorHex;
+                } catch (e) {
+                  // Device not found - continue without snapshot
+                }
+              },
+            );
+          } catch (e) {
+            // Error during device fetch - continue without snapshot
+          }
         }
       }
 

@@ -40,7 +40,7 @@ class DeviceListItemWidget extends ConsumerWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: !device.isDefault ? () => _showDeleteConfirmation(context, ref) : null,
+              onTap: device.id != '00000000-0000-0000-0000-000000000001' ? () => _showDeleteConfirmation(context, ref) : null,
               borderRadius: BorderRadius.circular(
                 ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
               child: Padding(

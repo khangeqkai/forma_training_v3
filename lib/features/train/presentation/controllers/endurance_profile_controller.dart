@@ -46,7 +46,7 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           
           // Get default device ID if available
           final deviceState = ref.read(trainingDeviceControllerProvider);
-          final defaultDevice = deviceState.devices.where((d) => d.isDefault).firstOrNull;
+          final defaultDevice = deviceState.devices.where((d) => d.id == '00000000-0000-0000-0000-000000000001').firstOrNull;
           
           // Calculate targets for all three profiles based on climbing grades
           // NO FALLBACKS - if calculation fails, show error to user
@@ -224,7 +224,7 @@ class EnduranceProfileController extends _$EnduranceProfileController {
           
           // Get default device ID if available
           final deviceState = ref.read(trainingDeviceControllerProvider);
-          final defaultDevice = deviceState.devices.where((d) => d.isDefault).firstOrNull;
+          final defaultDevice = deviceState.devices.where((d) => d.id == '00000000-0000-0000-0000-000000000001').firstOrNull;
           
           // Add default profile first, with default device if available
           final defaultProfile = defaultDevice != null 

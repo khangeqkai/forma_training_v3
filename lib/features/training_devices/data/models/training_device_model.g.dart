@@ -16,7 +16,6 @@ _$TrainingDeviceModelImpl _$$TrainingDeviceModelImplFromJson(
       colorHex: json['color_hex'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
-      isDefault: json['is_default'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$TrainingDeviceModelImplToJson(
@@ -29,5 +28,4 @@ Map<String, dynamic> _$$TrainingDeviceModelImplToJson(
       'color_hex': instance.colorHex,
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
-      'is_default': instance.isDefault,
     };

@@ -23,7 +23,6 @@ mixin _$TrainingDeviceEntity {
   Color get color => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
-  bool get isDefault => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingDeviceEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -45,8 +44,7 @@ abstract class $TrainingDeviceEntityCopyWith<$Res> {
       String nickname,
       Color color,
       DateTime createdAt,
-      DateTime updatedAt,
-      bool isDefault});
+      DateTime updatedAt});
 }
 
 /// @nodoc
@@ -72,7 +70,6 @@ class _$TrainingDeviceEntityCopyWithImpl<$Res,
     Object? color = null,
     Object? createdAt = null,
     Object? updatedAt = null,
-    Object? isDefault = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -103,10 +100,6 @@ class _$TrainingDeviceEntityCopyWithImpl<$Res,
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      isDefault: null == isDefault
-          ? _value.isDefault
-          : isDefault // ignore: cast_nullable_to_non_nullable
-              as bool,
     ) as $Val);
   }
 }
@@ -126,8 +119,7 @@ abstract class _$$TrainingDeviceEntityImplCopyWith<$Res>
       String nickname,
       Color color,
       DateTime createdAt,
-      DateTime updatedAt,
-      bool isDefault});
+      DateTime updatedAt});
 }
 
 /// @nodoc
@@ -150,7 +142,6 @@ class __$$TrainingDeviceEntityImplCopyWithImpl<$Res>
     Object? color = null,
     Object? createdAt = null,
     Object? updatedAt = null,
-    Object? isDefault = null,
   }) {
     return _then(_$TrainingDeviceEntityImpl(
       id: null == id
@@ -181,10 +172,6 @@ class __$$TrainingDeviceEntityImplCopyWithImpl<$Res>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      isDefault: null == isDefault
-          ? _value.isDefault
-          : isDefault // ignore: cast_nullable_to_non_nullable
-              as bool,
     ));
   }
 }
@@ -199,8 +186,7 @@ class _$TrainingDeviceEntityImpl extends _TrainingDeviceEntity {
       required this.nickname,
       required this.color,
       required this.createdAt,
-      required this.updatedAt,
-      this.isDefault = false})
+      required this.updatedAt})
       : super._();
 
   @override
@@ -217,13 +203,10 @@ class _$TrainingDeviceEntityImpl extends _TrainingDeviceEntity {
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
-  @override
-  @JsonKey()
-  final bool isDefault;
 
   @override
   String toString() {
-    return 'TrainingDeviceEntity(id: $id, userId: $userId, sizeMm: $sizeMm, nickname: $nickname, color: $color, createdAt: $createdAt, updatedAt: $updatedAt, isDefault: $isDefault)';
+    return 'TrainingDeviceEntity(id: $id, userId: $userId, sizeMm: $sizeMm, nickname: $nickname, color: $color, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -240,14 +223,12 @@ class _$TrainingDeviceEntityImpl extends _TrainingDeviceEntity {
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt) &&
-            (identical(other.isDefault, isDefault) ||
-                other.isDefault == isDefault));
+                other.updatedAt == updatedAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, id, userId, sizeMm, nickname,
-      color, createdAt, updatedAt, isDefault);
+  int get hashCode => Object.hash(
+      runtimeType, id, userId, sizeMm, nickname, color, createdAt, updatedAt);
 
   /// Create a copy of TrainingDeviceEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -268,8 +249,7 @@ abstract class _TrainingDeviceEntity extends TrainingDeviceEntity {
       required final String nickname,
       required final Color color,
       required final DateTime createdAt,
-      required final DateTime updatedAt,
-      final bool isDefault}) = _$TrainingDeviceEntityImpl;
+      required final DateTime updatedAt}) = _$TrainingDeviceEntityImpl;
   const _TrainingDeviceEntity._() : super._();
 
   @override
@@ -286,8 +266,6 @@ abstract class _TrainingDeviceEntity extends TrainingDeviceEntity {
   DateTime get createdAt;
   @override
   DateTime get updatedAt;
-  @override
-  bool get isDefault;
 
   /// Create a copy of TrainingDeviceEntity
   /// with the given fields replaced by the non-null parameter values.
