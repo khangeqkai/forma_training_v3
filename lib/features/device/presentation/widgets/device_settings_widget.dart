@@ -8,7 +8,7 @@ import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
 import '../controllers/ota_controller.dart';
 import 'settings_cards/device_basic_settings_card.dart';
-import 'settings_cards/gesture_profile_selector_card.dart';
+// import 'settings_cards/gesture_profile_selector_card.dart'; // Hidden - preserved for future use
 import 'firmware_update_card.dart';
 import 'ota_progress_dialog.dart';
 
@@ -104,15 +104,14 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
               onDeviceNameChanged: _onDeviceConfigChanged,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-            // Gesture Profile Selector Card
-            GestureProfileSelectorCard(
-              hasConnectedDevice: hasConnectedDevice,
-              isOperating: isOperating,
-              currentProfile: _currentGestureProfile,
-              onProfileChanged: _onProfileChanged,
-            ),
+            // Hidden Gesture Profile Selector Card - code preserved for future use
+            // SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            // GestureProfileSelectorCard(
+            //   hasConnectedDevice: hasConnectedDevice,
+            //   isOperating: isOperating,
+            //   currentProfile: _currentGestureProfile,
+            //   onProfileChanged: _onProfileChanged,
+            // ),
             
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 

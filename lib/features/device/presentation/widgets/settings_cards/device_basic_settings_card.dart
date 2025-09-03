@@ -9,7 +9,7 @@ import '../../../domain/entities/ble_device_entity.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
 import '../../../domain/services/ble_config_parser_service.dart';
-import 'hall_sensor_settings_section.dart';
+// import 'hall_sensor_settings_section.dart'; // Hidden - preserved for future use
 import 'device_name_settings_section.dart';
 
 class DeviceBasicSettingsCard extends ConsumerStatefulWidget {
@@ -100,32 +100,34 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
                 
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-                // Device Name Section
-                DeviceNameSettingsSection(
-                  hasConnectedDevice: widget.hasConnectedDevice,
-                  isOperating: widget.isOperating,
-                  connectedDevices: widget.connectedDevices,
-                  onDeviceNameChanged: widget.onDeviceNameChanged,
-                ),
-                
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                // Show device settings only when connected
+                if (widget.hasConnectedDevice) ...[
+                  // Device Name Section
+                  DeviceNameSettingsSection(
+                    hasConnectedDevice: widget.hasConnectedDevice,
+                    isOperating: widget.isOperating,
+                    connectedDevices: widget.connectedDevices,
+                    onDeviceNameChanged: widget.onDeviceNameChanged,
+                  ),
+                  
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-                // Sleep Timeout Section
-                _buildSleepTimeoutSection(context),
-                
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  // Sleep Timeout Section
+                  _buildSleepTimeoutSection(context),
+                  
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-                // Firmware Version Section
-                _buildFirmwareVersionSection(context),
+                  // Firmware Version Section
+                  _buildFirmwareVersionSection(context),
+                ],
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-
-                // Hall Sensor Section
-                HallSensorSettingsSection(
-                  hasConnectedDevice: widget.hasConnectedDevice,
-                  isOperating: widget.isOperating,
-                  onConfigChanged: widget.onDeviceConfigChanged,
-                ),
+                // Hidden Hall Sensor Section - code preserved for future use
+                // SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                // HallSensorSettingsSection(
+                //   hasConnectedDevice: widget.hasConnectedDevice,
+                //   isOperating: widget.isOperating,
+                //   onConfigChanged: widget.onDeviceConfigChanged,
+                // ),
               ],
             ),
           ),
