@@ -98,4 +98,45 @@ class EnduranceProfileEntity with _$EnduranceProfileEntity {
     isDefault: true,
     outOfZoneGracePeriodSeconds: 3, // 3 seconds grace period
   );
+
+  static EnduranceProfileEntity get maxStrengthProfile => const EnduranceProfileEntity(
+    id: 'max_strength',
+    userId: '',
+    name: 'Max Strength',
+    workDurationSeconds: 8,
+    restDurationSeconds: 0, // No rest between reps
+    setsConfig: [
+      SetConfig(reps: 1, power: 85), // 85% of calculated max strength - Set 1
+      SetConfig(reps: 1, power: 85), // 85% of calculated max strength - Set 2
+      SetConfig(reps: 1, power: 85), // 85% of calculated max strength - Set 3
+      SetConfig(reps: 1, power: 85), // 85% of calculated max strength - Set 4
+      SetConfig(reps: 1, power: 85), // 85% of calculated max strength - Set 5
+    ],
+    restBetweenSetsSeconds: 180, // 3 minutes rest between sets
+    targetHands: TargetHands.both,
+    powerMode: PowerMode.percentMaxPull,
+    iconName: null,
+    isDefault: true,
+    outOfZoneGracePeriodSeconds: 3,
+  );
+
+  static EnduranceProfileEntity get powerEnduranceProfile => const EnduranceProfileEntity(
+    id: 'power_endurance',
+    userId: '',
+    name: 'Power Endurance',
+    workDurationSeconds: 7,
+    restDurationSeconds: 3, // 3 seconds rest between reps
+    setsConfig: [
+      SetConfig(reps: 6, power: 70), // 70% of calculated max strength
+      SetConfig(reps: 6, power: 70),
+      SetConfig(reps: 6, power: 70),
+      SetConfig(reps: 6, power: 70),
+    ],
+    restBetweenSetsSeconds: 120, // 2 minutes rest between sets
+    targetHands: TargetHands.both,
+    powerMode: PowerMode.percentMaxPull,
+    iconName: null,
+    isDefault: true,
+    outOfZoneGracePeriodSeconds: 3,
+  );
 }
