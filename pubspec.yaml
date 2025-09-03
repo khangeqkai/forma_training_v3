@@ -1,8 +1,8 @@
 name: forma_training
-description: Forma Training App
+description: Professional climbing training app with Bluetooth device integration, performance tracking, and personalized training programs for climbers of all levels.
 publish_to: "none"
 
-version: 1.0.1
+version: 1.0.1+3
 
 environment:
   sdk: ^3.4.0
@@ -43,6 +43,7 @@ dependencies:
   cached_network_image: ^3.4.1
   zstandard: ^1.3.27
   intl: ^0.20.0
+  shorebird_code_push: ^2.0.4
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +69,7 @@ flutter:
     - assets/forma_banner.png
     - assets/analytics_background.png
     - assets/App Icon/
+    - shorebird.yaml
   
   fonts:
     - family: Montserrat
