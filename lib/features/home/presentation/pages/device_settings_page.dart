@@ -6,19 +6,16 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/widgets/device_settings_widget.dart';
-import '../../../device/presentation/widgets/training_test_widget.dart';
-import '../../../device/presentation/widgets/calibration_widget.dart';
+// Hidden tabs - code preserved for future use
+// import '../../../device/presentation/widgets/training_test_widget.dart';
+// import '../../../device/presentation/widgets/calibration_widget.dart';
 
 class DeviceSettingsPage extends ConsumerWidget {
   const DeviceSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const tabCount = 3;
-
-    return DefaultTabController(
-      length: tabCount,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: Colors.transparent,
         body: Container(
           decoration: BoxDecoration(
@@ -71,36 +68,14 @@ class DeviceSettingsPage extends ConsumerWidget {
                     ),
                     
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
-                    const TabBar(
-                      tabs: [
-                        Tab(
-                          icon: Icon(Icons.settings),
-                          text: 'Settings',
-                        ),
-                        Tab(
-                          icon: Icon(Icons.fitness_center),
-                          text: 'Training Test',
-                        ),
-                        Tab(
-                          icon: Icon(Icons.scale),
-                          text: 'Calibration',
-                        ),
-                      ],
-                    ),
                     
-                    // Tab content with bottom padding for back button
+                    // Direct settings content with bottom padding for back button
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(
                           bottom: ResponsiveUtils.responsiveSpacing(context, 80), // Space for back button
                         ),
-                        child: const TabBarView(
-                          children: [
-                            DeviceSettingsWidget(),
-                            TrainingTestWidget(),
-                            CalibrationWidget(),
-                          ],
-                        ),
+                        child: const DeviceSettingsWidget(),
                       ),
                     ),
                   ],
@@ -113,8 +88,6 @@ class DeviceSettingsPage extends ConsumerWidget {
             ),
             ],
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
