@@ -8,7 +8,6 @@ import 'package:forma_training/core/providers/app_lifecycle_provider.dart';
 import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
 import 'package:forma_training/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:forma_training/features/profile/presentation/widgets/onboarding_wrapper.dart';
 import 'package:forma_training/core/theme/theme_provider.dart';
@@ -81,22 +80,32 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _checkExistingSession() async {
-    final getCurrentUserUsecase =
-        GetCurrentUserUsecase(ref.read(authRepositoryProvider));
-    final result = await getCurrentUserUsecase();
+    try {
+      final getCurrentUserUsecase =
+          GetCurrentUserUsecase(ref.read(authRepositoryProvider));
+      final result = await getCurrentUserUsecase();
 
-    result.fold(
-      (failure) {
-        // No existing session found
-      },
-      (user) {
-        if (user != null) {
-          ref
-              .read(authControllerProvider.notifier)
-              .restoreAuthenticatedUserEntity(user);
-        }
-      },
-    );
+      result.fold(
+        (failure) {
+          // No existing session found - ensure user is signed out
+          ref.read(authControllerProvider.notifier).clearAuthenticationState();
+        },
+        (user) {
+          if (user != null) {
+            // Valid session found - restore user
+            ref
+                .read(authControllerProvider.notifier)
+                .restoreAuthenticatedUserEntity(user);
+          } else {
+            // No user but no error - ensure clean state
+            ref.read(authControllerProvider.notifier).clearAuthenticationState();
+          }
+        },
+      );
+    } catch (e) {
+      // Handle any unexpected errors by clearing auth state
+      ref.read(authControllerProvider.notifier).clearAuthenticationState();
+    }
   }
 
   @override
@@ -116,15 +125,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     // Handle training mode lifecycle changes
     switch (state) {
       case AppLifecycleState.resumed:
-        // Handle authentication state
-        final authState = ref.read(authControllerProvider);
-        if (!authState.isAuthenticated &&
-            authState.currentStep == AuthStep.otpVerification) {
-          ref.read(authControllerProvider.notifier).resetToEmailInput();
-        }
-
         // Handle training mode resume
         lifecycleManager.onAppResumed();
+        
+        // Re-check authentication session when app resumes
+        _checkExistingSession();
         break;
 
       case AppLifecycleState.paused:

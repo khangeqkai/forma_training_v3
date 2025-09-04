@@ -246,6 +246,10 @@ class AuthController extends _$AuthController {
     }
   }
 
+  void clearAuthenticationState() {
+    state = const AuthState();
+  }
+
   void dispose() {
     _countdownManager.dispose();
   }
