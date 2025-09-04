@@ -125,6 +125,7 @@ class TrainingModeController extends _$TrainingModeController {
         trainingType: trainingType,
         isAutoSwitchingEnabled: result.isAutoSwitchingEnabled,
         lastDataReceived: DateTime.now(),
+        enduranceTrainingCompleted: false, // Reset completion flag for new session
       );
     } catch (e) {
       state = state.copyWith(
@@ -140,10 +141,10 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(isStarting: isStarting);
   }
 
-  /// Perform tare calibration during max pull training
+  /// Perform tare calibration during training
   Future<void> performTareCalibration() async {
-    if (!state.isTrainingActive || (state.trainingType != 'max_pull' && state.trainingType != 'playground')) {
-      throw Exception('Tare only available during active max_pull or playground training');
+    if (!state.isTrainingActive || (state.trainingType != 'max_pull' && state.trainingType != 'playground' && state.trainingType != 'endurance')) {
+      throw Exception('Tare only available during active training');
     }
 
     final currentSession = state.currentSession;
@@ -182,6 +183,112 @@ class TrainingModeController extends _$TrainingModeController {
       debugPrint('❌ [TrainingModeController] Tare calibration failed: $e');
     }
   }
+
+  /// Initialize minimal training mode for taring purposes (before actual training starts)
+  Future<void> initializeForTaring(String deviceId) async {
+    if (state.isTrainingActive || state.isStarting) {
+      return; // Already active or starting
+    }
+
+    try {
+      state = state.copyWith(
+        isStarting: true, 
+        errorMessage: null,
+        trainingType: 'taring', // Special mode for taring
+      );
+
+      // Start minimal training mode just for readings
+      final result = await _lifecycleService.startTrainingMode(
+        deviceId: deviceId,
+        trainingType: 'taring',
+        ref: ref,
+        onDataReceived: _handleTrainingData,
+      );
+
+      state = state.copyWith(
+        isStarting: false,
+        isTrainingActive: true,
+        currentSession: result.session,
+        selectedHand: state.selectedHand,
+        recentDataBuffer: [],
+        lastGestureState: 0,
+        currentGestureState: 0,
+        recentGestureEvents: [],
+        isAutoSwitchingEnabled: result.isAutoSwitchingEnabled,
+        lastDataReceived: DateTime.now(),
+      );
+
+      debugPrint('🎯 [TrainingModeController] Initialized for taring - ready to receive force readings');
+    } catch (e) {
+      state = state.copyWith(
+        isStarting: false,
+        isTrainingActive: false,
+        errorMessage: 'Failed to initialize for taring: $e',
+      );
+      debugPrint('❌ [TrainingModeController] Failed to initialize for taring: $e');
+      rethrow;
+    }
+  }
+
+  /// Perform tare calibration before training officially starts
+  Future<void> performPreTrainingTare() async {
+    if (!state.isTrainingActive || state.trainingType != 'taring') {
+      throw Exception('Pre-training tare only available during taring mode');
+    }
+
+    final currentSession = state.currentSession;
+    if (currentSession == null || currentSession.isTareInProgress) {
+      return;
+    }
+
+    try {
+      // Set tare in progress state
+      final updatedSession = currentSession.copyWith(isTareInProgress: true);
+      state = state.copyWith(currentSession: updatedSession);
+
+      // Send tare command through BLE manager (if available)
+      // await _bleManager.sendTareCommand();
+      
+      // Simulate tare operation
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Store the current reading as the tare offset
+      final tareOffset = currentSession.currentValue;
+      
+      // Reset tare in progress and set offset to zero out current reading
+      final tareCompletedSession = updatedSession.copyWith(
+        isTareInProgress: false,
+        tareOffset: tareOffset,
+        currentValue: 0.0, // Immediately show zero after tare
+      );
+      
+      state = state.copyWith(currentSession: tareCompletedSession);
+      
+      debugPrint('🎯 [TrainingModeController] Pre-training tare completed - offset: ${tareOffset}kg will be applied to all future readings');
+    } catch (e) {
+      // Reset tare in progress state on error
+      final errorSession = currentSession.copyWith(isTareInProgress: false);
+      state = state.copyWith(
+        currentSession: errorSession,
+        errorMessage: 'Pre-training tare failed: $e',
+      );
+      debugPrint('❌ [TrainingModeController] Pre-training tare failed: $e');
+      rethrow;
+    }
+  }
+
+  /// Get current force reading for display in taring dialog
+  double getCurrentForceReading() {
+    return state.currentSession?.currentValue ?? 0.0;
+  }
+
+  /// Get the current tare offset
+  double getCurrentTareOffset() {
+    return state.currentSession?.tareOffset ?? 0.0;
+  }
+
+  /// Check if currently in taring mode
+  bool get isInTaringMode => state.trainingType == 'taring' && state.isTrainingActive;
 
   /// Stop training mode
   Future<void> stopTrainingMode({bool force = false}) async {
@@ -237,6 +344,7 @@ class TrainingModeController extends _$TrainingModeController {
         recentDataBuffer: [],
         currentSession: null, // Clear active session
         unsavedSession: completedSession, // Preserve completed session for save/discard
+        enduranceTrainingCompleted: false, // Reset completion flag when stopping
       );
       
       // Session preserved for save/discard decision
@@ -248,6 +356,7 @@ class TrainingModeController extends _$TrainingModeController {
       state = state.copyWith(
         isStopping: false,
         errorMessage: 'Failed to stop training: $e',
+        enduranceTrainingCompleted: false, // Reset completion flag even on error
       );
     }
   }
