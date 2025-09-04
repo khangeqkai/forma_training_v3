@@ -38,9 +38,9 @@ Future<void> _runApp() async {
   WidgetsFlutterBinding
       .ensureInitialized(); //required to get sqlite filepath from path_provider before UI has initialized
 
-  // Set immersive sticky mode for the entire app (auto-hides navigation bar)
-  // Updated for Android 15+ edge-to-edge compatibility
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // Set immersive sticky mode for the entire app (full-screen with swipe to reveal)
+  // Hides system bars, swipe from edges reveals them temporarily
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   
   // Configure status bar appearance for edge-to-edge
   SystemChrome.setSystemUIOverlayStyle(
