@@ -9,6 +9,7 @@ import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:forma_training/features/auth/domain/usecases/get_current_user_usecase.dart';
+import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
 import 'package:forma_training/features/profile/presentation/widgets/onboarding_wrapper.dart';
 import 'package:forma_training/core/theme/theme_provider.dart';
 
@@ -87,8 +88,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
       result.fold(
         (failure) {
-          // No existing session found - ensure user is signed out
-          ref.read(authControllerProvider.notifier).clearAuthenticationState();
+          // No existing session found - only clear state if user is not in active auth flow
+          final currentState = ref.read(authControllerProvider);
+          if (currentState.currentStep != AuthStep.otpVerification) {
+            ref.read(authControllerProvider.notifier).clearAuthenticationState();
+          }
         },
         (user) {
           if (user != null) {
@@ -97,14 +101,20 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
                 .read(authControllerProvider.notifier)
                 .restoreAuthenticatedUserEntity(user);
           } else {
-            // No user but no error - ensure clean state
-            ref.read(authControllerProvider.notifier).clearAuthenticationState();
+            // No user but no error - only clear state if user is not in active auth flow
+            final currentState = ref.read(authControllerProvider);
+            if (currentState.currentStep != AuthStep.otpVerification) {
+              ref.read(authControllerProvider.notifier).clearAuthenticationState();
+            }
           }
         },
       );
     } catch (e) {
-      // Handle any unexpected errors by clearing auth state
-      ref.read(authControllerProvider.notifier).clearAuthenticationState();
+      // Handle any unexpected errors - only clear state if user is not in active auth flow
+      final currentState = ref.read(authControllerProvider);
+      if (currentState.currentStep != AuthStep.otpVerification) {
+        ref.read(authControllerProvider.notifier).clearAuthenticationState();
+      }
     }
   }
 
