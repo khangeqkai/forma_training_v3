@@ -13,6 +13,7 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../widgets/endurance_profile_selector.dart';
+import '../widgets/pre_training_tare_dialog.dart';
 import 'endurance_profile_edit_page.dart';
 import 'training_session_page.dart';
 import '../widgets/actionable_validation_dialog.dart';
@@ -232,19 +233,14 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
 
     if (connectedDevice != null) {
       try {
-        // Initialize and start training mode here on profile page
+        // Initialize and start training mode here on profile page (original working approach)
         final trainingController = ref.read(trainingModeControllerProvider.notifier);
         await trainingController.initializeWithDevice(connectedDevice.id);
         await trainingController.startTrainingMode(connectedDevice.id, trainingType: 'endurance');
         
-        // Step 4: Navigate to training session ONLY after everything is ready
+        // Show tare dialog AFTER training is initialized but BEFORE navigation
         if (mounted) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const TrainingSessionPage(trainingType: 'endurance'),
-            ),
-          );
+          _showTareDialog(connectedDevice.id);
         }
       } catch (e) {
         // Show error if training initialization fails
@@ -252,6 +248,56 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
           _showTrainingErrorMessage('Failed to start training: $e');
         }
       }
+    }
+  }
+
+  /// Show the tare calibration dialog with current force readings
+  void _showTareDialog(String deviceId) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Prevent dismissing during tare
+      builder: (BuildContext context) => PreTrainingTareDialog(
+        onContinue: () async {
+          Navigator.of(context).pop(); // Close dialog
+          await _continueToTraining(deviceId);
+        },
+        onCancel: () async {
+          Navigator.of(context).pop(); // Close dialog
+          await _cancelTraining();
+        },
+      ),
+    );
+  }
+
+  /// Continue to actual training after tare dialog
+  Future<void> _continueToTraining(String deviceId) async {
+    // Training is already initialized and running, just navigate to training session
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const TrainingSessionPage(trainingType: 'endurance'),
+        ),
+      );
+    }
+  }
+
+  /// Cancel training and clean up
+  Future<void> _cancelTraining() async {
+    try {
+      debugPrint('🚫 [EnduranceProfilePage] Cancel training called - stopping training mode');
+      
+      // Stop the endurance training session
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.stopTrainingMode(force: true);
+      
+      // Clear any unsaved sessions to prevent false completion detection
+      trainingController.discardUnsavedSession();
+      
+      debugPrint('✅ [EnduranceProfilePage] Training mode stopped and unsaved session cleared');
+    } catch (e) {
+      // Handle cleanup error silently
+      debugPrint('❌ [EnduranceProfilePage] Error cleaning up training mode: $e');
     }
   }
 
