@@ -80,6 +80,7 @@ class DetermineTrainingDisplayStateUseCase {
       TrainingDisplayState.activeReading => TrainingDisplayData(
         forceValue: currentValue ?? 0.0,
       ),
+      TrainingDisplayState.taring => const TrainingDisplayData(),
       TrainingDisplayState.hold => TrainingDisplayData(
         timeRemaining: timeRemaining ?? 0,
       ),

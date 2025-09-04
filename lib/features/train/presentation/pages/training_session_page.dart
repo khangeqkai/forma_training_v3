@@ -148,6 +148,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     }
   }
 
+  /// Handle tare calibration request from training display tap
+  void _handleTareCalibration() async {
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    
+    try {
+      await trainingController.performTareCalibration();
+    } catch (e) {
+      // Error is already handled by the controller, but we could show a snackbar here if needed
+      debugPrint('Tare calibration failed: $e');
+    }
+  }
+
   void _setEnduranceHandSelection() {
     final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
     final selectedProfile = enduranceProfileState.selectedProfile;
@@ -575,7 +587,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         // Chart takes full available space
         Padding(
           padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: const CentralizedRealTimeForceChart(),
+          child: CentralizedRealTimeForceChart(
+            onTap: _handleTareCalibration,
+          ),
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(
@@ -600,7 +614,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         // Chart takes full available space (same as playground mode)
         Padding(
           padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: const CentralizedRealTimeForceChart(),
+          child: CentralizedRealTimeForceChart(
+            onTap: _handleTareCalibration,
+          ),
         ),
         // Title overlay
         const TrainingTitleOverlayWidget(

@@ -40,6 +40,9 @@ mixin _$TrainingSessionEntity {
   double get currentRightVoltage => throw _privateConstructorUsedError;
   bool get hallTriggered => throw _privateConstructorUsedError;
   String? get errorMessage =>
+      throw _privateConstructorUsedError; // Tare functionality tracking
+  bool get isTareInProgress => throw _privateConstructorUsedError;
+  double get tareOffset =>
       throw _privateConstructorUsedError; // Endurance session progress tracking - separate for each hand
   int get leftCurrentSet => throw _privateConstructorUsedError;
   int get leftCurrentRep => throw _privateConstructorUsedError;
@@ -98,6 +101,8 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       double currentRightVoltage,
       bool hallTriggered,
       String? errorMessage,
+      bool isTareInProgress,
+      double tareOffset,
       int leftCurrentSet,
       int leftCurrentRep,
       int leftTotalSets,
@@ -154,6 +159,8 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
     Object? errorMessage = freezed,
+    Object? isTareInProgress = null,
+    Object? tareOffset = null,
     Object? leftCurrentSet = null,
     Object? leftCurrentRep = null,
     Object? leftTotalSets = null,
@@ -263,6 +270,14 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      isTareInProgress: null == isTareInProgress
+          ? _value.isTareInProgress
+          : isTareInProgress // ignore: cast_nullable_to_non_nullable
+              as bool,
+      tareOffset: null == tareOffset
+          ? _value.tareOffset
+          : tareOffset // ignore: cast_nullable_to_non_nullable
+              as double,
       leftCurrentSet: null == leftCurrentSet
           ? _value.leftCurrentSet
           : leftCurrentSet // ignore: cast_nullable_to_non_nullable
@@ -360,6 +375,8 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       double currentRightVoltage,
       bool hallTriggered,
       String? errorMessage,
+      bool isTareInProgress,
+      double tareOffset,
       int leftCurrentSet,
       int leftCurrentRep,
       int leftTotalSets,
@@ -414,6 +431,8 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
     Object? errorMessage = freezed,
+    Object? isTareInProgress = null,
+    Object? tareOffset = null,
     Object? leftCurrentSet = null,
     Object? leftCurrentRep = null,
     Object? leftTotalSets = null,
@@ -523,6 +542,14 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      isTareInProgress: null == isTareInProgress
+          ? _value.isTareInProgress
+          : isTareInProgress // ignore: cast_nullable_to_non_nullable
+              as bool,
+      tareOffset: null == tareOffset
+          ? _value.tareOffset
+          : tareOffset // ignore: cast_nullable_to_non_nullable
+              as double,
       leftCurrentSet: null == leftCurrentSet
           ? _value.leftCurrentSet
           : leftCurrentSet // ignore: cast_nullable_to_non_nullable
@@ -614,6 +641,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.currentRightVoltage = 1.5,
       this.hallTriggered = false,
       this.errorMessage,
+      this.isTareInProgress = false,
+      this.tareOffset = 0.0,
       this.leftCurrentSet = 1,
       this.leftCurrentRep = 1,
       this.leftTotalSets = 0,
@@ -709,6 +738,13 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   final bool hallTriggered;
   @override
   final String? errorMessage;
+// Tare functionality tracking
+  @override
+  @JsonKey()
+  final bool isTareInProgress;
+  @override
+  @JsonKey()
+  final double tareOffset;
 // Endurance session progress tracking - separate for each hand
   @override
   @JsonKey()
@@ -767,7 +803,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed, currentRepStartTime: $currentRepStartTime, totalWorkTimeSeconds: $totalWorkTimeSeconds, perRepData: $perRepData, temporalDataBlob: $temporalDataBlob)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, isTareInProgress: $isTareInProgress, tareOffset: $tareOffset, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed, currentRepStartTime: $currentRepStartTime, totalWorkTimeSeconds: $totalWorkTimeSeconds, perRepData: $perRepData, temporalDataBlob: $temporalDataBlob)';
   }
 
   @override
@@ -819,6 +855,10 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.hallTriggered == hallTriggered) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
+            (identical(other.isTareInProgress, isTareInProgress) ||
+                other.isTareInProgress == isTareInProgress) &&
+            (identical(other.tareOffset, tareOffset) ||
+                other.tareOffset == tareOffset) &&
             (identical(other.leftCurrentSet, leftCurrentSet) ||
                 other.leftCurrentSet == leftCurrentSet) &&
             (identical(other.leftCurrentRep, leftCurrentRep) ||
@@ -833,8 +873,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.rightCurrentRep == rightCurrentRep) &&
             (identical(other.rightTotalSets, rightTotalSets) ||
                 other.rightTotalSets == rightTotalSets) &&
-            (identical(other.rightTotalRepsInCurrentSet,
-                    rightTotalRepsInCurrentSet) ||
+            (identical(other.rightTotalRepsInCurrentSet, rightTotalRepsInCurrentSet) ||
                 other.rightTotalRepsInCurrentSet ==
                     rightTotalRepsInCurrentSet) &&
             (identical(other.leftFailedReps, leftFailedReps) ||
@@ -879,6 +918,8 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         currentRightVoltage,
         hallTriggered,
         errorMessage,
+        isTareInProgress,
+        tareOffset,
         leftCurrentSet,
         leftCurrentRep,
         leftTotalSets,
@@ -931,6 +972,8 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final double currentRightVoltage,
       final bool hallTriggered,
       final String? errorMessage,
+      final bool isTareInProgress,
+      final double tareOffset,
       final int leftCurrentSet,
       final int leftCurrentRep,
       final int leftTotalSets,
@@ -992,8 +1035,12 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   bool get hallTriggered;
   @override
-  String?
-      get errorMessage; // Endurance session progress tracking - separate for each hand
+  String? get errorMessage; // Tare functionality tracking
+  @override
+  bool get isTareInProgress;
+  @override
+  double
+      get tareOffset; // Endurance session progress tracking - separate for each hand
   @override
   int get leftCurrentSet;
   @override

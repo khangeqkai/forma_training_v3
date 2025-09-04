@@ -10,6 +10,9 @@ enum TrainingDisplayState {
   /// Show active force reading with units (xxx.x KG/LBS)
   activeReading,
   
+  /// Show taring in progress (TARING...)
+  taring,
+  
   /// Show hold countdown for endurance training (HOLD XXX)
   hold,
   
@@ -63,6 +66,7 @@ class TrainingDisplayEntity with _$TrainingDisplayEntity {
   bool get shouldShowUnits => switch (state) {
     TrainingDisplayState.activeReading => true,
     TrainingDisplayState.maxAchieved => true,
+    TrainingDisplayState.taring => false,
     TrainingDisplayState.pull => false,
     TrainingDisplayState.hold => false,
     TrainingDisplayState.restTimer => false,

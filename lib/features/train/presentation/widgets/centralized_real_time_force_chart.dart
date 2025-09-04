@@ -17,6 +17,7 @@ import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import 'training_display_widget.dart';
+import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 
@@ -24,11 +25,13 @@ import '../../../device/domain/entities/training_session_entity.dart';
 class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
   final bool showTrainingDisplay;
   final bool freezeBleData; // Hide live BLE data updates but keep zones
+  final VoidCallback? onTap; // Callback for tapping the training display
   
   const CentralizedRealTimeForceChart({
     super.key,
     this.showTrainingDisplay = true,
     this.freezeBleData = false,
+    this.onTap,
   });
 
   @override
@@ -211,6 +214,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                 ? (trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue)
                 : null, // No max value for endurance mode
             hasReachedThreshold: _hasReachedThreshold,
+            onTap: widget.onTap,
+            forceState: trainingState.currentSession?.isTareInProgress == true 
+                ? TrainingDisplayState.taring 
+                : null,
           ),
 
         // Add value label next to the dot for endurance mode - hide when BLE data is frozen

@@ -69,11 +69,15 @@ class TrainingDisplayConfigEntity with _$TrainingDisplayConfigEntity {
       enabledStates: {
         TrainingDisplayState.pull,
         TrainingDisplayState.activeReading,
+        TrainingDisplayState.taring,
         TrainingDisplayState.maxAchieved,
       },
       stateStyles: {
         TrainingDisplayState.pull: DisplayStyleEntity(),
         TrainingDisplayState.activeReading: DisplayStyleEntity(),
+        TrainingDisplayState.taring: DisplayStyleEntity(
+          animationDuration: Duration(milliseconds: 500),
+        ),
         TrainingDisplayState.maxAchieved: DisplayStyleEntity(),
       },
     );
@@ -86,10 +90,14 @@ class TrainingDisplayConfigEntity with _$TrainingDisplayConfigEntity {
       enabledStates: {
         TrainingDisplayState.pull,
         TrainingDisplayState.activeReading,
+        TrainingDisplayState.taring,
       },
       stateStyles: {
         TrainingDisplayState.pull: DisplayStyleEntity(),
         TrainingDisplayState.activeReading: DisplayStyleEntity(),
+        TrainingDisplayState.taring: DisplayStyleEntity(
+          animationDuration: Duration(milliseconds: 500),
+        ),
       },
     );
   }

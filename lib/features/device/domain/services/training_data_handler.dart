@@ -65,7 +65,7 @@ class TrainingDataHandler {
         _lastSummaryLogTime = now;
       }
 
-      // Validate data range
+      // Validate data range (before tare adjustment to avoid rejecting valid raw data)
       if (float < BleConstants.trainingDataMinValue ||
           float > BleConstants.trainingDataMaxValue) {
         return null;
@@ -80,8 +80,12 @@ class TrainingDataHandler {
         debugPrint('🎯 [DataHandler] Gesture edge detected! Current: $gestureState, Last: $lastGestureState');
       }
 
+      // Apply tare offset before adding to buffer and processing
+      final tareOffset = currentSession?.tareOffset ?? 0.0;
+      final tareAdjustedFloat = float - tareOffset;
+      
       // Add to buffer using data processor
-      final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, float,
+      final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, tareAdjustedFloat,
           maxSize: BleConstants.maxTrainingDataPoints);
       _dataBuffer.clear();
       _dataBuffer.addAll(updatedBuffer);
@@ -92,7 +96,7 @@ class TrainingDataHandler {
       if (currentSession != null && isTrainingActive) {
         final updatedSession = _updateSession(
           currentSession, 
-          float, 
+          tareAdjustedFloat, 
           gestureState,
           gestureEdgeDetected, 
           hallSensorState, 
@@ -127,12 +131,15 @@ class TrainingDataHandler {
   }) {
     final timestamp = DateTime.now();
     
+    // Value is already tare-adjusted when passed from processTrainingData
+    final tareAdjustedValue = value;
+    
     // Effort calculation logic - only count if selected hand is not none AND not ignoring force data
     if (selectedHand != HandSelection.none && !ignoreForceData) {
       _currentIntervalStart ??= timestamp;
       
-      // Add current reading to the interval's accumulator
-      _currentIntervalReadings.add(value);
+      // Add current reading to the interval's accumulator (use tare-adjusted value)
+      _currentIntervalReadings.add(tareAdjustedValue);
       
       // Check if 0.05 second (50ms) has passed
       if (timestamp.difference(_currentIntervalStart!).inMilliseconds >= 50) {
@@ -140,7 +147,7 @@ class TrainingDataHandler {
         if (_currentIntervalReadings.isNotEmpty) {
           final intervalAverage = _currentIntervalReadings.reduce((a, b) => a + b) / _currentIntervalReadings.length;
           
-          // Only add to effort if average > 5kg
+          // Only add to effort if average > 5kg (and positive after tare adjustment)
           // Scale by 0.05 since we're measuring 0.05 second intervals instead of full seconds
           if (intervalAverage > 5.0) {
             final effortContribution = intervalAverage * 0.05; // 0.05 second worth of effort
@@ -160,7 +167,7 @@ class TrainingDataHandler {
     }
     
     final dataPoint = TrainingDataPointEntity(
-      value: value,
+      value: tareAdjustedValue,
       timestamp: timestamp,
       sequenceNumber: session.totalSamples + 1,
       gestureState: gestureState,
@@ -198,7 +205,7 @@ class TrainingDataHandler {
 
     return session.copyWith(
       dataPoints: updatedDataPoints,
-      currentValue: value,
+      currentValue: tareAdjustedValue,
       currentGestureState: gestureState,
       totalGestureEvents: totalGestureEvents,
       gestureEventTimes: updatedGestureEventTimes,

@@ -140,6 +140,49 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(isStarting: isStarting);
   }
 
+  /// Perform tare calibration during max pull training
+  Future<void> performTareCalibration() async {
+    if (!state.isTrainingActive || (state.trainingType != 'max_pull' && state.trainingType != 'playground')) {
+      throw Exception('Tare only available during active max_pull or playground training');
+    }
+
+    final currentSession = state.currentSession;
+    if (currentSession == null || currentSession.isTareInProgress) {
+      return;
+    }
+
+    try {
+      // Set tare in progress state
+      final updatedSession = currentSession.copyWith(isTareInProgress: true);
+      state = state.copyWith(currentSession: updatedSession);
+
+      // Send tare command through BLE manager (assuming this method exists or will be added)
+      // await _bleManager.sendTareCommand();
+      
+      // Quick tare operation
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Reset tare in progress and set offset to zero out current reading
+      final tareCompletedSession = updatedSession.copyWith(
+        isTareInProgress: false,
+        tareOffset: currentSession.currentValue, // Store current value as zero offset
+        currentValue: 0.0, // Immediately show zero after tare (will show negative if force drops below baseline)
+      );
+      
+      state = state.copyWith(currentSession: tareCompletedSession);
+      
+      debugPrint('🎯 [TrainingModeController] Tare calibration completed - offset: ${currentSession.currentValue}kg, all future readings will subtract this offset');
+    } catch (e) {
+      // Reset tare in progress state on error
+      final errorSession = currentSession.copyWith(isTareInProgress: false);
+      state = state.copyWith(
+        currentSession: errorSession,
+        errorMessage: 'Tare calibration failed: $e',
+      );
+      debugPrint('❌ [TrainingModeController] Tare calibration failed: $e');
+    }
+  }
+
   /// Stop training mode
   Future<void> stopTrainingMode({bool force = false}) async {
     if (!force && (!state.isTrainingActive || state.isStopping)) {

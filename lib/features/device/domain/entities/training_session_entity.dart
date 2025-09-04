@@ -31,6 +31,9 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(1.5) double currentRightVoltage,
     @Default(false) bool hallTriggered,
     String? errorMessage,
+    // Tare functionality tracking
+    @Default(false) bool isTareInProgress,
+    @Default(0.0) double tareOffset,
     // Endurance session progress tracking - separate for each hand
     @Default(1) int leftCurrentSet,
     @Default(1) int leftCurrentRep,

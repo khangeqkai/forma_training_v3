@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/border_radius.dart';
@@ -18,6 +19,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
   final bool hasReachedThreshold;
   final TrainingDisplayState? forceState;
   final double? customFontSize;
+  final VoidCallback? onTap;
   
   const TrainingDisplayWidget({
     super.key,
@@ -28,6 +30,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
     this.hasReachedThreshold = false,
     this.forceState,
     this.customFontSize,
+    this.onTap,
   });
   
   @override
@@ -70,6 +73,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
       TrainingDisplayState.activeReading => _buildActiveReadingState(
         context, displayEntity, style, isMetric, calculationService,
       ),
+      TrainingDisplayState.taring => _buildTaringState(context, style),
       TrainingDisplayState.hold => _buildTimerState(
         context, displayEntity, style, 'HOLD',
       ),
@@ -93,6 +97,23 @@ class TrainingDisplayWidget extends ConsumerWidget {
       child: Center(
         child: Text(
           'PULL',
+          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.bold,
+            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTaringState(BuildContext context, DisplayStyleEntity style) {
+    return _buildContainer(
+      context: context,
+      style: style,
+      child: Center(
+        child: Text(
+          'TARING...',
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.bold,
@@ -131,17 +152,27 @@ class TrainingDisplayWidget extends ConsumerWidget {
       spacing: ResponsiveUtils.responsiveSpacing(context, 16.0),
     );
     
-    return _buildContainer(
-      context: context,
-      style: style,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Number part
+    final stackChild = Stack(
+      alignment: Alignment.center,
+      children: [
+        // Number part
+        Transform.translate(
+          offset: Offset(positioning.numberOffset, 0),
+          child: Text(
+            valueString,
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.bold,
+              fontSize: positioning.fontSize * ResponsiveUtils.responsiveFontScale(context),
+            ),
+          ),
+        ),
+        // Unit part
+        if (displayEntity.shouldShowUnits)
           Transform.translate(
-            offset: Offset(positioning.numberOffset, 0),
+            offset: Offset(positioning.unitOffset, 0),
             child: Text(
-              valueString,
+              unitLabel,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -149,21 +180,24 @@ class TrainingDisplayWidget extends ConsumerWidget {
               ),
             ),
           ),
-          // Unit part
-          if (displayEntity.shouldShowUnits)
-            Transform.translate(
-              offset: Offset(positioning.unitOffset, 0),
-              child: Text(
-                unitLabel,
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: positioning.fontSize * ResponsiveUtils.responsiveFontScale(context),
-                ),
-              ),
-            ),
-        ],
-      ),
+      ],
+    );
+
+    // Make tappable only for max_pull and playground training modes when onTap is provided
+    final shouldEnableTap = (trainingMode == 'max_pull' || trainingMode == 'playground') && onTap != null;
+    
+    return _buildContainer(
+      context: context,
+      style: style,
+      child: shouldEnableTap 
+        ? GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onTap?.call();
+            },
+            child: stackChild,
+          )
+        : stackChild,
     );
   }
   
