@@ -22,7 +22,7 @@ part 'theme_provider.g.dart';
 class ThemeController extends _$ThemeController {
   @override
   ThemeMode build() {
-    return ThemeMode.system;
+    return ThemeMode.dark;
   }
 
   void setThemeMode(ThemeMode mode) {
@@ -30,7 +30,8 @@ class ThemeController extends _$ThemeController {
   }
 
   void toggleTheme() {
-    state = state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    // Always stay in dark mode
+    state = ThemeMode.dark;
   }
 }
 
@@ -170,13 +171,7 @@ bool isAuthenticationFlow(Ref ref) {
 }
 
 @riverpod
-ThemeData currentLightTheme(Ref ref) {
-  // Now that main themes are auth themes, we can use them consistently
-  return ref.watch(lightThemeProvider);
-}
-
-@riverpod
 ThemeData currentDarkTheme(Ref ref) {
-  // Now that main themes are auth themes, we can use them consistently
+  // App only uses dark theme
   return ref.watch(darkThemeProvider);
 }

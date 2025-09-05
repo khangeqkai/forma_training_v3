@@ -56,23 +56,6 @@ final isAuthenticationFlowProvider = AutoDisposeProvider<bool>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef IsAuthenticationFlowRef = AutoDisposeProviderRef<bool>;
-String _$currentLightThemeHash() => r'5e4a26226d7bbcbbd5a0a8f69f15d42ec439e4b8';
-
-/// See also [currentLightTheme].
-@ProviderFor(currentLightTheme)
-final currentLightThemeProvider = AutoDisposeProvider<ThemeData>.internal(
-  currentLightTheme,
-  name: r'currentLightThemeProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$currentLightThemeHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CurrentLightThemeRef = AutoDisposeProviderRef<ThemeData>;
 String _$currentDarkThemeHash() => r'a6e8ba0bc94d5a67275686dd4871fb660a3962e5';
 
 /// See also [currentDarkTheme].
@@ -90,7 +73,7 @@ final currentDarkThemeProvider = AutoDisposeProvider<ThemeData>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef CurrentDarkThemeRef = AutoDisposeProviderRef<ThemeData>;
-String _$themeControllerHash() => r'5689583a6f435398c6d4052c4019a9e8b7e7e6b7';
+String _$themeControllerHash() => r'3b249387178cc493316a8eafc8d5e7904131c11a';
 
 /// See also [ThemeController].
 @ProviderFor(ThemeController)
