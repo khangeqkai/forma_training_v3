@@ -7,12 +7,12 @@ part of 'onboarding_controller.dart';
 // **************************************************************************
 
 String _$onboardingControllerHash() =>
-    r'f8cc0952ff57e53039a114e3d4dd291c5f64591d';
+    r'c91eab63dcf7eca446b3823c18757000c52cf930';
 
 /// See also [OnboardingController].
 @ProviderFor(OnboardingController)
 final onboardingControllerProvider =
-    AutoDisposeNotifierProvider<OnboardingController, OnboardingState>.internal(
+    NotifierProvider<OnboardingController, OnboardingState>.internal(
   OnboardingController.new,
   name: r'onboardingControllerProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -22,6 +22,6 @@ final onboardingControllerProvider =
   allTransitiveDependencies: null,
 );
 
-typedef _$OnboardingController = AutoDisposeNotifier<OnboardingState>;
+typedef _$OnboardingController = Notifier<OnboardingState>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
