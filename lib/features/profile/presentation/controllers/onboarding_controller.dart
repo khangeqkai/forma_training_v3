@@ -79,7 +79,7 @@ class OnboardingState with _$OnboardingState {
   }
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 class OnboardingController extends _$OnboardingController {
   @override
   OnboardingState build() {

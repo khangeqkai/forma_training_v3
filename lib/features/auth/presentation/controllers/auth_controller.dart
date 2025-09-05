@@ -15,7 +15,7 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 
 part 'auth_controller.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   late final SendOtpUsecase _sendOtpUsecase;
   late final VerifyOtpUsecase _verifyOtpUsecase;
