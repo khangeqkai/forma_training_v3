@@ -54,7 +54,7 @@ class HandDifferenceBarWidget extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 104,
+      height: 112,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
             ResponsiveUtils.responsiveBorderRadius(
