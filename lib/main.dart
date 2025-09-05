@@ -143,18 +143,23 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         break;
 
       case AppLifecycleState.paused:
-      case AppLifecycleState.inactive:
-        // Handle training mode pause when app goes to background or becomes inactive
+        // Only stop training when app actually goes to background (not notifications)
         lifecycleManager.onAppPaused();
         break;
 
+      case AppLifecycleState.inactive:
+        // App is temporarily inactive (notifications, Control Center, calls, etc.)
+        // Do NOT stop training - this is expected during normal usage
+        // Training should continue through temporary interruptions
+        break;
+
       case AppLifecycleState.detached:
-        // App is being terminated
+        // App is being terminated - stop training
         lifecycleManager.onAppPaused();
         break;
 
       case AppLifecycleState.hidden:
-        // App is hidden (iOS/Android specific)
+        // App is hidden (iOS/Android specific) - stop training
         lifecycleManager.onAppPaused();
         break;
     }
