@@ -23,14 +23,14 @@ Future<void> _runApp() async {
   Logger.root.level = Level.INFO;
   Logger.root.onRecord.listen((record) {
     if (kDebugMode) {
-      print(
+      debugPrint(
           '[${record.loggerName}] ${record.level.name}: ${record.time}: ${record.message}');
 
       if (record.error != null) {
-        print(record.error);
+        debugPrint(record.error.toString());
       }
       if (record.stackTrace != null) {
-        print(record.stackTrace);
+        debugPrint(record.stackTrace.toString());
       }
     }
   });
