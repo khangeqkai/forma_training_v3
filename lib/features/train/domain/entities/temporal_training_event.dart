@@ -15,7 +15,6 @@ class TemporalTrainingEvent with _$TemporalTrainingEvent {
 
 /// Training event registry with compression-optimized IDs
 /// IDs 1-99: Core training events
-/// IDs 100-199: System/app lifecycle events  
 /// IDs 200-299: Rest interaction events
 enum TrainingEventType {
   // Core Training Events (1-99)
@@ -25,11 +24,6 @@ enum TrainingEventType {
   setComplete(5, false), // Finish current set
   handSwitch(8, true), // 0=left, 1=right, 2=both
   repFailed(9, true), // 0=grace expired, 1=user skipped
-  
-  // System Events (100-199)
-  sessionPause(100, false), // App background/BLE paused
-  sessionResume(101, false), // App foreground/BLE resumed
-  restDuration(102, true), // Actual duration in seconds
   
   // Rest Interaction Events (200-299)
   skipDuringRestReps(200, false), // Skip "LH IN X" countdown
@@ -68,8 +62,6 @@ class TemporalEventValidator {
           return event.payload! >= 0 && event.payload! <= 2;
         case TrainingEventType.repFailed:
           return event.payload! >= 0 && event.payload! <= 1;
-        case TrainingEventType.restDuration:
-          return event.payload! >= 0 && event.payload! <= 7200; // Max 2 hours
         default:
           break;
       }
