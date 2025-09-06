@@ -3,6 +3,7 @@ import '../../../device/domain/entities/training_session_entity.dart';
 import '../../domain/entities/training_event_entity.dart';
 import '../../domain/services/rle_delta_compression_service.dart';
 import 'endurance_dual_stream_compression_service.dart';
+import 'optimized_endurance_compression_service.dart';
 
 /// Enhanced high-frequency data collection service with event-based compression
 /// Implements the comprehensive event-based dual-stream compression algorithm
@@ -273,10 +274,20 @@ class HighFrequencyDataCollectionService {
         
         return compressed;
       } else if (_trainingMode == 'endurance') {
-        // For endurance mode: Use endurance-specific dual-stream compression
-        debugPrint('🚀 [HFDataService] Using endurance dual-stream compression for $_trainingMode mode');
+        // For endurance mode: Use OPTIMIZED hand-switch-only compression
+        debugPrint('🚀 [HFDataService] Using OPTIMIZED endurance compression (hand-switch-only) for $_trainingMode mode');
         
-        final compressed = await EnduranceDualStreamCompressionService.compress(
+        // Show compression analysis before compression
+        final analysis = OptimizedEnduranceCompressionService.analyzeCompressionGains(
+          forceData: _forceData,
+          events: _events,
+        );
+        if (analysis['canAnalyze'] == true) {
+          debugPrint('📊 [HFDataService] Hand switches: ${analysis['handSwitches']} (${analysis['handSwitchRate']} of samples)');
+          debugPrint('📊 [HFDataService] Hand storage: ${analysis['currentHandStorage']} → ${analysis['newHandStorage']} (${analysis['handStorageSavings']})');
+        }
+        
+        final compressed = await OptimizedEnduranceCompressionService.compress(
           forceData: _forceData,
           events: _events,
         );
@@ -284,7 +295,7 @@ class HighFrequencyDataCollectionService {
         if (compressed != null) {
           final originalSize = _forceData.length * 8; // 8 bytes per sample (double + enum)
           final compressionRatio = originalSize / compressed.length;
-          debugPrint('🗜️ [HFDataService] Endurance dual-stream compression: ${_forceData.length} samples + ${_events.length} events → ${compressed.length} bytes '
+          debugPrint('🗜️ [HFDataService] OPTIMIZED endurance compression: ${_forceData.length} samples + ${_events.length} events → ${compressed.length} bytes '
               '(${compressionRatio.toStringAsFixed(1)}x compression)');
         }
         

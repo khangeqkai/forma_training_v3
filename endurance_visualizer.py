@@ -99,24 +99,29 @@ class DecompressedEnduranceData:
     sample_rate_hz: int = 60
 
 
-class DualStreamDecompressor:
-    """Decompresses Endurance dual-stream compressed temporal data blobs"""
+class OptimizedEnduranceDecompressor:
+    """Decompresses Optimized Endurance triple-stream compressed temporal data blobs"""
     
     # Constants from Flutter service
     NOISE_THRESHOLD = 5.0  # kg - below this is treated as 0
     SCALE_FACTOR = 10.0    # Convert to 0.1kg precision
     
-    # Main data stream tags
+    # Force stream tags (force-only, no hand bits)
     TAG_ZERO_RUN = 0x00
     TAG_ACTIVE_SAMPLE = 0x01
     
-    # Rep event codes (3-bit) - matches Flutter EnduranceDualStreamCompressionService
+    # Rep event codes (3-bit) - matches Flutter OptimizedEnduranceCompressionService
     EVENT_REP_START = 0         # ENDURANCE_REP_START (eventId 12)
     EVENT_REP_SUCCESS = 1       # ENDURANCE_REP_SUCCESS (eventId 13)  
     EVENT_REP_FAILED = 2        # ENDURANCE_REP_FAILED (eventId 14)
     EVENT_REP_SKIP = 3          # ENDURANCE_REP_SKIP (eventId 15)
     EVENT_REP_REST_SKIP = 4     # ENDURANCE_REP_REST_SKIP (eventId 16)
     EVENT_SET_REST_SKIP = 5     # ENDURANCE_SET_REST_SKIP (eventId 17)
+    
+    # Hand codes (2-bit) - matches Flutter service
+    HAND_NONE = 0
+    HAND_LEFT = 1
+    HAND_RIGHT = 2
     
     @staticmethod
     def decompress_blob(blob_data: str) -> Optional[DecompressedEnduranceData]:
@@ -220,26 +225,43 @@ class DualStreamDecompressor:
                 print("🔍 Data appears to be raw dual-stream (no Zstd compression)")
                 binary_stream = compressed_binary
             
-            # Split dual-stream format
-            main_stream, event_stream = DualStreamDecompressor._split_dual_stream(binary_stream)
-            if main_stream is None or event_stream is None:
-                print("❌ Failed to split dual-stream format")
+            # Split triple-stream format (force + hand switches + events)
+            force_stream, hand_switch_stream, event_stream = OptimizedEnduranceDecompressor._split_triple_stream(binary_stream)
+            if force_stream is None:
+                print("❌ Failed to split triple-stream format")
                 return None
             
-            # Decompress main data stream (weight + side)
-            samples = DualStreamDecompressor._decompress_main_stream(main_stream)
-            if not samples:
-                print("❌ Failed to decompress main data stream")
+            # Decompress force-only data stream 
+            forces = OptimizedEnduranceDecompressor._decompress_force_stream(force_stream)
+            if not forces:
+                print("❌ Failed to decompress force stream")
                 return None
+            
+            # Decompress hand switch stream
+            hands = OptimizedEnduranceDecompressor._decompress_hand_switch_stream(hand_switch_stream, len(forces))
+            if len(hands) != len(forces):
+                print("⚠️ Hand data length mismatch, padding with NONE")
+                hands.extend([HandSelection.NONE] * (len(forces) - len(hands)))
+            
+            # Combine force + hand data
+            samples = []
+            for i, force in enumerate(forces):
+                hand = hands[i] if i < len(hands) else HandSelection.NONE
+                timestamp_ms = i * (1000.0 / 60.0)  # 60Hz
+                samples.append(ForceSample(
+                    timestamp_ms=timestamp_ms,
+                    force_kg=force,
+                    hand=hand
+                ))
             
             # Decompress event stream (rep events)
-            events = DualStreamDecompressor._decompress_event_stream(event_stream, len(samples))
+            events = OptimizedEnduranceDecompressor._decompress_event_stream(event_stream, len(samples))
             
             # Extract rest periods from zero sequences
-            rest_periods = DualStreamDecompressor._extract_rest_periods(samples)
+            rest_periods = OptimizedEnduranceDecompressor._extract_rest_periods(samples)
             
             # Calculate session statistics
-            stats = DualStreamDecompressor._calculate_stats(samples, events, rest_periods)
+            stats = OptimizedEnduranceDecompressor._calculate_stats(samples, events, rest_periods)
             
             print(f"✅ Decompressed: {len(samples)} force samples, {len(events)} rep events, {len(rest_periods)} rest periods")
             
@@ -257,115 +279,177 @@ class DualStreamDecompressor:
             return None
     
     @staticmethod
-    def _split_dual_stream(binary_stream: bytes) -> Tuple[Optional[bytes], Optional[bytes]]:
-        """Split the dual-stream format: [4-byte length][main data][event data]"""
+    def _split_triple_stream(binary_stream: bytes) -> Tuple[Optional[bytes], Optional[bytes], Optional[bytes]]:
+        """Split the triple-stream format: [4-byte force length][4-byte hand switch length][force data][hand switch data][event data]"""
         try:
-            if len(binary_stream) < 4:
-                print(f"❌ Binary stream too short: {len(binary_stream)} bytes")
-                return None, None
+            if len(binary_stream) < 8:
+                print(f"❌ Binary stream too short for triple-stream: {len(binary_stream)} bytes")
+                return None, None, None
             
             # Debug: show first few bytes
-            print(f"🔍 [Dual-Stream] First 10 bytes: {binary_stream[:10].hex()}")
+            print(f"🔍 [Triple-Stream] First 16 bytes: {binary_stream[:16].hex()}")
             
-            # Read 4-byte length prefix (little-endian uint32)
-            main_length = struct.unpack('<I', binary_stream[:4])[0]
-            print(f"📊 [Dual-Stream] Main data length from header: {main_length} bytes")
-            print(f"📊 [Dual-Stream] Total stream length: {len(binary_stream)} bytes")
+            # Read stream length prefixes (4 bytes each, little-endian uint32)
+            force_length = struct.unpack('<I', binary_stream[:4])[0]
+            hand_switch_length = struct.unpack('<I', binary_stream[4:8])[0]
             
-            # Sanity check: if main_length is larger than total stream, this might not be dual-stream format
-            if main_length > len(binary_stream):
-                print(f"⚠️ [Dual-Stream] Length prefix ({main_length}) > total stream ({len(binary_stream)})")
-                print(f"🔍 [Dual-Stream] This might be RLE+Delta data, not dual-stream format")
-                print(f"🔍 [Dual-Stream] Treating entire stream as main data (no events)")
-                # Treat entire stream as main data with empty event stream
-                return binary_stream, b''
+            print(f"📊 [Triple-Stream] Force data length: {force_length} bytes")
+            print(f"📊 [Triple-Stream] Hand switch data length: {hand_switch_length} bytes")
+            print(f"📊 [Triple-Stream] Total stream length: {len(binary_stream)} bytes")
             
-            if len(binary_stream) < 4 + main_length:
-                print(f"❌ Binary stream truncated. Expected {4 + main_length}, got {len(binary_stream)}")
-                return None, None
+            # Sanity check
+            expected_min_length = 8 + force_length + hand_switch_length
+            if len(binary_stream) < expected_min_length:
+                print(f"❌ Binary stream truncated. Expected at least {expected_min_length}, got {len(binary_stream)}")
+                return None, None, None
             
             # Split streams
-            main_stream = binary_stream[4:4 + main_length]
-            event_stream = binary_stream[4 + main_length:]
+            force_stream = binary_stream[8:8 + force_length]
+            hand_switch_stream = binary_stream[8 + force_length:8 + force_length + hand_switch_length]
+            event_stream = binary_stream[8 + force_length + hand_switch_length:]
             
-            print(f"📊 [Dual-Stream] Split successful: {len(main_stream)} main + {len(event_stream)} event bytes")
-            return main_stream, event_stream
+            print(f"📊 [Triple-Stream] Split successful: {len(force_stream)} force + {len(hand_switch_stream)} hand switch + {len(event_stream)} event bytes")
+            return force_stream, hand_switch_stream, event_stream
             
         except Exception as e:
-            print(f"❌ [Dual-Stream] Split failed: {e}")
-            return None, None
+            print(f"❌ [Triple-Stream] Split failed: {e}")
+            return None, None, None
     
     @staticmethod
-    def _decompress_main_stream(main_stream: bytes) -> Optional[List[ForceSample]]:
-        """Decompress main data stream (weight + side) using RLE+Delta"""
+    def _decompress_force_stream(force_stream: bytes) -> Optional[List[float]]:
+        """Decompress force-only data stream (NO hand data) using RLE+Delta"""
         try:
-            samples = []
+            forces = []
             offset = 0
             last_active_value = 0
-            timestamp_ms = 0.0
-            sample_interval_ms = 1000.0 / 60.0  # 60Hz = 16.67ms per sample
             
-            print(f"📊 [Main-Stream] Decompressing {len(main_stream)} bytes")
+            print(f"📊 [Force-Stream] Decompressing {len(force_stream)} bytes")
             
-            while offset < len(main_stream):
-                if offset >= len(main_stream):
+            while offset < len(force_stream):
+                if offset >= len(force_stream):
                     break
                     
-                tag = main_stream[offset]
+                tag = force_stream[offset]
                 offset += 1
                 
-                if tag == DualStreamDecompressor.TAG_ZERO_RUN:
+                if tag == OptimizedEnduranceDecompressor.TAG_ZERO_RUN:
                     # Read run length
-                    run_length, offset = DualStreamDecompressor._read_varint(main_stream, offset)
+                    run_length, offset = OptimizedEnduranceDecompressor._read_varint(force_stream, offset)
                     
                     # Emit N zero samples
                     for i in range(run_length):
-                        samples.append(ForceSample(
-                            timestamp_ms=timestamp_ms,
-                            force_kg=0.0,
-                            hand=HandSelection.NONE
-                        ))
-                        timestamp_ms += sample_interval_ms
+                        forces.append(0.0)
                         
-                elif tag == DualStreamDecompressor.TAG_ACTIVE_SAMPLE:
-                    # Read packed data
-                    packed, offset = DualStreamDecompressor._read_varint(main_stream, offset)
-                    
-                    # Extract side bit and delta
-                    side_bit = packed & 1
-                    zigzag_delta = packed >> 1
-                    delta = DualStreamDecompressor._zigzag_decode(zigzag_delta)
+                elif tag == OptimizedEnduranceDecompressor.TAG_ACTIVE_SAMPLE:
+                    # Read zigzag delta (NO hand bit - pure force)
+                    zigzag_delta, offset = OptimizedEnduranceDecompressor._read_varint(force_stream, offset)
+                    delta = OptimizedEnduranceDecompressor._zigzag_decode(zigzag_delta)
                     
                     # Reconstruct value
                     value = last_active_value + delta
                     last_active_value = value
                     
                     # Convert back to kg
-                    force_kg = value / DualStreamDecompressor.SCALE_FACTOR
-                    hand = HandSelection.LEFT if side_bit == 0 else HandSelection.RIGHT
-                    
-                    samples.append(ForceSample(
-                        timestamp_ms=timestamp_ms,
-                        force_kg=force_kg,
-                        hand=hand
-                    ))
-                    timestamp_ms += sample_interval_ms
+                    force_kg = value / OptimizedEnduranceDecompressor.SCALE_FACTOR
+                    forces.append(force_kg)
                     
                 else:
-                    print(f"⚠️ [Main-Stream] Unknown tag: 0x{tag:02x} at offset {offset-1}")
-                    print(f"🔍 [Main-Stream] Next 20 bytes: {main_stream[offset-1:offset+19].hex()}")
-                    print(f"🔍 [Main-Stream] Trying to continue parsing...")
-                    # Don't break immediately - might be data corruption, try to continue
+                    print(f"⚠️ [Force-Stream] Unknown tag: 0x{tag:02x} at offset {offset-1}")
+                    print(f"🔍 [Force-Stream] Trying to continue parsing...")
                     continue
             
-            print(f"📊 [Main-Stream] Decompressed {len(samples)} samples")
-            return samples
+            print(f"📊 [Force-Stream] Decompressed {len(forces)} force values")
+            return forces
             
         except Exception as e:
-            print(f"❌ [Main-Stream] Decompression failed: {e}")
+            print(f"❌ [Force-Stream] Decompression failed: {e}")
             import traceback
             traceback.print_exc()
             return None
+    
+    @staticmethod
+    def _decompress_hand_switch_stream(hand_switch_stream: bytes, sample_count: int) -> List[HandSelection]:
+        """Decompress hand switch stream (only changes, not every sample)"""
+        try:
+            if not hand_switch_stream or sample_count == 0:
+                print(f"📊 [Hand-Switch] Empty stream, returning all NONE hands")
+                return [HandSelection.NONE] * sample_count
+            
+            hands = []
+            offset = 0
+            
+            print(f"📊 [Hand-Switch] Decompressing {len(hand_switch_stream)} bytes for {sample_count} samples")
+            
+            # Read initial hand (1 byte)
+            if offset >= len(hand_switch_stream):
+                print(f"⚠️ [Hand-Switch] No initial hand data")
+                return [HandSelection.NONE] * sample_count
+                
+            initial_hand_code = hand_switch_stream[offset]
+            offset += 1
+            current_hand = OptimizedEnduranceDecompressor._code_to_hand(initial_hand_code)
+            
+            print(f"📊 [Hand-Switch] Initial hand: {current_hand.name}")
+            
+            # Read switch count
+            if offset >= len(hand_switch_stream):
+                # No switches, all samples use initial hand
+                print(f"📊 [Hand-Switch] No switches, all {sample_count} samples use {current_hand.name}")
+                return [current_hand] * sample_count
+            
+            switch_count, offset = OptimizedEnduranceDecompressor._read_varint(hand_switch_stream, offset)
+            print(f"📊 [Hand-Switch] Switch count: {switch_count}")
+            
+            # Reconstruct hand sequence with switches
+            current_sample = 0
+            last_switch_index = 0
+            
+            for switch_index in range(switch_count):
+                if offset >= len(hand_switch_stream):
+                    print(f"⚠️ [Hand-Switch] Truncated at switch {switch_index}")
+                    break
+                    
+                # Read packed switch data
+                packed, offset = OptimizedEnduranceDecompressor._read_varint(hand_switch_stream, offset)
+                
+                # Extract delta index and new hand code
+                delta_index = packed >> 2
+                hand_code = packed & 0x3
+                switch_sample = last_switch_index + delta_index
+                
+                # Fill samples with current hand up to switch point
+                while current_sample < switch_sample and len(hands) < sample_count:
+                    hands.append(current_hand)
+                    current_sample += 1
+                
+                # Switch to new hand
+                current_hand = OptimizedEnduranceDecompressor._code_to_hand(hand_code)
+                last_switch_index = switch_sample
+                
+                print(f"📊 [Hand-Switch] Switch {switch_index+1}: to {current_hand.name} at sample {switch_sample}")
+            
+            # Fill remaining samples with final hand
+            while len(hands) < sample_count:
+                hands.append(current_hand)
+            
+            print(f"📊 [Hand-Switch] Reconstructed {len(hands)} hand selections")
+            return hands
+            
+        except Exception as e:
+            print(f"❌ [Hand-Switch] Decompression failed: {e}")
+            import traceback
+            traceback.print_exc()
+            return [HandSelection.NONE] * sample_count
+    
+    @staticmethod
+    def _code_to_hand(code: int) -> HandSelection:
+        """Convert 2-bit hand code to HandSelection"""
+        if code == OptimizedEnduranceDecompressor.HAND_LEFT:
+            return HandSelection.LEFT
+        elif code == OptimizedEnduranceDecompressor.HAND_RIGHT:
+            return HandSelection.RIGHT
+        else:
+            return HandSelection.NONE
     
     @staticmethod
     def _decompress_event_stream(event_stream: bytes, total_samples: int) -> List[RepEvent]:
@@ -383,7 +467,7 @@ class DualStreamDecompressor:
                     break
                 
                 # Read packed event data
-                packed, offset = DualStreamDecompressor._read_varint(event_stream, offset)
+                packed, offset = OptimizedEnduranceDecompressor._read_varint(event_stream, offset)
                 
                 # Extract delta and event code (3-bit event code)
                 delta_samples = packed >> 3
@@ -395,12 +479,12 @@ class DualStreamDecompressor:
                 
                 # Convert to event type (matches Flutter event code mapping)
                 event_type_map = {
-                    DualStreamDecompressor.EVENT_REP_START: RepEventType.REP_START,           # 0 → START
-                    DualStreamDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,       # 1 → SUCCESS
-                    DualStreamDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,         # 2 → FAILED
-                    DualStreamDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,             # 3 → SKIP
-                    DualStreamDecompressor.EVENT_REP_REST_SKIP: RepEventType.REP_REST_SKIP,   # 4 → REST_SKIP
-                    DualStreamDecompressor.EVENT_SET_REST_SKIP: RepEventType.SET_REST_SKIP,   # 5 → SET_REST_SKIP
+                    OptimizedEnduranceDecompressor.EVENT_REP_START: RepEventType.REP_START,           # 0 → START
+                    OptimizedEnduranceDecompressor.EVENT_REP_SUCCESS: RepEventType.REP_SUCCESS,       # 1 → SUCCESS
+                    OptimizedEnduranceDecompressor.EVENT_REP_FAILED: RepEventType.REP_FAILED,         # 2 → FAILED
+                    OptimizedEnduranceDecompressor.EVENT_REP_SKIP: RepEventType.REP_SKIP,             # 3 → SKIP
+                    OptimizedEnduranceDecompressor.EVENT_REP_REST_SKIP: RepEventType.REP_REST_SKIP,   # 4 → REST_SKIP
+                    OptimizedEnduranceDecompressor.EVENT_SET_REST_SKIP: RepEventType.SET_REST_SKIP,   # 5 → SET_REST_SKIP
                 }
                 
                 event_type = event_type_map.get(event_code)
@@ -572,7 +656,7 @@ class EnduranceVisualizerApp:
     
     def __init__(self):
         self.root = tk.Tk()
-        self.root.title("Endurance Training Temporal Data Visualizer")
+        self.root.title("OPTIMIZED Endurance Training Temporal Data Visualizer (Triple-Stream)")
         self.root.geometry("1400x900")
         
         self.data: Optional[DecompressedEnduranceData] = None
@@ -585,10 +669,10 @@ class EnduranceVisualizerApp:
         main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         
         # Input section
-        input_frame = ttk.LabelFrame(main_frame, text="Endurance Temporal Data Blob Input", padding=10)
+        input_frame = ttk.LabelFrame(main_frame, text="OPTIMIZED Endurance Temporal Data Blob Input (Triple-Stream)", padding=10)
         input_frame.pack(fill=tk.X, pady=(0, 10))
         
-        ttk.Label(input_frame, text="Paste endurance temporal data blob (base64, Zstd+Dual-Stream compressed):").pack(anchor=tk.W)
+        ttk.Label(input_frame, text="Paste OPTIMIZED endurance temporal data blob (base64, Zstd+Triple-Stream compressed):").pack(anchor=tk.W)
         
         self.blob_entry = scrolledtext.ScrolledText(input_frame, height=4, width=80)
         self.blob_entry.pack(fill=tk.X, pady=5)
@@ -596,7 +680,7 @@ class EnduranceVisualizerApp:
         button_frame = ttk.Frame(input_frame)
         button_frame.pack(fill=tk.X)
         
-        ttk.Button(button_frame, text="Analyze Endurance Data", command=self.analyze_blob).pack(side=tk.LEFT)
+        ttk.Button(button_frame, text="Analyze OPTIMIZED Endurance Data", command=self.analyze_blob).pack(side=tk.LEFT)
         ttk.Button(button_frame, text="Clear", command=self.clear_input).pack(side=tk.LEFT, padx=(5, 0))
         
         # Results frame
@@ -690,7 +774,7 @@ class EnduranceVisualizerApp:
         
         try:
             # Try to decompress
-            self.data = DualStreamDecompressor.decompress_blob(blob_data)
+            self.data = OptimizedEnduranceDecompressor.decompress_blob(blob_data)
             
             if not self.data:
                 messagebox.showerror("Error", "Failed to decompress endurance blob data")
@@ -718,7 +802,7 @@ class EnduranceVisualizerApp:
             return
         
         overview = []
-        overview.append("=== ENDURANCE TRAINING SESSION ANALYSIS ===\n")
+        overview.append("=== OPTIMIZED ENDURANCE TRAINING SESSION ANALYSIS (Hand-Switch-Only) ===\n")
         
         stats = self.data.session_stats
         samples = self.data.force_samples
@@ -843,7 +927,7 @@ class EnduranceVisualizerApp:
         
         self.ax_force.set_ylabel('Force (kg)')
         self.ax_force.set_xlabel('Time (seconds)')
-        self.ax_force.set_title('Endurance Training Force Over Time with Rep Events & Rest Periods')
+        self.ax_force.set_title('OPTIMIZED Endurance Training: Force + Event Lanes + Rest Periods')
         self.ax_force.grid(True, alpha=0.3)
         
         # Create comprehensive legend: force data + rep events + rest periods
@@ -888,69 +972,142 @@ class EnduranceVisualizerApp:
             self.ax_force.plot(seg_times, seg_forces, style, label=segment_label, alpha=0.8, linewidth=1)
     
     def _add_rep_events_to_force_chart(self, samples):
-        """Add rep events as markers directly on the force chart"""
+        """Add rep events in vertical lanes to prevent overlap"""
         if not self.data or not self.data.rep_events or not samples:
             return
         
-        # Event styling
-        event_colors = {
-            RepEventType.REP_START: 'green',
-            RepEventType.REP_SUCCESS: 'blue', 
-            RepEventType.REP_FAILED: 'red',
-            RepEventType.REP_SKIP: 'orange',
-            RepEventType.REP_REST_SKIP: 'purple',
-            RepEventType.SET_REST_SKIP: 'brown'
+        # Event styling with lane assignments - SMALL DOTS ONLY
+        event_config = {
+            RepEventType.REP_START: {'color': 'green', 'shape': 'o', 'lane': 0, 'name': 'START'},
+            RepEventType.REP_SUCCESS: {'color': 'blue', 'shape': 'o', 'lane': 1, 'name': 'SUCCESS'}, 
+            RepEventType.REP_FAILED: {'color': 'red', 'shape': 'o', 'lane': 2, 'name': 'FAILED'},
+            RepEventType.REP_SKIP: {'color': 'orange', 'shape': 'o', 'lane': 3, 'name': 'SKIP'},
+            RepEventType.REP_REST_SKIP: {'color': 'purple', 'shape': 'o', 'lane': 4, 'name': 'REST_SKIP'},
+            RepEventType.SET_REST_SKIP: {'color': 'brown', 'shape': 'o', 'lane': 5, 'name': 'SET_REST_SKIP'}
         }
         
-        event_shapes = {
-            RepEventType.REP_START: '^',
-            RepEventType.REP_SUCCESS: 'o',
-            RepEventType.REP_FAILED: 'X',
-            RepEventType.REP_SKIP: 's',
-            RepEventType.REP_REST_SKIP: 'D',
-            RepEventType.SET_REST_SKIP: 'v'
-        }
-        
-        # Get force range for positioning events
+        # Get force range for positioning events ACROSS THE ENTIRE Y-AXIS
         all_forces = [s.force_kg for s in samples if s.force_kg > 0]
         if not all_forces:
             return
         
         max_force = max(all_forces)
         min_force = min(all_forces)
-        force_range = max_force - min_force if max_force > min_force else max_force
+        force_range = max_force - min_force
         
-        # Add events to force chart
+        # Expand the chart area to give more room for events
+        expanded_min = min_force - force_range * 0.1  # Add 10% padding below
+        expanded_max = max_force + force_range * 0.1  # Add 10% padding above
+        total_height = expanded_max - expanded_min
+        
+        # Create event lanes ACROSS THE ENTIRE HEIGHT
+        num_lanes = 6
+        lane_height = total_height / num_lanes  # Each lane gets equal space
+        
+        # Create lane background strips across the FULL height
+        for i in range(num_lanes):
+            lane_y_bottom = expanded_min + i * lane_height
+            lane_y_top = lane_y_bottom + lane_height
+            lane_y_center = lane_y_bottom + lane_height/2
+            
+            lane_color = 'lightgray' if i % 2 == 0 else 'whitesmoke'
+            
+            # Add full-height background strip for this lane
+            self.ax_force.axhspan(lane_y_bottom, lane_y_top, 
+                                color=lane_color, alpha=0.15, zorder=0)
+            
+            # Add subtle horizontal grid line at lane center
+            self.ax_force.axhline(y=lane_y_center, color='gray', 
+                                alpha=0.3, linestyle='--', linewidth=0.5, zorder=1)
+        
+        # Group events by lane to handle overlaps within the same lane
+        events_by_lane = {i: [] for i in range(num_lanes)}
+        
         for event in self.data.rep_events:
             time_s = event.timestamp_ms / 1000
-            color = event_colors.get(event.event_type, 'black')
-            shape = event_shapes.get(event.event_type, 'o')
-            
-            # Find the closest force sample to get the force value at this time
-            closest_sample = None
-            min_time_diff = float('inf')
-            
-            for sample in samples:
-                sample_time_s = sample.timestamp_ms / 1000
-                time_diff = abs(sample_time_s - time_s)
-                if time_diff < min_time_diff:
-                    min_time_diff = time_diff
-                    closest_sample = sample
-            
-            if closest_sample:
-                # Position the event marker at the actual force value at that time
-                force_at_event = closest_sample.force_kg
+            config = event_config.get(event.event_type)
+            if config:
+                events_by_lane[config['lane']].append((time_s, event, config))
+        
+        # Plot events in their designated lanes with FULL HEIGHT spacing
+        for lane_id, lane_events in events_by_lane.items():
+            if not lane_events:
+                continue
                 
-                # For zero force events, position them slightly above the baseline for visibility
-                if force_at_event == 0:
-                    y_position = max_force * 0.05  # 5% of max force above zero line
-                else:
-                    y_position = force_at_event
+            # Calculate lane center position across the full height
+            lane_y_center = expanded_min + (lane_id + 0.5) * lane_height
+            
+            # Sort events by time for overlap detection
+            lane_events.sort(key=lambda x: x[0])
+            
+            # Handle overlaps within the same lane with more generous spacing
+            for i, (time_s, event, config) in enumerate(lane_events):
+                y_offset = 0
                 
-                # Add the event marker
-                self.ax_force.scatter([time_s], [y_position], c=color, marker=shape, 
-                                    s=120, alpha=0.9, edgecolors='white', linewidths=1.5, 
-                                    zorder=10)  # High zorder to appear on top
+                # Check for time overlaps with previous events in the same lane
+                if i > 0:
+                    prev_time = lane_events[i-1][0]
+                    if abs(time_s - prev_time) < 3.0:  # Events within 3 seconds
+                        # Create larger alternating offsets with the generous lane height
+                        y_offset = (lane_height * 0.15) * (1 if i % 2 == 0 else -1)
+                
+                y_position = lane_y_center + y_offset
+                
+                # Add SMALL colored dot markers - no text
+                self.ax_force.scatter([time_s], [y_position], c=config['color'], 
+                                    marker=config['shape'], s=30, alpha=0.9, 
+                                    edgecolors='white', linewidths=0.8, zorder=10)
+                
+                # NO text labels - just clean colored dots
+        
+        # Set the expanded y-axis limits to show all lanes
+        self.ax_force.set_ylim(expanded_min, expanded_max)
+        
+        # Add lane labels on the right side
+        self._add_event_lane_labels(expanded_min, lane_height, event_config)
+    
+    def _add_event_lane_labels(self, expanded_min, lane_height, event_config):
+        """Add labels for event lanes on the right side of the chart (FULL HEIGHT)"""
+        # Get the current axis limits to position labels outside the plot area
+        xlim = self.ax_force.get_xlim()
+        label_x = xlim[1] + (xlim[1] - xlim[0]) * 0.02  # Position labels just right of the chart
+        
+        # Add lane labels with colors and shapes - FULL HEIGHT VERSION
+        lane_order = [0, 1, 2, 3, 4, 5]  # Order lanes from bottom to top
+        
+        for lane_id in lane_order:
+            # Find the event type for this lane
+            event_type = None
+            config = None
+            for et, cfg in event_config.items():
+                if cfg['lane'] == lane_id:
+                    event_type = et
+                    config = cfg
+                    break
+            
+            if config:
+                # Calculate lane center with the new full-height system
+                lane_y = expanded_min + (lane_id + 0.5) * lane_height
+                
+                # Add small colored circle marker to match chart dots
+                self.ax_force.scatter([label_x], [lane_y], c=config['color'], 
+                                    marker='o', s=40, alpha=0.9, 
+                                    edgecolors='white', linewidths=1, zorder=10)
+                
+                # Add text label with better styling
+                self.ax_force.text(label_x + (xlim[1] - xlim[0]) * 0.015, lane_y, 
+                                 config['name'], ha='left', va='center', 
+                                 fontsize=10, fontweight='bold', color=config['color'],
+                                 bbox=dict(boxstyle="round,pad=0.3", 
+                                          facecolor='white', alpha=0.9, 
+                                          edgecolor=config['color']))
+        
+        # Add section title at the top
+        section_title_y = expanded_min + (6 * lane_height) + lane_height * 0.2
+        self.ax_force.text(label_x, section_title_y, 'REP EVENT LANES', 
+                         ha='left', va='center', fontsize=11, 
+                         fontweight='bold', color='black', 
+                         bbox=dict(boxstyle="round,pad=0.4", facecolor='lightblue', alpha=0.8))
     
     def _add_rest_periods_to_force_chart(self):
         """Add rest periods as shaded regions directly on the force chart"""
@@ -995,7 +1152,7 @@ class EnduranceVisualizerApp:
                                  bbox=dict(boxstyle="round,pad=0.3", facecolor='white', alpha=0.8))
     
     def _create_dual_legend(self):
-        """Create a dual legend showing both force data and rep events"""
+        """Create a streamlined legend - events now shown in right-side lanes"""
         # Force data legend elements
         force_elements = []
         
@@ -1003,39 +1160,8 @@ class EnduranceVisualizerApp:
         handles, labels = self.ax_force.get_legend_handles_labels()
         force_elements.extend(list(zip(handles, labels)))
         
-        # Rep event legend elements
-        event_colors = {
-            RepEventType.REP_START: 'green',
-            RepEventType.REP_SUCCESS: 'blue', 
-            RepEventType.REP_FAILED: 'red',
-            RepEventType.REP_SKIP: 'orange',
-            RepEventType.REP_REST_SKIP: 'purple',
-            RepEventType.SET_REST_SKIP: 'brown'
-        }
-        
-        event_shapes = {
-            RepEventType.REP_START: '^',
-            RepEventType.REP_SUCCESS: 'o',
-            RepEventType.REP_FAILED: 'X',
-            RepEventType.REP_SKIP: 's',
-            RepEventType.REP_REST_SKIP: 'D',
-            RepEventType.SET_REST_SKIP: 'v'
-        }
-        
-        # Add separator
-        if force_elements:
-            force_elements.append((plt.Line2D([0], [0], color='white', alpha=0), ""))  # Spacer
-        
-        # Add rep event elements
-        for event_type in event_colors.keys():
-            color = event_colors[event_type]
-            shape = event_shapes[event_type]
-            label = event_type.name.replace('_', ' ').title()
-            
-            marker_line = plt.Line2D([0], [0], marker=shape, color='w', markerfacecolor=color,
-                                   markersize=8, label=label, markeredgecolor='white', 
-                                   markeredgewidth=1, linestyle='None')
-            force_elements.append((marker_line, label))
+        # Note: Rep events are now shown in dedicated lanes with labels on the right
+        # No need to duplicate them in the legend
         
         # Add separator for rest periods
         if self.data and self.data.rest_periods:
@@ -1059,9 +1185,9 @@ class EnduranceVisualizerApp:
             legend_labels = [elem[1] for elem in force_elements]
             
             self.ax_force.legend(handles=legend_handles, labels=legend_labels, 
-                               bbox_to_anchor=(0.5, -0.15), loc='upper center', 
-                               fontsize=8, framealpha=0.95, title="Force Data, Rep Events & Rest Periods",
-                               title_fontsize=9, ncol=3)
+                               bbox_to_anchor=(0.5, -0.12), loc='upper center', 
+                               fontsize=9, framealpha=0.95, title="Force Data & Rest Periods (Rep Events → Right Lanes)",
+                               title_fontsize=10, ncol=len(legend_labels))
     
     def _create_rest_overlay(self, times):
         """Create rest period overlay strip"""
