@@ -96,6 +96,7 @@ class DecompressedEnduranceData:
     rep_events: List[RepEvent]
     rest_periods: List[RestPeriod]
     session_stats: Dict
+    compression_analysis: Dict  # NEW: Detailed compression breakdown
     sample_rate_hz: int = 60
 
 
@@ -265,11 +266,23 @@ class OptimizedEnduranceDecompressor:
             
             print(f"✅ Decompressed: {len(samples)} force samples, {len(events)} rep events, {len(rest_periods)} rest periods")
             
+            # Create comprehensive compression analysis
+            compression_analysis = OptimizedEnduranceDecompressor._create_compression_analysis(
+                original_blob_size=len(compressed_binary),
+                decompressed_size=len(binary_stream),
+                force_stream_size=len(force_stream),
+                hand_switch_stream_size=len(hand_switch_stream),
+                event_stream_size=len(event_stream),
+                samples=samples,
+                events=events
+            )
+            
             return DecompressedEnduranceData(
                 force_samples=samples,
                 rep_events=events,
                 rest_periods=rest_periods,
-                session_stats=stats
+                session_stats=stats,
+                compression_analysis=compression_analysis
             )
             
         except Exception as e:
@@ -649,6 +662,100 @@ class OptimizedEnduranceDecompressor:
     def _zigzag_decode(value: int) -> int:
         """Decode zigzag-encoded integer"""
         return value // 2 if value % 2 == 0 else -((value + 1) // 2)
+    
+    @staticmethod
+    def _create_compression_analysis(
+        original_blob_size: int,
+        decompressed_size: int, 
+        force_stream_size: int,
+        hand_switch_stream_size: int,
+        event_stream_size: int,
+        samples: List[ForceSample],
+        events: List[RepEvent]
+    ) -> Dict:
+        """Create detailed compression analysis showing data breakdown across all three streams"""
+        
+        # Calculate basic compression metrics
+        total_stream_size = force_stream_size + hand_switch_stream_size + event_stream_size
+        overall_compression_ratio = (1 - (original_blob_size / decompressed_size)) * 100 if decompressed_size > 0 else 0
+        zstd_compression_ratio = (1 - (original_blob_size / total_stream_size)) * 100 if total_stream_size > 0 else 0
+        
+        # Analyze force data
+        active_samples = [s for s in samples if s.force_kg > 0]
+        zero_samples = [s for s in samples if s.force_kg == 0]
+        
+        # Estimate uncompressed sizes for comparison
+        # Each sample would be: 8 bytes (timestamp) + 4 bytes (force) + 1 byte (hand) = 13 bytes
+        uncompressed_force_size = len(samples) * 13
+        force_compression_ratio = (1 - (force_stream_size / uncompressed_force_size)) * 100 if uncompressed_force_size > 0 else 0
+        
+        # Analyze hand switches
+        hand_switches = 0
+        prev_hand = HandSelection.NONE
+        for sample in samples:
+            if sample.hand != prev_hand:
+                hand_switches += 1
+                prev_hand = sample.hand
+        
+        # Hand switch efficiency: old method would use 1 bit per sample = len(samples) bits
+        old_hand_bits = len(samples)  # 1 bit per sample
+        old_hand_bytes = (old_hand_bits + 7) // 8  # round up to bytes
+        hand_compression_ratio = (1 - (hand_switch_stream_size / old_hand_bytes)) * 100 if old_hand_bytes > 0 else 0
+        
+        # Event stream analysis
+        event_types_count = {}
+        for event in events:
+            event_type_name = event.event_type.name
+            event_types_count[event_type_name] = event_types_count.get(event_type_name, 0) + 1
+        
+        # Calculate data density metrics
+        zero_percentage = (len(zero_samples) / len(samples)) * 100 if samples else 0
+        active_percentage = (len(active_samples) / len(samples)) * 100 if samples else 0
+        hand_switch_frequency = (hand_switches / len(samples)) * 100 if samples else 0
+        
+        return {
+            # Overall compression metrics
+            'original_blob_size_bytes': original_blob_size,
+            'decompressed_size_bytes': decompressed_size,
+            'overall_compression_ratio_percent': round(overall_compression_ratio, 2),
+            'zstd_layer_compression_ratio_percent': round(zstd_compression_ratio, 2),
+            
+            # Stream size breakdown
+            'total_stream_size_bytes': total_stream_size,
+            'force_stream_size_bytes': force_stream_size,
+            'hand_switch_stream_size_bytes': hand_switch_stream_size,
+            'event_stream_size_bytes': event_stream_size,
+            
+            # Stream percentages
+            'force_stream_percentage': round((force_stream_size / total_stream_size) * 100, 1) if total_stream_size > 0 else 0,
+            'hand_switch_stream_percentage': round((hand_switch_stream_size / total_stream_size) * 100, 1) if total_stream_size > 0 else 0,
+            'event_stream_percentage': round((event_stream_size / total_stream_size) * 100, 1) if total_stream_size > 0 else 0,
+            
+            # Force data analysis
+            'total_force_samples': len(samples),
+            'active_force_samples': len(active_samples),
+            'zero_force_samples': len(zero_samples),
+            'zero_reading_percentage': round(zero_percentage, 1),
+            'active_reading_percentage': round(active_percentage, 1),
+            'estimated_uncompressed_force_size_bytes': uncompressed_force_size,
+            'force_compression_ratio_percent': round(force_compression_ratio, 2),
+            
+            # Hand tracking analysis
+            'total_hand_switches': hand_switches,
+            'hand_switch_frequency_percent': round(hand_switch_frequency, 2),
+            'old_method_hand_size_bytes': old_hand_bytes,
+            'hand_compression_improvement_percent': round(hand_compression_ratio, 2),
+            'hand_switch_savings_bytes': old_hand_bytes - hand_switch_stream_size,
+            
+            # Event stream analysis
+            'total_events': len(events),
+            'event_types_breakdown': event_types_count,
+            'events_per_minute': round((len(events) / (len(samples) / (60 * 60))) * 60, 1) if samples else 0,  # 60Hz sampling
+            
+            # Efficiency metrics
+            'bytes_per_minute': round(original_blob_size / (len(samples) / (60 * 60)), 1) if samples else 0,
+            'compression_efficiency_score': round((decompressed_size / original_blob_size), 1) if original_blob_size > 0 else 0,
+        }
 
 
 class EnduranceVisualizerApp:
@@ -816,6 +923,51 @@ class EnduranceVisualizerApp:
         overview.append(f"  • Rest time: {stats.get('total_rest_s', 0):.1f}s")
         overview.append(f"  • Effort periods: {stats.get('effort_periods', 0)}")
         overview.append("")
+        
+        # Compression analysis
+        if hasattr(self.data, 'compression_analysis') and self.data.compression_analysis:
+            ca = self.data.compression_analysis
+            overview.append(f"🗜️ COMPRESSION ANALYSIS (Triple-Stream):")
+            overview.append(f"  • Original blob size: {ca.get('original_blob_size_bytes', 0):,} bytes")
+            overview.append(f"  • Decompressed size: {ca.get('decompressed_size_bytes', 0):,} bytes")
+            overview.append(f"  • Overall compression: {ca.get('overall_compression_ratio_percent', 0):.1f}% space saved")
+            overview.append(f"  • Zstd layer compression: {ca.get('zstd_layer_compression_ratio_percent', 0):.1f}%")
+            overview.append("")
+            
+            overview.append(f"📊 THREE-STREAM BREAKDOWN:")
+            overview.append(f"  • Total stream size: {ca.get('total_stream_size_bytes', 0):,} bytes")
+            overview.append(f"  • Force stream: {ca.get('force_stream_size_bytes', 0):,} bytes ({ca.get('force_stream_percentage', 0):.1f}%)")
+            overview.append(f"  • Hand switches: {ca.get('hand_switch_stream_size_bytes', 0):,} bytes ({ca.get('hand_switch_stream_percentage', 0):.1f}%)")
+            overview.append(f"  • Events: {ca.get('event_stream_size_bytes', 0):,} bytes ({ca.get('event_stream_percentage', 0):.1f}%)")
+            overview.append("")
+            
+            overview.append(f"🔍 ZERO VS ACTIVE READINGS:")
+            overview.append(f"  • Active readings: {ca.get('active_reading_percentage', 0):.1f}% of samples")
+            overview.append(f"  • Zero readings: {ca.get('zero_reading_percentage', 0):.1f}% of samples")
+            overview.append(f"  • Force compression: {ca.get('force_compression_ratio_percent', 0):.1f}% vs uncompressed")
+            overview.append(f"  • Estimated uncompressed: {ca.get('estimated_uncompressed_force_size_bytes', 0):,} bytes")
+            overview.append("")
+            
+            overview.append(f"🖐️ HAND SWITCH OPTIMIZATION:")
+            overview.append(f"  • Total hand switches: {ca.get('total_hand_switches', 0):,}")
+            overview.append(f"  • Hand switch frequency: {ca.get('hand_switch_frequency_percent', 0):.2f}% of samples")
+            overview.append(f"  • Old method size: {ca.get('old_method_hand_size_bytes', 0):,} bytes (1-bit per sample)")
+            overview.append(f"  • New method improvement: {ca.get('hand_compression_improvement_percent', 0):.1f}% space saved")
+            overview.append(f"  • Hand tracking savings: {ca.get('hand_switch_savings_bytes', 0):,} bytes")
+            overview.append("")
+            
+            if ca.get('event_types_breakdown'):
+                overview.append(f"⚡ EVENT STREAM DETAILS:")
+                overview.append(f"  • Events per minute: {ca.get('events_per_minute', 0):.1f}")
+                overview.append(f"  • Event breakdown:")
+                for event_type, count in ca.get('event_types_breakdown', {}).items():
+                    overview.append(f"    - {event_type}: {count}")
+                overview.append("")
+            
+            overview.append(f"📈 EFFICIENCY METRICS:")
+            overview.append(f"  • Data rate: {ca.get('bytes_per_minute', 0):.1f} bytes/minute")
+            overview.append(f"  • Compression efficiency: {ca.get('compression_efficiency_score', 0):.1f}x size reduction")
+            overview.append("")
         
         # Rep performance stats
         overview.append(f"🎯 REP PERFORMANCE:")
