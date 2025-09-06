@@ -6,6 +6,7 @@ class AppLifecycleManager {
   AppLifecycleManager(Ref ref);
 
   bool _isTrainingActive = false;
+  String _currentTrainingType = '';
 
   // Callback for stopping training when app goes to background
   Function()? _onStopTraining;
@@ -13,12 +14,16 @@ class AppLifecycleManager {
   /// Called when app goes to background/inactive state
   Future<void> onAppPaused() async {
     if (_isTrainingActive && _onStopTraining != null) {
-      try {
-        // Stop training and preserve session when app goes to background
-        await _onStopTraining!();
-      } catch (e) {
-        // Handle error silently
+      // Only stop training for endurance mode - max pull handles its own pause
+      if (_currentTrainingType == 'endurance') {
+        try {
+          // Stop endurance training and preserve session when app goes to background
+          await _onStopTraining!();
+        } catch (e) {
+          // Handle error silently
+        }
       }
+      // Max pull training handles its own background pause logic
     }
 
     // Disable screen wake lock when app is paused
@@ -34,12 +39,14 @@ class AppLifecycleManager {
   /// Called when training mode starts - enables wake lock
   Future<void> onTrainingStarted(String deviceId, {String trainingType = ''}) async {
     _isTrainingActive = true;
+    _currentTrainingType = trainingType;
     await _enableWakeLock();
   }
 
   /// Called when training mode stops - disables wake lock
   Future<void> onTrainingStopped() async {
     _isTrainingActive = false;
+    _currentTrainingType = '';
     await _disableWakeLock();
   }
 
@@ -76,5 +83,6 @@ class AppLifecycleManager {
   Future<void> dispose() async {
     await _disableWakeLock();
     _isTrainingActive = false;
+    _currentTrainingType = '';
   }
 }

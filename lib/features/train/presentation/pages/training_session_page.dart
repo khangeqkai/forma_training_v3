@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/domain/entities/device_connection_state.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
@@ -104,13 +106,92 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     
-    if (state == AppLifecycleState.resumed) {
-      // Reset check flag and check for unsaved session when app resumes
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      // App going to background - handle based on training type
+      _handleAppGoingToBackground();
+    } else if (state == AppLifecycleState.resumed) {
+      // App returning from background - handle based on training type and pause state
+      _handleAppReturningFromBackground();
+    }
+  }
+
+  /// Handle app going to background - different behavior per training type
+  void _handleAppGoingToBackground() {
+    if (!_trainingStarted) return;
+
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    
+    if (widget.trainingType == 'max_pull') {
+      // Max pull: Pause training for potential resume
+      debugPrint('📱 [TrainingSessionPage] Max pull going to background - pausing training');
+      trainingController.pauseMaxPullTraining();
+    } else if (widget.trainingType == 'endurance') {
+      // Endurance: Keep existing behavior (stop and go to save page)
+      debugPrint('📱 [TrainingSessionPage] Endurance going to background - using existing behavior');
+      // The AppLifecycleManager will handle stopping endurance training
+    }
+    // Other training types: no special handling needed
+  }
+
+  /// Handle app returning from background - smart resume or navigation
+  void _handleAppReturningFromBackground() {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    
+    if (widget.trainingType == 'max_pull' && trainingState.isBackgroundPaused) {
+      // Max pull was paused - try to resume or navigate to save page
+      debugPrint('📱 [TrainingSessionPage] Max pull resuming from background');
+      _handleMaxPullBackgroundResume();
+    } else {
+      // For endurance and other types: check for unsaved session (existing behavior)
       _hasCheckedForUnsavedSession = false;
-      
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _checkForUnsavedSession();
       });
+    }
+  }
+
+  /// Handle max pull resume from background
+  void _handleMaxPullBackgroundResume() async {
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    
+    // Check if background duration is too long
+    if (trainingController.isBackgroundDurationTooLong()) {
+      debugPrint('⏰ [TrainingSessionPage] Background duration too long - going to save page');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _navigateToSavePage();
+      });
+      return;
+    }
+
+    // Get current device for resume attempt
+    final deviceState = ref.read(deviceControllerProvider);
+    final connectedDevice = deviceState.connectedDevices.isNotEmpty
+        ? deviceState.connectedDevices.first
+        : null;
+
+    if (connectedDevice == null) {
+      debugPrint('📱 [TrainingSessionPage] No connected device - showing pairing dialog');
+      // Show pairing dialog automatically when device is disconnected
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showDialog(
+            context: context,
+            barrierDismissible: true,
+            builder: (BuildContext context) => const DevicePairingDialog(),
+          );
+        }
+      });
+      return;
+    }
+
+    try {
+      // Try to resume training
+      await trainingController.resumeMaxPullTraining(connectedDevice.id);
+      debugPrint('▶️ [TrainingSessionPage] Max pull training resumed successfully');
+    } catch (e) {
+      debugPrint('❌ [TrainingSessionPage] Failed to resume training: $e');
+      // Resume failed - let user handle via existing UI patterns
+      // (pairing dialog, back button, etc.)
     }
   }
 
@@ -364,6 +445,35 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
 
   @override
   Widget build(BuildContext context) {
+    // Listen for device connection changes to handle paused max pull training resume
+    ref.listen<DeviceConnectionState>(deviceControllerProvider, (previous, current) {
+      // Check if we're in max pull paused state and a device just connected
+      if (widget.trainingType == 'max_pull') {
+        final trainingState = ref.read(trainingModeControllerProvider);
+        
+        if (trainingState.isBackgroundPaused && 
+            current.connectedDevices.isNotEmpty && 
+            (previous?.connectedDevices.isEmpty ?? true)) {
+          
+          // Device just connected while in paused state - attempt to resume
+          debugPrint('📱 [TrainingSessionPage] Device connected during pause - attempting resume');
+          
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (mounted) {
+              final connectedDevice = current.connectedDevices.first;
+              try {
+                final trainingController = ref.read(trainingModeControllerProvider.notifier);
+                await trainingController.resumeMaxPullTraining(connectedDevice.id);
+                debugPrint('▶️ [TrainingSessionPage] Auto-resumed training after device connection');
+              } catch (e) {
+                debugPrint('❌ [TrainingSessionPage] Failed to auto-resume training: $e');
+              }
+            }
+          });
+        }
+      }
+    });
+
     // Listen for device sleep scenario and navigate to add_page for both training types
     ref.listen<TrainingModeState>(trainingModeControllerProvider, (previous, current) {
       // Check if device went to sleep while app was in background (timer-based only)

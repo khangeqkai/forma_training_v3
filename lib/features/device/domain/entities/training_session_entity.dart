@@ -96,6 +96,10 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool skipRepTriggered,
     String? errorMessage,
     DateTime? lastDataReceived,
+    // Background pause/resume state for max pull training
+    @Default(false) bool isBackgroundPaused,
+    int? pausedDataIndex,
+    DateTime? backgroundTime,
   }) = _TrainingModeState;
 }
 

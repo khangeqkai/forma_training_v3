@@ -1375,7 +1375,11 @@ mixin _$TrainingModeState {
   bool get isSkipInProgress => throw _privateConstructorUsedError;
   bool get skipRepTriggered => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
-  DateTime? get lastDataReceived => throw _privateConstructorUsedError;
+  DateTime? get lastDataReceived =>
+      throw _privateConstructorUsedError; // Background pause/resume state for max pull training
+  bool get isBackgroundPaused => throw _privateConstructorUsedError;
+  int? get pausedDataIndex => throw _privateConstructorUsedError;
+  DateTime? get backgroundTime => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -1413,7 +1417,10 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       bool isSkipInProgress,
       bool skipRepTriggered,
       String? errorMessage,
-      DateTime? lastDataReceived});
+      DateTime? lastDataReceived,
+      bool isBackgroundPaused,
+      int? pausedDataIndex,
+      DateTime? backgroundTime});
 
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
   $TrainingSessionEntityCopyWith<$Res>? get unsavedSession;
@@ -1457,6 +1464,9 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
+    Object? isBackgroundPaused = null,
+    Object? pausedDataIndex = freezed,
+    Object? backgroundTime = freezed,
   }) {
     return _then(_value.copyWith(
       isTrainingActive: null == isTrainingActive
@@ -1551,6 +1561,18 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.lastDataReceived
           : lastDataReceived // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      isBackgroundPaused: null == isBackgroundPaused
+          ? _value.isBackgroundPaused
+          : isBackgroundPaused // ignore: cast_nullable_to_non_nullable
+              as bool,
+      pausedDataIndex: freezed == pausedDataIndex
+          ? _value.pausedDataIndex
+          : pausedDataIndex // ignore: cast_nullable_to_non_nullable
+              as int?,
+      backgroundTime: freezed == backgroundTime
+          ? _value.backgroundTime
+          : backgroundTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ) as $Val);
   }
 
@@ -1616,7 +1638,10 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       bool isSkipInProgress,
       bool skipRepTriggered,
       String? errorMessage,
-      DateTime? lastDataReceived});
+      DateTime? lastDataReceived,
+      bool isBackgroundPaused,
+      int? pausedDataIndex,
+      DateTime? backgroundTime});
 
   @override
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
@@ -1660,6 +1685,9 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
+    Object? isBackgroundPaused = null,
+    Object? pausedDataIndex = freezed,
+    Object? backgroundTime = freezed,
   }) {
     return _then(_$TrainingModeStateImpl(
       isTrainingActive: null == isTrainingActive
@@ -1754,6 +1782,18 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.lastDataReceived
           : lastDataReceived // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      isBackgroundPaused: null == isBackgroundPaused
+          ? _value.isBackgroundPaused
+          : isBackgroundPaused // ignore: cast_nullable_to_non_nullable
+              as bool,
+      pausedDataIndex: freezed == pausedDataIndex
+          ? _value.pausedDataIndex
+          : pausedDataIndex // ignore: cast_nullable_to_non_nullable
+              as int?,
+      backgroundTime: freezed == backgroundTime
+          ? _value.backgroundTime
+          : backgroundTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
@@ -1784,7 +1824,10 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.isSkipInProgress = false,
       this.skipRepTriggered = false,
       this.errorMessage,
-      this.lastDataReceived})
+      this.lastDataReceived,
+      this.isBackgroundPaused = false,
+      this.pausedDataIndex,
+      this.backgroundTime})
       : _recentDataBuffer = recentDataBuffer,
         _recentGestureEvents = recentGestureEvents;
 
@@ -1869,10 +1912,18 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
+// Background pause/resume state for max pull training
+  @override
+  @JsonKey()
+  final bool isBackgroundPaused;
+  @override
+  final int? pausedDataIndex;
+  @override
+  final DateTime? backgroundTime;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime)';
   }
 
   @override
@@ -1927,7 +1978,13 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
-                other.lastDataReceived == lastDataReceived));
+                other.lastDataReceived == lastDataReceived) &&
+            (identical(other.isBackgroundPaused, isBackgroundPaused) ||
+                other.isBackgroundPaused == isBackgroundPaused) &&
+            (identical(other.pausedDataIndex, pausedDataIndex) ||
+                other.pausedDataIndex == pausedDataIndex) &&
+            (identical(other.backgroundTime, backgroundTime) ||
+                other.backgroundTime == backgroundTime));
   }
 
   @override
@@ -1955,7 +2012,10 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         isSkipInProgress,
         skipRepTriggered,
         errorMessage,
-        lastDataReceived
+        lastDataReceived,
+        isBackgroundPaused,
+        pausedDataIndex,
+        backgroundTime
       ]);
 
   /// Create a copy of TrainingModeState
@@ -1992,7 +2052,10 @@ abstract class _TrainingModeState implements TrainingModeState {
       final bool isSkipInProgress,
       final bool skipRepTriggered,
       final String? errorMessage,
-      final DateTime? lastDataReceived}) = _$TrainingModeStateImpl;
+      final DateTime? lastDataReceived,
+      final bool isBackgroundPaused,
+      final int? pausedDataIndex,
+      final DateTime? backgroundTime}) = _$TrainingModeStateImpl;
 
   @override
   bool get isTrainingActive;
@@ -2040,7 +2103,14 @@ abstract class _TrainingModeState implements TrainingModeState {
   @override
   String? get errorMessage;
   @override
-  DateTime? get lastDataReceived;
+  DateTime?
+      get lastDataReceived; // Background pause/resume state for max pull training
+  @override
+  bool get isBackgroundPaused;
+  @override
+  int? get pausedDataIndex;
+  @override
+  DateTime? get backgroundTime;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.

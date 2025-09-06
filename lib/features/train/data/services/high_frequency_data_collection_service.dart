@@ -28,6 +28,10 @@ class HighFrequencyDataCollectionService {
   // Max pull mode state tracking
   bool _isCurrentlyPulling = false;
   
+  // Background pause/resume state for max pull training
+  bool _isPaused = false;
+  int? _pausedAtIndex;
+  
   /// Initialize the service for a new training session
   void initialize({
     required String trainingMode,
@@ -58,6 +62,12 @@ class HighFrequencyDataCollectionService {
   int addDataPoint(double force, HandSelection hand) {
     if (!_isInitialized) {
       debugPrint('❌ [HFDataService] Not initialized! Call initialize() first. Current samples: ${_forceData.length}');
+      return 0;
+    }
+    
+    // Skip data collection if paused (for max pull background handling)
+    if (_isPaused) {
+      debugPrint('⏸️ [HFDataService] Data collection paused - ignoring data point');
       return 0;
     }
     
@@ -309,8 +319,51 @@ class HighFrequencyDataCollectionService {
     // Reset endurance training state tracking
     _endurancePhase = 'rest';
     
+    // Reset pause state
+    _isPaused = false;
+    _pausedAtIndex = null;
+    
     debugPrint('🔄 [HFDataService] Service reset for new session - cleared $beforeSamples samples, $beforeEvents events');
   }
+  
+  /// Pause data collection at current index (for max pull background handling)
+  void pauseAt(int currentIndex) {
+    if (!_isInitialized || _trainingMode != 'max_pull') {
+      debugPrint('⚠️ [HFDataService] pauseAt() only supported for initialized max_pull mode');
+      return;
+    }
+    
+    _isPaused = true;
+    _pausedAtIndex = currentIndex;
+    debugPrint('⏸️ [HFDataService] Data collection paused at index $currentIndex (${_forceData.length} samples collected)');
+  }
+  
+  /// Resume data collection from specified index (for max pull background handling)
+  void resumeFrom(int resumeIndex) {
+    if (!_isInitialized || _trainingMode != 'max_pull') {
+      debugPrint('⚠️ [HFDataService] resumeFrom() only supported for initialized max_pull mode');
+      return;
+    }
+    
+    if (!_isPaused) {
+      debugPrint('⚠️ [HFDataService] resumeFrom() called but service was not paused');
+      return;
+    }
+    
+    _isPaused = false;
+    debugPrint('▶️ [HFDataService] Data collection resumed from index $resumeIndex (previously paused at ${_pausedAtIndex ?? 'unknown'})');
+    debugPrint('📊 [HFDataService] Continuation: ${_forceData.length} samples preserved, ready for new data');
+    _pausedAtIndex = null;
+  }
+  
+  /// Get current pause state
+  bool get isPaused => _isPaused;
+  
+  /// Get the index where data collection was paused
+  int? get pausedAtIndex => _pausedAtIndex;
+  
+  /// Get current data collection index (total samples collected)
+  int get currentIndex => _forceData.length;
   
   /// Get current statistics for debugging and monitoring  
   Map<String, dynamic> getStatistics() {

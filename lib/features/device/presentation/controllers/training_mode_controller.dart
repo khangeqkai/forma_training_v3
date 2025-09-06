@@ -361,6 +361,112 @@ class TrainingModeController extends _$TrainingModeController {
     }
   }
 
+  /// Pause max pull training when app goes to background
+  Future<void> pauseMaxPullTraining() async {
+    if (state.trainingType != 'max_pull' || !state.isTrainingActive) {
+      debugPrint('⚠️ [TrainingModeController] pauseMaxPullTraining() only works for active max_pull training');
+      return;
+    }
+
+    if (state.isBackgroundPaused) {
+      debugPrint('⚠️ [TrainingModeController] Training already paused');
+      return;
+    }
+
+    try {
+      // Send stop command to device
+      await _bleManager.sendStopCommand();
+      
+      // Get current data index and pause HF data service
+      final currentIndex = _hfDataService.currentIndex;
+      _hfDataService.pauseAt(currentIndex);
+      
+      // Update state to paused
+      state = state.copyWith(
+        isBackgroundPaused: true,
+        pausedDataIndex: currentIndex,
+        backgroundTime: DateTime.now(),
+      );
+      
+      debugPrint('⏸️ [TrainingModeController] Max pull training paused at index $currentIndex');
+    } catch (e) {
+      debugPrint('❌ [TrainingModeController] Failed to pause training: $e');
+      state = state.copyWith(errorMessage: 'Failed to pause training: $e');
+    }
+  }
+
+  /// Resume max pull training when app returns from background
+  Future<void> resumeMaxPullTraining(String deviceId) async {
+    if (state.trainingType != 'max_pull' || !state.isBackgroundPaused) {
+      debugPrint('⚠️ [TrainingModeController] resumeMaxPullTraining() only works for paused max_pull training');
+      return;
+    }
+
+    try {
+      // Check if too much time has passed (30 minutes)
+      if (state.backgroundTime != null) {
+        final backgroundDuration = DateTime.now().difference(state.backgroundTime!);
+        if (backgroundDuration.inMinutes > 30) {
+          debugPrint('⏰ [TrainingModeController] Background duration too long (${backgroundDuration.inMinutes}min), not resuming');
+          throw Exception('Background duration exceeded 30 minutes');
+        }
+      }
+
+      // Check device connection
+      final deviceState = ref.read(deviceControllerProvider);
+      final isDeviceConnected = deviceState.connectedDevices
+          .any((device) => device.id == deviceId);
+
+      if (!isDeviceConnected) {
+        debugPrint('📱 [TrainingModeController] Device not connected, cannot resume');
+        throw Exception('Device not connected');
+      }
+
+      // Wait for stability as requested
+      await Future.delayed(const Duration(seconds: 1));
+
+      // Re-enable data stream notifications and send start command
+      await _bleManager.enableDataStreamNotifications(_handleTrainingData);
+      await _bleManager.sendStartCommand();
+
+      // Resume HF data service from next index
+      final resumeIndex = (state.pausedDataIndex ?? 0) + 1;
+      _hfDataService.resumeFrom(resumeIndex);
+
+      // Update state to active
+      state = state.copyWith(
+        isBackgroundPaused: false,
+        pausedDataIndex: null,
+        backgroundTime: null,
+        errorMessage: null,
+      );
+
+      debugPrint('▶️ [TrainingModeController] Max pull training resumed from index $resumeIndex');
+    } catch (e) {
+      debugPrint('❌ [TrainingModeController] Failed to resume training: $e');
+      
+      // Clear pause state on error so UI can decide what to do next
+      state = state.copyWith(
+        isBackgroundPaused: false,
+        pausedDataIndex: null,
+        backgroundTime: null,
+        errorMessage: 'Failed to resume training: $e',
+      );
+      
+      rethrow; // Let caller handle the error
+    }
+  }
+
+  /// Check if background pause duration exceeds limit
+  bool isBackgroundDurationTooLong() {
+    if (!state.isBackgroundPaused || state.backgroundTime == null) {
+      return false;
+    }
+    
+    final duration = DateTime.now().difference(state.backgroundTime!);
+    return duration.inMinutes > 30;
+  }
+
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
     // Check if we should ignore force data during endurance rest periods
