@@ -7,9 +7,13 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
+import '../controllers/account_deletion_controller.dart';
+import '../../domain/entities/account_deletion_state_entity.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
 import '../../../training_devices/presentation/pages/device_list_page.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import 'account_deletion_confirmation_dialog.dart';
+import 'account_deletion_final_dialog.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
@@ -18,6 +22,44 @@ class ProfileMenuListWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final profileState = ref.watch(profileControllerProvider);
+
+    // Listen for dialog state changes and show appropriate dialog
+    ref.listen<AccountDeletionStateEntity>(accountDeletionControllerProvider, (previous, next) {
+      // Only trigger dialogs when the state actually changes, not on text updates
+      if (previous != null && 
+          (previous.showFirstDialog != next.showFirstDialog || 
+           previous.showSecondDialog != next.showSecondDialog)) {
+        
+        if (next.showFirstDialog && !next.showSecondDialog) {
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) => const AccountDeletionConfirmationDialog(),
+          );
+        } else if (next.showSecondDialog && !next.showFirstDialog) {
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) => const AccountDeletionFinalDialog(),
+          );
+        }
+      } else if (previous == null) {
+        // First time initialization
+        if (next.showFirstDialog && !next.showSecondDialog) {
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) => const AccountDeletionConfirmationDialog(),
+          );
+        } else if (next.showSecondDialog && !next.showFirstDialog) {
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) => const AccountDeletionFinalDialog(),
+          );
+        }
+      }
+    });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,6 +92,14 @@ class ProfileMenuListWidget extends ConsumerWidget {
             ),
           ),
           isDisabled: true,
+        ),
+        AppSizedBox.heightMd,
+        _buildSettingsCard(
+          context: context,
+          icon: Icons.delete_forever_outlined,
+          title: 'Profile Deletion',
+          iconColor: theme.colorScheme.error,
+          onTap: () => _handleAccountDeletion(context, ref),
         ),
         AppSizedBox.heightMd,
         _buildSettingsCard(
@@ -161,6 +211,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _handleAccountDeletion(BuildContext context, WidgetRef ref) {
+    ref.read(accountDeletionControllerProvider.notifier).showFirstDialog();
   }
 
   void _handleMyDevices(BuildContext context, WidgetRef ref) {
