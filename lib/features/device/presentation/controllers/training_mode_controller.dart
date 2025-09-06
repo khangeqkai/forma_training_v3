@@ -165,16 +165,19 @@ class TrainingModeController extends _$TrainingModeController {
       // Quick tare operation
       await Future.delayed(const Duration(milliseconds: 500));
 
-      // Reset tare in progress and set offset to zero out current reading
+      // Calculate new cumulative tare offset to zero out current displayed reading
+      // The displayed currentValue is already tare-adjusted, so we need to add it to existing offset
+      final newTareOffset = currentSession.tareOffset + currentSession.currentValue;
+      
       final tareCompletedSession = updatedSession.copyWith(
         isTareInProgress: false,
-        tareOffset: currentSession.currentValue, // Store current value as zero offset
-        currentValue: 0.0, // Immediately show zero after tare (will show negative if force drops below baseline)
+        tareOffset: newTareOffset, // Accumulate offsets to handle multiple tares correctly
+        currentValue: 0.0, // Immediately show zero after tare
       );
       
       state = state.copyWith(currentSession: tareCompletedSession);
       
-      debugPrint('🎯 [TrainingModeController] Tare calibration completed - offset: ${currentSession.currentValue}kg, all future readings will subtract this offset');
+      debugPrint('🎯 [TrainingModeController] Tare calibration completed - new cumulative offset: ${newTareOffset}kg (was ${currentSession.tareOffset}kg, added ${currentSession.currentValue}kg)');
     } catch (e) {
       // Reset tare in progress state on error
       final errorSession = currentSession.copyWith(isTareInProgress: false);
