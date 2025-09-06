@@ -1379,7 +1379,32 @@ mixin _$TrainingModeState {
       throw _privateConstructorUsedError; // Background pause/resume state for max pull training
   bool get isBackgroundPaused => throw _privateConstructorUsedError;
   int? get pausedDataIndex => throw _privateConstructorUsedError;
-  DateTime? get backgroundTime => throw _privateConstructorUsedError;
+  DateTime? get backgroundTime =>
+      throw _privateConstructorUsedError; // Enhanced endurance pause state fields
+  String? get pausedEndurancePhase =>
+      throw _privateConstructorUsedError; // 'pull', 'down', 'rest'
+  int? get pausedRemainingHoldTime =>
+      throw _privateConstructorUsedError; // Hold timer remaining seconds
+  int? get pausedRemainingRestTime =>
+      throw _privateConstructorUsedError; // Rest timer remaining seconds
+  bool? get pausedIsInHoldPhase =>
+      throw _privateConstructorUsedError; // Hold phase active flag
+  bool? get pausedIsInRestPhase =>
+      throw _privateConstructorUsedError; // Rest phase active flag
+  String? get pausedRestType =>
+      throw _privateConstructorUsedError; // 'betweenReps', 'betweenSets', 'none'
+  bool? get pausedIsShowingDown =>
+      throw _privateConstructorUsedError; // DOWN state flag
+  bool? get pausedIsPostRestDown =>
+      throw _privateConstructorUsedError; // Post-rest DOWN flag
+  bool? get pausedIsFailedDown =>
+      throw _privateConstructorUsedError; // Failed DOWN flag
+  bool? get pausedShouldShowInitialPull =>
+      throw _privateConstructorUsedError; // Initial PULL flag
+  bool? get pausedRepStartTriggered =>
+      throw _privateConstructorUsedError; // Rep start trigger flag
+  Map<String, dynamic>? get pausedAnimationState =>
+      throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -1420,7 +1445,19 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       DateTime? lastDataReceived,
       bool isBackgroundPaused,
       int? pausedDataIndex,
-      DateTime? backgroundTime});
+      DateTime? backgroundTime,
+      String? pausedEndurancePhase,
+      int? pausedRemainingHoldTime,
+      int? pausedRemainingRestTime,
+      bool? pausedIsInHoldPhase,
+      bool? pausedIsInRestPhase,
+      String? pausedRestType,
+      bool? pausedIsShowingDown,
+      bool? pausedIsPostRestDown,
+      bool? pausedIsFailedDown,
+      bool? pausedShouldShowInitialPull,
+      bool? pausedRepStartTriggered,
+      Map<String, dynamic>? pausedAnimationState});
 
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
   $TrainingSessionEntityCopyWith<$Res>? get unsavedSession;
@@ -1467,6 +1504,18 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? isBackgroundPaused = null,
     Object? pausedDataIndex = freezed,
     Object? backgroundTime = freezed,
+    Object? pausedEndurancePhase = freezed,
+    Object? pausedRemainingHoldTime = freezed,
+    Object? pausedRemainingRestTime = freezed,
+    Object? pausedIsInHoldPhase = freezed,
+    Object? pausedIsInRestPhase = freezed,
+    Object? pausedRestType = freezed,
+    Object? pausedIsShowingDown = freezed,
+    Object? pausedIsPostRestDown = freezed,
+    Object? pausedIsFailedDown = freezed,
+    Object? pausedShouldShowInitialPull = freezed,
+    Object? pausedRepStartTriggered = freezed,
+    Object? pausedAnimationState = freezed,
   }) {
     return _then(_value.copyWith(
       isTrainingActive: null == isTrainingActive
@@ -1573,6 +1622,54 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.backgroundTime
           : backgroundTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      pausedEndurancePhase: freezed == pausedEndurancePhase
+          ? _value.pausedEndurancePhase
+          : pausedEndurancePhase // ignore: cast_nullable_to_non_nullable
+              as String?,
+      pausedRemainingHoldTime: freezed == pausedRemainingHoldTime
+          ? _value.pausedRemainingHoldTime
+          : pausedRemainingHoldTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      pausedRemainingRestTime: freezed == pausedRemainingRestTime
+          ? _value.pausedRemainingRestTime
+          : pausedRemainingRestTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      pausedIsInHoldPhase: freezed == pausedIsInHoldPhase
+          ? _value.pausedIsInHoldPhase
+          : pausedIsInHoldPhase // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedIsInRestPhase: freezed == pausedIsInRestPhase
+          ? _value.pausedIsInRestPhase
+          : pausedIsInRestPhase // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedRestType: freezed == pausedRestType
+          ? _value.pausedRestType
+          : pausedRestType // ignore: cast_nullable_to_non_nullable
+              as String?,
+      pausedIsShowingDown: freezed == pausedIsShowingDown
+          ? _value.pausedIsShowingDown
+          : pausedIsShowingDown // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedIsPostRestDown: freezed == pausedIsPostRestDown
+          ? _value.pausedIsPostRestDown
+          : pausedIsPostRestDown // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedIsFailedDown: freezed == pausedIsFailedDown
+          ? _value.pausedIsFailedDown
+          : pausedIsFailedDown // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedShouldShowInitialPull: freezed == pausedShouldShowInitialPull
+          ? _value.pausedShouldShowInitialPull
+          : pausedShouldShowInitialPull // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedRepStartTriggered: freezed == pausedRepStartTriggered
+          ? _value.pausedRepStartTriggered
+          : pausedRepStartTriggered // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedAnimationState: freezed == pausedAnimationState
+          ? _value.pausedAnimationState
+          : pausedAnimationState // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
     ) as $Val);
   }
 
@@ -1641,7 +1738,19 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       DateTime? lastDataReceived,
       bool isBackgroundPaused,
       int? pausedDataIndex,
-      DateTime? backgroundTime});
+      DateTime? backgroundTime,
+      String? pausedEndurancePhase,
+      int? pausedRemainingHoldTime,
+      int? pausedRemainingRestTime,
+      bool? pausedIsInHoldPhase,
+      bool? pausedIsInRestPhase,
+      String? pausedRestType,
+      bool? pausedIsShowingDown,
+      bool? pausedIsPostRestDown,
+      bool? pausedIsFailedDown,
+      bool? pausedShouldShowInitialPull,
+      bool? pausedRepStartTriggered,
+      Map<String, dynamic>? pausedAnimationState});
 
   @override
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
@@ -1688,6 +1797,18 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? isBackgroundPaused = null,
     Object? pausedDataIndex = freezed,
     Object? backgroundTime = freezed,
+    Object? pausedEndurancePhase = freezed,
+    Object? pausedRemainingHoldTime = freezed,
+    Object? pausedRemainingRestTime = freezed,
+    Object? pausedIsInHoldPhase = freezed,
+    Object? pausedIsInRestPhase = freezed,
+    Object? pausedRestType = freezed,
+    Object? pausedIsShowingDown = freezed,
+    Object? pausedIsPostRestDown = freezed,
+    Object? pausedIsFailedDown = freezed,
+    Object? pausedShouldShowInitialPull = freezed,
+    Object? pausedRepStartTriggered = freezed,
+    Object? pausedAnimationState = freezed,
   }) {
     return _then(_$TrainingModeStateImpl(
       isTrainingActive: null == isTrainingActive
@@ -1794,6 +1915,54 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.backgroundTime
           : backgroundTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      pausedEndurancePhase: freezed == pausedEndurancePhase
+          ? _value.pausedEndurancePhase
+          : pausedEndurancePhase // ignore: cast_nullable_to_non_nullable
+              as String?,
+      pausedRemainingHoldTime: freezed == pausedRemainingHoldTime
+          ? _value.pausedRemainingHoldTime
+          : pausedRemainingHoldTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      pausedRemainingRestTime: freezed == pausedRemainingRestTime
+          ? _value.pausedRemainingRestTime
+          : pausedRemainingRestTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      pausedIsInHoldPhase: freezed == pausedIsInHoldPhase
+          ? _value.pausedIsInHoldPhase
+          : pausedIsInHoldPhase // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedIsInRestPhase: freezed == pausedIsInRestPhase
+          ? _value.pausedIsInRestPhase
+          : pausedIsInRestPhase // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedRestType: freezed == pausedRestType
+          ? _value.pausedRestType
+          : pausedRestType // ignore: cast_nullable_to_non_nullable
+              as String?,
+      pausedIsShowingDown: freezed == pausedIsShowingDown
+          ? _value.pausedIsShowingDown
+          : pausedIsShowingDown // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedIsPostRestDown: freezed == pausedIsPostRestDown
+          ? _value.pausedIsPostRestDown
+          : pausedIsPostRestDown // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedIsFailedDown: freezed == pausedIsFailedDown
+          ? _value.pausedIsFailedDown
+          : pausedIsFailedDown // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedShouldShowInitialPull: freezed == pausedShouldShowInitialPull
+          ? _value.pausedShouldShowInitialPull
+          : pausedShouldShowInitialPull // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedRepStartTriggered: freezed == pausedRepStartTriggered
+          ? _value.pausedRepStartTriggered
+          : pausedRepStartTriggered // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      pausedAnimationState: freezed == pausedAnimationState
+          ? _value._pausedAnimationState
+          : pausedAnimationState // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
     ));
   }
 }
@@ -1827,9 +1996,22 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.lastDataReceived,
       this.isBackgroundPaused = false,
       this.pausedDataIndex,
-      this.backgroundTime})
+      this.backgroundTime,
+      this.pausedEndurancePhase,
+      this.pausedRemainingHoldTime,
+      this.pausedRemainingRestTime,
+      this.pausedIsInHoldPhase = false,
+      this.pausedIsInRestPhase = false,
+      this.pausedRestType,
+      this.pausedIsShowingDown = false,
+      this.pausedIsPostRestDown = false,
+      this.pausedIsFailedDown = false,
+      this.pausedShouldShowInitialPull = false,
+      this.pausedRepStartTriggered = false,
+      final Map<String, dynamic>? pausedAnimationState})
       : _recentDataBuffer = recentDataBuffer,
-        _recentGestureEvents = recentGestureEvents;
+        _recentGestureEvents = recentGestureEvents,
+        _pausedAnimationState = pausedAnimationState;
 
   @override
   @JsonKey()
@@ -1920,10 +2102,62 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   final int? pausedDataIndex;
   @override
   final DateTime? backgroundTime;
+// Enhanced endurance pause state fields
+  @override
+  final String? pausedEndurancePhase;
+// 'pull', 'down', 'rest'
+  @override
+  final int? pausedRemainingHoldTime;
+// Hold timer remaining seconds
+  @override
+  final int? pausedRemainingRestTime;
+// Rest timer remaining seconds
+  @override
+  @JsonKey()
+  final bool? pausedIsInHoldPhase;
+// Hold phase active flag
+  @override
+  @JsonKey()
+  final bool? pausedIsInRestPhase;
+// Rest phase active flag
+  @override
+  final String? pausedRestType;
+// 'betweenReps', 'betweenSets', 'none'
+  @override
+  @JsonKey()
+  final bool? pausedIsShowingDown;
+// DOWN state flag
+  @override
+  @JsonKey()
+  final bool? pausedIsPostRestDown;
+// Post-rest DOWN flag
+  @override
+  @JsonKey()
+  final bool? pausedIsFailedDown;
+// Failed DOWN flag
+  @override
+  @JsonKey()
+  final bool? pausedShouldShowInitialPull;
+// Initial PULL flag
+  @override
+  @JsonKey()
+  final bool? pausedRepStartTriggered;
+// Rep start trigger flag
+  final Map<String, dynamic>? _pausedAnimationState;
+// Rep start trigger flag
+  @override
+  Map<String, dynamic>? get pausedAnimationState {
+    final value = _pausedAnimationState;
+    if (value == null) return null;
+    if (_pausedAnimationState is EqualUnmodifiableMapView)
+      return _pausedAnimationState;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedEndurancePhase: $pausedEndurancePhase, pausedRemainingHoldTime: $pausedRemainingHoldTime, pausedRemainingRestTime: $pausedRemainingRestTime, pausedIsInHoldPhase: $pausedIsInHoldPhase, pausedIsInRestPhase: $pausedIsInRestPhase, pausedRestType: $pausedRestType, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState)';
   }
 
   @override
@@ -1967,8 +2201,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.currentRightVoltage == currentRightVoltage) &&
             (identical(other.hallTriggered, hallTriggered) ||
                 other.hallTriggered == hallTriggered) &&
-            (identical(other.enduranceTrainingCompleted,
-                    enduranceTrainingCompleted) ||
+            (identical(other.enduranceTrainingCompleted, enduranceTrainingCompleted) ||
                 other.enduranceTrainingCompleted ==
                     enduranceTrainingCompleted) &&
             (identical(other.isSkipInProgress, isSkipInProgress) ||
@@ -1984,7 +2217,30 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
             (identical(other.pausedDataIndex, pausedDataIndex) ||
                 other.pausedDataIndex == pausedDataIndex) &&
             (identical(other.backgroundTime, backgroundTime) ||
-                other.backgroundTime == backgroundTime));
+                other.backgroundTime == backgroundTime) &&
+            (identical(other.pausedEndurancePhase, pausedEndurancePhase) ||
+                other.pausedEndurancePhase == pausedEndurancePhase) &&
+            (identical(other.pausedRemainingHoldTime, pausedRemainingHoldTime) ||
+                other.pausedRemainingHoldTime == pausedRemainingHoldTime) &&
+            (identical(other.pausedRemainingRestTime, pausedRemainingRestTime) ||
+                other.pausedRemainingRestTime == pausedRemainingRestTime) &&
+            (identical(other.pausedIsInHoldPhase, pausedIsInHoldPhase) ||
+                other.pausedIsInHoldPhase == pausedIsInHoldPhase) &&
+            (identical(other.pausedIsInRestPhase, pausedIsInRestPhase) ||
+                other.pausedIsInRestPhase == pausedIsInRestPhase) &&
+            (identical(other.pausedRestType, pausedRestType) ||
+                other.pausedRestType == pausedRestType) &&
+            (identical(other.pausedIsShowingDown, pausedIsShowingDown) ||
+                other.pausedIsShowingDown == pausedIsShowingDown) &&
+            (identical(other.pausedIsPostRestDown, pausedIsPostRestDown) ||
+                other.pausedIsPostRestDown == pausedIsPostRestDown) &&
+            (identical(other.pausedIsFailedDown, pausedIsFailedDown) ||
+                other.pausedIsFailedDown == pausedIsFailedDown) &&
+            (identical(other.pausedShouldShowInitialPull, pausedShouldShowInitialPull) ||
+                other.pausedShouldShowInitialPull ==
+                    pausedShouldShowInitialPull) &&
+            (identical(other.pausedRepStartTriggered, pausedRepStartTriggered) || other.pausedRepStartTriggered == pausedRepStartTriggered) &&
+            const DeepCollectionEquality().equals(other._pausedAnimationState, _pausedAnimationState));
   }
 
   @override
@@ -2015,7 +2271,19 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         lastDataReceived,
         isBackgroundPaused,
         pausedDataIndex,
-        backgroundTime
+        backgroundTime,
+        pausedEndurancePhase,
+        pausedRemainingHoldTime,
+        pausedRemainingRestTime,
+        pausedIsInHoldPhase,
+        pausedIsInRestPhase,
+        pausedRestType,
+        pausedIsShowingDown,
+        pausedIsPostRestDown,
+        pausedIsFailedDown,
+        pausedShouldShowInitialPull,
+        pausedRepStartTriggered,
+        const DeepCollectionEquality().hash(_pausedAnimationState)
       ]);
 
   /// Create a copy of TrainingModeState
@@ -2030,32 +2298,45 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
 
 abstract class _TrainingModeState implements TrainingModeState {
   const factory _TrainingModeState(
-      {final bool isTrainingActive,
-      final bool isConnected,
-      final bool isStarting,
-      final bool isStopping,
-      final bool hasCharacteristics,
-      final TrainingSessionEntity? currentSession,
-      final TrainingSessionEntity? unsavedSession,
-      final List<double> recentDataBuffer,
-      final int lastGestureState,
-      final int currentGestureState,
-      final List<DateTime> recentGestureEvents,
-      final int currentHallSensorState,
-      final HandSelection selectedHand,
-      final String trainingType,
-      final bool isAutoSwitchingEnabled,
-      final double currentLeftVoltage,
-      final double currentRightVoltage,
-      final bool hallTriggered,
-      final bool enduranceTrainingCompleted,
-      final bool isSkipInProgress,
-      final bool skipRepTriggered,
-      final String? errorMessage,
-      final DateTime? lastDataReceived,
-      final bool isBackgroundPaused,
-      final int? pausedDataIndex,
-      final DateTime? backgroundTime}) = _$TrainingModeStateImpl;
+          {final bool isTrainingActive,
+          final bool isConnected,
+          final bool isStarting,
+          final bool isStopping,
+          final bool hasCharacteristics,
+          final TrainingSessionEntity? currentSession,
+          final TrainingSessionEntity? unsavedSession,
+          final List<double> recentDataBuffer,
+          final int lastGestureState,
+          final int currentGestureState,
+          final List<DateTime> recentGestureEvents,
+          final int currentHallSensorState,
+          final HandSelection selectedHand,
+          final String trainingType,
+          final bool isAutoSwitchingEnabled,
+          final double currentLeftVoltage,
+          final double currentRightVoltage,
+          final bool hallTriggered,
+          final bool enduranceTrainingCompleted,
+          final bool isSkipInProgress,
+          final bool skipRepTriggered,
+          final String? errorMessage,
+          final DateTime? lastDataReceived,
+          final bool isBackgroundPaused,
+          final int? pausedDataIndex,
+          final DateTime? backgroundTime,
+          final String? pausedEndurancePhase,
+          final int? pausedRemainingHoldTime,
+          final int? pausedRemainingRestTime,
+          final bool? pausedIsInHoldPhase,
+          final bool? pausedIsInRestPhase,
+          final String? pausedRestType,
+          final bool? pausedIsShowingDown,
+          final bool? pausedIsPostRestDown,
+          final bool? pausedIsFailedDown,
+          final bool? pausedShouldShowInitialPull,
+          final bool? pausedRepStartTriggered,
+          final Map<String, dynamic>? pausedAnimationState}) =
+      _$TrainingModeStateImpl;
 
   @override
   bool get isTrainingActive;
@@ -2110,7 +2391,31 @@ abstract class _TrainingModeState implements TrainingModeState {
   @override
   int? get pausedDataIndex;
   @override
-  DateTime? get backgroundTime;
+  DateTime? get backgroundTime; // Enhanced endurance pause state fields
+  @override
+  String? get pausedEndurancePhase; // 'pull', 'down', 'rest'
+  @override
+  int? get pausedRemainingHoldTime; // Hold timer remaining seconds
+  @override
+  int? get pausedRemainingRestTime; // Rest timer remaining seconds
+  @override
+  bool? get pausedIsInHoldPhase; // Hold phase active flag
+  @override
+  bool? get pausedIsInRestPhase; // Rest phase active flag
+  @override
+  String? get pausedRestType; // 'betweenReps', 'betweenSets', 'none'
+  @override
+  bool? get pausedIsShowingDown; // DOWN state flag
+  @override
+  bool? get pausedIsPostRestDown; // Post-rest DOWN flag
+  @override
+  bool? get pausedIsFailedDown; // Failed DOWN flag
+  @override
+  bool? get pausedShouldShowInitialPull; // Initial PULL flag
+  @override
+  bool? get pausedRepStartTriggered; // Rep start trigger flag
+  @override
+  Map<String, dynamic>? get pausedAnimationState;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.

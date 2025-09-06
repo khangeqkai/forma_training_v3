@@ -137,9 +137,20 @@ class TrainingLifecycleService {
     TrainingLifecycleManager.initializeLifecycleCallbacks(
       ref: ref,
       onStopTraining: () async {
-        // Stop training through the controller when app goes to background
+        // Handle training pause based on training type when app goes to background
         final trainingController = ref.read(trainingModeControllerProvider.notifier);
-        await trainingController.stopTrainingMode();
+        final trainingState = ref.read(trainingModeControllerProvider);
+        
+        if (trainingState.trainingType == 'max_pull') {
+          // Max pull: Pause training for potential resume
+          await trainingController.pauseMaxPullTraining();
+        } else if (trainingState.trainingType == 'endurance') {
+          // Endurance: Pause training for potential resume (same as max pull)
+          await trainingController.pauseEnduranceTraining();
+        } else {
+          // Other training types: Use stop (legacy behavior)
+          await trainingController.stopTrainingMode();
+        }
       },
     );
   }

@@ -197,6 +197,98 @@ class EnduranceAnimationService {
     _pulseAnimationController?.reset();
   }
 
+  /// Capture current animation state for background pause/resume
+  Map<String, dynamic> captureAnimationState() {
+    final Map<String, dynamic> state = {
+      'isAnimationPaused': _isAnimationPaused,
+      'isInGracePeriod': _isInGracePeriod,
+      'hasActiveHoldTimer': _holdTimer?.isActive ?? false,
+      'hasActiveRestTimer': _restTimer?.isActive ?? false,
+      'hasActiveGracePeriodTimer': _gracePeriodTimer?.isActive ?? false,
+    };
+    
+    // Capture animation controller state if it exists
+    if (_animationController != null) {
+      state['animationValue'] = _animationController!.value;
+      state['animationStatus'] = _animationController!.status.toString();
+      state['animationDuration'] = _animationController!.duration?.inSeconds;
+    }
+    
+    // Capture pulse animation state if it exists
+    if (_pulseAnimationController != null) {
+      state['pulseAnimationActive'] = true;
+      state['pulseAnimationValue'] = _pulseAnimationController!.value;
+    } else {
+      state['pulseAnimationActive'] = false;
+    }
+    
+    return state;
+  }
+  
+  /// Pause all active timers for background pause
+  void pauseAllTimers() {
+    // Cancel all active timers
+    _holdTimer?.cancel();
+    _gracePeriodTimer?.cancel();
+    _restTimer?.cancel();
+    
+    // Stop animations but don't dispose (for resume)
+    _animationController?.stop();
+    _pulseAnimationController?.stop();
+  }
+  
+  /// Resume timers from captured state for background resume
+  void resumeTimersFromState(Map<String, dynamic> state, TickerProvider vsync) {
+    // Restore basic state flags
+    _isAnimationPaused = state['isAnimationPaused'] ?? false;
+    _isInGracePeriod = state['isInGracePeriod'] ?? false;
+    
+    // Restore animation controller if it had state
+    if (state.containsKey('animationDuration') && state['animationDuration'] != null) {
+      final duration = state['animationDuration'] as int;
+      final value = state['animationValue'] ?? 0.0;
+      
+      // Recreate animation controller with preserved state
+      _animationController?.dispose();
+      _animationController = AnimationController(
+        duration: Duration(seconds: duration),
+        vsync: vsync,
+      );
+      
+      _depletionAnimation = Tween<double>(
+        begin: 1.0,
+        end: 0.0,
+      ).animate(CurvedAnimation(
+        parent: _animationController!,
+        curve: Curves.linear,
+      ));
+      
+      // Restore animation progress
+      _animationController!.value = value;
+      
+      // Resume animation if it was running
+      if (!_isAnimationPaused && state['animationStatus']?.contains('forward') == true) {
+        _animationController!.forward();
+      }
+    }
+    
+    // Restore pulse animation if it was active
+    if (state['pulseAnimationActive'] == true) {
+      startPulseAnimation(vsync);
+      if (state.containsKey('pulseAnimationValue')) {
+        _pulseAnimationController?.value = state['pulseAnimationValue'];
+      }
+    }
+    
+    // Note: Timer restoration needs to be handled by the calling widget
+    // as it requires callback functions and remaining duration calculation
+  }
+  
+  /// Restore animation state from pause (called by widget)
+  void restoreAnimationState(Map<String, dynamic> state, TickerProvider vsync) {
+    resumeTimersFromState(state, vsync);
+  }
+
   /// Cancel all timers and dispose controllers
   void dispose() {
     _holdTimer?.cancel();

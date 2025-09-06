@@ -13,6 +13,7 @@ import '../utils/endurance_display_utils.dart';
 import 'training_display_widget.dart';
 import 'endurance_state_widgets.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../device/domain/entities/training_session_entity.dart';
 
 enum RestType {
   none,
@@ -59,6 +60,14 @@ class _EnduranceTrainingDisplayWidgetState
   @override
   void initState() {
     super.initState();
+    
+    // Check if we're resuming from background pause
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _checkForBackgroundResume();
+      }
+    });
+    
     // Set initial state to show PULL message
     _shouldShowInitialPull = true;
   }
@@ -73,6 +82,9 @@ class _EnduranceTrainingDisplayWidgetState
       _handleExternalSkip();
       return;
     }
+    
+    // Check if we're about to go to background (background paused flag detected)
+    // Note: Removed widget state capture here due to Flutter lifecycle restrictions
     
     // === TEMPORAL DATA: Trigger REP_START when training is ready (not starting) ===
     if (!_repStartTriggered && !trainingState.isStarting && trainingState.isTrainingActive) {
@@ -710,6 +722,55 @@ class _EnduranceTrainingDisplayWidgetState
 
   String _getPullMessage(TargetHands targetHands) {
     return EnduranceDisplayUtils.getPullMessage(targetHands, ref);
+  }
+
+  /// Check for background resume and restore widget state if needed
+  void _checkForBackgroundResume() {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    
+    // Check if we just resumed from background pause
+    if (trainingState.isBackgroundPaused == false && 
+        trainingState.pausedEndurancePhase != null) {
+      
+      debugPrint('🔄 [EnduranceWidget] Resuming from background - restoring state');
+      _restoreFromPausedState(trainingState);
+    }
+  }
+
+  /// Capture current widget state for background pause
+
+  /// Restore widget state from paused training state
+  void _restoreFromPausedState(TrainingModeState trainingState) {
+    try {
+      setState(() {
+        _remainingHoldTime = trainingState.pausedRemainingHoldTime ?? 0;
+        _remainingRestTime = trainingState.pausedRemainingRestTime ?? 0;
+        _isInHoldPhase = trainingState.pausedIsInHoldPhase ?? false;
+        _isInRestPhase = trainingState.pausedIsInRestPhase ?? false;
+        _isShowingDown = trainingState.pausedIsShowingDown ?? false;
+        _isPostRestDown = trainingState.pausedIsPostRestDown ?? false;
+        _isFailedDown = trainingState.pausedIsFailedDown ?? false;
+        _shouldShowInitialPull = trainingState.pausedShouldShowInitialPull ?? false;
+        _repStartTriggered = trainingState.pausedRepStartTriggered ?? false;
+        
+        // Restore rest type
+        final restTypeString = trainingState.pausedRestType ?? 'none';
+        _currentRestType = RestType.values.firstWhere(
+          (type) => type.name == restTypeString,
+          orElse: () => RestType.none,
+        );
+      });
+      
+      // Restore animation state if available
+      final animationState = trainingState.pausedAnimationState;
+      if (animationState != null && animationState.isNotEmpty) {
+        _animationService.resumeTimersFromState(animationState, this);
+      }
+      
+      debugPrint('✅ [EnduranceWidget] Widget state restored from background pause');
+    } catch (e) {
+      debugPrint('❌ [EnduranceWidget] Error restoring widget state: $e');
+    }
   }
 
 

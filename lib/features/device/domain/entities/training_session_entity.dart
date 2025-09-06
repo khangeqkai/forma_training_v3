@@ -100,6 +100,19 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool isBackgroundPaused,
     int? pausedDataIndex,
     DateTime? backgroundTime,
+    // Enhanced endurance pause state fields
+    String? pausedEndurancePhase,           // 'pull', 'down', 'rest'
+    int? pausedRemainingHoldTime,           // Hold timer remaining seconds
+    int? pausedRemainingRestTime,           // Rest timer remaining seconds
+    @Default(false) bool? pausedIsInHoldPhase,              // Hold phase active flag
+    @Default(false) bool? pausedIsInRestPhase,              // Rest phase active flag
+    String? pausedRestType,                 // 'betweenReps', 'betweenSets', 'none'
+    @Default(false) bool? pausedIsShowingDown,              // DOWN state flag
+    @Default(false) bool? pausedIsPostRestDown,             // Post-rest DOWN flag
+    @Default(false) bool? pausedIsFailedDown,               // Failed DOWN flag
+    @Default(false) bool? pausedShouldShowInitialPull,      // Initial PULL flag
+    @Default(false) bool? pausedRepStartTriggered,          // Rep start trigger flag
+    Map<String, dynamic>? pausedAnimationState,            // Animation service state
   }) = _TrainingModeState;
 }
 

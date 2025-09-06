@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
@@ -14,6 +15,7 @@ import '../../domain/services/endurance_operations_manager.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../train/presentation/providers/endurance_session_providers.dart';
+import '../../../train/presentation/providers/endurance_widget_state_provider.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -292,6 +294,8 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Stop training mode
   Future<void> stopTrainingMode({bool force = false}) async {
+    debugPrint('🛑 [TrainingModeController] stopTrainingMode() called - force: $force, isTrainingActive: ${state.isTrainingActive}, isStopping: ${state.isStopping}, isBackgroundPaused: ${state.isBackgroundPaused}');
+    
     if (!force && (!state.isTrainingActive || state.isStopping)) {
       // Even if state says not active, try to send stop command as a safety measure
       try {
@@ -467,11 +471,244 @@ class TrainingModeController extends _$TrainingModeController {
     return duration.inMinutes > 30;
   }
 
+  /// Pause endurance training when app goes to background
+  Future<void> pauseEnduranceTraining() async {
+    debugPrint('⏸️ [TrainingModeController] pauseEnduranceTraining() called - trainingType: ${state.trainingType}, isTrainingActive: ${state.isTrainingActive}, isBackgroundPaused: ${state.isBackgroundPaused}');
+    
+    if (state.trainingType != 'endurance' || !state.isTrainingActive) {
+      debugPrint('⚠️ [TrainingModeController] pauseEnduranceTraining() only works for active endurance training');
+      return;
+    }
+
+    if (state.isBackgroundPaused) {
+      debugPrint('⚠️ [TrainingModeController] Endurance training already paused - EXITING to prevent duplicate operations');
+      return;
+    }
+
+    try {
+      debugPrint('⏸️ [TrainingModeController] Starting pause operations...');
+      // Send stop command to device (same BLE logic as max pull)
+      await _bleManager.sendStopCommand();
+      
+      // Capture current data and endurance state
+      final currentIndex = _hfDataService.currentIndex;
+      final currentPhase = _hfDataService.currentEndurancePhase;
+      
+      // Capture widget state if available
+      final widgetState = _captureEnduranceWidgetState();
+      
+      // Pause HF data service with phase preservation
+      _hfDataService.pauseAtWithPhase(currentIndex, currentPhase);
+      
+      // Update state with all endurance-specific pause data
+      state = state.copyWith(
+        isBackgroundPaused: true,
+        pausedDataIndex: currentIndex,
+        backgroundTime: DateTime.now(),
+        pausedEndurancePhase: currentPhase,
+        pausedRemainingHoldTime: widgetState['remainingHoldTime'],
+        pausedRemainingRestTime: widgetState['remainingRestTime'],
+        pausedIsInHoldPhase: widgetState['isInHoldPhase'],
+        pausedIsInRestPhase: widgetState['isInRestPhase'],
+        pausedRestType: widgetState['restType'],
+        pausedIsShowingDown: widgetState['isShowingDown'],
+        pausedIsPostRestDown: widgetState['isPostRestDown'],
+        pausedIsFailedDown: widgetState['isFailedDown'],
+        pausedShouldShowInitialPull: widgetState['shouldShowInitialPull'],
+        pausedRepStartTriggered: widgetState['repStartTriggered'],
+        pausedAnimationState: widgetState['animationState'],
+      );
+      
+      debugPrint('⏸️ [TrainingModeController] Endurance training paused at index $currentIndex, phase: $currentPhase');
+    } catch (e) {
+      debugPrint('❌ [TrainingModeController] Failed to pause endurance training: $e');
+      state = state.copyWith(errorMessage: 'Failed to pause endurance training: $e');
+    }
+  }
+
+  /// Resume endurance training when app returns from background
+  Future<void> resumeEnduranceTraining(String deviceId) async {
+    if (state.trainingType != 'endurance' || !state.isBackgroundPaused) {
+      debugPrint('⚠️ [TrainingModeController] resumeEnduranceTraining() only works for paused endurance training');
+      return;
+    }
+
+    try {
+      // Same timeout and device validation as max pull
+      Duration? backgroundDuration;
+      if (state.backgroundTime != null) {
+        backgroundDuration = DateTime.now().difference(state.backgroundTime!);
+        if (backgroundDuration.inMinutes > 30) {
+          debugPrint('⏰ [TrainingModeController] Background duration too long (${backgroundDuration.inMinutes}min), not resuming endurance');
+          throw Exception('Background duration exceeded 30 minutes');
+        }
+      }
+
+      // Same device connection check as max pull
+      final deviceState = ref.read(deviceControllerProvider);
+      final isDeviceConnected = deviceState.connectedDevices
+          .any((device) => device.id == deviceId);
+
+      if (!isDeviceConnected) {
+        debugPrint('📱 [TrainingModeController] Device not connected, cannot resume endurance');
+        throw Exception('Device not connected');
+      }
+
+      // Wait for stability
+      await Future.delayed(const Duration(seconds: 1));
+
+      // Same BLE stream re-establishment as max pull (critical fix)
+      debugPrint('🔄 [TrainingModeController] Re-establishing BLE data stream...');
+      await _bleManager.enableDataStreamNotifications(_handleTrainingData);
+      debugPrint('🔄 [TrainingModeController] BLE data stream notifications enabled');
+      
+      await _bleManager.sendStartCommand();
+      debugPrint('🔄 [TrainingModeController] BLE start command sent');
+
+      // Resume HF data service with phase restoration
+      final resumeIndex = (state.pausedDataIndex ?? 0) + 1;
+      final resumePhase = state.pausedEndurancePhase ?? 'rest';
+      debugPrint('🔄 [TrainingModeController] Resuming HF data service from index $resumeIndex, phase: $resumePhase');
+      
+      // Use resumeFromWithPhase for endurance mode
+      _hfDataService.resumeFromWithPhase(resumeIndex, resumePhase);
+
+      // CRITICAL FIX: Reset countdown visibility to ensure force data is not blocked
+      ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
+      debugPrint('🔄 [TrainingModeController] Reset endurance countdown visibility');
+
+      // Adjust timer values for elapsed background time before clearing state
+      if (backgroundDuration != null) {
+        final elapsedSeconds = backgroundDuration.inSeconds;
+        debugPrint('⏰ [TrainingModeController] Adjusting timers for ${elapsedSeconds}s background time');
+        
+        // Adjust remaining timer values by subtracting elapsed background time
+        final adjustedHoldTime = math.max(0, (state.pausedRemainingHoldTime ?? 0) - elapsedSeconds);
+        final adjustedRestTime = math.max(0, (state.pausedRemainingRestTime ?? 0) - elapsedSeconds);
+        
+        debugPrint('⏰ [TrainingModeController] Timer adjustment: Hold ${state.pausedRemainingHoldTime}s → ${adjustedHoldTime}s, Rest ${state.pausedRemainingRestTime}s → ${adjustedRestTime}s');
+        
+        // Update the state with adjusted timer values for the widget to read during restoration
+        state = state.copyWith(
+          pausedRemainingHoldTime: adjustedHoldTime,
+          pausedRemainingRestTime: adjustedRestTime,
+        );
+        
+        // Give the widget a moment to read the adjusted values
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+
+      // Clear all endurance pause state
+      state = state.copyWith(
+        isBackgroundPaused: false,
+        pausedDataIndex: null,
+        backgroundTime: null,
+        pausedEndurancePhase: null,
+        pausedRemainingHoldTime: null,
+        pausedRemainingRestTime: null,
+        pausedIsInHoldPhase: null,
+        pausedIsInRestPhase: null,
+        pausedRestType: null,
+        pausedIsShowingDown: null,
+        pausedIsPostRestDown: null,
+        pausedIsFailedDown: null,
+        pausedShouldShowInitialPull: null,
+        pausedRepStartTriggered: null,
+        pausedAnimationState: null,
+        errorMessage: null,
+      );
+
+      debugPrint('▶️ [TrainingModeController] Endurance training resumed from index $resumeIndex');
+    } catch (e) {
+      debugPrint('❌ [TrainingModeController] Failed to resume endurance training: $e');
+      
+      // Clear pause state on error so UI can decide what to do next
+      state = state.copyWith(
+        isBackgroundPaused: false,
+        pausedDataIndex: null,
+        backgroundTime: null,
+        pausedEndurancePhase: null,
+        pausedRemainingHoldTime: null,
+        pausedRemainingRestTime: null,
+        pausedIsInHoldPhase: null,
+        pausedIsInRestPhase: null,
+        pausedRestType: null,
+        pausedIsShowingDown: null,
+        pausedIsPostRestDown: null,
+        pausedIsFailedDown: null,
+        pausedShouldShowInitialPull: null,
+        pausedRepStartTriggered: null,
+        pausedAnimationState: null,
+        errorMessage: 'Failed to resume endurance training: $e',
+      );
+      
+      rethrow; // Let caller handle the error
+    }
+  }
+
+  /// Capture endurance widget state for pause
+  Map<String, dynamic> _captureEnduranceWidgetState() {
+    try {
+      // Get the captured state from the widget bridge
+      final bridge = ref.read(enduranceWidgetStateBridgeProvider.notifier);
+      final capturedState = bridge.getCapturedState();
+      
+      // If we have captured state, return it; otherwise return defaults
+      if (capturedState.isNotEmpty) {
+        return capturedState;
+      }
+      
+      // Fallback defaults if no state captured
+      return {
+        'remainingHoldTime': 0,
+        'remainingRestTime': 0,
+        'isInHoldPhase': false,
+        'isInRestPhase': false,
+        'restType': 'none',
+        'isShowingDown': false,
+        'isPostRestDown': false,
+        'isFailedDown': false,
+        'shouldShowInitialPull': true, // Default to showing initial PULL
+        'repStartTriggered': false,
+        'animationState': <String, dynamic>{},
+      };
+    } catch (e) {
+      debugPrint('❌ [TrainingModeController] Error capturing widget state: $e');
+      // Return safe defaults on error
+      return {
+        'remainingHoldTime': 0,
+        'remainingRestTime': 0,
+        'isInHoldPhase': false,
+        'isInRestPhase': false,
+        'restType': 'none',
+        'isShowingDown': false,
+        'isPostRestDown': false,
+        'isFailedDown': false,
+        'shouldShowInitialPull': true,
+        'repStartTriggered': false,
+        'animationState': <String, dynamic>{},
+      };
+    }
+  }
+
+  /// Restore endurance widget state after resume
+
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
+    // Debug: Log data reception
+    if (state.trainingType == 'endurance') {
+      debugPrint('📡 [TrainingModeController] BLE data received: ${data.length} bytes');
+    }
+    
     // Check if we should ignore force data during endurance rest periods
     final shouldIgnoreForceData = state.trainingType == 'endurance' && 
         ref.read(enduranceCountdownVisibilityProvider);
+    
+    // Debug: Log force data blocking status
+    if (state.trainingType == 'endurance') {
+      final countdownVisible = ref.read(enduranceCountdownVisibilityProvider);
+      debugPrint('📡 [TrainingModeController] Countdown visible: $countdownVisible, ignoring force data: $shouldIgnoreForceData');
+    }
     
     final stateData = TrainingStateData(
       currentSession: state.currentSession,
@@ -762,6 +999,15 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle completion of endurance training
   void _handleEnduranceTrainingCompletion() async {
+    debugPrint('🏁 [TrainingMode] _handleEnduranceTrainingCompletion() called');
+    debugPrint('🏁 [TrainingMode] Current state - isBackgroundPaused: ${state.isBackgroundPaused}, trainingType: ${state.trainingType}');
+    
+    // CRITICAL FIX: Don't complete training if we're in a background pause
+    if (state.isBackgroundPaused) {
+      debugPrint('🏁 [TrainingMode] SKIPPING completion during background pause - this prevents HF service reset and UI navigation');
+      return;
+    }
+    
     debugPrint('🏁 [TrainingMode] Endurance training completed - setting completion flag');
     
     // Set completion flag immediately

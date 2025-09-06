@@ -126,9 +126,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
       debugPrint('📱 [TrainingSessionPage] Max pull going to background - pausing training');
       trainingController.pauseMaxPullTraining();
     } else if (widget.trainingType == 'endurance') {
-      // Endurance: Keep existing behavior (stop and go to save page)
-      debugPrint('📱 [TrainingSessionPage] Endurance going to background - using existing behavior');
-      // The AppLifecycleManager will handle stopping endurance training
+      // NEW: Endurance also uses pause/resume now (same as max pull)
+      debugPrint('📱 [TrainingSessionPage] Endurance going to background - pausing training');
+      trainingController.pauseEnduranceTraining();
     }
     // Other training types: no special handling needed
   }
@@ -141,8 +141,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
       // Max pull was paused - try to resume or navigate to save page
       debugPrint('📱 [TrainingSessionPage] Max pull resuming from background');
       _handleMaxPullBackgroundResume();
+    } else if (widget.trainingType == 'endurance' && trainingState.isBackgroundPaused) {
+      // NEW: Endurance was paused - try to resume or navigate to save page
+      debugPrint('📱 [TrainingSessionPage] Endurance resuming from background');
+      _handleEnduranceBackgroundResume();
     } else {
-      // For endurance and other types: check for unsaved session (existing behavior)
+      // For other types: check for unsaved session (existing behavior)
       _hasCheckedForUnsavedSession = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _checkForUnsavedSession();
@@ -190,6 +194,51 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
       debugPrint('▶️ [TrainingSessionPage] Max pull training resumed successfully');
     } catch (e) {
       debugPrint('❌ [TrainingSessionPage] Failed to resume training: $e');
+      // Resume failed - let user handle via existing UI patterns
+      // (pairing dialog, back button, etc.)
+    }
+  }
+
+  /// Handle endurance resume from background
+  void _handleEnduranceBackgroundResume() async {
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    
+    // Check if background duration is too long
+    if (trainingController.isBackgroundDurationTooLong()) {
+      debugPrint('⏰ [TrainingSessionPage] Background duration too long - going to save page');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _navigateToSavePage();
+      });
+      return;
+    }
+
+    // Get current device for resume attempt
+    final deviceState = ref.read(deviceControllerProvider);
+    final connectedDevice = deviceState.connectedDevices.isNotEmpty
+        ? deviceState.connectedDevices.first
+        : null;
+
+    if (connectedDevice == null) {
+      debugPrint('📱 [TrainingSessionPage] No connected device - showing pairing dialog');
+      // Show pairing dialog automatically when device is disconnected
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showDialog(
+            context: context,
+            barrierDismissible: true,
+            builder: (BuildContext context) => const DevicePairingDialog(),
+          );
+        }
+      });
+      return;
+    }
+
+    try {
+      // Try to resume endurance training
+      await trainingController.resumeEnduranceTraining(connectedDevice.id);
+      debugPrint('▶️ [TrainingSessionPage] Endurance training resumed successfully');
+    } catch (e) {
+      debugPrint('❌ [TrainingSessionPage] Failed to resume endurance training: $e');
       // Resume failed - let user handle via existing UI patterns
       // (pairing dialog, back button, etc.)
     }
@@ -448,7 +497,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     // Listen for device connection changes to handle paused max pull training resume
     ref.listen<DeviceConnectionState>(deviceControllerProvider, (previous, current) {
       // Check if we're in max pull paused state and a device just connected
-      if (widget.trainingType == 'max_pull') {
+      // Handle automatic resume for both max_pull and endurance when device reconnects
+      if (widget.trainingType == 'max_pull' || widget.trainingType == 'endurance') {
         final trainingState = ref.read(trainingModeControllerProvider);
         
         if (trainingState.isBackgroundPaused && 
@@ -456,17 +506,21 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             (previous?.connectedDevices.isEmpty ?? true)) {
           
           // Device just connected while in paused state - attempt to resume
-          debugPrint('📱 [TrainingSessionPage] Device connected during pause - attempting resume');
+          debugPrint('📱 [TrainingSessionPage] Device connected during ${widget.trainingType} pause - attempting resume');
           
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             if (mounted) {
               final connectedDevice = current.connectedDevices.first;
               try {
                 final trainingController = ref.read(trainingModeControllerProvider.notifier);
-                await trainingController.resumeMaxPullTraining(connectedDevice.id);
-                debugPrint('▶️ [TrainingSessionPage] Auto-resumed training after device connection');
+                if (widget.trainingType == 'max_pull') {
+                  await trainingController.resumeMaxPullTraining(connectedDevice.id);
+                } else if (widget.trainingType == 'endurance') {
+                  await trainingController.resumeEnduranceTraining(connectedDevice.id);
+                }
+                debugPrint('▶️ [TrainingSessionPage] Auto-resumed ${widget.trainingType} training after device connection');
               } catch (e) {
-                debugPrint('❌ [TrainingSessionPage] Failed to auto-resume training: $e');
+                debugPrint('❌ [TrainingSessionPage] Failed to auto-resume ${widget.trainingType} training: $e');
               }
             }
           });

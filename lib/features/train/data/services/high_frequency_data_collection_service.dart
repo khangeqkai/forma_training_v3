@@ -356,6 +356,56 @@ class HighFrequencyDataCollectionService {
     _pausedAtIndex = null;
   }
   
+  /// Pause data collection with endurance phase preservation (for endurance background handling)
+  void pauseAtWithPhase(int currentIndex, String endurancePhase) {
+    if (!_isInitialized) {
+      debugPrint('⚠️ [HFDataService] pauseAtWithPhase() only supported for initialized training sessions');
+      return;
+    }
+    
+    if (_trainingMode == 'max_pull') {
+      // For max pull, use existing logic
+      pauseAt(currentIndex);
+      return;
+    } else if (_trainingMode == 'endurance') {
+      // For endurance, pause and preserve phase
+      _isPaused = true;
+      _pausedAtIndex = currentIndex;
+      // _endurancePhase is already preserved since it's not reset during pause
+      debugPrint('⏸️ [HFDataService] Endurance data collection paused at index $currentIndex, phase: $endurancePhase (${_forceData.length} samples collected)');
+    } else {
+      debugPrint('⚠️ [HFDataService] pauseAtWithPhase() not supported for training mode: $_trainingMode');
+    }
+  }
+  
+  /// Resume data collection with endurance phase restoration (for endurance background handling)
+  void resumeFromWithPhase(int resumeIndex, String endurancePhase) {
+    if (!_isInitialized) {
+      debugPrint('⚠️ [HFDataService] resumeFromWithPhase() only supported for initialized training sessions');
+      return;
+    }
+    
+    if (!_isPaused) {
+      debugPrint('⚠️ [HFDataService] resumeFromWithPhase() called but service was not paused');
+      return;
+    }
+    
+    if (_trainingMode == 'max_pull') {
+      // For max pull, use existing logic
+      resumeFrom(resumeIndex);
+      return;
+    } else if (_trainingMode == 'endurance') {
+      // For endurance, resume and restore phase
+      _isPaused = false;
+      _endurancePhase = endurancePhase.toLowerCase();
+      debugPrint('▶️ [HFDataService] Endurance data collection resumed from index $resumeIndex, phase: $endurancePhase (previously paused at ${_pausedAtIndex ?? 'unknown'})');
+      debugPrint('📊 [HFDataService] Continuation: ${_forceData.length} samples preserved, ready for new data');
+      _pausedAtIndex = null;
+    } else {
+      debugPrint('⚠️ [HFDataService] resumeFromWithPhase() not supported for training mode: $_trainingMode');
+    }
+  }
+  
   /// Get current pause state
   bool get isPaused => _isPaused;
   
@@ -364,6 +414,9 @@ class HighFrequencyDataCollectionService {
   
   /// Get current data collection index (total samples collected)
   int get currentIndex => _forceData.length;
+  
+  /// Get current endurance phase (for endurance background handling)
+  String get currentEndurancePhase => _endurancePhase;
   
   /// Get current statistics for debugging and monitoring  
   Map<String, dynamic> getStatistics() {
