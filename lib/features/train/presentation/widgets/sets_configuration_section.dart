@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
+import 'numeric_input_field.dart';
 
 class SetsConfigurationSection extends StatelessWidget {
   final List<SetConfig> setsConfig;
@@ -223,11 +224,11 @@ class SetsConfigurationSection extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Center(
-              child: _buildCompactCounter(
-                context,
-                config.reps.toString(),
-                () => _updateSetConfig(setNumber - 1, newReps: (config.reps - 1).clamp(1, 99)),
-                () => _updateSetConfig(setNumber - 1, newReps: (config.reps + 1).clamp(1, 99)),
+              child: CompactNumericInputField(
+                value: config.reps,
+                minValue: 1,
+                maxValue: 99,
+                onChanged: (newReps) => _updateSetConfig(setNumber - 1, newReps: newReps),
               ),
             ),
           ),
@@ -236,13 +237,11 @@ class SetsConfigurationSection extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Center(
-              child: _buildCompactCounter(
-                context,
-                powerMode == PowerMode.manual 
-                    ? config.power.toString()  // Direct kg value
-                    : config.power.toString(), // Percentage value
-                () => _updateSetConfig(setNumber - 1, newPower: (config.power - 1).clamp(powerMode == PowerMode.manual ? 1 : 1, powerMode == PowerMode.manual ? 200 : 100)),
-                () => _updateSetConfig(setNumber - 1, newPower: (config.power + 1).clamp(powerMode == PowerMode.manual ? 1 : 1, powerMode == PowerMode.manual ? 200 : 100)),
+              child: CompactNumericInputField(
+                value: config.power,
+                minValue: 1,
+                maxValue: powerMode == PowerMode.manual ? 200 : 100,
+                onChanged: (newPower) => _updateSetConfig(setNumber - 1, newPower: newPower),
               ),
             ),
           ),
@@ -250,83 +249,4 @@ class SetsConfigurationSection extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildCompactCounter(BuildContext context, String value, VoidCallback onDecrease, VoidCallback onIncrease) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Decrease button
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              onDecrease();
-            },
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-            ),
-            child: Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-              ),
-              child: Transform.rotate(
-                angle: -1.5708, // -90 degrees to point left
-                child: Icon(
-                  Icons.change_history,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 24),
-                ),
-              ),
-            ),
-          ),
-        ),
-        
-        // Value display - reduced spacing
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-        Container(
-          width: ResponsiveUtils.responsiveSpacing(context, 32),
-          alignment: Alignment.center,
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Poppins',
-                ),
-          ),
-        ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-        
-        // Increase button
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              onIncrease();
-            },
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-            ),
-            child: Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-              ),
-              child: Transform.rotate(
-                angle: 1.5708, // 90 degrees to point right
-                child: Icon(
-                  Icons.change_history,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 24),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
 }

@@ -139,6 +139,8 @@ class _EnduranceProfileEditPageState
 
   @override
   Widget build(BuildContext context) {
+    final keyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+    
     return GestureDetector(
       onTap: () {
         // Dismiss keyboard when tapping outside
@@ -146,7 +148,7 @@ class _EnduranceProfileEditPageState
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        resizeToAvoidBottomInset: false,
+        resizeToAvoidBottomInset: true,
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -452,14 +454,17 @@ class _EnduranceProfileEditPageState
                   ),
                 ),
               ),
-              StandardizedBackButton(
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              StandardizedSaveButton(
-                onPressed: _saveProfile,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                useGradient: false,
-              ),
+              // Hide overlay buttons when keyboard is visible to prevent interference
+              if (!keyboardVisible) ...[
+                StandardizedBackButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                StandardizedSaveButton(
+                  onPressed: _saveProfile,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  useGradient: false,
+                ),
+              ],
             ],
           ),
         ),

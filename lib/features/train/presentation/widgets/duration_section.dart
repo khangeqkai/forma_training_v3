@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
+import 'numeric_input_field.dart';
 
 class DurationSection extends StatelessWidget {
   final String title;
@@ -17,35 +18,6 @@ class DurationSection extends StatelessWidget {
     required this.onSecondsChanged,
   });
 
-  void _updateMinutes(int delta) {
-    // Calculate total seconds first to ensure minimum of 0
-    final totalSeconds = (minutes * 60) + seconds;
-    final newTotalSeconds = (totalSeconds + (delta * 60)).clamp(0, 3599); // 0s to 59min 59s
-    final newMinutes = newTotalSeconds ~/ 60;
-    final newSeconds = newTotalSeconds % 60;
-    
-    if (newMinutes != minutes) {
-      onMinutesChanged(newMinutes);
-    }
-    if (newSeconds != seconds) {
-      onSecondsChanged(newSeconds);
-    }
-  }
-
-  void _updateSeconds(int delta) {
-    // Calculate total seconds and ensure minimum of 0
-    final totalSeconds = (minutes * 60) + seconds;
-    final newTotalSeconds = (totalSeconds + delta).clamp(0, 3599); // 0s to 59min 59s
-    final newMinutes = newTotalSeconds ~/ 60;
-    final newSeconds = newTotalSeconds % 60;
-    
-    if (newMinutes != minutes) {
-      onMinutesChanged(newMinutes);
-    }
-    if (newSeconds != seconds) {
-      onSecondsChanged(newSeconds);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,125 +49,49 @@ class DurationSection extends StatelessWidget {
             children: [
               // Minutes section (left)
               Expanded(
-                child: _buildTimeCounterSection(
-                  context,
-                  label: 'Minutes',
-                  value: minutes,
-                  onDecrement: () => _updateMinutes(-1),
-                  onIncrement: () => _updateMinutes(1),
-                ),
-              ),
-              // Seconds section (right)
-              Expanded(
-                child: _buildTimeCounterSection(
-                  context,
-                  label: 'Seconds',
-                  value: seconds,
-                  onDecrement: () => _updateSeconds(-1),
-                  onIncrement: () => _updateSeconds(1),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTimeCounterSection(
-    BuildContext context, {
-    required String label,
-    required int value,
-    required VoidCallback onDecrement,
-    required VoidCallback onIncrement,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Left button (decrease)
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  FocusScope.of(context).unfocus();
-                  onDecrement();
-                },
-                borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(
-                      context, AppBorderRadius.small),
-                ),
-                child: Container(
-                  padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  ),
-                  child: Transform.rotate(
-                    angle: -1.5708, // -90 degrees to point left
-                    child: Icon(
-                      Icons.change_history,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 22),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // Flexible container for number to handle 59 with responsive scaling
-            Expanded(
-              child: Center(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      value.toString(),
-                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: 40 * ResponsiveUtils.responsiveFontScale(context),
-                            fontWeight: FontWeight.w500,
-                            height: 1.0,
-                            fontFamily: 'Poppins',
-                          ),
-                    ),
-                    Text(
-                      label.toLowerCase(),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                            fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
-                          ),
+                    NumericInputField(
+                      value: minutes,
+                      minValue: 0,
+                      maxValue: 59,
+                      label: 'minutes',
+                      onChanged: (newMinutes) {
+                        // Validate total time doesn't exceed 59:59
+                        final totalSeconds = (newMinutes * 60) + seconds;
+                        if (totalSeconds <= 3599) {
+                          onMinutesChanged(newMinutes);
+                        }
+                      },
                     ),
                   ],
                 ),
               ),
-            ),
-            // Right button (increase)
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  FocusScope.of(context).unfocus();
-                  onIncrement();
-                },
-                borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(
-                      context, AppBorderRadius.small),
-                ),
-                child: Container(
-                  padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  ),
-                  child: Transform.rotate(
-                    angle: 1.5708, // 90 degrees to point right
-                    child: Icon(
-                      Icons.change_history,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 22),
+              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+              // Seconds section (right)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    NumericInputField(
+                      value: seconds,
+                      minValue: 0,
+                      maxValue: 59,
+                      label: 'seconds',
+                      onChanged: (newSeconds) {
+                        // Validate total time doesn't exceed 59:59
+                        final totalSeconds = (minutes * 60) + newSeconds;
+                        if (totalSeconds <= 3599) {
+                          onSecondsChanged(newSeconds);
+                        }
+                      },
                     ),
-                  ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

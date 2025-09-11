@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
+import 'numeric_input_field.dart';
 
 class WorkRestDurationSection extends StatelessWidget {
   final int workDurationSeconds;
@@ -15,15 +16,6 @@ class WorkRestDurationSection extends StatelessWidget {
     required this.onRestDurationChanged,
   });
 
-  void _updateWorkDuration(int delta) {
-    final newDuration = (workDurationSeconds + delta).clamp(1, 300); // 1s to 5min
-    onWorkDurationChanged(newDuration);
-  }
-
-  void _updateRestDuration(int delta) {
-    final newDuration = (restDurationSeconds + delta).clamp(0, 300); // 0s to 5min
-    onRestDurationChanged(newDuration);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,12 +46,26 @@ class WorkRestDurationSection extends StatelessWidget {
             children: [
               // Work Duration
               Expanded(
-                child: _buildDurationColumn(
-                  context,
-                  'Work',
-                  workDurationSeconds,
-                  () => _updateWorkDuration(-1), // Decrease by 1s
-                  () => _updateWorkDuration(1),  // Increase by 1s
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Work',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    NumericInputField(
+                      value: workDurationSeconds,
+                      minValue: 1,
+                      maxValue: 300,
+                      label: 'seconds',
+                      onChanged: onWorkDurationChanged,
+                    ),
+                  ],
                 ),
               ),
               
@@ -67,138 +73,29 @@ class WorkRestDurationSection extends StatelessWidget {
               
               // Rest Duration
               Expanded(
-                child: _buildDurationColumn(
-                  context,
-                  'Rest',
-                  restDurationSeconds,
-                  () => _updateRestDuration(-1), // Decrease by 1s
-                  () => _updateRestDuration(1),  // Increase by 1s
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Rest',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    NumericInputField(
+                      value: restDurationSeconds,
+                      minValue: 0,
+                      maxValue: 300,
+                      label: 'seconds',
+                      onChanged: onRestDurationChanged,
+                    ),
+                  ],
                 ),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDurationColumn(
-    BuildContext context,
-    String label,
-    int seconds,
-    VoidCallback onDecrease,
-    VoidCallback onIncrease,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Label
-        Align(
-          alignment: Alignment.topLeft,
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
-                  fontWeight: FontWeight.w500,
-                ),
-          ),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        
-        // Duration counter
-        _buildDurationCounter(context, seconds, onDecrease, onIncrease),
-      ],
-    );
-  }
-
-  Widget _buildDurationCounter(
-    BuildContext context,
-    int seconds,
-    VoidCallback onDecrease,
-    VoidCallback onIncrease,
-  ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        // Decrease button
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              onDecrease();
-            },
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-            ),
-            child: Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-              ),
-              child: Transform.rotate(
-                angle: -1.5708, // -90 degrees to point left
-                child: Icon(
-                  Icons.change_history,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 22),
-                ),
-              ),
-            ),
-          ),
-        ),
-        
-        // Duration display
-        Expanded(
-          child: Center(
-            child: Column(
-              children: [
-                Text(
-                  seconds.toString(),
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: 40 * ResponsiveUtils.responsiveFontScale(context),
-                        fontWeight: FontWeight.w500,
-                        height: 1.0,
-                        fontFamily: 'Poppins',
-                      ),
-                ),
-                Text(
-                  'seconds',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        
-        // Increase button
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              onIncrease();
-            },
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
-            ),
-            child: Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-              ),
-              child: Transform.rotate(
-                angle: 1.5708, // 90 degrees to point right
-                child: Icon(
-                  Icons.change_history,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 22),
-                ),
-              ),
-            ),
           ),
         ),
       ],
