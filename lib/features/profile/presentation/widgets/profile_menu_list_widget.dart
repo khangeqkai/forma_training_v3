@@ -21,7 +21,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final profileState = ref.watch(profileControllerProvider);
+    ref.watch(profileControllerProvider);
 
     // Listen for dialog state changes and show appropriate dialog
     ref.listen<AccountDeletionStateEntity>(accountDeletionControllerProvider, (previous, next) {

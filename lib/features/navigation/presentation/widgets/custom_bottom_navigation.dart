@@ -134,10 +134,6 @@ class CustomBottomNavigation extends StatelessWidget {
 
   Widget _buildRightSection(BuildContext context, ColorScheme colorScheme) {
     final isSelected = currentTab == AppTab.profile;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-    final profileSize = isSmallScreen ? 24.0 : 32.0;
-    final profileIconSize = isSmallScreen ? 16.0 : 16.0;
 
     return CircularIconButton(
       icon: Icons.person,
