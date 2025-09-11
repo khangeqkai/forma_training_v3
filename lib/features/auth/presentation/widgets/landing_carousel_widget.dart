@@ -44,7 +44,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
   void _startAutoScroll() {
     _autoScrollTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (!_isDisposed && mounted) {
-        final nextPage = (_currentPage + 1) % 3;
+        final nextPage = (_currentPage + 1) % 2;
         _pageController.animateToPage(
           nextPage,
           duration: const Duration(milliseconds: 800),
@@ -67,8 +67,6 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
       case 0:
         return 'Track your training.\nAnywhere, anytime.';
       case 1:
-        return 'Climb smarter, with data.';
-      case 2:
         return 'Track your progress with friends';
       default:
         return 'Track your training.\nAnywhere, anytime.';
@@ -88,7 +86,6 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             onPageChanged: _onPageChanged,
             children: [
               _buildPage1(),
-              _buildPage2(),
               _buildPage3(),
             ],
           ),
@@ -115,11 +112,11 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                 Center(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: List.generate(3, (index) {
+                    children: List.generate(2, (index) {
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         margin: EdgeInsets.only(
-                            right: index < 2
+                            right: index < 1
                                 ? ResponsiveUtils.responsiveSpacing(context, 14)
                                 : 0),
                         width: ResponsiveUtils.responsiveSpacing(context, 50),
@@ -422,31 +419,6 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
     );
   }
 
-  Widget _buildPage2() {
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/analytics_background.png'),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Theme.of(context).colorScheme.primaryContainer,
-            ],
-            stops: const [0.726, 1.0],
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildPage3() {
     return Container(

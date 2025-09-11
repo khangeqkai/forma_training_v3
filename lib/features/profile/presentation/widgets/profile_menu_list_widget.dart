@@ -80,22 +80,6 @@ class ProfileMenuListWidget extends ConsumerWidget {
         AppSizedBox.heightMd,
         _buildSettingsCard(
           context: context,
-          icon: Icons.straighten,
-          title: 'Unit System',
-          subtitle: 'Coming Soon',
-          onTap: () {}, // Disabled
-          trailing: Opacity(
-            opacity: 0.4,
-            child: Switch(
-              value: profileState.isMetricUnits,
-              onChanged: null, // Disabled
-            ),
-          ),
-          isDisabled: true,
-        ),
-        AppSizedBox.heightMd,
-        _buildSettingsCard(
-          context: context,
           icon: Icons.delete_forever_outlined,
           title: 'Profile Deletion',
           iconColor: theme.colorScheme.error,

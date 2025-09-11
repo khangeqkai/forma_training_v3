@@ -6,8 +6,6 @@ import '../widgets/custom_bottom_navigation.dart';
 import '../../../home/presentation/pages/home_page.dart';
 import '../../../add/presentation/pages/add_page.dart';
 import '../../../analytics/presentation/pages/analytics_page.dart';
-import '../../../schedule/presentation/pages/schedule_page.dart';
-import '../../../social/presentation/pages/social_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -41,12 +39,8 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
         return const HomePage();
       case AppTab.analytics:
         return const AnalyticsPage();
-      case AppTab.social:
-        return const SocialPage();
       case AppTab.profile:
         return const ProfilePage();
-      case AppTab.schedule:
-        return const SchedulePage();
     }
   }
 
