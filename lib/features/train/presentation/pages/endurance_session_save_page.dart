@@ -338,9 +338,9 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
       try {
         debugPrint('🔄 [EnduranceSave] Starting endurance session save...');
         
-        // Get the save service and save the endurance session with rating and notes
-        final saveService = ref.read(enduranceSessionSaveServiceProvider);
-        final result = await saveService.saveEnduranceSession(
+        // Get the ENHANCED save service and save with rep breakdown
+        final saveService = ref.read(enhancedEnduranceSessionSaveServiceProvider);
+        final result = await saveService.saveEnduranceSessionWithBreakdown(
           trainingSession: currentSession,
           ref: ref,
           sessionRating: _selectedRating!.value,

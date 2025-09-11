@@ -86,6 +86,86 @@ final enduranceSessionSaveServiceProvider =
 // ignore: unused_element
 typedef EnduranceSessionSaveServiceRef
     = AutoDisposeProviderRef<EnduranceSessionSaveService>;
+String _$enduranceRepBreakdownLocalDataSourceHash() =>
+    r'4e9a66321989df44bbb86d587897b496009858ef';
+
+/// See also [enduranceRepBreakdownLocalDataSource].
+@ProviderFor(enduranceRepBreakdownLocalDataSource)
+final enduranceRepBreakdownLocalDataSourceProvider =
+    AutoDisposeProvider<EnduranceRepBreakdownLocalDataSource>.internal(
+  enduranceRepBreakdownLocalDataSource,
+  name: r'enduranceRepBreakdownLocalDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$enduranceRepBreakdownLocalDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef EnduranceRepBreakdownLocalDataSourceRef
+    = AutoDisposeProviderRef<EnduranceRepBreakdownLocalDataSource>;
+String _$enduranceRepBreakdownRemoteDataSourceHash() =>
+    r'1f9bab7c0b806892c75e3d2763fcb8684d84486c';
+
+/// See also [enduranceRepBreakdownRemoteDataSource].
+@ProviderFor(enduranceRepBreakdownRemoteDataSource)
+final enduranceRepBreakdownRemoteDataSourceProvider =
+    AutoDisposeProvider<EnduranceRepBreakdownRemoteDataSource>.internal(
+  enduranceRepBreakdownRemoteDataSource,
+  name: r'enduranceRepBreakdownRemoteDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$enduranceRepBreakdownRemoteDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef EnduranceRepBreakdownRemoteDataSourceRef
+    = AutoDisposeProviderRef<EnduranceRepBreakdownRemoteDataSource>;
+String _$enduranceRepBreakdownRepositoryHash() =>
+    r'7b0b584e9fcd065232149a013707d01f38d0c8e9';
+
+/// See also [enduranceRepBreakdownRepository].
+@ProviderFor(enduranceRepBreakdownRepository)
+final enduranceRepBreakdownRepositoryProvider =
+    AutoDisposeProvider<EnduranceRepBreakdownRepository>.internal(
+  enduranceRepBreakdownRepository,
+  name: r'enduranceRepBreakdownRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$enduranceRepBreakdownRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef EnduranceRepBreakdownRepositoryRef
+    = AutoDisposeProviderRef<EnduranceRepBreakdownRepository>;
+String _$enhancedEnduranceSessionSaveServiceHash() =>
+    r'23cdffba5f6e784f7a5f7b092f50d59bd84ca1c6';
+
+/// See also [enhancedEnduranceSessionSaveService].
+@ProviderFor(enhancedEnduranceSessionSaveService)
+final enhancedEnduranceSessionSaveServiceProvider =
+    AutoDisposeProvider<EnhancedEnduranceSessionSaveService>.internal(
+  enhancedEnduranceSessionSaveService,
+  name: r'enhancedEnduranceSessionSaveServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$enhancedEnduranceSessionSaveServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef EnhancedEnduranceSessionSaveServiceRef
+    = AutoDisposeProviderRef<EnhancedEnduranceSessionSaveService>;
 String _$enduranceCountdownVisibilityHash() =>
     r'c047b2396c6f3a725f12a75b2603a608fc16ce53';
 

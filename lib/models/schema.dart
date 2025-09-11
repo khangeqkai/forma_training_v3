@@ -6,6 +6,7 @@ const trainingDevicesTable = 'training_devices';
 const maxPullSessionsTable = 'maxpull_sessions';
 const enduranceProfilesTable = 'endurance_profiles';
 const enduranceSessionsTable = 'endurance_sessions';
+const enduranceBreakdownTable = 'endurance_breakdown';
 
 Schema schema = const Schema(([
   Table(userProfilesTable, [
@@ -112,5 +113,22 @@ Schema schema = const Schema(([
   ], indexes: [
     // Index to allow efficient lookup by user_id
     Index('user_id', [IndexedColumn('user_id')])
+  ]),
+  Table(enduranceBreakdownTable, [
+    // Minimal schema - only essential data stored
+    Column.text('user_id'),
+    Column.text('endurance_session_id'),
+    Column.text('hand'),
+    Column.integer('set_number'),
+    Column.integer('rep_in_set_number'),
+    Column.text('compressed_temporal_data'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ], indexes: [
+    // Minimal indexes for efficient queries
+    Index('user_id', [IndexedColumn('user_id')]),
+    Index('endurance_session_id', [IndexedColumn('endurance_session_id')]),
+    Index('hand', [IndexedColumn('hand')]),
+    Index('set_rep', [IndexedColumn('endurance_session_id'), IndexedColumn('set_number'), IndexedColumn('rep_in_set_number')])
   ]),
 ]));
