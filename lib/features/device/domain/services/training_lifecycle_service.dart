@@ -30,9 +30,11 @@ class TrainingLifecycleService {
        _enduranceSessionService = enduranceSessionService,
        _hfDataService = hfDataService;
 
-  /// Start training mode with full initialization
+  /// Start training mode with lazy session creation
   Future<({
-    TrainingSessionEntity session,
+    TrainingSessionEntity? session, // Now nullable for lazy creation
+    String deviceId,
+    String correlationId,
     HandSelection selectedHand,
     bool isAutoSwitchingEnabled,
   })> startTrainingMode({
@@ -47,18 +49,22 @@ class TrainingLifecycleService {
     // Ensure device is ready for training
     await _ensureDeviceReady(deviceId);
 
-    // Send start command and create session
+    // Send start command but DON'T create session yet for max_pull and playground
     await _bleManager.sendStartCommand();
     final correlationId = DateTime.now().millisecondsSinceEpoch.toString();
-    var session = _sessionController.createSession(deviceId, correlationId);
+    
+    TrainingSessionEntity? session;
     var selectedHand = HandSelection.none;
     
-    // Initialize endurance session progress if training type is endurance
+    // Only create session immediately for endurance (needs profile data)
     if (trainingType == 'endurance') {
       final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
       final selectedProfile = enduranceProfileState.selectedProfile;
       
       if (selectedProfile != null) {
+        // Create session immediately for endurance since it needs profile configuration
+        session = _sessionController.createSession(deviceId, correlationId);
+        
         // Use service to initialize endurance session
         session = _enduranceSessionService.initializeEnduranceSession(
           session: session,
@@ -68,9 +74,13 @@ class TrainingLifecycleService {
         // Set initial hand selection using service
         selectedHand = _enduranceSessionService.getInitialHandSelection(selectedProfile.targetHands);
       }
-    } else if (trainingType == 'max_pull') {
-      // Set default hand selection for max pull training
-      selectedHand = HandSelection.right;
+    } else if (trainingType == 'max_pull' || trainingType == 'playground') {
+      // For max_pull and playground, don't create session yet - wait for user activity
+      selectedHand = HandSelection.right;  // Set default hand
+      session = null; // Session will be created when user first pulls above threshold
+    } else {
+      // For other training types, create session immediately (legacy behavior)
+      session = _sessionController.createSession(deviceId, correlationId);
     }
 
     // Enable notifications
@@ -90,10 +100,17 @@ class TrainingLifecycleService {
     await lifecycleManager.onTrainingStarted(deviceId, trainingType: trainingType);
 
     return (
-      session: session,
+      session: session, // May be null for lazy creation
+      deviceId: deviceId,
+      correlationId: correlationId,
       selectedHand: selectedHand,
       isAutoSwitchingEnabled: isAutoSwitchingEnabled,
     );
+  }
+
+  /// Create session lazily when user first starts training (for max_pull and playground)
+  TrainingSessionEntity createLazySession(String deviceId, String correlationId) {
+    return _sessionController.createSession(deviceId, correlationId);
   }
 
   /// Stop training mode with cleanup

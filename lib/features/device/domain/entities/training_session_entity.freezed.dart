@@ -1404,7 +1404,11 @@ mixin _$TrainingModeState {
   bool? get pausedRepStartTriggered =>
       throw _privateConstructorUsedError; // Rep start trigger flag
   Map<String, dynamic>? get pausedAnimationState =>
-      throw _privateConstructorUsedError;
+      throw _privateConstructorUsedError; // Animation service state
+// Lazy session creation fields (for max_pull and playground)
+  String? get lazySessionDeviceId =>
+      throw _privateConstructorUsedError; // Device ID for lazy session creation
+  String? get lazySessionCorrelationId => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.
@@ -1457,7 +1461,9 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       bool? pausedIsFailedDown,
       bool? pausedShouldShowInitialPull,
       bool? pausedRepStartTriggered,
-      Map<String, dynamic>? pausedAnimationState});
+      Map<String, dynamic>? pausedAnimationState,
+      String? lazySessionDeviceId,
+      String? lazySessionCorrelationId});
 
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
   $TrainingSessionEntityCopyWith<$Res>? get unsavedSession;
@@ -1516,6 +1522,8 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? pausedShouldShowInitialPull = freezed,
     Object? pausedRepStartTriggered = freezed,
     Object? pausedAnimationState = freezed,
+    Object? lazySessionDeviceId = freezed,
+    Object? lazySessionCorrelationId = freezed,
   }) {
     return _then(_value.copyWith(
       isTrainingActive: null == isTrainingActive
@@ -1670,6 +1678,14 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.pausedAnimationState
           : pausedAnimationState // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>?,
+      lazySessionDeviceId: freezed == lazySessionDeviceId
+          ? _value.lazySessionDeviceId
+          : lazySessionDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lazySessionCorrelationId: freezed == lazySessionCorrelationId
+          ? _value.lazySessionCorrelationId
+          : lazySessionCorrelationId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -1750,7 +1766,9 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       bool? pausedIsFailedDown,
       bool? pausedShouldShowInitialPull,
       bool? pausedRepStartTriggered,
-      Map<String, dynamic>? pausedAnimationState});
+      Map<String, dynamic>? pausedAnimationState,
+      String? lazySessionDeviceId,
+      String? lazySessionCorrelationId});
 
   @override
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
@@ -1809,6 +1827,8 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? pausedShouldShowInitialPull = freezed,
     Object? pausedRepStartTriggered = freezed,
     Object? pausedAnimationState = freezed,
+    Object? lazySessionDeviceId = freezed,
+    Object? lazySessionCorrelationId = freezed,
   }) {
     return _then(_$TrainingModeStateImpl(
       isTrainingActive: null == isTrainingActive
@@ -1963,6 +1983,14 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value._pausedAnimationState
           : pausedAnimationState // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>?,
+      lazySessionDeviceId: freezed == lazySessionDeviceId
+          ? _value.lazySessionDeviceId
+          : lazySessionDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lazySessionCorrelationId: freezed == lazySessionCorrelationId
+          ? _value.lazySessionCorrelationId
+          : lazySessionCorrelationId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -2008,7 +2036,9 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.pausedIsFailedDown = false,
       this.pausedShouldShowInitialPull = false,
       this.pausedRepStartTriggered = false,
-      final Map<String, dynamic>? pausedAnimationState})
+      final Map<String, dynamic>? pausedAnimationState,
+      this.lazySessionDeviceId,
+      this.lazySessionCorrelationId})
       : _recentDataBuffer = recentDataBuffer,
         _recentGestureEvents = recentGestureEvents,
         _pausedAnimationState = pausedAnimationState;
@@ -2155,9 +2185,17 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
     return EqualUnmodifiableMapView(value);
   }
 
+// Animation service state
+// Lazy session creation fields (for max_pull and playground)
+  @override
+  final String? lazySessionDeviceId;
+// Device ID for lazy session creation
+  @override
+  final String? lazySessionCorrelationId;
+
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedEndurancePhase: $pausedEndurancePhase, pausedRemainingHoldTime: $pausedRemainingHoldTime, pausedRemainingRestTime: $pausedRemainingRestTime, pausedIsInHoldPhase: $pausedIsInHoldPhase, pausedIsInRestPhase: $pausedIsInRestPhase, pausedRestType: $pausedRestType, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedEndurancePhase: $pausedEndurancePhase, pausedRemainingHoldTime: $pausedRemainingHoldTime, pausedRemainingRestTime: $pausedRemainingRestTime, pausedIsInHoldPhase: $pausedIsInHoldPhase, pausedIsInRestPhase: $pausedIsInRestPhase, pausedRestType: $pausedRestType, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState, lazySessionDeviceId: $lazySessionDeviceId, lazySessionCorrelationId: $lazySessionCorrelationId)';
   }
 
   @override
@@ -2240,7 +2278,9 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.pausedShouldShowInitialPull ==
                     pausedShouldShowInitialPull) &&
             (identical(other.pausedRepStartTriggered, pausedRepStartTriggered) || other.pausedRepStartTriggered == pausedRepStartTriggered) &&
-            const DeepCollectionEquality().equals(other._pausedAnimationState, _pausedAnimationState));
+            const DeepCollectionEquality().equals(other._pausedAnimationState, _pausedAnimationState) &&
+            (identical(other.lazySessionDeviceId, lazySessionDeviceId) || other.lazySessionDeviceId == lazySessionDeviceId) &&
+            (identical(other.lazySessionCorrelationId, lazySessionCorrelationId) || other.lazySessionCorrelationId == lazySessionCorrelationId));
   }
 
   @override
@@ -2283,7 +2323,9 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         pausedIsFailedDown,
         pausedShouldShowInitialPull,
         pausedRepStartTriggered,
-        const DeepCollectionEquality().hash(_pausedAnimationState)
+        const DeepCollectionEquality().hash(_pausedAnimationState),
+        lazySessionDeviceId,
+        lazySessionCorrelationId
       ]);
 
   /// Create a copy of TrainingModeState
@@ -2298,45 +2340,46 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
 
 abstract class _TrainingModeState implements TrainingModeState {
   const factory _TrainingModeState(
-          {final bool isTrainingActive,
-          final bool isConnected,
-          final bool isStarting,
-          final bool isStopping,
-          final bool hasCharacteristics,
-          final TrainingSessionEntity? currentSession,
-          final TrainingSessionEntity? unsavedSession,
-          final List<double> recentDataBuffer,
-          final int lastGestureState,
-          final int currentGestureState,
-          final List<DateTime> recentGestureEvents,
-          final int currentHallSensorState,
-          final HandSelection selectedHand,
-          final String trainingType,
-          final bool isAutoSwitchingEnabled,
-          final double currentLeftVoltage,
-          final double currentRightVoltage,
-          final bool hallTriggered,
-          final bool enduranceTrainingCompleted,
-          final bool isSkipInProgress,
-          final bool skipRepTriggered,
-          final String? errorMessage,
-          final DateTime? lastDataReceived,
-          final bool isBackgroundPaused,
-          final int? pausedDataIndex,
-          final DateTime? backgroundTime,
-          final String? pausedEndurancePhase,
-          final int? pausedRemainingHoldTime,
-          final int? pausedRemainingRestTime,
-          final bool? pausedIsInHoldPhase,
-          final bool? pausedIsInRestPhase,
-          final String? pausedRestType,
-          final bool? pausedIsShowingDown,
-          final bool? pausedIsPostRestDown,
-          final bool? pausedIsFailedDown,
-          final bool? pausedShouldShowInitialPull,
-          final bool? pausedRepStartTriggered,
-          final Map<String, dynamic>? pausedAnimationState}) =
-      _$TrainingModeStateImpl;
+      {final bool isTrainingActive,
+      final bool isConnected,
+      final bool isStarting,
+      final bool isStopping,
+      final bool hasCharacteristics,
+      final TrainingSessionEntity? currentSession,
+      final TrainingSessionEntity? unsavedSession,
+      final List<double> recentDataBuffer,
+      final int lastGestureState,
+      final int currentGestureState,
+      final List<DateTime> recentGestureEvents,
+      final int currentHallSensorState,
+      final HandSelection selectedHand,
+      final String trainingType,
+      final bool isAutoSwitchingEnabled,
+      final double currentLeftVoltage,
+      final double currentRightVoltage,
+      final bool hallTriggered,
+      final bool enduranceTrainingCompleted,
+      final bool isSkipInProgress,
+      final bool skipRepTriggered,
+      final String? errorMessage,
+      final DateTime? lastDataReceived,
+      final bool isBackgroundPaused,
+      final int? pausedDataIndex,
+      final DateTime? backgroundTime,
+      final String? pausedEndurancePhase,
+      final int? pausedRemainingHoldTime,
+      final int? pausedRemainingRestTime,
+      final bool? pausedIsInHoldPhase,
+      final bool? pausedIsInRestPhase,
+      final String? pausedRestType,
+      final bool? pausedIsShowingDown,
+      final bool? pausedIsPostRestDown,
+      final bool? pausedIsFailedDown,
+      final bool? pausedShouldShowInitialPull,
+      final bool? pausedRepStartTriggered,
+      final Map<String, dynamic>? pausedAnimationState,
+      final String? lazySessionDeviceId,
+      final String? lazySessionCorrelationId}) = _$TrainingModeStateImpl;
 
   @override
   bool get isTrainingActive;
@@ -2415,7 +2458,12 @@ abstract class _TrainingModeState implements TrainingModeState {
   @override
   bool? get pausedRepStartTriggered; // Rep start trigger flag
   @override
-  Map<String, dynamic>? get pausedAnimationState;
+  Map<String, dynamic>? get pausedAnimationState; // Animation service state
+// Lazy session creation fields (for max_pull and playground)
+  @override
+  String? get lazySessionDeviceId; // Device ID for lazy session creation
+  @override
+  String? get lazySessionCorrelationId;
 
   /// Create a copy of TrainingModeState
   /// with the given fields replaced by the non-null parameter values.

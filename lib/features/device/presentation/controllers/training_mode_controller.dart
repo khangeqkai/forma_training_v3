@@ -16,6 +16,7 @@ import '../../../../core/providers/app_lifecycle_provider.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../train/presentation/providers/endurance_session_providers.dart';
 import '../../../train/presentation/providers/endurance_widget_state_provider.dart';
+import '../../../train/presentation/controllers/endurance_profile_controller.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -118,7 +119,7 @@ class TrainingModeController extends _$TrainingModeController {
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: true,
-        currentSession: result.session,
+        currentSession: result.session, // May be null for lazy creation
         selectedHand: state.selectedHand, // Preserve current selectedHand instead of using result
         recentDataBuffer: [],
         lastGestureState: 0,
@@ -128,6 +129,9 @@ class TrainingModeController extends _$TrainingModeController {
         isAutoSwitchingEnabled: result.isAutoSwitchingEnabled,
         lastDataReceived: DateTime.now(),
         enduranceTrainingCompleted: false, // Reset completion flag for new session
+        // Store lazy creation data for max_pull and playground
+        lazySessionDeviceId: result.session == null ? result.deviceId : null,
+        lazySessionCorrelationId: result.session == null ? result.correlationId : null,
       );
     } catch (e) {
       state = state.copyWith(
@@ -213,7 +217,7 @@ class TrainingModeController extends _$TrainingModeController {
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: true,
-        currentSession: result.session,
+        currentSession: result.session, // Should always exist for taring
         selectedHand: state.selectedHand,
         recentDataBuffer: [],
         lastGestureState: 0,
@@ -221,6 +225,9 @@ class TrainingModeController extends _$TrainingModeController {
         recentGestureEvents: [],
         isAutoSwitchingEnabled: result.isAutoSwitchingEnabled,
         lastDataReceived: DateTime.now(),
+        // Clear lazy creation data for taring
+        lazySessionDeviceId: null,
+        lazySessionCorrelationId: null,
       );
 
       debugPrint('🎯 [TrainingModeController] Initialized for taring - ready to receive force readings');
@@ -703,6 +710,20 @@ class TrainingModeController extends _$TrainingModeController {
       debugPrint('📡 [TrainingModeController] BLE data received: ${data.length} bytes');
     }
     
+    // LAZY SESSION CREATION: Create session if user starts training (force > threshold)  
+    // Extract force value directly from the raw data for threshold check
+    if (state.currentSession == null && state.lazySessionDeviceId != null) {
+      final rawForce = _dataHandler.extractForceValue(data);
+      if (rawForce != null) {
+        // Apply tare adjustment (though likely 0 for new sessions)
+        const tareOffset = 0.0; // New sessions have no tare
+        final currentValue = rawForce - tareOffset;
+        
+        // Create lazy session if force threshold reached
+        _createLazySessionIfNeeded(currentValue);
+      }
+    }
+    
     // Check if we should ignore force data during endurance rest periods
     final shouldIgnoreForceData = state.trainingType == 'endurance' && 
         ref.read(enduranceCountdownVisibilityProvider);
@@ -819,6 +840,52 @@ class TrainingModeController extends _$TrainingModeController {
   /// Check if there is an unsaved session
   bool hasUnsavedSession() {
     return state.unsavedSession != null;
+  }
+
+  /// Create lazy session when user first starts training (force above threshold)
+  void _createLazySessionIfNeeded(double currentValue) {
+    // Only create lazy session if:
+    // 1. No current session exists
+    // 2. We have lazy session creation data  
+    // 3. Force is above meaningful threshold (5.0kg - same as _isForceHigh())
+    // 4. Training type is max_pull or playground
+    if (state.currentSession == null && 
+        state.lazySessionDeviceId != null && 
+        state.lazySessionCorrelationId != null &&
+        currentValue > 5.0 &&
+        (state.trainingType == 'max_pull' || state.trainingType == 'playground')) {
+      
+      debugPrint('🚀 [TrainingModeController] Creating lazy session - user started training with ${currentValue.toStringAsFixed(2)}kg force');
+      
+      // Create the session using lifecycle service
+      final lazySession = _lifecycleService.createLazySession(
+        state.lazySessionDeviceId!, 
+        state.lazySessionCorrelationId!
+      );
+      
+      // Initialize endurance session if needed (though unlikely for lazy creation)
+      TrainingSessionEntity finalSession = lazySession;
+      if (state.trainingType == 'endurance') {
+        // This shouldn't happen since endurance creates sessions immediately, but handle it safely
+        final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
+        final selectedProfile = enduranceProfileState.selectedProfile;
+        if (selectedProfile != null) {
+          finalSession = _enduranceSessionService.initializeEnduranceSession(
+            session: lazySession,
+            profile: selectedProfile,
+          );
+        }
+      }
+      
+      // Update state with the new session and clear lazy creation data
+      state = state.copyWith(
+        currentSession: finalSession,
+        lazySessionDeviceId: null,
+        lazySessionCorrelationId: null,
+      );
+      
+      debugPrint('✅ [TrainingModeController] Lazy session created successfully: ${finalSession.sessionId}');
+    }
   }
 
   /// Get the unsaved session for saving

@@ -113,6 +113,9 @@ class TrainingModeState with _$TrainingModeState {
     @Default(false) bool? pausedShouldShowInitialPull,      // Initial PULL flag
     @Default(false) bool? pausedRepStartTriggered,          // Rep start trigger flag
     Map<String, dynamic>? pausedAnimationState,            // Animation service state
+    // Lazy session creation fields (for max_pull and playground)
+    String? lazySessionDeviceId,                           // Device ID for lazy session creation
+    String? lazySessionCorrelationId,                      // Correlation ID for lazy session creation
   }) = _TrainingModeState;
 }
 

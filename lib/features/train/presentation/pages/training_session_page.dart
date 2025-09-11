@@ -434,21 +434,29 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
           builder: (context) => const EndMaxPullSessionDialog(),
         );
         
-        // If user confirmed (Yes), navigate to save page
+        // If user confirmed (Yes), check if there's a session to save
         if (shouldEnd == true) {
           if (_trainingStarted) {
             // Stop training and preserve session
             await _stopTrainingMode();
           }
           if (mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => MaxPullSessionSavePage(
-                  returnToTrainings: widget.returnToTrainings,
-                  preferredDeviceId: widget.preferredDeviceId,
+            // Check if there's actually a session to save
+            final trainingState = ref.read(trainingModeControllerProvider);
+            if (trainingState.unsavedSession != null) {
+              // User actually trained - navigate to save page
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => MaxPullSessionSavePage(
+                    returnToTrainings: widget.returnToTrainings,
+                    preferredDeviceId: widget.preferredDeviceId,
+                  ),
                 ),
-              ),
-            );
+              );
+            } else {
+              // No session to save - just exit directly
+              Navigator.of(context).pop();
+            }
           }
         }
         // If user selected No or dismissed dialog, do nothing (stay in session)
@@ -461,21 +469,29 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
           builder: (context) => const EndEnduranceSessionDialog(),
         );
         
-        // If user confirmed (Yes), navigate to save page
+        // If user confirmed (Yes), check if there's a session to save
         if (shouldEnd == true) {
           if (_trainingStarted) {
             // Stop training and preserve session
             await _stopTrainingMode();
           }
           if (mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => EnduranceSessionSavePage(
-                  returnToTrainings: widget.returnToTrainings,
-                  preferredDeviceId: widget.preferredDeviceId,
+            // Check if there's actually a session to save
+            final trainingState = ref.read(trainingModeControllerProvider);
+            if (trainingState.unsavedSession != null) {
+              // User actually trained - navigate to save page
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => EnduranceSessionSavePage(
+                    returnToTrainings: widget.returnToTrainings,
+                    preferredDeviceId: widget.preferredDeviceId,
+                  ),
                 ),
-              ),
-            );
+              );
+            } else {
+              // No session to save - just exit directly
+              Navigator.of(context).pop();
+            }
           }
         }
         // If user selected No or dismissed dialog, do nothing (stay in session)

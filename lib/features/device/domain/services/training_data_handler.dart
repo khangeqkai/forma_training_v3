@@ -22,6 +22,19 @@ class TrainingDataHandler {
   double _summaryMinValue = double.infinity;
   double _summaryMaxValue = double.negativeInfinity;
 
+  /// Extract force value from raw BLE data for threshold checks
+  double? extractForceValue(List<int> data) {
+    try {
+      final processedData = _dataProcessor.processTrainingData(Uint8List.fromList(data));
+      if (processedData.containsKey('error')) {
+        return null;
+      }
+      return processedData['hall_sensor'] as double;
+    } catch (e) {
+      return null;
+    }
+  }
+
   /// Process incoming training data and update session
   (TrainingSessionEntity?, int)? processTrainingData(
     List<int> data,
