@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import '../../core/ble_constants.dart';
 import '../entities/training_session_entity.dart';
 import 'training_data_processor.dart';
+import 'rolling_average_service.dart';
 
 class TrainingDataHandler {
   final TrainingDataProcessor _dataProcessor = TrainingDataProcessor();
+  final RollingAverageService _rollingAverageService = RollingAverageService();
   final List<double> _dataBuffer = [];
 
   // Debug tracking
@@ -28,6 +30,7 @@ class TrainingDataHandler {
     int lastGestureState,
     HandSelection selectedHand, {
     bool ignoreForceData = false,
+    String trainingType = '',
   }) {
 
 
@@ -84,8 +87,17 @@ class TrainingDataHandler {
       final tareOffset = currentSession?.tareOffset ?? 0.0;
       final tareAdjustedFloat = float - tareOffset;
       
-      // Add to buffer using data processor
-      final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, tareAdjustedFloat,
+      // Apply rolling average for max_pull training (112ms window)
+      final averagedValue = _rollingAverageService.addDataPoint(
+        tareAdjustedFloat, 
+        trainingType: trainingType,
+      );
+      
+      // Use averaged value for max_pull, raw value for others
+      final valueToUse = trainingType == 'max_pull' ? averagedValue : tareAdjustedFloat;
+      
+      // Add to buffer using data processor (use averaged value for display)
+      final updatedBuffer = _dataProcessor.updateDataBuffer(_dataBuffer, valueToUse,
           maxSize: BleConstants.maxTrainingDataPoints);
       _dataBuffer.clear();
       _dataBuffer.addAll(updatedBuffer);
@@ -96,7 +108,7 @@ class TrainingDataHandler {
       if (currentSession != null && isTrainingActive) {
         final updatedSession = _updateSession(
           currentSession, 
-          tareAdjustedFloat, 
+          valueToUse,  // Use averaged value for max_pull, raw for others
           gestureState,
           gestureEdgeDetected, 
           hallSensorState, 
@@ -104,6 +116,7 @@ class TrainingDataHandler {
           leftVoltage,
           rightVoltage,
           hallTriggered,
+          trainingType: trainingType,
           ignoreForceData: ignoreForceData,
         );
         return (updatedSession, hallSensorState);
@@ -127,19 +140,20 @@ class TrainingDataHandler {
     double leftVoltage,
     double rightVoltage,
     bool hallTriggered, {
+    String trainingType = '',
     bool ignoreForceData = false,
   }) {
     final timestamp = DateTime.now();
     
-    // Value is already tare-adjusted when passed from processTrainingData
-    final tareAdjustedValue = value;
+    // Value is already tare-adjusted and averaged (for max_pull) when passed from processTrainingData
+    final processedValue = value;
     
     // Effort calculation logic - only count if selected hand is not none AND not ignoring force data
     if (selectedHand != HandSelection.none && !ignoreForceData) {
       _currentIntervalStart ??= timestamp;
       
-      // Add current reading to the interval's accumulator (use tare-adjusted value)
-      _currentIntervalReadings.add(tareAdjustedValue);
+      // Add current reading to the interval's accumulator (use processed value which is already averaged for max_pull)
+      _currentIntervalReadings.add(processedValue);
       
       // Check if 0.05 second (50ms) has passed
       if (timestamp.difference(_currentIntervalStart!).inMilliseconds >= 50) {
@@ -167,7 +181,7 @@ class TrainingDataHandler {
     }
     
     final dataPoint = TrainingDataPointEntity(
-      value: tareAdjustedValue,
+      value: processedValue,  // Use processed value (averaged for max_pull)
       timestamp: timestamp,
       sequenceNumber: session.totalSamples + 1,
       gestureState: gestureState,
@@ -205,7 +219,7 @@ class TrainingDataHandler {
 
     return session.copyWith(
       dataPoints: updatedDataPoints,
-      currentValue: tareAdjustedValue,
+      currentValue: processedValue,  // Use processed value (averaged for max_pull)
       currentGestureState: gestureState,
       totalGestureEvents: totalGestureEvents,
       gestureEventTimes: updatedGestureEventTimes,
@@ -248,5 +262,8 @@ class TrainingDataHandler {
     _currentIntervalStart = null;
     _leftEffortTotal = 0.0;
     _rightEffortTotal = 0.0;
+    
+    // Reset rolling average service
+    _rollingAverageService.clear();
   }
 }

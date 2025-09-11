@@ -285,7 +285,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       ),
       lineBarsData: [
         // Main force line - hide when BLE data is frozen
-        if (!widget.freezeBleData)
+        if (!widget.freezeBleData && _chartData.isNotEmpty)
           LineChartBarData(
             spots: _chartData,
             isCurved: true,

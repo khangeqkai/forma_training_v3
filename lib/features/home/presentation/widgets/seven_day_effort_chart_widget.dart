@@ -182,6 +182,11 @@ class _SevenDayEffortChartWidgetState extends ConsumerState<SevenDayEffortChartW
       final displayValue = isMetric ? effort.totalEffort : UnitConversionService.kgToLbs(effort.totalEffort);
       spots.add(FlSpot(i.toDouble(), displayValue));
     }
+    
+    // Ensure we have at least one point to avoid fl_chart initialization errors
+    if (spots.isEmpty) {
+      spots.add(const FlSpot(0, 0));
+    }
 
     // Calculate max Y value with padding
     final maxEffort = isMetric ? stats.maxEffort : UnitConversionService.kgToLbs(stats.maxEffort);

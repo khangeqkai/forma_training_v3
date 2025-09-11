@@ -77,6 +77,7 @@ class TrainingStateManager {
       currentState.lastGestureState,
       currentState.selectedHand,
       ignoreForceData: currentState.ignoreForceData,
+      trainingType: currentState.trainingType,
     );
 
     if (result == null) return null;
