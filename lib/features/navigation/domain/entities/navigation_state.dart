@@ -6,9 +6,7 @@ enum AppTab {
   add('Add'),
   home('Home'),
   analytics('Analytics'),
-  social('Social'),
-  profile('Profile'),
-  schedule('Schedule');
+  profile('Profile');
 
   const AppTab(this.label);
   

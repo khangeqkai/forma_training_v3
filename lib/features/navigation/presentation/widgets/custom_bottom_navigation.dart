@@ -84,7 +84,7 @@ class CustomBottomNavigation extends StatelessWidget {
         builder: (context, constraints) {
           // Ensure the center section doesn't exceed available space
           final maxWidth = constraints.maxWidth;
-          final preferredWidth = isSmallScreen ? 168.0 : 184.0;
+          final preferredWidth = isSmallScreen ? 112.0 : 128.0; // Reduced width for 2 items
           final centerWidth =
               maxWidth > preferredWidth ? preferredWidth : maxWidth;
 
@@ -124,14 +124,6 @@ class CustomBottomNavigation extends StatelessWidget {
                   tab: AppTab.analytics,
                   colorScheme: colorScheme,
                 ),
-                _buildNavItem(
-                  context: context,
-                  icon: Icons.people_alt_outlined,
-                  selectedIcon: Icons.people_alt,
-                  tab: AppTab.social,
-                  colorScheme: colorScheme,
-                ),
-                _buildProfileItem(context, colorScheme),
               ],
             ),
           );
@@ -141,11 +133,15 @@ class CustomBottomNavigation extends StatelessWidget {
   }
 
   Widget _buildRightSection(BuildContext context, ColorScheme colorScheme) {
-    final isSelected = currentTab == AppTab.schedule;
+    final isSelected = currentTab == AppTab.profile;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+    final profileSize = isSmallScreen ? 24.0 : 32.0;
+    final profileIconSize = isSmallScreen ? 16.0 : 16.0;
 
     return CircularIconButton(
-      icon: Icons.calendar_month_outlined,
-      onPressed: () => onTabSelected(AppTab.schedule),
+      icon: Icons.person,
+      onPressed: () => onTabSelected(AppTab.profile),
       isSelected: isSelected,
       iconColor: isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
       backgroundColor: colorScheme.surface,
@@ -220,65 +216,4 @@ class CustomBottomNavigation extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileItem(BuildContext context, ColorScheme colorScheme) {
-    final isSelected = currentTab == AppTab.profile;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-
-    // Responsive sizing for profile item
-    final containerSize = isSmallScreen ? 32.0 : 32.0;
-    final profileSize = isSmallScreen ? 24.0 : 32.0;
-    final profileIconSize = isSmallScreen ? 16.0 : 16.0;
-    final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
-
-    return Expanded(
-      child: AnimatedScale(
-        scale: isSelected ? 1.05 : 1.0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.elasticOut,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          margin:
-              EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? colorScheme.onSurface.withValues(alpha: 0.2)
-                : Colors.transparent,
-            shape: BoxShape.circle,
-          ),
-          child: Material(
-            color: colorScheme.surface,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => onTabSelected(AppTab.profile),
-              child: Container(
-                width: containerSize,
-                height: containerSize,
-                alignment: Alignment.center,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  width: profileSize,
-                  height: profileSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colorScheme.surface,
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    size: profileIconSize,
-                    color: isSelected
-                        ? colorScheme.secondaryContainer
-                        : colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

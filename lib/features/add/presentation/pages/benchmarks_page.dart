@@ -113,38 +113,6 @@ class BenchmarksPage extends ConsumerWidget {
                                   _handleMaxPullSelection(context, ref),
                             ),
 
-                            SizedBox(
-                                height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.md)),
-
-                            // Acceleration card (coming soon)
-                            _buildBenchmarkCard(
-                              context: context,
-                              ref: ref,
-                              title: AppStrings.acceleration,
-                              description: AppStrings.accelerationDescription,
-                              icon: Icons.bolt,
-                              onTap: () =>
-                                  _handleAccelerationSelection(context, ref),
-                              isComingSoon: true,
-                            ),
-
-                            SizedBox(
-                                height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.md)),
-
-                            // Power Lock card (coming soon)
-                            _buildBenchmarkCard(
-                              context: context,
-                              ref: ref,
-                              title: AppStrings.powerLock,
-                              description: AppStrings.powerLockDescription,
-                              icon: Icons.lock,
-                              onTap: () =>
-                                  _handlePowerLockSelection(context, ref),
-                              isComingSoon: true,
-                            ),
-
                             const Spacer(),
                           ],
                         ),
@@ -385,47 +353,4 @@ class BenchmarksPage extends ConsumerWidget {
     }
   }
 
-  void _handleAccelerationSelection(BuildContext context, WidgetRef ref) {
-    final deviceState = ref.read(deviceControllerProvider);
-    final isConnected = deviceState.connectedDevices.isNotEmpty;
-
-    if (!isConnected) {
-      // Show device pairing dialog if not connected
-      showDialog(
-        context: context,
-        builder: (BuildContext context) => const DevicePairingDialog(),
-      );
-    } else {
-      // Navigate to training session if connected
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              const TrainingSessionPage(trainingType: 'acceleration'),
-        ),
-      );
-    }
-  }
-
-  void _handlePowerLockSelection(BuildContext context, WidgetRef ref) {
-    final deviceState = ref.read(deviceControllerProvider);
-    final isConnected = deviceState.connectedDevices.isNotEmpty;
-
-    if (!isConnected) {
-      // Show device pairing dialog if not connected
-      showDialog(
-        context: context,
-        builder: (BuildContext context) => const DevicePairingDialog(),
-      );
-    } else {
-      // Navigate to training session if connected
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              const TrainingSessionPage(trainingType: 'power_lock'),
-        ),
-      );
-    }
-  }
 }
