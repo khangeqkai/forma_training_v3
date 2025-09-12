@@ -109,6 +109,11 @@ class TrainingModeController extends _$TrainingModeController {
         enduranceTrainingCompleted: false,
       );
 
+      // CRITICAL FIX: Reset effort totals to prevent persistence between training modes
+      // This ensures max pull and endurance sessions start with clean effort tracking
+      _dataHandler.clearDataBuffer();
+      debugPrint('🧹 [TrainingModeController] Data buffer cleared for new $trainingType session - effort totals reset to 0');
+
       final result = await _lifecycleService.startTrainingMode(
         deviceId: deviceId,
         trainingType: trainingType,
