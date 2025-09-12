@@ -13,6 +13,9 @@ class EnduranceSessionModel with _$EnduranceSessionModel {
     required String id,
     @JsonKey(name: 'user_id') required String userId,
     
+    // Training start timestamp ID (links to endurance_breakdown.endurance_session_id)
+    @JsonKey(name: 'timestamp_id') String? timestampId,
+    
     // Session rating and notes (similar to max pull sessions)
     @JsonKey(name: 'session_rating') String? sessionRating,
     String? notes,
@@ -34,9 +37,6 @@ class EnduranceSessionModel with _$EnduranceSessionModel {
     @JsonKey(name: 'user_profile_snapshot') required Map<String, dynamic> userProfileSnapshot,
     @JsonKey(name: 'max_pull_snapshot') required Map<String, dynamic> maxPullSnapshot,
     
-    // Temporal data blob (compressed 60Hz force data for entire session)
-    @JsonKey(name: 'temporal_data_blob', includeFromJson: false, includeToJson: false) Uint8List? temporalDataBlob,
-    
     // Timestamps
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
@@ -50,6 +50,7 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
   EnduranceSessionEntity toEntity() => EnduranceSessionEntity(
     id: id,
     userId: userId,
+    timestampId: timestampId,
     sessionRating: sessionRating,
     notes: notes,
     sessionDurationSeconds: sessionDurationSeconds,
@@ -61,7 +62,6 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
     deviceSnapshot: deviceSnapshot,
     userProfileSnapshot: userProfileSnapshot,
     maxPullSnapshot: maxPullSnapshot,
-    temporalDataBlob: temporalDataBlob,
     createdAt: createdAt,
     updatedAt: updatedAt,
   );
@@ -70,6 +70,7 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
       EnduranceSessionModel(
         id: entity.id,
         userId: entity.userId,
+        timestampId: entity.timestampId,
         sessionRating: entity.sessionRating,
         notes: entity.notes,
         sessionDurationSeconds: entity.sessionDurationSeconds,
@@ -81,7 +82,6 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
         deviceSnapshot: entity.deviceSnapshot,
         userProfileSnapshot: entity.userProfileSnapshot,
         maxPullSnapshot: entity.maxPullSnapshot,
-        temporalDataBlob: entity.temporalDataBlob,
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
       );
@@ -125,6 +125,7 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
     return EnduranceSessionModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
+      timestampId: safeGet<String>('timestamp_id'),
       sessionRating: safeGet<String>('session_rating'),
       notes: safeGet<String>('notes'),
       sessionDurationSeconds: safeGet<num>('session_duration_seconds')?.toInt() ?? 0,
@@ -139,9 +140,6 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
       userProfileSnapshot: parseJsonSafe(safeGet<String>('user_profile_snapshot'), 'user_profile_snapshot'),
       maxPullSnapshot: parseJsonSafe(safeGet<String>('max_pull_snapshot'), 'max_pull_snapshot'),
       
-      // Handle temporal data blob
-      temporalDataBlob: _decodeTemporalDataBlob(safeGet<String>('temporal_data_blob')),
-      
       // Parse timestamps
       createdAt: DateTime.parse(
           safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
@@ -155,6 +153,7 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
     final map = <String, dynamic>{
       'id': id,
       'user_id': userId,
+      'timestamp_id': timestampId,
       'session_duration_seconds': sessionDurationSeconds,
       'total_work_time_seconds': totalWorkTimeSeconds,
       'left_effort_total': leftEffortTotal,
@@ -171,7 +170,6 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
       'device_snapshot': json.encode(deviceSnapshot),
       'user_profile_snapshot': json.encode(userProfileSnapshot),
       'max_pull_snapshot': json.encode(maxPullSnapshot),
-      'temporal_data_blob': temporalDataBlob != null ? base64Encode(temporalDataBlob!) : null,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };
@@ -196,15 +194,4 @@ extension EnduranceSessionModelX on EnduranceSessionModel {
     return map;
   }
 
-  /// Decode base64 encoded temporal data blob
-  static Uint8List? _decodeTemporalDataBlob(String? base64Data) {
-    if (base64Data == null || base64Data.isEmpty) {
-      return null;
-    }
-    try {
-      return base64Decode(base64Data);
-    } catch (e) {
-      return null;
-    }
-  }
 }

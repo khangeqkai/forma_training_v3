@@ -17,6 +17,8 @@ import '../../../train/data/services/high_frequency_data_collection_service.dart
 import '../../../train/presentation/providers/endurance_session_providers.dart';
 import '../../../train/presentation/providers/endurance_widget_state_provider.dart';
 import '../../../train/presentation/controllers/endurance_profile_controller.dart';
+import '../../../train/presentation/providers/realtime_rep_breakdown_providers.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import 'device_controller.dart';
 
 part 'training_mode_controller.g.dart';
@@ -332,15 +334,15 @@ class TrainingModeController extends _$TrainingModeController {
       final currentSession = state.currentSession;
       TrainingSessionEntity? completedSession;
       if (currentSession != null) {
-        // Get temporal data blob BEFORE resetting HF service
+        // Get temporal data blob BEFORE resetting HF service (only for max pull)
         Uint8List? temporalDataBlob;
-        if (state.trainingType == 'max_pull' || state.trainingType == 'endurance') {
+        if (state.trainingType == 'max_pull') {
           temporalDataBlob = await _hfDataService.getFinalCompressedData();
         }
         
         completedSession = _sessionController.completeSession(currentSession);
         
-        // Add temporal data to completed session
+        // Add temporal data to completed session (only for max pull)
         if (temporalDataBlob != null) {
           completedSession = completedSession.copyWith(temporalDataBlob: temporalDataBlob);
         }
@@ -710,11 +712,6 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
-    // Debug: Log data reception
-    if (state.trainingType == 'endurance') {
-      debugPrint('📡 [TrainingModeController] BLE data received: ${data.length} bytes');
-    }
-    
     // LAZY SESSION CREATION: Create session if user starts training (force > threshold)  
     // Extract force value directly from the raw data for threshold check
     if (state.currentSession == null && state.lazySessionDeviceId != null) {
@@ -732,12 +729,6 @@ class TrainingModeController extends _$TrainingModeController {
     // Check if we should ignore force data during endurance rest periods
     final shouldIgnoreForceData = state.trainingType == 'endurance' && 
         ref.read(enduranceCountdownVisibilityProvider);
-    
-    // Debug: Log force data blocking status
-    if (state.trainingType == 'endurance') {
-      final countdownVisible = ref.read(enduranceCountdownVisibilityProvider);
-      debugPrint('📡 [TrainingModeController] Countdown visible: $countdownVisible, ignoring force data: $shouldIgnoreForceData');
-    }
     
     final stateData = TrainingStateData(
       currentSession: state.currentSession,
@@ -967,10 +958,26 @@ class TrainingModeController extends _$TrainingModeController {
     final currentSession = state.currentSession;
     if (currentSession == null || state.trainingType != 'endurance') return;
 
+    // CRITICAL: Capture rep numbers BEFORE operations manager increments them
+    final currentSetNumber = state.selectedHand == HandSelection.left 
+        ? currentSession.leftCurrentSet 
+        : currentSession.rightCurrentSet;
+    final currentRepNumber = state.selectedHand == HandSelection.left 
+        ? currentSession.leftCurrentRep 
+        : currentSession.rightCurrentRep;
+
     final result = _enduranceOpsManager.completeEnduranceRep(
       currentSession: currentSession,
       selectedHand: state.selectedHand,
       ref: ref,
+    );
+
+    // NEW: Real-time rep breakdown saving using actual event boundaries and preserved counters
+    _saveRepBreakdownRealTime(
+      currentSession: result.session,
+      selectedHand: state.selectedHand,
+      actualSetNumber: currentSetNumber,
+      actualRepNumber: currentRepNumber,
     );
 
     state = state.copyWith(
@@ -1015,13 +1022,18 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Start timing for current rep (called when hold timer begins)
   void startRepTiming() {
+    debugPrint('🕒 [RepTiming] startRepTiming() called');
     // Delay the state modification to avoid widget lifecycle conflicts
     Future.microtask(() {
       final currentSession = state.currentSession;
-      if (currentSession == null || state.trainingType != 'endurance') return;
+      if (currentSession == null || state.trainingType != 'endurance') {
+        debugPrint('🕒 [RepTiming] Cannot start timing - session: ${currentSession?.sessionId}, type: ${state.trainingType}');
+        return;
+      }
 
       final updatedSession = _enduranceSessionService.startRepTiming(currentSession);
       state = state.copyWith(currentSession: updatedSession);
+      debugPrint('🕒 [RepTiming] Rep timing started at ${updatedSession.currentRepStartTime}');
       
     });
   }
@@ -1095,19 +1107,11 @@ class TrainingModeController extends _$TrainingModeController {
     // Complete the session (sets endTime and status) but don't save automatically
     final currentSession = state.currentSession;
     if (currentSession != null && state.trainingType == 'endurance') {
-      // Get temporal data blob BEFORE any cleanup happens
-      Uint8List? temporalDataBlob;
-      if (state.trainingType == 'endurance') {
-        temporalDataBlob = await _hfDataService.getFinalCompressedData();
-      }
-      
       // Complete the session first (sets endTime and status)
       final completedSession = _sessionController.completeSession(currentSession);
       
-      // Add temporal data to completed session
-      final sessionWithTemporalData = temporalDataBlob != null 
-        ? completedSession.copyWith(temporalDataBlob: temporalDataBlob)
-        : completedSession;
+      // No temporal data blob needed for endurance sessions (uses per-rep breakdown instead)
+      final sessionWithTemporalData = completedSession;
       
       // Update state with completed session
       state = state.copyWith(currentSession: sessionWithTemporalData);
@@ -1161,6 +1165,8 @@ class TrainingModeController extends _$TrainingModeController {
   void addEnduranceRepStartEvent() {
     if (state.trainingType == 'endurance') {
       _hfDataService.addEnduranceRepStart();
+      // ✅ NEW: Start collecting rep data for simplified breakdown
+      _hfDataService.startRepPullPhase();
     }
   }
   
@@ -1169,20 +1175,80 @@ class TrainingModeController extends _$TrainingModeController {
     if (state.trainingType == 'endurance') {
       debugPrint('🎯 [TrainingModeController] addEnduranceRepSuccessEvent() called');
       _hfDataService.addEnduranceRepSuccess();
+      // ✅ NEW: End collecting rep data for simplified breakdown
+      _hfDataService.endRepPullPhase();
     }
   }
   
   /// Add endurance rep failed event
   void addEnduranceRepFailedEvent() {
     if (state.trainingType == 'endurance') {
+      // 🐛 FIX: Save meaningful rep data BEFORE resetting (if user pulled above 5kg then failed)
+      final currentSession = state.currentSession;
+      if (currentSession != null) {
+        final repData = _hfDataService.getCurrentRepData();
+        if (repData.hasMeaningfulData) {
+          debugPrint('💾 [RepBreakdown] Failed rep has meaningful data (${repData.maxForce.toStringAsFixed(1)}kg ≥ 5kg) - saving before reset');
+          
+          // Use current rep/set counters to save the meaningful data
+          final currentSetNumber = state.selectedHand == HandSelection.left 
+              ? currentSession.leftCurrentSet 
+              : currentSession.rightCurrentSet;
+          final currentRepNumber = state.selectedHand == HandSelection.left 
+              ? currentSession.leftCurrentRep 
+              : currentSession.rightCurrentRep;
+          
+          // Save the meaningful rep data even though it failed
+          _saveRepBreakdownRealTime(
+            currentSession: currentSession,
+            selectedHand: state.selectedHand,
+            actualSetNumber: currentSetNumber,
+            actualRepNumber: currentRepNumber,
+          );
+        } else {
+          debugPrint('🗑️ [RepBreakdown] Failed rep has no meaningful data - not saving');
+        }
+      }
+      
       _hfDataService.addEnduranceRepFailed();
+      // Reset rep data after saving (if needed)
+      _hfDataService.resetCurrentRepData();
     }
   }
   
   /// Add endurance rep skip event (during active pull/hold)
   void addEnduranceRepSkipEvent() {
     if (state.trainingType == 'endurance') {
+      // 🐛 FIX: Save meaningful rep data BEFORE resetting (if user pulled above 5kg then skipped)
+      final currentSession = state.currentSession;
+      if (currentSession != null) {
+        final repData = _hfDataService.getCurrentRepData();
+        if (repData.hasMeaningfulData) {
+          debugPrint('💾 [RepBreakdown] Skipped rep has meaningful data (${repData.maxForce.toStringAsFixed(1)}kg ≥ 5kg) - saving before reset');
+          
+          // Use current rep/set counters to save the meaningful data
+          final currentSetNumber = state.selectedHand == HandSelection.left 
+              ? currentSession.leftCurrentSet 
+              : currentSession.rightCurrentSet;
+          final currentRepNumber = state.selectedHand == HandSelection.left 
+              ? currentSession.leftCurrentRep 
+              : currentSession.rightCurrentRep;
+          
+          // Save the meaningful rep data even though it was skipped
+          _saveRepBreakdownRealTime(
+            currentSession: currentSession,
+            selectedHand: state.selectedHand,
+            actualSetNumber: currentSetNumber,
+            actualRepNumber: currentRepNumber,
+          );
+        } else {
+          debugPrint('🗑️ [RepBreakdown] Skipped rep has no meaningful data - not saving');
+        }
+      }
+      
       _hfDataService.addEnduranceRepSkip();
+      // Reset rep data after saving (if needed)
+      _hfDataService.resetCurrentRepData();
     }
   }
   
@@ -1203,6 +1269,58 @@ class TrainingModeController extends _$TrainingModeController {
   /// Get compression preview without actually compressing
   Map<String, dynamic> getCompressionPreview() {
     return _hfDataService.previewCompressionStats();
+  }
+
+  /// Save rep breakdown data in real-time (simplified approach)
+  Future<void> _saveRepBreakdownRealTime({
+    required TrainingSessionEntity currentSession,
+    required HandSelection selectedHand,
+    required int actualSetNumber,
+    required int actualRepNumber,
+  }) async {
+    try {
+      final realTimeService = ref.read(realTimeRepBreakdownServiceProvider);
+      
+      // Get user ID for the breakdown
+      final authState = ref.read(authControllerProvider);
+      final userId = authState.user?.id;
+      if (userId == null) {
+        debugPrint('❌ [RepBreakdown] No user ID available for real-time breakdown');
+        return;
+      }
+      
+      // Get current rep data from HF service (simplified approach)
+      final repData = _hfDataService.getCurrentRepData();
+      
+      debugPrint('🔍 [RepBreakdown] Got rep data: ${repData.forceData.length} samples, max: ${repData.maxForce.toStringAsFixed(1)}kg');
+      
+      // Check if rep has meaningful data before saving (>= 5kg threshold)
+      if (!repData.hasMeaningfulData) {
+        debugPrint('⚠️ [RepBreakdown] Rep has no meaningful data (max: ${repData.maxForce.toStringAsFixed(1)}kg < 5kg) - not saving');
+        return;
+      }
+      
+      // Save the rep breakdown with simplified data
+      await realTimeService.saveCompletedRep(
+        sessionId: currentSession.sessionId,
+        userId: userId,
+        hand: selectedHand,
+        setNumber: actualSetNumber, // ✅ Use preserved pre-increment value
+        repNumber: actualRepNumber, // ✅ Use preserved pre-increment value
+        forceData: repData.forceData, // ✅ Simplified: just force values
+        maxForce: repData.maxForce, // ✅ Pre-calculated max force
+      );
+      
+      debugPrint('✅ [RepBreakdown] Saved ${selectedHand.name} set $actualSetNumber rep $actualRepNumber (${repData.forceData.length} samples, ${repData.maxForce.toStringAsFixed(1)}kg max)');
+      
+      // ✅ NEW: Reset rep data after successful save
+      _hfDataService.resetCurrentRepData();
+    } catch (e) {
+      debugPrint('❌ [RepBreakdown] Save failed: $e');
+      // Reset rep data even if save failed to prevent data accumulation
+      _hfDataService.resetCurrentRepData();
+      // Don't throw - rep completion should continue even if breakdown save fails
+    }
   }
 
 }

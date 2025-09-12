@@ -46,10 +46,6 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
   Future<EnduranceSessionModel> createEnduranceSession(EnduranceSessionModel session) async {
     try {
       debugPrint('🔍 [EnduranceDataSource] Received session with session_rating: "${session.sessionRating}" and notes: "${session.notes}"');
-      // Convert temporal data blob to base64 string for storage
-      final temporalDataBase64 = session.temporalDataBlob != null 
-          ? base64Encode(session.temporalDataBlob!) 
-          : null;
           
       final parameters = [
         session.userId,
@@ -64,7 +60,6 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
         jsonEncode(session.deviceSnapshot),
         jsonEncode(session.userProfileSnapshot),
         jsonEncode(session.maxPullSnapshot),
-        temporalDataBase64,
       ];
       debugPrint('🔍 [EnduranceDataSource] Parameter count: ${parameters.length}');
       for (int i = 0; i < parameters.length; i++) {
@@ -75,6 +70,7 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
       // Let's try without session_rating and notes first to see if it works
       final basicParameters = [
         session.userId,
+        session.timestampId,  // Add timestamp_id
         session.sessionDurationSeconds,
         session.totalWorkTimeSeconds,
         session.leftEffortTotal,
@@ -84,18 +80,18 @@ class EnduranceSessionLocalDataSourceImpl implements EnduranceSessionLocalDataSo
         jsonEncode(session.deviceSnapshot),
         jsonEncode(session.userProfileSnapshot),
         jsonEncode(session.maxPullSnapshot),
-        temporalDataBase64,
       ];
       
       debugPrint('🔍 [EnduranceDataSource] Testing basic insert first with ${basicParameters.length} parameters');
+      debugPrint('🔗 [EnduranceDataSource] timestamp_id being saved: ${session.timestampId}');
       
       try {
         final results = await db.execute('''
           INSERT INTO $enduranceSessionsTable(
-            id, user_id, session_duration_seconds, total_work_time_seconds, 
+            id, user_id, timestamp_id, session_duration_seconds, total_work_time_seconds, 
             left_effort_total, right_effort_total, per_rep_json,
             endurance_profile_snapshot, device_snapshot, user_profile_snapshot, 
-            max_pull_snapshot, temporal_data_blob,
+            max_pull_snapshot,
             created_at, updated_at
           ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(), datetime())
           RETURNING *

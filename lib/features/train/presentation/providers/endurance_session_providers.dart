@@ -78,11 +78,10 @@ EnduranceRepBreakdownRepository enduranceRepBreakdownRepository(Ref ref) {
   );
 }
 
-// Enhanced save service with rep breakdown
+// Enhanced save service (rep breakdowns now handled in real-time)
 @riverpod
 EnhancedEnduranceSessionSaveService enhancedEnduranceSessionSaveService(Ref ref) {
   return EnhancedEnduranceSessionSaveService(
     sessionRepository: ref.read(enduranceSessionRepositoryProvider),
-    breakdownRepository: ref.read(enduranceRepBreakdownRepositoryProvider),
   );
 }

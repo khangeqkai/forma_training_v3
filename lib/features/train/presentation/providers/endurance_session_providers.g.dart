@@ -147,7 +147,7 @@ final enduranceRepBreakdownRepositoryProvider =
 typedef EnduranceRepBreakdownRepositoryRef
     = AutoDisposeProviderRef<EnduranceRepBreakdownRepository>;
 String _$enhancedEnduranceSessionSaveServiceHash() =>
-    r'23cdffba5f6e784f7a5f7b092f50d59bd84ca1c6';
+    r'0048c647206d0d0e0747da88228645a36ecf80ad';
 
 /// See also [enhancedEnduranceSessionSaveService].
 @ProviderFor(enhancedEnduranceSessionSaveService)

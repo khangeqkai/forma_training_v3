@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/either.dart';
@@ -6,37 +5,29 @@ import '../../../../core/errors/failures.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../entities/endurance_session_entity.dart';
-import '../entities/training_event_entity.dart';
 import '../repositories/endurance_session_repository.dart';
-import '../repositories/endurance_rep_breakdown_repository.dart';
 import '../../presentation/controllers/endurance_profile_controller.dart';
 import '../../presentation/providers/max_pull_session_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
-import 'endurance_rep_breakdown_service.dart';
-import '../../data/services/optimized_endurance_compression_service.dart';
-import '../../../../core/services/temporal_blob_storage_service.dart';
 
-/// Enhanced service for saving endurance sessions WITH individual rep breakdown
+/// Endurance session save service
 /// 
-/// This extends the original save functionality to also:
-/// 1. Break down temporal data into individual reps
-/// 2. Compress each rep separately 
-/// 3. Save rep breakdown records to endurance_breakdown table
-/// 4. Maintain backward compatibility with existing endurance_sessions table
+/// Saves endurance training sessions to the database.
+/// Rep breakdowns are now handled in real-time during training,
+/// so this service focuses only on the main session record.
 class EnhancedEnduranceSessionSaveService {
   final EnduranceSessionRepository sessionRepository;
-  final EnduranceRepBreakdownRepository breakdownRepository;
   
   EnhancedEnduranceSessionSaveService({
     required this.sessionRepository,
-    required this.breakdownRepository,
   });
 
-  /// Save completed endurance training session with individual rep breakdown
-  Future<Either<Failure, EnduranceSessionEntity>> saveEnduranceSessionWithBreakdown({
+  /// Save completed endurance training session 
+  /// (Rep breakdowns are saved in real-time during training)
+  Future<Either<Failure, EnduranceSessionEntity>> saveEnduranceSession({
     required TrainingSessionEntity trainingSession,
     required WidgetRef ref,
     String? sessionRating,
@@ -62,69 +53,7 @@ class EnhancedEnduranceSessionSaveService {
         return sessionResult; // Return error from main session creation  
       }
       debugPrint('✅ [Enhanced Save] Main session saved: ${savedSession.id}');
-      
-      // Step 2: Extract and decompress temporal data for rep breakdown
-      final temporalDataBlob = trainingSession.temporalDataBlob;
-      if (temporalDataBlob != null && temporalDataBlob.isNotEmpty) {
-        debugPrint('🔄 [Enhanced Save] Processing temporal data for rep breakdown...');
-        
-        try {
-          // Decompress the temporal data to access individual force points and events
-          final decompressedData = await TemporalBlobStorageService.retrieveFromStorage(
-            base64Encode(temporalDataBlob)
-          );
-          
-          if (decompressedData != null) {
-            // Parse the decompressed data to extract force data and events
-            final (forceData, events) = await _parseTemporalData(decompressedData);
-            
-            debugPrint('📊 [Enhanced Save] Parsed temporal data: ${forceData.length} force points, ${events.length} events');
-            
-            // Step 3: Break down session into individual reps
-            final repBreakdowns = await EnduranceRepBreakdownService.breakdownSession(
-              sessionId: savedSession.id,
-              userId: savedSession.userId,
-              forceData: forceData,
-              events: events,
-              perRepData: trainingSession.perRepData,
-            );
-            
-            debugPrint('📊 [Enhanced Save] Generated ${repBreakdowns.length} rep breakdowns');
-            
-            // Step 4: Save each rep breakdown to database
-            int savedBreakdowns = 0;
-            for (final breakdown in repBreakdowns) {
-              try {
-                final result = await breakdownRepository.createRepBreakdown(breakdown);
-                result.fold(
-                  (failure) {
-                    debugPrint('❌ [Enhanced Save] Failed to save rep breakdown ${breakdown.repInSetNumber}: ${failure.message}');
-                  },
-                  (success) {
-                    savedBreakdowns++;
-                    debugPrint('✅ [Enhanced Save] Saved rep breakdown ${breakdown.repInSetNumber}/${repBreakdowns.length}');
-                  },
-                );
-              } catch (e) {
-                debugPrint('❌ [Enhanced Save] Exception saving rep breakdown ${breakdown.repInSetNumber}: $e');
-              }
-            }
-            
-            debugPrint('🎯 [Enhanced Save] Rep breakdown complete: $savedBreakdowns/${repBreakdowns.length} saved');
-            
-            // Log completion (removed unused variable updatedSession)
-            debugPrint('📊 [Enhanced Save] Session breakdown metadata processed');
-            
-          } else {
-            debugPrint('⚠️ [Enhanced Save] Failed to decompress temporal data - continuing without rep breakdown');
-          }
-        } catch (e) {
-          debugPrint('❌ [Enhanced Save] Exception during rep breakdown processing: $e');
-          // Don't fail the entire save operation - rep breakdown is supplementary
-        }
-      } else {
-        debugPrint('⚠️ [Enhanced Save] No temporal data available for rep breakdown');
-      }
+      debugPrint('✅ [Enhanced Save] Real-time rep breakdowns already saved during training - no post-processing needed');
       
       return Right(savedSession);
     } catch (e) {
@@ -305,6 +234,7 @@ class EnhancedEnduranceSessionSaveService {
     final enduranceSession = EnduranceSessionEntity(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       userId: userId,
+      timestampId: trainingSession.sessionId, // Link to rep breakdowns via timestamp ID
       sessionRating: sessionRating,
       notes: notes,
       sessionDurationSeconds: sessionDuration,
@@ -316,7 +246,6 @@ class EnhancedEnduranceSessionSaveService {
       deviceSnapshot: deviceSnapshot,
       userProfileSnapshot: userProfileSnapshot,
       maxPullSnapshot: maxPullSnapshot,
-      temporalDataBlob: trainingSession.temporalDataBlob,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -324,55 +253,4 @@ class EnhancedEnduranceSessionSaveService {
     return await sessionRepository.createEnduranceSession(enduranceSession);
   }
   
-  /// Parse decompressed temporal data into force data and events
-  /// This method needs to understand the compression format used
-  Future<(List<(double, HandSelection)>, List<TrainingEventEntity>)> _parseTemporalData(
-    Uint8List decompressedData
-  ) async {
-    debugPrint('🔄 [Enhanced Save] Parsing temporal data (${decompressedData.length} bytes)');
-    
-    try {
-      // TEMPORARY: Use the OptimizedEnduranceCompressionService to decompress
-      // This is a placeholder - in reality we need a proper decompression method
-      final result = await OptimizedEnduranceCompressionService.decompress(
-        compressedData: decompressedData,
-      );
-      
-      if (result != null) {
-        final (forceData, events) = result;
-        debugPrint('✅ [Enhanced Save] Parsed ${forceData.length} force points, ${events.length} events');
-        return (forceData, events);
-      } else {
-        debugPrint('❌ [Enhanced Save] Decompression returned null');
-      }
-    } catch (e) {
-      debugPrint('❌ [Enhanced Save] Error parsing temporal data: $e');
-    }
-    
-    // Fallback: Create some sample data for testing
-    debugPrint('⚠️ [Enhanced Save] Using fallback sample data for testing');
-    final sampleForceData = <(double, HandSelection)>[
-      (15.0, HandSelection.left),
-      (20.0, HandSelection.left),
-      (25.0, HandSelection.left),
-      (18.0, HandSelection.left),
-      (12.0, HandSelection.left),
-    ];
-    
-    final sampleEvents = <TrainingEventEntity>[
-      TrainingEventEntity(
-        eventId: 12, // ENDURANCE_REP_START
-        sampleIndex: 0,
-        timestamp: DateTime.now().subtract(const Duration(seconds: 10)),
-      ),
-      TrainingEventEntity(
-        eventId: 13, // ENDURANCE_REP_SUCCESS  
-        sampleIndex: 4,
-        timestamp: DateTime.now().subtract(const Duration(seconds: 5)),
-      ),
-    ];
-    
-    debugPrint('🔧 [Enhanced Save] Using sample data: ${sampleForceData.length} force points, ${sampleEvents.length} events');
-    return (sampleForceData, sampleEvents);
-  }
 }

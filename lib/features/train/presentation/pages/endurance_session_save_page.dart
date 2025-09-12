@@ -15,6 +15,7 @@ import '../../domain/services/climbing_grade_session_service.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../providers/endurance_session_providers.dart';
+import '../providers/realtime_rep_breakdown_providers.dart';
 
 class EnduranceSessionSavePage extends ConsumerStatefulWidget {
   final bool returnToTrainings;
@@ -338,9 +339,9 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
       try {
         debugPrint('🔄 [EnduranceSave] Starting endurance session save...');
         
-        // Get the ENHANCED save service and save with rep breakdown
+        // Get the save service and save session (rep breakdowns already saved in real-time)
         final saveService = ref.read(enhancedEnduranceSessionSaveServiceProvider);
-        final result = await saveService.saveEnduranceSessionWithBreakdown(
+        final result = await saveService.saveEnduranceSession(
           trainingSession: currentSession,
           ref: ref,
           sessionRating: _selectedRating!.value,
@@ -404,6 +405,22 @@ class _EnduranceSessionSavePageState extends ConsumerState<EnduranceSessionSaveP
 
   Future<void> _handleNo(BuildContext context) async {
     debugPrint('🔄 [EnduranceSave] No button pressed - discarding session');
+    
+    // Clean up real-time rep breakdown data for discarded session
+    try {
+      final trainingState = ref.read(trainingModeControllerProvider);
+      final currentSession = trainingState.unsavedSession ?? trainingState.currentSession;
+      
+      if (currentSession?.sessionId != null) {
+        debugPrint('🧹 [EnduranceSave] Cleaning up real-time rep breakdown data for discarded session');
+        final realTimeService = ref.read(realTimeRepBreakdownServiceProvider);
+        await realTimeService.cleanupSessionBreakdowns(currentSession!.sessionId);
+        debugPrint('✅ [EnduranceSave] Real-time rep breakdown cleanup completed');
+      }
+    } catch (e) {
+      debugPrint('❌ [EnduranceSave] Error cleaning up real-time rep breakdown data: $e');
+      // Don't block the discard flow for cleanup errors
+    }
     
     // Stop training mode
     try {

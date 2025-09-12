@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'endurance_session_entity.freezed.dart';
@@ -10,6 +9,9 @@ class EnduranceSessionEntity with _$EnduranceSessionEntity {
   const factory EnduranceSessionEntity({
     required String id,
     @JsonKey(name: 'user_id') required String userId,
+    
+    // Training start timestamp ID (links to endurance_breakdown.endurance_session_id)
+    @JsonKey(name: 'timestamp_id') String? timestampId,
     
     // Session rating and notes (similar to max pull sessions)
     @JsonKey(name: 'session_rating') String? sessionRating,
@@ -31,9 +33,6 @@ class EnduranceSessionEntity with _$EnduranceSessionEntity {
     @JsonKey(name: 'device_snapshot') required Map<String, dynamic> deviceSnapshot,
     @JsonKey(name: 'user_profile_snapshot') required Map<String, dynamic> userProfileSnapshot,
     @JsonKey(name: 'max_pull_snapshot') required Map<String, dynamic> maxPullSnapshot,
-    
-    // Temporal data blob (compressed 60Hz force data for entire session)
-    @JsonKey(name: 'temporal_data_blob', includeFromJson: false, includeToJson: false) Uint8List? temporalDataBlob,
     
     // Timestamps
     @JsonKey(name: 'created_at') required DateTime createdAt,

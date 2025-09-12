@@ -228,7 +228,6 @@ class EnduranceSessionSaveService {
         deviceSnapshot: deviceSnapshot,
         userProfileSnapshot: userProfileSnapshot,
         maxPullSnapshot: maxPullSnapshot,
-        temporalDataBlob: temporalDataBlob,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );

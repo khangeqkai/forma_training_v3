@@ -94,6 +94,7 @@ Schema schema = const Schema(([
   ]),
   Table(enduranceSessionsTable, [
     Column.text('user_id'),
+    Column.text('timestamp_id'),  // Training start timestamp ID (links to endurance_breakdown.endurance_session_id)
     Column.text('session_rating'),  // Session rating (same as max pull sessions)
     Column.text('notes'),  // Session notes (same as max pull sessions)
     Column.integer('session_duration_seconds'),
@@ -107,7 +108,6 @@ Schema schema = const Schema(([
     Column.text('user_profile_snapshot'),  // JSONB stored as TEXT
     Column.text('max_pull_snapshot'),  // JSONB stored as TEXT
     Column.text('calculated_target_values'),  // JSONB stored as TEXT
-    Column.text('temporal_data_blob'),  // Base64 encoded binary data (BYTEA in Supabase)
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [

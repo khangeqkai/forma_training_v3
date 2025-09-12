@@ -19,6 +19,9 @@ mixin _$EnduranceSessionEntity {
   String get id => throw _privateConstructorUsedError;
   @JsonKey(name: 'user_id')
   String get userId =>
+      throw _privateConstructorUsedError; // Training start timestamp ID (links to endurance_breakdown.endurance_session_id)
+  @JsonKey(name: 'timestamp_id')
+  String? get timestampId =>
       throw _privateConstructorUsedError; // Session rating and notes (similar to max pull sessions)
   @JsonKey(name: 'session_rating')
   String? get sessionRating => throw _privateConstructorUsedError;
@@ -47,10 +50,6 @@ mixin _$EnduranceSessionEntity {
       throw _privateConstructorUsedError;
   @JsonKey(name: 'max_pull_snapshot')
   Map<String, dynamic> get maxPullSnapshot =>
-      throw _privateConstructorUsedError; // Temporal data blob (compressed 60Hz force data for entire session)
-  @JsonKey(
-      name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
-  Uint8List? get temporalDataBlob =>
       throw _privateConstructorUsedError; // Timestamps
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -73,6 +72,7 @@ abstract class $EnduranceSessionEntityCopyWith<$Res> {
   $Res call(
       {String id,
       @JsonKey(name: 'user_id') String userId,
+      @JsonKey(name: 'timestamp_id') String? timestampId,
       @JsonKey(name: 'session_rating') String? sessionRating,
       String? notes,
       @JsonKey(name: 'session_duration_seconds') int sessionDurationSeconds,
@@ -86,11 +86,6 @@ abstract class $EnduranceSessionEntityCopyWith<$Res> {
       @JsonKey(name: 'user_profile_snapshot')
       Map<String, dynamic> userProfileSnapshot,
       @JsonKey(name: 'max_pull_snapshot') Map<String, dynamic> maxPullSnapshot,
-      @JsonKey(
-          name: 'temporal_data_blob',
-          includeFromJson: false,
-          includeToJson: false)
-      Uint8List? temporalDataBlob,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -113,6 +108,7 @@ class _$EnduranceSessionEntityCopyWithImpl<$Res,
   $Res call({
     Object? id = null,
     Object? userId = null,
+    Object? timestampId = freezed,
     Object? sessionRating = freezed,
     Object? notes = freezed,
     Object? sessionDurationSeconds = null,
@@ -124,7 +120,6 @@ class _$EnduranceSessionEntityCopyWithImpl<$Res,
     Object? deviceSnapshot = null,
     Object? userProfileSnapshot = null,
     Object? maxPullSnapshot = null,
-    Object? temporalDataBlob = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -137,6 +132,10 @@ class _$EnduranceSessionEntityCopyWithImpl<$Res,
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
+      timestampId: freezed == timestampId
+          ? _value.timestampId
+          : timestampId // ignore: cast_nullable_to_non_nullable
+              as String?,
       sessionRating: freezed == sessionRating
           ? _value.sessionRating
           : sessionRating // ignore: cast_nullable_to_non_nullable
@@ -181,10 +180,6 @@ class _$EnduranceSessionEntityCopyWithImpl<$Res,
           ? _value.maxPullSnapshot
           : maxPullSnapshot // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>,
-      temporalDataBlob: freezed == temporalDataBlob
-          ? _value.temporalDataBlob
-          : temporalDataBlob // ignore: cast_nullable_to_non_nullable
-              as Uint8List?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -209,6 +204,7 @@ abstract class _$$EnduranceSessionEntityImplCopyWith<$Res>
   $Res call(
       {String id,
       @JsonKey(name: 'user_id') String userId,
+      @JsonKey(name: 'timestamp_id') String? timestampId,
       @JsonKey(name: 'session_rating') String? sessionRating,
       String? notes,
       @JsonKey(name: 'session_duration_seconds') int sessionDurationSeconds,
@@ -222,11 +218,6 @@ abstract class _$$EnduranceSessionEntityImplCopyWith<$Res>
       @JsonKey(name: 'user_profile_snapshot')
       Map<String, dynamic> userProfileSnapshot,
       @JsonKey(name: 'max_pull_snapshot') Map<String, dynamic> maxPullSnapshot,
-      @JsonKey(
-          name: 'temporal_data_blob',
-          includeFromJson: false,
-          includeToJson: false)
-      Uint8List? temporalDataBlob,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -248,6 +239,7 @@ class __$$EnduranceSessionEntityImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? userId = null,
+    Object? timestampId = freezed,
     Object? sessionRating = freezed,
     Object? notes = freezed,
     Object? sessionDurationSeconds = null,
@@ -259,7 +251,6 @@ class __$$EnduranceSessionEntityImplCopyWithImpl<$Res>
     Object? deviceSnapshot = null,
     Object? userProfileSnapshot = null,
     Object? maxPullSnapshot = null,
-    Object? temporalDataBlob = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -272,6 +263,10 @@ class __$$EnduranceSessionEntityImplCopyWithImpl<$Res>
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
+      timestampId: freezed == timestampId
+          ? _value.timestampId
+          : timestampId // ignore: cast_nullable_to_non_nullable
+              as String?,
       sessionRating: freezed == sessionRating
           ? _value.sessionRating
           : sessionRating // ignore: cast_nullable_to_non_nullable
@@ -316,10 +311,6 @@ class __$$EnduranceSessionEntityImplCopyWithImpl<$Res>
           ? _value._maxPullSnapshot
           : maxPullSnapshot // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>,
-      temporalDataBlob: freezed == temporalDataBlob
-          ? _value.temporalDataBlob
-          : temporalDataBlob // ignore: cast_nullable_to_non_nullable
-              as Uint8List?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -338,6 +329,7 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
   const _$EnduranceSessionEntityImpl(
       {required this.id,
       @JsonKey(name: 'user_id') required this.userId,
+      @JsonKey(name: 'timestamp_id') this.timestampId,
       @JsonKey(name: 'session_rating') this.sessionRating,
       this.notes,
       @JsonKey(name: 'session_duration_seconds')
@@ -356,11 +348,6 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
       required final Map<String, dynamic> userProfileSnapshot,
       @JsonKey(name: 'max_pull_snapshot')
       required final Map<String, dynamic> maxPullSnapshot,
-      @JsonKey(
-          name: 'temporal_data_blob',
-          includeFromJson: false,
-          includeToJson: false)
-      this.temporalDataBlob,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt})
       : _perRepJson = perRepJson,
@@ -374,6 +361,10 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
   @override
   @JsonKey(name: 'user_id')
   final String userId;
+// Training start timestamp ID (links to endurance_breakdown.endurance_session_id)
+  @override
+  @JsonKey(name: 'timestamp_id')
+  final String? timestampId;
 // Session rating and notes (similar to max pull sessions)
   @override
   @JsonKey(name: 'session_rating')
@@ -445,11 +436,6 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
     return EqualUnmodifiableMapView(_maxPullSnapshot);
   }
 
-// Temporal data blob (compressed 60Hz force data for entire session)
-  @override
-  @JsonKey(
-      name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
-  final Uint8List? temporalDataBlob;
 // Timestamps
   @override
   @JsonKey(name: 'created_at')
@@ -460,7 +446,7 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
 
   @override
   String toString() {
-    return 'EnduranceSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, notes: $notes, sessionDurationSeconds: $sessionDurationSeconds, totalWorkTimeSeconds: $totalWorkTimeSeconds, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, perRepJson: $perRepJson, enduranceProfileSnapshot: $enduranceProfileSnapshot, deviceSnapshot: $deviceSnapshot, userProfileSnapshot: $userProfileSnapshot, maxPullSnapshot: $maxPullSnapshot, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'EnduranceSessionEntity(id: $id, userId: $userId, timestampId: $timestampId, sessionRating: $sessionRating, notes: $notes, sessionDurationSeconds: $sessionDurationSeconds, totalWorkTimeSeconds: $totalWorkTimeSeconds, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, perRepJson: $perRepJson, enduranceProfileSnapshot: $enduranceProfileSnapshot, deviceSnapshot: $deviceSnapshot, userProfileSnapshot: $userProfileSnapshot, maxPullSnapshot: $maxPullSnapshot, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -470,6 +456,8 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
             other is _$EnduranceSessionEntityImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.userId, userId) || other.userId == userId) &&
+            (identical(other.timestampId, timestampId) ||
+                other.timestampId == timestampId) &&
             (identical(other.sessionRating, sessionRating) ||
                 other.sessionRating == sessionRating) &&
             (identical(other.notes, notes) || other.notes == notes) &&
@@ -491,8 +479,6 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
                 .equals(other._userProfileSnapshot, _userProfileSnapshot) &&
             const DeepCollectionEquality()
                 .equals(other._maxPullSnapshot, _maxPullSnapshot) &&
-            const DeepCollectionEquality()
-                .equals(other.temporalDataBlob, temporalDataBlob) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -504,6 +490,7 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
       runtimeType,
       id,
       userId,
+      timestampId,
       sessionRating,
       notes,
       sessionDurationSeconds,
@@ -515,7 +502,6 @@ class _$EnduranceSessionEntityImpl implements _EnduranceSessionEntity {
       const DeepCollectionEquality().hash(_deviceSnapshot),
       const DeepCollectionEquality().hash(_userProfileSnapshot),
       const DeepCollectionEquality().hash(_maxPullSnapshot),
-      const DeepCollectionEquality().hash(temporalDataBlob),
       createdAt,
       updatedAt);
 
@@ -533,6 +519,7 @@ abstract class _EnduranceSessionEntity implements EnduranceSessionEntity {
   const factory _EnduranceSessionEntity(
       {required final String id,
       @JsonKey(name: 'user_id') required final String userId,
+      @JsonKey(name: 'timestamp_id') final String? timestampId,
       @JsonKey(name: 'session_rating') final String? sessionRating,
       final String? notes,
       @JsonKey(name: 'session_duration_seconds')
@@ -552,11 +539,6 @@ abstract class _EnduranceSessionEntity implements EnduranceSessionEntity {
       required final Map<String, dynamic> userProfileSnapshot,
       @JsonKey(name: 'max_pull_snapshot')
       required final Map<String, dynamic> maxPullSnapshot,
-      @JsonKey(
-          name: 'temporal_data_blob',
-          includeFromJson: false,
-          includeToJson: false)
-      final Uint8List? temporalDataBlob,
       @JsonKey(name: 'created_at') required final DateTime createdAt,
       @JsonKey(name: 'updated_at')
       required final DateTime updatedAt}) = _$EnduranceSessionEntityImpl;
@@ -565,7 +547,12 @@ abstract class _EnduranceSessionEntity implements EnduranceSessionEntity {
   String get id;
   @override
   @JsonKey(name: 'user_id')
-  String get userId; // Session rating and notes (similar to max pull sessions)
+  String
+      get userId; // Training start timestamp ID (links to endurance_breakdown.endurance_session_id)
+  @override
+  @JsonKey(name: 'timestamp_id')
+  String?
+      get timestampId; // Session rating and notes (similar to max pull sessions)
   @override
   @JsonKey(name: 'session_rating')
   String? get sessionRating;
@@ -599,12 +586,7 @@ abstract class _EnduranceSessionEntity implements EnduranceSessionEntity {
   Map<String, dynamic> get userProfileSnapshot;
   @override
   @JsonKey(name: 'max_pull_snapshot')
-  Map<String, dynamic>
-      get maxPullSnapshot; // Temporal data blob (compressed 60Hz force data for entire session)
-  @override
-  @JsonKey(
-      name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
-  Uint8List? get temporalDataBlob; // Timestamps
+  Map<String, dynamic> get maxPullSnapshot; // Timestamps
   @override
   @JsonKey(name: 'created_at')
   DateTime get createdAt;

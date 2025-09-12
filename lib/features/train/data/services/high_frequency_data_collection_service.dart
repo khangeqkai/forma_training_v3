@@ -1,9 +1,43 @@
+import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../domain/entities/training_event_entity.dart';
 import '../../domain/services/rle_delta_compression_service.dart';
 import 'endurance_dual_stream_compression_service.dart';
 import 'optimized_endurance_compression_service.dart';
+
+/// Simple rep data tracker for endurance training
+class RepData {
+  final List<double> forceData = [];
+  double maxForce = 0.0;
+  bool isInPullPhase = false;
+  
+  void addForceValue(double force) {
+    if (isInPullPhase) {
+      // Filter values <5kg to 0 for optimal compression (matches compression algorithm)
+      final filteredForce = force < 5.0 ? 0.0 : force;
+      forceData.add(filteredForce);
+      // Track max from original force (not filtered) for meaningful data check
+      maxForce = math.max(maxForce, force);
+    }
+  }
+  
+  void startPullPhase() {
+    isInPullPhase = true;
+  }
+  
+  void endPullPhase() {
+    isInPullPhase = false;
+  }
+  
+  void reset() {
+    forceData.clear();
+    maxForce = 0.0;
+    isInPullPhase = false;
+  }
+  
+  bool get hasMeaningfulData => maxForce >= 5.0;
+}
 
 /// Enhanced high-frequency data collection service with event-based compression
 /// Implements the comprehensive event-based dual-stream compression algorithm
@@ -25,6 +59,7 @@ class HighFrequencyDataCollectionService {
   
   // Endurance training state tracking
   String _endurancePhase = 'rest'; // 'pull', 'down', 'rest'
+  final RepData _currentRepData = RepData(); // Track current rep data
   
   // Max pull mode state tracking
   bool _isCurrentlyPulling = false;
@@ -146,7 +181,10 @@ class HighFrequencyDataCollectionService {
         // DOWN phase: Part of pull phase until user releases below 5kg
         // Both phases record actual force readings
         effectiveForce = force;
-        break;
+        
+        // ✅ NEW: Collect rep data during pull phases for simplified breakdown
+        _currentRepData.addForceValue(force);
+              break;
       case 'rest':
       default:
         // REST periods (RH/LH IN X, REST X) and all other states: treat as 0kg
@@ -228,6 +266,97 @@ class HighFrequencyDataCollectionService {
   
   void addEnduranceSetRestSkip({DateTime? timestamp}) {
     addEnduranceEvent(eventId: 17, timestamp: timestamp); // ENDURANCE_SET_REST_SKIP
+  }
+  
+  /// Extract force data for a specific rep time range using event-based sample indexing
+  List<(double, HandSelection)> getRepForceData(DateTime repStartTime, DateTime repEndTime) {
+    if (!_isInitialized || _forceData.isEmpty) {
+      debugPrint('📦 [HFDataService] No force data available for rep extraction');
+      return [];
+    }
+    
+    // Find the ENDURANCE_REP_START event closest to repStartTime
+    TrainingEventEntity? repStartEvent;
+    for (final event in _events) {
+      if (event.eventId == 12 && // ENDURANCE_REP_START
+          event.timestamp.isAfter(repStartTime.subtract(const Duration(milliseconds: 100))) &&
+          event.timestamp.isBefore(repStartTime.add(const Duration(milliseconds: 100)))) {
+        repStartEvent = event;
+        break;
+      }
+    }
+    
+    if (repStartEvent == null) {
+      debugPrint('⚠️ [HFDataService] No matching ENDURANCE_REP_START event found for timestamp $repStartTime');
+      return [];
+    }
+    
+    // Find the next ENDURANCE_REP_START event to determine rep end sample index
+    TrainingEventEntity? nextRepStartEvent;
+    for (final event in _events) {
+      if (event.eventId == 12 && // ENDURANCE_REP_START
+          event.sampleIndex > repStartEvent.sampleIndex) {
+        nextRepStartEvent = event;
+        break;
+      }
+    }
+    
+    final startSampleIndex = repStartEvent.sampleIndex;
+    final endSampleIndex = nextRepStartEvent?.sampleIndex ?? _forceData.length;
+    
+    // Extract force data between sample indices
+    if (startSampleIndex >= _forceData.length || startSampleIndex < 0) {
+      debugPrint('⚠️ [HFDataService] Invalid start sample index: $startSampleIndex (total samples: ${_forceData.length})');
+      return [];
+    }
+    
+    final actualEndIndex = endSampleIndex.clamp(startSampleIndex, _forceData.length);
+    final repForceData = _forceData.sublist(startSampleIndex, actualEndIndex);
+    
+    debugPrint('📊 [HFDataService] Extracted ${repForceData.length} force samples for rep (samples $startSampleIndex → $actualEndIndex)');
+    return repForceData;
+  }
+  
+  /// Extract events for a specific rep time range
+  List<TrainingEventEntity> getRepEvents(DateTime repStartTime, DateTime repEndTime) {
+    if (!_isInitialized || _events.isEmpty) {
+      debugPrint('📦 [HFDataService] No events available for rep extraction');
+      return [];
+    }
+    
+    // Find events within the rep time range
+    final repEvents = _events.where((event) => 
+      event.timestamp.isAfter(repStartTime) && 
+      event.timestamp.isBefore(repEndTime)
+    ).toList();
+    
+    debugPrint('📊 [HFDataService] Extracted ${repEvents.length} events for rep (${repStartTime.millisecondsSinceEpoch} → ${repEndTime.millisecondsSinceEpoch})');
+    return repEvents;
+  }
+
+  /// Find the most recent ENDURANCE_REP_START event timestamp
+  DateTime? getMostRecentRepStartTime() {
+    if (!_isInitialized || _events.isEmpty) {
+      debugPrint('📦 [HFDataService] No events available for rep start lookup');
+      return null;
+    }
+    
+    // Find the most recent ENDURANCE_REP_START event (eventId: 12)
+    TrainingEventEntity? mostRecentRepStart;
+    for (final event in _events.reversed) {
+      if (event.eventId == 12) { // ENDURANCE_REP_START
+        mostRecentRepStart = event;
+        break;
+      }
+    }
+    
+    if (mostRecentRepStart != null) {
+      debugPrint('📊 [HFDataService] Found most recent rep start at ${mostRecentRepStart.timestamp} (sample ${mostRecentRepStart.sampleIndex})');
+      return mostRecentRepStart.timestamp;
+    } else {
+      debugPrint('📦 [HFDataService] No ENDURANCE_REP_START events found');
+      return null;
+    }
   }
   
   /// Update endurance training phase for proper force data handling
@@ -552,5 +681,32 @@ class HighFrequencyDataCollectionService {
     };
   }
   
+  // === NEW: Simplified Rep Breakdown Methods ===
+  
+  /// Start pull phase for current rep
+  void startRepPullPhase() {
+    if (!_isInitialized || _trainingMode != 'endurance') return;
+    _currentRepData.startPullPhase();
+    debugPrint('🎯 [HFDataService] Started pull phase for current rep');
+  }
+  
+  /// End pull phase for current rep
+  void endRepPullPhase() {
+    if (!_isInitialized || _trainingMode != 'endurance') return;
+    _currentRepData.endPullPhase();
+    debugPrint('🎯 [HFDataService] Ended pull phase for current rep - max force: ${_currentRepData.maxForce.toStringAsFixed(1)}kg');
+  }
+  
+  /// Get current rep data for breakdown saving
+  RepData getCurrentRepData() {
+    return _currentRepData;
+  }
+  
+  /// Reset current rep data for next rep
+  void resetCurrentRepData() {
+    if (!_isInitialized || _trainingMode != 'endurance') return;
+    debugPrint('🔄 [HFDataService] Resetting rep data (was: ${_currentRepData.forceData.length} samples, ${_currentRepData.maxForce.toStringAsFixed(1)}kg max)');
+    _currentRepData.reset();
+  }
   
 }
