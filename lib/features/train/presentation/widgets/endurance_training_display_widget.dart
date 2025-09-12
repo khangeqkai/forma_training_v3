@@ -331,20 +331,51 @@ class _EnduranceTrainingDisplayWidgetState
       }
     });
     
-    setState(() {
-      _isInRestPhase = false;
-      _remainingRestTime = 0;
-      _currentRestType = RestType.none;
-      _shouldShowInitialPull = true; // Ready for the actual rep
-      _repStartTriggered = false; // Reset to allow next REP_START event
-    });
+    final currentValue = widget.currentValue ?? 0.0;
     
-    Future(() {
-      if (mounted) {
-        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
-        // No rep progression needed - just end the rest and show PULL
-      }
-    });
+    // Apply same logic as _stopRestTimer() - check if user is pulling when skip happens
+    if (currentValue > 5.0) {
+      // User is pulling during skip - show DOWN with gradient background (same as timer expire)
+      setState(() {
+        _isInRestPhase = false;
+        _remainingRestTime = 0;
+        _currentRestType = RestType.none;
+        _isInHoldPhase = false;
+        _isShowingDown = true; // Show DOWN state
+        _isPostRestDown = true; // Mark as post-rest DOWN
+        _remainingHoldTime = 0;
+        _shouldShowInitialPull = false; // Don't show PULL since showing DOWN
+        // DON'T reset _repStartTriggered here - we're continuing current rep, not starting new one
+      });
+      
+      // NOTE: Don't update endurance phase yet - we're showing DOWN but waiting for user to release <5kg
+      // Data collection will start when user releases and transitions to actual next rep (same as timer expiry)
+      
+      // Show appropriate gradient for DOWN state based on context
+      Future(() {
+        if (mounted) {
+          ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+          // Show success gradient (green) for DOWN after rest between reps
+          ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
+        }
+      });
+    } else {
+      // User is not pulling - show normal PULL state (original behavior)
+      setState(() {
+        _isInRestPhase = false;
+        _remainingRestTime = 0;
+        _currentRestType = RestType.none;
+        _shouldShowInitialPull = true; // Ready for the actual rep
+        _repStartTriggered = false; // Reset to allow next REP_START event
+      });
+      
+      Future(() {
+        if (mounted) {
+          ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+          // No rep progression needed - just end the rest and show PULL
+        }
+      });
+    }
   }
 
   /// Skip current rep during active training
