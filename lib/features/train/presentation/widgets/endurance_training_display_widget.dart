@@ -314,6 +314,13 @@ class _EnduranceTrainingDisplayWidgetState
       _repStartTriggered = false; // Reset to allow next REP_START event
     });
     
+    // SHOW CHART: Rest skipped, re-enable chart visibility
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
+      }
+    });
+    
     Future(() {
       if (mounted) {
         ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
