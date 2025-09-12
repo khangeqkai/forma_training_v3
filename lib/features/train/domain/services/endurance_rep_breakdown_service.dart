@@ -43,20 +43,39 @@ class EnduranceRepBreakdownService {
     
     // Step 3: Process each rep chunk
     List<EnduranceRepBreakdownEntityMinimal> breakdownEntities = [];
+    int skippedEmptyReps = 0;
     
     for (int i = 0; i < repBoundaries.length; i++) {
       final boundary = repBoundaries[i];
       final metadata = i < repMetadata.length ? repMetadata[i] : null;
       
+      // Use hand from metadata if available, otherwise keep boundary's default
+      final repHand = metadata?.hand ?? boundary.hand;
+      
       debugPrint('🔄 [RepBreakdown] Processing rep ${i + 1}/${repBoundaries.length}');
       debugPrint('  - Sample range: ${boundary.startSampleIndex} → ${boundary.endSampleIndex}');
       debugPrint('  - Ending type: ${boundary.endingType}');
+      debugPrint('  - Hand: ${repHand.name}');
       
       // Extract force data for this rep
+      // Note: sublist end index is exclusive, so we add 1, but clamp to list length
       final repForceData = forceData.sublist(
         boundary.startSampleIndex,
-        boundary.endSampleIndex + 1,
+        (boundary.endSampleIndex + 1).clamp(boundary.startSampleIndex, forceData.length),
       );
+      
+      // Check if this rep has any meaningful force data (above 5kg threshold)
+      final hasMeaningfulForce = repForceData.any((sample) => sample.$1 >= 5.0);
+      
+      if (!hasMeaningfulForce) {
+        // Get max force for debugging
+        final maxForce = repForceData.isNotEmpty 
+            ? repForceData.map((s) => s.$1).reduce((a, b) => a > b ? a : b)
+            : 0.0;
+        debugPrint('⚠️ [RepBreakdown] Rep ${i + 1} has no meaningful force (max: ${maxForce.toStringAsFixed(1)}kg < 5kg) - skipping save');
+        skippedEmptyReps++;
+        continue; // Skip this rep, don't save it to database
+      }
       
       // Extract events for this rep  
       final originalRepEvents = events.where((event) =>
@@ -91,7 +110,7 @@ class EnduranceRepBreakdownService {
           id: const Uuid().v4(), // Generate clean UUID (no business logic)
           userId: userId,
           enduranceSessionId: sessionId, // Clean foreign key reference
-          hand: boundary.hand,
+          hand: repHand, // Use hand from metadata (which comes from perRepData)
           setNumber: metadata?.setNumber ?? 1,
           repInSetNumber: metadata?.repInSetNumber ?? (i + 1),
           compressedTemporalData: compressedData, // All other data stored here
@@ -107,7 +126,12 @@ class EnduranceRepBreakdownService {
       }
     }
     
-    debugPrint('🎯 [RepBreakdown] Breakdown complete: ${breakdownEntities.length} reps processed');
+    debugPrint('🎯 [RepBreakdown] Breakdown complete: ${breakdownEntities.length} reps saved, $skippedEmptyReps empty reps skipped');
+    
+    if (skippedEmptyReps > 0) {
+      debugPrint('📊 [RepBreakdown] Filtered out $skippedEmptyReps reps with no meaningful force data (< 5kg)');
+    }
+    
     return breakdownEntities;
   }
   
@@ -179,8 +203,7 @@ class EnduranceRepBreakdownService {
       boundaries.add(finalRep);
     }
     
-    // Determine hand for each rep from force data patterns
-    boundaries = _determineRepHands(boundaries);
+    // Note: Hand will be extracted from perRepData metadata, not determined from force patterns
     
     return boundaries;
   }
@@ -193,9 +216,18 @@ class EnduranceRepBreakdownService {
       final reps = (perRepData['reps'] as List<dynamic>).cast<Map<String, dynamic>>();
       
       for (final rep in reps) {
+        // Extract hand from perRepData (stored as 'left' or 'right' string)
+        final handString = rep['hand'] as String?;
+        final hand = handString == 'left' 
+            ? HandSelection.left 
+            : handString == 'right' 
+                ? HandSelection.right 
+                : HandSelection.none;
+        
         metadata.add(RepMetadata(
           setNumber: rep['set_number'] ?? 1,
           repInSetNumber: rep['rep_number'] ?? 1,
+          hand: hand,
           startTime: DateTime.tryParse(rep['start_time'] ?? ''),
           endTime: DateTime.tryParse(rep['end_time'] ?? ''),
           workTimeMs: ((rep['work_time_seconds'] ?? 0.0) * 1000).round(),
@@ -220,15 +252,6 @@ class EnduranceRepBreakdownService {
       debugPrint('❌ [RepBreakdown] Compression failed: $e');
       return null;
     }
-  }
-  
-  /// Determine hand selection for each rep based on force patterns
-  static List<RepBoundary> _determineRepHands(List<RepBoundary> boundaries) {
-    // This would analyze force patterns or use hand switch events
-    // For now, return as-is with placeholder logic
-    return boundaries.map((boundary) => boundary.copyWith(
-      hand: HandSelection.left, // Placeholder - implement pattern analysis
-    )).toList();
   }
   
   /// Calculate duration between timestamps
@@ -284,6 +307,7 @@ class RepBoundary {
 class RepMetadata {
   final int setNumber;
   final int repInSetNumber;
+  final HandSelection hand;
   final DateTime? startTime;
   final DateTime? endTime;
   final int? workTimeMs;
@@ -291,6 +315,7 @@ class RepMetadata {
   const RepMetadata({
     required this.setNumber,
     required this.repInSetNumber,
+    required this.hand,
     required this.startTime,
     required this.endTime,
     required this.workTimeMs,
