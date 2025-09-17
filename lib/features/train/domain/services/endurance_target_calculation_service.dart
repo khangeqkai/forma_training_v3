@@ -91,7 +91,7 @@ class EnduranceTargetCalculationService {
     }
   }
   
-  /// Calculate target zone boundaries (±10% from target)
+  /// Calculate target zone boundaries (minimum threshold is target - 10%, no upper limit)
   EnduranceTargetZone? calculateTargetZone({
     required EnduranceProfileEntity profile,
     required int currentSet,

@@ -65,7 +65,7 @@ class EnduranceTargetZoneService {
       return false;
     }
     
-    // Check if current value is within target zone bounds
-    return currentValue >= targetZone.lowerBound && currentValue <= targetZone.upperBound;
+    // Check if current value is above minimum threshold (no upper limit)
+    return currentValue >= targetZone.lowerBound;
   }
 }

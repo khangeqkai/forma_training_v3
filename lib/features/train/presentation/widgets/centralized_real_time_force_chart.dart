@@ -449,8 +449,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     final clampedUpperBound = targetZone.upperBound.clamp(scale.minY, scale.maxY);
     final clampedLowerBound = targetZone.lowerBound.clamp(scale.minY, scale.maxY);
     
-    // Determine if current value is within target zone
-    final isInTargetZone = currentValue >= targetZone.lowerBound && currentValue <= targetZone.upperBound;
+    // Determine if current value is above minimum threshold (no upper limit)
+    final isInTargetZone = currentValue >= targetZone.lowerBound;
     
     // Check if we're in special gradient states
     final showSuccessGradient = ref.watch(successGradientNotifierProvider);
@@ -475,7 +475,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     }
     
     return [
-      // Create target zone background - draw line at upper bound and fill down to lower bound
+      // Create target zone background - visual reference showing target range
       if (clampedLowerBound > scale.minY && clampedUpperBound < scale.maxY)
         LineChartBarData(
           spots: [
@@ -493,8 +493,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             applyCutOffY: true,
           ),
         ),
-      
-      // Upper bound line (target + 10%) - solid white line
+
+      // Upper bound line (target + 10%) - visual reference only
       if (clampedUpperBound > scale.minY && clampedUpperBound < scale.maxY)
         LineChartBarData(
           spots: [
@@ -507,7 +507,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
           dotData: const FlDotData(show: false),
           // No dashArray = solid line
         ),
-      // Lower bound line (target - 10%) - solid white line
+      // Minimum threshold line (lower bound) - active training boundary
       if (clampedLowerBound > scale.minY && clampedLowerBound < scale.maxY)
         LineChartBarData(
           spots: [
