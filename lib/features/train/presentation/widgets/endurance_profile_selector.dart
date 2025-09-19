@@ -8,6 +8,7 @@ import 'endurance_profile_card.dart';
 class EnduranceProfileSelector extends ConsumerWidget {
   final VoidCallback? onEdit;
   final Function(EnduranceProfileEntity)? onTap;
+  final Function(EnduranceProfileEntity)? onCopy;
   final Function(EnduranceProfileEntity)? onDelete;
   final Function(int oldIndex, int newIndex)? onReorder;
 
@@ -15,6 +16,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
     super.key,
     this.onEdit,
     this.onTap,
+    this.onCopy,
     this.onDelete,
     this.onReorder,
   });
@@ -35,6 +37,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
         profile: EnduranceProfileEntity.defaultProfile,
         onTap: () => onTap?.call(EnduranceProfileEntity.defaultProfile),
         onEdit: onEdit,
+        onCopy: () => onCopy?.call(EnduranceProfileEntity.defaultProfile),
         onDelete: null, // Default profile cannot be deleted
       );
     }
@@ -61,6 +64,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
               profile: profile,
               onTap: () => onTap?.call(profile),
               onEdit: onEdit,
+              onCopy: () => onCopy?.call(profile),
               onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
             ),
           );
@@ -78,6 +82,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
               profile: profile,
               onTap: () => onTap?.call(profile),
               onEdit: onEdit,
+              onCopy: () => onCopy?.call(profile),
               onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
             ),
           );

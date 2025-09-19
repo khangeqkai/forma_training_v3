@@ -13,6 +13,7 @@ class EnduranceProfileCard extends ConsumerStatefulWidget {
   final EnduranceProfileEntity profile;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
+  final VoidCallback? onCopy;
   final VoidCallback? onDelete;
 
   const EnduranceProfileCard({
@@ -20,6 +21,7 @@ class EnduranceProfileCard extends ConsumerStatefulWidget {
     required this.profile,
     this.onTap,
     this.onEdit,
+    this.onCopy,
     this.onDelete,
   });
 
@@ -155,13 +157,13 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
             ],
           ),
         ),
-        // Show edit and delete buttons for non-default profiles
-        if (!widget.profile.isDefault && (widget.onEdit != null || widget.onDelete != null)) ...[
+        // Show edit and delete buttons for non-default profiles, copy button for all profiles
+        if (widget.onCopy != null || (!widget.profile.isDefault && (widget.onEdit != null || widget.onDelete != null))) ...[
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Row(
             children: [
-              // Edit button
-              if (widget.onEdit != null) ...[
+              // Edit button (only for non-default profiles)
+              if (widget.onEdit != null && !widget.profile.isDefault) ...[
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -190,7 +192,39 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                   ),
                 ),
               ],
-              
+
+              // Copy button
+              if (widget.onCopy != null) ...[
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      widget.onCopy?.call();
+                    },
+                    onTapDown: (_) {}, // Prevent event bubbling
+                    borderRadius: BorderRadius.circular(
+                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                    ),
+                    child: Container(
+                      width: ResponsiveUtils.responsiveIconSize(context, 56),
+                      height: ResponsiveUtils.responsiveIconSize(context, 56),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.content_copy,
+                        color: Theme.of(context).colorScheme.primary,
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+
               // Delete button
               if (widget.onDelete != null) ...[
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
