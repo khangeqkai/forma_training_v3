@@ -6,6 +6,7 @@ import '../../data/datasources/endurance_profile_remote_datasource.dart';
 import '../../data/repositories/endurance_profile_repository_impl.dart';
 import '../../domain/repositories/endurance_profile_repository.dart';
 import '../../domain/usecases/create_endurance_profile_usecase.dart';
+import '../../domain/usecases/copy_endurance_profile_usecase.dart';
 import '../../domain/usecases/delete_endurance_profile_usecase.dart';
 import '../../domain/usecases/get_endurance_profiles_usecase.dart';
 import '../../domain/usecases/update_endurance_profile_usecase.dart';
@@ -44,6 +45,14 @@ EnduranceProfileRepository enduranceProfileRepository(
 CreateEnduranceProfileUsecase createEnduranceProfileUsecase(
     Ref ref) {
   return CreateEnduranceProfileUsecase(
+    ref.watch(enduranceProfileRepositoryProvider),
+  );
+}
+
+@riverpod
+CopyEnduranceProfileUsecase copyEnduranceProfileUsecase(
+    Ref ref) {
+  return CopyEnduranceProfileUsecase(
     ref.watch(enduranceProfileRepositoryProvider),
   );
 }

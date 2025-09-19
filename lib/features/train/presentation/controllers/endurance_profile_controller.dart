@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../../domain/services/endurance_profile_order_service.dart';
+import '../../domain/usecases/copy_endurance_profile_usecase.dart';
 import '../providers/endurance_profile_providers.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 
@@ -291,6 +292,50 @@ class EnduranceProfileController extends _$EnduranceProfileController {
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to update profile. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> copyProfile({
+    required String profileId,
+    required String newName,
+    required String userId,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+
+    try {
+      // Create usecase directly until build_runner generates the provider
+      final repository = ref.read(enduranceProfileRepositoryProvider);
+      final usecase = CopyEnduranceProfileUsecase(repository);
+      final result = await usecase(profileId, newName, userId);
+
+      return result.fold(
+        (failure) {
+          state = state.copyWith(
+            isLoading: false,
+            error: failure.message,
+          );
+          return false;
+        },
+        (copiedProfile) {
+          // Add to current list and select it
+          final updatedProfiles = List<EnduranceProfileEntity>.from(state.profiles);
+          updatedProfiles.add(copiedProfile);
+
+          state = state.copyWith(
+            isLoading: false,
+            profiles: updatedProfiles,
+            selectedProfile: copiedProfile,
+            error: null,
+          );
+          return true;
+        },
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Failed to copy profile. Please try again.',
       );
       return false;
     }
