@@ -14,6 +14,7 @@ import '../../domain/entities/endurance_profile_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
 import '../widgets/endurance_profile_selector.dart';
 import '../widgets/pre_training_tare_dialog.dart';
+import '../widgets/copy_profile_dialog.dart';
 import 'endurance_profile_edit_page.dart';
 import 'training_session_page.dart';
 import '../widgets/actionable_validation_dialog.dart';
@@ -109,6 +110,53 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _handleCopy(EnduranceProfileEntity profile) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => CopyProfileDialog(
+        originalProfileName: profile.name,
+      ),
+    );
+
+    if (result != null && result.trim().isNotEmpty) {
+      final authState = ref.read(authControllerProvider);
+      if (authState.user != null) {
+        final success = await ref.read(enduranceProfileControllerProvider.notifier)
+            .copyProfile(
+              profileId: profile.id,
+              newName: result.trim(),
+              userId: authState.user!.id,
+            );
+
+        if (success && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Profile "${result.trim()}" created',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.surface,
+            ),
+          );
+        } else if (mounted) {
+          // Show error message
+          final profileState = ref.read(enduranceProfileControllerProvider);
+          if (profileState.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  profileState.error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+                ),
+                backgroundColor: Theme.of(context).colorScheme.errorContainer,
+              ),
+            );
+          }
+        }
+      }
+    }
   }
 
   Future<void> _handleDelete(EnduranceProfileEntity profile) async {
@@ -435,11 +483,12 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
-                            profileState.isLoading 
+                            profileState.isLoading
                               ? const Center(child: CircularProgressIndicator())
                               : EnduranceProfileSelector(
                                   onTap: _handleStartTraining,
                                   onEdit: _handleEdit,
+                                  onCopy: _handleCopy,
                                   onDelete: _handleDelete,
                                   onReorder: _handleReorderProfiles,
                                 ),
