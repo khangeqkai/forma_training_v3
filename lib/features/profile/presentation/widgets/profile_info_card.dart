@@ -9,13 +9,11 @@ import 'profile_picture_widget.dart';
 class ProfileInfoCard extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
   final bool isMetricUnits;
-  final VoidCallback onEdit;
 
   const ProfileInfoCard({
     super.key,
     required this.profile,
     required this.isMetricUnits,
-    required this.onEdit,
   });
 
   @override
@@ -122,20 +120,6 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                       ],
                     ),
                   ],
-                ),
-              ),
-              // Edit button positioned at the bottom right
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: IconButton(
-                  onPressed: widget.onEdit,
-                  icon: Icon(
-                    Icons.edit_outlined,
-                    color: theme.colorScheme.primary.withValues(alpha: 0.8),
-                    size: ResponsiveUtils.responsiveIconSize(context, AppSpacing.profileEditIconSize),
-                  ),
-                  tooltip: 'Edit Profile',
                 ),
               ),
             ],

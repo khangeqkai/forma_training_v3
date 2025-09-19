@@ -7,7 +7,6 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_info_card.dart';
 import '../widgets/profile_menu_list_widget.dart';
-import 'profile_edit_page.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -106,7 +105,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ProfileInfoCard(
                   profile: profileState.profile!,
                   isMetricUnits: profileState.isMetricUnits,
-                  onEdit: () => _handleEditProfile(),
                 )
               else if (currentUser != null)
                 _buildNoProfileWidget()
@@ -195,9 +193,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               textAlign: TextAlign.center,
             ),
             AppSizedBox.heightMd,
-            ElevatedButton(
-              onPressed: _handleEditProfile,
-              child: const Text('Set Up Profile'),
+            Text(
+              'Profile setup is currently disabled',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.5),
+              ),
             ),
           ],
         ),
@@ -239,12 +242,4 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
-  void _handleEditProfile() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ProfileEditPage(),
-      ),
-    );
-  }
 }
