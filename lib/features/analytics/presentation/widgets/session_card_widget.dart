@@ -155,11 +155,11 @@ class SessionCardWidget extends ConsumerWidget {
                                 ],
                               ),
                             
-                            // Session rating and notes combined
-                            if (session.sessionRating.isNotEmpty || session.notes?.isNotEmpty == true) ...[ 
+                            // Session rating (difficulty)
+                            if (session.sessionRating.isNotEmpty) ...[
                               const SizedBox(height: 2),
                               Text(
-                                sessionDisplayService.buildRatingAndNotesText(session),
+                                sessionDisplayService.getSessionRatingDisplayName(session.sessionRating),
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -171,6 +171,27 @@ class SessionCardWidget extends ConsumerWidget {
                                               ResponsiveUtils.responsiveFontScale(
                                                   context),
                                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                                      height: 1.2,
+                                    ),
+                              ),
+                            ],
+
+                            // Session notes (below difficulty)
+                            if (session.notes?.isNotEmpty == true) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                session.notes!,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize:
+                                          (ResponsiveUtils.isSmallMobile(context)
+                                                  ? 10
+                                                  : 11) *
+                                              ResponsiveUtils.responsiveFontScale(
+                                                  context),
+                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                                       height: 1.2,
                                     ),
                                 maxLines: 2,
