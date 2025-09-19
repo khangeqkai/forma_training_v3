@@ -11,6 +11,7 @@ import '../providers/endurance_session_providers.dart';
 import '../services/endurance_animation_service.dart';
 import '../utils/endurance_display_utils.dart';
 import 'training_display_widget.dart';
+import '../../domain/services/training_sound_service.dart';
 import 'endurance_state_widgets.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
@@ -54,7 +55,8 @@ class _EnduranceTrainingDisplayWidgetState
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
   final _targetCalculationService = EnduranceTargetCalculationService();
-  
+  final _soundService = TrainingSoundService();
+
   bool _repStartTriggered = false; // Flag to ensure REP_START only triggers once
 
   @override
@@ -190,6 +192,7 @@ class _EnduranceTrainingDisplayWidgetState
   @override
   void dispose() {
     _animationService.dispose();
+    _soundService.dispose();
     super.dispose();
   }
   
@@ -607,6 +610,10 @@ class _EnduranceTrainingDisplayWidgetState
           setState(() {
             _remainingRestTime--;
           });
+          // Play sound on the last second (when timer reaches 1)
+          if (_remainingRestTime == 1 && _currentRestType == RestType.betweenSets) {
+            _soundService.playRestBetweenSetsCompleteSound();
+          }
         }
       },
     );
@@ -619,7 +626,7 @@ class _EnduranceTrainingDisplayWidgetState
         ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
       }
     });
-    
+
     final currentValue = widget.currentValue ?? 0.0;
     
     // Check if user is generating force after rest period ends
