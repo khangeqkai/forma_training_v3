@@ -261,14 +261,19 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
+    final currentSelectedHand = state.selectedHand; // Preserve current hand selection
+
     final result = _dataProcessorService.processTrainingData(
       data: data,
       state: state,
       ref: ref,
       onPerformAutomaticHandSwitch: _performAutomaticHandSwitch,
     );
-    
-    state = result.updatedState;
+
+    // Preserve hand selection if it was changed during processing
+    final finalSelectedHand = state.selectedHand != currentSelectedHand ? state.selectedHand : result.updatedState.selectedHand;
+
+    state = result.updatedState.copyWith(selectedHand: finalSelectedHand);
   }
 
 

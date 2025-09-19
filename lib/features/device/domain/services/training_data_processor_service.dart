@@ -49,13 +49,13 @@ class TrainingDataProcessorService {
     }
     
     // Check if we should ignore force data during endurance rest periods
-    final shouldIgnoreForceData = state.trainingType == 'endurance' && 
+    final shouldIgnoreForceData = state.trainingType == 'endurance' &&
         ref.read(enduranceCountdownVisibilityProvider);
-    
+
     final stateData = TrainingStateData(
       currentSession: updatedState.currentSession,
       isTrainingActive: updatedState.isTrainingActive,
-      lastGestureState: updatedState.lastGestureState,
+      lastGestureState: updatedState.currentGestureState, // Use currentGestureState as lastGestureState for edge detection
       selectedHand: updatedState.selectedHand,
       trainingType: updatedState.trainingType,
       recentGestureEvents: updatedState.recentGestureEvents,
@@ -66,7 +66,7 @@ class TrainingDataProcessorService {
       recentDataBuffer: updatedState.recentDataBuffer,
       ignoreForceData: shouldIgnoreForceData,
     );
-    
+
     final result = _stateManager.handleTrainingData(
       data: data,
       currentState: stateData,
@@ -82,7 +82,7 @@ class TrainingDataProcessorService {
       if (result.currentSession != null) {
         updatedState = updatedState.copyWith(
           currentSession: result.currentSession,
-          lastGestureState: result.currentSession!.currentGestureState,
+          lastGestureState: updatedState.currentGestureState, // Keep the previous currentGestureState as lastGestureState
           currentGestureState: result.currentSession!.currentGestureState,
           currentHallSensorState: result.currentHallSensorState,
           recentGestureEvents: result.recentGestureEvents,
