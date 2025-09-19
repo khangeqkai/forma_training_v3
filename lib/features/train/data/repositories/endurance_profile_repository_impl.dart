@@ -239,6 +239,51 @@ class EnduranceProfileRepositoryImpl implements EnduranceProfileRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, EnduranceProfileEntity>> copyEnduranceProfile(
+      String profileId, String newName, String userId) async {
+    try {
+      // First get the profile to copy
+      final profileResult = await getEnduranceProfile(profileId);
+
+      return profileResult.fold(
+        (failure) => Left(failure),
+        (originalProfile) {
+          if (originalProfile == null) {
+            return const Left(DatabaseFailure(
+              'Profile not found',
+              'profile_not_found',
+            ));
+          }
+
+          // Create new profile with new name, new ID, and isDefault: false
+          final newProfile = originalProfile.copyWith(
+            id: _generateUniqueId(),
+            name: newName,
+            isDefault: false,
+            userId: userId,
+          );
+
+          // Create the new profile
+          return createEnduranceProfile(newProfile, userId);
+        },
+      );
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return const Left(DatabaseFailure(
+        'Failed to copy profile. Please try again.',
+        'copy_profile_failed',
+      ));
+    }
+  }
+
+  String _generateUniqueId() {
+    // Generate a unique ID using timestamp
+    final now = DateTime.now();
+    return 'profile_${now.millisecondsSinceEpoch}_${now.microsecond}';
+  }
+
   /// Upsert endurance profile locally to avoid conflicts when syncing from remote
   Future<void> _upsertEnduranceProfileLocally(EnduranceProfileModel profile) async {
     try {

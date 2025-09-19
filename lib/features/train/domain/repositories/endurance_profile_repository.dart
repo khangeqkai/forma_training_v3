@@ -36,4 +36,8 @@ abstract class EnduranceProfileRepository {
   
   /// Checks if the user has customized their profile order
   Future<Either<Failure, bool>> hasCustomProfileOrder(String userId);
+
+  /// Creates a copy of an existing profile with a new name and ID
+  Future<Either<Failure, EnduranceProfileEntity>> copyEnduranceProfile(
+      String profileId, String newName, String userId);
 }
