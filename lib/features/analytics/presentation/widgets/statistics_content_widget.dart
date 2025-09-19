@@ -13,6 +13,7 @@ import '../../domain/models/temporal_force_data.dart';
 import '../../domain/entities/expected_strength_result_entity.dart';
 import '../providers/temporal_data_providers.dart';
 import 'hand_difference_bar_widget.dart';
+import 'session_notes_widget.dart';
 
 class StatisticsContentWidget extends ConsumerWidget {
   final MaxPullSessionEntity session;
@@ -88,6 +89,11 @@ class StatisticsContentWidget extends ConsumerWidget {
 
           // Hand Difference Bar - using max pull values
           HandDifferenceBarWidget(maxLeft: maxLeft, maxRight: maxRight),
+
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+
+          // Session Notes
+          SessionNotesWidget(session: session),
         ],
       ),
     );
@@ -142,6 +148,11 @@ class StatisticsContentWidget extends ConsumerWidget {
 
           // Hand Difference Bar
           HandDifferenceBarWidget(maxLeft: maxLeft, maxRight: maxRight),
+
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+
+          // Session Notes
+          SessionNotesWidget(session: session),
         ],
       ),
     );
