@@ -107,11 +107,6 @@ class TrainingTareService {
       debugPrint('🎯 [TrainingTareService] Initialized for taring - ready to receive force readings');
       return completedState;
     } catch (e) {
-      final errorState = state.copyWith(
-        isStarting: false,
-        isTrainingActive: false,
-        errorMessage: 'Failed to initialize for taring: $e',
-      );
       debugPrint('❌ [TrainingTareService] Failed to initialize for taring: $e');
       rethrow;
     }

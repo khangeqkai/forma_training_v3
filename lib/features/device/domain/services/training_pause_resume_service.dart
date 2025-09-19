@@ -283,7 +283,7 @@ class TrainingPauseResumeService {
       debugPrint('❌ [TrainingPauseResumeService] Failed to resume endurance training: $e');
       
       // Clear pause state on error so UI can decide what to do next
-      final errorState = state.copyWith(
+      state = state.copyWith(
         isBackgroundPaused: false,
         pausedDataIndex: null,
         backgroundTime: null,
@@ -301,7 +301,7 @@ class TrainingPauseResumeService {
         pausedAnimationState: null,
         errorMessage: 'Failed to resume endurance training: $e',
       );
-      
+
       rethrow; // Let caller handle the error
     }
   }
