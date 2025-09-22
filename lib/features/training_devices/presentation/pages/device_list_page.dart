@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/widgets/circular_icon_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
@@ -102,28 +102,10 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
               ],
             ),
           ),
-            // Back button positioned at bottom-left (matching StandardizedBackButton positioning)
-            Positioned(
-              left: MediaQuery.of(context).size.width < 360 ? AppSpacing.smMd : AppSpacing.md, // Match sideSpacing
-              bottom: MediaQuery.of(context).viewPadding.bottom + AppSpacing.sm + AppSpacing.smMd, // Match add button exactly
-              child: CircularIconButton(
-                icon: Icons.arrow_back,
-                onPressed: () => Navigator.of(context).maybePop(),
-                iconColor: Theme.of(context).colorScheme.onSurface,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-              ),
-            ),
-            
-            // Add Device button positioned at bottom-right (matching schedule button position)
-            Positioned(
-              right: MediaQuery.of(context).size.width < 360 ? AppSpacing.smMd : AppSpacing.md, // Match sideSpacing
-              bottom: MediaQuery.of(context).viewPadding.bottom + AppSpacing.sm + AppSpacing.smMd, // Match StandardizedBackButton exactly
-              child: CircularIconButton(
-                icon: Icons.add,
-                onPressed: _navigateToAddDevice,
-                iconColor: Theme.of(context).colorScheme.onSurface,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-              ),
+            // Unified bottom bar with back and add buttons
+            UnifiedBottomBar.backAndAdd(
+              onBack: () => Navigator.of(context).maybePop(),
+              onAdd: _navigateToAddDevice,
             ),
           ],
         ),

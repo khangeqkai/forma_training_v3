@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
-import '../../../../core/widgets/standardized_add_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -500,11 +499,9 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
                 ),
               ),
             ),
-            StandardizedBackButton(
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            StandardizedAddButton(
-              onPressed: profileState.isLoading ? null : _handleAddProfile,
+            UnifiedBottomBar.backAndAdd(
+              onBack: () => Navigator.of(context).pop(),
+              onAdd: profileState.isLoading ? () {} : _handleAddProfile,
             ),
           ],
         ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import '../widgets/statistics_content_widget.dart';
@@ -196,7 +196,7 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
                 ),
 
                 // Standardized back button
-                StandardizedBackButton(
+                UnifiedBottomBar.backOnly(
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

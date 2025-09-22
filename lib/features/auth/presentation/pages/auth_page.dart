@@ -4,7 +4,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/auth_state.dart';
 import '../controllers/auth_controller.dart';
@@ -96,8 +96,8 @@ class AuthPage extends ConsumerWidget {
                 ),
               ),
             ),
-            // Standardized back button
-            StandardizedBackButton(
+            // Unified back button
+            UnifiedBottomBar.backOnly(
               onPressed: () {
                 ref.read(authControllerProvider.notifier).resetToEmailInput();
               },

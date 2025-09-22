@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_menu_item_widget.dart';
 import '../widgets/settings_section_widget.dart';
@@ -55,8 +55,8 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
-          // Standardized back button
-          const StandardizedBackButton(),
+          // Unified back button
+          UnifiedBottomBar.backOnly(),
         ],
       ),
     );

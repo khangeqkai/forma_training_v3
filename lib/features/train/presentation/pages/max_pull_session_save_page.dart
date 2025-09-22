@@ -9,7 +9,7 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../domain/entities/session_rating_entity.dart';
 import '../widgets/max_pull_save_form_fields.dart';
-import '../widgets/max_pull_save_bottom_action_bar.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/services/climbing_grade_session_service.dart';
 import '../services/max_pull_save_modal_handler.dart';
@@ -242,9 +242,9 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
               ),
             ),
             // Bottom navigation bar positioned outside SafeArea (like main navigation)
-            MaxPullSaveBottomActionBar(
+            UnifiedBottomBar.saveOrDiscard(
               onSave: () => _handleSave(context),
-              onNo: () => _handleNo(context),
+              onDiscard: () => _handleNo(context),
             ),
           ],
         ),

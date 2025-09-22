@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/widgets/device_settings_widget.dart';
 // Hidden tabs - code preserved for future use
@@ -82,8 +82,8 @@ class DeviceSettingsPage extends ConsumerWidget {
                 ),
               ),
             ),
-            // Standardized back button with proper callback
-            StandardizedBackButton(
+            // Unified back button with proper callback
+            UnifiedBottomBar.backOnly(
               onPressed: () => Navigator.of(context).pop(),
             ),
             ],

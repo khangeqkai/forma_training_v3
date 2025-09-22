@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
 import '../../../../core/services/snackbar_service.dart';
-import '../../../../core/widgets/standardized_save_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
@@ -455,16 +454,12 @@ class _EnduranceProfileEditPageState
                 ),
               ),
               // Hide overlay buttons when keyboard is visible to prevent interference
-              if (!keyboardVisible) ...[
-                StandardizedBackButton(
-                  onPressed: () => Navigator.of(context).pop(),
+              if (!keyboardVisible)
+                UnifiedBottomBar.backAndSave(
+                  onBack: () => Navigator.of(context).pop(),
+                  onSave: _saveProfile,
+                  hideOnKeyboard: true,
                 ),
-                StandardizedSaveButton(
-                  onPressed: _saveProfile,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  useGradient: false,
-                ),
-              ],
             ],
           ),
         ),

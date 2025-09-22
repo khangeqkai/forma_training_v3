@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
@@ -122,7 +122,7 @@ class BenchmarksPage extends ConsumerWidget {
                 ),
               ),
             // Standardized back button
-            StandardizedBackButton(
+            UnifiedBottomBar.backOnly(
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],

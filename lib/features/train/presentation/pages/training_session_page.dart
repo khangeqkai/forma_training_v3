@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -726,23 +726,23 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
                         ),
                       ),
                     ),
-                  // Standardized back button
-                  StandardizedBackButton(
-                    onPressed: _isForceHigh() ? null : _handleBackNavigation,
-                    iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
-                  ),
-                  // Skip rep button for endurance mode only - available during most states
+                  // Unified bottom bar with back and skip buttons
                   if (widget.trainingType == 'endurance' && _hasReachedThreshold)
                     Consumer(
                       builder: (context, ref, child) {
                         final trainingState = ref.watch(trainingModeControllerProvider);
-                        return StandardizedSkipRepButton(
-                          onPressed: trainingState.isSkipInProgress || _isSkipButtonDisabled() ? null : () {
+                        return UnifiedBottomBar.backAndSkip(
+                          onBack: _isForceHigh() ? null : _handleBackNavigation,
+                          onSkip: trainingState.isSkipInProgress || _isSkipButtonDisabled() ? null : () {
                             ref.read(trainingModeControllerProvider.notifier).skipEnduranceRep();
                           },
-                          iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
                         );
                       },
+                    )
+                  else
+                    UnifiedBottomBar.backOnly(
+                      onPressed: _isForceHigh() ? null : _handleBackNavigation,
+                      iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
                     ),
                 ],
               ),

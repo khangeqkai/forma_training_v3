@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/widgets/consistent_back_button.dart';
+import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../widgets/profile_menu_item_widget.dart';
 
@@ -180,8 +180,8 @@ class HelpSupportPage extends ConsumerWidget {
               ],
             ),
           ),
-          // Standardized back button
-          const StandardizedBackButton(),
+          // Unified back button
+          UnifiedBottomBar.backOnly(),
         ],
       ),
     );
