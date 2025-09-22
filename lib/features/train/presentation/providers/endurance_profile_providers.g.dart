@@ -86,6 +86,26 @@ final createEnduranceProfileUsecaseProvider =
 // ignore: unused_element
 typedef CreateEnduranceProfileUsecaseRef
     = AutoDisposeProviderRef<CreateEnduranceProfileUsecase>;
+String _$copyEnduranceProfileUsecaseHash() =>
+    r'0171a790c6d2c76a14f4e444985dee442dcb0854';
+
+/// See also [copyEnduranceProfileUsecase].
+@ProviderFor(copyEnduranceProfileUsecase)
+final copyEnduranceProfileUsecaseProvider =
+    AutoDisposeProvider<CopyEnduranceProfileUsecase>.internal(
+  copyEnduranceProfileUsecase,
+  name: r'copyEnduranceProfileUsecaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$copyEnduranceProfileUsecaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CopyEnduranceProfileUsecaseRef
+    = AutoDisposeProviderRef<CopyEnduranceProfileUsecase>;
 String _$getEnduranceProfilesUsecaseHash() =>
     r'2247e84d81f07b3199cc944019f79440b57c7506';
 
