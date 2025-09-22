@@ -86,5 +86,43 @@ final getUserTrainingDevicesUseCaseProvider =
 // ignore: unused_element
 typedef GetUserTrainingDevicesUseCaseRef
     = AutoDisposeProviderRef<GetUserTrainingDevicesUseCase>;
+String _$sharedPreferencesHash() => r'7cd30c9640ca952d1bcf1772c709fc45dc47c8b3';
+
+/// See also [sharedPreferences].
+@ProviderFor(sharedPreferences)
+final sharedPreferencesProvider =
+    AutoDisposeFutureProvider<SharedPreferences>.internal(
+  sharedPreferences,
+  name: r'sharedPreferencesProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$sharedPreferencesHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef SharedPreferencesRef = AutoDisposeFutureProviderRef<SharedPreferences>;
+String _$maxPullChartSettingsDataSourceHash() =>
+    r'3c48e9149711187f16c1b3cea8b470c529f4ba51';
+
+/// See also [maxPullChartSettingsDataSource].
+@ProviderFor(maxPullChartSettingsDataSource)
+final maxPullChartSettingsDataSourceProvider =
+    AutoDisposeFutureProvider<MaxPullChartSettingsDataSource>.internal(
+  maxPullChartSettingsDataSource,
+  name: r'maxPullChartSettingsDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$maxPullChartSettingsDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef MaxPullChartSettingsDataSourceRef
+    = AutoDisposeFutureProviderRef<MaxPullChartSettingsDataSource>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
