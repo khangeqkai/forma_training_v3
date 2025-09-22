@@ -10,6 +10,7 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import '../controllers/best_max_pull_controller.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
 import '../widgets/seven_day_effort_chart_widget.dart';
+import '../widgets/max_pull_chart_widget.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -125,6 +126,11 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
 
                     // 7-day effort chart
                     _buildSevenDayEffortSection(context),
+
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+                    // Max Pull chart
+                    _buildMaxPullChartSection(context),
 
                     // Bottom padding for comfortable scrolling
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
@@ -458,6 +464,15 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
       child: BestMaxPullWidgetsRow(
         selectedDate: _selectedDay,
       ),
+    );
+  }
+
+  Widget _buildMaxPullChartSection(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      ),
+      child: const MaxPullChartWidget(),
     );
   }
 
