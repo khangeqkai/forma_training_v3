@@ -81,12 +81,8 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
         ),
         child: Stack(
           children: [
-            // Main content with proper padding to prevent navigation overlap
-            Padding(
-              padding: EdgeInsets.only(
-                  bottom: 96 + bottomPadding), // Account for Android navigation
-              child: _getCurrentScreen(navigationState.currentTab),
-            ),
+            // Main content flows under floating navigation
+            _getCurrentScreen(navigationState.currentTab),
             // Bottom navigation positioned above Android navigation
             Positioned(
               left: 0,
