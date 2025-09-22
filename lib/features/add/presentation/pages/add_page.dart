@@ -22,6 +22,7 @@ class AddPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false, // Let MainNavigationPage handle bottom padding
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
@@ -139,7 +140,7 @@ class AddPage extends ConsumerWidget {
           padding: EdgeInsets.only(
             bottom: index < profiles.length - 1 
                 ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
-                : ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl), // Extra space at bottom
+                : AppSpacing.floatingNavSpacing, // Extra space for floating navigation bar
           ),
           child: _buildTrainingCardFromProfile(
             context: context,

@@ -85,6 +85,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false, // Let MainNavigationPage handle bottom padding
         child: Column(
           children: [
             // Fixed top section (Header + Calendar)
@@ -111,8 +112,10 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
             // Scrollable content section
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                padding: EdgeInsets.only(
+                  left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                  right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                  bottom: AppSpacing.floatingNavSpacing, // Space for floating navigation bar
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

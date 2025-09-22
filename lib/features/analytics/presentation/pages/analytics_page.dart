@@ -48,6 +48,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false, // Let MainNavigationPage handle bottom padding
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),

@@ -39,6 +39,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false, // Let MainNavigationPage handle bottom padding
         child: Column(
           children: [
             // Header section with title and pair device button
@@ -87,7 +88,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     left: ResponsiveUtils.responsiveSpacing(context, 16),
                     right: ResponsiveUtils.responsiveSpacing(context, 16),
                     top: 0,
-                    bottom: 0, // Navigation spacing handled by main navigation
+                    bottom: AppSpacing.floatingNavSpacing, // Space for floating navigation bar
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
