@@ -72,6 +72,9 @@ class AppSpacing {
   /// Backdrop filter blur radius (16.0) - blur effect for hand selection containers
   static const double blurRadius = 16.0;
 
+  /// Floating navigation bottom spacing (100.0) - space for content under floating navigation
+  static const double floatingNavSpacing = 100.0;
+
   // Private constructor to prevent instantiation
   const AppSpacing._();
 }
