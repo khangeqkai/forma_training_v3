@@ -186,7 +186,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(
-                        bottom: 100, // Space for bottom action bar
+                        bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
                       ),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
