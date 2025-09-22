@@ -43,13 +43,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Essential Commands
 ```bash
 # Generate code (Riverpod providers, Freezed models, JSON serialization)
-dart run build_runner build
+/mnt/c/Windows/System32/cmd.exe /c "dart run build_runner build"
 
 # Clean and regenerate all generated files
-dart run build_runner build --delete-conflicting-outputs
+/mnt/c/Windows/System32/cmd.exe /c "dart run build_runner build --delete-conflicting-outputs"
 
 # Format code
-dart format .
+/mnt/c/Windows/System32/cmd.exe /c "dart format ."
+
+# Analyze code
+/mnt/c/Windows/System32/cmd.exe /c "flutter analyze"
 
 # Commit local settings (when adding new tools/permissions)
 git add .claude/settings.local.json
@@ -88,7 +91,7 @@ Always run after modifying:
 
 ```bash
 # Regenerate all generated files
-dart run build_runner build --delete-conflicting-outputs
+/mnt/c/Windows/System32/cmd.exe /c "dart run build_runner build --delete-conflicting-outputs"
 ```
 
 
@@ -178,7 +181,7 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 - Ensure presentation layer only handles UI and uses controllers
 - Use proper Riverpod patterns (`ref.watch()` in build, `ref.read()` in event handlers)
 - Replace hardcoded values with theme/configuration
-- Run verification after each fix: `flutter analyze` and `dart run build_runner build`
+- Run verification after each fix: `/mnt/c/Windows/System32/cmd.exe /c "flutter analyze"` and `/mnt/c/Windows/System32/cmd.exe /c "dart run build_runner build"`
 
 ### Clean Architecture Compliance
 - **NO direct infrastructure access** in presentation layer (no `Supabase.instance` in widgets)
