@@ -213,32 +213,20 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 - Custom page backgrounds cause colored areas behind bottom navigation bar
 - Always follow home page pattern: `Scaffold(backgroundColor: Colors.transparent, body: SafeArea(...))`
 
-### Standardized Back Button
-For consistent back button positioning across all sub-pages:
-- Use `StandardizedBackButton()` widget positioned at bottom-left
-- Matches exact location of bottom navigation's Add button
-- Place inside Stack with main content: `Stack([SafeArea(child: content), StandardizedBackButton()])`
-- Already implemented in: Profile Edit, Device Settings, Settings, Help & Support pages
+### Unified Bottom Bar System
+**CRITICAL**: All bottom buttons use `UnifiedBottomBar` for consistent positioning.
+
+- **Single source of truth**: `/lib/core/widgets/unified_bottom_bar.dart`
+- **Factory patterns**: `UnifiedBottomBar.backOnly()`, `backAndAdd()`, `backAndSave()`, `saveOrDiscard()`
+- **Global height control**: Change one line (line 172) to adjust ALL bottom button heights app-wide
+- **Usage**: Place directly in Stack - `Stack([SafeArea(child: content), UnifiedBottomBar.backOnly()])`
+- **NO wrappers**: Direct usage only, all legacy button widgets removed for consistency
 
 ### Training Page Titles
 Use overlay titles with `Stack` + `Positioned` to preserve chart/content positioning
 
-#### Back Button Center Alignment (Critical for UI positioning)
-**Complex calculation required due to coordinate system differences:**
-```dart
-// Back button center from SafeArea bottom:
-final buttonSize = isSmallScreen ? 45.0 : 50.0;
-const backButtonBottomFromSafeArea = 8.0 + 15.0; // AppSpacing.sm + offset
-final backButtonGeometricCenter = backButtonBottomFromSafeArea + (buttonSize / 2);
-final backButtonVisualCenter = backButtonGeometricCenter - 4.0 - 16.0;
-// Adjustments: -4px (shadow offset) -16px (content internal padding)
-```
-**Key Issues:**
-- StandardizedBackButton uses full screen coordinates, content uses SafeArea coordinates
-- Button has 4px shadow offset making it appear visually lower
-- Chart/content widgets often have internal padding that shifts actual content higher
-- Always calculate visual center, not just geometric center
-- **Chart baselines**: Add stroke width (3px) to padding to align line bottom with button center
+#### Chart Content Alignment
+When overlaying titles on charts, ensure proper positioning alignment with bottom buttons.
 
 ## Centralized Training Display System
 
