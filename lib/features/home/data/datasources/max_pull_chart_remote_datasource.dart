@@ -134,16 +134,18 @@ class MaxPullChartRemoteDatasource {
         final userId = row['user_id'] as String;
         final sizeMm = (row['size_mm'] as num).toDouble();
         final nickname = row['nickname'] as String;
-        final colorHex = row['color'] as String?;
+        final colorHex = row['color_hex'] as String?; // Fixed: column name is color_hex
         final createdAt = DateTime.parse(row['created_at'] as String);
         final updatedAt = DateTime.parse(row['updated_at'] as String);
+
+        final parsedColor = _parseColorFromHex(colorHex);
 
         final device = TrainingDeviceEntity(
           id: id,
           userId: userId,
           sizeMm: sizeMm,
           nickname: nickname,
-          color: _parseColorFromHex(colorHex),
+          color: parsedColor,
           createdAt: createdAt,
           updatedAt: updatedAt,
         );
@@ -162,10 +164,22 @@ class MaxPullChartRemoteDatasource {
       return const Color(0xFF4CAF50); // Default green
     }
     try {
-      final buffer = StringBuffer();
-      if (hex.length == 6 || hex.length == 7) buffer.write('ff');
-      buffer.write(hex.replaceFirst('#', ''));
-      return Color(int.parse(buffer.toString(), radix: 16));
+      // Remove # and any whitespace, convert to uppercase
+      String cleanHex = hex.replaceFirst('#', '').trim().toUpperCase();
+
+      // Handle different hex formats
+      if (cleanHex.length == 6) {
+        // RGB format - add full opacity
+        cleanHex = 'FF$cleanHex';
+      } else if (cleanHex.length == 8) {
+        // ARGB format - already complete
+        // Do nothing
+      } else {
+        // Invalid format - return default
+        return const Color(0xFF4CAF50);
+      }
+
+      return Color(int.parse(cleanHex, radix: 16));
     } catch (e) {
       return const Color(0xFF4CAF50); // Default green on error
     }
