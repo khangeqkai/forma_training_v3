@@ -167,9 +167,7 @@ class _EnduranceProfileCardState extends ConsumerState<EnduranceProfileCard>
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: () {
-                      widget.onEdit?.call();
-                    },
+                    onTap: widget.onEdit,
                     onTapDown: (_) {}, // Prevent event bubbling
                     borderRadius: BorderRadius.circular(
                       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),

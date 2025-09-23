@@ -54,11 +54,8 @@ class _EnduranceProfilePageState extends ConsumerState<EnduranceProfilePage> {
     }
   }
 
-  Future<void> _handleEdit() async {
-    final profileState = ref.read(enduranceProfileControllerProvider);
-    final currentProfile = profileState.selectedProfile;
-    
-    if (currentProfile == null) return;
+  Future<void> _handleEdit(EnduranceProfileEntity profileToEdit) async {
+    final currentProfile = profileToEdit;
 
     // Don't allow editing the default profile - create a copy instead
     if (currentProfile.isDefault) {

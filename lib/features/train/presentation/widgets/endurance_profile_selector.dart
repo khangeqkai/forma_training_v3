@@ -6,7 +6,7 @@ import '../controllers/endurance_profile_controller.dart';
 import 'endurance_profile_card.dart';
 
 class EnduranceProfileSelector extends ConsumerWidget {
-  final VoidCallback? onEdit;
+  final Function(EnduranceProfileEntity)? onEdit;
   final Function(EnduranceProfileEntity)? onTap;
   final Function(EnduranceProfileEntity)? onCopy;
   final Function(EnduranceProfileEntity)? onDelete;
@@ -36,7 +36,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
       return EnduranceProfileCard(
         profile: EnduranceProfileEntity.defaultProfile,
         onTap: () => onTap?.call(EnduranceProfileEntity.defaultProfile),
-        onEdit: onEdit,
+        onEdit: onEdit != null ? () => onEdit!(EnduranceProfileEntity.defaultProfile) : null,
         onCopy: () => onCopy?.call(EnduranceProfileEntity.defaultProfile),
         onDelete: null, // Default profile cannot be deleted
       );
@@ -63,7 +63,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
             child: EnduranceProfileCard(
               profile: profile,
               onTap: () => onTap?.call(profile),
-              onEdit: onEdit,
+              onEdit: onEdit != null ? () => onEdit!(profile) : null,
               onCopy: () => onCopy?.call(profile),
               onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
             ),
@@ -81,7 +81,7 @@ class EnduranceProfileSelector extends ConsumerWidget {
             child: EnduranceProfileCard(
               profile: profile,
               onTap: () => onTap?.call(profile),
-              onEdit: onEdit,
+              onEdit: onEdit != null ? () => onEdit!(profile) : null,
               onCopy: () => onCopy?.call(profile),
               onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
             ),
