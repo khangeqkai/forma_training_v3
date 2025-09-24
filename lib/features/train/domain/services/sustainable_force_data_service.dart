@@ -6,10 +6,8 @@ import 'max_pull_statistics_service.dart';
 /// Service to fetch sustainable force data and provide statistics for endurance training
 class SustainableForceDataService {
   final SustainableForceSessionRepository _repository;
-  final MaxPullStatisticsService _statisticsService;
 
-  SustainableForceDataService(this._repository)
-      : _statisticsService = MaxPullStatisticsService();
+  SustainableForceDataService(this._repository);
 
   /// Get comprehensive sustainable force statistics for a user
   /// Used for endurance target calculations
@@ -104,31 +102,4 @@ class SustainableForceDataService {
     }
   }
 
-  /// Helper method to convert SustainableForceSessionEntity to MaxPullSessionEntity for statistics compatibility
-  /// This allows reuse of existing statistics service without code duplication
-  dynamic _createMaxPullSessionFromSustainableForce(dynamic sustainableForceSession) {
-    // Create a map that matches MaxPullSessionEntity structure
-    return {
-      'id': sustainableForceSession.id,
-      'userId': sustainableForceSession.userId,
-      'sessionRating': sustainableForceSession.sessionRating,
-      'deviceId': sustainableForceSession.deviceId,
-      'deviceName': sustainableForceSession.deviceName,
-      'deviceSizeMm': sustainableForceSession.deviceSizeMm,
-      'deviceColorHex': sustainableForceSession.deviceColorHex,
-      'notes': sustainableForceSession.notes,
-      'currentWeight': sustainableForceSession.currentWeight,
-      'boulderingScale': sustainableForceSession.boulderingScale,
-      'boulderingGrade': sustainableForceSession.boulderingGrade,
-      'sportClimbingScale': sustainableForceSession.sportClimbingScale,
-      'sportClimbingGrade': sustainableForceSession.sportClimbingGrade,
-      'maxPullLeft': sustainableForceSession.maxPullLeft,
-      'maxPullRight': sustainableForceSession.maxPullRight,
-      'workloadLeft': sustainableForceSession.workloadLeft,
-      'workloadRight': sustainableForceSession.workloadRight,
-      'temporalDataBlob': sustainableForceSession.temporalDataBlob,
-      'createdAt': sustainableForceSession.createdAt,
-      'updatedAt': sustainableForceSession.updatedAt,
-    };
-  }
 }

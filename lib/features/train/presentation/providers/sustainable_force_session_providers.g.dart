@@ -7,7 +7,7 @@ part of 'sustainable_force_session_providers.dart';
 // **************************************************************************
 
 String _$sustainableForceSessionLocalDataSourceHash() =>
-    r'212db69b52123e08f801b0138f7e8e9db22ccf3a';
+    r'a58f52ffc77f58fb3b6f290725b95b31c7217017';
 
 /// See also [sustainableForceSessionLocalDataSource].
 @ProviderFor(sustainableForceSessionLocalDataSource)
@@ -27,7 +27,7 @@ final sustainableForceSessionLocalDataSourceProvider =
 typedef SustainableForceSessionLocalDataSourceRef
     = ProviderRef<SustainableForceSessionLocalDataSource>;
 String _$sustainableForceSessionRemoteDataSourceHash() =>
-    r'0ecca37fe867578501c87f82fb41485ccc31a499';
+    r'5510f72246bda1a29ee766c3f7c299b6b83ad0e8';
 
 /// See also [sustainableForceSessionRemoteDataSource].
 @ProviderFor(sustainableForceSessionRemoteDataSource)
@@ -47,7 +47,7 @@ final sustainableForceSessionRemoteDataSourceProvider =
 typedef SustainableForceSessionRemoteDataSourceRef
     = ProviderRef<SustainableForceSessionRemoteDataSource>;
 String _$sustainableForceSessionRepositoryHash() =>
-    r'd5987acd92a038104fcb4d7005361e6faea91523';
+    r'4ddd3eacb16d316c8ce1edc0fb682d05901ac1c4';
 
 /// See also [sustainableForceSessionRepository].
 @ProviderFor(sustainableForceSessionRepository)
@@ -67,7 +67,7 @@ final sustainableForceSessionRepositoryProvider =
 typedef SustainableForceSessionRepositoryRef
     = ProviderRef<SustainableForceSessionRepository>;
 String _$saveSustainableForceSessionUseCaseHash() =>
-    r'7c1153057b1fb71c8d5f4a8c29ff6230a5b49e20';
+    r'23080b7801f394ce51b937c57bf46d6171b2e7f7';
 
 /// See also [saveSustainableForceSessionUseCase].
 @ProviderFor(saveSustainableForceSessionUseCase)
@@ -87,7 +87,7 @@ final saveSustainableForceSessionUseCaseProvider =
 typedef SaveSustainableForceSessionUseCaseRef
     = ProviderRef<SaveSustainableForceSessionUseCase>;
 String _$getSustainableForceSessionsUseCaseHash() =>
-    r'7419467e522fca4aae87266645a23bc64bd6496f';
+    r'7a82b4ba6d924aeb303c4b776c8be99a662d92e6';
 
 /// See also [getSustainableForceSessionsUseCase].
 @ProviderFor(getSustainableForceSessionsUseCase)
@@ -107,7 +107,7 @@ final getSustainableForceSessionsUseCaseProvider =
 typedef GetSustainableForceSessionsUseCaseRef
     = ProviderRef<GetSustainableForceSessionsUseCase>;
 String _$deleteSustainableForceSessionUseCaseHash() =>
-    r'7686d765b88131cd57ef6b66c9edf10aa213b49f';
+    r'47fd237c8d51834367345b7cce055fa3bbbeb5af';
 
 /// See also [deleteSustainableForceSessionUseCase].
 @ProviderFor(deleteSustainableForceSessionUseCase)

@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/services/temporal_blob_storage_service.dart';
 import '../../../../models/schema.dart';
@@ -46,14 +46,70 @@ class SustainableForceSessionLocalDataSourceImpl implements SustainableForceSess
   @override
   Future<SustainableForceSessionModel> createSustainableForceSession(SustainableForceSessionModel session) async {
     try {
+      final encodedBlob = await _encodeTemporalDataBlob(session.temporalDataBlob);
+
       final results = await db.execute('''
         INSERT INTO $sustainableSessionsTable(
-          id, user_id, session_rating, device_id, device_name, device_size_mm,
-          device_color_hex, notes, current_weight, bouldering_scale,
-          bouldering_grade, sport_climbing_scale, sport_climbing_grade,
-          max_pull_left, max_pull_right, workload_left, workload_right,
-          temporal_data_blob, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          id, user_id, session_rating, device_id, device_name, device_size_mm, device_color_hex,
+          notes, current_weight, bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
+          max_pull_left, max_pull_right, workload_left, workload_right, temporal_data_blob,
+          created_at, updated_at
+        ) VALUES(uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING *
+      ''', [
+        session.userId,
+        session.sessionRating,
+        session.deviceId,
+        session.deviceName,
+        session.deviceSizeMm,
+        session.deviceColorHex,
+        session.notes,
+        session.currentWeight,
+        session.boulderingScale,
+        session.boulderingGrade,
+        session.sportClimbingScale,
+        session.sportClimbingGrade,
+        session.maxPullLeft,
+        session.maxPullRight,
+        session.workloadLeft,
+        session.workloadRight,
+        encodedBlob,
+        DateTime.now().toIso8601String(),
+        DateTime.now().toIso8601String(),
+      ]);
+
+      if (results.isEmpty) {
+        throw const DatabaseFailure(
+          'Failed to create sustainable force session',
+          'create_sustainable_force_session_failed',
+        );
+      }
+
+      final createdSession = SustainableForceSessionModelX.fromRow(results.first);
+      return createdSession;
+    } catch (e) {
+
+      if (e is Failure) rethrow;
+      throw DatabaseFailure(
+        'Database error: ${e.toString()}',
+        'create_sustainable_force_session_error',
+      );
+    }
+  }
+
+  @override
+  Future<SustainableForceSessionModel> createSustainableForceSessionWithId(SustainableForceSessionModel session) async {
+    try {
+      final encodedBlob = await _encodeTemporalDataBlob(session.temporalDataBlob);
+
+      final results = await db.execute('''
+        INSERT INTO $sustainableSessionsTable(
+          id, user_id, session_rating, device_id, device_name, device_size_mm, device_color_hex,
+          notes, current_weight, bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade,
+          max_pull_left, max_pull_right, workload_left, workload_right, temporal_data_blob,
+          created_at, updated_at
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING *
       ''', [
         session.id,
         session.userId,
@@ -72,31 +128,28 @@ class SustainableForceSessionLocalDataSourceImpl implements SustainableForceSess
         session.maxPullRight,
         session.workloadLeft,
         session.workloadRight,
-        await _encodeTemporalDataBlob(session.temporalDataBlob),
+        encodedBlob,
         session.createdAt.toIso8601String(),
         session.updatedAt.toIso8601String(),
       ]);
 
-      if (results.isNotEmpty) {
-        return session;
-      } else {
+      if (results.isEmpty) {
         throw const DatabaseFailure(
-          'Failed to create sustainable force session',
-          'create_sustainable_force_session_failed',
+          'Failed to create sustainable force session with ID',
+          'create_sustainable_force_session_with_id_failed',
         );
       }
+
+      final createdSession = SustainableForceSessionModelX.fromRow(results.first);
+      return createdSession;
     } catch (e) {
+
       if (e is Failure) rethrow;
       throw DatabaseFailure(
         'Database error: ${e.toString()}',
-        'create_sustainable_force_session_error',
+        'create_sustainable_force_session_with_id_error',
       );
     }
-  }
-
-  @override
-  Future<SustainableForceSessionModel> createSustainableForceSessionWithId(SustainableForceSessionModel session) async {
-    return createSustainableForceSession(session);
   }
 
   @override

@@ -87,8 +87,8 @@ class TrainingStateManager {
     
     if (updatedSession != null) {
       // Add to high-frequency data collection with event detection (only when training is active)
-      if (currentState.isTrainingActive && 
-          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance')) {
+      if (currentState.isTrainingActive &&
+          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force' || currentState.trainingType == 'endurance')) {
         
         // ULTRA DEBUG: Track BLE data input rate
         _bleDataTimes.add(DateTime.now());

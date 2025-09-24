@@ -7,7 +7,7 @@ part of 'max_pull_chart_providers.dart';
 // **************************************************************************
 
 String _$maxPullChartRemoteDatasourceHash() =>
-    r'90553e42cedaa04506922fbf448b5e40d5b49d8f';
+    r'8f8db1ece00df0a6836fd4683b4e4c9b06613164';
 
 /// See also [maxPullChartRemoteDatasource].
 @ProviderFor(maxPullChartRemoteDatasource)
@@ -27,7 +27,7 @@ final maxPullChartRemoteDatasourceProvider =
 typedef MaxPullChartRemoteDatasourceRef
     = AutoDisposeProviderRef<MaxPullChartRemoteDatasource>;
 String _$maxPullChartRepositoryHash() =>
-    r'86f41029df35c2a6d7a251ede98e5693009f32fe';
+    r'5bc5a12ad5e177f4a7f1e61a71e5bc18fabbf4d4';
 
 /// See also [maxPullChartRepository].
 @ProviderFor(maxPullChartRepository)
@@ -47,7 +47,7 @@ final maxPullChartRepositoryProvider =
 typedef MaxPullChartRepositoryRef
     = AutoDisposeProviderRef<MaxPullChartRepository>;
 String _$getMaxPullChartDataUseCaseHash() =>
-    r'b1d5b5b09e9a3a0344a957fed6180d332b886b24';
+    r'49de55101615d352843f2b802f4ec9e1c8f88f4f';
 
 /// See also [getMaxPullChartDataUseCase].
 @ProviderFor(getMaxPullChartDataUseCase)
@@ -67,7 +67,7 @@ final getMaxPullChartDataUseCaseProvider =
 typedef GetMaxPullChartDataUseCaseRef
     = AutoDisposeProviderRef<GetMaxPullChartDataUseCase>;
 String _$getUserTrainingDevicesUseCaseHash() =>
-    r'bbc29a0ac7ce3eb60f4974b838a27061cca52cb8';
+    r'df7e570ec5a0426f2c00cda4056362ef10379bbd';
 
 /// See also [getUserTrainingDevicesUseCase].
 @ProviderFor(getUserTrainingDevicesUseCase)
@@ -86,7 +86,7 @@ final getUserTrainingDevicesUseCaseProvider =
 // ignore: unused_element
 typedef GetUserTrainingDevicesUseCaseRef
     = AutoDisposeProviderRef<GetUserTrainingDevicesUseCase>;
-String _$sharedPreferencesHash() => r'7cd30c9640ca952d1bcf1772c709fc45dc47c8b3';
+String _$sharedPreferencesHash() => r'dc403fbb1d968c7d5ab4ae1721a29ffe173701c7';
 
 /// See also [sharedPreferences].
 @ProviderFor(sharedPreferences)
@@ -105,7 +105,7 @@ final sharedPreferencesProvider =
 // ignore: unused_element
 typedef SharedPreferencesRef = AutoDisposeFutureProviderRef<SharedPreferences>;
 String _$maxPullChartSettingsDataSourceHash() =>
-    r'3c48e9149711187f16c1b3cea8b470c529f4ba51';
+    r'edad7c82be0b18bea585ea50442895b5dce8285d';
 
 /// See also [maxPullChartSettingsDataSource].
 @ProviderFor(maxPullChartSettingsDataSource)

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
@@ -57,6 +58,7 @@ class SustainableForceSessionController extends _$SustainableForceSessionControl
       if (unsavedSession == null) {
         throw Exception('No training session data available');
       }
+
 
       // Fetch device snapshot data if deviceId is provided
       String? deviceName;

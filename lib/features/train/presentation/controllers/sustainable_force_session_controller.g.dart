@@ -7,7 +7,7 @@ part of 'sustainable_force_session_controller.dart';
 // **************************************************************************
 
 String _$sustainableForceSessionControllerHash() =>
-    r'82888655a9ee46f4c0f4f0d80fc986ea87e4a433';
+    r'5267c45e68120b6e96a8a322353079a81e3e787d';
 
 /// See also [SustainableForceSessionController].
 @ProviderFor(SustainableForceSessionController)

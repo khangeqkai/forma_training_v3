@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/datasources/sustainable_force_session_local_datasource.dart';
 import '../../data/datasources/sustainable_force_session_remote_datasource.dart';
@@ -12,20 +13,20 @@ part 'sustainable_force_session_providers.g.dart';
 // Data Sources
 @Riverpod(keepAlive: true)
 SustainableForceSessionLocalDataSource sustainableForceSessionLocalDataSource(
-    SustainableForceSessionLocalDataSourceRef ref) {
+    Ref ref) {
   return SustainableForceSessionLocalDataSourceImpl();
 }
 
 @Riverpod(keepAlive: true)
 SustainableForceSessionRemoteDataSource sustainableForceSessionRemoteDataSource(
-    SustainableForceSessionRemoteDataSourceRef ref) {
+    Ref ref) {
   return SustainableForceSessionRemoteDataSourceImpl();
 }
 
 // Repository
 @Riverpod(keepAlive: true)
 SustainableForceSessionRepository sustainableForceSessionRepository(
-    SustainableForceSessionRepositoryRef ref) {
+    Ref ref) {
   return SustainableForceSessionRepositoryImpl(
     localDataSource: ref.watch(sustainableForceSessionLocalDataSourceProvider),
     remoteDataSource: ref.watch(sustainableForceSessionRemoteDataSourceProvider),
@@ -35,7 +36,7 @@ SustainableForceSessionRepository sustainableForceSessionRepository(
 // Use Cases
 @Riverpod(keepAlive: true)
 SaveSustainableForceSessionUseCase saveSustainableForceSessionUseCase(
-    SaveSustainableForceSessionUseCaseRef ref) {
+    Ref ref) {
   return SaveSustainableForceSessionUseCase(
     ref.watch(sustainableForceSessionRepositoryProvider),
   );
@@ -43,7 +44,7 @@ SaveSustainableForceSessionUseCase saveSustainableForceSessionUseCase(
 
 @Riverpod(keepAlive: true)
 GetSustainableForceSessionsUseCase getSustainableForceSessionsUseCase(
-    GetSustainableForceSessionsUseCaseRef ref) {
+    Ref ref) {
   return GetSustainableForceSessionsUseCase(
     ref.watch(sustainableForceSessionRepositoryProvider),
   );
@@ -51,7 +52,7 @@ GetSustainableForceSessionsUseCase getSustainableForceSessionsUseCase(
 
 @Riverpod(keepAlive: true)
 DeleteSustainableForceSessionUseCase deleteSustainableForceSessionUseCase(
-    DeleteSustainableForceSessionUseCaseRef ref) {
+    Ref ref) {
   return DeleteSustainableForceSessionUseCase(
     ref.watch(sustainableForceSessionRepositoryProvider),
   );

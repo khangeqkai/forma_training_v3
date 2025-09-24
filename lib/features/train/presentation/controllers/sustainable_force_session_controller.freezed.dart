@@ -180,6 +180,7 @@ class __$$SustainableForceSessionStateImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$SustainableForceSessionStateImpl
+    with DiagnosticableTreeMixin
     implements _SustainableForceSessionState {
   const _$SustainableForceSessionStateImpl(
       {this.isLoading = false,
@@ -210,8 +211,20 @@ class _$SustainableForceSessionStateImpl
   final String? error;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'SustainableForceSessionState(isLoading: $isLoading, isSaving: $isSaving, sessions: $sessions, currentSession: $currentSession, error: $error)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'SustainableForceSessionState'))
+      ..add(DiagnosticsProperty('isLoading', isLoading))
+      ..add(DiagnosticsProperty('isSaving', isSaving))
+      ..add(DiagnosticsProperty('sessions', sessions))
+      ..add(DiagnosticsProperty('currentSession', currentSession))
+      ..add(DiagnosticsProperty('error', error));
   }
 
   @override

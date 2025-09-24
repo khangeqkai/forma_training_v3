@@ -57,14 +57,29 @@ class TrainingLifecycleManagerService {
         // Get temporal data blob BEFORE resetting HF service (for max pull and sustainable force)
         Uint8List? temporalDataBlob;
         if (state.trainingType == 'max_pull' || state.trainingType == 'sustainable_force') {
+          debugPrint('🗜️ [TrainingLifecycleManagerService] Getting temporal data for trainingType: ${state.trainingType}');
+          final stats = _hfDataService.getStatistics();
+          debugPrint('📈 [TrainingLifecycleManagerService] HF Data stats before compression - dataPoints: ${stats['totalSamplesCollected']}, events: ${stats['totalEventsGenerated']}');
+
           temporalDataBlob = await _hfDataService.getFinalCompressedData();
+
+          if (temporalDataBlob != null && temporalDataBlob.isNotEmpty) {
+            debugPrint('✅ [TrainingLifecycleManagerService] Temporal data blob created successfully - ${temporalDataBlob.length} bytes');
+          } else {
+            debugPrint('❌ [TrainingLifecycleManagerService] Temporal data blob is null or empty!');
+          }
+        } else {
+          debugPrint('ℹ️ [TrainingLifecycleManagerService] No temporal data collection for trainingType: ${state.trainingType}');
         }
         
         completedSession = _sessionController.completeSession(currentSession);
         
         // Add temporal data to completed session (for max pull and sustainable force)
         if (temporalDataBlob != null) {
+          debugPrint('📎 [TrainingLifecycleManagerService] Attaching temporal data blob to completed session (${temporalDataBlob.length} bytes)');
           completedSession = completedSession.copyWith(temporalDataBlob: temporalDataBlob);
+        } else {
+          debugPrint('⚠️ [TrainingLifecycleManagerService] No temporal data blob to attach to session');
         }
       }
 

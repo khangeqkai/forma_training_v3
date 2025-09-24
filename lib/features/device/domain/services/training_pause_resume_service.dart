@@ -21,7 +21,6 @@ class TrainingPauseResumeService {
   /// Pause max pull and sustainable force training when app goes to background
   Future<TrainingModeState> pauseMaxPullTraining(TrainingModeState state) async {
     if ((state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force') || !state.isTrainingActive) {
-      debugPrint('⚠️ [TrainingPauseResumeService] pauseMaxPullTraining() only works for active max_pull/sustainable_force training');
       return state;
     }
 
@@ -61,7 +60,6 @@ class TrainingPauseResumeService {
     dynamic ref,
   ) async {
     if ((state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force') || !state.isBackgroundPaused) {
-      debugPrint('⚠️ [TrainingPauseResumeService] resumeMaxPullTraining() only works for paused max_pull/sustainable_force training');
       return state;
     }
 

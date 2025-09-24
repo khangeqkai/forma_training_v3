@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../entities/training_session_entity.dart';
 import 'training_ble_manager.dart';
@@ -88,8 +89,12 @@ class TrainingLifecycleService {
 
     // Initialize high-frequency data collection for max pull, sustainable force, and endurance sessions
     if (trainingType == 'max_pull' || trainingType == 'sustainable_force' || trainingType == 'endurance') {
+      debugPrint('🔥 [TrainingLifecycleService] Initializing HF Data Service for trainingType: $trainingType');
       _hfDataService.reset();
       _hfDataService.initialize(trainingMode: trainingType);
+      debugPrint('✅ [TrainingLifecycleService] HF Data Service initialized successfully for $trainingType');
+    } else {
+      debugPrint('⚠️ [TrainingLifecycleService] HF Data Service NOT initialized for trainingType: $trainingType');
     }
 
     // Enable auto-switching for max pull and sustainable force training

@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
@@ -13,32 +13,40 @@ class SaveSustainableForceSessionUseCase {
   Future<Either<Failure, SustainableForceSessionEntity>> call(
     SaveSustainableForceSessionParams params,
   ) async {
-    // Create the session entity with generated ID and timestamps
-    final session = SustainableForceSessionEntity(
-      id: params.id ?? _generateSessionId(),
-      userId: params.userId,
-      sessionRating: params.sessionRating,
-      deviceId: params.deviceId,
-      // Device snapshot fields for historical preservation
-      deviceName: params.deviceName,
-      deviceSizeMm: params.deviceSizeMm,
-      deviceColorHex: params.deviceColorHex,
-      notes: params.notes,
-      currentWeight: params.currentWeight,
-      boulderingScale: params.boulderingScale,
-      boulderingGrade: params.boulderingGrade,
-      sportClimbingScale: params.sportClimbingScale,
-      sportClimbingGrade: params.sportClimbingGrade,
-      maxPullLeft: params.maxPullLeft,
-      maxPullRight: params.maxPullRight,
-      workloadLeft: params.workloadLeft,
-      workloadRight: params.workloadRight,
-      temporalDataBlob: params.temporalDataBlob,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
+    try {
+      // Create the session entity with generated ID and timestamps
+      final sessionId = params.id ?? _generateSessionId();
 
-    return await repository.createSustainableForceSession(session);
+      final session = SustainableForceSessionEntity(
+        id: sessionId,
+        userId: params.userId,
+        sessionRating: params.sessionRating,
+        deviceId: params.deviceId,
+        // Device snapshot fields for historical preservation
+        deviceName: params.deviceName,
+        deviceSizeMm: params.deviceSizeMm,
+        deviceColorHex: params.deviceColorHex,
+        notes: params.notes,
+        currentWeight: params.currentWeight,
+        boulderingScale: params.boulderingScale,
+        boulderingGrade: params.boulderingGrade,
+        sportClimbingScale: params.sportClimbingScale,
+        sportClimbingGrade: params.sportClimbingGrade,
+        maxPullLeft: params.maxPullLeft,
+        maxPullRight: params.maxPullRight,
+        workloadLeft: params.workloadLeft,
+        workloadRight: params.workloadRight,
+        temporalDataBlob: params.temporalDataBlob,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      final result = await repository.createSustainableForceSession(session);
+
+      return result;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   String _generateSessionId() {

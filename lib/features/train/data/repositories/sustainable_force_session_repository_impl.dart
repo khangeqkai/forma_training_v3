@@ -20,15 +20,18 @@ class SustainableForceSessionRepositoryImpl implements SustainableForceSessionRe
       SustainableForceSessionEntity session) async {
     try {
       final model = SustainableForceSessionModelX.fromEntity(session);
+
       // Use local data source for offline-first approach
       // PowerSync will handle syncing to remote automatically
       final result = await localDataSource.createSustainableForceSession(model);
-      return Right(result.toEntity());
+
+      final entity = result.toEntity();
+      return Right(entity);
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
       return const Left(DatabaseFailure(
-        'Failed to create sustainable force session. Please try again.',
+        'Failed to create sustainable force session',
         'create_sustainable_force_session_failed',
       ));
     }

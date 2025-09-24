@@ -337,6 +337,7 @@ class _SustainableForceSessionSavePageState extends ConsumerState<SustainableFor
 
         // Check for any errors in saving the session
         final sessionState = ref.read(sustainableForceSessionControllerProvider);
+
         if (sessionState.error != null && context.mounted) {
           // Show error but don't prevent navigation - session data is still preserved in training state
           SnackBarService.showWarning(

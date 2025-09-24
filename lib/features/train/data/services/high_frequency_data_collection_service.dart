@@ -72,36 +72,53 @@ class HighFrequencyDataCollectionService {
     required String trainingMode,
     double forceThreshold = _defaultForceThreshold,
   }) {
+    debugPrint('🎯 [HFDataService] initialize() called with trainingMode: $trainingMode');
+
     if (_isInitialized) {
+      debugPrint('🧹 [HFDataService] Service was already initialized, resetting...');
       reset();
     }
-    
+
     _trainingMode = trainingMode;
     _sessionStartTime = DateTime.now();
     _isInitialized = true;
+
+    debugPrint('✅ [HFDataService] Initialized successfully - trainingMode: $_trainingMode, isInitialized: $_isInitialized');
   }
   
   /// Add a data point with automatic event detection
   /// Returns the number of events generated for this data point
   int addDataPoint(double force, HandSelection hand) {
     if (!_isInitialized) {
+      debugPrint('❌ [HFDataService] addDataPoint() called but service not initialized! trainingMode: $_trainingMode');
       return 0;
     }
-    
+
     // Skip data collection if paused (for max pull background handling)
     if (_isPaused) {
       return 0;
     }
-    
+
+    // Log first few data points to verify collection is working
+    if (_forceData.length < 5) {
+      debugPrint('📊 [HFDataService] addDataPoint #${_forceData.length + 1}: force=$force, hand=$hand, trainingMode=$_trainingMode');
+    } else if (_forceData.length == 5) {
+      debugPrint('📊 [HFDataService] Data collection working... (suppressing further logs)');
+    }
+
     final now = DateTime.now();
-    
+
     // For max pull mode: Only collect data above threshold
     if (_trainingMode == 'max_pull') {
+      return _processMaxPullDataPoint(force, hand, now);
+    } else if (_trainingMode == 'sustainable_force') {
+      // Sustainable force uses the same processing as max pull
       return _processMaxPullDataPoint(force, hand, now);
     } else if (_trainingMode == 'endurance') {
       return _processEnduranceDataPoint(force, hand, now);
     }
-    
+
+    debugPrint('❌ [HFDataService] Unknown training mode: $_trainingMode - no data collected!');
     return 0;
   }
   
@@ -309,7 +326,10 @@ class HighFrequencyDataCollectionService {
   /// Get final compressed data using RLE + Delta compression algorithm for max pull
   /// Falls back to event-based compression for other training modes
   Future<Uint8List?> getFinalCompressedData() async {
+    debugPrint('🗜️ [HFDataService] getFinalCompressedData() called - trainingMode: $_trainingMode, isInitialized: $_isInitialized, dataPoints: ${_forceData.length}');
+
     if (!_isInitialized || _forceData.isEmpty) {
+      debugPrint('❌ [HFDataService] Cannot get compressed data - isInitialized: $_isInitialized, dataPoints: ${_forceData.length}');
       return null;
     }
     
@@ -317,17 +337,25 @@ class HighFrequencyDataCollectionService {
       // For max pull mode: Use the new RLE + Delta + Side Packing algorithm
       // This provides better compression (3-7x) for typical max pull sessions
       if (_trainingMode == 'max_pull') {
+        debugPrint('🗜️ [HFDataService] Using RLE+Delta compression for max_pull');
+        return await RleDeltaCompressionService.compress(
+          forceData: _forceData,
+        );
+      } else if (_trainingMode == 'sustainable_force') {
+        // Sustainable force uses the same compression as max pull
         return await RleDeltaCompressionService.compress(
           forceData: _forceData,
         );
       } else if (_trainingMode == 'endurance') {
+        debugPrint('🗜️ [HFDataService] Using optimized endurance compression');
         return await OptimizedEnduranceCompressionService.compress(
           forceData: _forceData,
           events: _events,
         );
       }
-      
+
       // Unknown training mode - shouldn't happen
+      debugPrint('❌ [HFDataService] Unknown training mode for compression: $_trainingMode');
       return null;
     } catch (e) {
       return null;

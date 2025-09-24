@@ -75,7 +75,7 @@ class SessionsListWidget extends ConsumerWidget {
           ],
           
           // Bottom padding for floating navigation bar
-          SizedBox(height: AppSpacing.floatingNavSpacing),
+          const SizedBox(height: AppSpacing.floatingNavSpacing),
         ],
       ),
     );
