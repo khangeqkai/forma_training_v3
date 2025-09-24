@@ -64,14 +64,14 @@ class TrainingInitializationService {
     // Enable notifications
     await _bleManager.enableDataStreamNotifications(onDataReceived);
 
-    // Initialize high-frequency data collection for max pull sessions
-    if (trainingType == 'max_pull') {
+    // Initialize high-frequency data collection for max pull and sustainable force sessions
+    if (trainingType == 'max_pull' || trainingType == 'sustainable_force') {
       _hfDataService.reset();
       _hfDataService.initialize(trainingMode: trainingType);
     }
 
-    // Enable auto-switching for max pull training
-    final isAutoSwitchingEnabled = trainingType == 'max_pull';
+    // Enable auto-switching for max pull and sustainable force training
+    final isAutoSwitchingEnabled = trainingType == 'max_pull' || trainingType == 'sustainable_force';
 
     return (
       session: session,

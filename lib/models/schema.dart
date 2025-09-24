@@ -4,6 +4,7 @@ const userProfilesTable = 'user_profiles';
 const climbingMetricsTable = 'climbing_metrics';
 const trainingDevicesTable = 'training_devices';
 const maxPullSessionsTable = 'maxpull_sessions';
+const sustainableSessionsTable = 'sustainable_sessions';
 const enduranceProfilesTable = 'endurance_profiles';
 const enduranceSessionsTable = 'endurance_sessions';
 const enduranceBreakdownTable = 'endurance_breakdown';
@@ -50,6 +51,31 @@ Schema schema = const Schema(([
     Index('user_id', [IndexedColumn('user_id')])
   ]),
   Table(maxPullSessionsTable, [
+    Column.text('user_id'),
+    Column.text('session_rating'),
+    Column.text('device_id'),
+    // Device snapshot fields for historical preservation
+    Column.text('device_name'),
+    Column.real('device_size_mm'),
+    Column.text('device_color_hex'),
+    Column.text('notes'),
+    Column.real('current_weight'),
+    Column.text('bouldering_scale'),
+    Column.text('bouldering_grade'),
+    Column.text('sport_climbing_scale'),
+    Column.text('sport_climbing_grade'),
+    Column.real('max_pull_left'),
+    Column.real('max_pull_right'),
+    Column.real('workload_left'),
+    Column.real('workload_right'),
+    Column.text('temporal_data_blob'),  // RLE+Delta+Zstd compressed temporal data, Base64 encoded (BYTEA in Supabase)
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ], indexes: [
+    // Index to allow efficient lookup by user_id
+    Index('user_id', [IndexedColumn('user_id')])
+  ]),
+  Table(sustainableSessionsTable, [
     Column.text('user_id'),
     Column.text('session_rating'),
     Column.text('device_id'),

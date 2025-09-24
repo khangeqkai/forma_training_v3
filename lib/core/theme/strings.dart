@@ -6,6 +6,7 @@ class AppStrings {
   static const String timeToTrain = 'Time to train.';
   static const String playground = 'Playground';
   static const String maxPull = 'Max Pull';
+  static const String sustainableForce = 'Sustainable Force';
   static const String protocols = 'Protocols';
   static const String training = 'Training';
   
@@ -24,6 +25,7 @@ class AppStrings {
   // Training descriptions
   static const String playgroundDescription = 'Have a muck around.';
   static const String maxPullDescription = 'Test your peak pull force.';
+  static const String sustainableForceDescription = 'Test sustained grip strength over time.';
   static const String protocolsDescription = '3 ways to improve finger density.';
   static const String trainingSessionDescription = 'Training session';
   
@@ -44,6 +46,7 @@ class AppStrings {
   
   // Training page overlay text
   static const String playgroundOverlay = 'Playground';
+  static const String sustainableForceOverlay = 'Sustainable Force';
   
   // Device pairing
   static const String pairDevice = 'Pair Device';

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:uuid/uuid.dart';
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/max_pull_session_entity.dart';
@@ -41,10 +42,9 @@ class SaveMaxPullSessionUseCase {
   }
 
   String _generateSessionId() {
-    // Generate a unique session ID using timestamp and random component
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final random = DateTime.now().microsecond;
-    return 'max_pull_${timestamp}_$random';
+    // Generate a UUID for PowerSync compatibility
+    const uuid = Uuid();
+    return uuid.v4();
   }
 }
 

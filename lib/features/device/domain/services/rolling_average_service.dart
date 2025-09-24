@@ -30,8 +30,8 @@ class RollingAverageService {
   
   /// Add a new data point and calculate the rolling average
   double addDataPoint(double value, {required String trainingType}) {
-    // Only apply rolling average for max_pull training
-    if (trainingType != 'max_pull') {
+    // Only apply rolling average for max_pull and sustainable_force training
+    if (trainingType != 'max_pull' && trainingType != 'sustainable_force') {
       _currentAverage = value;
       return value; // Return raw value for other training types
     }

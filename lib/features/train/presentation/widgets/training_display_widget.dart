@@ -183,8 +183,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
       ],
     );
 
-    // Make tappable only for max_pull and playground training modes when onTap is provided
-    final shouldEnableTap = (trainingMode == 'max_pull' || trainingMode == 'playground') && onTap != null;
+    // Make tappable only for max_pull, sustainable_force, and playground training modes when onTap is provided
+    final shouldEnableTap = (trainingMode == 'max_pull' || trainingMode == 'sustainable_force' || trainingMode == 'playground') && onTap != null;
     
     return _buildContainer(
       context: context,

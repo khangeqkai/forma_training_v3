@@ -122,10 +122,10 @@ class TrainingStateManager {
         DateTime.now(),
       );
 
-      // Handle automatic hand switching for max pull training
-      if (gestureEventsAdded && 
-          currentState.isAutoSwitchingEnabled && 
-          currentState.trainingType == 'max_pull') {
+      // Handle automatic hand switching for max pull and sustainable force training
+      if (gestureEventsAdded &&
+          currentState.isAutoSwitchingEnabled &&
+          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force')) {
         shouldSwitchHand = true;
       }
 
