@@ -143,9 +143,20 @@ class OtpField extends ConsumerWidget {
   }
 
   KeyEventResult _handleBackspaceKey() {
+    // If field is empty, move to previous field and clear it
     if (controller.text.isEmpty && index > 0) {
       onBackspace(index);
       return KeyEventResult.handled;
+    }
+    // If field has value, let default behavior clear it
+    // Then immediately check if we should move back
+    if (controller.text.isNotEmpty) {
+      // Schedule focus change after the text is cleared
+      Future.microtask(() {
+        if (controller.text.isEmpty && index > 0) {
+          onBackspace(index);
+        }
+      });
     }
     return KeyEventResult.ignored;
   }
