@@ -23,14 +23,17 @@ class RepData {
   }
   
   void startPullPhase() {
+    debugPrint('🟢 [RepData] startPullPhase() - isInPullPhase set to TRUE');
     isInPullPhase = true;
   }
-  
+
   void endPullPhase() {
+    debugPrint('🔴 [RepData] endRepPullPhase() - isInPullPhase set to FALSE (collected ${forceData.length} samples, max: ${maxForce.toStringAsFixed(1)}kg)');
     isInPullPhase = false;
   }
   
   void reset() {
+    debugPrint('🧹 [RepData] reset() - clearing ${forceData.length} samples (was ${maxForce.toStringAsFixed(1)}kg max), isInPullPhase: $isInPullPhase');
     forceData.clear();
     maxForce = 0.0;
     isInPullPhase = false;

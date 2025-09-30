@@ -230,9 +230,11 @@ class TrainingEnduranceControllerService {
   /// Add endurance rep start event
   void addEnduranceRepStartEvent(String trainingType) {
     if (trainingType == 'endurance') {
+      debugPrint('🏁 [RepStart-Service] addEnduranceRepStartEvent called, calling startRepPullPhase()');
       _hfDataService.addEnduranceRepStart();
       // ✅ NEW: Start collecting rep data for simplified breakdown
       _hfDataService.startRepPullPhase();
+      debugPrint('✅ [RepStart-Service] startRepPullPhase() called, isInPullPhase should now be TRUE');
     }
   }
   
@@ -356,9 +358,10 @@ class TrainingEnduranceControllerService {
     required int actualRepNumber,
     required dynamic ref,
   }) async {
+    debugPrint('💾 [RepBreakdown] _saveRepBreakdownRealTime called for ${selectedHand.name} hand, set $actualSetNumber, rep $actualRepNumber');
     try {
       final realTimeService = ref.read(realTimeRepBreakdownServiceProvider);
-      
+
       // Get user ID for the breakdown
       final authState = ref.read(authControllerProvider);
       final userId = authState.user?.id;
@@ -366,15 +369,15 @@ class TrainingEnduranceControllerService {
         debugPrint('❌ [RepBreakdown] No user ID available for real-time breakdown');
         return;
       }
-      
+
       // Get current rep data from HF service (simplified approach)
       final repData = _hfDataService.getCurrentRepData();
-      
-      debugPrint('🔍 [RepBreakdown] Got rep data: ${repData.forceData.length} samples, max: ${repData.maxForce.toStringAsFixed(1)}kg');
-      
+
+      debugPrint('🔍 [RepBreakdown] Got rep data for ${selectedHand.name}: ${repData.forceData.length} samples, max: ${repData.maxForce.toStringAsFixed(1)}kg, isInPullPhase: ${repData.isInPullPhase}');
+
       // Check if rep has meaningful data before saving (>= 5kg threshold)
       if (!repData.hasMeaningfulData) {
-        debugPrint('⚠️ [RepBreakdown] Rep has no meaningful data (max: ${repData.maxForce.toStringAsFixed(1)}kg < 5kg) - not saving');
+        debugPrint('⚠️ [RepBreakdown] ${selectedHand.name} rep has no meaningful data (max: ${repData.maxForce.toStringAsFixed(1)}kg < 5kg) - not saving');
         return;
       }
       
@@ -390,13 +393,23 @@ class TrainingEnduranceControllerService {
       );
       
       debugPrint('✅ [RepBreakdown] Saved ${selectedHand.name} set $actualSetNumber rep $actualRepNumber (${repData.forceData.length} samples, ${repData.maxForce.toStringAsFixed(1)}kg max)');
-      
+
       // ✅ NEW: Reset rep data after successful save
-      _hfDataService.resetCurrentRepData();
+      // BUT: Only reset if next rep hasn't already started (avoid race condition)
+      final currentRepData = _hfDataService.getCurrentRepData();
+      if (!currentRepData.isInPullPhase) {
+        _hfDataService.resetCurrentRepData();
+        debugPrint('🧹 [RepBreakdown] RepData reset after save (next rep not started yet)');
+      } else {
+        debugPrint('⚠️ [RepBreakdown] Skipping reset - next rep already started collecting data!');
+      }
     } catch (e) {
       debugPrint('❌ [RepBreakdown] Save failed: $e');
-      // Reset rep data even if save failed to prevent data accumulation
-      _hfDataService.resetCurrentRepData();
+      // Reset rep data even if save failed, but check if next rep started
+      final currentRepData = _hfDataService.getCurrentRepData();
+      if (!currentRepData.isInPullPhase) {
+        _hfDataService.resetCurrentRepData();
+      }
       // Don't throw - rep completion should continue even if breakdown save fails
     }
   }
