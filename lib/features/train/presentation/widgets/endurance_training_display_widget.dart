@@ -50,7 +50,6 @@ class _EnduranceTrainingDisplayWidgetState
   bool _isShowingDown = false;
   bool _isInRestPhase = false;
   bool _shouldShowInitialPull = false;
-  bool _isPostRestDown = false; // Flag to track if DOWN is due to force after rest
   bool _isFailedDown = false; // Flag to track if DOWN is due to grace period expiration
   RestType _currentRestType = RestType.none;
   final _animationService = EnduranceAnimationService();
@@ -91,30 +90,35 @@ class _EnduranceTrainingDisplayWidgetState
     // === TEMPORAL DATA: Trigger REP_START when training is ready (not starting) ===
     if (!_repStartTriggered && !trainingState.isStarting && trainingState.isTrainingActive) {
       _repStartTriggered = true;
+      debugPrint('🎯 [RepStart] Triggering REP_START for ${trainingState.selectedHand.name} hand in didUpdateWidget');
       Future.microtask(() {
         if (mounted) {
           final controller = ref.read(trainingModeControllerProvider.notifier);
           controller.updateEndurancePhase('pull');
           controller.addEnduranceRepStartEvent();
+          debugPrint('✅ [RepStart] REP_START triggered and startRepPullPhase() called for ${trainingState.selectedHand.name}');
         }
       });
     }
-    
-    // CRITICAL: During rest phases, ignore ALL user input - rest timer must complete uninterrupted
-    if (_isInRestPhase) {
-      return;
-    }
-    
+
     final isInTargetZone = _isCurrentValueInTargetZone();
     final currentValue = widget.currentValue ?? 0.0;
+
+    // EARLY PULL DETECTION: Monitor force during rest phase
+    if (_isInRestPhase) {
+      // If user pulls above 5kg during rest, transition to pull phase immediately
+      // Only trigger once per rest period (checked via _repStartTriggered flag)
+      if (currentValue >= 5.0 && !_repStartTriggered) {
+        _handleEarlyPullDuringRest();
+      }
+      // Still ignore other state changes during rest
+      return;
+    }
     
     
     // Handle "DOWN" state cleanup - when user releases below 5kg
     if (_isShowingDown && currentValue < 5.0) {
-      if (_isPostRestDown) {
-        // This is a post-rest DOWN - just transition to PULL without completing rep
-        _transitionToNextPull();
-      } else if (_isFailedDown) {
+      if (_isFailedDown) {
         // This is a failed rep - user released after grace period expiration
         // === TEMPORAL DATA: Rep failed event (user released below 5kg after failure) ===
         Future.microtask(() {
@@ -122,22 +126,22 @@ class _EnduranceTrainingDisplayWidgetState
             ref.read(trainingModeControllerProvider.notifier).addEnduranceRepFailedEvent();
           }
         });
-        
+
         setState(() {
           _isShowingDown = false;
           _isFailedDown = false;
           _isInHoldPhase = false;
           _remainingHoldTime = 0;
         });
-        
+
         // Skip to next rep by calling completeEnduranceRep after widget build completes
         Future.microtask(() {
           if (mounted) {
             // CRITICAL: Hide green gradient from failed DOWN before transitioning to rest
             ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
-            
+
             ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
-            
+
             // Determine what type of rest to show after failed rep
             final restType = _determineRestType();
             if (restType == RestType.betweenSets) {
@@ -159,7 +163,7 @@ class _EnduranceTrainingDisplayWidgetState
             ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSuccessEvent();
           }
         });
-        
+
         _completeHoldSequence();
       }
       return;
@@ -192,7 +196,7 @@ class _EnduranceTrainingDisplayWidgetState
   @override
   void dispose() {
     _animationService.dispose();
-    _soundService.dispose();
+    // Don't dispose _soundService - it's a singleton shared across the app
     super.dispose();
   }
   
@@ -340,75 +344,42 @@ class _EnduranceTrainingDisplayWidgetState
         ref.read(enduranceCountdownVisibilityProvider.notifier).hideCountdown();
       }
     });
-    
-    final currentValue = widget.currentValue ?? 0.0;
-    
-    // Apply same logic as _stopRestTimer() - check if user is pulling when skip happens
-    if (currentValue > 5.0) {
-      // User is pulling during skip - show DOWN with gradient background (same as timer expire)
-      setState(() {
-        _isInRestPhase = false;
-        _remainingRestTime = 0;
-        _currentRestType = RestType.none;
-        _isInHoldPhase = false;
-        _isShowingDown = true; // Show DOWN state
-        _isPostRestDown = true; // Mark as post-rest DOWN
-        _remainingHoldTime = 0;
-        _shouldShowInitialPull = false; // Don't show PULL since showing DOWN
-        // DON'T reset _repStartTriggered here - we're continuing current rep, not starting new one
-      });
-      
-      // NOTE: Don't update endurance phase yet - we're showing DOWN but waiting for user to release <5kg
-      // Data collection will start when user releases and transitions to actual next rep (same as timer expiry)
-      
-      // Show appropriate gradient for DOWN state based on context
-      Future(() {
-        if (mounted) {
-          ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
-          // Show success gradient (green) for DOWN after rest between reps
-          ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
-        }
-      });
-    } else {
-      // User is not pulling - show normal PULL state (original behavior)
-      setState(() {
-        _isInRestPhase = false;
-        _remainingRestTime = 0;
-        _currentRestType = RestType.none;
-        _shouldShowInitialPull = true; // Ready for the actual rep
-        _repStartTriggered = false; // Reset to allow next REP_START event
-      });
-      
-      Future(() {
-        if (mounted) {
-          ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
-          // No rep progression needed - just end the rest and show PULL
-        }
-      });
-    }
+
+    // Simplified: Just transition to normal rep state, let existing logic handle force
+    setState(() {
+      _isInRestPhase = false;
+      _remainingRestTime = 0;
+      _currentRestType = RestType.none;
+      _repStartTriggered = false; // Reset to allow next REP_START event
+    });
+
+    Future(() {
+      if (mounted) {
+        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+      }
+    });
   }
 
   /// Skip current rep during active training
   void _skipCurrentRep() {
     // === TEMPORAL DATA: Rep skip event (during active phase) ===
     ref.read(trainingModeControllerProvider.notifier).addEnduranceRepSkipEvent();
-    
+
     // Reset current active state
     setState(() {
       _isInHoldPhase = false;
       _isShowingDown = false;
-      _isPostRestDown = false; // Reset post-rest flag
-      _isFailedDown = false; // Reset failed flag
+      _isFailedDown = false;
       _remainingHoldTime = 0;
     });
-    
+
     Future(() {
       if (mounted) {
         ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
-        
+
         // Fail and progress the rep atomically
         ref.read(trainingModeControllerProvider.notifier).skipEnduranceRepAtomic();
-        
+
         // Determine what comes next
         final restType = _determineRestType();
         if (restType == RestType.betweenSets) {
@@ -424,51 +395,47 @@ class _EnduranceTrainingDisplayWidgetState
     });
   }
 
-  void _transitionToNextPull() {
-    // === TEMPORAL DATA: Update phase to REST (between pulls) ===
-    ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('rest');
-    
-    setState(() {
-      _isShowingDown = false;
-      _isPostRestDown = false;
-      _isFailedDown = false; // Reset failed flag
-      _isInHoldPhase = false;
-      _remainingHoldTime = 0;
-      _currentRestType = RestType.none; // Reset rest type
-      _shouldShowInitialPull = true; // Show PULL state
-      _repStartTriggered = false; // Reset to allow next REP_START event
-    });
-    
-    // Hide all gradients to show normal red training gradient from MainNavigationPage
-    Future(() {
+  /// Handle early pull detection during rest phase
+  void _handleEarlyPullDuringRest() {
+    // User pulled above 5kg during rest - transition to pull phase immediately
+
+    // === TEMPORAL DATA: Transition to pull phase for accurate data collection ===
+    Future.microtask(() {
       if (mounted) {
-        ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
-        // Always hide rest gradient to ensure clean transition to red training background
-        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+        final controller = ref.read(trainingModeControllerProvider.notifier);
+        controller.updateEndurancePhase('pull');
+
+        // Only trigger REP_START if not already triggered for this rep
+        if (!_repStartTriggered) {
+          _repStartTriggered = true;
+          controller.addEnduranceRepStartEvent();
+          debugPrint('🎯 [EarlyPull] REP_START triggered due to early pull during rest');
+        }
       }
     });
+
+    debugPrint('⚡ [EarlyPull] User pulled during rest - phase transitioned to "pull" for data collection');
   }
 
   void _completeHoldSequence() {
     setState(() {
       _isShowingDown = false;
-      _isPostRestDown = false; // Reset flag
-      _isFailedDown = false; // Reset failed flag
+      _isFailedDown = false;
       _isInHoldPhase = false;
       _remainingHoldTime = 0;
     });
-    
+
     // Hide success gradient background and complete rep after widget tree is done building
     Future(() {
       if (mounted) {
         ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
-        
+
         // === TEMPORAL DATA: Rep success event moved to immediate trigger point ===
         // (Now triggered immediately when user drops below 5kg in DOWN state)
-        
+
         // Complete the rep and update counters
         ref.read(trainingModeControllerProvider.notifier).completeEnduranceRep();
-        
+
         // Determine what type of rest to show AFTER rep completion
         final restType = _determineRestType();
         if (restType == RestType.betweenSets) {
@@ -479,7 +446,7 @@ class _EnduranceTrainingDisplayWidgetState
           // No rest needed - check if training was just completed
           setState(() {
             _shouldShowInitialPull = true;
-            
+
             // Only reset _repStartTriggered if training is continuing
             // Don't reset if training just completed to prevent spurious REP_START
             final trainingState = ref.read(trainingModeControllerProvider);
@@ -500,33 +467,38 @@ class _EnduranceTrainingDisplayWidgetState
   void _startRestBetweenReps() {
     final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
     final selectedProfile = enduranceProfileState.selectedProfile;
-    
+
     if (selectedProfile == null) return;
-    
+
+    final trainingState = ref.read(trainingModeControllerProvider);
+    debugPrint('🛑 [RestStart] Starting rest between reps - current hand: ${trainingState.selectedHand.name}');
+
     // === TEMPORAL DATA: Update phase to REST ===
     ref.read(trainingModeControllerProvider.notifier).updateEndurancePhase('rest');
-    
+
     // Skip rest phase if duration is 0
     if (selectedProfile.restDurationSeconds == 0) {
       setState(() {
         _shouldShowInitialPull = true;
         _repStartTriggered = false; // Reset to allow next REP_START event
       });
+      debugPrint('🔄 [RestStart] Rest duration is 0, resetting _repStartTriggered for next rep');
       return;
     }
-    
+
     setState(() {
       // CRITICAL: Reset ALL hold-related state before starting rest
       _isInHoldPhase = false;
       _isShowingDown = false;
-      _isPostRestDown = false; // Reset post-rest flag
-      _isFailedDown = false; // Reset failed flag
+      _isFailedDown = false;
       _remainingHoldTime = 0;
       // Start rest state
       _isInRestPhase = true;
       _currentRestType = RestType.betweenReps;
       _remainingRestTime = selectedProfile.restDurationSeconds;
+      _repStartTriggered = false; // Reset to allow next REP_START event
     });
+    debugPrint('🔄 [RestStart] Rest started, _repStartTriggered reset to false for next rep');
     
     // HIDE CHART: Signal that we're showing "LH IN X" / "RH IN X" countdown
     Future.microtask(() {
@@ -578,13 +550,13 @@ class _EnduranceTrainingDisplayWidgetState
       // CRITICAL: Reset ALL hold-related state before starting rest
       _isInHoldPhase = false;
       _isShowingDown = false;
-      _isPostRestDown = false; // Reset post-rest flag
-      _isFailedDown = false; // Reset failed flag
+      _isFailedDown = false;
       _remainingHoldTime = 0;
       // Start rest state
       _isInRestPhase = true;
       _currentRestType = RestType.betweenSets;
       _remainingRestTime = selectedProfile.restBetweenSetsSeconds;
+      _repStartTriggered = false; // Reset to allow next REP_START event
     });
     
     // HIDE CHART: Signal that we're showing rest between sets countdown (same as rest between reps)
@@ -611,7 +583,7 @@ class _EnduranceTrainingDisplayWidgetState
             _remainingRestTime--;
           });
           // Play sound on the last second (when timer reaches 1)
-          if (_remainingRestTime == 1 && _currentRestType == RestType.betweenSets) {
+          if (mounted && _remainingRestTime == 1 && _currentRestType == RestType.betweenSets) {
             _soundService.playRestBetweenSetsCompleteSound();
           }
         }
@@ -620,6 +592,9 @@ class _EnduranceTrainingDisplayWidgetState
   }
 
   void _stopRestTimer() {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    debugPrint('✋ [RestEnd] Rest timer expired - current hand: ${trainingState.selectedHand.name}, _repStartTriggered: $_repStartTriggered');
+
     // SHOW CHART: Rest timer ended, show chart normally
     Future.microtask(() {
       if (mounted) {
@@ -627,63 +602,24 @@ class _EnduranceTrainingDisplayWidgetState
       }
     });
 
-    final currentValue = widget.currentValue ?? 0.0;
-    
-    // Check if user is generating force after rest period ends
-    if (currentValue > 5.0) {
-      // User is still pulling - show DOWN with gradient background
-      setState(() {
-        _isInRestPhase = false;
-        _remainingRestTime = 0;
-        _currentRestType = RestType.none;
-        _isInHoldPhase = false;
-        _isShowingDown = true; // Show DOWN state
-        _isPostRestDown = true; // Mark as post-rest DOWN
-        _remainingHoldTime = 0;
-        _shouldShowInitialPull = false; // Don't show PULL since showing DOWN
-      });
-      
-      // Show appropriate gradient for DOWN state based on context
-      Future(() {
-        if (mounted) {
-          if (_currentRestType == RestType.betweenSets) {
-            // Keep rest gradient (blue) for DOWN during rest between sets
-            // This indicates user shouldn't be pulling during rest
-            // Rest gradient is already showing, so no need to change it
-          } else {
-            // Show success gradient (green) for DOWN after rest between reps
-            ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
-          }
-        }
-      });
-    } else {
-      // User is not pulling - show normal PULL state
-      setState(() {
-        // CRITICAL: Completely reset ALL state when rest ends
-        _isInRestPhase = false;
-        _remainingRestTime = 0;
-        _currentRestType = RestType.none;
-        _isInHoldPhase = false;
-        _isShowingDown = false;
-        _isPostRestDown = false; // Reset post-rest flag
-        _isFailedDown = false; // Reset failed flag
-        _remainingHoldTime = 0;
-        _shouldShowInitialPull = true; // Show PULL RH/LH
-        _repStartTriggered = false; // Reset to allow next REP_START event
-      });
-      
-      // Hide rest gradient background
-      Future(() {
-        if (mounted) {
-          ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
-          
-          // SMART: If user is already in target zone when rest ends, start hold timer immediately
-          if (widget.hasReachedThreshold && _isCurrentValueInTargetZone()) {
-            _checkAndStartHoldTimer();
-          }
-        }
-      });
-    }
+    // Transition to normal rep state
+    setState(() {
+      _isInRestPhase = false;
+      _remainingRestTime = 0;
+      _currentRestType = RestType.none;
+      // Don't reset _repStartTriggered here - let it maintain its state
+      // If early pull happened: already true, won't re-trigger REP_START
+      // If no early pull: still false, will trigger REP_START on next frame
+    });
+
+    debugPrint('📍 [RestEnd] After setState - _repStartTriggered: $_repStartTriggered (will trigger REP_START on next frame if false)');
+
+    // Hide rest gradient background
+    Future(() {
+      if (mounted) {
+        ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+      }
+    });
   }
 
 
@@ -793,11 +729,10 @@ class _EnduranceTrainingDisplayWidgetState
         _isInHoldPhase = trainingState.pausedIsInHoldPhase ?? false;
         _isInRestPhase = trainingState.pausedIsInRestPhase ?? false;
         _isShowingDown = trainingState.pausedIsShowingDown ?? false;
-        _isPostRestDown = trainingState.pausedIsPostRestDown ?? false;
         _isFailedDown = trainingState.pausedIsFailedDown ?? false;
         _shouldShowInitialPull = trainingState.pausedShouldShowInitialPull ?? false;
         _repStartTriggered = trainingState.pausedRepStartTriggered ?? false;
-        
+
         // Restore rest type
         final restTypeString = trainingState.pausedRestType ?? 'none';
         _currentRestType = RestType.values.firstWhere(
