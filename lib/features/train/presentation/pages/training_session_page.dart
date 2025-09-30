@@ -15,6 +15,7 @@ import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
+import '../widgets/sustainable_force_hand_indicators_widget.dart';
 import '../widgets/endurance_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../widgets/endurance_training_display_widget.dart';
@@ -850,9 +851,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
           title: 'Sustainable Force', // AppStrings.sustainableForceOverlay
           icon: Icons.trending_up,
         ),
-        // Hand indicators (L-R containers and polygons) - reuse max pull indicators
-        MaxPullHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
-        // Max and effort value displays - reuse max pull displays
+        // Hand indicators (L-R containers and polygons) - sustainable force specific
+        SustainableForceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
+        // Max and effort value displays - reuse max pull displays for now
         MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
       ],
     );
