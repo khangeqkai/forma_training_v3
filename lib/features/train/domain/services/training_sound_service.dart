@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
 /// Service for managing training-related sound effects
+/// This is a singleton that lives for the app lifetime - do not dispose
 class TrainingSoundService {
   static final TrainingSoundService _instance = TrainingSoundService._internal();
   factory TrainingSoundService() => _instance;
@@ -22,8 +23,5 @@ class TrainingSoundService {
     }
   }
 
-  /// Dispose the audio player when not needed
-  void dispose() {
-    _audioPlayer.dispose();
-  }
+  // Note: No dispose method - this singleton lives for the app lifetime
 }
