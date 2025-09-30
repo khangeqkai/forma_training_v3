@@ -9,12 +9,12 @@ class TrainingSoundService {
 
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  /// Play the level-up sound effect for rest between sets completion
+  /// Play the correct sound effect for rest between sets completion
   Future<void> playRestBetweenSetsCompleteSound() async {
     try {
       await _audioPlayer.stop();
       await _audioPlayer.play(
-        AssetSource('Sounds/level-up-01.mp3'),
+        AssetSource('Sounds/456162__bwg2020__correct-2.wav'),
         mode: PlayerMode.lowLatency,
       );
     } catch (e) {
