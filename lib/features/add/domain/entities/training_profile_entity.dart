@@ -36,11 +36,19 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
     ),
     const TrainingProfileEntity(
       id: 'trainings',
-      title: 'Training',
+      title: 'Endurance Training',
       description: 'Build finger strength.',
       icon: Icons.fitness_center,
       order: 2,
-      action: TrainingProfileAction.navigateToTrainings,
+      action: TrainingProfileAction.navigateToEnduranceTraining,
+    ),
+    const TrainingProfileEntity(
+      id: 'training',
+      title: 'Training',
+      description: 'Structured training programs.',
+      icon: Icons.timeline,
+      order: 3,
+      action: TrainingProfileAction.navigateToTraining,
     ),
   ];
 
@@ -54,7 +62,8 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
 enum TrainingProfileAction {
   navigateToPlayground,
   navigateToBenchmarks,
-  navigateToTrainings,
+  navigateToEnduranceTraining,
+  navigateToTraining,
 }
 
 /// Extension to get training type string from action
@@ -65,8 +74,10 @@ extension TrainingProfileActionExtension on TrainingProfileAction {
         return 'playground';
       case TrainingProfileAction.navigateToBenchmarks:
         return 'benchmarks';
-      case TrainingProfileAction.navigateToTrainings:
-        return 'trainings';
+      case TrainingProfileAction.navigateToEnduranceTraining:
+        return 'endurance_training';
+      case TrainingProfileAction.navigateToTraining:
+        return 'training';
     }
   }
 }

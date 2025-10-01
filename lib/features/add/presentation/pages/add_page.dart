@@ -7,6 +7,7 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
 import '../../../train/presentation/pages/endurance_profile_page.dart';
+import '../../../train/presentation/pages/training_page.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../controllers/training_profile_controller.dart';
 import '../providers/training_profile_providers.dart';
@@ -309,8 +310,11 @@ class AddPage extends ConsumerWidget {
       case TrainingProfileAction.navigateToBenchmarks:
         _navigateToBenchmarks(context);
         break;
-      case TrainingProfileAction.navigateToTrainings:
-        _navigateToTrainings(context);
+      case TrainingProfileAction.navigateToEnduranceTraining:
+        _navigateToEnduranceTraining(context);
+        break;
+      case TrainingProfileAction.navigateToTraining:
+        _navigateToTraining(context);
         break;
     }
   }
@@ -348,11 +352,20 @@ class AddPage extends ConsumerWidget {
     );
   }
 
-  void _navigateToTrainings(BuildContext context) {
+  void _navigateToEnduranceTraining(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => const EnduranceProfilePage(),
+      ),
+    );
+  }
+
+  void _navigateToTraining(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const TrainingPage(),
       ),
     );
   }
