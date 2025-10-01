@@ -74,6 +74,9 @@ class TrainingProfileController extends _$TrainingProfileController {
     );
   }
 
+  /// Alias for loadUserProfiles
+  Future<void> loadProfiles(String userId) => loadUserProfiles(userId);
+
   /// Delete a training profile
   Future<void> deleteProfile(String profileId) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
