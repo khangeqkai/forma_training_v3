@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -20,7 +21,9 @@ import '../widgets/repetition_matrix_widget.dart';
 import '../controllers/training_profile_controller.dart';
 
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
-  const TrainingConfigurationPage({super.key});
+  final TrainingProfileEntity? profile; // For editing existing profile
+
+  const TrainingConfigurationPage({super.key, this.profile});
 
   @override
   ConsumerState<TrainingConfigurationPage> createState() =>
@@ -29,16 +32,24 @@ class TrainingConfigurationPage extends ConsumerStatefulWidget {
 
 class _TrainingConfigurationPageState
     extends ConsumerState<TrainingConfigurationPage> {
-  final TextEditingController _nameController =
-      TextEditingController(text: 'New Training Program');
+  late final TextEditingController _nameController;
   TrainingDeviceEntity? _selectedDevice;
-  TargetPowerMode _selectedTargetPower = TargetPowerMode.percentMaxPull;
-  List<Repetition> _repetitions = [];
+  late TargetPowerMode _selectedTargetPower;
+  late List<Repetition> _repetitions;
   Set<String> _selectedRepetitionIds = {};
 
   @override
   void initState() {
     super.initState();
+
+    // Initialize with existing profile data or defaults
+    final profile = widget.profile;
+    _nameController = TextEditingController(
+      text: profile?.name ?? 'New Training Program'
+    );
+    _selectedTargetPower = profile?.targetPowerMode ?? TargetPowerMode.percentMaxPull;
+    _repetitions = profile != null ? List.from(profile.repetitions) : [];
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadDevices();
     });
@@ -51,12 +62,23 @@ class _TrainingConfigurationPageState
           .read(trainingDeviceControllerProvider.notifier)
           .getUserDevices(authState.user!.id);
 
-      // Auto-select first device if available
       final deviceState = ref.read(trainingDeviceControllerProvider);
-      if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
+
+      // If editing, select the profile's device
+      if (widget.profile != null) {
+        final profileDevice = deviceState.devices
+            .where((d) => d.id == widget.profile!.deviceId)
+            .firstOrNull;
         setState(() {
-          _selectedDevice = deviceState.devices.first;
+          _selectedDevice = profileDevice ?? deviceState.devices.firstOrNull;
         });
+      } else {
+        // Auto-select first device if creating new profile
+        if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
+          setState(() {
+            _selectedDevice = deviceState.devices.first;
+          });
+        }
       }
     }
   }
@@ -243,61 +265,58 @@ class _TrainingConfigurationPageState
     // Validate before saving
     final error = _validateConfiguration();
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+      SnackBarService.showError(context, error);
       return;
     }
 
     // Get the current user
     final authState = ref.read(authControllerProvider);
     if (authState.user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('User not authenticated'),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+      SnackBarService.showError(context, 'User not authenticated');
       return;
     }
 
-    // Create the training profile entity
-    final profile = TrainingProfileEntity(
-      id: const Uuid().v4(),
-      userId: authState.user!.id,
-      name: _nameController.text.trim(),
-      deviceId: _selectedDevice!.id,
-      targetPowerMode: _selectedTargetPower,
-      repetitions: _repetitions,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
+    // Create or update the training profile entity
+    final profile = widget.profile != null
+        ? widget.profile!.copyWith(
+            name: _nameController.text.trim(),
+            deviceId: _selectedDevice!.id,
+            targetPowerMode: _selectedTargetPower,
+            repetitions: _repetitions,
+            updatedAt: DateTime.now(),
+          )
+        : TrainingProfileEntity(
+            id: const Uuid().v4(),
+            userId: authState.user!.id,
+            name: _nameController.text.trim(),
+            deviceId: _selectedDevice!.id,
+            targetPowerMode: _selectedTargetPower,
+            repetitions: _repetitions,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
 
     // Save the profile using the controller
-    await ref.read(trainingProfileControllerProvider.notifier).createProfile(profile);
+    if (widget.profile != null) {
+      await ref.read(trainingProfileControllerProvider.notifier).updateProfile(profile);
+    } else {
+      await ref.read(trainingProfileControllerProvider.notifier).createProfile(profile);
+    }
 
     // Check for errors
     final controllerState = ref.read(trainingProfileControllerProvider);
     if (controllerState.errorMessage != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(controllerState.errorMessage!),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+      SnackBarService.showError(context, controllerState.errorMessage!);
       return;
     }
 
     // Show success message and navigate back
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Training program "${profile.name}" saved successfully'),
-          backgroundColor: Theme.of(context).colorScheme.primary,
-        ),
+      SnackBarService.showSuccess(
+        context,
+        widget.profile != null
+            ? 'Training program "${profile.name}" updated successfully'
+            : 'Training program "${profile.name}" saved successfully',
       );
       Navigator.of(context).pop();
     }
