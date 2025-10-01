@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
-import 'repetition_type_dialog.dart';
+import '../../domain/entities/repetition_entity.dart';
 
 class RepetitionDetails {
   final int durationSeconds;

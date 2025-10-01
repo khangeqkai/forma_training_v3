@@ -2,12 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
-
-enum RepetitionType {
-  left,
-  right,
-  rest,
-}
+import '../../domain/entities/repetition_entity.dart';
 
 class RepetitionTypeDialog extends StatelessWidget {
   const RepetitionTypeDialog({super.key});

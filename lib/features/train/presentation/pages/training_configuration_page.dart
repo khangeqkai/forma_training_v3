@@ -8,6 +8,7 @@ import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
+import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/services/repetition_format_service.dart';
 import '../widgets/repetition_type_dialog.dart';
 import '../widgets/repetition_detail_dialog.dart';
@@ -16,6 +17,7 @@ import '../widgets/delete_repetitions_dialog.dart';
 import '../widgets/copy_count_dialog.dart';
 import '../widgets/training_form_fields_widget.dart';
 import '../widgets/repetition_matrix_widget.dart';
+import '../controllers/training_profile_controller.dart';
 
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
   const TrainingConfigurationPage({super.key});
@@ -237,7 +239,7 @@ class _TrainingConfigurationPageState
     return null; // All validations passed
   }
 
-  void _handleSave() {
+  void _handleSave() async {
     // Validate before saving
     final error = _validateConfiguration();
     if (error != null) {
@@ -250,26 +252,55 @@ class _TrainingConfigurationPageState
       return;
     }
 
-    // Debug print for testing
-    print('=== Training Program Configuration ===');
-    print('Name: ${_nameController.text}');
-    print('Device: ${_selectedDevice?.displayString ?? "None selected"}');
-    print('Target Power: ${RepetitionFormatService.getTargetPowerString(_selectedTargetPower)}');
-    print('Repetitions:');
-    for (final rep in _repetitions) {
-      final typeStr = RepetitionFormatService.getRepetitionTypeString(rep.type);
-      final durationStr = '${rep.durationSeconds}s';
-      final loadStr = rep.targetLoad != null
-          ? (_selectedTargetPower == TargetPowerMode.manual
-              ? '${rep.targetLoad}kg'
-              : '${rep.targetLoad}%')
-          : 'N/A';
-      print('  - $typeStr: ${durationStr}, Load: $loadStr');
+    // Get the current user
+    final authState = ref.read(authControllerProvider);
+    if (authState.user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('User not authenticated'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+      return;
     }
-    print('=====================================');
 
-    // Navigate back
-    Navigator.of(context).pop();
+    // Create the training profile entity
+    final profile = TrainingProfileEntity(
+      id: const Uuid().v4(),
+      userId: authState.user!.id,
+      name: _nameController.text.trim(),
+      deviceId: _selectedDevice!.id,
+      targetPowerMode: _selectedTargetPower,
+      repetitions: _repetitions,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    // Save the profile using the controller
+    await ref.read(trainingProfileControllerProvider.notifier).createProfile(profile);
+
+    // Check for errors
+    final controllerState = ref.read(trainingProfileControllerProvider);
+    if (controllerState.errorMessage != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(controllerState.errorMessage!),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+      return;
+    }
+
+    // Show success message and navigate back
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Training program "${profile.name}" saved successfully'),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+        ),
+      );
+      Navigator.of(context).pop();
+    }
   }
 
 

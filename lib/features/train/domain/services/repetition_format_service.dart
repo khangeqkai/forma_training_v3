@@ -1,5 +1,4 @@
 import '../entities/repetition_entity.dart';
-import '../../presentation/widgets/repetition_type_dialog.dart';
 
 class RepetitionFormatService {
   static String getTargetPowerString(TargetPowerMode mode) {
