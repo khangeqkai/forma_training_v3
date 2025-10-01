@@ -126,16 +126,6 @@ class _TrainingConfigurationPageState
     });
   }
 
-  void _handleReorderRepetitions(int oldIndex, int newIndex) {
-    setState(() {
-      if (newIndex > oldIndex) {
-        newIndex -= 1;
-      }
-      final item = _repetitions.removeAt(oldIndex);
-      _repetitions.insert(newIndex, item);
-    });
-  }
-
   void _handleToggleRepetitionSelection(String id) {
     setState(() {
       if (_selectedRepetitionIds.contains(id)) {
@@ -638,76 +628,70 @@ class _TrainingConfigurationPageState
   }
 
   Widget _buildTargetPowerOptions(ColorScheme colorScheme) {
-    return Column(
-      children: [
-        _buildTargetPowerOption(
-          TargetPowerMode.percentMaxPull,
-          '%Max Pull',
-          colorScheme,
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: colorScheme.primary.withValues(alpha: 0.3),
         ),
-        SizedBox(
-            height:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        _buildTargetPowerOption(
-          TargetPowerMode.manual,
-          'Manual',
-          colorScheme,
-        ),
-        SizedBox(
-            height:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        _buildTargetPowerOption(
-          TargetPowerMode.percentTodaysMaxPull,
-          '%Today\'s Max Pull',
-          colorScheme,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTargetPowerOption(
-      TargetPowerMode mode, String label, ColorScheme colorScheme) {
-    final isSelected = _selectedTargetPower == mode;
-
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedTargetPower = mode;
-        });
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colorScheme.primary.withValues(alpha: 0.2)
-              : colorScheme.surface.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? colorScheme.primary
-                : colorScheme.primary.withValues(alpha: 0.3),
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: colorScheme.primary,
-            ),
-            SizedBox(
-                width:
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<TargetPowerMode>(
+          value: _selectedTargetPower,
+          isExpanded: true,
+          dropdownColor: colorScheme.surface,
+          icon: Padding(
+            padding: EdgeInsets.only(
+                right:
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  ),
+            child: Icon(Icons.arrow_drop_down, color: colorScheme.primary),
+          ),
+          items: [
+            DropdownMenuItem(
+              value: TargetPowerMode.percentMaxPull,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
+                child: Text(
+                  '%Max Pull',
+                  style: TextStyle(color: colorScheme.primary),
+                ),
+              ),
+            ),
+            DropdownMenuItem(
+              value: TargetPowerMode.manual,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
+                child: Text(
+                  'Manual',
+                  style: TextStyle(color: colorScheme.primary),
+                ),
+              ),
+            ),
+            DropdownMenuItem(
+              value: TargetPowerMode.percentTodaysMaxPull,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
+                child: Text(
+                  '%Today\'s Max Pull',
+                  style: TextStyle(color: colorScheme.primary),
+                ),
+              ),
             ),
           ],
+          onChanged: (TargetPowerMode? newValue) {
+            if (newValue != null) {
+              setState(() {
+                _selectedTargetPower = newValue;
+              });
+            }
+          },
         ),
       ),
     );
@@ -869,38 +853,20 @@ class _TrainingConfigurationPageState
               ),
             ),
 
-          // Reorderable list of repetitions
+          // List of repetitions
           if (_repetitions.isNotEmpty)
-            ReorderableListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _repetitions.length,
-              onReorder: _handleReorderRepetitions,
-              proxyDecorator: (child, index, animation) {
-                return AnimatedBuilder(
-                  animation: animation,
-                  builder: (BuildContext context, Widget? child) {
-                    return Material(
-                      elevation: 0,
-                      color: Colors.transparent,
-                      child: child,
-                    );
-                  },
-                  child: child,
-                );
-              },
-              itemBuilder: (context, index) {
-                final repetition = _repetitions[index];
-                final isSelected = _selectedRepetitionIds.contains(repetition.id);
-                return _buildRepetitionRow(
-                  key: ValueKey(repetition.id),
-                  index: index + 1, // 1-based index for display
-                  repetition: repetition,
-                  colorScheme: colorScheme,
-                  isSelected: isSelected,
-                );
-              },
-            ),
+            ..._repetitions.asMap().entries.map((entry) {
+              final index = entry.key;
+              final repetition = entry.value;
+              final isSelected = _selectedRepetitionIds.contains(repetition.id);
+              return _buildRepetitionRow(
+                key: ValueKey(repetition.id),
+                index: index + 1, // 1-based index for display
+                repetition: repetition,
+                colorScheme: colorScheme,
+                isSelected: isSelected,
+              );
+            }).toList(),
 
           // Add button row
           _buildAddRepetitionButton(colorScheme),
