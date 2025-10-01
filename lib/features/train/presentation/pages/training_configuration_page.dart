@@ -18,6 +18,8 @@ import '../widgets/delete_repetitions_dialog.dart';
 import '../widgets/copy_count_dialog.dart';
 import '../widgets/training_form_fields_widget.dart';
 import '../widgets/repetition_matrix_widget.dart';
+import '../widgets/training_template_dialog.dart';
+import '../../domain/entities/training_template_entity.dart';
 import '../controllers/training_profile_controller.dart';
 
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
@@ -242,6 +244,38 @@ class _TrainingConfigurationPageState
     }
   }
 
+  void _handleLoadTemplate() async {
+    final template = await showDialog<TrainingTemplateEntity>(
+      context: context,
+      builder: (BuildContext context) => const TrainingTemplateDialog(),
+    );
+
+    if (template != null && mounted) {
+      setState(() {
+        // Replace all repetitions with template repetitions
+        _repetitions = template.generateRepetitions();
+        // Clear selection
+        _selectedRepetitionIds.clear();
+        // Set target power to percentage mode (templates use percentages)
+        _selectedTargetPower = TargetPowerMode.percentMaxPull;
+      });
+
+      // Show confirmation message
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${template.name} template loaded: ${_repetitions.length} repetitions',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
   String? _validateConfiguration() {
     // Validate program name
     if (_nameController.text.trim().isEmpty) {
@@ -433,6 +467,7 @@ class _TrainingConfigurationPageState
                         selectedIds: _selectedRepetitionIds,
                         targetPowerMode: _selectedTargetPower,
                         onAddRepetition: _handleAddRepetition,
+                        onLoadTemplate: _handleLoadTemplate,
                         onToggleSelection: _handleToggleRepetitionSelection,
                         onSelectAll: _handleSelectAll,
                         onDeselectAll: _handleDeselectAll,
