@@ -9,6 +9,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
   final Set<String> selectedIds;
   final TargetPowerMode targetPowerMode;
   final VoidCallback onAddRepetition;
+  final VoidCallback? onLoadTemplate; // New callback for template loading
   final Function(String) onToggleSelection;
   final VoidCallback onSelectAll;
   final VoidCallback onDeselectAll;
@@ -23,6 +24,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
     required this.selectedIds,
     required this.targetPowerMode,
     required this.onAddRepetition,
+    this.onLoadTemplate,
     required this.onToggleSelection,
     required this.onSelectAll,
     required this.onDeselectAll,
@@ -232,7 +234,26 @@ class RepetitionMatrixWidget extends StatelessWidget {
             }).toList(),
 
           // Add button row
-          _buildAddRepetitionButton(context, colorScheme),
+          Padding(
+            padding: EdgeInsets.all(
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            child: Row(
+              children: [
+                // Add Repetition button
+                Expanded(
+                  child: _buildAddRepetitionButton(context, colorScheme),
+                ),
+
+                // Template button (if callback provided)
+                if (onLoadTemplate != null) ...[
+                  SizedBox(
+                      width: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.sm)),
+                  _buildTemplateButton(context, colorScheme),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -241,10 +262,8 @@ class RepetitionMatrixWidget extends StatelessWidget {
   Widget _buildAddRepetitionButton(BuildContext context, ColorScheme colorScheme) {
     return InkWell(
       onTap: onAddRepetition,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        margin: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         padding: EdgeInsets.all(
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         decoration: BoxDecoration(
@@ -274,6 +293,30 @@ class RepetitionMatrixWidget extends StatelessWidget {
                   ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTemplateButton(BuildContext context, ColorScheme colorScheme) {
+    return InkWell(
+      onTap: onLoadTemplate,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: EdgeInsets.all(
+            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        decoration: BoxDecoration(
+          color: colorScheme.secondaryContainer.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: colorScheme.primary.withValues(alpha: 0.3),
+            style: BorderStyle.solid,
+          ),
+        ),
+        child: Icon(
+          Icons.list_alt_rounded,
+          color: colorScheme.primary,
+          size: ResponsiveUtils.responsiveIconSize(context, 20),
         ),
       ),
     );
