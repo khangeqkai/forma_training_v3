@@ -282,6 +282,21 @@ class _TrainingConfigurationPageState
       return 'Program name cannot be empty';
     }
 
+    // Check for duplicate name (only when creating or if name changed during edit)
+    final profileState = ref.read(trainingProfileControllerProvider);
+    final trimmedName = _nameController.text.trim();
+    final isDuplicate = profileState.profiles.any((profile) {
+      // When editing, allow the same name if it's the same profile
+      if (widget.profile != null && profile.id == widget.profile!.id) {
+        return false;
+      }
+      return profile.name.toLowerCase() == trimmedName.toLowerCase();
+    });
+
+    if (isDuplicate) {
+      return 'A program with this name already exists. Please choose a different name.';
+    }
+
     // Validate device selection
     if (_selectedDevice == null) {
       return 'Please select a training device';
