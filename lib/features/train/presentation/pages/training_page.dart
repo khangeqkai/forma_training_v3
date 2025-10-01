@@ -1,14 +1,50 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
+import '../../domain/entities/training_profile_entity.dart';
+import '../controllers/training_profile_controller.dart';
+import '../widgets/training_profile_selector.dart';
+import '../widgets/copy_profile_dialog.dart';
 import 'training_configuration_page.dart';
 
-class TrainingPage extends StatelessWidget {
+class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
 
-  void _handleAddTrainingProgram(BuildContext context) {
-    Navigator.push(
+  @override
+  ConsumerState<TrainingPage> createState() => _TrainingPageState();
+}
+
+class _TrainingPageState extends ConsumerState<TrainingPage> {
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadProfiles();
+    });
+  }
+
+  void _loadProfiles() async {
+    final authState = ref.read(authControllerProvider);
+    if (authState.user != null) {
+      // Load training devices FIRST so profile cards can display device names
+      await ref.read(trainingDeviceControllerProvider.notifier)
+          .getUserDevices(authState.user!.id);
+
+      // Then load profiles
+      ref.read(trainingProfileControllerProvider.notifier)
+          .loadProfiles(authState.user!.id);
+    }
+  }
+
+  void _handleAddProfile() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => const TrainingConfigurationPage(),
@@ -16,80 +52,204 @@ class TrainingPage extends StatelessWidget {
     );
   }
 
+  Future<void> _handleEdit(TrainingProfileEntity profile) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TrainingConfigurationPage(profile: profile),
+      ),
+    );
+  }
+
+  Future<void> _handleCopy(TrainingProfileEntity profile) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => CopyProfileDialog(
+        originalProfileName: profile.name,
+      ),
+    );
+
+    if (result != null && result.trim().isNotEmpty) {
+      final authState = ref.read(authControllerProvider);
+      if (authState.user != null) {
+        final copiedProfile = profile.copyWith(
+          id: const Uuid().v4(),
+          name: result.trim(),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+
+        await ref.read(trainingProfileControllerProvider.notifier)
+            .createProfile(copiedProfile);
+
+        if (mounted) {
+          final profileState = ref.read(trainingProfileControllerProvider);
+          if (profileState.errorMessage == null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Profile "${result.trim()}" created',
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                ),
+                backgroundColor: Theme.of(context).colorScheme.surface,
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  profileState.errorMessage!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+                ),
+                backgroundColor: Theme.of(context).colorScheme.errorContainer,
+              ),
+            );
+          }
+        }
+      }
+    }
+  }
+
+  Future<void> _handleDelete(TrainingProfileEntity profile) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => _DeleteProfileDialog(profileName: profile.name),
+    );
+
+    if (confirmed == true) {
+      await ref.read(trainingProfileControllerProvider.notifier)
+          .deleteProfile(profile.id);
+
+      if (mounted) {
+        final profileState = ref.read(trainingProfileControllerProvider);
+        if (profileState.errorMessage == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Profile "${profile.name}" deleted',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.surface,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                profileState.errorMessage!,
+                style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.errorContainer,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _handleStartTraining(TrainingProfileEntity profile) async {
+    // TODO: Implement training session start
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Starting training: ${profile.name}'),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+      ),
+    );
+  }
+
+  Future<void> _handleReorderProfiles(int oldIndex, int newIndex) async {
+    // TODO: Implement reordering once order field is added
+    debugPrint('Reorder: $oldIndex -> $newIndex');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final profileState = ref.watch(trainingProfileControllerProvider);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).colorScheme.primaryContainer, // Auth gradient start
-              Theme.of(context).colorScheme.secondary, // Auth gradient end
+              Theme.of(context).colorScheme.primaryContainer,
+              Theme.of(context).colorScheme.secondary,
             ],
           ),
         ),
         child: Stack(
           children: [
             SafeArea(
-              bottom: false,
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
+                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.pageContent)),
+                    // Fixed header section
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
 
-                    // Header with title and pair device button
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Title
+                        Container(
+                          width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                          height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                          decoration: const BoxDecoration(
+                            color: Colors.transparent,
+                          ),
+                          child: Icon(
+                            Icons.fitness_center,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
+                          ),
+                        ),
+                        SizedBox(
+                            width: ResponsiveUtils.responsiveSpacing(
+                                context, AppSpacing.smMd)),
                         Expanded(
                           child: Text(
                             'Training',
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
-                                  fontSize: Theme.of(context)
-                                          .textTheme
-                                          .headlineMedium!
-                                          .fontSize! *
+                                  fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
                                       ResponsiveUtils.responsiveFontScale(context),
+                                  height: 1.0,
                                 ),
                           ),
                         ),
 
                         SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.smMd)),
-
-                        // Pair Device button
+                            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
                         const PairDeviceButton(),
                       ],
                     ),
 
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.lg)),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
 
-                    // Empty state content
+                    // Scrollable profiles section
                     Expanded(
-                      child: Center(
-                        child: Text(
-                          'No training programs yet',
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.6),
-                              ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            profileState.isLoading
+                              ? const Center(child: CircularProgressIndicator())
+                              : TrainingProfileSelector(
+                                  onTap: _handleStartTraining,
+                                  onEdit: _handleEdit,
+                                  onCopy: _handleCopy,
+                                  onDelete: _handleDelete,
+                                  onReorder: _handleReorderProfiles,
+                                ),
+                          ],
                         ),
                       ),
                     ),
@@ -97,13 +257,142 @@ class TrainingPage extends StatelessWidget {
                 ),
               ),
             ),
-
-            // Bottom navigation bar with back and add buttons
             UnifiedBottomBar.backAndAdd(
               onBack: () => Navigator.of(context).pop(),
-              onAdd: () => _handleAddTrainingProgram(context),
+              onAdd: profileState.isLoading ? () {} : _handleAddProfile,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DeleteProfileDialog extends StatelessWidget {
+  final String profileName;
+
+  const _DeleteProfileDialog({required this.profileName});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(25),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: 450,
+                maxHeight: MediaQuery.of(context).size.height * 0.6,
+              ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    colorScheme.primaryContainer.withValues(alpha: 0.9),
+                    colorScheme.secondary.withValues(alpha: 0.9),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            colorScheme.error.withValues(alpha: 0.2),
+                            colorScheme.errorContainer.withValues(alpha: 0.2),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(
+                        Icons.warning_amber_rounded,
+                        color: colorScheme.error,
+                        size: ResponsiveUtils.responsiveIconSize(context, 32),
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    Text(
+                      'Delete Profile',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    Text(
+                      'Are you sure you want to delete "$profileName"? This action cannot be undone.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.8),
+                        fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(
+                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                              ),
+                              side: BorderSide(
+                                color: colorScheme.primary.withValues(alpha: 0.5),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colorScheme.error,
+                              foregroundColor: colorScheme.onError,
+                              padding: EdgeInsets.symmetric(
+                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                              ),
+                            ),
+                            child: const Text(
+                              'Delete',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
