@@ -636,7 +636,12 @@ class _StructuredTrainingSessionPageState
   void _handleDeviceDisconnection() {
     // Cancel all timers immediately
     _animationService.cancelAllTimers();
-    _isInGracePeriod = false;
+
+    // Clear all training state flags to prevent false triggers on resume
+    setState(() {
+      _isInGracePeriod = false;
+      _hasReachedThreshold = false; // CRITICAL: Prevent grace period trigger when BLE reconnects at 0kg
+    });
 
     // Save current state
     final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
