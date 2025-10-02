@@ -20,7 +20,6 @@ import '../providers/rest_gradient_provider.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/structured_training_display_widget.dart';
 import '../widgets/structured_training_hand_indicators.dart';
-import '../widgets/device_reconnection_overlay.dart';
 import '../widgets/resume_countdown_dialog.dart';
 import '../services/endurance_animation_service.dart';
 import '../utils/training_session_utils.dart';
@@ -56,7 +55,6 @@ class _StructuredTrainingSessionPageState
   DateTime? _backgroundTimestamp;
   int? _pausedRestTime; // Store remaining rest time when backgrounded
   int? _pausedRepIndex; // Store which rep we were on when paused
-  bool _showReconnectionOverlay = false; // Show device reconnection overlay
   bool _isResuming = false; // Block training logic during resume
 
   @override
@@ -632,17 +630,7 @@ class _StructuredTrainingSessionPageState
       debugPrint('🔌 [StructuredTraining] Device disconnected during training');
       _handleDeviceDisconnection();
     }
-    // Device reconnected after disconnection
-    else if (!wasConnected && isConnected && _showReconnectionOverlay) {
-      final deviceId = current.connectedDevices.first.id;
-      debugPrint('✅ [StructuredTraining] Device reconnected - resuming training');
-
-      setState(() {
-        _showReconnectionOverlay = false;
-      });
-
-      _showCountdownAndResume(deviceId);
-    }
+    // Note: Reconnection is handled by _attemptResume() after user connects via dialog
   }
 
   void _handleDeviceDisconnection() {
@@ -662,11 +650,7 @@ class _StructuredTrainingSessionPageState
     final trainingController = ref.read(trainingModeControllerProvider.notifier);
     trainingController.pauseStructuredTraining();
 
-    // Show reconnection dialog
-    setState(() {
-      _showReconnectionOverlay = true;
-    });
-
+    // Show reconnection dialog (no overlay needed - dialog handles everything)
     _showBLESelectionDialog();
   }
 
@@ -923,11 +907,6 @@ class _StructuredTrainingSessionPageState
                     onBack: _handleBackPress,
                     onSkip: _handleSkipPress,
                   ),
-                  // Device reconnection overlay
-                  if (_showReconnectionOverlay)
-                    DeviceReconnectionOverlay(
-                      deviceName: widget.profile.deviceId,
-                    ),
                 ],
               ),
             );
