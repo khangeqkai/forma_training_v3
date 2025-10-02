@@ -256,6 +256,15 @@ class TrainingModeController extends _$TrainingModeController {
     state = await _pauseResumeService.resumeEnduranceTraining(state, deviceId, _handleTrainingData, ref);
   }
 
+  /// Pause structured training when app goes to background
+  Future<void> pauseStructuredTraining() async {
+    state = await _pauseResumeService.pauseStructuredTraining(state);
+  }
+
+  /// Resume structured training when app returns from background
+  Future<void> resumeStructuredTraining(String deviceId) async {
+    state = await _pauseResumeService.resumeStructuredTraining(state, deviceId, _handleTrainingData, ref);
+  }
 
   /// Restore endurance widget state after resume
 
