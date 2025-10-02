@@ -95,6 +95,11 @@ class TrainingSessionController extends _$TrainingSessionController {
   void completeCurrentRep() {
     final nextIndex = state.currentRepIndex + 1;
 
+    // DEBUG: Log stack trace to see WHO is calling this
+    print('🔍 [TrainingSessionController] completeCurrentRep() called! CurrentIndex: ${state.currentRepIndex} -> $nextIndex');
+    print('Stack trace:');
+    print(StackTrace.current);
+
     if (nextIndex >= state.repetitions.length) {
       // Training completed
       state = state.copyWith(
@@ -130,6 +135,35 @@ class TrainingSessionController extends _$TrainingSessionController {
   /// Reset initial pull flag
   void resetInitialPullFlag() {
     state = state.copyWith(shouldShowInitialPull: false);
+  }
+
+  /// Reset to start of current rep (used when resuming from background during non-rest phase)
+  void resetToStartOfCurrentRep() {
+    state = state.copyWith(
+      repStartTime: DateTime.now(),
+      shouldShowInitialPull: true,
+      isInHoldPhase: false,
+      isShowingDown: false,
+      isFailedDown: false,
+      remainingHoldTime: 0,
+    );
+  }
+
+  /// Revert to a specific rep index (used when rep progressed during background pause)
+  void revertToRepIndex(int repIndex) {
+    if (repIndex >= 0 && repIndex < state.repetitions.length) {
+      state = state.copyWith(
+        currentRepIndex: repIndex,
+        repStartTime: DateTime.now(),
+        shouldShowInitialPull: true,
+        isInHoldPhase: false,
+        isShowingDown: false,
+        isFailedDown: false,
+        isInRestPhase: false,
+        remainingHoldTime: 0,
+        remainingRestTime: 0,
+      );
+    }
   }
 
   /// Pause animation (out of zone)
