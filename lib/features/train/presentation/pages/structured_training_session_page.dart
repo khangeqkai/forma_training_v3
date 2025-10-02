@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/structured_training_target_service.dart';
 import '../../domain/services/max_pull_data_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
+import '../../domain/services/training_sound_service.dart';
 import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
@@ -17,9 +19,12 @@ import '../providers/rest_gradient_provider.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/structured_training_display_widget.dart';
 import '../widgets/structured_training_hand_indicators.dart';
+import '../widgets/device_reconnection_overlay.dart';
+import '../widgets/resume_countdown_dialog.dart';
 import '../services/endurance_animation_service.dart';
 import '../utils/training_session_utils.dart';
 import 'training_session_save_page.dart';
+import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 
 /// Structured training session page for training profiles with repetition matrix
 class StructuredTrainingSessionPage extends ConsumerStatefulWidget {
@@ -37,21 +42,26 @@ class StructuredTrainingSessionPage extends ConsumerStatefulWidget {
 
 class _StructuredTrainingSessionPageState
     extends ConsumerState<StructuredTrainingSessionPage>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   final StructuredTrainingTargetService _targetService =
       StructuredTrainingTargetService();
   final EnduranceAnimationService _animationService =
       EnduranceAnimationService();
 
-  Timer? _holdTimer;
-  Timer? _restTimer;
-  Timer? _gracePeriodTimer;
+  Timer? _backgroundTimer;
   bool _isInGracePeriod = false;
   bool _hasReachedThreshold = false; // Tracks if force reached 2kg threshold
+  DateTime? _backgroundTimestamp;
+  int? _pausedRestTime; // Store remaining rest time when backgrounded
+  int? _pausedRepIndex; // Store which rep we were on when paused
+  bool _showReconnectionOverlay = false; // Show device reconnection overlay
+  bool _isResuming = false; // Block training logic during resume
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     // Training is already initialized from training_page
     // Just start the session
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,6 +95,12 @@ class _StructuredTrainingSessionPageState
   }
 
   void _updateTrainingLogic() {
+    // Block training logic during resume to prevent race conditions
+    if (_isResuming) {
+      debugPrint('🚫 [StructuredTraining] Blocked training logic - currently resuming');
+      return;
+    }
+
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
     final trainingState = ref.read(trainingModeControllerProvider);
@@ -195,9 +211,15 @@ class _StructuredTrainingSessionPageState
     _animationService.startHoldTimer(
       duration: duration,
       vsync: this,
-      onTimerComplete: _showDownState,
+      onTimerComplete: () {
+        if (_pausedRepIndex == null) {
+          _showDownState();
+        } else {
+          debugPrint('🚫 [HoldTimer] Complete callback blocked - session is paused');
+        }
+      },
       onTimerTick: (tick) {
-        if (mounted) {
+        if (mounted && _pausedRepIndex == null) {
           final remainingTime = duration - tick;
           debugPrint('⏱️ Tick $tick/$duration (remaining: $remainingTime)');
           ref
@@ -240,8 +262,11 @@ class _StructuredTrainingSessionPageState
 
     _animationService.startGracePeriod(
       () {
-        if (mounted) {
+        if (mounted && _pausedRepIndex == null) {
+          // Only handle failed rep if we're NOT paused/backgrounded
           _handleFailedRep();
+        } else {
+          debugPrint('🚫 [GracePeriod] Callback blocked - session is paused');
         }
       },
       this,
@@ -340,13 +365,25 @@ class _StructuredTrainingSessionPageState
     _animationService.startRestTimer(
       duration: duration,
       vsync: this,
-      onTimerComplete: _stopRestPhase,
+      onTimerComplete: () {
+        if (_pausedRepIndex == null) {
+          _stopRestPhase();
+        } else {
+          debugPrint('🚫 [RestTimer] Complete callback blocked - session is paused');
+        }
+      },
       onTimerTick: (tick) {
-        if (mounted) {
+        if (mounted && _pausedRepIndex == null) {
+          final remainingTime = duration - tick;
           ref
               .read(
                   trainingSessionControllerProvider(widget.profile.id).notifier)
-              .updateRemainingRestTime(duration - tick);
+              .updateRemainingRestTime(remainingTime);
+
+          // Play sound 1 second before rest ends
+          if (remainingTime == 1) {
+            TrainingSoundService().playRestBetweenSetsCompleteSound();
+          }
         }
       },
     );
@@ -409,9 +446,317 @@ class _StructuredTrainingSessionPageState
     );
   }
 
+  void _handleAppGoingToBackground() {
+    final sessionState =
+        ref.read(trainingSessionControllerProvider(widget.profile.id));
+
+    if (!sessionState.isActive) return;
+
+    // CRITICAL: Cancel all timers IMMEDIATELY to prevent rep progression during pause
+    if (_pausedRepIndex == null) {
+      // Only save rep index on first pause
+      debugPrint('📱 [StructuredTraining] App going to background - cancelling timers');
+
+      // Cancel animation service timers (the REAL timers being used)
+      _animationService.cancelAllTimers();
+      _isInGracePeriod = false;
+
+      // Save current rep index AFTER canceling timers
+      _pausedRepIndex = sessionState.currentRepIndex;
+      debugPrint('💾 [StructuredTraining] Saved rep index: $_pausedRepIndex');
+
+      // Pause training mode (send BLE stop command)
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      trainingController.pauseStructuredTraining();
+
+      // Save current rest time if in rest phase
+      if (sessionState.isInRestPhase) {
+        _pausedRestTime = sessionState.remainingRestTime;
+        debugPrint('💤 [StructuredTraining] Paused during rest - saving remaining time: $_pausedRestTime seconds');
+      }
+
+      // Record background timestamp (ONLY on first pause)
+      _backgroundTimestamp = DateTime.now();
+
+      // Start 10 minute timeout timer
+      _backgroundTimer?.cancel();
+      _backgroundTimer = Timer(const Duration(minutes: 10), () {
+        if (mounted) {
+          _handleSessionTimeout();
+        }
+      });
+    } else {
+      debugPrint('⏭️ [StructuredTraining] Already paused, rep index: $_pausedRepIndex');
+    }
+  }
+
+  void _handleAppReturningFromBackground() {
+    if (_backgroundTimestamp == null) return;
+
+    final backgroundDuration = DateTime.now().difference(_backgroundTimestamp!);
+    debugPrint('📱 [StructuredTraining] App resuming after ${backgroundDuration.inSeconds} seconds');
+
+    // Check if session timed out (> 10 min)
+    if (backgroundDuration.inMinutes >= 10) {
+      _handleSessionTimeout();
+      return;
+    }
+
+    // Cancel timeout timer
+    _backgroundTimer?.cancel();
+
+    // Update rest timer if was in rest phase
+    if (_pausedRestTime != null) {
+      final elapsedSeconds = backgroundDuration.inSeconds;
+      final newRestTime = (_pausedRestTime! - elapsedSeconds).clamp(0, double.infinity).toInt();
+
+      debugPrint('⏰ [StructuredTraining] Rest timer updated: $_pausedRestTime -> $newRestTime seconds');
+
+      if (newRestTime <= 0) {
+        // Rest completed during background - move to next rep
+        debugPrint('✅ [StructuredTraining] Rest completed during background');
+        _pausedRestTime = null;
+        _stopRestPhase();
+      } else {
+        // Update remaining rest time
+        _pausedRestTime = newRestTime;
+        ref
+            .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+            .updateRemainingRestTime(newRestTime);
+      }
+    }
+
+    // Clear background timestamp
+    _backgroundTimestamp = null;
+
+    // Check device connection and resume
+    _attemptResume();
+  }
+
+  void _attemptResume() {
+    final deviceState = ref.read(deviceControllerProvider);
+    final connectedDevice = deviceState.connectedDevices.isNotEmpty
+        ? deviceState.connectedDevices.first
+        : null;
+
+    if (connectedDevice != null) {
+      // Device connected - show countdown then resume training
+      _showCountdownAndResume(connectedDevice.id);
+    } else {
+      // Device disconnected - navigate to BLE selection page
+      debugPrint('🔌 [StructuredTraining] Device disconnected - showing BLE selection');
+      _showBLESelectionDialog();
+    }
+  }
+
+  void _showBLESelectionDialog() {
+    if (!mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Device Disconnected'),
+        content: const Text('Your training device is disconnected. Please reconnect to continue your session.'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close dialog
+              _stopTrainingMode();
+              Navigator.of(context).pop(); // Exit training session
+            },
+            child: const Text('Exit Session'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(context).pop(); // Close dialog
+              // Show device pairing dialog
+              await showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (context) => const DevicePairingDialog(),
+              );
+              // After returning from device pairing, check if device is connected
+              _attemptResume();
+            },
+            child: const Text('Connect Device'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _listenForDeviceReconnection() {
+    // Listen to device state changes
+    ref.listen(deviceControllerProvider, (previous, current) {
+      if (_showReconnectionOverlay && current.connectedDevices.isNotEmpty) {
+        // Device reconnected - hide overlay and resume
+        final deviceId = current.connectedDevices.first.id;
+        debugPrint('✅ [StructuredTraining] Device reconnected - resuming training');
+
+        setState(() {
+          _showReconnectionOverlay = false;
+        });
+
+        // Show countdown then resume
+        _showCountdownAndResume(deviceId);
+      }
+    });
+  }
+
+  void _showCountdownAndResume(String deviceId) {
+    if (!mounted) return;
+
+    // FIRST: Clear the paused UI state immediately to show clean screen during countdown
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+
+    debugPrint('🧹 [StructuredTraining] Clearing paused state before countdown');
+
+    // Reset widget state flags
+    setState(() {
+      _hasReachedThreshold = false;
+      _isInGracePeriod = false;
+    });
+
+    // Only reset session state if NOT in rest phase AND we haven't progressed due to rest completion
+    if (!sessionState.isInRestPhase) {
+      // Check if we progressed during background (e.g., rest completed)
+      final progressedDuringBackground = _pausedRepIndex != null &&
+                                         sessionState.currentRepIndex != _pausedRepIndex;
+
+      if (progressedDuringBackground) {
+        debugPrint('✅ [StructuredTraining] Rep progressed during background (${_pausedRepIndex} -> ${sessionState.currentRepIndex}) - keeping new rep state');
+        // Don't reset - we're already on the next rep with correct state
+      } else {
+        // Normal case - reset current rep to clean PULL state
+        debugPrint('🔄 [StructuredTraining] Resetting current rep to PULL state');
+        ref
+            .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+            .resetToStartOfCurrentRep();
+      }
+    } else {
+      debugPrint('⏸️ [StructuredTraining] In rest phase - keeping rest state');
+    }
+
+    // THEN: Show countdown dialog
+    showResumeCountdown(context, () {
+      if (mounted) {
+        _resumeTraining(deviceId);
+      }
+    });
+  }
+
+  Future<void> _resumeTraining(String deviceId) async {
+    debugPrint('▶️ [StructuredTraining] Resuming training after countdown');
+
+    // Block training logic during resume
+    _isResuming = true;
+
+    try {
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.resumeStructuredTraining(deviceId);
+
+      // If we're in rest phase with remaining time, restart the rest timer
+      final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+      if (sessionState.isInRestPhase && sessionState.remainingRestTime > 0) {
+        final remainingTime = sessionState.remainingRestTime;
+        debugPrint('⏰ [StructuredTraining] Restarting rest timer with ${remainingTime}s remaining');
+
+        // Show rest gradient background
+        Future(() {
+          if (mounted) {
+            ref.read(restGradientNotifierProvider.notifier).showRestGradient();
+          }
+        });
+
+        // Restart rest timer with remaining time
+        _animationService.startRestTimer(
+          duration: remainingTime,
+          vsync: this,
+          onTimerComplete: () {
+            if (_pausedRepIndex == null) {
+              _stopRestPhase();
+            } else {
+              debugPrint('🚫 [RestTimer] Complete callback blocked - session is paused');
+            }
+          },
+          onTimerTick: (tick) {
+            if (mounted && _pausedRepIndex == null) {
+              final timeLeft = remainingTime - tick;
+              debugPrint('⏱️ Rest tick $tick/$remainingTime (remaining: $timeLeft)');
+              ref
+                  .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+                  .updateRemainingRestTime(timeLeft);
+
+              // Play sound 1 second before rest ends
+              if (timeLeft == 1) {
+                TrainingSoundService().playRestBetweenSetsCompleteSound();
+              }
+            }
+          },
+        );
+
+        _pausedRestTime = null;
+      }
+
+      _pausedRepIndex = null;
+      debugPrint('✅ [StructuredTraining] Training resumed successfully');
+    } catch (e) {
+      debugPrint('❌ [StructuredTraining] Failed to resume training: $e');
+    } finally {
+      // Re-enable training logic after resume is complete
+      _isResuming = false;
+    }
+  }
+
+  void _handleSessionTimeout() {
+    debugPrint('⏱️ [StructuredTraining] Session timed out after 10 minutes');
+
+    _backgroundTimer?.cancel();
+    _backgroundTimestamp = null;
+    _pausedRestTime = null;
+
+    // Stop training mode
+    _stopTrainingMode();
+
+    // Show timeout dialog and navigate back
+    if (mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Session Timed Out'),
+          content: const Text('Your training session was paused for more than 10 minutes and has been ended.'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+                Navigator.of(context).pop(); // Return to previous screen
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  Future<void> _stopTrainingMode() async {
+    try {
+      await ref.read(trainingModeControllerProvider.notifier).stopTrainingMode();
+      debugPrint('🛑 [StructuredTraining] Training mode stopped');
+    } catch (e) {
+      debugPrint('❌ [StructuredTraining] Error stopping training mode: $e');
+    }
+  }
+
   Future<void> _handleBackPress() async {
-    // TODO: Show confirmation dialog if training in progress
-    Navigator.of(context).pop();
+    // Stop training mode before exiting
+    await _stopTrainingMode();
+
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   void _handleSkipPress() {
@@ -421,11 +766,26 @@ class _StructuredTrainingSessionPageState
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      // App going to background - pause training
+      _handleAppGoingToBackground();
+    } else if (state == AppLifecycleState.resumed) {
+      // App returning from background - resume training
+      _handleAppReturningFromBackground();
+    }
+  }
+
+  @override
   void dispose() {
-    _holdTimer?.cancel();
-    _restTimer?.cancel();
-    _gracePeriodTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _backgroundTimer?.cancel();
     _animationService.dispose();
+
+    // Stop training mode when disposing
+    _stopTrainingMode();
     super.dispose();
   }
 
@@ -483,6 +843,11 @@ class _StructuredTrainingSessionPageState
                     onBack: _handleBackPress,
                     onSkip: _handleSkipPress,
                   ),
+                  // Device reconnection overlay
+                  if (_showReconnectionOverlay)
+                    DeviceReconnectionOverlay(
+                      deviceName: widget.profile.deviceId,
+                    ),
                 ],
               ),
             );
