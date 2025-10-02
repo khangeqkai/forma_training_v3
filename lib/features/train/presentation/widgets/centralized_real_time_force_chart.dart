@@ -11,14 +11,18 @@ import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/usecases/process_chart_data_usecase.dart';
 import '../../domain/services/endurance_target_calculation_service.dart';
+import '../../domain/services/structured_training_target_service.dart';
 import '../../domain/services/max_pull_data_service.dart';
+import '../../domain/services/max_pull_statistics_service.dart';
 import '../controllers/endurance_profile_controller.dart';
+import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import 'training_display_widget.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
+import '../../domain/entities/repetition_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 
 /// Real-time force chart using the centralized training display system
@@ -26,12 +30,16 @@ class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
   final bool showTrainingDisplay;
   final bool freezeBleData; // Hide live BLE data updates but keep zones
   final VoidCallback? onTap; // Callback for tapping the training display
-  
+  final String? structuredTrainingProfileId; // Profile ID for structured training target zones
+  final dynamic structuredTrainingProfile; // Full profile for targetPowerMode
+
   const CentralizedRealTimeForceChart({
     super.key,
     this.showTrainingDisplay = true,
     this.freezeBleData = false,
     this.onTap,
+    this.structuredTrainingProfileId,
+    this.structuredTrainingProfile,
   });
 
   @override
@@ -51,9 +59,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   List<double> _lastChartData = [];
   DateTime? _lastChartUpdateTime;
 
-  // Endurance target calculation service
-  final EnduranceTargetCalculationService _enduranceTargetService = 
+  // Target calculation services
+  final EnduranceTargetCalculationService _enduranceTargetService =
       EnduranceTargetCalculationService();
+  final StructuredTrainingTargetService _structuredTargetService =
+      StructuredTrainingTargetService();
 
   // State tracking for threshold effect
   bool _hasReachedThreshold = false;
@@ -233,10 +243,12 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   LineChartData _createChartData() {
     final trainingState = ref.read(trainingModeControllerProvider);
     
-    // Check if we're in endurance mode and calculate target zones
+    // Check if we're in endurance or structured_training mode and calculate target zones
     EnduranceChartScale? enduranceScale;
     if (trainingState.trainingType == 'endurance') {
       enduranceScale = _calculateEnduranceChartScale();
+    } else if (trainingState.trainingType == 'structured_training') {
+      enduranceScale = _calculateStructuredTrainingChartScale();
     }
     
     double chartMinY = 0.0;
@@ -328,8 +340,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
               ),
             ),
           ),
-        // Add endurance target zone lines if in endurance mode
-        if (enduranceScale != null) ..._createEnduranceTargetLines(enduranceScale),
+        // Add target zone lines for endurance or structured training modes
+        if (enduranceScale != null) ..._createTargetZoneLines(enduranceScale),
       ],
       // Dynamic Y-axis scaling
       minX: 0.0,
@@ -439,8 +451,71 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     return scale;
   }
 
-  /// Create horizontal target lines for endurance mode
-  List<LineChartBarData> _createEnduranceTargetLines(EnduranceChartScale scale) {
+  /// Calculate structured training chart scale and target zones
+  EnduranceChartScale? _calculateStructuredTrainingChartScale() {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final profileId = widget.structuredTrainingProfileId;
+    final profile = widget.structuredTrainingProfile;
+
+    if (trainingState.currentSession == null || profileId == null || profile == null) {
+      return null;
+    }
+
+    // Get the training session state for this profile
+    final sessionState = ref.read(trainingSessionControllerProvider(profileId));
+    final currentRep = sessionState.currentRepetition;
+
+    if (currentRep == null || currentRep.type == RepetitionType.rest) {
+      return null; // No target zone for rest reps
+    }
+
+    // Get max pull statistics if needed for percentage-based modes
+    MaxPullStatistics? maxPullStats;
+    if (profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
+        profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
+      // Use device-specific stats from the profile's selected device
+      final maxPullStatsAsync = ref.watch(maxPullStatisticsByDeviceProvider(profile.deviceId));
+
+      maxPullStats = maxPullStatsAsync.when(
+        data: (stats) => stats,
+        loading: () => MaxPullDataService.getDefaultStatistics(),
+        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+      );
+    }
+
+    // Calculate target zone for current repetition using profile's targetPowerMode
+    final targetZone = _structuredTargetService.calculateTargetZone(
+      repetition: currentRep,
+      targetPowerMode: profile.targetPowerMode,
+      maxPullStats: maxPullStats,
+      currentHandType: currentRep.type,
+    );
+
+    if (targetZone == null) {
+      debugPrint('⚠️ [StructuredTraining] Target zone is NULL - targetPowerMode: ${profile.targetPowerMode}, targetLoad: ${currentRep.targetLoad}, maxPullStats: $maxPullStats');
+      return null;
+    }
+
+    // debugPrint('🎯 [StructuredTraining] Target zone calculated: ${targetZone.toString()}'); // Too verbose - commented out
+
+    // Calculate optimal chart scale
+    final structuredScale = _structuredTargetService.calculateOptimalChartScale(targetZone);
+
+    // Convert StructuredTrainingChartScale to EnduranceChartScale (they have same structure)
+    return EnduranceChartScale(
+      minY: structuredScale.minY,
+      maxY: structuredScale.maxY,
+      targetZone: EnduranceTargetZone(
+        targetValue: structuredScale.targetZone.targetValue,
+        upperBound: structuredScale.targetZone.upperBound,
+        lowerBound: structuredScale.targetZone.lowerBound,
+        zonePercentage: structuredScale.targetZone.zonePercentage,
+      ),
+    );
+  }
+
+  /// Create horizontal target lines for endurance and structured training modes
+  List<LineChartBarData> _createTargetZoneLines(EnduranceChartScale scale) {
     final targetZone = scale.targetZone;
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
@@ -448,9 +523,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     // Clamp target lines within chart bounds to prevent drawing outside
     final clampedUpperBound = targetZone.upperBound.clamp(scale.minY, scale.maxY);
     final clampedLowerBound = targetZone.lowerBound.clamp(scale.minY, scale.maxY);
-    
-    // Determine if current value is above minimum threshold (no upper limit)
-    final isInTargetZone = currentValue >= targetZone.lowerBound;
+
+    // Determine if current value is within target zone (between lower and upper bounds)
+    final isInTargetZone = currentValue >= targetZone.lowerBound &&
+                           currentValue <= targetZone.upperBound;
     
     // Check if we're in special gradient states
     final showSuccessGradient = ref.watch(successGradientNotifierProvider);

@@ -12,7 +12,7 @@ class TrainingTareService {
 
   /// Perform tare calibration during training
   Future<TrainingTareResult> performTareCalibration(TrainingModeState state) async {
-    if (!state.isTrainingActive || (state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force' && state.trainingType != 'playground' && state.trainingType != 'endurance')) {
+    if (!state.isTrainingActive || (state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force' && state.trainingType != 'playground' && state.trainingType != 'endurance' && state.trainingType != 'structured_training')) {
       throw Exception('Tare only available during active training');
     }
 

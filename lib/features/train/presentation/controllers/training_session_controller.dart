@@ -1,0 +1,152 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../domain/entities/training_session_state_entity.dart';
+import '../../domain/entities/training_profile_entity.dart';
+
+part 'training_session_controller.g.dart';
+
+@riverpod
+class TrainingSessionController extends _$TrainingSessionController {
+  @override
+  TrainingSessionStateEntity build(String profileId) {
+    return TrainingSessionStateEntity(
+      profileId: profileId,
+      repetitions: const [],
+    );
+  }
+
+  /// Initialize training session with profile data
+  void initialize(TrainingProfileEntity profile) {
+    state = TrainingSessionStateEntity(
+      profileId: profile.id,
+      repetitions: profile.repetitions,
+      currentRepIndex: 0,
+      shouldShowInitialPull: true,
+    );
+  }
+
+  /// Start training session
+  void startTraining() {
+    state = state.copyWith(
+      isActive: true,
+      currentRepIndex: 0,
+      repStartTime: DateTime.now(),
+      shouldShowInitialPull: true,
+    );
+  }
+
+  /// Update hold timer state
+  void startHoldPhase(int durationSeconds) {
+    state = state.copyWith(
+      isInHoldPhase: true,
+      remainingHoldTime: durationSeconds,
+      shouldShowInitialPull: false,
+    );
+  }
+
+  /// Update remaining hold time
+  void updateRemainingHoldTime(int seconds) {
+    state = state.copyWith(remainingHoldTime: seconds);
+  }
+
+  /// Show DOWN state
+  void showDownState({bool isFailed = false}) {
+    state = state.copyWith(
+      isShowingDown: true,
+      isFailedDown: isFailed,
+      isInHoldPhase: false,
+      remainingHoldTime: 0,
+    );
+  }
+
+  /// Hide DOWN state and reset
+  void hideDownState() {
+    state = state.copyWith(
+      isShowingDown: false,
+      isFailedDown: false,
+    );
+  }
+
+  /// Start rest phase
+  void startRestPhase(int durationSeconds) {
+    state = state.copyWith(
+      isInRestPhase: true,
+      remainingRestTime: durationSeconds,
+      isInHoldPhase: false,
+      isShowingDown: false,
+      isFailedDown: false,
+      remainingHoldTime: 0,
+    );
+  }
+
+  /// Update remaining rest time
+  void updateRemainingRestTime(int seconds) {
+    state = state.copyWith(remainingRestTime: seconds);
+  }
+
+  /// Stop rest phase
+  void stopRestPhase() {
+    state = state.copyWith(
+      isInRestPhase: false,
+      remainingRestTime: 0,
+    );
+  }
+
+  /// Complete current repetition and move to next
+  void completeCurrentRep() {
+    final nextIndex = state.currentRepIndex + 1;
+
+    if (nextIndex >= state.repetitions.length) {
+      // Training completed
+      state = state.copyWith(
+        isCompleted: true,
+        isActive: false,
+      );
+    } else {
+      // Move to next rep
+      state = state.copyWith(
+        currentRepIndex: nextIndex,
+        repStartTime: DateTime.now(),
+        shouldShowInitialPull: true,
+        isInHoldPhase: false,
+        isShowingDown: false,
+        isFailedDown: false,
+        isInRestPhase: false,
+        remainingHoldTime: 0,
+        remainingRestTime: 0,
+      );
+    }
+  }
+
+  /// Trigger skip rep flag
+  void triggerSkipRep() {
+    state = state.copyWith(skipRepTriggered: true);
+  }
+
+  /// Reset skip rep flag
+  void resetSkipFlag() {
+    state = state.copyWith(skipRepTriggered: false);
+  }
+
+  /// Reset initial pull flag
+  void resetInitialPullFlag() {
+    state = state.copyWith(shouldShowInitialPull: false);
+  }
+
+  /// Pause animation (out of zone)
+  void pauseAnimation() {
+    // Animation state managed by widget, this is for controller awareness
+  }
+
+  /// Resume animation (back in zone)
+  void resumeAnimation() {
+    // Animation state managed by widget, this is for controller awareness
+  }
+
+  /// Reset training session
+  void resetSession() {
+    state = TrainingSessionStateEntity(
+      profileId: state.profileId,
+      repetitions: state.repetitions,
+    );
+  }
+}

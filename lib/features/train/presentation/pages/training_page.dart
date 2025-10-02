@@ -7,11 +7,19 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
+import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../home/presentation/widgets/device_pairing_dialog.dart';
+import '../../../add/presentation/pages/benchmarks_page.dart';
 import '../../domain/entities/training_profile_entity.dart';
+import '../../domain/services/training_session_validation_service.dart';
 import '../controllers/training_profile_controller.dart';
 import '../widgets/training_profile_selector.dart';
 import '../widgets/copy_profile_dialog.dart';
+import '../widgets/max_pull_required_dialog.dart';
+import '../widgets/pre_training_tare_dialog.dart';
 import 'training_configuration_page.dart';
+import 'structured_training_session_page.dart';
 
 class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
@@ -148,13 +156,145 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   }
 
   Future<void> _handleStartTraining(TrainingProfileEntity profile) async {
-    // TODO: Implement training session start
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Starting training: ${profile.name}'),
-        backgroundColor: Theme.of(context).colorScheme.surface,
+    final validationService = TrainingSessionValidationService();
+    final deviceState = ref.read(deviceControllerProvider);
+
+    // Check device connection
+    final isDeviceConnected = deviceState.connectedDevices.isNotEmpty;
+
+    // Check max pull data (simplified - TODO: implement actual max pull data check)
+    final hasMaxPullData = true; // TODO: Check actual max pull sessions
+
+    // Validate prerequisites
+    final validationResult = validationService.validate(
+      profile: profile,
+      isDeviceConnected: isDeviceConnected,
+      hasMaxPullData: hasMaxPullData,
+    );
+
+    // Handle validation results
+    switch (validationResult) {
+      case DeviceNotConnected():
+        // Show device pairing dialog
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) => const DevicePairingDialog(),
+          );
+        }
+        break;
+
+      case MaxPullDataMissing():
+        // Show max pull required dialog
+        if (mounted) {
+          final shouldMeasure = await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) => const MaxPullRequiredDialog(),
+          );
+
+          if (shouldMeasure == true && mounted) {
+            // Navigate to benchmarks page to measure max pull
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const BenchmarksPage(),
+              ),
+            );
+          }
+        }
+        break;
+
+      case ValidationSuccess():
+        // All validations passed - initialize BLE and show tare dialog
+        if (mounted) {
+          await _initializeTrainingAndShowTare(profile);
+        }
+        break;
+    }
+  }
+
+  /// Initialize training and show tare dialog (same pattern as endurance)
+  Future<void> _initializeTrainingAndShowTare(TrainingProfileEntity profile) async {
+    final deviceState = ref.read(deviceControllerProvider);
+    final connectedDevice = deviceState.connectedDevices.isNotEmpty
+        ? deviceState.connectedDevices.first
+        : null;
+
+    if (connectedDevice == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('No device connected'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+      return;
+    }
+
+    try {
+      // Initialize and start training mode BEFORE showing tare dialog
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      await trainingController.initializeWithDevice(connectedDevice.id);
+      await trainingController.startTrainingMode(
+        connectedDevice.id,
+        trainingType: 'structured_training',
+      );
+
+      // Show tare dialog AFTER training is initialized but BEFORE navigation
+      if (mounted) {
+        _showTareDialog(profile);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to start training: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+    }
+  }
+
+  /// Show tare dialog with live BLE data
+  void _showTareDialog(TrainingProfileEntity profile) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) => PreTrainingTareDialog(
+        onContinue: () async {
+          Navigator.of(context).pop(); // Close tare dialog
+          await _continueToTraining(profile);
+        },
+        onCancel: () async {
+          Navigator.of(context).pop(); // Close tare dialog
+          await _cancelTraining();
+        },
       ),
     );
+  }
+
+  /// Continue to training session page after tare
+  Future<void> _continueToTraining(TrainingProfileEntity profile) async {
+    // Training is already initialized and running, just navigate
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => StructuredTrainingSessionPage(profile: profile),
+        ),
+      );
+    }
+  }
+
+  /// Cancel training and clean up
+  Future<void> _cancelTraining() async {
+    try {
+      await ref.read(trainingModeControllerProvider.notifier).stopTrainingMode();
+    } catch (e) {
+      debugPrint('Error stopping training: $e');
+    }
   }
 
   Future<void> _handleReorderProfiles(int oldIndex, int newIndex) async {

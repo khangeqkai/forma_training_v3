@@ -300,10 +300,10 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
 
     try {
       final trainingController = ref.read(trainingModeControllerProvider.notifier);
-      
-      // Use the existing tare calibration method (works with any training mode)
+
+      // Use the standard tare calibration method (now supports structured_training)
       await trainingController.performTareCalibration();
-      
+
       // Small delay to show tare completed state
       await Future.delayed(const Duration(milliseconds: 300));
     } catch (e) {
