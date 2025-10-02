@@ -204,7 +204,22 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
     required EdgeInsets padding,
   }) {
     final sessionState = ref.watch(trainingSessionControllerProvider(profileId));
-    final isSelected = sessionState.currentHandType == hand;
+
+    // During rest, highlight the NEXT hand (look ahead to next rep)
+    bool isSelected;
+    if (sessionState.currentHandType == RepetitionType.rest) {
+      // Look ahead to next rep
+      final nextRepIndex = sessionState.currentRepIndex + 1;
+      if (nextRepIndex < sessionState.repetitions.length) {
+        final nextRep = sessionState.repetitions[nextRepIndex];
+        isSelected = nextRep.type == hand;
+      } else {
+        isSelected = false; // No next rep
+      }
+    } else {
+      isSelected = sessionState.currentHandType == hand;
+    }
+
     final progressText = sessionState.progressText;
 
     return GestureDetector(
