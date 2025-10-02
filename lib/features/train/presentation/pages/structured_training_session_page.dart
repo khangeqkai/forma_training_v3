@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/training_profile_entity.dart';
@@ -73,6 +74,13 @@ class _StructuredTrainingSessionPageState
     ref.listenManual(trainingModeControllerProvider, (previous, next) {
       if (mounted) {
         _updateTrainingLogic();
+      }
+    });
+
+    // Listen for device disconnection during training
+    ref.listenManual(deviceControllerProvider, (previous, next) {
+      if (mounted) {
+        _handleDeviceStateChange(previous, next);
       }
     });
   }
@@ -608,22 +616,58 @@ class _StructuredTrainingSessionPageState
     );
   }
 
-  void _listenForDeviceReconnection() {
-    // Listen to device state changes
-    ref.listen(deviceControllerProvider, (previous, current) {
-      if (_showReconnectionOverlay && current.connectedDevices.isNotEmpty) {
-        // Device reconnected - hide overlay and resume
-        final deviceId = current.connectedDevices.first.id;
-        debugPrint('✅ [StructuredTraining] Device reconnected - resuming training');
+  void _handleDeviceStateChange(DeviceConnectionState? previous, DeviceConnectionState current) {
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
 
-        setState(() {
-          _showReconnectionOverlay = false;
-        });
+    // Only handle disconnection during active training (not during background pause)
+    if (!sessionState.isActive || _pausedRepIndex != null) {
+      return;
+    }
 
-        // Show countdown then resume
-        _showCountdownAndResume(deviceId);
-      }
+    final wasConnected = previous?.connectedDevices.isNotEmpty ?? false;
+    final isConnected = current.connectedDevices.isNotEmpty;
+
+    // Device disconnected during training
+    if (wasConnected && !isConnected) {
+      debugPrint('🔌 [StructuredTraining] Device disconnected during training');
+      _handleDeviceDisconnection();
+    }
+    // Device reconnected after disconnection
+    else if (!wasConnected && isConnected && _showReconnectionOverlay) {
+      final deviceId = current.connectedDevices.first.id;
+      debugPrint('✅ [StructuredTraining] Device reconnected - resuming training');
+
+      setState(() {
+        _showReconnectionOverlay = false;
+      });
+
+      _showCountdownAndResume(deviceId);
+    }
+  }
+
+  void _handleDeviceDisconnection() {
+    // Cancel all timers immediately
+    _animationService.cancelAllTimers();
+    _isInGracePeriod = false;
+
+    // Save current state
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    _pausedRepIndex = sessionState.currentRepIndex;
+
+    if (sessionState.isInRestPhase) {
+      _pausedRestTime = sessionState.remainingRestTime;
+    }
+
+    // Send BLE stop command (will fail silently if device already disconnected)
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    trainingController.pauseStructuredTraining();
+
+    // Show reconnection dialog
+    setState(() {
+      _showReconnectionOverlay = true;
     });
+
+    _showBLESelectionDialog();
   }
 
   void _showCountdownAndResume(String deviceId) {
