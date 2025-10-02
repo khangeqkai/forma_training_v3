@@ -56,6 +56,7 @@ class _StructuredTrainingSessionPageState
   int? _pausedRestTime; // Store remaining rest time when backgrounded
   int? _pausedRepIndex; // Store which rep we were on when paused
   bool _isResuming = false; // Block training logic during resume
+  bool _deviceDisconnectedDuringRest = false; // Track if device disconnected during rest
 
   @override
   void initState() {
@@ -410,6 +411,26 @@ class _StructuredTrainingSessionPageState
       }
     });
 
+    // Check if device disconnected during rest - show reconnection dialog now
+    if (_deviceDisconnectedDuringRest) {
+      final deviceState = ref.read(deviceControllerProvider);
+      final isStillDisconnected = deviceState.connectedDevices.isEmpty;
+
+      if (isStillDisconnected) {
+        debugPrint('🔌 [StructuredTraining] Rest ended with device disconnected - showing reconnection dialog');
+        _handleDeviceDisconnection();
+        setState(() {
+          _deviceDisconnectedDuringRest = false;
+        });
+        return; // Don't progress to next rep until device reconnects
+      } else {
+        debugPrint('✅ [StructuredTraining] Device reconnected during rest - continuing to next rep');
+        setState(() {
+          _deviceDisconnectedDuringRest = false;
+        });
+      }
+    }
+
     _moveToNextRep();
   }
 
@@ -627,10 +648,25 @@ class _StructuredTrainingSessionPageState
 
     // Device disconnected during training
     if (wasConnected && !isConnected) {
-      debugPrint('🔌 [StructuredTraining] Device disconnected during training');
+      // During rest phase, let timer continue - show dialog when rest ends
+      if (sessionState.isInRestPhase) {
+        debugPrint('💤 [StructuredTraining] Device disconnected during rest - timer continues, will show dialog when rest ends');
+        setState(() {
+          _deviceDisconnectedDuringRest = true;
+        });
+        return;
+      }
+
+      debugPrint('🔌 [StructuredTraining] Device disconnected during active training');
       _handleDeviceDisconnection();
     }
-    // Note: Reconnection is handled by _attemptResume() after user connects via dialog
+    // Device reconnected during rest - clear flag, no action needed
+    else if (!wasConnected && isConnected && _deviceDisconnectedDuringRest) {
+      debugPrint('✅ [StructuredTraining] Device reconnected during rest - auto-resume when rest ends');
+      setState(() {
+        _deviceDisconnectedDuringRest = false;
+      });
+    }
   }
 
   void _handleDeviceDisconnection() {
