@@ -688,75 +688,78 @@ class _StructuredTrainingSessionPageState
       debugPrint('⏸️ [StructuredTraining] In rest phase - keeping rest state');
     }
 
+    // BEFORE countdown: Start BLE communication for better responsiveness
+    _startBLECommunication(deviceId);
+
     // THEN: Show countdown dialog
     showResumeCountdown(context, () {
       if (mounted) {
-        _resumeTraining(deviceId);
+        _completeResume(deviceId);
       }
     });
   }
 
-  Future<void> _resumeTraining(String deviceId) async {
-    debugPrint('▶️ [StructuredTraining] Resuming training after countdown');
-
-    // Block training logic during resume
-    _isResuming = true;
+  Future<void> _startBLECommunication(String deviceId) async {
+    debugPrint('📡 [StructuredTraining] Starting BLE communication before countdown');
 
     try {
       final trainingController = ref.read(trainingModeControllerProvider.notifier);
       await trainingController.resumeStructuredTraining(deviceId);
-
-      // If we're in rest phase with remaining time, restart the rest timer
-      final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
-      if (sessionState.isInRestPhase && sessionState.remainingRestTime > 0) {
-        final remainingTime = sessionState.remainingRestTime;
-        debugPrint('⏰ [StructuredTraining] Restarting rest timer with ${remainingTime}s remaining');
-
-        // Show rest gradient background
-        Future(() {
-          if (mounted) {
-            ref.read(restGradientNotifierProvider.notifier).showRestGradient();
-          }
-        });
-
-        // Restart rest timer with remaining time
-        _animationService.startRestTimer(
-          duration: remainingTime,
-          vsync: this,
-          onTimerComplete: () {
-            if (_pausedRepIndex == null) {
-              _stopRestPhase();
-            } else {
-              debugPrint('🚫 [RestTimer] Complete callback blocked - session is paused');
-            }
-          },
-          onTimerTick: (tick) {
-            if (mounted && _pausedRepIndex == null) {
-              final timeLeft = remainingTime - tick;
-              debugPrint('⏱️ Rest tick $tick/$remainingTime (remaining: $timeLeft)');
-              ref
-                  .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-                  .updateRemainingRestTime(timeLeft);
-
-              // Play sound 1 second before rest ends
-              if (timeLeft == 1) {
-                TrainingSoundService().playRestBetweenSetsCompleteSound();
-              }
-            }
-          },
-        );
-
-        _pausedRestTime = null;
-      }
-
-      _pausedRepIndex = null;
-      debugPrint('✅ [StructuredTraining] Training resumed successfully');
+      debugPrint('✅ [StructuredTraining] BLE communication started successfully');
     } catch (e) {
-      debugPrint('❌ [StructuredTraining] Failed to resume training: $e');
-    } finally {
-      // Re-enable training logic after resume is complete
-      _isResuming = false;
+      debugPrint('❌ [StructuredTraining] Failed to start BLE communication: $e');
     }
+  }
+
+  void _completeResume(String deviceId) {
+    debugPrint('▶️ [StructuredTraining] Completing resume after countdown');
+
+    // If we're in rest phase with remaining time, restart the rest timer
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    if (sessionState.isInRestPhase && sessionState.remainingRestTime > 0) {
+      final remainingTime = sessionState.remainingRestTime;
+      debugPrint('⏰ [StructuredTraining] Restarting rest timer with ${remainingTime}s remaining');
+
+      // Show rest gradient background
+      Future(() {
+        if (mounted) {
+          ref.read(restGradientNotifierProvider.notifier).showRestGradient();
+        }
+      });
+
+      // Restart rest timer with remaining time
+      _animationService.startRestTimer(
+        duration: remainingTime,
+        vsync: this,
+        onTimerComplete: () {
+          if (_pausedRepIndex == null) {
+            _stopRestPhase();
+          } else {
+            debugPrint('🚫 [RestTimer] Complete callback blocked - session is paused');
+          }
+        },
+        onTimerTick: (tick) {
+          if (mounted && _pausedRepIndex == null) {
+            final timeLeft = remainingTime - tick;
+            debugPrint('⏱️ Rest tick $tick/$remainingTime (remaining: $timeLeft)');
+            ref
+                .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+                .updateRemainingRestTime(timeLeft);
+
+            // Play sound 1 second before rest ends
+            if (timeLeft == 1) {
+              TrainingSoundService().playRestBetweenSetsCompleteSound();
+            }
+          }
+        },
+      );
+
+      _pausedRestTime = null;
+    }
+
+    _pausedRepIndex = null;
+    _isResuming = false;
+    debugPrint('✅ [StructuredTraining] Training resumed successfully');
   }
 
   void _handleSessionTimeout() {
