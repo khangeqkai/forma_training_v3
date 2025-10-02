@@ -411,27 +411,26 @@ class _StructuredTrainingSessionPageState
       }
     });
 
-    // Check if device disconnected during rest - show reconnection dialog now
+    // Move to next rep FIRST so currentHandType is correct
+    _moveToNextRep();
+
+    // THEN check if device disconnected during rest - show reconnection dialog after progression
     if (_deviceDisconnectedDuringRest) {
       final deviceState = ref.read(deviceControllerProvider);
       final isStillDisconnected = deviceState.connectedDevices.isEmpty;
 
+      setState(() {
+        _deviceDisconnectedDuringRest = false;
+      });
+
       if (isStillDisconnected) {
         debugPrint('🔌 [StructuredTraining] Rest ended with device disconnected - showing reconnection dialog');
         _handleDeviceDisconnection();
-        setState(() {
-          _deviceDisconnectedDuringRest = false;
-        });
-        return; // Don't progress to next rep until device reconnects
+        return;
       } else {
         debugPrint('✅ [StructuredTraining] Device reconnected during rest - continuing to next rep');
-        setState(() {
-          _deviceDisconnectedDuringRest = false;
-        });
       }
     }
-
-    _moveToNextRep();
   }
 
   void _handleSkip() {
