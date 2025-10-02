@@ -10,9 +10,12 @@ class EnduranceAnimationService {
   Timer? _holdTimer;
   Timer? _gracePeriodTimer;
   Timer? _restTimer;
-  
+
   bool _isAnimationPaused = false;
   bool _isInGracePeriod = false;
+
+  // Track actual time spent in target zone
+  int _elapsedTimeInZone = 0;
   
   // Getters for accessing animation states
   bool get isAnimationPaused => _isAnimationPaused;
@@ -36,14 +39,17 @@ class EnduranceAnimationService {
     _holdTimer?.cancel();
     _animationController?.stop();
     _animationController?.reset();
-    
+
+    // Reset elapsed time counter
+    _elapsedTimeInZone = 0;
+
     // Create or update animation controller
     if (_animationController == null) {
       _animationController = AnimationController(
         duration: Duration(seconds: duration),
         vsync: vsync,
       );
-      
+
       _depletionAnimation = Tween<double>(
         begin: 1.0,
         end: 0.0,
@@ -55,14 +61,15 @@ class EnduranceAnimationService {
       _animationController!.duration = Duration(seconds: duration);
       _animationController!.reset();
     }
-    
+
     // Start the smooth animation
     _animationController!.forward();
-    
-    // Start discrete timer for countdown
+
+    // Start discrete timer for countdown - tracks actual time IN zone
     _holdTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (isInTargetZone() && !_isAnimationPaused && !_isInGracePeriod) {
-        onTimerTick(timer.tick);
+        _elapsedTimeInZone++;
+        onTimerTick(_elapsedTimeInZone);
       }
     });
   }
@@ -80,10 +87,11 @@ class EnduranceAnimationService {
     _restTimer?.cancel();
     _animationController?.stop();
     _animationController?.reset();
-    
+
     // Reset animation service state
     _isAnimationPaused = false;
     _isInGracePeriod = false;
+    _elapsedTimeInZone = 0;
     
     // Create or update animation controller for rest duration
     if (_animationController == null) {
@@ -187,11 +195,14 @@ class EnduranceAnimationService {
     _restTimer?.cancel();
     _animationController?.stop();
     _animationController?.reset();
-    
+
     // Reset state flags
     _isAnimationPaused = false;
     _isInGracePeriod = false;
-    
+
+    // Reset elapsed time counter
+    _elapsedTimeInZone = 0;
+
     // Stop pulse animation if running
     _pulseAnimationController?.stop();
     _pulseAnimationController?.reset();
