@@ -19,8 +19,9 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Stack(
-      children: [
+    return SizedBox.expand(
+      child: Stack(
+        children: [
         // L-R Containers positioned above KG reading - always visible
         Consumer(
           builder: (context, ref, child) {
@@ -136,7 +137,8 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
             );
           },
         ),
-      ],
+        ],
+      ),
     );
   }
 }
