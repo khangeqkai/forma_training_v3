@@ -25,6 +25,7 @@ import '../services/endurance_animation_service.dart';
 import '../utils/training_session_utils.dart';
 import 'training_session_save_page.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
+import '../../../profile/presentation/widgets/glassmorphic_dialog_widget.dart';
 
 /// Structured training session page for training profiles with repetition matrix
 class StructuredTrainingSessionPage extends ConsumerStatefulWidget {
@@ -555,31 +556,52 @@ class _StructuredTrainingSessionPageState
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Text('Device Disconnected'),
-        content: const Text('Your training device is disconnected. Please reconnect to continue your session.'),
+      builder: (context) => GlassmorphicDialogWidget(
+        barrierDismissible: false,
+        icon: GlassmorphicDialogWidget.createIconContainer(
+          context,
+          Icons.bluetooth_disabled,
+          isError: true,
+        ),
+        title: 'Device Disconnected',
+        message: 'Your training device is disconnected. Please reconnect to continue your session.',
         actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop(); // Close dialog
-              _stopTrainingMode();
-              Navigator.of(context).pop(); // Exit training session
-            },
-            child: const Text('Exit Session'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.of(context).pop(); // Close dialog
-              // Show device pairing dialog
-              await showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => const DevicePairingDialog(),
-              );
-              // After returning from device pairing, check if device is connected
-              _attemptResume();
-            },
-            child: const Text('Connect Device'),
+          GlassmorphicDialogWidget.createActionRow(
+            context,
+            [
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Close dialog
+                  _stopTrainingMode();
+                  Navigator.of(context).pop(); // Exit training session
+                },
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                  ),
+                ),
+                child: const Text('Exit Session'),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  Navigator.of(context).pop(); // Close dialog
+                  // Show device pairing dialog
+                  await showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => const DevicePairingDialog(),
+                  );
+                  // After returning from device pairing, check if device is connected
+                  _attemptResume();
+                },
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                  ),
+                ),
+                child: const Text('Connect Device'),
+              ),
+            ],
           ),
         ],
       ),
@@ -724,16 +746,30 @@ class _StructuredTrainingSessionPageState
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          title: const Text('Session Timed Out'),
-          content: const Text('Your training session was paused for more than 10 minutes and has been ended.'),
+        builder: (context) => GlassmorphicDialogWidget(
+          barrierDismissible: false,
+          icon: GlassmorphicDialogWidget.createIconContainer(
+            context,
+            Icons.timer_off,
+            isError: true,
+          ),
+          title: 'Session Timed Out',
+          message: 'Your training session was paused for more than 10 minutes and has been ended.',
           actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close dialog
-                Navigator.of(context).pop(); // Return to previous screen
-              },
-              child: const Text('OK'),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Close dialog
+                  Navigator.of(context).pop(); // Return to previous screen
+                },
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                  ),
+                ),
+                child: const Text('OK'),
+              ),
             ),
           ],
         ),
