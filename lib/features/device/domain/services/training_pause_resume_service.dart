@@ -448,14 +448,12 @@ class TrainingPauseResumeService {
       debugPrint('❌ [TrainingPauseResumeService] Failed to resume structured training: $e');
 
       // Clear pause state on error
-      state.copyWith(
+      return state.copyWith(
         isBackgroundPaused: false,
         pausedDataIndex: null,
         backgroundTime: null,
         errorMessage: 'Failed to resume structured training: $e',
       );
-
-      rethrow; // Let caller handle the error
     }
   }
 }

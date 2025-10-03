@@ -108,6 +108,8 @@ class _TrainingConfigurationPageState
         ? 'Target Load (%)'
         : 'Target Load (kg)';
 
+    if (!mounted) return;
+
     final details = await showCupertinoModalPopup<RepetitionDetails>(
       context: context,
       builder: (BuildContext context) => RepetitionDetailDialog(
@@ -398,7 +400,7 @@ class _TrainingConfigurationPageState
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (bool didPop) async {
+      onPopInvokedWithResult: (bool didPop, dynamic result) async {
         if (didPop) return;
 
         final shouldPop = await _showDiscardConfirmation();
@@ -493,7 +495,7 @@ class _TrainingConfigurationPageState
                       ),
 
                       // Bottom spacing to account for the save button
-                      SizedBox(height: 120),
+                      const SizedBox(height: 120),
                     ],
                   ),
                 ),
