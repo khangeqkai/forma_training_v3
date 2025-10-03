@@ -7,27 +7,20 @@ import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
-import '../controllers/endurance_profile_controller.dart';
-import '../../domain/entities/endurance_profile_entity.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
-import '../providers/endurance_session_providers.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
 import '../widgets/sustainable_force_hand_indicators_widget.dart';
-import '../widgets/endurance_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
-import '../widgets/endurance_training_display_widget.dart';
-import '../widgets/endurance_effort_display_widget.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
-import '../widgets/end_endurance_session_dialog.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import 'sustainable_force_session_save_page.dart';
-import 'endurance_session_save_page.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
 import '../../../navigation/domain/entities/navigation_state.dart';
+import '../../domain/entities/training_common_enums.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -127,10 +120,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
       // Max pull: Pause training for potential resume
       debugPrint('📱 [TrainingSessionPage] Max pull going to background - pausing training');
       trainingController.pauseMaxPullTraining();
-    } else if (widget.trainingType == 'endurance') {
-      // NEW: Endurance also uses pause/resume now (same as max pull)
-      debugPrint('📱 [TrainingSessionPage] Endurance going to background - pausing training');
-      trainingController.pauseEnduranceTraining();
     }
     // Other training types: no special handling needed
   }
@@ -143,10 +132,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
       // Max pull was paused - try to resume or navigate to save page
       debugPrint('📱 [TrainingSessionPage] Max pull resuming from background');
       _handleMaxPullBackgroundResume();
-    } else if (widget.trainingType == 'endurance' && trainingState.isBackgroundPaused) {
-      // NEW: Endurance was paused - try to resume or navigate to save page
-      debugPrint('📱 [TrainingSessionPage] Endurance resuming from background');
-      _handleEnduranceBackgroundResume();
     } else {
       // For other types: check for unsaved session (existing behavior)
       _hasCheckedForUnsavedSession = false;
@@ -201,51 +186,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     }
   }
 
-  /// Handle endurance resume from background
-  void _handleEnduranceBackgroundResume() async {
-    final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    
-    // Check if background duration is too long
-    if (trainingController.isBackgroundDurationTooLong()) {
-      debugPrint('⏰ [TrainingSessionPage] Background duration too long - going to save page');
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _navigateToSavePage();
-      });
-      return;
-    }
-
-    // Get current device for resume attempt
-    final deviceState = ref.read(deviceControllerProvider);
-    final connectedDevice = deviceState.connectedDevices.isNotEmpty
-        ? deviceState.connectedDevices.first
-        : null;
-
-    if (connectedDevice == null) {
-      debugPrint('📱 [TrainingSessionPage] No connected device - showing pairing dialog');
-      // Show pairing dialog automatically when device is disconnected
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: true,
-            builder: (BuildContext context) => const DevicePairingDialog(),
-          );
-        }
-      });
-      return;
-    }
-
-    try {
-      // Try to resume endurance training
-      await trainingController.resumeEnduranceTraining(connectedDevice.id);
-      debugPrint('▶️ [TrainingSessionPage] Endurance training resumed successfully');
-    } catch (e) {
-      debugPrint('❌ [TrainingSessionPage] Failed to resume endurance training: $e');
-      // Resume failed - let user handle via existing UI patterns
-      // (pairing dialog, back button, etc.)
-    }
-  }
-
   /// Navigate to appropriate save page based on training type and unsaved session
   void _navigateToSavePage() {
     final trainingController = ref.read(trainingModeControllerProvider.notifier);
@@ -262,11 +202,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
       );
     } else if (widget.trainingType == 'sustainable_force') {
       savePage = SustainableForceSessionSavePage(
-        returnToTrainings: widget.returnToTrainings,
-        preferredDeviceId: widget.preferredDeviceId,
-      );
-    } else if (widget.trainingType == 'endurance') {
-      savePage = EnduranceSessionSavePage(
         returnToTrainings: widget.returnToTrainings,
         preferredDeviceId: widget.preferredDeviceId,
       );
@@ -294,27 +229,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     } catch (e) {
       // Error is already handled by the controller, but we could show a snackbar here if needed
       debugPrint('Tare calibration failed: $e');
-    }
-  }
-
-  void _setEnduranceHandSelection() {
-    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
-    final selectedProfile = enduranceProfileState.selectedProfile;
-    
-    if (selectedProfile != null) {
-      final trainingController = ref.read(trainingModeControllerProvider.notifier);
-      
-      switch (selectedProfile.targetHands) {
-        case TargetHands.left:
-          trainingController.selectHand(HandSelection.left);
-          break;
-        case TargetHands.right:
-          trainingController.selectHand(HandSelection.right);
-          break;
-        case TargetHands.both:
-          trainingController.selectHand(HandSelection.right); // Default to right for both
-          break;
-      }
     }
   }
 
@@ -350,10 +264,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
           }
           // Start training for max_pull and sustainable_force
           await _startTrainingMode();
-        } else if (widget.trainingType == 'endurance') {
-          // For endurance, only set hand selection - training is already started from profile page
-          _setEnduranceHandSelection();
-          _trainingStarted = true; // Mark as started since it was initialized from profile page
         } else {
           // Start training for other modes
           await _startTrainingMode();
@@ -405,31 +315,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
 
   /// Check if force is over 5kg (actively pulling)
   bool _isForceHigh() {
-    // During endurance rest periods, ignore BLE data completely
-    if (widget.trainingType == 'endurance') {
-      final isCountdownVisible = ref.read(enduranceCountdownVisibilityProvider);
-      if (isCountdownVisible) {
-        return false; // Never consider force high during rest periods
-      }
-    }
-    
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
     return currentValue > 5.0;
-  }
-
-  /// Check if we should hide the chart during endurance rest periods (RH/LH IN X)
-  bool _shouldHideChartDuringRest() {
-    if (widget.trainingType != 'endurance') return false;
-    
-    // Use provider to track countdown visibility
-    final isCountdownVisible = ref.watch(enduranceCountdownVisibilityProvider);
-    return isCountdownVisible;
-  }
-
-  /// Determine if skip button should be disabled based on current endurance state
-  bool _isSkipButtonDisabled() {
-    return _isForceHigh(); // Disable when force is high
   }
 
   Future<void> _handleBackNavigation() async {
@@ -476,41 +364,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         }
         // If user selected No or dismissed dialog, do nothing (stay in session)
       }
-    } else if (widget.trainingType == 'endurance') {
-      // For endurance training, show confirmation dialog first
-      if (mounted) {
-        final shouldEnd = await showDialog<bool>(
-          context: context,
-          builder: (context) => const EndEnduranceSessionDialog(),
-        );
-        
-        // If user confirmed (Yes), check if there's a session to save
-        if (shouldEnd == true) {
-          if (_trainingStarted) {
-            // Stop training and preserve session
-            await _stopTrainingMode();
-          }
-          if (mounted) {
-            // Check if there's actually a session to save
-            final trainingState = ref.read(trainingModeControllerProvider);
-            if (trainingState.unsavedSession != null) {
-              // User actually trained - navigate to save page
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => EnduranceSessionSavePage(
-                    returnToTrainings: widget.returnToTrainings,
-                    preferredDeviceId: widget.preferredDeviceId,
-                  ),
-                ),
-              );
-            } else {
-              // No session to save - just exit directly
-              Navigator.of(context).pop();
-            }
-          }
-        }
-        // If user selected No or dismissed dialog, do nothing (stay in session)
-      }
     } else {
       // Stop training mode completely for other training types
       if (_trainingStarted) {
@@ -528,30 +381,25 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     // Listen for device connection changes to handle paused max pull training resume
     ref.listen<DeviceConnectionState>(deviceControllerProvider, (previous, current) {
       // Check if we're in max pull paused state and a device just connected
-      // Handle automatic resume for both max_pull and endurance when device reconnects
-      if (widget.trainingType == 'max_pull' || widget.trainingType == 'endurance') {
+      if (widget.trainingType == 'max_pull') {
         final trainingState = ref.read(trainingModeControllerProvider);
-        
-        if (trainingState.isBackgroundPaused && 
-            current.connectedDevices.isNotEmpty && 
+
+        if (trainingState.isBackgroundPaused &&
+            current.connectedDevices.isNotEmpty &&
             (previous?.connectedDevices.isEmpty ?? true)) {
-          
+
           // Device just connected while in paused state - attempt to resume
-          debugPrint('📱 [TrainingSessionPage] Device connected during ${widget.trainingType} pause - attempting resume');
-          
+          debugPrint('📱 [TrainingSessionPage] Device connected during max_pull pause - attempting resume');
+
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             if (mounted) {
               final connectedDevice = current.connectedDevices.first;
               try {
                 final trainingController = ref.read(trainingModeControllerProvider.notifier);
-                if (widget.trainingType == 'max_pull') {
-                  await trainingController.resumeMaxPullTraining(connectedDevice.id);
-                } else if (widget.trainingType == 'endurance') {
-                  await trainingController.resumeEnduranceTraining(connectedDevice.id);
-                }
-                debugPrint('▶️ [TrainingSessionPage] Auto-resumed ${widget.trainingType} training after device connection');
+                await trainingController.resumeMaxPullTraining(connectedDevice.id);
+                debugPrint('▶️ [TrainingSessionPage] Auto-resumed max_pull training after device connection');
               } catch (e) {
-                debugPrint('❌ [TrainingSessionPage] Failed to auto-resume ${widget.trainingType} training: $e');
+                debugPrint('❌ [TrainingSessionPage] Failed to auto-resume max_pull training: $e');
               }
             }
           });
@@ -571,43 +419,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
           }
         });
       }
-      
-      // Check for endurance training completion
-      if (widget.trainingType == 'endurance') {
-        
-        // Check for completion flag first (immediate detection)
-        if (current.enduranceTrainingCompleted && !(previous?.enduranceTrainingCompleted ?? false)) {
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            if (mounted) {
-              final navigator = Navigator.of(context);
-              // Navigate to save page when endurance training completes
-              if (_trainingStarted) {
-                await _stopTrainingMode();
-              }
-              if (mounted) {
-                navigator.push(
-                  MaterialPageRoute(
-                    builder: (context) => EnduranceSessionSavePage(
-                      returnToTrainings: widget.returnToTrainings,
-                      preferredDeviceId: widget.preferredDeviceId,
-                    ),
-                  ),
-                ).then((_) async {
-                  // When returning from save page after completion, check if training was saved/discarded
-                  if (mounted) {
-                    final trainingState = ref.read(trainingModeControllerProvider);
-                    if (!trainingState.isTrainingActive) {
-                      // Training was stopped/saved, exit to previous page
-                      navigator.pop();
-                    }
-                    // No need to resume training after completion - it's already done
-                  }
-                });
-              }
-            }
-          });
-        }
-      }
     });
 
     return PopScope(
@@ -624,9 +435,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             final trainingState = ref.watch(trainingModeControllerProvider);
             final currentValue = trainingState.currentSession?.currentValue;
             
-            // Check if threshold reached and update state (for max_pull, sustainable_force, playground, and endurance)
+            // Check if threshold reached and update state (for max_pull, sustainable_force, and playground)
             if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold &&
-                (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force' || widget.trainingType == 'playground' || widget.trainingType == 'endurance')) {
+                (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force' || widget.trainingType == 'playground')) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   setState(() {
@@ -646,8 +457,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
               ),
               child: Stack(
                 children: [
-                  // Red overlay that fades out for max_pull, sustainable_force, playground, and endurance
-                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force' || widget.trainingType == 'playground' || widget.trainingType == 'endurance')
+                  // Red overlay that fades out for max_pull, sustainable_force, and playground
+                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force' || widget.trainingType == 'playground')
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 1000),
                       curve: Curves.easeInOut,
@@ -673,8 +484,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
                           ? _buildMaxPullContent()
                           : widget.trainingType == 'sustainable_force'
                           ? _buildSustainableForceContent()
-                          : widget.trainingType == 'endurance'
-                          ? _buildEnduranceContent()
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -744,20 +553,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
                       ),
                     ),
                   // Unified bottom bar with back and skip buttons
-                  if (widget.trainingType == 'endurance' && _hasReachedThreshold)
-                    Consumer(
-                      builder: (context, ref, child) {
-                        final trainingState = ref.watch(trainingModeControllerProvider);
-                        return UnifiedBottomBar.backAndSkip(
-                          onBack: _isForceHigh() ? null : _handleBackNavigation,
-                          onSkip: trainingState.isSkipInProgress || _isSkipButtonDisabled() ? null : () {
-                            ref.read(trainingModeControllerProvider.notifier).skipEnduranceRep();
-                          },
-                        );
-                      },
-                    )
-                  else
-                    UnifiedBottomBar.backOnly(
+                  UnifiedBottomBar.backOnly(
                       onPressed: _isForceHigh() ? null : _handleBackNavigation,
                       iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
                     ),
@@ -855,51 +651,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         SustainableForceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
         // Max and effort value displays - reuse max pull displays for now
         MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
-      ],
-    );
-  }
-
-  Widget _buildEnduranceContent() {
-    // Use mobile alignment utility for consistent calculation
-    final backButtonVisualCenter =
-        MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
-
-    // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = 3.0; // AppSpacing.lineThickness
-    final adjustedPadding = backButtonVisualCenter + lineThickness;
-
-    return Stack(
-      children: [
-        // Chart takes full available space (freeze BLE data during RH/LH IN X periods)
-        Padding(
-          padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: CentralizedRealTimeForceChart(
-            showTrainingDisplay: false, // Disable chart's PULL display for endurance
-            freezeBleData: _shouldHideChartDuringRest(), // Freeze BLE data during rest periods
-          ),
-        ),
-        // Title overlay
-        const TrainingTitleOverlayWidget(
-          title: 'Endurance', // AppStrings.endurance
-          icon: Icons.timer,
-        ),
-        // Custom training display with PULL RH/LH message and kg values
-        Consumer(
-          builder: (context, ref, child) {
-            final trainingState = ref.watch(trainingModeControllerProvider);
-            final currentValue = trainingState.currentSession?.currentValue;
-            
-            return EnduranceTrainingDisplayWidget(
-              currentValue: currentValue,
-              hasReachedThreshold: _hasReachedThreshold,
-            );
-          },
-        ),
-        // Show endurance hand indicators after threshold
-        if (_hasReachedThreshold) ...[
-          EnduranceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
-          EnduranceEffortDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
-        ],
       ],
     );
   }

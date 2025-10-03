@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../domain/entities/endurance_profile_entity.dart';
+import '../../domain/entities/training_common_enums.dart';
 
 class PowerTargetDropdownSection extends StatelessWidget {
   final PowerMode powerMode;
