@@ -166,6 +166,26 @@ final deleteMaxPullSessionUsecaseProvider =
 // ignore: unused_element
 typedef DeleteMaxPullSessionUsecaseRef
     = AutoDisposeProviderRef<DeleteMaxPullSessionUseCase>;
+String _$maxPullDataValidationServiceHash() =>
+    r'b6dd7681482ad255681eb0c20db1b7e69d53ae98';
+
+/// See also [maxPullDataValidationService].
+@ProviderFor(maxPullDataValidationService)
+final maxPullDataValidationServiceProvider =
+    AutoDisposeProvider<MaxPullDataValidationService>.internal(
+  maxPullDataValidationService,
+  name: r'maxPullDataValidationServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$maxPullDataValidationServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef MaxPullDataValidationServiceRef
+    = AutoDisposeProviderRef<MaxPullDataValidationService>;
 String _$maxPullSessionsHash() => r'e39a95d2676fcbc73c63f70facbf2fc6d8e1020b';
 
 /// See also [maxPullSessions].
