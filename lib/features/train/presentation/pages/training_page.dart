@@ -303,8 +303,22 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   }
 
   Future<void> _handleReorderProfiles(int oldIndex, int newIndex) async {
-    // TODO: Implement reordering once order field is added
-    debugPrint('Reorder: $oldIndex -> $newIndex');
+    final authState = ref.read(authControllerProvider);
+    if (authState.user == null) return;
+
+    final profileState = ref.read(trainingProfileControllerProvider);
+    final success = await ref
+        .read(trainingProfileControllerProvider.notifier)
+        .reorderProfiles(profileState.profiles, oldIndex, newIndex, authState.user!.id);
+
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Failed to save profile order'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    }
   }
 
   @override

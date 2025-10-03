@@ -43,10 +43,9 @@ class TrainingProfileSelector extends ConsumerWidget {
       );
     }
 
-    // Sort profiles by created date (newest first) for now
-    // TODO: Add order field later for drag-to-reorder
-    final sortedProfiles = List<TrainingProfileEntity>.from(profiles)
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    // Use profiles in the order provided by the controller
+    // The controller handles sorting based on user's custom order or creation date
+    final sortedProfiles = profiles;
 
     // Show all profiles as reorderable list if onReorder provided and multiple profiles
     if (onReorder != null && sortedProfiles.length > 1) {
