@@ -3,25 +3,19 @@ import '../entities/training_session_entity.dart';
 import 'training_data_handler.dart';
 import 'training_state_manager.dart';
 import 'training_lifecycle_service.dart';
-import 'endurance_session_service.dart';
-import '../../../train/presentation/providers/endurance_session_providers.dart';
-import '../../../train/presentation/controllers/endurance_profile_controller.dart';
 
 class TrainingDataProcessorService {
   final TrainingDataHandler _dataHandler;
   final TrainingStateManager _stateManager;
   final TrainingLifecycleService _lifecycleService;
-  final EnduranceSessionService _enduranceSessionService;
 
   TrainingDataProcessorService({
     required TrainingDataHandler dataHandler,
     required TrainingStateManager stateManager,
     required TrainingLifecycleService lifecycleService,
-    required EnduranceSessionService enduranceSessionService,
   }) : _dataHandler = dataHandler,
        _stateManager = stateManager,
-       _lifecycleService = lifecycleService,
-       _enduranceSessionService = enduranceSessionService;
+       _lifecycleService = lifecycleService;
 
   /// Process incoming training data and handle lazy session creation
   TrainingDataProcessorResult processTrainingData({
@@ -48,10 +42,6 @@ class TrainingDataProcessorService {
       }
     }
     
-    // Check if we should ignore force data during endurance rest periods
-    final shouldIgnoreForceData = state.trainingType == 'endurance' &&
-        ref.read(enduranceCountdownVisibilityProvider);
-
     final stateData = TrainingStateData(
       currentSession: updatedState.currentSession,
       isTrainingActive: updatedState.isTrainingActive,
@@ -64,7 +54,7 @@ class TrainingDataProcessorService {
       hallTriggered: updatedState.hallTriggered,
       isAutoSwitchingEnabled: updatedState.isAutoSwitchingEnabled,
       recentDataBuffer: updatedState.recentDataBuffer,
-      ignoreForceData: shouldIgnoreForceData,
+      ignoreForceData: false,
     );
 
     final result = _stateManager.handleTrainingData(
@@ -116,37 +106,23 @@ class TrainingDataProcessorService {
         state.lazySessionCorrelationId != null &&
         currentValue > 5.0 &&
         (state.trainingType == 'max_pull' || state.trainingType == 'playground')) {
-      
+
       debugPrint('🚀 [TrainingDataProcessorService] Creating lazy session - user started training with ${currentValue.toStringAsFixed(2)}kg force');
-      
+
       // Create the session using lifecycle service
       final lazySession = _lifecycleService.createLazySession(
-        state.lazySessionDeviceId!, 
+        state.lazySessionDeviceId!,
         state.lazySessionCorrelationId!
       );
-      
-      // Initialize endurance session if needed (though unlikely for lazy creation)
-      TrainingSessionEntity finalSession = lazySession;
-      if (state.trainingType == 'endurance') {
-        // This shouldn't happen since endurance creates sessions immediately, but handle it safely
-        final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
-        final selectedProfile = enduranceProfileState.selectedProfile;
-        if (selectedProfile != null) {
-          finalSession = _enduranceSessionService.initializeEnduranceSession(
-            session: lazySession,
-            profile: selectedProfile,
-          );
-        }
-      }
-      
+
       // Update state with the new session and clear lazy creation data
       final updatedState = state.copyWith(
-        currentSession: finalSession,
+        currentSession: lazySession,
         lazySessionDeviceId: null,
         lazySessionCorrelationId: null,
       );
-      
-      debugPrint('✅ [TrainingDataProcessorService] Lazy session created successfully: ${finalSession.sessionId}');
+
+      debugPrint('✅ [TrainingDataProcessorService] Lazy session created successfully: ${lazySession.sessionId}');
       return updatedState;
     }
     

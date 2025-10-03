@@ -88,7 +88,7 @@ class TrainingStateManager {
     if (updatedSession != null) {
       // Add to high-frequency data collection with event detection (only when training is active)
       if (currentState.isTrainingActive &&
-          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force' || currentState.trainingType == 'endurance')) {
+          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force')) {
         
         // ULTRA DEBUG: Track BLE data input rate
         _bleDataTimes.add(DateTime.now());
@@ -106,8 +106,7 @@ class TrainingStateManager {
         if (eventsGenerated > 0) {
           debugPrint('🎯 [TrainingStateManager] Generated $eventsGenerated events for sample');
         }
-      } else if (!currentState.isTrainingActive && 
-                 (currentState.trainingType == 'max_pull' || currentState.trainingType == 'endurance')) {
+      } else if (!currentState.isTrainingActive && currentState.trainingType == 'max_pull') {
         // Debug: Log when we skip data collection due to inactive training
         debugPrint('🚫 [TrainingStateManager] Skipping HF data collection - training inactive (${updatedSession.currentValue.toStringAsFixed(1)}kg)');
       }

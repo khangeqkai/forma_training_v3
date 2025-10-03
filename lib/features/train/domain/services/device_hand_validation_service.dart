@@ -1,5 +1,5 @@
 import '../entities/max_pull_session_entity.dart';
-import '../entities/endurance_profile_entity.dart';
+import '../entities/training_common_enums.dart';
 
 /// Service to validate if a device has sufficient data for specific hand configurations
 class DeviceHandValidationService {

@@ -37,7 +37,6 @@ class TrainingSessionUtils {
             ],
           ),
         );
-      case 'endurance':
       case 'structured_training':
         // Check for success gradient and rest gradient states
         final showSuccessGradient = ref?.watch(successGradientNotifierProvider) ?? false;
@@ -78,7 +77,7 @@ class TrainingSessionUtils {
 
   /// Get back button icon color for different training types
   static Color getBackButtonIconColor(BuildContext context, String trainingType) {
-    if (trainingType == 'playground' || trainingType == 'max_pull' || trainingType == 'sustainable_force' || trainingType == 'endurance' || trainingType == 'structured_training') {
+    if (trainingType == 'playground' || trainingType == 'max_pull' || trainingType == 'sustainable_force' || trainingType == 'structured_training') {
       return Theme.of(context).colorScheme.onInverseSurface;
     }
     return Theme.of(context).colorScheme.primary;

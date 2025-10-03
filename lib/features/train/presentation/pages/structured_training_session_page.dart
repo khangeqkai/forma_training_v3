@@ -21,7 +21,7 @@ import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/structured_training_display_widget.dart';
 import '../widgets/structured_training_hand_indicators.dart';
 import '../widgets/resume_countdown_dialog.dart';
-import '../services/endurance_animation_service.dart';
+import '../services/training_animation_service.dart';
 import '../utils/training_session_utils.dart';
 import 'training_session_save_page.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
@@ -46,8 +46,8 @@ class _StructuredTrainingSessionPageState
     with TickerProviderStateMixin, WidgetsBindingObserver {
   final StructuredTrainingTargetService _targetService =
       StructuredTrainingTargetService();
-  final EnduranceAnimationService _animationService =
-      EnduranceAnimationService();
+  final TrainingAnimationService _animationService =
+      TrainingAnimationService();
 
   Timer? _backgroundTimer;
   bool _isInGracePeriod = false;
@@ -960,7 +960,7 @@ class _StructuredTrainingSessionPageState
   }
 
   Widget _buildStructuredTrainingContent() {
-    // Use mobile alignment utility for consistent calculation (EXACT COPY FROM ENDURANCE)
+    // Use mobile alignment utility for consistent calculation (consistent visual alignment)
     final backButtonVisualCenter =
         MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
 

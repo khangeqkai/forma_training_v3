@@ -10,20 +10,16 @@ import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/usecases/process_chart_data_usecase.dart';
-import '../../domain/services/endurance_target_calculation_service.dart';
 import '../../domain/services/structured_training_target_service.dart';
 import '../../domain/services/max_pull_data_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
-import '../controllers/endurance_profile_controller.dart';
 import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import 'training_display_widget.dart';
 import '../../domain/entities/training_display_state_entity.dart';
-import '../../domain/entities/endurance_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
-import '../../../device/domain/entities/training_session_entity.dart';
 
 /// Real-time force chart using the centralized training display system
 class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
@@ -60,8 +56,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   DateTime? _lastChartUpdateTime;
 
   // Target calculation services
-  final EnduranceTargetCalculationService _enduranceTargetService =
-      EnduranceTargetCalculationService();
   final StructuredTrainingTargetService _structuredTargetService =
       StructuredTrainingTargetService();
 
@@ -222,7 +216,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             currentValue: currentValue,
             maxValue: trainingState.trainingType == 'max_pull' 
                 ? (trainingState.currentSession?.rightMaxValue ?? trainingState.currentSession?.leftMaxValue)
-                : null, // No max value for endurance mode
+                : null,
             hasReachedThreshold: _hasReachedThreshold,
             onTap: widget.onTap,
             forceState: trainingState.currentSession?.isTareInProgress == true 
@@ -230,12 +224,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                 : null,
           ),
 
-        // Add value label next to the dot for endurance mode - hide when BLE data is frozen
-        if (trainingState.trainingType == 'endurance' && 
-            trainingState.isTrainingActive && 
-            trainingState.currentSession?.currentValue != null &&
-            !widget.freezeBleData)
-          _buildDotValueLabel(context, trainingState, chartTopPadding),
       ],
     );
   }
@@ -243,23 +231,21 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   LineChartData _createChartData() {
     final trainingState = ref.read(trainingModeControllerProvider);
     
-    // Check if we're in endurance or structured_training mode and calculate target zones
-    EnduranceChartScale? enduranceScale;
-    if (trainingState.trainingType == 'endurance') {
-      enduranceScale = _calculateEnduranceChartScale();
-    } else if (trainingState.trainingType == 'structured_training') {
+    // Check if we're in structured_training mode and calculate target zones
+    StructuredTrainingChartScale? enduranceScale;
+    if (trainingState.trainingType == 'structured_training') {
       enduranceScale = _calculateStructuredTrainingChartScale();
     }
-    
+
     double chartMinY = 0.0;
     double chartMaxY = 20.0;
-    
+
     if (enduranceScale != null) {
-      // Use endurance-specific scaling
+      // Use structured training scaling
       chartMinY = enduranceScale.minY;
       chartMaxY = enduranceScale.maxY;
     } else {
-      // Original scaling logic for non-endurance modes
+      // Original scaling logic for other modes
       double maxDataValue = 20.0; // Start with minimum 20kg scale
       if (_chartData.isNotEmpty) {
         for (final spot in _chartData) {
@@ -318,29 +304,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
               ),
             ),
           ),
-        // Add current value dot for endurance mode - hide when BLE data is frozen
-        if (trainingState.trainingType == 'endurance' && 
-            trainingState.isTrainingActive && 
-            trainingState.currentSession?.currentValue != null &&
-            !widget.freezeBleData)
-          LineChartBarData(
-            spots: [
-              FlSpot(59.0, trainingState.currentSession?.currentValue ?? 0.0), // Far right position
-            ],
-            isCurved: false,
-            color: Colors.transparent, // Hide the line
-            barWidth: 0.0,
-            dotData: FlDotData(
-              show: true,
-              getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-                radius: 8.0, // Slightly larger for visibility
-                color: Theme.of(context).colorScheme.primary,
-                strokeWidth: 3.0,
-                strokeColor: Theme.of(context).colorScheme.surface,
-              ),
-            ),
-          ),
-        // Add target zone lines for endurance or structured training modes
+        // Add target zone lines for structured training mode
         if (enduranceScale != null) ..._createTargetZoneLines(enduranceScale),
       ],
       // Dynamic Y-axis scaling
@@ -378,81 +342,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     );
   }
 
-  /// Calculate endurance chart scale and target zones
-  EnduranceChartScale? _calculateEnduranceChartScale() {
-    final trainingState = ref.read(trainingModeControllerProvider);
-    final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
-    final selectedProfile = enduranceProfileState.selectedProfile;
-    
-    if (selectedProfile == null || trainingState.currentSession == null) {
-      return null;
-    }
-    
-    // Get current set for target calculation based on target hands configuration
-    int currentSet;
-    switch (selectedProfile.targetHands) {
-      case TargetHands.left:
-        currentSet = trainingState.currentSession!.leftCurrentSet;
-        break;
-      case TargetHands.right:
-        currentSet = trainingState.currentSession!.rightCurrentSet;
-        break;
-      case TargetHands.both:
-        // For both hands mode, use the currently selected hand's set
-        final selectedHand = trainingState.selectedHand;
-        currentSet = selectedHand == HandSelection.left 
-            ? trainingState.currentSession!.leftCurrentSet 
-            : trainingState.currentSession!.rightCurrentSet;
-        break;
-    }
-    
-    // Watch max pull statistics - use device-specific stats if preferred device is set
-    final maxPullStatsAsync = selectedProfile.preferredDeviceId != null
-        ? ref.watch(maxPullStatisticsByDeviceProvider(selectedProfile.preferredDeviceId!))
-        : ref.watch(maxPullStatisticsProvider());
-    
-    // Use default statistics if async data is not available yet
-    final maxPullStats = maxPullStatsAsync.when(
-      data: (stats) => stats,
-      loading: () => MaxPullDataService.getDefaultStatistics(),
-      error: (_, __) => MaxPullDataService.getDefaultStatistics(),
-    );
-    
-    // For both-hand mode, use the currently selected hand for zone calculation
-    TargetHands specificHandForZone;
-    switch (selectedProfile.targetHands) {
-      case TargetHands.left:
-      case TargetHands.right:
-        specificHandForZone = selectedProfile.targetHands;
-        break;
-      case TargetHands.both:
-        // Use currently selected hand to get hand-specific zone
-        final selectedHand = trainingState.selectedHand;
-        specificHandForZone = selectedHand == HandSelection.left 
-            ? TargetHands.left 
-            : TargetHands.right;
-        break;
-    }
-    
-    final targetZone = _enduranceTargetService.calculateTargetZone(
-      profile: selectedProfile,
-      currentSet: currentSet,
-      maxPullStats: maxPullStats,
-      specificHand: specificHandForZone, // Use hand-specific calculation
-    );
-    
-    if (targetZone == null) {
-      return null;
-    }
-    
-    // debugPrint('🎯 [EnduranceChart] Target zone calculated: ${targetZone.toString()}');
-    final scale = _enduranceTargetService.calculateOptimalChartScale(targetZone);
-    // debugPrint('🎯 [EnduranceChart] Chart scale: minY=${scale.minY.toStringAsFixed(1)}kg, maxY=${scale.maxY.toStringAsFixed(1)}kg');
-    return scale;
-  }
-
   /// Calculate structured training chart scale and target zones
-  EnduranceChartScale? _calculateStructuredTrainingChartScale() {
+  StructuredTrainingChartScale? _calculateStructuredTrainingChartScale() {
     final trainingState = ref.read(trainingModeControllerProvider);
     final profileId = widget.structuredTrainingProfileId;
     final profile = widget.structuredTrainingProfile;
@@ -501,11 +392,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     // Calculate optimal chart scale
     final structuredScale = _structuredTargetService.calculateOptimalChartScale(targetZone);
 
-    // Convert StructuredTrainingChartScale to EnduranceChartScale (they have same structure)
-    return EnduranceChartScale(
+    // Convert StructuredTrainingChartScale to StructuredTrainingChartScale (they have same structure)
+    return StructuredTrainingChartScale(
       minY: structuredScale.minY,
       maxY: structuredScale.maxY,
-      targetZone: EnduranceTargetZone(
+      targetZone: StructuredTrainingTargetZone(
         targetValue: structuredScale.targetZone.targetValue,
         upperBound: structuredScale.targetZone.upperBound,
         lowerBound: structuredScale.targetZone.lowerBound,
@@ -514,8 +405,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     );
   }
 
-  /// Create horizontal target lines for endurance and structured training modes
-  List<LineChartBarData> _createTargetZoneLines(EnduranceChartScale scale) {
+  /// Create horizontal target lines for structured training mode
+  List<LineChartBarData> _createTargetZoneLines(StructuredTrainingChartScale scale) {
     final targetZone = scale.targetZone;
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
@@ -599,80 +490,4 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     ];
   }
 
-  /// Build value label positioned next to the current value dot
-  Widget _buildDotValueLabel(BuildContext context, dynamic trainingState, double chartTopPadding) {
-    final profileState = ref.read(profileControllerProvider);
-    final isMetric = profileState.isMetricUnits;
-    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
-    
-    // Convert value for display
-    final displayValue = isMetric ? currentValue : UnitConversionService.kgToLbs(currentValue);
-    final unitLabel = isMetric ? 'kg' : 'lbs';
-    final valueText = '${displayValue.toStringAsFixed(1)}$unitLabel';
-    
-    // Calculate chart dimensions
-    final chartPadding = MobileAlignmentUtils.getChartPadding(context);
-    final availableChartHeight = MediaQuery.of(context).size.height - 
-        MediaQuery.of(context).padding.top - 
-        MediaQuery.of(context).padding.bottom - 
-        chartTopPadding;
-    
-    // Get current chart scale to position the label
-    EnduranceChartScale? enduranceScale;
-    if (trainingState.trainingType == 'endurance') {
-      enduranceScale = _calculateEnduranceChartScale();
-    }
-    
-    double chartMinY = 0.0;
-    double chartMaxY = 20.0;
-    
-    if (enduranceScale != null) {
-      chartMinY = enduranceScale.minY;
-      chartMaxY = enduranceScale.maxY;
-    } else {
-      // Fallback scaling logic
-      double maxDataValue = 20.0;
-      if (_chartData.isNotEmpty) {
-        for (final spot in _chartData) {
-          if (spot.y > maxDataValue) {
-            maxDataValue = spot.y;
-          }
-        }
-      }
-      final bufferedMaxValue = maxDataValue + 2.0;
-      final scaledMaxY = ((bufferedMaxValue / 20.0).ceil() * 20.0).toDouble();
-      chartMaxY = scaledMaxY < 20.0 ? 20.0 : scaledMaxY;
-    }
-    
-    // Calculate the relative position of the current value within the chart
-    final valueRatio = (currentValue - chartMinY) / (chartMaxY - chartMinY);
-    final dotYPosition = chartTopPadding + (availableChartHeight * (1.0 - valueRatio));
-    
-    return Positioned(
-      top: dotYPosition - 15, // Position slightly above the dot
-      right: chartPadding.right + 15, // Position to the right of the chart
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(context, 8.0),
-          vertical: ResponsiveUtils.responsiveSpacing(context, 4.0),
-        ),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(8.0),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-            width: 1.0,
-          ),
-        ),
-        child: Text(
-          valueText,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
-          ),
-        ),
-      ),
-    );
-  }
 }

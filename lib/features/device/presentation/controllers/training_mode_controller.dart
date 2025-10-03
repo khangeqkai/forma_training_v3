@@ -6,14 +6,10 @@ import '../../domain/services/training_ble_manager.dart';
 import '../../domain/services/training_data_handler.dart';
 import '../../domain/services/training_session_controller.dart';
 import '../../domain/services/training_ui_manager.dart';
-import '../../domain/services/endurance_session_service.dart';
-import '../../domain/services/endurance_skip_service.dart';
 import '../../domain/services/training_state_manager.dart';
 import '../../domain/services/training_lifecycle_service.dart';
-import '../../domain/services/endurance_operations_manager.dart';
 import '../../domain/services/training_tare_service.dart';
 import '../../domain/services/training_pause_resume_service.dart';
-import '../../domain/services/training_endurance_controller_service.dart';
 import '../../domain/services/training_data_processor_service.dart';
 import '../../domain/services/training_lifecycle_manager_service.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
@@ -28,14 +24,10 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingSessionController _sessionController;
   final TrainingUiManager _uiManager = TrainingUiManager();
   final HighFrequencyDataCollectionService _hfDataService = HighFrequencyDataCollectionService();
-  final EnduranceSessionService _enduranceSessionService = EnduranceSessionService();
-  final EnduranceSkipService _enduranceSkipService = EnduranceSkipService();
   late final TrainingStateManager _stateManager;
   late final TrainingLifecycleService _lifecycleService;
-  late final EnduranceOperationsManager _enduranceOpsManager;
   late final TrainingTareService _tareService;
   late final TrainingPauseResumeService _pauseResumeService;
-  late final TrainingEnduranceControllerService _enduranceControllerService;
   late final TrainingDataProcessorService _dataProcessorService;
   late final TrainingLifecycleManagerService _lifecycleManagerService;
 
@@ -53,12 +45,7 @@ class TrainingModeController extends _$TrainingModeController {
       bleManager: _bleManager,
       sessionController: _sessionController,
       uiManager: _uiManager,
-      enduranceSessionService: _enduranceSessionService,
       hfDataService: _hfDataService,
-    );
-    _enduranceOpsManager = EnduranceOperationsManager(
-      enduranceSessionService: _enduranceSessionService,
-      enduranceSkipService: _enduranceSkipService,
     );
     _tareService = TrainingTareService(
       lifecycleService: _lifecycleService,
@@ -67,17 +54,10 @@ class TrainingModeController extends _$TrainingModeController {
       bleManager: _bleManager,
       hfDataService: _hfDataService,
     );
-    _enduranceControllerService = TrainingEnduranceControllerService(
-      enduranceSessionService: _enduranceSessionService,
-      enduranceOpsManager: _enduranceOpsManager,
-      sessionController: _sessionController,
-      hfDataService: _hfDataService,
-    );
     _dataProcessorService = TrainingDataProcessorService(
       dataHandler: _dataHandler,
       stateManager: _stateManager,
       lifecycleService: _lifecycleService,
-      enduranceSessionService: _enduranceSessionService,
     );
     _lifecycleManagerService = TrainingLifecycleManagerService(
       bleManager: _bleManager,
@@ -134,13 +114,11 @@ class TrainingModeController extends _$TrainingModeController {
 
     try {
       state = state.copyWith(
-        isStarting: true, 
+        isStarting: true,
         errorMessage: null,
-        enduranceTrainingCompleted: false,
       );
 
       // CRITICAL FIX: Reset effort totals to prevent persistence between training modes
-      // This ensures max pull and endurance sessions start with clean effort tracking
       _dataHandler.clearDataBuffer();
       debugPrint('🧹 [TrainingModeController] Data buffer cleared for new $trainingType session - effort totals reset to 0');
 
@@ -163,7 +141,6 @@ class TrainingModeController extends _$TrainingModeController {
         trainingType: trainingType,
         isAutoSwitchingEnabled: result.isAutoSwitchingEnabled,
         lastDataReceived: DateTime.now(),
-        enduranceTrainingCompleted: false, // Reset completion flag for new session
         // Store lazy creation data for max_pull and playground
         lazySessionDeviceId: result.session == null ? result.deviceId : null,
         lazySessionCorrelationId: result.session == null ? result.correlationId : null,
@@ -246,16 +223,6 @@ class TrainingModeController extends _$TrainingModeController {
     return _pauseResumeService.isBackgroundDurationTooLong(state);
   }
 
-  /// Pause endurance training when app goes to background
-  Future<void> pauseEnduranceTraining() async {
-    state = await _pauseResumeService.pauseEnduranceTraining(state, ref);
-  }
-
-  /// Resume endurance training when app returns from background
-  Future<void> resumeEnduranceTraining(String deviceId) async {
-    state = await _pauseResumeService.resumeEnduranceTraining(state, deviceId, _handleTrainingData, ref);
-  }
-
   /// Pause structured training when app goes to background
   Future<void> pauseStructuredTraining() async {
     state = await _pauseResumeService.pauseStructuredTraining(state);
@@ -265,8 +232,6 @@ class TrainingModeController extends _$TrainingModeController {
   Future<void> resumeStructuredTraining(String deviceId) async {
     state = await _pauseResumeService.resumeStructuredTraining(state, deviceId, _handleTrainingData, ref);
   }
-
-  /// Restore endurance widget state after resume
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
@@ -403,196 +368,15 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Get compressed temporal data for training sessions
   Future<Uint8List?> getTemporalDataBlob() async {
-    // Collect temporal data for max_pull, sustainable_force, and endurance sessions
+    // Collect temporal data for max_pull and sustainable_force sessions
     // Each mode uses its own compression algorithm
-    if (state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force' && state.trainingType != 'endurance') {
+    if (state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force') {
       return null;
     }
-    
+
     return await _hfDataService.getFinalCompressedData();
-  }
-
-
-  /// Complete a rep in endurance training and update counters
-  void completeEnduranceRep() {
-    final result = _enduranceControllerService.completeEnduranceRep(
-      state: state,
-      ref: ref,
-    );
-    
-    state = state.copyWith(
-      currentSession: result.session,
-      selectedHand: result.newHand,
-      isSkipInProgress: state.isSkipInProgress,
-      skipRepTriggered: state.skipRepTriggered,
-    );
-
-    if (result.shouldSetCompletionFlag) {
-      _handleEnduranceTrainingCompletion();
-    }
-  }
-
-  /// Skip current endurance rep or rest period based on context
-  void skipEnduranceRep() {
-    final result = _enduranceControllerService.skipEnduranceRep(
-      state: state,
-      ref: ref,
-    );
-
-    if (result.shouldTriggerSkip) {
-      state = state.copyWith(
-        isSkipInProgress: result.isSkipInProgress,
-        skipRepTriggered: true,
-      );
-    }
-  }
-
-  /// Reset skip flags after UI has processed the skip
-  void resetSkipFlags() {
-    state = state.copyWith(
-      isSkipInProgress: false,
-      skipRepTriggered: false,
-    );
-  }
-
-  /// Start timing for current rep (called when hold timer begins)
-  void startRepTiming() {
-    debugPrint('🕒 [RepTiming] startRepTiming() called');
-    Future.microtask(() {
-      final updatedSession = _enduranceControllerService.startRepTiming(state);
-      if (updatedSession != null) {
-        state = state.copyWith(currentSession: updatedSession);
-      }
-    });
-  }
-
-  /// Skip endurance rep atomically (fail + complete in one operation)
-  void skipEnduranceRepAtomic() {
-    final result = _enduranceControllerService.skipEnduranceRepAtomic(
-      state: state,
-      ref: ref,
-    );
-
-    state = state.copyWith(
-      currentSession: result.session,
-      selectedHand: result.newHand,
-      isSkipInProgress: state.isSkipInProgress,
-      skipRepTriggered: state.skipRepTriggered,
-    );
-
-    if (result.shouldSetCompletionFlag) {
-      _handleEnduranceTrainingCompletion();
-    }
-  }
-
-  /// Mark current endurance rep as failed and move to next
-  void failEnduranceRep() {
-    final result = _enduranceControllerService.failEnduranceRep(
-      state: state,
-      ref: ref,
-    );
-
-    state = state.copyWith(
-      currentSession: result.session,
-      selectedHand: result.newHand,
-      isSkipInProgress: state.isSkipInProgress,
-      skipRepTriggered: state.skipRepTriggered,
-    );
-
-    if (result.shouldSetCompletionFlag) {
-      _handleEnduranceTrainingCompletion();
-    }
-  }
-
-  /// Handle completion of endurance training
-  void _handleEnduranceTrainingCompletion() async {
-    // Set completion flag immediately
-    state = state.copyWith(
-      enduranceTrainingCompleted: true,
-    );
-    
-    // Handle session completion via service
-    final completedSession = _enduranceControllerService.handleEnduranceTrainingCompletion(
-      state: state,
-    );
-    
-    if (completedSession != null) {
-      state = state.copyWith(currentSession: completedSession);
-    }
   }
 
   /// Get high frequency data collection service for sample counting
   HighFrequencyDataCollectionService get hfDataCollectionService => _hfDataService;
-
-  /// Check if current endurance training is completed
-  bool get isEnduranceTrainingCompleted {
-    return _enduranceControllerService.isEnduranceTrainingCompleted(
-      state: state,
-      ref: ref,
-    );
-  }
-
-  /// Initialize event-based compression for training session
-  void initializeEventBasedCompression(String trainingMode) {
-    _enduranceControllerService.initializeEventBasedCompression(trainingMode);
-  }
-
-  // Manual rest and BLE connection events removed - not used in any training mode
-
-  /// Get high-frequency data service statistics for debugging
-  Map<String, dynamic> getHfDataStatistics() {
-    return _enduranceControllerService.getHfDataStatistics();
-  }
-  
-  // === Endurance Temporal Data Collection Methods ===
-  
-  /// Update endurance training phase for temporal data collection
-  void updateEndurancePhase(String phase) {
-    _enduranceControllerService.updateEndurancePhase(phase, state.trainingType);
-  }
-  
-  /// Add endurance rep start event
-  void addEnduranceRepStartEvent() {
-    _enduranceControllerService.addEnduranceRepStartEvent(state.trainingType);
-  }
-  
-  /// Add endurance rep success event
-  void addEnduranceRepSuccessEvent() {
-    _enduranceControllerService.addEnduranceRepSuccessEvent(state.trainingType);
-  }
-  
-  /// Add endurance rep failed event
-  void addEnduranceRepFailedEvent() {
-    _enduranceControllerService.addEnduranceRepFailedEvent(
-      trainingType: state.trainingType,
-      state: state,
-      ref: ref,
-    );
-  }
-  
-  /// Add endurance rep skip event (during active pull/hold)
-  void addEnduranceRepSkipEvent() {
-    _enduranceControllerService.addEnduranceRepSkipEvent(
-      trainingType: state.trainingType,
-      state: state,
-      ref: ref,
-    );
-  }
-  
-  /// Add endurance rep rest skip event (during "RH/LH IN X")
-  void addEnduranceRepRestSkipEvent() {
-    _enduranceControllerService.addEnduranceRepRestSkipEvent(state.trainingType);
-  }
-  
-  /// Add endurance set rest skip event (during "REST X")
-  void addEnduranceSetRestSkipEvent() {
-    _enduranceControllerService.addEnduranceSetRestSkipEvent(state.trainingType);
-  }
-
-  /// Get compression preview without actually compressing
-  Map<String, dynamic> getCompressionPreview() {
-    return _enduranceControllerService.getCompressionPreview();
-  }
-
-
 }
