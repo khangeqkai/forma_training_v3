@@ -6,10 +6,12 @@ import '../../../../core/theme/theme_provider.dart';
 
 class CopyProfileDialog extends ConsumerStatefulWidget {
   final String originalProfileName;
+  final List<String> existingProfileNames;
 
   const CopyProfileDialog({
     super.key,
     required this.originalProfileName,
+    this.existingProfileNames = const [],
   });
 
   @override
@@ -48,6 +50,18 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
     if (name.length > 50) {
       setState(() {
         _error = 'Profile name must be 50 characters or less';
+      });
+      return;
+    }
+
+    // Check for duplicate names (case-insensitive)
+    final isDuplicate = widget.existingProfileNames.any(
+      (existingName) => existingName.trim().toLowerCase() == name.toLowerCase(),
+    );
+
+    if (isDuplicate) {
+      setState(() {
+        _error = 'A profile with this name already exists';
       });
       return;
     }

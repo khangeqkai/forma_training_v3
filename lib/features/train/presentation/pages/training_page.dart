@@ -70,10 +70,15 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   }
 
   Future<void> _handleCopy(TrainingProfileEntity profile) async {
+    // Get existing profile names for validation
+    final profileState = ref.read(trainingProfileControllerProvider);
+    final existingNames = profileState.profiles.map((p) => p.name).toList();
+
     final result = await showDialog<String>(
       context: context,
       builder: (BuildContext context) => CopyProfileDialog(
         originalProfileName: profile.name,
+        existingProfileNames: existingNames,
       ),
     );
 
@@ -163,7 +168,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     final isDeviceConnected = deviceState.connectedDevices.isNotEmpty;
 
     // Check max pull data (simplified - TODO: implement actual max pull data check)
-    final hasMaxPullData = true; // TODO: Check actual max pull sessions
+    const hasMaxPullData = true; // TODO: Check actual max pull sessions
 
     // Validate prerequisites
     final validationResult = validationService.validate(
