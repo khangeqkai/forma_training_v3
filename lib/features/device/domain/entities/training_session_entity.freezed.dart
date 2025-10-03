@@ -43,24 +43,6 @@ mixin _$TrainingSessionEntity {
       throw _privateConstructorUsedError; // Tare functionality tracking
   bool get isTareInProgress => throw _privateConstructorUsedError;
   double get tareOffset =>
-      throw _privateConstructorUsedError; // Endurance session progress tracking - separate for each hand
-  int get leftCurrentSet => throw _privateConstructorUsedError;
-  int get leftCurrentRep => throw _privateConstructorUsedError;
-  int get leftTotalSets => throw _privateConstructorUsedError;
-  int get leftTotalRepsInCurrentSet => throw _privateConstructorUsedError;
-  int get rightCurrentSet => throw _privateConstructorUsedError;
-  int get rightCurrentRep => throw _privateConstructorUsedError;
-  int get rightTotalSets => throw _privateConstructorUsedError;
-  int get rightTotalRepsInCurrentSet =>
-      throw _privateConstructorUsedError; // Failed rep tracking
-  int get leftFailedReps => throw _privateConstructorUsedError;
-  int get rightFailedReps => throw _privateConstructorUsedError;
-  bool get isCurrentRepFailed =>
-      throw _privateConstructorUsedError; // Timing tracking for current rep
-  DateTime? get currentRepStartTime => throw _privateConstructorUsedError;
-  int get totalWorkTimeSeconds =>
-      throw _privateConstructorUsedError; // Per-rep data collection
-  Map<String, dynamic> get perRepData =>
       throw _privateConstructorUsedError; // Temporal data blob for high-frequency data
   Uint8List? get temporalDataBlob => throw _privateConstructorUsedError;
 
@@ -103,20 +85,6 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       String? errorMessage,
       bool isTareInProgress,
       double tareOffset,
-      int leftCurrentSet,
-      int leftCurrentRep,
-      int leftTotalSets,
-      int leftTotalRepsInCurrentSet,
-      int rightCurrentSet,
-      int rightCurrentRep,
-      int rightTotalSets,
-      int rightTotalRepsInCurrentSet,
-      int leftFailedReps,
-      int rightFailedReps,
-      bool isCurrentRepFailed,
-      DateTime? currentRepStartTime,
-      int totalWorkTimeSeconds,
-      Map<String, dynamic> perRepData,
       Uint8List? temporalDataBlob});
 }
 
@@ -161,20 +129,6 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? errorMessage = freezed,
     Object? isTareInProgress = null,
     Object? tareOffset = null,
-    Object? leftCurrentSet = null,
-    Object? leftCurrentRep = null,
-    Object? leftTotalSets = null,
-    Object? leftTotalRepsInCurrentSet = null,
-    Object? rightCurrentSet = null,
-    Object? rightCurrentRep = null,
-    Object? rightTotalSets = null,
-    Object? rightTotalRepsInCurrentSet = null,
-    Object? leftFailedReps = null,
-    Object? rightFailedReps = null,
-    Object? isCurrentRepFailed = null,
-    Object? currentRepStartTime = freezed,
-    Object? totalWorkTimeSeconds = null,
-    Object? perRepData = null,
     Object? temporalDataBlob = freezed,
   }) {
     return _then(_value.copyWith(
@@ -278,62 +232,6 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.tareOffset
           : tareOffset // ignore: cast_nullable_to_non_nullable
               as double,
-      leftCurrentSet: null == leftCurrentSet
-          ? _value.leftCurrentSet
-          : leftCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftCurrentRep: null == leftCurrentRep
-          ? _value.leftCurrentRep
-          : leftCurrentRep // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftTotalSets: null == leftTotalSets
-          ? _value.leftTotalSets
-          : leftTotalSets // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftTotalRepsInCurrentSet: null == leftTotalRepsInCurrentSet
-          ? _value.leftTotalRepsInCurrentSet
-          : leftTotalRepsInCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightCurrentSet: null == rightCurrentSet
-          ? _value.rightCurrentSet
-          : rightCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightCurrentRep: null == rightCurrentRep
-          ? _value.rightCurrentRep
-          : rightCurrentRep // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightTotalSets: null == rightTotalSets
-          ? _value.rightTotalSets
-          : rightTotalSets // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightTotalRepsInCurrentSet: null == rightTotalRepsInCurrentSet
-          ? _value.rightTotalRepsInCurrentSet
-          : rightTotalRepsInCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftFailedReps: null == leftFailedReps
-          ? _value.leftFailedReps
-          : leftFailedReps // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightFailedReps: null == rightFailedReps
-          ? _value.rightFailedReps
-          : rightFailedReps // ignore: cast_nullable_to_non_nullable
-              as int,
-      isCurrentRepFailed: null == isCurrentRepFailed
-          ? _value.isCurrentRepFailed
-          : isCurrentRepFailed // ignore: cast_nullable_to_non_nullable
-              as bool,
-      currentRepStartTime: freezed == currentRepStartTime
-          ? _value.currentRepStartTime
-          : currentRepStartTime // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      totalWorkTimeSeconds: null == totalWorkTimeSeconds
-          ? _value.totalWorkTimeSeconds
-          : totalWorkTimeSeconds // ignore: cast_nullable_to_non_nullable
-              as int,
-      perRepData: null == perRepData
-          ? _value.perRepData
-          : perRepData // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>,
       temporalDataBlob: freezed == temporalDataBlob
           ? _value.temporalDataBlob
           : temporalDataBlob // ignore: cast_nullable_to_non_nullable
@@ -377,20 +275,6 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       String? errorMessage,
       bool isTareInProgress,
       double tareOffset,
-      int leftCurrentSet,
-      int leftCurrentRep,
-      int leftTotalSets,
-      int leftTotalRepsInCurrentSet,
-      int rightCurrentSet,
-      int rightCurrentRep,
-      int rightTotalSets,
-      int rightTotalRepsInCurrentSet,
-      int leftFailedReps,
-      int rightFailedReps,
-      bool isCurrentRepFailed,
-      DateTime? currentRepStartTime,
-      int totalWorkTimeSeconds,
-      Map<String, dynamic> perRepData,
       Uint8List? temporalDataBlob});
 }
 
@@ -433,20 +317,6 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? errorMessage = freezed,
     Object? isTareInProgress = null,
     Object? tareOffset = null,
-    Object? leftCurrentSet = null,
-    Object? leftCurrentRep = null,
-    Object? leftTotalSets = null,
-    Object? leftTotalRepsInCurrentSet = null,
-    Object? rightCurrentSet = null,
-    Object? rightCurrentRep = null,
-    Object? rightTotalSets = null,
-    Object? rightTotalRepsInCurrentSet = null,
-    Object? leftFailedReps = null,
-    Object? rightFailedReps = null,
-    Object? isCurrentRepFailed = null,
-    Object? currentRepStartTime = freezed,
-    Object? totalWorkTimeSeconds = null,
-    Object? perRepData = null,
     Object? temporalDataBlob = freezed,
   }) {
     return _then(_$TrainingSessionEntityImpl(
@@ -550,62 +420,6 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.tareOffset
           : tareOffset // ignore: cast_nullable_to_non_nullable
               as double,
-      leftCurrentSet: null == leftCurrentSet
-          ? _value.leftCurrentSet
-          : leftCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftCurrentRep: null == leftCurrentRep
-          ? _value.leftCurrentRep
-          : leftCurrentRep // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftTotalSets: null == leftTotalSets
-          ? _value.leftTotalSets
-          : leftTotalSets // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftTotalRepsInCurrentSet: null == leftTotalRepsInCurrentSet
-          ? _value.leftTotalRepsInCurrentSet
-          : leftTotalRepsInCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightCurrentSet: null == rightCurrentSet
-          ? _value.rightCurrentSet
-          : rightCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightCurrentRep: null == rightCurrentRep
-          ? _value.rightCurrentRep
-          : rightCurrentRep // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightTotalSets: null == rightTotalSets
-          ? _value.rightTotalSets
-          : rightTotalSets // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightTotalRepsInCurrentSet: null == rightTotalRepsInCurrentSet
-          ? _value.rightTotalRepsInCurrentSet
-          : rightTotalRepsInCurrentSet // ignore: cast_nullable_to_non_nullable
-              as int,
-      leftFailedReps: null == leftFailedReps
-          ? _value.leftFailedReps
-          : leftFailedReps // ignore: cast_nullable_to_non_nullable
-              as int,
-      rightFailedReps: null == rightFailedReps
-          ? _value.rightFailedReps
-          : rightFailedReps // ignore: cast_nullable_to_non_nullable
-              as int,
-      isCurrentRepFailed: null == isCurrentRepFailed
-          ? _value.isCurrentRepFailed
-          : isCurrentRepFailed // ignore: cast_nullable_to_non_nullable
-              as bool,
-      currentRepStartTime: freezed == currentRepStartTime
-          ? _value.currentRepStartTime
-          : currentRepStartTime // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      totalWorkTimeSeconds: null == totalWorkTimeSeconds
-          ? _value.totalWorkTimeSeconds
-          : totalWorkTimeSeconds // ignore: cast_nullable_to_non_nullable
-              as int,
-      perRepData: null == perRepData
-          ? _value._perRepData
-          : perRepData // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>,
       temporalDataBlob: freezed == temporalDataBlob
           ? _value.temporalDataBlob
           : temporalDataBlob // ignore: cast_nullable_to_non_nullable
@@ -643,24 +457,9 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.errorMessage,
       this.isTareInProgress = false,
       this.tareOffset = 0.0,
-      this.leftCurrentSet = 1,
-      this.leftCurrentRep = 1,
-      this.leftTotalSets = 0,
-      this.leftTotalRepsInCurrentSet = 0,
-      this.rightCurrentSet = 1,
-      this.rightCurrentRep = 1,
-      this.rightTotalSets = 0,
-      this.rightTotalRepsInCurrentSet = 0,
-      this.leftFailedReps = 0,
-      this.rightFailedReps = 0,
-      this.isCurrentRepFailed = false,
-      this.currentRepStartTime,
-      this.totalWorkTimeSeconds = 0,
-      final Map<String, dynamic> perRepData = const {},
       this.temporalDataBlob})
       : _dataPoints = dataPoints,
-        _gestureEventTimes = gestureEventTimes,
-        _perRepData = perRepData;
+        _gestureEventTimes = gestureEventTimes;
 
   @override
   final String sessionId;
@@ -745,65 +544,13 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   @override
   @JsonKey()
   final double tareOffset;
-// Endurance session progress tracking - separate for each hand
-  @override
-  @JsonKey()
-  final int leftCurrentSet;
-  @override
-  @JsonKey()
-  final int leftCurrentRep;
-  @override
-  @JsonKey()
-  final int leftTotalSets;
-  @override
-  @JsonKey()
-  final int leftTotalRepsInCurrentSet;
-  @override
-  @JsonKey()
-  final int rightCurrentSet;
-  @override
-  @JsonKey()
-  final int rightCurrentRep;
-  @override
-  @JsonKey()
-  final int rightTotalSets;
-  @override
-  @JsonKey()
-  final int rightTotalRepsInCurrentSet;
-// Failed rep tracking
-  @override
-  @JsonKey()
-  final int leftFailedReps;
-  @override
-  @JsonKey()
-  final int rightFailedReps;
-  @override
-  @JsonKey()
-  final bool isCurrentRepFailed;
-// Timing tracking for current rep
-  @override
-  final DateTime? currentRepStartTime;
-  @override
-  @JsonKey()
-  final int totalWorkTimeSeconds;
-// Per-rep data collection
-  final Map<String, dynamic> _perRepData;
-// Per-rep data collection
-  @override
-  @JsonKey()
-  Map<String, dynamic> get perRepData {
-    if (_perRepData is EqualUnmodifiableMapView) return _perRepData;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableMapView(_perRepData);
-  }
-
 // Temporal data blob for high-frequency data
   @override
   final Uint8List? temporalDataBlob;
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, isTareInProgress: $isTareInProgress, tareOffset: $tareOffset, leftCurrentSet: $leftCurrentSet, leftCurrentRep: $leftCurrentRep, leftTotalSets: $leftTotalSets, leftTotalRepsInCurrentSet: $leftTotalRepsInCurrentSet, rightCurrentSet: $rightCurrentSet, rightCurrentRep: $rightCurrentRep, rightTotalSets: $rightTotalSets, rightTotalRepsInCurrentSet: $rightTotalRepsInCurrentSet, leftFailedReps: $leftFailedReps, rightFailedReps: $rightFailedReps, isCurrentRepFailed: $isCurrentRepFailed, currentRepStartTime: $currentRepStartTime, totalWorkTimeSeconds: $totalWorkTimeSeconds, perRepData: $perRepData, temporalDataBlob: $temporalDataBlob)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, isTareInProgress: $isTareInProgress, tareOffset: $tareOffset, temporalDataBlob: $temporalDataBlob)';
   }
 
   @override
@@ -859,35 +606,6 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.isTareInProgress == isTareInProgress) &&
             (identical(other.tareOffset, tareOffset) ||
                 other.tareOffset == tareOffset) &&
-            (identical(other.leftCurrentSet, leftCurrentSet) ||
-                other.leftCurrentSet == leftCurrentSet) &&
-            (identical(other.leftCurrentRep, leftCurrentRep) ||
-                other.leftCurrentRep == leftCurrentRep) &&
-            (identical(other.leftTotalSets, leftTotalSets) ||
-                other.leftTotalSets == leftTotalSets) &&
-            (identical(other.leftTotalRepsInCurrentSet, leftTotalRepsInCurrentSet) ||
-                other.leftTotalRepsInCurrentSet == leftTotalRepsInCurrentSet) &&
-            (identical(other.rightCurrentSet, rightCurrentSet) ||
-                other.rightCurrentSet == rightCurrentSet) &&
-            (identical(other.rightCurrentRep, rightCurrentRep) ||
-                other.rightCurrentRep == rightCurrentRep) &&
-            (identical(other.rightTotalSets, rightTotalSets) ||
-                other.rightTotalSets == rightTotalSets) &&
-            (identical(other.rightTotalRepsInCurrentSet, rightTotalRepsInCurrentSet) ||
-                other.rightTotalRepsInCurrentSet ==
-                    rightTotalRepsInCurrentSet) &&
-            (identical(other.leftFailedReps, leftFailedReps) ||
-                other.leftFailedReps == leftFailedReps) &&
-            (identical(other.rightFailedReps, rightFailedReps) ||
-                other.rightFailedReps == rightFailedReps) &&
-            (identical(other.isCurrentRepFailed, isCurrentRepFailed) ||
-                other.isCurrentRepFailed == isCurrentRepFailed) &&
-            (identical(other.currentRepStartTime, currentRepStartTime) ||
-                other.currentRepStartTime == currentRepStartTime) &&
-            (identical(other.totalWorkTimeSeconds, totalWorkTimeSeconds) ||
-                other.totalWorkTimeSeconds == totalWorkTimeSeconds) &&
-            const DeepCollectionEquality()
-                .equals(other._perRepData, _perRepData) &&
             const DeepCollectionEquality()
                 .equals(other.temporalDataBlob, temporalDataBlob));
   }
@@ -920,20 +638,6 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         errorMessage,
         isTareInProgress,
         tareOffset,
-        leftCurrentSet,
-        leftCurrentRep,
-        leftTotalSets,
-        leftTotalRepsInCurrentSet,
-        rightCurrentSet,
-        rightCurrentRep,
-        rightTotalSets,
-        rightTotalRepsInCurrentSet,
-        leftFailedReps,
-        rightFailedReps,
-        isCurrentRepFailed,
-        currentRepStartTime,
-        totalWorkTimeSeconds,
-        const DeepCollectionEquality().hash(_perRepData),
         const DeepCollectionEquality().hash(temporalDataBlob)
       ]);
 
@@ -974,20 +678,6 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final String? errorMessage,
       final bool isTareInProgress,
       final double tareOffset,
-      final int leftCurrentSet,
-      final int leftCurrentRep,
-      final int leftTotalSets,
-      final int leftTotalRepsInCurrentSet,
-      final int rightCurrentSet,
-      final int rightCurrentRep,
-      final int rightTotalSets,
-      final int rightTotalRepsInCurrentSet,
-      final int leftFailedReps,
-      final int rightFailedReps,
-      final bool isCurrentRepFailed,
-      final DateTime? currentRepStartTime,
-      final int totalWorkTimeSeconds,
-      final Map<String, dynamic> perRepData,
       final Uint8List? temporalDataBlob}) = _$TrainingSessionEntityImpl;
 
   @override
@@ -1039,37 +729,7 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   bool get isTareInProgress;
   @override
-  double
-      get tareOffset; // Endurance session progress tracking - separate for each hand
-  @override
-  int get leftCurrentSet;
-  @override
-  int get leftCurrentRep;
-  @override
-  int get leftTotalSets;
-  @override
-  int get leftTotalRepsInCurrentSet;
-  @override
-  int get rightCurrentSet;
-  @override
-  int get rightCurrentRep;
-  @override
-  int get rightTotalSets;
-  @override
-  int get rightTotalRepsInCurrentSet; // Failed rep tracking
-  @override
-  int get leftFailedReps;
-  @override
-  int get rightFailedReps;
-  @override
-  bool get isCurrentRepFailed; // Timing tracking for current rep
-  @override
-  DateTime? get currentRepStartTime;
-  @override
-  int get totalWorkTimeSeconds; // Per-rep data collection
-  @override
-  Map<String, dynamic>
-      get perRepData; // Temporal data blob for high-frequency data
+  double get tareOffset; // Temporal data blob for high-frequency data
   @override
   Uint8List? get temporalDataBlob;
 
@@ -1371,28 +1031,12 @@ mixin _$TrainingModeState {
   double get currentLeftVoltage => throw _privateConstructorUsedError;
   double get currentRightVoltage => throw _privateConstructorUsedError;
   bool get hallTriggered => throw _privateConstructorUsedError;
-  bool get enduranceTrainingCompleted => throw _privateConstructorUsedError;
-  bool get isSkipInProgress => throw _privateConstructorUsedError;
-  bool get skipRepTriggered => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   DateTime? get lastDataReceived =>
       throw _privateConstructorUsedError; // Background pause/resume state for max pull training
   bool get isBackgroundPaused => throw _privateConstructorUsedError;
   int? get pausedDataIndex => throw _privateConstructorUsedError;
-  DateTime? get backgroundTime =>
-      throw _privateConstructorUsedError; // Enhanced endurance pause state fields
-  String? get pausedEndurancePhase =>
-      throw _privateConstructorUsedError; // 'pull', 'down', 'rest'
-  int? get pausedRemainingHoldTime =>
-      throw _privateConstructorUsedError; // Hold timer remaining seconds
-  int? get pausedRemainingRestTime =>
-      throw _privateConstructorUsedError; // Rest timer remaining seconds
-  bool? get pausedIsInHoldPhase =>
-      throw _privateConstructorUsedError; // Hold phase active flag
-  bool? get pausedIsInRestPhase =>
-      throw _privateConstructorUsedError; // Rest phase active flag
-  String? get pausedRestType =>
-      throw _privateConstructorUsedError; // 'betweenReps', 'betweenSets', 'none'
+  DateTime? get backgroundTime => throw _privateConstructorUsedError;
   bool? get pausedIsShowingDown =>
       throw _privateConstructorUsedError; // DOWN state flag
   bool? get pausedIsPostRestDown =>
@@ -1442,20 +1086,11 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       double currentLeftVoltage,
       double currentRightVoltage,
       bool hallTriggered,
-      bool enduranceTrainingCompleted,
-      bool isSkipInProgress,
-      bool skipRepTriggered,
       String? errorMessage,
       DateTime? lastDataReceived,
       bool isBackgroundPaused,
       int? pausedDataIndex,
       DateTime? backgroundTime,
-      String? pausedEndurancePhase,
-      int? pausedRemainingHoldTime,
-      int? pausedRemainingRestTime,
-      bool? pausedIsInHoldPhase,
-      bool? pausedIsInRestPhase,
-      String? pausedRestType,
       bool? pausedIsShowingDown,
       bool? pausedIsPostRestDown,
       bool? pausedIsFailedDown,
@@ -1502,20 +1137,11 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? currentLeftVoltage = null,
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
-    Object? enduranceTrainingCompleted = null,
-    Object? isSkipInProgress = null,
-    Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? isBackgroundPaused = null,
     Object? pausedDataIndex = freezed,
     Object? backgroundTime = freezed,
-    Object? pausedEndurancePhase = freezed,
-    Object? pausedRemainingHoldTime = freezed,
-    Object? pausedRemainingRestTime = freezed,
-    Object? pausedIsInHoldPhase = freezed,
-    Object? pausedIsInRestPhase = freezed,
-    Object? pausedRestType = freezed,
     Object? pausedIsShowingDown = freezed,
     Object? pausedIsPostRestDown = freezed,
     Object? pausedIsFailedDown = freezed,
@@ -1598,18 +1224,6 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.hallTriggered
           : hallTriggered // ignore: cast_nullable_to_non_nullable
               as bool,
-      enduranceTrainingCompleted: null == enduranceTrainingCompleted
-          ? _value.enduranceTrainingCompleted
-          : enduranceTrainingCompleted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSkipInProgress: null == isSkipInProgress
-          ? _value.isSkipInProgress
-          : isSkipInProgress // ignore: cast_nullable_to_non_nullable
-              as bool,
-      skipRepTriggered: null == skipRepTriggered
-          ? _value.skipRepTriggered
-          : skipRepTriggered // ignore: cast_nullable_to_non_nullable
-              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1630,30 +1244,6 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.backgroundTime
           : backgroundTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      pausedEndurancePhase: freezed == pausedEndurancePhase
-          ? _value.pausedEndurancePhase
-          : pausedEndurancePhase // ignore: cast_nullable_to_non_nullable
-              as String?,
-      pausedRemainingHoldTime: freezed == pausedRemainingHoldTime
-          ? _value.pausedRemainingHoldTime
-          : pausedRemainingHoldTime // ignore: cast_nullable_to_non_nullable
-              as int?,
-      pausedRemainingRestTime: freezed == pausedRemainingRestTime
-          ? _value.pausedRemainingRestTime
-          : pausedRemainingRestTime // ignore: cast_nullable_to_non_nullable
-              as int?,
-      pausedIsInHoldPhase: freezed == pausedIsInHoldPhase
-          ? _value.pausedIsInHoldPhase
-          : pausedIsInHoldPhase // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      pausedIsInRestPhase: freezed == pausedIsInRestPhase
-          ? _value.pausedIsInRestPhase
-          : pausedIsInRestPhase // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      pausedRestType: freezed == pausedRestType
-          ? _value.pausedRestType
-          : pausedRestType // ignore: cast_nullable_to_non_nullable
-              as String?,
       pausedIsShowingDown: freezed == pausedIsShowingDown
           ? _value.pausedIsShowingDown
           : pausedIsShowingDown // ignore: cast_nullable_to_non_nullable
@@ -1747,20 +1337,11 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       double currentLeftVoltage,
       double currentRightVoltage,
       bool hallTriggered,
-      bool enduranceTrainingCompleted,
-      bool isSkipInProgress,
-      bool skipRepTriggered,
       String? errorMessage,
       DateTime? lastDataReceived,
       bool isBackgroundPaused,
       int? pausedDataIndex,
       DateTime? backgroundTime,
-      String? pausedEndurancePhase,
-      int? pausedRemainingHoldTime,
-      int? pausedRemainingRestTime,
-      bool? pausedIsInHoldPhase,
-      bool? pausedIsInRestPhase,
-      String? pausedRestType,
       bool? pausedIsShowingDown,
       bool? pausedIsPostRestDown,
       bool? pausedIsFailedDown,
@@ -1807,20 +1388,11 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? currentLeftVoltage = null,
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
-    Object? enduranceTrainingCompleted = null,
-    Object? isSkipInProgress = null,
-    Object? skipRepTriggered = null,
     Object? errorMessage = freezed,
     Object? lastDataReceived = freezed,
     Object? isBackgroundPaused = null,
     Object? pausedDataIndex = freezed,
     Object? backgroundTime = freezed,
-    Object? pausedEndurancePhase = freezed,
-    Object? pausedRemainingHoldTime = freezed,
-    Object? pausedRemainingRestTime = freezed,
-    Object? pausedIsInHoldPhase = freezed,
-    Object? pausedIsInRestPhase = freezed,
-    Object? pausedRestType = freezed,
     Object? pausedIsShowingDown = freezed,
     Object? pausedIsPostRestDown = freezed,
     Object? pausedIsFailedDown = freezed,
@@ -1903,18 +1475,6 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.hallTriggered
           : hallTriggered // ignore: cast_nullable_to_non_nullable
               as bool,
-      enduranceTrainingCompleted: null == enduranceTrainingCompleted
-          ? _value.enduranceTrainingCompleted
-          : enduranceTrainingCompleted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSkipInProgress: null == isSkipInProgress
-          ? _value.isSkipInProgress
-          : isSkipInProgress // ignore: cast_nullable_to_non_nullable
-              as bool,
-      skipRepTriggered: null == skipRepTriggered
-          ? _value.skipRepTriggered
-          : skipRepTriggered // ignore: cast_nullable_to_non_nullable
-              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -1935,30 +1495,6 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.backgroundTime
           : backgroundTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      pausedEndurancePhase: freezed == pausedEndurancePhase
-          ? _value.pausedEndurancePhase
-          : pausedEndurancePhase // ignore: cast_nullable_to_non_nullable
-              as String?,
-      pausedRemainingHoldTime: freezed == pausedRemainingHoldTime
-          ? _value.pausedRemainingHoldTime
-          : pausedRemainingHoldTime // ignore: cast_nullable_to_non_nullable
-              as int?,
-      pausedRemainingRestTime: freezed == pausedRemainingRestTime
-          ? _value.pausedRemainingRestTime
-          : pausedRemainingRestTime // ignore: cast_nullable_to_non_nullable
-              as int?,
-      pausedIsInHoldPhase: freezed == pausedIsInHoldPhase
-          ? _value.pausedIsInHoldPhase
-          : pausedIsInHoldPhase // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      pausedIsInRestPhase: freezed == pausedIsInRestPhase
-          ? _value.pausedIsInRestPhase
-          : pausedIsInRestPhase // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      pausedRestType: freezed == pausedRestType
-          ? _value.pausedRestType
-          : pausedRestType // ignore: cast_nullable_to_non_nullable
-              as String?,
       pausedIsShowingDown: freezed == pausedIsShowingDown
           ? _value.pausedIsShowingDown
           : pausedIsShowingDown // ignore: cast_nullable_to_non_nullable
@@ -2017,20 +1553,11 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.currentLeftVoltage = 1.5,
       this.currentRightVoltage = 1.5,
       this.hallTriggered = false,
-      this.enduranceTrainingCompleted = false,
-      this.isSkipInProgress = false,
-      this.skipRepTriggered = false,
       this.errorMessage,
       this.lastDataReceived,
       this.isBackgroundPaused = false,
       this.pausedDataIndex,
       this.backgroundTime,
-      this.pausedEndurancePhase,
-      this.pausedRemainingHoldTime,
-      this.pausedRemainingRestTime,
-      this.pausedIsInHoldPhase = false,
-      this.pausedIsInRestPhase = false,
-      this.pausedRestType,
       this.pausedIsShowingDown = false,
       this.pausedIsPostRestDown = false,
       this.pausedIsFailedDown = false,
@@ -2112,15 +1639,6 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @JsonKey()
   final bool hallTriggered;
   @override
-  @JsonKey()
-  final bool enduranceTrainingCompleted;
-  @override
-  @JsonKey()
-  final bool isSkipInProgress;
-  @override
-  @JsonKey()
-  final bool skipRepTriggered;
-  @override
   final String? errorMessage;
   @override
   final DateTime? lastDataReceived;
@@ -2132,27 +1650,6 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   final int? pausedDataIndex;
   @override
   final DateTime? backgroundTime;
-// Enhanced endurance pause state fields
-  @override
-  final String? pausedEndurancePhase;
-// 'pull', 'down', 'rest'
-  @override
-  final int? pausedRemainingHoldTime;
-// Hold timer remaining seconds
-  @override
-  final int? pausedRemainingRestTime;
-// Rest timer remaining seconds
-  @override
-  @JsonKey()
-  final bool? pausedIsInHoldPhase;
-// Hold phase active flag
-  @override
-  @JsonKey()
-  final bool? pausedIsInRestPhase;
-// Rest phase active flag
-  @override
-  final String? pausedRestType;
-// 'betweenReps', 'betweenSets', 'none'
   @override
   @JsonKey()
   final bool? pausedIsShowingDown;
@@ -2195,7 +1692,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, enduranceTrainingCompleted: $enduranceTrainingCompleted, isSkipInProgress: $isSkipInProgress, skipRepTriggered: $skipRepTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedEndurancePhase: $pausedEndurancePhase, pausedRemainingHoldTime: $pausedRemainingHoldTime, pausedRemainingRestTime: $pausedRemainingRestTime, pausedIsInHoldPhase: $pausedIsInHoldPhase, pausedIsInRestPhase: $pausedIsInRestPhase, pausedRestType: $pausedRestType, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState, lazySessionDeviceId: $lazySessionDeviceId, lazySessionCorrelationId: $lazySessionCorrelationId)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState, lazySessionDeviceId: $lazySessionDeviceId, lazySessionCorrelationId: $lazySessionCorrelationId)';
   }
 
   @override
@@ -2239,13 +1736,6 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.currentRightVoltage == currentRightVoltage) &&
             (identical(other.hallTriggered, hallTriggered) ||
                 other.hallTriggered == hallTriggered) &&
-            (identical(other.enduranceTrainingCompleted, enduranceTrainingCompleted) ||
-                other.enduranceTrainingCompleted ==
-                    enduranceTrainingCompleted) &&
-            (identical(other.isSkipInProgress, isSkipInProgress) ||
-                other.isSkipInProgress == isSkipInProgress) &&
-            (identical(other.skipRepTriggered, skipRepTriggered) ||
-                other.skipRepTriggered == skipRepTriggered) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.lastDataReceived, lastDataReceived) ||
@@ -2256,31 +1746,26 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 other.pausedDataIndex == pausedDataIndex) &&
             (identical(other.backgroundTime, backgroundTime) ||
                 other.backgroundTime == backgroundTime) &&
-            (identical(other.pausedEndurancePhase, pausedEndurancePhase) ||
-                other.pausedEndurancePhase == pausedEndurancePhase) &&
-            (identical(other.pausedRemainingHoldTime, pausedRemainingHoldTime) ||
-                other.pausedRemainingHoldTime == pausedRemainingHoldTime) &&
-            (identical(other.pausedRemainingRestTime, pausedRemainingRestTime) ||
-                other.pausedRemainingRestTime == pausedRemainingRestTime) &&
-            (identical(other.pausedIsInHoldPhase, pausedIsInHoldPhase) ||
-                other.pausedIsInHoldPhase == pausedIsInHoldPhase) &&
-            (identical(other.pausedIsInRestPhase, pausedIsInRestPhase) ||
-                other.pausedIsInRestPhase == pausedIsInRestPhase) &&
-            (identical(other.pausedRestType, pausedRestType) ||
-                other.pausedRestType == pausedRestType) &&
             (identical(other.pausedIsShowingDown, pausedIsShowingDown) ||
                 other.pausedIsShowingDown == pausedIsShowingDown) &&
             (identical(other.pausedIsPostRestDown, pausedIsPostRestDown) ||
                 other.pausedIsPostRestDown == pausedIsPostRestDown) &&
             (identical(other.pausedIsFailedDown, pausedIsFailedDown) ||
                 other.pausedIsFailedDown == pausedIsFailedDown) &&
-            (identical(other.pausedShouldShowInitialPull, pausedShouldShowInitialPull) ||
+            (identical(other.pausedShouldShowInitialPull,
+                    pausedShouldShowInitialPull) ||
                 other.pausedShouldShowInitialPull ==
                     pausedShouldShowInitialPull) &&
-            (identical(other.pausedRepStartTriggered, pausedRepStartTriggered) || other.pausedRepStartTriggered == pausedRepStartTriggered) &&
-            const DeepCollectionEquality().equals(other._pausedAnimationState, _pausedAnimationState) &&
-            (identical(other.lazySessionDeviceId, lazySessionDeviceId) || other.lazySessionDeviceId == lazySessionDeviceId) &&
-            (identical(other.lazySessionCorrelationId, lazySessionCorrelationId) || other.lazySessionCorrelationId == lazySessionCorrelationId));
+            (identical(
+                    other.pausedRepStartTriggered, pausedRepStartTriggered) ||
+                other.pausedRepStartTriggered == pausedRepStartTriggered) &&
+            const DeepCollectionEquality()
+                .equals(other._pausedAnimationState, _pausedAnimationState) &&
+            (identical(other.lazySessionDeviceId, lazySessionDeviceId) ||
+                other.lazySessionDeviceId == lazySessionDeviceId) &&
+            (identical(
+                    other.lazySessionCorrelationId, lazySessionCorrelationId) ||
+                other.lazySessionCorrelationId == lazySessionCorrelationId));
   }
 
   @override
@@ -2304,20 +1789,11 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         currentLeftVoltage,
         currentRightVoltage,
         hallTriggered,
-        enduranceTrainingCompleted,
-        isSkipInProgress,
-        skipRepTriggered,
         errorMessage,
         lastDataReceived,
         isBackgroundPaused,
         pausedDataIndex,
         backgroundTime,
-        pausedEndurancePhase,
-        pausedRemainingHoldTime,
-        pausedRemainingRestTime,
-        pausedIsInHoldPhase,
-        pausedIsInRestPhase,
-        pausedRestType,
         pausedIsShowingDown,
         pausedIsPostRestDown,
         pausedIsFailedDown,
@@ -2358,20 +1834,11 @@ abstract class _TrainingModeState implements TrainingModeState {
       final double currentLeftVoltage,
       final double currentRightVoltage,
       final bool hallTriggered,
-      final bool enduranceTrainingCompleted,
-      final bool isSkipInProgress,
-      final bool skipRepTriggered,
       final String? errorMessage,
       final DateTime? lastDataReceived,
       final bool isBackgroundPaused,
       final int? pausedDataIndex,
       final DateTime? backgroundTime,
-      final String? pausedEndurancePhase,
-      final int? pausedRemainingHoldTime,
-      final int? pausedRemainingRestTime,
-      final bool? pausedIsInHoldPhase,
-      final bool? pausedIsInRestPhase,
-      final String? pausedRestType,
       final bool? pausedIsShowingDown,
       final bool? pausedIsPostRestDown,
       final bool? pausedIsFailedDown,
@@ -2419,12 +1886,6 @@ abstract class _TrainingModeState implements TrainingModeState {
   @override
   bool get hallTriggered;
   @override
-  bool get enduranceTrainingCompleted;
-  @override
-  bool get isSkipInProgress;
-  @override
-  bool get skipRepTriggered;
-  @override
   String? get errorMessage;
   @override
   DateTime?
@@ -2434,19 +1895,7 @@ abstract class _TrainingModeState implements TrainingModeState {
   @override
   int? get pausedDataIndex;
   @override
-  DateTime? get backgroundTime; // Enhanced endurance pause state fields
-  @override
-  String? get pausedEndurancePhase; // 'pull', 'down', 'rest'
-  @override
-  int? get pausedRemainingHoldTime; // Hold timer remaining seconds
-  @override
-  int? get pausedRemainingRestTime; // Rest timer remaining seconds
-  @override
-  bool? get pausedIsInHoldPhase; // Hold phase active flag
-  @override
-  bool? get pausedIsInRestPhase; // Rest phase active flag
-  @override
-  String? get pausedRestType; // 'betweenReps', 'betweenSets', 'none'
+  DateTime? get backgroundTime;
   @override
   bool? get pausedIsShowingDown; // DOWN state flag
   @override

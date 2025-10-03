@@ -92,7 +92,7 @@ class TrainingLifecycleManagerService {
       
       // Verify reset was successful
       final stats = _hfDataService.getStatistics();
-      debugPrint('🔍 [TrainingLifecycleManagerService] Post-reset verification: ${stats['totalSamplesCollected']} samples, ${stats['totalEventsGenerated']} events');
+      debugPrint('🔍 [TrainingLifecycleManagerService] Post-reset verification: ${stats['totalSamplesCollected']} samples');
 
       updatedState = updatedState.copyWith(
         isStopping: false,
@@ -100,7 +100,6 @@ class TrainingLifecycleManagerService {
         recentDataBuffer: [],
         currentSession: null, // Clear active session
         unsavedSession: completedSession, // Preserve completed session for save/discard
-        enduranceTrainingCompleted: false, // Reset completion flag when stopping
       );
       
       // Session preserved for save/discard decision
@@ -117,7 +116,6 @@ class TrainingLifecycleManagerService {
       final errorState = state.copyWith(
         isStopping: false,
         errorMessage: 'Failed to stop training: $e',
-        enduranceTrainingCompleted: false, // Reset completion flag even on error
       );
       
       return TrainingLifecycleResult(

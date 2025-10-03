@@ -34,24 +34,6 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     // Tare functionality tracking
     @Default(false) bool isTareInProgress,
     @Default(0.0) double tareOffset,
-    // Endurance session progress tracking - separate for each hand
-    @Default(1) int leftCurrentSet,
-    @Default(1) int leftCurrentRep,
-    @Default(0) int leftTotalSets,
-    @Default(0) int leftTotalRepsInCurrentSet,
-    @Default(1) int rightCurrentSet,
-    @Default(1) int rightCurrentRep,
-    @Default(0) int rightTotalSets,
-    @Default(0) int rightTotalRepsInCurrentSet,
-    // Failed rep tracking
-    @Default(0) int leftFailedReps,
-    @Default(0) int rightFailedReps,
-    @Default(false) bool isCurrentRepFailed,
-    // Timing tracking for current rep
-    DateTime? currentRepStartTime,
-    @Default(0) int totalWorkTimeSeconds,
-    // Per-rep data collection
-    @Default({}) Map<String, dynamic> perRepData,
     // Temporal data blob for high-frequency data
     Uint8List? temporalDataBlob,
   }) = _TrainingSessionEntity;
@@ -91,22 +73,12 @@ class TrainingModeState with _$TrainingModeState {
     @Default(1.5) double currentLeftVoltage,
     @Default(1.5) double currentRightVoltage,
     @Default(false) bool hallTriggered,
-    @Default(false) bool enduranceTrainingCompleted,
-    @Default(false) bool isSkipInProgress,
-    @Default(false) bool skipRepTriggered,
     String? errorMessage,
     DateTime? lastDataReceived,
     // Background pause/resume state for max pull training
     @Default(false) bool isBackgroundPaused,
     int? pausedDataIndex,
     DateTime? backgroundTime,
-    // Enhanced endurance pause state fields
-    String? pausedEndurancePhase,           // 'pull', 'down', 'rest'
-    int? pausedRemainingHoldTime,           // Hold timer remaining seconds
-    int? pausedRemainingRestTime,           // Rest timer remaining seconds
-    @Default(false) bool? pausedIsInHoldPhase,              // Hold phase active flag
-    @Default(false) bool? pausedIsInRestPhase,              // Rest phase active flag
-    String? pausedRestType,                 // 'betweenReps', 'betweenSets', 'none'
     @Default(false) bool? pausedIsShowingDown,              // DOWN state flag
     @Default(false) bool? pausedIsPostRestDown,             // Post-rest DOWN flag
     @Default(false) bool? pausedIsFailedDown,               // Failed DOWN flag
