@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/endurance_profile_entity.dart';
 import '../controllers/endurance_profile_controller.dart';
 import 'endurance_profile_card.dart';
@@ -48,27 +49,24 @@ class EnduranceProfileSelector extends ConsumerWidget {
 
     // Show all profiles as reorderable list if onReorder provided
     if (onReorder != null && sortedProfiles.length > 1) {
-      return ReorderableListView.builder(
+      return ReorderableListWrapper<EnduranceProfileEntity>(
+        items: sortedProfiles,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: sortedProfiles.length,
         onReorder: onReorder!,
-        itemBuilder: (context, index) {
-          final profile = sortedProfiles[index];
-          return Padding(
+        itemBuilder: (context, profile, index) {
+          return EnduranceProfileCard(
             key: ValueKey(profile.id),
-            padding: EdgeInsets.only(
-              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-            ),
-            child: EnduranceProfileCard(
-              profile: profile,
-              onTap: () => onTap?.call(profile),
-              onEdit: onEdit != null ? () => onEdit!(profile) : null,
-              onCopy: () => onCopy?.call(profile),
-              onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
-            ),
+            profile: profile,
+            onTap: () => onTap?.call(profile),
+            onEdit: onEdit != null ? () => onEdit!(profile) : null,
+            onCopy: () => onCopy?.call(profile),
+            onDelete: profile.isDefault ? null : () => onDelete?.call(profile),
           );
         },
+        itemPadding: (context, index) => EdgeInsets.only(
+          bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        ),
       );
     } else {
       // Regular column layout when no reordering needed

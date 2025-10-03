@@ -101,15 +101,30 @@ Always run after modifying:
 ```dart
 // ✅ Use semantic theme colors (not hardcoded)
 color: Theme.of(context).colorScheme.primary          // Auth white text
-color: Theme.of(context).colorScheme.primaryContainer // Auth gradient start  
+color: Theme.of(context).colorScheme.primaryContainer // Auth gradient start
 color: Theme.of(context).colorScheme.secondary        // Auth gradient end
 color: Theme.of(context).colorScheme.secondaryContainer // Auth error orange
 
-// ✅ Use theme typography (not GoogleFonts directly)  
+// ✅ Use theme typography (not GoogleFonts directly)
 style: Theme.of(context).textTheme.headlineMedium
 
 // ✅ Use responsive utilities for authentication UI
 ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+```
+
+### Drag and Drop
+
+**CRITICAL**: Use `ReorderableListWrapper` (not `ReorderableListView` directly) for themed drag feedback.
+
+```dart
+// ✅ Use ReorderableListWrapper
+import '../../../../core/widgets/reorderable_list_wrapper.dart';
+
+ReorderableListWrapper<MyEntity>(
+  items: myItems,
+  itemBuilder: (context, item, index) => MyCard(key: ValueKey(item.id), ...),
+  onReorder: (oldIndex, newIndex) { /* ... */ },
+)
 ```
 
 ### 8-Point Grid System

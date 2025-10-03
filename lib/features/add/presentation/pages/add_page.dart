@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
@@ -111,14 +112,14 @@ class AddPage extends ConsumerWidget {
   }
 
   Widget _buildReorderableTrainingCards(BuildContext context, WidgetRef ref, List<TrainingProfileEntity> profiles) {
-    return ReorderableListView.builder(
-      itemCount: profiles.length,
+    return ReorderableListWrapper<TrainingProfileEntity>(
+      items: profiles,
       onReorder: (oldIndex, newIndex) async {
         // Handle the reordering
         final success = await ref
             .read(trainingProfileControllerProvider.notifier)
             .reorderProfiles(profiles, oldIndex, newIndex);
-        
+
         if (success) {
           // Invalidate the async provider to refresh the data
           ref.invalidate(trainingProfilesProvider);
@@ -134,31 +135,30 @@ class AddPage extends ConsumerWidget {
           }
         }
       },
-      itemBuilder: (context, index) {
-        final profile = profiles[index];
-        return Padding(
+      itemBuilder: (context, profile, index) {
+        return _buildTrainingCardFromProfile(
           key: ValueKey(profile.id),
-          padding: EdgeInsets.only(
-            bottom: index < profiles.length - 1 
-                ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
-                : AppSpacing.floatingNavSpacing, // Extra space for floating navigation bar
-          ),
-          child: _buildTrainingCardFromProfile(
-            context: context,
-            ref: ref,
-            profile: profile,
-          ),
+          context: context,
+          ref: ref,
+          profile: profile,
         );
       },
+      itemPadding: (context, index) => EdgeInsets.only(
+        bottom: index < profiles.length - 1
+            ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+            : AppSpacing.floatingNavSpacing, // Extra space for floating navigation bar
+      ),
     );
   }
 
   Widget _buildTrainingCardFromProfile({
+    Key? key,
     required BuildContext context,
     required WidgetRef ref,
     required TrainingProfileEntity profile,
   }) {
     return _buildTrainingCard(
+      key: key,
       context: context,
       title: profile.title,
       description: profile.description,
@@ -169,6 +169,7 @@ class AddPage extends ConsumerWidget {
   }
 
   Widget _buildTrainingCard({
+    Key? key,
     required BuildContext context,
     required String title,
     required String description,
@@ -177,6 +178,7 @@ class AddPage extends ConsumerWidget {
     bool showDragHandle = false,
   }) {
     return SizedBox(
+      key: key,
       height: ResponsiveUtils.isSmallMobile(context) ? AppComponentHeights.trainingCardSmall : AppComponentHeights.trainingCardStandard,
       width: double.infinity,
       child: ClipRRect(
