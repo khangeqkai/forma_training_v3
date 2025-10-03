@@ -37,6 +37,15 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
 
       return TrainingProfileModelX.fromRow(results.first);
     } catch (e) {
+      // Check if error is due to unique constraint violation
+      final errorMessage = e.toString().toLowerCase();
+      if (errorMessage.contains('unique') || errorMessage.contains('constraint')) {
+        throw const DatabaseFailure(
+          'A profile with this name already exists',
+          'duplicate_profile_name',
+        );
+      }
+
       throw const DatabaseFailure(
         'Failed to create training profile locally',
         'create_training_profile_local_failed',
@@ -121,6 +130,15 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
 
       return TrainingProfileModelX.fromRow(results.first);
     } catch (e) {
+      // Check if error is due to unique constraint violation
+      final errorMessage = e.toString().toLowerCase();
+      if (errorMessage.contains('unique') || errorMessage.contains('constraint')) {
+        throw const DatabaseFailure(
+          'A profile with this name already exists',
+          'duplicate_profile_name',
+        );
+      }
+
       throw const DatabaseFailure(
         'Failed to update training profile locally',
         'update_training_profile_local_failed',
