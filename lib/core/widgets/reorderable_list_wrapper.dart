@@ -13,7 +13,7 @@ import '../theme/theme_provider.dart';
 /// - Custom themed drag feedback with blur, shadow, and scale animation
 /// - Configurable drag opacity and scale
 /// - Respects app's border radius and theme colors
-/// - Reusable across different list types (training profiles, endurance profiles, etc.)
+/// - Reusable across different list types (training profiles, templates, etc.)
 ///
 /// **Usage:**
 /// ```dart

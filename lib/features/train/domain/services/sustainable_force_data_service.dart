@@ -10,7 +10,7 @@ class SustainableForceDataService {
   SustainableForceDataService(this._repository);
 
   /// Get comprehensive sustainable force statistics for a user
-  /// Used for endurance target calculations
+  /// Used for structured training target calculations
   Future<Either<Failure, MaxPullStatistics>> getSustainableForceStatistics(
     String userId, {
     int? lookbackDays, // Optional: limit to recent N days

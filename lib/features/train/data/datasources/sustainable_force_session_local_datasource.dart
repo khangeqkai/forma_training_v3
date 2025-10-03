@@ -21,7 +21,7 @@ abstract class SustainableForceSessionLocalDataSource {
   Future<void> deleteSustainableForceSession(String sessionId);
   Stream<List<SustainableForceSessionModel>> watchSustainableForceSessions(String userId);
 
-  // Device-specific filtering methods for endurance target calculations
+  // Device-specific filtering methods for structured training target calculations
   Future<List<SustainableForceSessionModel>> getSustainableForceSessionsByDevice(String userId, String deviceId);
   Future<List<SustainableForceSessionModel>> getSustainableForceSessionsByDeviceAndDateRange(
     String userId,

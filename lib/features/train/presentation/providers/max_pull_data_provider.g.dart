@@ -234,23 +234,23 @@ typedef HasMaxPullDataRef = AutoDisposeFutureProviderRef<bool>;
 String _$maxPullStatisticsByDeviceHash() =>
     r'f45e58a9f3af194448c51aa034d71706fce5810f';
 
-/// Provider for device-specific max pull statistics (for endurance target calculations)
+/// Provider for device-specific max pull statistics (for structured training target calculations)
 ///
 /// Copied from [maxPullStatisticsByDevice].
 @ProviderFor(maxPullStatisticsByDevice)
 const maxPullStatisticsByDeviceProvider = MaxPullStatisticsByDeviceFamily();
 
-/// Provider for device-specific max pull statistics (for endurance target calculations)
+/// Provider for device-specific max pull statistics (for structured training target calculations)
 ///
 /// Copied from [maxPullStatisticsByDevice].
 class MaxPullStatisticsByDeviceFamily
     extends Family<AsyncValue<MaxPullStatistics>> {
-  /// Provider for device-specific max pull statistics (for endurance target calculations)
+  /// Provider for device-specific max pull statistics (for structured training target calculations)
   ///
   /// Copied from [maxPullStatisticsByDevice].
   const MaxPullStatisticsByDeviceFamily();
 
-  /// Provider for device-specific max pull statistics (for endurance target calculations)
+  /// Provider for device-specific max pull statistics (for structured training target calculations)
   ///
   /// Copied from [maxPullStatisticsByDevice].
   MaxPullStatisticsByDeviceProvider call(
@@ -288,12 +288,12 @@ class MaxPullStatisticsByDeviceFamily
   String? get name => r'maxPullStatisticsByDeviceProvider';
 }
 
-/// Provider for device-specific max pull statistics (for endurance target calculations)
+/// Provider for device-specific max pull statistics (for structured training target calculations)
 ///
 /// Copied from [maxPullStatisticsByDevice].
 class MaxPullStatisticsByDeviceProvider
     extends AutoDisposeFutureProvider<MaxPullStatistics> {
-  /// Provider for device-specific max pull statistics (for endurance target calculations)
+  /// Provider for device-specific max pull statistics (for structured training target calculations)
   ///
   /// Copied from [maxPullStatisticsByDevice].
   MaxPullStatisticsByDeviceProvider(

@@ -237,7 +237,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     }
   }
 
-  /// Initialize training and show tare dialog (same pattern as endurance)
+  /// Initialize training and show tare dialog (same pattern as structured training)
   Future<void> _initializeTrainingAndShowTare(TrainingProfileEntity profile) async {
     final deviceState = ref.read(deviceControllerProvider);
     final connectedDevice = deviceState.connectedDevices.isNotEmpty

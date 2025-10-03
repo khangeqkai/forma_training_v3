@@ -79,7 +79,7 @@ class _SustainableForceSessionSavePageState extends ConsumerState<SustainableFor
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
         TrainingDeviceEntity? targetDevice;
 
-        // First priority: Use preferredDeviceId if provided (from endurance profile)
+        // First priority: Use preferredDeviceId if provided (from structured training profile)
         if (widget.preferredDeviceId != null) {
           targetDevice = deviceState.devices.firstWhere(
             (device) => device.id == widget.preferredDeviceId,

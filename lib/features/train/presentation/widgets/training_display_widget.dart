@@ -209,7 +209,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
   ) {
     final timeValue = displayEntity.timeValue ?? 0;
     
-    // Special formatting for HOLD state in endurance training - show "HOLD XXX"
+    // Special formatting for HOLD state in structured training - show "HOLD XXX"
     final displayText = label == 'HOLD' 
         ? 'HOLD $timeValue' 
         : '$label: ${timeValue}s';

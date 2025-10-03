@@ -1,10 +1,10 @@
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
-import '../entities/endurance_profile_entity.dart';
+import '../entities/training_common_enums.dart';
 import '../repositories/max_pull_session_repository.dart';
 import '../services/device_hand_validation_service.dart';
 
-/// Use case to validate if a device has sufficient data for endurance training
+/// Use case to validate if a device has sufficient data for structured training
 class ValidateDeviceHandDataUseCase {
   final MaxPullSessionRepository _repository;
   final DeviceHandValidationService _validationService;

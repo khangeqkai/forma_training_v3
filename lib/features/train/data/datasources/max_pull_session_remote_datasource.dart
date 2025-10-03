@@ -16,7 +16,7 @@ abstract class MaxPullSessionRemoteDataSource {
   Future<MaxPullSessionModel> updateMaxPullSession(MaxPullSessionModel session);
   Future<void> deleteMaxPullSession(String sessionId);
   
-  // Device-specific filtering methods for endurance target calculations
+  // Device-specific filtering methods for structured training target calculations
   Future<List<MaxPullSessionModel>> getMaxPullSessionsByDevice(String userId, String deviceId);
   Future<List<MaxPullSessionModel>> getMaxPullSessionsByDeviceAndDateRange(
     String userId,

@@ -115,37 +115,4 @@ class FingerStrengthLookupService {
     final data = await loadSportClimbingStrengthData();
     return data[scale]?[grade];
   }
-  
-  /// Calculates the optimal endurance target based on climbing grades
-  /// Returns percentage of body weight that should be used as manual target
-  Future<double?> calculateOptimalEnduranceTarget({
-    required String? boulderingScale,
-    required String? boulderingGrade,
-    required String? sportClimbingScale,
-    required String? sportClimbingGrade,
-  }) async {
-    // Get strength percentages for both disciplines
-    final boulderingStrength = await getBoulderingStrengthPercentage(
-      boulderingScale,
-      boulderingGrade,
-    );
-    
-    final sportClimbingStrength = await getSportClimbingStrengthPercentage(
-      sportClimbingScale,
-      sportClimbingGrade,
-    );
-    
-    // Return the higher of the two percentages, or null if both are unavailable
-    if (boulderingStrength != null && sportClimbingStrength != null) {
-      return boulderingStrength > sportClimbingStrength 
-          ? boulderingStrength 
-          : sportClimbingStrength;
-    } else if (boulderingStrength != null) {
-      return boulderingStrength;
-    } else if (sportClimbingStrength != null) {
-      return sportClimbingStrength;
-    }
-    
-    return null;
-  }
 }

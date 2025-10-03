@@ -21,7 +21,7 @@ abstract class MaxPullSessionLocalDataSource {
   Future<void> deleteMaxPullSession(String sessionId);
   Stream<List<MaxPullSessionModel>> watchMaxPullSessions(String userId);
   
-  // Device-specific filtering methods for endurance target calculations
+  // Device-specific filtering methods for structured training target calculations
   Future<List<MaxPullSessionModel>> getMaxPullSessionsByDevice(String userId, String deviceId);
   Future<List<MaxPullSessionModel>> getMaxPullSessionsByDeviceAndDateRange(
     String userId,

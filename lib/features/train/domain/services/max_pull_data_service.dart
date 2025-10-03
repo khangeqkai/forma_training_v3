@@ -12,7 +12,7 @@ class MaxPullDataService {
       : _statisticsService = MaxPullStatisticsService();
   
   /// Get comprehensive max pull statistics for a user
-  /// Used for endurance target calculations
+  /// Used for structured training target calculations
   Future<Either<Failure, MaxPullStatistics>> getMaxPullStatistics(
     String userId, {
     int? lookbackDays, // Optional: limit to recent N days

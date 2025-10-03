@@ -78,7 +78,7 @@ Future<bool> hasMaxPullData(Ref ref) async {
   );
 }
 
-/// Provider for device-specific max pull statistics (for endurance target calculations)
+/// Provider for device-specific max pull statistics (for structured training target calculations)
 @riverpod
 Future<MaxPullStatistics> maxPullStatisticsByDevice(
   Ref ref,

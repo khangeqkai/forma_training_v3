@@ -5,14 +5,14 @@ import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_session_state_entity.dart';
 import '../services/training_display_service.dart';
 import '../controllers/training_session_controller.dart';
-import '../services/endurance_animation_service.dart';
+import '../services/training_animation_service.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/training_display_constants.dart';
-import '../utils/endurance_widget_utils.dart';
+import '../utils/training_display_widget_utils.dart';
 import 'training_display_widget.dart';
 
 /// Display widget for structured training showing appropriate state
@@ -20,7 +20,7 @@ class StructuredTrainingDisplayWidget extends ConsumerStatefulWidget {
   final String profileId;
   final double? currentValue;
   final bool hasReachedThreshold;
-  final EnduranceAnimationService animationService;
+  final TrainingAnimationService animationService;
 
   const StructuredTrainingDisplayWidget({
     super.key,
@@ -39,7 +39,7 @@ class _StructuredTrainingDisplayWidgetState
     extends ConsumerState<StructuredTrainingDisplayWidget>
     with TickerProviderStateMixin {
   // Use the animation service from the session page (passed as parameter)
-  EnduranceAnimationService get _animationService => widget.animationService;
+  TrainingAnimationService get _animationService => widget.animationService;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +74,7 @@ class _StructuredTrainingDisplayWidgetState
           ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
         }
       });
-      // Show ONLY hold countdown during hold phase (like endurance) - NO kg value
+      // Show ONLY hold countdown during hold phase (like structured training) - NO kg value
       return _buildHoldState(sessionState);
     } else {
       // Hide all gradients during normal force reading
@@ -100,25 +100,25 @@ class _StructuredTrainingDisplayWidgetState
     final pullMessage = _getPullMessage(sessionState.currentHandType);
 
     return Positioned(
-      top: EnduranceWidgetUtils.getTopPosition(context),
+      top: TrainingDisplayWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: EnduranceWidgetUtils.getVerticalOffset(context),
-        child: EnduranceWidgetUtils.createAnimatedWrapper(
+        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
+        child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
           style: style,
           child: Container(
             width: double.infinity,
-            padding: EnduranceWidgetUtils.getStandardPadding(context),
+            padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
             decoration:
-                EnduranceWidgetUtils.getStandardContainerDecoration(context, style),
+                TrainingDisplayWidgetUtils.getStandardContainerDecoration(context, style),
             child: Center(
               child: Text(
                 pullMessage,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EnduranceWidgetUtils.getStandardTextStyle(context,
+                style: TrainingDisplayWidgetUtils.getStandardTextStyle(context,
                     customFontSize: TrainingDisplayConstants.enduranceFontSize),
               ),
             ),
@@ -141,25 +141,25 @@ class _StructuredTrainingDisplayWidgetState
     });
 
     return Positioned(
-      top: EnduranceWidgetUtils.getTopPosition(context),
+      top: TrainingDisplayWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: EnduranceWidgetUtils.getVerticalOffset(context),
-        child: EnduranceWidgetUtils.createAnimatedWrapper(
+        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
+        child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
           style: style,
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: AppBorderRadii.card,
-              border: EnduranceWidgetUtils.getBorder(context, style),
+              border: TrainingDisplayWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppBorderRadius.card -
                   TrainingDisplayConstants.borderRadiusOffset),
               child: Container(
                 width: double.infinity,
-                padding: EnduranceWidgetUtils.getStandardPadding(context),
+                padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
                 decoration: const BoxDecoration(
                   color: backgroundColor,
                 ),
@@ -199,11 +199,11 @@ class _StructuredTrainingDisplayWidgetState
     });
 
     return Positioned(
-      top: EnduranceWidgetUtils.getTopPosition(context),
+      top: TrainingDisplayWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: EnduranceWidgetUtils.getVerticalOffset(context),
+        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
         child: AnimatedOpacity(
           duration: style.animationDuration,
           curve: style.animationCurve,
@@ -213,7 +213,7 @@ class _StructuredTrainingDisplayWidgetState
             decoration: BoxDecoration(
               color: style.backgroundColor,
               borderRadius: AppBorderRadii.card,
-              border: EnduranceWidgetUtils.getBorder(context, style),
+              border: TrainingDisplayWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppBorderRadius.card -
@@ -283,11 +283,11 @@ class _StructuredTrainingDisplayWidgetState
     final style = config.getStyleForState(TrainingDisplayState.hold);
 
     return Positioned(
-      top: EnduranceWidgetUtils.getTopPosition(context),
+      top: TrainingDisplayWidgetUtils.getTopPosition(context),
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: EnduranceWidgetUtils.getVerticalOffset(context),
+        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
         child: AnimatedOpacity(
           duration: style.animationDuration,
           curve: style.animationCurve,
@@ -297,7 +297,7 @@ class _StructuredTrainingDisplayWidgetState
             decoration: BoxDecoration(
               color: style.backgroundColor,
               borderRadius: AppBorderRadii.card,
-              border: EnduranceWidgetUtils.getBorder(context, style),
+              border: TrainingDisplayWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppBorderRadius.card -

@@ -13,7 +13,7 @@ enum TrainingDisplayState {
   /// Show taring in progress (TARING...)
   taring,
   
-  /// Show hold countdown for endurance training (HOLD XXX)
+  /// Show hold countdown for structured training (HOLD XXX)
   hold,
   
   /// Show rest timer countdown
