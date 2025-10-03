@@ -6,7 +6,7 @@ part of 'training_profile_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$supabaseClientHash() => r'36e9cae00709545a85bfe4a5a2cb98d8686a01ea';
+String _$supabaseClientHash() => r'834a58d6ae4b94e36f4e04a10d8a7684b929310e';
 
 /// Provides the Supabase client instance
 ///
@@ -26,7 +26,7 @@ final supabaseClientProvider = AutoDisposeProvider<SupabaseClient>.internal(
 // ignore: unused_element
 typedef SupabaseClientRef = AutoDisposeProviderRef<SupabaseClient>;
 String _$trainingProfileLocalDataSourceHash() =>
-    r'231c0af22413400338c9f8c09a808e6a2a67c6c7';
+    r'aeca21f9b62cef1d786ed5a7b72fde1a7f74937e';
 
 /// Provides the local data source for training profiles
 ///
@@ -48,7 +48,7 @@ final trainingProfileLocalDataSourceProvider =
 typedef TrainingProfileLocalDataSourceRef
     = AutoDisposeProviderRef<TrainingProfileLocalDataSource>;
 String _$trainingProfileRemoteDataSourceHash() =>
-    r'34fe9e512b3c088f3c063133e49ad9af32d03a95';
+    r'ea17e8a89c76a0ee712de39be302a0b029538a43';
 
 /// Provides the remote data source for training profiles
 ///
@@ -70,7 +70,7 @@ final trainingProfileRemoteDataSourceProvider =
 typedef TrainingProfileRemoteDataSourceRef
     = AutoDisposeProviderRef<TrainingProfileRemoteDataSource>;
 String _$trainingProfileRepositoryHash() =>
-    r'989cb5ba1f498794cdd3bab94923e9f48e15a2ce';
+    r'5a32df2981ba4c256fc5a7660024a43377f99107';
 
 /// Provides the training profile repository
 ///

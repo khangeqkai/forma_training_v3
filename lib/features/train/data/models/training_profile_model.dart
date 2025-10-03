@@ -127,7 +127,7 @@ extension TrainingProfileModelX on TrainingProfileModel {
         // Position 2: durationSeconds (int)
 
         if (item.length < 3) {
-          throw FormatException('Invalid repetition array: must have 3 elements');
+          throw const FormatException('Invalid repetition array: must have 3 elements');
         }
 
         // Generate a deterministic ID based on array index

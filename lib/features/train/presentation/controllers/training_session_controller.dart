@@ -95,11 +95,6 @@ class TrainingSessionController extends _$TrainingSessionController {
   void completeCurrentRep() {
     final nextIndex = state.currentRepIndex + 1;
 
-    // DEBUG: Log stack trace to see WHO is calling this
-    print('🔍 [TrainingSessionController] completeCurrentRep() called! CurrentIndex: ${state.currentRepIndex} -> $nextIndex');
-    print('Stack trace:');
-    print(StackTrace.current);
-
     if (nextIndex >= state.repetitions.length) {
       // Training completed
       state = state.copyWith(

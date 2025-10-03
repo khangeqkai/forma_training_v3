@@ -106,16 +106,6 @@ class _RepetitionDetailDialogState extends State<RepetitionDetailDialog> {
     }
   }
 
-  IconData _getIcon() {
-    switch (widget.type) {
-      case RepetitionType.left:
-        return Icons.arrow_back;
-      case RepetitionType.right:
-        return Icons.arrow_forward;
-      case RepetitionType.rest:
-        return Icons.pause_circle_outline;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {

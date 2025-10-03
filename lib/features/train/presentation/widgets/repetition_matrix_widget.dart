@@ -140,7 +140,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                                   Icons.delete_outline,
                                   size: ResponsiveUtils.responsiveIconSize(context, 16),
                                 ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 Text(
                                   'Delete ${selectedIds.length}',
                                   style: TextStyle(
@@ -175,7 +175,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                                   Icons.content_copy,
                                   size: ResponsiveUtils.responsiveIconSize(context, 16),
                                 ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 Text(
                                   'Copy ${selectedIds.length}',
                                   style: TextStyle(
@@ -231,7 +231,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                 onEdit: () => onEditRepetition(repetition),
                 onDelete: () => onDeleteRepetition(repetition.id),
               );
-            }).toList(),
+            }),
 
           // Add button row
           Padding(

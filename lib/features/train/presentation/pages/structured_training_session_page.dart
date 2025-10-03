@@ -715,7 +715,7 @@ class _StructuredTrainingSessionPageState
                                          sessionState.currentRepIndex != _pausedRepIndex;
 
       if (progressedDuringBackground) {
-        debugPrint('✅ [StructuredTraining] Rep progressed during background (${_pausedRepIndex} -> ${sessionState.currentRepIndex}) - keeping new rep state');
+        debugPrint('✅ [StructuredTraining] Rep progressed during background ($_pausedRepIndex -> ${sessionState.currentRepIndex}) - keeping new rep state');
         // Don't reset - we're already on the next rep with correct state
       } else {
         // Normal case - reset current rep to clean PULL state
