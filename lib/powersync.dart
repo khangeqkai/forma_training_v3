@@ -107,37 +107,9 @@ class SupabaseConnector extends PowerSyncBackendConnector {
         if (op.op == UpdateType.put) {
           var data = Map<String, dynamic>.of(op.opData!);
           data['id'] = op.id;
-
-          // Transform JSON string fields to JSON objects for training_profiles table
-          if (op.table == 'training_profiles' && data.containsKey('repetitions_json')) {
-            final repetitionsJson = data['repetitions_json'];
-            if (repetitionsJson is String && repetitionsJson.isNotEmpty) {
-              try {
-                data['repetitions_json'] = jsonDecode(repetitionsJson);
-              } catch (e) {
-                log.warning('Failed to parse repetitions_json: $e');
-                // Keep as string if parsing fails
-              }
-            }
-          }
-
           await table.upsert(data);
         } else if (op.op == UpdateType.patch) {
           var data = Map<String, dynamic>.of(op.opData!);
-
-          // Transform JSON string fields to JSON objects for training_profiles table
-          if (op.table == 'training_profiles' && data.containsKey('repetitions_json')) {
-            final repetitionsJson = data['repetitions_json'];
-            if (repetitionsJson is String && repetitionsJson.isNotEmpty) {
-              try {
-                data['repetitions_json'] = jsonDecode(repetitionsJson);
-              } catch (e) {
-                log.warning('Failed to parse repetitions_json: $e');
-                // Keep as string if parsing fails
-              }
-            }
-          }
-
           await table.update(data).eq('id', op.id);
         } else if (op.op == UpdateType.delete) {
           await table.delete().eq('id', op.id);

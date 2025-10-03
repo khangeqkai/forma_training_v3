@@ -53,7 +53,7 @@ Schema schema = const Schema(([
     Column.text('name'),
     Column.text('device_id'),
     Column.text('target_power_mode'),
-    Column.text('repetitions_json'),
+    Column.text('sets_json'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ], indexes: [
