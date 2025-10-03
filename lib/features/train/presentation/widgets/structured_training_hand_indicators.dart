@@ -222,7 +222,10 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
       isSelected = sessionState.currentHandType == hand;
     }
 
-    final progressText = sessionState.progressText;
+    // Get hand-specific progress text
+    final progressText = hand == RepetitionType.left
+        ? sessionState.leftHandProgressText
+        : sessionState.rightHandProgressText;
 
     return GestureDetector(
       onTap: () {
