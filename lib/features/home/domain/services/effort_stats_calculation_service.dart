@@ -1,12 +1,10 @@
 import '../../../train/domain/entities/max_pull_session_entity.dart';
-import '../../../train/domain/entities/endurance_session_entity.dart';
 import '../entities/seven_day_effort_stats_entity.dart';
 
 class EffortStatsCalculationService {
-  /// Calculate 7-day effort statistics from max pull and endurance sessions
+  /// Calculate 7-day effort statistics from max pull sessions
   SevenDayEffortStatsEntity calculateSevenDayEffort(
     List<MaxPullSessionEntity> maxPullSessions,
-    List<EnduranceSessionEntity> enduranceSessions,
     DateTime endDate,
   ) {
     // Calculate the 7-day window (ending on endDate)
@@ -29,27 +27,16 @@ class EffortStatsCalculationService {
         return session.createdAt.isAfter(dayStart.subtract(const Duration(milliseconds: 1))) &&
                session.createdAt.isBefore(dayEnd.add(const Duration(milliseconds: 1)));
       }).toList();
-      
-      // Filter endurance sessions for this specific day
-      final dailyEnduranceSessions = enduranceSessions.where((session) {
-        return session.createdAt.isAfter(dayStart.subtract(const Duration(milliseconds: 1))) &&
-               session.createdAt.isBefore(dayEnd.add(const Duration(milliseconds: 1)));
-      }).toList();
-      
-      // Calculate total effort for this day from both session types
-      final maxPullLeftEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadLeft);
-      final maxPullRightEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadRight);
-      final enduranceLeftEffort = dailyEnduranceSessions.fold(0.0, (sum, session) => sum + session.leftEffortTotal);
-      final enduranceRightEffort = dailyEnduranceSessions.fold(0.0, (sum, session) => sum + session.rightEffortTotal);
-      
-      final totalLeftEffort = maxPullLeftEffort + enduranceLeftEffort;
-      final totalRightEffort = maxPullRightEffort + enduranceRightEffort;
+
+      // Calculate total effort for this day from max pull sessions
+      final totalLeftEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadLeft);
+      final totalRightEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadRight);
       final totalEffort = totalLeftEffort + totalRightEffort;
-      
+
       dailyEfforts.add(DailyEffortDataPoint(
         date: currentDay,
         totalEffort: totalEffort,
-        sessionCount: dailyMaxPullSessions.length + dailyEnduranceSessions.length,
+        sessionCount: dailyMaxPullSessions.length,
         leftEffort: totalLeftEffort,
         rightEffort: totalRightEffort,
       ));
@@ -66,47 +53,34 @@ class EffortStatsCalculationService {
   /// Calculate 7-day effort statistics ending today
   SevenDayEffortStatsEntity calculateCurrentSevenDayEffort(
     List<MaxPullSessionEntity> maxPullSessions,
-    List<EnduranceSessionEntity> enduranceSessions,
   ) {
-    return calculateSevenDayEffort(maxPullSessions, enduranceSessions, DateTime.now());
+    return calculateSevenDayEffort(maxPullSessions, DateTime.now());
   }
 
 
   /// Calculate effort statistics for a specific day
   DailyEffortDataPoint calculateDayEffort(
     List<MaxPullSessionEntity> maxPullSessions,
-    List<EnduranceSessionEntity> enduranceSessions,
     DateTime date,
   ) {
     final dayStart = DateTime(date.year, date.month, date.day);
     final dayEnd = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
-    
+
     // Filter max pull sessions for this specific day
     final dailyMaxPullSessions = maxPullSessions.where((session) {
       return session.createdAt.isAfter(dayStart.subtract(const Duration(milliseconds: 1))) &&
              session.createdAt.isBefore(dayEnd.add(const Duration(milliseconds: 1)));
     }).toList();
-    
-    // Filter endurance sessions for this specific day
-    final dailyEnduranceSessions = enduranceSessions.where((session) {
-      return session.createdAt.isAfter(dayStart.subtract(const Duration(milliseconds: 1))) &&
-             session.createdAt.isBefore(dayEnd.add(const Duration(milliseconds: 1)));
-    }).toList();
-    
-    // Calculate total effort for this day from both session types
-    final maxPullLeftEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadLeft);
-    final maxPullRightEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadRight);
-    final enduranceLeftEffort = dailyEnduranceSessions.fold(0.0, (sum, session) => sum + session.leftEffortTotal);
-    final enduranceRightEffort = dailyEnduranceSessions.fold(0.0, (sum, session) => sum + session.rightEffortTotal);
-    
-    final totalLeftEffort = maxPullLeftEffort + enduranceLeftEffort;
-    final totalRightEffort = maxPullRightEffort + enduranceRightEffort;
+
+    // Calculate total effort for this day from max pull sessions
+    final totalLeftEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadLeft);
+    final totalRightEffort = dailyMaxPullSessions.fold(0.0, (sum, session) => sum + session.workloadRight);
     final totalEffort = totalLeftEffort + totalRightEffort;
-    
+
     return DailyEffortDataPoint(
       date: date,
       totalEffort: totalEffort,
-      sessionCount: dailyMaxPullSessions.length + dailyEnduranceSessions.length,
+      sessionCount: dailyMaxPullSessions.length,
       leftEffort: totalLeftEffort,
       rightEffort: totalRightEffort,
     );

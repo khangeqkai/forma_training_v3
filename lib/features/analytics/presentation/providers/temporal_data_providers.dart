@@ -7,7 +7,6 @@ import '../../domain/services/temporal_data_decoder.dart';
 import '../../domain/services/climbing_grade_strength_calculator_service.dart';
 import '../../../../core/services/zstd_compression_service.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
-import '../../../train/presentation/providers/endurance_profile_providers.dart';
 import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';

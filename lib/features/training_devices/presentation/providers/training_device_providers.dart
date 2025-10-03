@@ -8,7 +8,6 @@ import '../../domain/repositories/training_device_repository.dart';
 import '../../domain/usecases/create_training_device_usecase.dart';
 import '../../domain/usecases/get_user_training_devices_usecase.dart';
 import '../../domain/usecases/delete_training_device_usecase.dart';
-import '../../../train/presentation/providers/endurance_profile_providers.dart';
 
 part 'training_device_providers.g.dart';
 
@@ -32,7 +31,6 @@ TrainingDeviceRepository trainingDeviceRepository(
   return TrainingDeviceRepositoryImpl(
     localDataSource: ref.watch(trainingDeviceLocalDataSourceProvider),
     remoteDataSource: ref.watch(trainingDeviceRemoteDataSourceProvider),
-    enduranceProfileRepository: ref.watch(enduranceProfileRepositoryProvider),
   );
 }
 

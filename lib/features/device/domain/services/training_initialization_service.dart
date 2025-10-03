@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../entities/training_session_entity.dart';
 import 'training_ble_manager.dart';
 import 'training_session_controller.dart';
-import 'endurance_session_service.dart';
-import '../../../train/presentation/controllers/endurance_profile_controller.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 
@@ -11,17 +9,14 @@ import '../../../../core/providers/app_lifecycle_provider.dart';
 class TrainingInitializationService {
   final TrainingBleManager _bleManager;
   final TrainingSessionController _sessionController;
-  final EnduranceSessionService _enduranceSessionService;
   final HighFrequencyDataCollectionService _hfDataService;
 
   TrainingInitializationService({
     required TrainingBleManager bleManager,
     required TrainingSessionController sessionController,
-    required EnduranceSessionService enduranceSessionService,
     required HighFrequencyDataCollectionService hfDataService,
   }) : _bleManager = bleManager,
        _sessionController = sessionController,
-       _enduranceSessionService = enduranceSessionService,
        _hfDataService = hfDataService;
 
   /// Initialize training session with all required setup
@@ -41,25 +36,8 @@ class TrainingInitializationService {
     // Send start command and create session
     await _bleManager.sendStartCommand();
     final correlationId = DateTime.now().millisecondsSinceEpoch.toString();
-    var session = _sessionController.createSession(deviceId, correlationId);
-    var initialHand = HandSelection.none;
-    
-    // Initialize endurance session progress if training type is endurance
-    if (trainingType == 'endurance') {
-      final enduranceProfileState = ref.read(enduranceProfileControllerProvider);
-      final selectedProfile = enduranceProfileState.selectedProfile;
-      
-      if (selectedProfile != null) {
-        // Use service to initialize endurance session
-        session = _enduranceSessionService.initializeEnduranceSession(
-          session: session,
-          profile: selectedProfile,
-        );
-        
-        // Set initial hand selection using service
-        initialHand = _enduranceSessionService.getInitialHandSelection(selectedProfile.targetHands);
-      }
-    }
+    final session = _sessionController.createSession(deviceId, correlationId);
+    const initialHand = HandSelection.none;
 
     // Enable notifications
     await _bleManager.enableDataStreamNotifications(onDataReceived);
