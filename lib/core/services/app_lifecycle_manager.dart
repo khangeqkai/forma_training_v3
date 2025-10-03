@@ -5,26 +5,10 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 class AppLifecycleManager {
   AppLifecycleManager(Ref ref);
 
-  bool _isTrainingActive = false;
-  String _currentTrainingType = '';
-
-  // Callback for stopping training when app goes to background
-  Function()? _onStopTraining;
-
   /// Called when app goes to background/inactive state
   Future<void> onAppPaused() async {
-    if (_isTrainingActive && _onStopTraining != null) {
-      // Only stop training for endurance mode - max pull handles its own pause
-      if (_currentTrainingType == 'endurance') {
-        try {
-          // Stop endurance training and preserve session when app goes to background
-          await _onStopTraining!();
-        } catch (e) {
-          // Handle error silently
-        }
-      }
-      // Max pull training handles its own background pause logic
-    }
+    // Max pull and other training modes handle their own background pause logic
+    // No automatic training stop needed
 
     // Disable screen wake lock when app is paused
     await _disableWakeLock();
@@ -38,15 +22,11 @@ class AppLifecycleManager {
 
   /// Called when training mode starts - enables wake lock
   Future<void> onTrainingStarted(String deviceId, {String trainingType = ''}) async {
-    _isTrainingActive = true;
-    _currentTrainingType = trainingType;
     await _enableWakeLock();
   }
 
   /// Called when training mode stops - disables wake lock
   Future<void> onTrainingStopped() async {
-    _isTrainingActive = false;
-    _currentTrainingType = '';
     await _disableWakeLock();
   }
 
@@ -72,17 +52,8 @@ class AppLifecycleManager {
     }
   }
 
-  /// Set callback function to avoid circular dependencies
-  void setCallbacks({
-    required Function() onStopTraining,
-  }) {
-    _onStopTraining = onStopTraining;
-  }
-
   /// Cleanup resources
   Future<void> dispose() async {
     await _disableWakeLock();
-    _isTrainingActive = false;
-    _currentTrainingType = '';
   }
 }
