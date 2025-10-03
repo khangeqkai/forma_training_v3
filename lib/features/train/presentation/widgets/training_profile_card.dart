@@ -378,7 +378,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
   }
 
   Widget _buildCollapsedCard(BuildContext context) {
-    final totalDuration = RepetitionFormatService.calculateTotalDuration(widget.profile.repetitions);
+    final totalDuration = RepetitionFormatService.calculateTotalDuration(widget.profile.allRepetitions);
     final deviceState = ref.watch(trainingDeviceControllerProvider);
     final device = deviceState.devices.where((d) => d.id == widget.profile.deviceId).firstOrNull;
 
@@ -423,7 +423,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${widget.profile.repetitions.length} reps • ${RepetitionFormatService.formatTotalDuration(totalDuration)} • ${device?.nickname ?? 'Unknown Device'}',
+                  '${widget.profile.allRepetitions.length} reps • ${RepetitionFormatService.formatTotalDuration(totalDuration)} • ${device?.nickname ?? 'Unknown Device'}',
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
@@ -449,7 +449,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
   Widget _buildExpandedCard(BuildContext context) {
     final deviceState = ref.watch(trainingDeviceControllerProvider);
     final device = deviceState.devices.where((d) => d.id == widget.profile.deviceId).firstOrNull;
-    final totalDuration = RepetitionFormatService.calculateTotalDuration(widget.profile.repetitions);
+    final totalDuration = RepetitionFormatService.calculateTotalDuration(widget.profile.allRepetitions);
 
     return Padding(
       padding: EdgeInsets.all(
@@ -493,7 +493,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           _buildDetailRow(context, 'Target Power', _formatTargetPowerMode(widget.profile.targetPowerMode)),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          _buildDetailRow(context, 'Repetitions', '${widget.profile.repetitions.length}'),
+          _buildDetailRow(context, 'Repetitions', '${widget.profile.allRepetitions.length}'),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           _buildDetailRow(context, 'Total Duration', RepetitionFormatService.formatTotalDuration(totalDuration)),
         ],
@@ -545,13 +545,13 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
             ),
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          ...widget.profile.repetitions.take(5).map((rep) => Padding(
+          ...widget.profile.allRepetitions.take(5).map((rep) => Padding(
             padding: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
             child: _buildRepetitionRow(context, rep),
           )),
-          if (widget.profile.repetitions.length > 5)
+          if (widget.profile.allRepetitions.length > 5)
             Text(
-              '+ ${widget.profile.repetitions.length - 5} more',
+              '+ ${widget.profile.allRepetitions.length - 5} more',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
                 fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),

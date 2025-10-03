@@ -18,7 +18,7 @@ class TrainingSessionController extends _$TrainingSessionController {
   void initialize(TrainingProfileEntity profile) {
     state = TrainingSessionStateEntity(
       profileId: profile.id,
-      repetitions: profile.repetitions,
+      repetitions: profile.allRepetitions,
       currentRepIndex: 0,
       shouldShowInitialPull: true,
     );

@@ -7,7 +7,7 @@ part of 'training_session_controller.dart';
 // **************************************************************************
 
 String _$trainingSessionControllerHash() =>
-    r'6b58d957b5d29e64375a39153877414b7384d367';
+    r'6de6dd5ef5ab5d7030b2732452d48a888e565b75';
 
 /// Copied from Dart SDK
 class _SystemHash {
