@@ -10,7 +10,6 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
-import '../../domain/services/repetition_format_service.dart';
 import '../widgets/repetition_type_dialog.dart';
 import '../widgets/repetition_detail_dialog.dart';
 import '../widgets/discard_confirmation_dialog.dart';
@@ -20,6 +19,7 @@ import '../widgets/training_form_fields_widget.dart';
 import '../widgets/repetition_matrix_widget.dart';
 import '../widgets/training_template_dialog.dart';
 import '../../domain/entities/training_template_entity.dart';
+import '../../domain/entities/set_entity.dart';
 import '../controllers/training_profile_controller.dart';
 
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
@@ -37,8 +37,9 @@ class _TrainingConfigurationPageState
   late final TextEditingController _nameController;
   TrainingDeviceEntity? _selectedDevice;
   late TargetPowerMode _selectedTargetPower;
-  late List<Repetition> _repetitions;
-  Set<String> _selectedRepetitionIds = {};
+  late List<SetEntity> _sets;
+  Set<String> _selectedSetIds = {};
+  Set<String> _selectedRepIds = {};
 
   @override
   void initState() {
@@ -50,7 +51,7 @@ class _TrainingConfigurationPageState
       text: profile?.name ?? 'New Training Program'
     );
     _selectedTargetPower = profile?.targetPowerMode ?? TargetPowerMode.percentMaxPull;
-    _repetitions = profile != null ? List.from(profile.repetitions) : [];
+    _sets = profile != null ? List.from(profile.sets) : [];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadDevices();
@@ -91,7 +92,18 @@ class _TrainingConfigurationPageState
     super.dispose();
   }
 
-  void _handleAddRepetition() async {
+  void _handleAddSet() {
+    setState(() {
+      _sets.add(SetEntity(
+        id: const Uuid().v4(),
+        name: null, // Auto-generated name
+        repetitions: [],
+        orderIndex: _sets.length,
+      ));
+    });
+  }
+
+  void _handleAddRepToSet(String setId) async {
     // Step 1: Ask for repetition type
     final repetitionType = await showCupertinoModalPopup<RepetitionType>(
       context: context,
@@ -121,66 +133,121 @@ class _TrainingConfigurationPageState
 
     if (details != null && mounted) {
       setState(() {
-        _repetitions.add(Repetition(
-          id: const Uuid().v4(),
-          type: repetitionType,
-          durationSeconds: details.durationSeconds,
-          targetLoad: details.targetLoad,
-        ));
+        final setIndex = _sets.indexWhere((s) => s.id == setId);
+        if (setIndex != -1) {
+          final set = _sets[setIndex];
+          final updatedReps = List<RepetitionEntity>.from(set.repetitions)
+            ..add(Repetition(
+              id: const Uuid().v4(),
+              type: repetitionType,
+              durationSeconds: details.durationSeconds,
+              targetLoad: details.targetLoad,
+            ));
+          _sets[setIndex] = set.copyWith(repetitions: updatedReps);
+        }
       });
     }
   }
 
-  void _handleDeleteRepetition(String id) {
+  void _handleDeleteRepetition(String repId) {
     setState(() {
-      _repetitions.removeWhere((rep) => rep.id == id);
-      _selectedRepetitionIds.remove(id);
+      for (int i = 0; i < _sets.length; i++) {
+        final set = _sets[i];
+        final updatedReps = set.repetitions.where((r) => r.id != repId).toList();
+        if (updatedReps.length != set.repetitions.length) {
+          _sets[i] = set.copyWith(repetitions: updatedReps);
+          _selectedRepIds.remove(repId);
+          break;
+        }
+      }
     });
   }
 
-  void _handleToggleRepetitionSelection(String id) {
+  void _handleToggleSetSelection(String setId) {
     setState(() {
-      if (_selectedRepetitionIds.contains(id)) {
-        _selectedRepetitionIds.remove(id);
+      if (_selectedSetIds.contains(setId)) {
+        // Deselect set and all its reps
+        _selectedSetIds.remove(setId);
+        final set = _sets.firstWhere((s) => s.id == setId);
+        for (final rep in set.repetitions) {
+          _selectedRepIds.remove(rep.id);
+        }
       } else {
-        _selectedRepetitionIds.add(id);
+        // Select set and all its reps
+        _selectedSetIds.add(setId);
+        final set = _sets.firstWhere((s) => s.id == setId);
+        for (final rep in set.repetitions) {
+          _selectedRepIds.add(rep.id);
+        }
+      }
+    });
+  }
+
+  void _handleToggleRepSelection(String repId) {
+    setState(() {
+      if (_selectedRepIds.contains(repId)) {
+        _selectedRepIds.remove(repId);
+        // Also deselect the set if this rep was part of a selected set
+        for (final set in _sets) {
+          if (set.repetitions.any((r) => r.id == repId)) {
+            _selectedSetIds.remove(set.id);
+            break;
+          }
+        }
+      } else {
+        _selectedRepIds.add(repId);
       }
     });
   }
 
   void _handleSelectAll() {
     setState(() {
-      _selectedRepetitionIds = _repetitions.map((r) => r.id).toSet();
+      _selectedSetIds = _sets.map((s) => s.id).toSet();
+      _selectedRepIds = _sets.expand((s) => s.repetitions).map((r) => r.id).toSet();
     });
   }
 
   void _handleDeselectAll() {
     setState(() {
-      _selectedRepetitionIds.clear();
+      _selectedSetIds.clear();
+      _selectedRepIds.clear();
     });
   }
 
-  void _handleDeleteSelectedRepetitions() async {
-    if (_selectedRepetitionIds.isEmpty) return;
+  void _handleDeleteSelected() async {
+    if (_selectedSetIds.isEmpty && _selectedRepIds.isEmpty) return;
 
+    final totalCount = _selectedSetIds.length + _selectedRepIds.length;
     final confirm = await showDialog<bool>(
       context: context,
       barrierColor: Colors.transparent,
       builder: (BuildContext context) => DeleteRepetitionsDialog(
-        count: _selectedRepetitionIds.length,
+        count: totalCount,
       ),
     );
 
     if (confirm == true && mounted) {
       setState(() {
-        _repetitions.removeWhere((rep) => _selectedRepetitionIds.contains(rep.id));
-        _selectedRepetitionIds.clear();
+        // Delete selected sets
+        _sets.removeWhere((set) => _selectedSetIds.contains(set.id));
+
+        // Delete selected reps from remaining sets
+        for (int i = 0; i < _sets.length; i++) {
+          final set = _sets[i];
+          final updatedReps = set.repetitions.where((r) => !_selectedRepIds.contains(r.id)).toList();
+          if (updatedReps.length != set.repetitions.length) {
+            _sets[i] = set.copyWith(repetitions: updatedReps);
+          }
+        }
+
+        _selectedSetIds.clear();
+        _selectedRepIds.clear();
       });
     }
   }
 
-  void _handleCopySelectedRepetitions() async {
-    if (_selectedRepetitionIds.isEmpty) return;
+  void _handleCopySelected() async {
+    if (_selectedSetIds.isEmpty && _selectedRepIds.isEmpty) return;
 
     final copyCount = await showCupertinoModalPopup<int>(
       context: context,
@@ -189,26 +256,104 @@ class _TrainingConfigurationPageState
 
     if (copyCount != null && copyCount > 0 && mounted) {
       setState(() {
-        final repetitionsToCopy = _repetitions
-            .where((rep) => _selectedRepetitionIds.contains(rep.id))
-            .toList();
+        // If sets are selected, copy entire sets
+        if (_selectedSetIds.isNotEmpty) {
+          for (int i = 0; i < copyCount; i++) {
+            for (final setId in _selectedSetIds) {
+              final set = _sets.firstWhere((s) => s.id == setId);
+              // Only copy selected reps if any are selected, otherwise copy all
+              final repsToCopy = _selectedRepIds.isEmpty
+                  ? set.repetitions
+                  : set.repetitions.where((r) => _selectedRepIds.contains(r.id)).toList();
 
-        // Copy the selected repetitions 'copyCount' times
-        for (int i = 0; i < copyCount; i++) {
-          for (final rep in repetitionsToCopy) {
-            _repetitions.add(Repetition(
-              id: const Uuid().v4(),
-              type: rep.type,
-              durationSeconds: rep.durationSeconds,
-              targetLoad: rep.targetLoad,
-            ));
+              _sets.add(SetEntity(
+                id: const Uuid().v4(),
+                name: set.name,
+                repetitions: repsToCopy.map((r) => Repetition(
+                  id: const Uuid().v4(),
+                  type: r.type,
+                  durationSeconds: r.durationSeconds,
+                  targetLoad: r.targetLoad,
+                )).toList(),
+                orderIndex: _sets.length,
+              ));
+            }
+          }
+        } else {
+          // Only reps selected, copy within their parent sets
+          for (int i = 0; i < copyCount; i++) {
+            for (int setIdx = 0; setIdx < _sets.length; setIdx++) {
+              final set = _sets[setIdx];
+              final selectedRepsInSet = set.repetitions.where((r) => _selectedRepIds.contains(r.id)).toList();
+
+              if (selectedRepsInSet.isNotEmpty) {
+                final updatedReps = List<RepetitionEntity>.from(set.repetitions);
+                for (final rep in selectedRepsInSet) {
+                  updatedReps.add(Repetition(
+                    id: const Uuid().v4(),
+                    type: rep.type,
+                    durationSeconds: rep.durationSeconds,
+                    targetLoad: rep.targetLoad,
+                  ));
+                }
+                _sets[setIdx] = set.copyWith(repetitions: updatedReps);
+              }
+            }
           }
         }
 
-        // Clear selection after copying since user specified exact count
-        _selectedRepetitionIds.clear();
+        _selectedSetIds.clear();
+        _selectedRepIds.clear();
       });
     }
+  }
+
+  void _handleDuplicateSet(String setId) {
+    setState(() {
+      final set = _sets.firstWhere((s) => s.id == setId);
+      _sets.add(SetEntity(
+        id: const Uuid().v4(),
+        name: set.name,
+        repetitions: set.repetitions.map((r) => Repetition(
+          id: const Uuid().v4(),
+          type: r.type,
+          durationSeconds: r.durationSeconds,
+          targetLoad: r.targetLoad,
+        )).toList(),
+        orderIndex: _sets.length,
+      ));
+    });
+  }
+
+  void _handleDeleteSet(String setId) {
+    setState(() {
+      _sets.removeWhere((s) => s.id == setId);
+      _selectedSetIds.remove(setId);
+    });
+  }
+
+  void _handleUpdateSetName(String setId, String? name) {
+    setState(() {
+      final index = _sets.indexWhere((s) => s.id == setId);
+      if (index != -1) {
+        _sets[index] = _sets[index].copyWith(name: name);
+      }
+    });
+  }
+
+  void _handleReorderSets(int oldIndex, int newIndex) {
+    setState(() {
+      if (newIndex > oldIndex) {
+        newIndex -= 1;
+      }
+      final set = _sets.removeAt(oldIndex);
+      _sets.insert(newIndex, set);
+
+      // Update order indices
+      for (int i = 0; i < _sets.length; i++) {
+        _sets[i] = _sets[i].copyWith(orderIndex: i);
+      }
+    });
   }
 
   void _handleEditRepetition(Repetition repetition) async {
@@ -233,14 +378,20 @@ class _TrainingConfigurationPageState
 
     if (details != null && mounted) {
       setState(() {
-        final index = _repetitions.indexWhere((r) => r.id == repetition.id);
-        if (index != -1) {
-          _repetitions[index] = Repetition(
-            id: repetition.id, // Keep same ID
-            type: repetition.type, // Keep same type
-            durationSeconds: details.durationSeconds,
-            targetLoad: details.targetLoad,
-          );
+        for (int setIdx = 0; setIdx < _sets.length; setIdx++) {
+          final set = _sets[setIdx];
+          final repIndex = set.repetitions.indexWhere((r) => r.id == repetition.id);
+          if (repIndex != -1) {
+            final updatedReps = List<RepetitionEntity>.from(set.repetitions);
+            updatedReps[repIndex] = Repetition(
+              id: repetition.id, // Keep same ID
+              type: repetition.type, // Keep same type
+              durationSeconds: details.durationSeconds,
+              targetLoad: details.targetLoad,
+            );
+            _sets[setIdx] = set.copyWith(repetitions: updatedReps);
+            break;
+          }
         }
       });
     }
@@ -254,20 +405,22 @@ class _TrainingConfigurationPageState
 
     if (template != null && mounted) {
       setState(() {
-        // Replace all repetitions with template repetitions
-        _repetitions = template.generateRepetitions();
+        // Generate multiple sets from template
+        _sets = template.generateSets();
         // Clear selection
-        _selectedRepetitionIds.clear();
+        _selectedSetIds.clear();
+        _selectedRepIds.clear();
         // Set target power to percentage mode (templates use percentages)
         _selectedTargetPower = TargetPowerMode.percentMaxPull;
       });
 
       // Show confirmation message
       if (mounted) {
+        final totalReps = _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${template.name} template loaded: ${_repetitions.length} repetitions',
+              '${template.name} template loaded: ${_sets.length} sets, $totalReps repetitions',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
             backgroundColor: Theme.of(context).colorScheme.surface,
@@ -304,9 +457,15 @@ class _TrainingConfigurationPageState
       return 'Please select a training device';
     }
 
-    // Validate at least one repetition
-    if (_repetitions.isEmpty) {
-      return 'Please add at least one repetition';
+    // Validate at least one set
+    if (_sets.isEmpty) {
+      return 'Please add at least one set';
+    }
+
+    // Validate at least one repetition across all sets
+    final totalReps = _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount);
+    if (totalReps == 0) {
+      return 'Please add at least one repetition to your sets';
     }
 
     return null; // All validations passed
@@ -333,7 +492,7 @@ class _TrainingConfigurationPageState
             name: _nameController.text.trim(),
             deviceId: _selectedDevice!.id,
             targetPowerMode: _selectedTargetPower,
-            repetitions: _repetitions,
+            sets: _sets,
             updatedAt: DateTime.now(),
           )
         : TrainingProfileEntity(
@@ -342,7 +501,7 @@ class _TrainingConfigurationPageState
             name: _nameController.text.trim(),
             deviceId: _selectedDevice!.id,
             targetPowerMode: _selectedTargetPower,
-            repetitions: _repetitions,
+            sets: _sets,
             createdAt: DateTime.now(),
             updatedAt: DateTime.now(),
           );
@@ -378,7 +537,7 @@ class _TrainingConfigurationPageState
     // Check if there are any changes from default state
     if (_nameController.text.trim() != 'New Training Program') return true;
     if (_selectedDevice != null) return true;
-    if (_repetitions.isNotEmpty) return true;
+    if (_sets.isNotEmpty) return true;
     return false;
   }
 
@@ -464,8 +623,8 @@ class _TrainingConfigurationPageState
                         selectedDevice: _selectedDevice,
                         availableDevices: deviceState.devices,
                         selectedTargetPower: _selectedTargetPower,
-                        repetitionCount: _repetitions.length,
-                        totalDurationSeconds: RepetitionFormatService.calculateTotalDuration(_repetitions),
+                        repetitionCount: _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount),
+                        totalDurationSeconds: _sets.fold<int>(0, (sum, set) => sum + set.totalDurationSeconds),
                         onDeviceChanged: (device) {
                           setState(() {
                             _selectedDevice = device;
@@ -478,20 +637,27 @@ class _TrainingConfigurationPageState
                         },
                       ),
 
-                      // Repetition matrix widget
+                      // Repetition matrix widget (now with sets)
                       RepetitionMatrixWidget(
-                        repetitions: _repetitions,
-                        selectedIds: _selectedRepetitionIds,
+                        sets: _sets,
+                        selectedSetIds: _selectedSetIds,
+                        selectedRepIds: _selectedRepIds,
                         targetPowerMode: _selectedTargetPower,
-                        onAddRepetition: _handleAddRepetition,
+                        onAddSet: _handleAddSet,
                         onLoadTemplate: _handleLoadTemplate,
-                        onToggleSelection: _handleToggleRepetitionSelection,
+                        onToggleSetSelection: _handleToggleSetSelection,
+                        onToggleRepSelection: _handleToggleRepSelection,
                         onSelectAll: _handleSelectAll,
                         onDeselectAll: _handleDeselectAll,
-                        onDeleteSelected: _handleDeleteSelectedRepetitions,
-                        onCopySelected: _handleCopySelectedRepetitions,
+                        onDeleteSelected: _handleDeleteSelected,
+                        onCopySelected: _handleCopySelected,
+                        onAddRepToSet: _handleAddRepToSet,
                         onEditRepetition: _handleEditRepetition,
                         onDeleteRepetition: _handleDeleteRepetition,
+                        onDuplicateSet: _handleDuplicateSet,
+                        onDeleteSet: _handleDeleteSet,
+                        onUpdateSetName: _handleUpdateSetName,
+                        onReorderSets: _handleReorderSets,
                       ),
 
                       // Bottom spacing to account for the save button

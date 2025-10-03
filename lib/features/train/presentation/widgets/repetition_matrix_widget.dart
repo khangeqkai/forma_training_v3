@@ -1,38 +1,61 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/repetition_entity.dart';
-import '../../domain/services/repetition_format_service.dart';
-import 'repetition_row_widget.dart';
+import '../../domain/entities/set_entity.dart';
+import 'set_widget.dart';
 
 class RepetitionMatrixWidget extends StatelessWidget {
-  final List<Repetition> repetitions;
-  final Set<String> selectedIds;
+  final List<SetEntity> sets;
+  final Set<String> selectedSetIds;
+  final Set<String> selectedRepIds;
   final TargetPowerMode targetPowerMode;
-  final VoidCallback onAddRepetition;
-  final VoidCallback? onLoadTemplate; // New callback for template loading
-  final Function(String) onToggleSelection;
+  final VoidCallback onAddSet;
+  final VoidCallback? onLoadTemplate;
+  final Function(String) onToggleSetSelection;
+  final Function(String) onToggleRepSelection;
   final VoidCallback onSelectAll;
   final VoidCallback onDeselectAll;
   final VoidCallback onDeleteSelected;
   final VoidCallback onCopySelected;
+  final Function(String setId) onAddRepToSet;
   final Function(Repetition) onEditRepetition;
   final Function(String) onDeleteRepetition;
+  final Function(String setId) onDuplicateSet;
+  final Function(String setId) onDeleteSet;
+  final Function(String setId, String? name) onUpdateSetName;
+  final Function(int oldIndex, int newIndex) onReorderSets;
 
   const RepetitionMatrixWidget({
     super.key,
-    required this.repetitions,
-    required this.selectedIds,
+    required this.sets,
+    required this.selectedSetIds,
+    required this.selectedRepIds,
     required this.targetPowerMode,
-    required this.onAddRepetition,
+    required this.onAddSet,
     this.onLoadTemplate,
-    required this.onToggleSelection,
+    required this.onToggleSetSelection,
+    required this.onToggleRepSelection,
     required this.onSelectAll,
     required this.onDeselectAll,
     required this.onDeleteSelected,
     required this.onCopySelected,
+    required this.onAddRepToSet,
     required this.onEditRepetition,
     required this.onDeleteRepetition,
+    required this.onDuplicateSet,
+    required this.onDeleteSet,
+    required this.onUpdateSetName,
+    required this.onReorderSets,
   });
+
+  int get _totalRepCount {
+    return sets.fold(0, (sum, set) => sum + set.repetitionCount);
+  }
+
+  bool get _hasSelection {
+    return selectedSetIds.isNotEmpty || selectedRepIds.isNotEmpty;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +72,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
       child: Column(
         children: [
           // Action buttons row (select all, deselect all, delete, copy)
-          if (repetitions.isNotEmpty)
+          if (sets.isNotEmpty)
             Padding(
               padding: EdgeInsets.all(
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -88,9 +111,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                       // Deselect All button
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: selectedIds.isNotEmpty
-                              ? onDeselectAll
-                              : null,
+                          onPressed: _hasSelection ? onDeselectAll : null,
                           style: OutlinedButton.styleFrom(
                             padding: EdgeInsets.symmetric(
                               vertical: ResponsiveUtils.responsiveSpacing(
@@ -103,7 +124,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                           child: Text(
                             'Deselect All',
                             style: TextStyle(
-                              color: selectedIds.isNotEmpty
+                              color: _hasSelection
                                   ? colorScheme.primary
                                   : colorScheme.primary.withValues(alpha: 0.3),
                               fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
@@ -115,7 +136,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                   ),
 
                   // Second row: Delete and Copy (only show when items selected)
-                  if (selectedIds.isNotEmpty) ...[
+                  if (_hasSelection) ...[
                     SizedBox(
                         height: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.sm)),
@@ -142,7 +163,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Delete ${selectedIds.length}',
+                                  'Delete',
                                   style: TextStyle(
                                     fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                                   ),
@@ -177,7 +198,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Copy ${selectedIds.length}',
+                                  'Copy',
                                   style: TextStyle(
                                     fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                                   ),
@@ -193,8 +214,8 @@ class RepetitionMatrixWidget extends StatelessWidget {
               ),
             ),
 
-          // Repetition count and total duration summary
-          if (repetitions.isNotEmpty)
+          // Summary (sets count, reps count, total duration)
+          if (sets.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(
                 left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -205,7 +226,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${repetitions.length} reps • ${RepetitionFormatService.formatTotalDuration(RepetitionFormatService.calculateTotalDuration(repetitions))}',
+                    '${sets.length} sets • $_totalRepCount reps',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.bold,
@@ -215,33 +236,43 @@ class RepetitionMatrixWidget extends StatelessWidget {
               ),
             ),
 
-          // List of repetitions
-          if (repetitions.isNotEmpty)
-            ...repetitions.asMap().entries.map((entry) {
-              final index = entry.key;
-              final repetition = entry.value;
-              final isSelected = selectedIds.contains(repetition.id);
-              return RepetitionRowWidget(
-                key: ValueKey(repetition.id),
-                index: index + 1, // 1-based index for display
-                repetition: repetition,
-                isSelected: isSelected,
-                targetPowerMode: targetPowerMode,
-                onToggleSelection: () => onToggleSelection(repetition.id),
-                onEdit: () => onEditRepetition(repetition),
-                onDelete: () => onDeleteRepetition(repetition.id),
-              );
-            }),
+          // Reorderable list of sets
+          if (sets.isNotEmpty)
+            ReorderableListWrapper<SetEntity>(
+              items: sets,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, set, index) {
+                final isSetSelected = selectedSetIds.contains(set.id);
+                return SetWidget(
+                  key: ValueKey(set.id),
+                  set: set,
+                  setIndex: index,
+                  isSetSelected: isSetSelected,
+                  selectedRepIds: selectedRepIds,
+                  targetPowerMode: targetPowerMode,
+                  onToggleSetSelection: onToggleSetSelection,
+                  onToggleRepSelection: onToggleRepSelection,
+                  onAddRepetition: () => onAddRepToSet(set.id),
+                  onEditRepetition: onEditRepetition,
+                  onDeleteRepetition: onDeleteRepetition,
+                  onDuplicateSet: () => onDuplicateSet(set.id),
+                  onDeleteSet: () => onDeleteSet(set.id),
+                  onUpdateSetName: (name) => onUpdateSetName(set.id, name),
+                );
+              },
+              onReorder: onReorderSets,
+            ),
 
-          // Add button row
+          // Add Set button row
           Padding(
             padding: EdgeInsets.all(
                 ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             child: Row(
               children: [
-                // Add Repetition button
+                // Add Set button
                 Expanded(
-                  child: _buildAddRepetitionButton(context, colorScheme),
+                  child: _buildAddSetButton(context, colorScheme),
                 ),
 
                 // Template button (if callback provided)
@@ -259,9 +290,9 @@ class RepetitionMatrixWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAddRepetitionButton(BuildContext context, ColorScheme colorScheme) {
+  Widget _buildAddSetButton(BuildContext context, ColorScheme colorScheme) {
     return InkWell(
-      onTap: onAddRepetition,
+      onTap: onAddSet,
       borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: EdgeInsets.all(
@@ -286,7 +317,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                 width:
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             Text(
-              'Add Repetition',
+              'Add Set',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.w500,
