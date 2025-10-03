@@ -14,6 +14,7 @@ import '../../../add/presentation/pages/benchmarks_page.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/services/training_session_validation_service.dart';
 import '../controllers/training_profile_controller.dart';
+import '../providers/max_pull_session_providers.dart';
 import '../widgets/training_profile_selector.dart';
 import '../widgets/copy_profile_dialog.dart';
 import '../widgets/max_pull_required_dialog.dart';
@@ -163,12 +164,20 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   Future<void> _handleStartTraining(TrainingProfileEntity profile) async {
     final validationService = TrainingSessionValidationService();
     final deviceState = ref.read(deviceControllerProvider);
+    final authState = ref.read(authControllerProvider);
+
+    if (authState.user == null) return;
 
     // Check device connection
     final isDeviceConnected = deviceState.connectedDevices.isNotEmpty;
 
-    // Check max pull data (simplified - TODO: implement actual max pull data check)
-    const hasMaxPullData = true; // TODO: Check actual max pull sessions
+    // Check max pull data for the specific device and target power mode
+    final maxPullValidationService = ref.read(maxPullDataValidationServiceProvider);
+    final hasMaxPullData = await maxPullValidationService.validateMaxPullDataForMode(
+      userId: authState.user!.id,
+      deviceId: profile.deviceId,
+      targetPowerMode: profile.targetPowerMode,
+    );
 
     // Validate prerequisites
     final validationResult = validationService.validate(
@@ -190,19 +199,29 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         break;
 
       case MaxPullDataMissing():
-        // Show max pull required dialog
+        // Show max pull required dialog with device name
         if (mounted) {
+          // Get device name from training devices
+          final deviceState = ref.read(trainingDeviceControllerProvider);
+          final device = deviceState.devices
+              .where((d) => d.id == profile.deviceId)
+              .firstOrNull;
+          final deviceName = device?.nickname ?? 'Unknown Device';
+
           final shouldMeasure = await showDialog<bool>(
             context: context,
-            builder: (BuildContext context) => const MaxPullRequiredDialog(),
+            builder: (BuildContext context) => MaxPullRequiredDialog(
+              deviceName: deviceName,
+              targetPowerMode: profile.targetPowerMode,
+            ),
           );
 
           if (shouldMeasure == true && mounted) {
-            // Navigate to benchmarks page to measure max pull
+            // Navigate to benchmarks page to measure max pull with highlight
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const BenchmarksPage(),
+                builder: (context) => const BenchmarksPage(highlightMaxPull: true),
               ),
             );
           }

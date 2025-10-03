@@ -1,9 +1,28 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../train/domain/entities/repetition_entity.dart';
 
 class MaxPullRequiredDialog extends StatelessWidget {
-  const MaxPullRequiredDialog({super.key});
+  final String deviceName;
+  final TargetPowerMode targetPowerMode;
+
+  const MaxPullRequiredDialog({
+    super.key,
+    required this.deviceName,
+    required this.targetPowerMode,
+  });
+
+  String get _requirementMessage {
+    switch (targetPowerMode) {
+      case TargetPowerMode.percentMaxPull:
+        return 'You need to complete one max pull session with "$deviceName" to use percentage-based targets.';
+      case TargetPowerMode.percentTodaysMaxPull:
+        return 'You need to complete one max pull session with "$deviceName" today to use today\'s max pull percentage.';
+      case TargetPowerMode.manual:
+        return 'This training uses manual targets. No max pull required.';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +100,7 @@ class MaxPullRequiredDialog extends StatelessWidget {
                         height: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.md)),
                     Text(
-                      'This training program uses percentage-based targets. Please measure your max pull first to calculate accurate training zones.',
+                      _requirementMessage,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurface.withValues(alpha: 0.8),
                             fontSize: (Theme.of(context)
