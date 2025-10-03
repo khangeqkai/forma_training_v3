@@ -106,5 +106,25 @@ final getClimbingMetricsUsecaseProvider =
 // ignore: unused_element
 typedef GetClimbingMetricsUsecaseRef
     = AutoDisposeProviderRef<GetClimbingMetricsUsecase>;
+String _$fingerStrengthLookupServiceHash() =>
+    r'39985502a500a39c751b0c5052a7e93038804ef8';
+
+/// See also [fingerStrengthLookupService].
+@ProviderFor(fingerStrengthLookupService)
+final fingerStrengthLookupServiceProvider =
+    AutoDisposeProvider<FingerStrengthLookupService>.internal(
+  fingerStrengthLookupService,
+  name: r'fingerStrengthLookupServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$fingerStrengthLookupServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef FingerStrengthLookupServiceRef
+    = AutoDisposeProviderRef<FingerStrengthLookupService>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

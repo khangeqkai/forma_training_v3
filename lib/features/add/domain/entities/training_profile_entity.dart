@@ -35,19 +35,11 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
       action: TrainingProfileAction.navigateToBenchmarks,
     ),
     const TrainingProfileEntity(
-      id: 'trainings',
-      title: 'Endurance Training',
-      description: 'Build finger strength.',
-      icon: Icons.fitness_center,
-      order: 2,
-      action: TrainingProfileAction.navigateToEnduranceTraining,
-    ),
-    const TrainingProfileEntity(
       id: 'training',
       title: 'Training',
       description: 'Structured training programs.',
       icon: Icons.timeline,
-      order: 3,
+      order: 2,
       action: TrainingProfileAction.navigateToTraining,
     ),
   ];
@@ -62,7 +54,6 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
 enum TrainingProfileAction {
   navigateToPlayground,
   navigateToBenchmarks,
-  navigateToEnduranceTraining,
   navigateToTraining,
 }
 
@@ -74,8 +65,6 @@ extension TrainingProfileActionExtension on TrainingProfileAction {
         return 'playground';
       case TrainingProfileAction.navigateToBenchmarks:
         return 'benchmarks';
-      case TrainingProfileAction.navigateToEnduranceTraining:
-        return 'endurance_training';
       case TrainingProfileAction.navigateToTraining:
         return 'training';
     }

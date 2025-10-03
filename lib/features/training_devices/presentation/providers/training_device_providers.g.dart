@@ -47,7 +47,7 @@ final trainingDeviceRemoteDataSourceProvider =
 typedef TrainingDeviceRemoteDataSourceRef
     = AutoDisposeProviderRef<TrainingDeviceRemoteDataSource>;
 String _$trainingDeviceRepositoryHash() =>
-    r'981b231cd2599ad3627574ba3f07d62d52cab656';
+    r'45b668b9836b7dad0b0195d2128777031ddea857';
 
 /// See also [trainingDeviceRepository].
 @ProviderFor(trainingDeviceRepository)
