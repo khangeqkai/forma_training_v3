@@ -14,7 +14,7 @@ _$TrainingProfileModelImpl _$$TrainingProfileModelImplFromJson(
       name: json['name'] as String,
       deviceId: json['device_id'] as String,
       targetPowerMode: json['target_power_mode'] as String,
-      repetitionsJson: json['repetitions_json'] as String,
+      setsJson: json['sets_json'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );
@@ -27,7 +27,7 @@ Map<String, dynamic> _$$TrainingProfileModelImplToJson(
       'name': instance.name,
       'device_id': instance.deviceId,
       'target_power_mode': instance.targetPowerMode,
-      'repetitions_json': instance.repetitionsJson,
+      'sets_json': instance.setsJson,
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
     };

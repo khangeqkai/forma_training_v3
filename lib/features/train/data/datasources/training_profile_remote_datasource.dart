@@ -20,8 +20,8 @@ class TrainingProfileRemoteDataSourceImpl implements TrainingProfileRemoteDataSo
   Future<TrainingProfileModel> createTrainingProfile(TrainingProfileModel profile) async {
     try {
       // Parse JSON string to object for Supabase JSONB column
-      final repetitionsJson = profile.repetitionsJson.isNotEmpty
-          ? jsonDecode(profile.repetitionsJson)
+      final setsJson = profile.setsJson.isNotEmpty
+          ? jsonDecode(profile.setsJson)
           : [];
 
       final response = await supabaseClient
@@ -31,7 +31,7 @@ class TrainingProfileRemoteDataSourceImpl implements TrainingProfileRemoteDataSo
             'name': profile.name,
             'device_id': profile.deviceId,
             'target_power_mode': profile.targetPowerMode,
-            'repetitions_json': repetitionsJson,
+            'sets_json': setsJson,
           })
           .select()
           .single();
@@ -102,8 +102,8 @@ class TrainingProfileRemoteDataSourceImpl implements TrainingProfileRemoteDataSo
   Future<TrainingProfileModel> updateTrainingProfile(TrainingProfileModel profile) async {
     try {
       // Parse JSON string to object for Supabase JSONB column
-      final repetitionsJson = profile.repetitionsJson.isNotEmpty
-          ? jsonDecode(profile.repetitionsJson)
+      final setsJson = profile.setsJson.isNotEmpty
+          ? jsonDecode(profile.setsJson)
           : [];
 
       final response = await supabaseClient
@@ -112,7 +112,7 @@ class TrainingProfileRemoteDataSourceImpl implements TrainingProfileRemoteDataSo
             'name': profile.name,
             'device_id': profile.deviceId,
             'target_power_mode': profile.targetPowerMode,
-            'repetitions_json': repetitionsJson,
+            'sets_json': setsJson,
             'updated_at': DateTime.now().toIso8601String(),
           })
           .eq('id', profile.id)

@@ -26,7 +26,7 @@ mixin _$TrainingProfileEntity {
   String get name => throw _privateConstructorUsedError;
   String get deviceId => throw _privateConstructorUsedError;
   TargetPowerMode get targetPowerMode => throw _privateConstructorUsedError;
-  List<RepetitionEntity> get repetitions => throw _privateConstructorUsedError;
+  List<SetEntity> get sets => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
 
@@ -52,7 +52,7 @@ abstract class $TrainingProfileEntityCopyWith<$Res> {
       String name,
       String deviceId,
       TargetPowerMode targetPowerMode,
-      List<RepetitionEntity> repetitions,
+      List<SetEntity> sets,
       DateTime createdAt,
       DateTime updatedAt});
 }
@@ -78,7 +78,7 @@ class _$TrainingProfileEntityCopyWithImpl<$Res,
     Object? name = null,
     Object? deviceId = null,
     Object? targetPowerMode = null,
-    Object? repetitions = null,
+    Object? sets = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -103,10 +103,10 @@ class _$TrainingProfileEntityCopyWithImpl<$Res,
           ? _value.targetPowerMode
           : targetPowerMode // ignore: cast_nullable_to_non_nullable
               as TargetPowerMode,
-      repetitions: null == repetitions
-          ? _value.repetitions
-          : repetitions // ignore: cast_nullable_to_non_nullable
-              as List<RepetitionEntity>,
+      sets: null == sets
+          ? _value.sets
+          : sets // ignore: cast_nullable_to_non_nullable
+              as List<SetEntity>,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -134,7 +134,7 @@ abstract class _$$TrainingProfileEntityImplCopyWith<$Res>
       String name,
       String deviceId,
       TargetPowerMode targetPowerMode,
-      List<RepetitionEntity> repetitions,
+      List<SetEntity> sets,
       DateTime createdAt,
       DateTime updatedAt});
 }
@@ -158,7 +158,7 @@ class __$$TrainingProfileEntityImplCopyWithImpl<$Res>
     Object? name = null,
     Object? deviceId = null,
     Object? targetPowerMode = null,
-    Object? repetitions = null,
+    Object? sets = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -183,10 +183,10 @@ class __$$TrainingProfileEntityImplCopyWithImpl<$Res>
           ? _value.targetPowerMode
           : targetPowerMode // ignore: cast_nullable_to_non_nullable
               as TargetPowerMode,
-      repetitions: null == repetitions
-          ? _value._repetitions
-          : repetitions // ignore: cast_nullable_to_non_nullable
-              as List<RepetitionEntity>,
+      sets: null == sets
+          ? _value._sets
+          : sets // ignore: cast_nullable_to_non_nullable
+              as List<SetEntity>,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -208,10 +208,10 @@ class _$TrainingProfileEntityImpl extends _TrainingProfileEntity {
       required this.name,
       required this.deviceId,
       required this.targetPowerMode,
-      required final List<RepetitionEntity> repetitions,
+      required final List<SetEntity> sets,
       required this.createdAt,
       required this.updatedAt})
-      : _repetitions = repetitions,
+      : _sets = sets,
         super._();
 
   factory _$TrainingProfileEntityImpl.fromJson(Map<String, dynamic> json) =>
@@ -227,12 +227,12 @@ class _$TrainingProfileEntityImpl extends _TrainingProfileEntity {
   final String deviceId;
   @override
   final TargetPowerMode targetPowerMode;
-  final List<RepetitionEntity> _repetitions;
+  final List<SetEntity> _sets;
   @override
-  List<RepetitionEntity> get repetitions {
-    if (_repetitions is EqualUnmodifiableListView) return _repetitions;
+  List<SetEntity> get sets {
+    if (_sets is EqualUnmodifiableListView) return _sets;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_repetitions);
+    return EqualUnmodifiableListView(_sets);
   }
 
   @override
@@ -242,7 +242,7 @@ class _$TrainingProfileEntityImpl extends _TrainingProfileEntity {
 
   @override
   String toString() {
-    return 'TrainingProfileEntity(id: $id, userId: $userId, name: $name, deviceId: $deviceId, targetPowerMode: $targetPowerMode, repetitions: $repetitions, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'TrainingProfileEntity(id: $id, userId: $userId, name: $name, deviceId: $deviceId, targetPowerMode: $targetPowerMode, sets: $sets, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -257,8 +257,7 @@ class _$TrainingProfileEntityImpl extends _TrainingProfileEntity {
                 other.deviceId == deviceId) &&
             (identical(other.targetPowerMode, targetPowerMode) ||
                 other.targetPowerMode == targetPowerMode) &&
-            const DeepCollectionEquality()
-                .equals(other._repetitions, _repetitions) &&
+            const DeepCollectionEquality().equals(other._sets, _sets) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -274,7 +273,7 @@ class _$TrainingProfileEntityImpl extends _TrainingProfileEntity {
       name,
       deviceId,
       targetPowerMode,
-      const DeepCollectionEquality().hash(_repetitions),
+      const DeepCollectionEquality().hash(_sets),
       createdAt,
       updatedAt);
 
@@ -302,7 +301,7 @@ abstract class _TrainingProfileEntity extends TrainingProfileEntity {
       required final String name,
       required final String deviceId,
       required final TargetPowerMode targetPowerMode,
-      required final List<RepetitionEntity> repetitions,
+      required final List<SetEntity> sets,
       required final DateTime createdAt,
       required final DateTime updatedAt}) = _$TrainingProfileEntityImpl;
   const _TrainingProfileEntity._() : super._();
@@ -321,7 +320,7 @@ abstract class _TrainingProfileEntity extends TrainingProfileEntity {
   @override
   TargetPowerMode get targetPowerMode;
   @override
-  List<RepetitionEntity> get repetitions;
+  List<SetEntity> get sets;
   @override
   DateTime get createdAt;
   @override

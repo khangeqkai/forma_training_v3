@@ -15,8 +15,8 @@ _$TrainingProfileEntityImpl _$$TrainingProfileEntityImplFromJson(
       deviceId: json['deviceId'] as String,
       targetPowerMode:
           $enumDecode(_$TargetPowerModeEnumMap, json['targetPowerMode']),
-      repetitions: (json['repetitions'] as List<dynamic>)
-          .map((e) => RepetitionEntity.fromJson(e as Map<String, dynamic>))
+      sets: (json['sets'] as List<dynamic>)
+          .map((e) => SetEntity.fromJson(e as Map<String, dynamic>))
           .toList(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
@@ -30,7 +30,7 @@ Map<String, dynamic> _$$TrainingProfileEntityImplToJson(
       'name': instance.name,
       'deviceId': instance.deviceId,
       'targetPowerMode': instance.targetPowerMode,
-      'repetitions': instance.repetitions,
+      'sets': instance.sets,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
     };

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'repetition_entity.dart';
+import 'set_entity.dart';
 
 part 'training_profile_entity.freezed.dart';
 part 'training_profile_entity.g.dart';
@@ -14,7 +15,7 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
     required String name,
     required String deviceId,
     required TargetPowerMode targetPowerMode,
-    required List<RepetitionEntity> repetitions,
+    required List<SetEntity> sets,
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _TrainingProfileEntity;
@@ -22,9 +23,9 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
   factory TrainingProfileEntity.fromJson(Map<String, dynamic> json) =>
       _$TrainingProfileEntityFromJson(json);
 
-  /// Calculate total duration of all repetitions
+  /// Calculate total duration of all sets and repetitions
   int get totalDurationSeconds {
-    return repetitions.fold(0, (sum, rep) => sum + rep.durationSeconds);
+    return sets.fold(0, (sum, set) => sum + set.totalDurationSeconds);
   }
 
   /// Get formatted total duration (e.g., "5m 30s")
@@ -34,6 +35,16 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
     return '~${minutes}m ${seconds}s';
   }
 
-  /// Count of repetitions
-  int get repetitionCount => repetitions.length;
+  /// Count of all repetitions across all sets
+  int get repetitionCount {
+    return sets.fold(0, (sum, set) => sum + set.repetitionCount);
+  }
+
+  /// Count of sets
+  int get setCount => sets.length;
+
+  /// Get all repetitions flattened from all sets (for backward compatibility)
+  List<RepetitionEntity> get allRepetitions {
+    return sets.expand((set) => set.repetitions).toList();
+  }
 }

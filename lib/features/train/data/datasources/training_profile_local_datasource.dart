@@ -17,7 +17,7 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
     try {
       final results = await db.execute('''
         INSERT INTO $trainingProfilesTable (
-          id, user_id, name, device_id, target_power_mode, repetitions_json, created_at, updated_at
+          id, user_id, name, device_id, target_power_mode, sets_json, created_at, updated_at
         ) VALUES (uuid(), ?, ?, ?, ?, ?, datetime(), datetime())
         RETURNING *
       ''', [
@@ -25,7 +25,7 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
         profile.name,
         profile.deviceId,
         profile.targetPowerMode,
-        profile.repetitionsJson,
+        profile.setsJson,
       ]);
 
       if (results.isEmpty) {
@@ -109,7 +109,7 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
         SET name = ?,
             device_id = ?,
             target_power_mode = ?,
-            repetitions_json = ?,
+            sets_json = ?,
             updated_at = datetime()
         WHERE id = ?
         RETURNING *
@@ -117,7 +117,7 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
         profile.name,
         profile.deviceId,
         profile.targetPowerMode,
-        profile.repetitionsJson,
+        profile.setsJson,
         profile.id,
       ]);
 

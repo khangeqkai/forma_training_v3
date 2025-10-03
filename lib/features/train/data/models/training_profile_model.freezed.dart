@@ -28,8 +28,8 @@ mixin _$TrainingProfileModel {
   String get deviceId => throw _privateConstructorUsedError;
   @JsonKey(name: 'target_power_mode')
   String get targetPowerMode => throw _privateConstructorUsedError;
-  @JsonKey(name: 'repetitions_json')
-  String get repetitionsJson => throw _privateConstructorUsedError;
+  @JsonKey(name: 'sets_json')
+  String get setsJson => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
@@ -57,7 +57,7 @@ abstract class $TrainingProfileModelCopyWith<$Res> {
       String name,
       @JsonKey(name: 'device_id') String deviceId,
       @JsonKey(name: 'target_power_mode') String targetPowerMode,
-      @JsonKey(name: 'repetitions_json') String repetitionsJson,
+      @JsonKey(name: 'sets_json') String setsJson,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -83,7 +83,7 @@ class _$TrainingProfileModelCopyWithImpl<$Res,
     Object? name = null,
     Object? deviceId = null,
     Object? targetPowerMode = null,
-    Object? repetitionsJson = null,
+    Object? setsJson = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -108,9 +108,9 @@ class _$TrainingProfileModelCopyWithImpl<$Res,
           ? _value.targetPowerMode
           : targetPowerMode // ignore: cast_nullable_to_non_nullable
               as String,
-      repetitionsJson: null == repetitionsJson
-          ? _value.repetitionsJson
-          : repetitionsJson // ignore: cast_nullable_to_non_nullable
+      setsJson: null == setsJson
+          ? _value.setsJson
+          : setsJson // ignore: cast_nullable_to_non_nullable
               as String,
       createdAt: null == createdAt
           ? _value.createdAt
@@ -138,7 +138,7 @@ abstract class _$$TrainingProfileModelImplCopyWith<$Res>
       String name,
       @JsonKey(name: 'device_id') String deviceId,
       @JsonKey(name: 'target_power_mode') String targetPowerMode,
-      @JsonKey(name: 'repetitions_json') String repetitionsJson,
+      @JsonKey(name: 'sets_json') String setsJson,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -161,7 +161,7 @@ class __$$TrainingProfileModelImplCopyWithImpl<$Res>
     Object? name = null,
     Object? deviceId = null,
     Object? targetPowerMode = null,
-    Object? repetitionsJson = null,
+    Object? setsJson = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -186,9 +186,9 @@ class __$$TrainingProfileModelImplCopyWithImpl<$Res>
           ? _value.targetPowerMode
           : targetPowerMode // ignore: cast_nullable_to_non_nullable
               as String,
-      repetitionsJson: null == repetitionsJson
-          ? _value.repetitionsJson
-          : repetitionsJson // ignore: cast_nullable_to_non_nullable
+      setsJson: null == setsJson
+          ? _value.setsJson
+          : setsJson // ignore: cast_nullable_to_non_nullable
               as String,
       createdAt: null == createdAt
           ? _value.createdAt
@@ -211,7 +211,7 @@ class _$TrainingProfileModelImpl implements _TrainingProfileModel {
       required this.name,
       @JsonKey(name: 'device_id') required this.deviceId,
       @JsonKey(name: 'target_power_mode') required this.targetPowerMode,
-      @JsonKey(name: 'repetitions_json') required this.repetitionsJson,
+      @JsonKey(name: 'sets_json') required this.setsJson,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
 
@@ -232,8 +232,8 @@ class _$TrainingProfileModelImpl implements _TrainingProfileModel {
   @JsonKey(name: 'target_power_mode')
   final String targetPowerMode;
   @override
-  @JsonKey(name: 'repetitions_json')
-  final String repetitionsJson;
+  @JsonKey(name: 'sets_json')
+  final String setsJson;
   @override
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
@@ -243,7 +243,7 @@ class _$TrainingProfileModelImpl implements _TrainingProfileModel {
 
   @override
   String toString() {
-    return 'TrainingProfileModel(id: $id, userId: $userId, name: $name, deviceId: $deviceId, targetPowerMode: $targetPowerMode, repetitionsJson: $repetitionsJson, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'TrainingProfileModel(id: $id, userId: $userId, name: $name, deviceId: $deviceId, targetPowerMode: $targetPowerMode, setsJson: $setsJson, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -258,8 +258,8 @@ class _$TrainingProfileModelImpl implements _TrainingProfileModel {
                 other.deviceId == deviceId) &&
             (identical(other.targetPowerMode, targetPowerMode) ||
                 other.targetPowerMode == targetPowerMode) &&
-            (identical(other.repetitionsJson, repetitionsJson) ||
-                other.repetitionsJson == repetitionsJson) &&
+            (identical(other.setsJson, setsJson) ||
+                other.setsJson == setsJson) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -269,7 +269,7 @@ class _$TrainingProfileModelImpl implements _TrainingProfileModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, userId, name, deviceId,
-      targetPowerMode, repetitionsJson, createdAt, updatedAt);
+      targetPowerMode, setsJson, createdAt, updatedAt);
 
   /// Create a copy of TrainingProfileModel
   /// with the given fields replaced by the non-null parameter values.
@@ -296,7 +296,7 @@ abstract class _TrainingProfileModel implements TrainingProfileModel {
       required final String name,
       @JsonKey(name: 'device_id') required final String deviceId,
       @JsonKey(name: 'target_power_mode') required final String targetPowerMode,
-      @JsonKey(name: 'repetitions_json') required final String repetitionsJson,
+      @JsonKey(name: 'sets_json') required final String setsJson,
       @JsonKey(name: 'created_at') required final DateTime createdAt,
       @JsonKey(name: 'updated_at')
       required final DateTime updatedAt}) = _$TrainingProfileModelImpl;
@@ -318,8 +318,8 @@ abstract class _TrainingProfileModel implements TrainingProfileModel {
   @JsonKey(name: 'target_power_mode')
   String get targetPowerMode;
   @override
-  @JsonKey(name: 'repetitions_json')
-  String get repetitionsJson;
+  @JsonKey(name: 'sets_json')
+  String get setsJson;
   @override
   @JsonKey(name: 'created_at')
   DateTime get createdAt;
