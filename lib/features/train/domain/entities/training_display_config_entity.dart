@@ -122,24 +122,7 @@ class TrainingDisplayConfigEntity with _$TrainingDisplayConfigEntity {
       },
     );
   }
-  
-  /// Create configuration for endurance training mode
-  factory TrainingDisplayConfigEntity.endurance() {
-    return const TrainingDisplayConfigEntity(
-      trainingMode: 'endurance',
-      enabledStates: {
-        TrainingDisplayState.pull,
-        TrainingDisplayState.activeReading,
-        TrainingDisplayState.hold,
-      },
-      stateStyles: {
-        TrainingDisplayState.pull: DisplayStyleEntity(),
-        TrainingDisplayState.activeReading: DisplayStyleEntity(),
-        TrainingDisplayState.hold: DisplayStyleEntity(),
-      },
-    );
-  }
-  
+
   /// Check if a state is enabled for this training mode
   bool isStateEnabled(TrainingDisplayState state) {
     return enabledStates.contains(state);

@@ -51,7 +51,6 @@ final trainingDisplayConfigProvider = Provider.family<TrainingDisplayConfigEntit
     return switch (trainingMode) {
       'max_pull' => TrainingDisplayConfigEntity.maxPull(),
       'playground' => TrainingDisplayConfigEntity.playground(),
-      'endurance' => TrainingDisplayConfigEntity.endurance(),
       _ => TrainingDisplayConfigEntity.playground(), // Default fallback
     };
   },

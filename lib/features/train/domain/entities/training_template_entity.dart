@@ -95,37 +95,11 @@ class TrainingTemplateEntity {
     tip: '👉 Focused on quick recruitment and short recovery.',
   );
 
-  static const TrainingTemplateEntity endurance = TrainingTemplateEntity(
-    name: 'Endurance',
-    description: 'Teaches forearms to tolerate sustained load',
-    loadPercentage: 40.0,
-    hangDurationSeconds: 30,
-    restBetweenRepsSeconds: 30,
-    repsPerSet: 6,
-    restBetweenSetsSeconds: 120, // 2 min
-    sets: 3,
-    tip: '👉 Teaches forearms to tolerate sustained load.',
-  );
-
-  static const TrainingTemplateEntity powerEndurance = TrainingTemplateEntity(
-    name: 'Power Endurance',
-    description: 'Mimics sequences of hard moves with short rests',
-    loadPercentage: 65.0,
-    hangDurationSeconds: 15,
-    restBetweenRepsSeconds: 10,
-    repsPerSet: 8,
-    restBetweenSetsSeconds: 180, // 3 min
-    sets: 2,
-    tip: '👉 Mimics sequences of hard moves with short rests.',
-  );
-
   /// Get all available templates
   static List<TrainingTemplateEntity> getAllTemplates() {
     return [
       maxStrength,
       power,
-      endurance,
-      powerEndurance,
     ];
   }
 }

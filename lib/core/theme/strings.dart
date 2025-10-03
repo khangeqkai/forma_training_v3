@@ -20,8 +20,7 @@ class AppStrings {
   
   // Training types
   static const String power = 'Power';
-  static const String endurance = 'Endurance';
-  
+
   // Training descriptions
   static const String playgroundDescription = 'Have a muck around.';
   static const String maxPullDescription = 'Test your peak pull force.';
@@ -35,11 +34,10 @@ class AppStrings {
   
   // Benchmark descriptions
   static const String accelerationDescription = 'Test explosive power.';
-  static const String powerLockDescription = 'Measure grip endurance.';
-  
+  static const String powerLockDescription = 'Measure grip strength endurance.';
+
   // Training descriptions
   static const String powerDescription = 'Build explosive strength.';
-  static const String enduranceDescription = 'Improve sustained power.';
   
   // Status messages
   static const String comingSoon = 'Coming Soon';
@@ -65,9 +63,8 @@ class TrainingStrings {
     'acceleration': AppStrings.acceleration,
     'power_lock': AppStrings.powerLock,
     'power': AppStrings.power,
-    'endurance': AppStrings.endurance,
   };
-  
+
   static const Map<String, String> descriptions = {
     'playground': AppStrings.playgroundDescription,
     'max_pull': AppStrings.maxPullDescription,
@@ -75,7 +72,6 @@ class TrainingStrings {
     'acceleration': AppStrings.accelerationDescription,
     'power_lock': AppStrings.powerLockDescription,
     'power': AppStrings.powerDescription,
-    'endurance': AppStrings.enduranceDescription,
   };
   
   // Private constructor to prevent instantiation
