@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../train/domain/entities/repetition_entity.dart';
 
@@ -51,6 +52,17 @@ class MaxPullRequiredDialog extends StatelessWidget {
                   ],
                 ),
                 borderRadius: BorderRadius.circular(25),
+                border: GradientBoxBorder(
+                  gradient: LinearGradient(
+                    colors: [
+                      colorScheme.primary.withValues(alpha: 0.5),
+                      colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  width: 2,
+                ),
               ),
               child: Padding(
                 padding: EdgeInsets.all(
@@ -66,7 +78,7 @@ class MaxPullRequiredDialog extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: [
                             colorScheme.primary.withValues(alpha: 0.2),
-                            colorScheme.primaryContainer.withValues(alpha: 0.2),
+                            colorScheme.secondaryContainer.withValues(alpha: 0.2),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(20),
