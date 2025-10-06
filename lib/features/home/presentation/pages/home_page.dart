@@ -127,62 +127,48 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
   Widget _buildReorderableWidgets(BuildContext context) {
     final widgetsAsync = ref.watch(homeWidgetsProvider);
 
-    return widgetsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Error loading widgets: $error',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ElevatedButton(
-              onPressed: () => ref.invalidate(homeWidgetsProvider),
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
-      ),
-      data: (widgets) => Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-        ),
-        child: ReorderableListWrapper<HomeWidgetEntity>(
-          items: widgets,
-          onReorder: (oldIndex, newIndex) async {
-            final success = await ref
-                .read(homeWidgetControllerProvider.notifier)
-                .reorderWidgets(widgets, oldIndex, newIndex);
+    // Get widgets, fallback to default if loading or error
+    final widgets = widgetsAsync.maybeWhen(
+      data: (w) => w,
+      orElse: () => HomeWidgetEntity.defaultWidgets,
+    );
 
-            if (success) {
-              ref.invalidate(homeWidgetsProvider);
-            } else {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Failed to save widget order'),
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                );
-              }
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+      ),
+      child: ReorderableListWrapper<HomeWidgetEntity>(
+        items: widgets,
+        onReorder: (oldIndex, newIndex) async {
+          final success = await ref
+              .read(homeWidgetControllerProvider.notifier)
+              .reorderWidgets(widgets, oldIndex, newIndex);
+
+          if (success) {
+            ref.invalidate(homeWidgetsProvider);
+          } else {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Failed to save widget order'),
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                ),
+              );
             }
-          },
-          itemBuilder: (context, widget, index) {
-            return _buildWidgetByType(
-              key: ValueKey(widget.id),
-              context: context,
-              widgetId: widget.id,
-            );
-          },
-          itemPadding: (context, index) => EdgeInsets.only(
-            top: index == 0 ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) : 0,
-            bottom: index < widgets.length - 1
-                ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
-                : AppSpacing.floatingNavSpacing,
-          ),
+          }
+        },
+        itemBuilder: (context, widget, index) {
+          return _buildWidgetByType(
+            key: ValueKey(widget.id),
+            context: context,
+            widgetId: widget.id,
+          );
+        },
+        itemPadding: (context, index) => EdgeInsets.only(
+          top: index == 0 ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) : 0,
+          bottom: index < widgets.length - 1
+              ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+              : AppSpacing.floatingNavSpacing,
         ),
       ),
     );
