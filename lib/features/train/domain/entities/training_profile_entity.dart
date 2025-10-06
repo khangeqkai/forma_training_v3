@@ -40,6 +40,16 @@ class TrainingProfileEntity with _$TrainingProfileEntity {
     return sets.fold(0, (sum, set) => sum + set.repetitionCount);
   }
 
+  /// Count of WORK repetitions only (excluding rest periods)
+  int get workRepCount {
+    return allRepetitions.where((rep) => rep.type != RepetitionType.rest).length;
+  }
+
+  /// Count of rest periods
+  int get restPeriodCount {
+    return allRepetitions.where((rep) => rep.type == RepetitionType.rest).length;
+  }
+
   /// Count of sets
   int get setCount => sets.length;
 
