@@ -48,6 +48,8 @@ class _SetWidgetState extends State<SetWidget> {
 
     return Container(
       margin: EdgeInsets.only(
+        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
         bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
@@ -86,8 +88,11 @@ class _SetWidgetState extends State<SetWidget> {
 
           // Add Repetition button
           Padding(
-            padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            padding: EdgeInsets.only(
+              left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             ),
             child: _buildAddRepetitionButton(context, colorScheme),
           ),
@@ -98,8 +103,9 @@ class _SetWidgetState extends State<SetWidget> {
 
   Widget _buildSetHeader(BuildContext context, ColorScheme colorScheme) {
     return Padding(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
       ),
       child: Row(
         children: [

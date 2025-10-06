@@ -75,7 +75,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
           if (sets.isNotEmpty)
             Padding(
               padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               child: Column(
                 children: [
                   // First row: Select All and Deselect All
@@ -267,7 +267,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
           // Add Set button row
           Padding(
             padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             child: Row(
               children: [
                 // Add Set button
