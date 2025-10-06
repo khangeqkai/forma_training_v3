@@ -14,20 +14,16 @@ class BestMaxPullController extends _$BestMaxPullController {
 
   /// Load best max pull stats up to a specific date
   Future<void> loadBestStats({DateTime? upToDate}) async {
-    print('[BestMaxPullController] loadBestStats called with date: $upToDate');
     final user = ref.read(currentUserProvider);
     if (user == null) {
-      print('[BestMaxPullController] No user, returning null');
       state = const AsyncValue.data(null);
       return;
     }
 
-    print('[BestMaxPullController] Setting loading state for user: ${user.id}');
     state = const AsyncValue.loading();
 
     try {
       final useCase = ref.read(getBestMaxPullDataUseCaseProvider);
-      print('[BestMaxPullController] Calling use case...');
       final result = await useCase.call(
         userId: user.id,
         upToDate: upToDate,
@@ -35,19 +31,16 @@ class BestMaxPullController extends _$BestMaxPullController {
 
       result.fold(
         (failure) {
-          print('[BestMaxPullController] ERROR: ${failure.message}');
           state = AsyncValue.error(
             failure.message,
             StackTrace.current,
           );
         },
         (stats) {
-          print('[BestMaxPullController] SUCCESS: Got stats - left: ${stats?.bestLeftHand}, right: ${stats?.bestRightHand}');
           state = AsyncValue.data(stats);
         },
       );
     } catch (e, stackTrace) {
-      print('[BestMaxPullController] EXCEPTION: $e');
       state = AsyncValue.error(e, stackTrace);
     }
   }

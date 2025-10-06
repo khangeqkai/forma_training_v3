@@ -20,29 +20,18 @@ class SessionRatingChartRemoteDataSourceImpl
     required String userId,
     required SessionRatingDateRange dateRange,
   }) async {
-    print('[SessionRatingDataSource] Getting distribution for user: $userId, range: $dateRange');
     try {
       // Calculate date range (max 90 days)
       final endDate = DateTime.now();
       final startDate = endDate.subtract(Duration(days: dateRange.days));
 
-      print('[SessionRatingDataSource] Date range: $startDate to $endDate');
-
       // Query max pull sessions ONLY (only table with session_rating)
-      print('[SessionRatingDataSource] Querying maxpull_sessions...');
       final maxPullSessions = await _supabaseClient
           .from('maxpull_sessions')
           .select('session_rating')
           .eq('user_id', userId)
           .gte('created_at', startDate.toIso8601String())
           .lte('created_at', endDate.toIso8601String()) as List<dynamic>;
-
-      print('[SessionRatingDataSource] Max pull sessions: ${maxPullSessions.length}');
-
-      // Use only maxpull sessions
-      final allSessions = maxPullSessions;
-
-      print('[SessionRatingDataSource] Total sessions: ${allSessions.length}');
 
       // Count distribution
       final Map<String, int> ratingCounts = {
@@ -53,7 +42,7 @@ class SessionRatingChartRemoteDataSourceImpl
         'very_hard': 0,
       };
 
-      for (final session in allSessions) {
+      for (final session in maxPullSessions) {
         final rating = session['session_rating'] as String?;
         if (rating != null && ratingCounts.containsKey(rating)) {
           ratingCounts[rating] = ratingCounts[rating]! + 1;
@@ -68,25 +57,19 @@ class SessionRatingChartRemoteDataSourceImpl
               ))
           .toList();
 
-      print('[SessionRatingDataSource] Distribution built successfully');
       return SessionRatingChartDataEntity(
         distribution: distribution,
-        totalSessions: allSessions.length,
+        totalSessions: maxPullSessions.length,
         startDate: startDate,
         endDate: endDate,
         dateRange: dateRange,
       );
     } on PostgrestException catch (e) {
-      print('[SessionRatingDataSource] PostgrestException: ${e.message}');
-      print('[SessionRatingDataSource] Details: ${e.details}');
-      print('[SessionRatingDataSource] Hint: ${e.hint}');
       throw NetworkFailure(
         'Database error: ${e.message}',
         'session_rating_distribution_failed',
       );
     } catch (e, stackTrace) {
-      print('[SessionRatingDataSource] Exception: $e');
-      print('[SessionRatingDataSource] Stack trace: $stackTrace');
       throw NetworkFailure(
         'Failed to get session rating distribution: $e',
         'session_rating_distribution_failed',

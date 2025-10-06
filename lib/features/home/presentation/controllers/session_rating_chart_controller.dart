@@ -26,12 +26,8 @@ class SessionRatingChartController extends _$SessionRatingChartController {
   }
 
   Future<void> _initialize() async {
-    print('[SessionRatingChart] Starting initialization');
     final currentUser = ref.read(currentUserProvider);
-    print('[SessionRatingChart] Current user: ${currentUser?.id}');
-
     if (currentUser == null) {
-      print('[SessionRatingChart] No user authenticated, skipping load');
       return;
     }
 
@@ -65,24 +61,19 @@ class SessionRatingChartController extends _$SessionRatingChartController {
   }
 
   Future<void> loadChartData() async {
-    print('[SessionRatingChart] loadChartData called');
     final currentUser = ref.read(currentUserProvider);
     if (currentUser == null) {
-      print('[SessionRatingChart] No user in loadChartData, returning');
       return;
     }
 
-    print('[SessionRatingChart] Setting loading state');
     state = state.copyWith(isLoading: true, error: null, hasError: false);
 
     try {
-      print('[SessionRatingChart] Calling use case for user: ${currentUser.id}, range: ${state.selectedDateRange}');
       final chartData = await _getDistributionUseCase.call(
         userId: currentUser.id,
         dateRange: state.selectedDateRange,
       );
 
-      print('[SessionRatingChart] Got chart data: ${chartData.totalSessions} sessions');
       state = state.copyWith(
         isLoading: false,
         hasError: false,
@@ -90,8 +81,6 @@ class SessionRatingChartController extends _$SessionRatingChartController {
         chartData: chartData,
       );
     } catch (e, stackTrace) {
-      print('[SessionRatingChart] ERROR: $e');
-      print('[SessionRatingChart] Stack trace: $stackTrace');
       state = state.copyWith(
         isLoading: false,
         hasError: true,
