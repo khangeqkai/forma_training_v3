@@ -17,6 +17,8 @@ class MaxPullStatsCalculationService {
         dateFilter: upToDate,
         bestLeftHandDate: null,
         bestRightHandDate: null,
+        bestLeftHandDeviceName: null,
+        bestRightHandDeviceName: null,
       );
     }
 
@@ -26,15 +28,19 @@ class MaxPullStatsCalculationService {
     double bestRight = 0.0;
     DateTime? bestLeftDate;
     DateTime? bestRightDate;
+    String? bestLeftDeviceName;
+    String? bestRightDeviceName;
 
     for (final session in sessions) {
       if (session.maxPullLeft > bestLeft) {
         bestLeft = session.maxPullLeft;
         bestLeftDate = session.createdAt;
+        bestLeftDeviceName = session.deviceName;
       }
       if (session.maxPullRight > bestRight) {
         bestRight = session.maxPullRight;
         bestRightDate = session.createdAt;
+        bestRightDeviceName = session.deviceName;
       }
     }
 
@@ -45,6 +51,8 @@ class MaxPullStatsCalculationService {
       dateFilter: upToDate,
       bestLeftHandDate: bestLeftDate,
       bestRightHandDate: bestRightDate,
+      bestLeftHandDeviceName: bestLeftDeviceName,
+      bestRightHandDeviceName: bestRightDeviceName,
     );
   }
 

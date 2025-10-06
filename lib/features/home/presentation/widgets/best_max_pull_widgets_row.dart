@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../controllers/best_max_pull_controller.dart';
 import 'max_pull_hand_widget.dart';
 
@@ -16,56 +14,30 @@ class BestMaxPullWidgetsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(bestMaxPullControllerProvider);
-    
-    return Row(
-      children: [
-        // Left hand widget
-        Expanded(
-          child: statsAsync.when(
-            data: (stats) => MaxPullHandWidget(
-              hand: 'left',
-              maxPullValue: stats?.bestLeftHand ?? 0.0,
-              maxPullDate: stats?.bestLeftHandDate,
-              isLoading: false,
-            ),
-            loading: () => const MaxPullHandWidget(
-              hand: 'left',
-              maxPullValue: 0.0,
-              isLoading: true,
-            ),
-            error: (error, stack) => const MaxPullHandWidget(
-              hand: 'left',
-              maxPullValue: 0.0,
-              isLoading: false,
-            ),
-          ),
+
+    return SizedBox(
+      height: 200, // Fixed height for the unified card
+      child: statsAsync.when(
+        data: (stats) => MaxPullUnifiedWidget(
+          leftMaxPullValue: stats?.bestLeftHand ?? 0.0,
+          rightMaxPullValue: stats?.bestRightHand ?? 0.0,
+          leftMaxPullDate: stats?.bestLeftHandDate,
+          rightMaxPullDate: stats?.bestRightHandDate,
+          leftDeviceName: stats?.bestLeftHandDeviceName,
+          rightDeviceName: stats?.bestRightHandDeviceName,
+          isLoading: false,
         ),
-        
-        // 8px spacing between widgets
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-        
-        // Right hand widget
-        Expanded(
-          child: statsAsync.when(
-            data: (stats) => MaxPullHandWidget(
-              hand: 'right',
-              maxPullValue: stats?.bestRightHand ?? 0.0,
-              maxPullDate: stats?.bestRightHandDate,
-              isLoading: false,
-            ),
-            loading: () => const MaxPullHandWidget(
-              hand: 'right',
-              maxPullValue: 0.0,
-              isLoading: true,
-            ),
-            error: (error, stack) => const MaxPullHandWidget(
-              hand: 'right',
-              maxPullValue: 0.0,
-              isLoading: false,
-            ),
-          ),
+        loading: () => const MaxPullUnifiedWidget(
+          leftMaxPullValue: 0.0,
+          rightMaxPullValue: 0.0,
+          isLoading: true,
         ),
-      ],
+        error: (error, stack) => const MaxPullUnifiedWidget(
+          leftMaxPullValue: 0.0,
+          rightMaxPullValue: 0.0,
+          isLoading: false,
+        ),
+      ),
     );
   }
 }

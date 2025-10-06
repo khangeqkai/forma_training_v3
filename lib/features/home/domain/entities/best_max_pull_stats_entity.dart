@@ -11,6 +11,8 @@ class BestMaxPullStatsEntity with _$BestMaxPullStatsEntity {
     DateTime? dateFilter,
     DateTime? bestLeftHandDate,
     DateTime? bestRightHandDate,
+    String? bestLeftHandDeviceName,
+    String? bestRightHandDeviceName,
   }) = _BestMaxPullStatsEntity;
 
   const BestMaxPullStatsEntity._();
