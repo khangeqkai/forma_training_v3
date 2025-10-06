@@ -66,7 +66,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
   }
 
   void _loadBestMaxPullData() {
-    ref.read(bestMaxPullControllerProvider.notifier).loadBestStats(upToDate: _selectedDay);
+    // Load all-time best stats (no date filter)
+    ref.read(bestMaxPullControllerProvider.notifier).loadBestStats(upToDate: null);
   }
 
   void _resetCalendar() {
@@ -199,8 +200,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           padding: EdgeInsets.symmetric(
             horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
-          child: BestMaxPullWidgetsRow(
-            selectedDate: _selectedDay,
+          child: const BestMaxPullWidgetsRow(
+            selectedDate: null, // Show all-time high, not filtered by date
           ),
         );
       case 'seven_day_effort':
@@ -506,8 +507,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
               _selectedDay = selectedDay;
               _focusedDay = focusedDay;
             });
-            // Reload best max pull data for new selected date
-            _loadBestMaxPullData();
+            // Note: Best max pull shows all-time high, no need to reload on date change
           } catch (e) {
             _handleCalendarError();
           }
