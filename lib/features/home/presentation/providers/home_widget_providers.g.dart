@@ -7,7 +7,7 @@ part of 'home_widget_providers.dart';
 // **************************************************************************
 
 String _$homeWidgetOrderServiceHash() =>
-    r'8bb5ed2b7244a87f28c41caa2e1c039e07d96589';
+    r'045cd91986dcbd8c0b7d7305827271dc79195042';
 
 /// Provides the home widget order service
 ///
@@ -29,7 +29,7 @@ final homeWidgetOrderServiceProvider =
 typedef HomeWidgetOrderServiceRef
     = AutoDisposeProviderRef<HomeWidgetOrderService>;
 String _$homeWidgetRepositoryHash() =>
-    r'df411996fd2da9eabc717ec5b346e7dcd65e061f';
+    r'9442cc57573b2c19ca2e94ee98ef9e69e43650af';
 
 /// Provides the home widget repository
 ///
@@ -49,7 +49,7 @@ final homeWidgetRepositoryProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef HomeWidgetRepositoryRef = AutoDisposeProviderRef<HomeWidgetRepository>;
-String _$homeWidgetsHash() => r'bcf63bd811d9babd82e927fa8a8093444ee8b960';
+String _$homeWidgetsHash() => r'3e4a611919ccc4fbd8aa5967c93c41a90dfa2141';
 
 /// Async provider for home widgets - auto-loads and watches for changes
 ///
