@@ -9,6 +9,8 @@ part 'best_max_pull_controller.g.dart';
 class BestMaxPullController extends _$BestMaxPullController {
   @override
   AsyncValue<BestMaxPullStatsEntity?> build() {
+    // Auto-load data when controller is built
+    Future.microtask(() => loadBestStats(upToDate: null));
     return const AsyncValue.data(null);
   }
 
