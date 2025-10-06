@@ -29,6 +29,11 @@ class HomeWidgetEntity with _$HomeWidgetEntity {
       title: 'Max Pull Chart',
       order: 2,
     ),
+    const HomeWidgetEntity(
+      id: 'session_rating_chart',
+      title: 'Session Ratings',
+      order: 3,
+    ),
   ];
 
   /// Create a copy with updated order

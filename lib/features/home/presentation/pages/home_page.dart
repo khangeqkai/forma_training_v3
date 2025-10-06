@@ -15,6 +15,7 @@ import '../providers/home_widget_providers.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
 import '../widgets/seven_day_effort_chart_widget.dart';
 import '../widgets/max_pull_chart_widget.dart';
+import '../widgets/session_rating_chart_widget.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -207,6 +208,14 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
             horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
           child: const MaxPullChartWidget(),
+        );
+      case 'session_rating_chart':
+        return Padding(
+          key: key,
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: const SessionRatingChartWidget(),
         );
       default:
         return Container(key: key);
