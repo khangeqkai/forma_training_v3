@@ -35,44 +35,19 @@ class SessionRatingChartRemoteDataSourceImpl
 
       print('[SessionRatingDataSource] Date range: $startDate to $endDate');
 
-      // Query max pull sessions
+      // Query max pull sessions ONLY (only table with session_rating)
       print('[SessionRatingDataSource] Querying maxpull_sessions...');
-      var maxPullQuery = _supabaseClient
+      final maxPullSessions = await _supabaseClient
           .from('maxpull_sessions')
           .select('session_rating')
           .eq('user_id', userId)
           .gte('created_at', startDate.toIso8601String())
-          .lte('created_at', endDate.toIso8601String());
-
-      // Query sustainable force sessions
-      print('[SessionRatingDataSource] Querying sustainableforce_sessions...');
-      var sustainableForceQuery = _supabaseClient
-          .from('sustainableforce_sessions')
-          .select('session_rating')
-          .eq('user_id', userId)
-          .gte('created_at', startDate.toIso8601String())
-          .lte('created_at', endDate.toIso8601String());
-
-      // Execute queries in parallel
-      print('[SessionRatingDataSource] Executing queries...');
-      final results = await Future.wait([
-        maxPullQuery,
-        sustainableForceQuery,
-      ]);
-
-      print('[SessionRatingDataSource] Query results received');
-
-      final maxPullSessions = results[0] as List<dynamic>;
-      final sustainableForceSessions = results[1] as List<dynamic>;
+          .lte('created_at', endDate.toIso8601String()) as List<dynamic>;
 
       print('[SessionRatingDataSource] Max pull sessions: ${maxPullSessions.length}');
-      print('[SessionRatingDataSource] Sustainable force sessions: ${sustainableForceSessions.length}');
 
-      // Combine all sessions
-      final allSessions = [
-        ...maxPullSessions,
-        ...sustainableForceSessions,
-      ];
+      // Use only maxpull sessions
+      final allSessions = maxPullSessions;
 
       print('[SessionRatingDataSource] Total sessions: ${allSessions.length}');
 
