@@ -29,12 +29,10 @@ class RepetitionRowWidget extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.only(
-        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
         top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
       ),
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
         color: isSelected
             ? colorScheme.primary.withValues(alpha: 0.3)
@@ -47,123 +45,155 @@ class RepetitionRowWidget extends StatelessWidget {
               )
             : null,
       ),
-      child: Row(
-        children: [
-          // Index number
-          Container(
-            width: ResponsiveUtils.responsiveIconSize(context, 28),
-            height: ResponsiveUtils.responsiveIconSize(context, 28),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              '$index',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ),
-
-          SizedBox(
-              width:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Checkbox with larger tap area
-          GestureDetector(
-            onTap: onToggleSelection,
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              child: Container(
-                width: ResponsiveUtils.responsiveIconSize(context, 24),
-                height: ResponsiveUtils.responsiveIconSize(context, 24),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? colorScheme.primary
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: colorScheme.primary,
-                    width: 2,
-                  ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Index number - full height rectangle
+            Container(
+              width: ResponsiveUtils.responsiveIconSize(context, 32),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.2),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(8),
+                  bottomLeft: Radius.circular(8),
                 ),
-                child: isSelected
-                    ? Icon(
-                        Icons.check,
-                        color: colorScheme.onPrimary,
-                        size: ResponsiveUtils.responsiveIconSize(context, 16),
-                      )
-                    : null,
+              ),
+              child: Text(
+                '$index',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
             ),
-          ),
 
-          SizedBox(
-              width:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Label with duration and load - Tappable to edit
+          // Content area with padding
           Expanded(
-            child: GestureDetector(
-              onTap: onEdit,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              ),
+              child: Row(
                 children: [
-                  Text(
-                    RepetitionFormatService.getRepetitionSubtitle(
-                        repetition, targetPowerMode),
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w500,
+                  // Checkbox with larger tap area
+                  GestureDetector(
+                    onTap: onToggleSelection,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                      ),
+                      child: Container(
+                        width: ResponsiveUtils.responsiveIconSize(context, 20),
+                        height: ResponsiveUtils.responsiveIconSize(context, 20),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? colorScheme.primary
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: colorScheme.primary,
+                            width: 2,
+                          ),
                         ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check,
+                                color: colorScheme.onPrimary,
+                                size: ResponsiveUtils.responsiveIconSize(context, 14),
+                              )
+                            : null,
+                      ),
+                    ),
                   ),
+
                   SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.xs)),
-                  Text(
-                    RepetitionFormatService.getRepetitionTypeString(
-                        repetition.type),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.primary.withValues(alpha: 0.7),
-                        ),
+                      width:
+                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+
+                  // Label with duration and load in single line - Tappable to edit
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: onEdit,
+                      child: Row(
+                        children: [
+                          // Hand type (Left/Right/Rest)
+                          Text(
+                            RepetitionFormatService.getRepetitionTypeString(
+                                repetition.type),
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                          SizedBox(
+                              width: ResponsiveUtils.responsiveSpacing(
+                                  context, AppSpacing.sm)),
+
+                          // Duration with timer icon
+                          Icon(
+                            Icons.timer,
+                            color: colorScheme.primary.withValues(alpha: 0.7),
+                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                          ),
+                          SizedBox(
+                              width: ResponsiveUtils.responsiveSpacing(
+                                  context, AppSpacing.xs)),
+                          Text(
+                            '${repetition.durationSeconds}s',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                ),
+                          ),
+
+                          // Load with power icon (only for work reps)
+                          if (repetition.targetLoad != null) ...[
+                            SizedBox(
+                                width: ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.sm)),
+                            Icon(
+                              Icons.bolt,
+                              color: colorScheme.primary.withValues(alpha: 0.7),
+                              size: ResponsiveUtils.responsiveIconSize(context, 16),
+                            ),
+                            SizedBox(
+                                width: ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.xs)),
+                            Text(
+                              targetPowerMode == TargetPowerMode.manual
+                                  ? '${repetition.targetLoad}kg'
+                                  : '${repetition.targetLoad}%',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.primary,
+                                  ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Delete button only
+                  IconButton(
+                    icon: Icon(
+                      Icons.close,
+                      color: colorScheme.primary,
+                      size: ResponsiveUtils.responsiveIconSize(context, 18),
+                    ),
+                    onPressed: onDelete,
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, 4)),
+                    constraints: const BoxConstraints(),
                   ),
                 ],
               ),
             ),
           ),
-
-          // Edit button
-          IconButton(
-            icon: Icon(
-              Icons.edit,
-              color: colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 18),
-            ),
-            onPressed: onEdit,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-
-          SizedBox(
-              width:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-
-          // Delete button
-          IconButton(
-            icon: Icon(
-              Icons.close,
-              color: colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 20),
-            ),
-            onPressed: onDelete,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
