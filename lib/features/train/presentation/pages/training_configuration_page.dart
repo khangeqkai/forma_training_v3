@@ -405,8 +405,21 @@ class _TrainingConfigurationPageState
 
     if (template != null && mounted) {
       setState(() {
-        // Generate multiple sets from template
-        _sets = template.generateSets();
+        // Generate sets from template and add after existing sets
+        final templateSets = template.generateSets();
+        final startingIndex = _sets.length;
+
+        // Update order indices and clear names (for auto-generation) for template sets
+        final updatedTemplateSets = templateSets.asMap().entries.map((entry) {
+          return entry.value.copyWith(
+            orderIndex: startingIndex + entry.key,
+            name: null, // Clear hardcoded name to allow auto-generation
+          );
+        }).toList();
+
+        // Add template sets after existing user-created sets
+        _sets.addAll(updatedTemplateSets);
+
         // Clear selection
         _selectedSetIds.clear();
         _selectedRepIds.clear();
