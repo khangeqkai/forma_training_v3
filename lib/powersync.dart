@@ -1,5 +1,4 @@
 // This file performs setup of the PowerSync database
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart';
