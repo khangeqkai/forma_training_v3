@@ -378,7 +378,6 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
   }
 
   Widget _buildCollapsedCard(BuildContext context) {
-    final totalDuration = RepetitionFormatService.calculateTotalDuration(widget.profile.allRepetitions);
     final deviceState = ref.watch(trainingDeviceControllerProvider);
     final device = deviceState.devices.where((d) => d.id == widget.profile.deviceId).firstOrNull;
 
@@ -423,7 +422,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${widget.profile.allRepetitions.length} reps • ${RepetitionFormatService.formatTotalDuration(totalDuration)} • ${device?.nickname ?? 'Unknown Device'}',
+                  '${widget.profile.setCount} sets • ${widget.profile.workRepCount} reps • ${widget.profile.formattedTotalDuration} • ${device?.nickname ?? 'Unknown Device'}',
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
@@ -449,7 +448,6 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
   Widget _buildExpandedCard(BuildContext context) {
     final deviceState = ref.watch(trainingDeviceControllerProvider);
     final device = deviceState.devices.where((d) => d.id == widget.profile.deviceId).firstOrNull;
-    final totalDuration = RepetitionFormatService.calculateTotalDuration(widget.profile.allRepetitions);
 
     return Padding(
       padding: EdgeInsets.all(
@@ -463,11 +461,11 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
           // Profile details section
-          _buildDetailsSection(context, device, totalDuration),
+          _buildDetailsSection(context, device),
 
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-          // Repetitions section
+          // Sets breakdown section
           _buildRepetitionsSection(context),
 
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -477,7 +475,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
     );
   }
 
-  Widget _buildDetailsSection(BuildContext context, device, int totalDuration) {
+  Widget _buildDetailsSection(BuildContext context, device) {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
@@ -493,9 +491,11 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           _buildDetailRow(context, 'Target Power', _formatTargetPowerMode(widget.profile.targetPowerMode)),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          _buildDetailRow(context, 'Repetitions', '${widget.profile.allRepetitions.length}'),
+          _buildDetailRow(context, 'Sets', '${widget.profile.setCount}'),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          _buildDetailRow(context, 'Total Duration', RepetitionFormatService.formatTotalDuration(totalDuration)),
+          _buildDetailRow(context, 'Work Reps', '${widget.profile.workRepCount}'),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          _buildDetailRow(context, 'Total Duration', widget.profile.formattedTotalDuration),
         ],
       ),
     );
@@ -525,6 +525,14 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
   }
 
   Widget _buildRepetitionsSection(BuildContext context) {
+    // Count work reps for each set
+    final setsBreakdown = widget.profile.sets.asMap().entries.map((entry) {
+      final setIndex = entry.key;
+      final set = entry.value;
+      final workReps = set.repetitions.where((r) => r.type != RepetitionType.rest).length;
+      return MapEntry(setIndex, workReps);
+    }).toList();
+
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
@@ -537,7 +545,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Repetitions',
+            'Sets Breakdown',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.primary,
               fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
@@ -545,13 +553,13 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
             ),
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          ...widget.profile.allRepetitions.take(5).map((rep) => Padding(
+          ...setsBreakdown.take(5).map((entry) => Padding(
             padding: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-            child: _buildRepetitionRow(context, rep),
+            child: _buildSetBreakdownRow(context, entry.key + 1, entry.value),
           )),
-          if (widget.profile.allRepetitions.length > 5)
+          if (widget.profile.setCount > 5)
             Text(
-              '+ ${widget.profile.allRepetitions.length - 5} more',
+              '+ ${widget.profile.setCount - 5} more sets',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
                 fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
@@ -563,25 +571,36 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
     );
   }
 
-  Widget _buildRepetitionRow(BuildContext context, RepetitionEntity rep) {
-    final isPercentageMode = widget.profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
-        widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull;
+  Widget _buildSetBreakdownRow(BuildContext context, int setNumber, int workReps) {
+    final set = widget.profile.sets[setNumber - 1];
+    final setDuration = RepetitionFormatService.formatTotalDuration(
+      RepetitionFormatService.calculateTotalDuration(set.repetitions)
+    );
 
     return Row(
       children: [
-        Icon(
-          rep.type == RepetitionType.left ? Icons.arrow_back :
-          rep.type == RepetitionType.right ? Icons.arrow_forward :
-          Icons.pause_circle_outline,
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.small),
+        Container(
+          width: ResponsiveUtils.responsiveIconSize(context, 32),
+          height: ResponsiveUtils.responsiveIconSize(context, 32),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Center(
+            child: Text(
+              '$setNumber',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         ),
         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         Expanded(
           child: Text(
-            rep.type == RepetitionType.rest
-                ? 'Rest'
-                : '${rep.type.name.capitalize()} - ${rep.targetLoad?.toInt() ?? 0}${isPercentageMode ? '%' : 'kg'}',
+            '$workReps work reps',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
               fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
@@ -589,7 +608,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           ),
         ),
         Text(
-          '${rep.durationSeconds}s',
+          setDuration,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
             fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
