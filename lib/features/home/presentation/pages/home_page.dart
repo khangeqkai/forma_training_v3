@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../domain/entities/home_widget_entity.dart';
 import '../controllers/best_max_pull_controller.dart';
+import '../controllers/home_widget_controller.dart';
+import '../providers/home_widget_providers.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
 import '../widgets/seven_day_effort_chart_widget.dart';
 import '../widgets/max_pull_chart_widget.dart';
@@ -109,42 +113,104 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
               ),
             ),
 
-            // Scrollable content section
+            // Scrollable content section with drag and drop
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-                  right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
-                  bottom: AppSpacing.floatingNavSpacing, // Space for floating navigation bar
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-                    // Best max pull widgets
-                    _buildBestMaxPullSection(context),
-
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-                    // 7-day effort chart
-                    _buildSevenDayEffortSection(context),
-
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-                    // Max Pull chart
-                    _buildMaxPullChartSection(context),
-
-                    // Bottom padding for comfortable scrolling
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-                  ],
-                ),
-              ),
+              child: _buildReorderableWidgets(context),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildReorderableWidgets(BuildContext context) {
+    final widgetsAsync = ref.watch(homeWidgetsProvider);
+
+    return widgetsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Error loading widgets: $error',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ElevatedButton(
+              onPressed: () => ref.invalidate(homeWidgetsProvider),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+      data: (widgets) => Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+        ),
+        child: ReorderableListWrapper<HomeWidgetEntity>(
+          items: widgets,
+          onReorder: (oldIndex, newIndex) async {
+            final success = await ref
+                .read(homeWidgetControllerProvider.notifier)
+                .reorderWidgets(widgets, oldIndex, newIndex);
+
+            if (success) {
+              ref.invalidate(homeWidgetsProvider);
+            } else {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('Failed to save widget order'),
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                );
+              }
+            }
+          },
+          itemBuilder: (context, widget, index) {
+            return _buildWidgetByType(
+              key: ValueKey(widget.id),
+              context: context,
+              widgetId: widget.id,
+            );
+          },
+          itemPadding: (context, index) => EdgeInsets.only(
+            top: index == 0 ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) : 0,
+            bottom: index < widgets.length - 1
+                ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+                : AppSpacing.floatingNavSpacing,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWidgetByType({
+    required Key key,
+    required BuildContext context,
+    required String widgetId,
+  }) {
+    switch (widgetId) {
+      case 'best_max_pull':
+        return Container(
+          key: key,
+          child: _buildBestMaxPullSection(context),
+        );
+      case 'seven_day_effort':
+        return Container(
+          key: key,
+          child: _buildSevenDayEffortSection(context),
+        );
+      case 'max_pull_chart':
+        return Container(
+          key: key,
+          child: _buildMaxPullChartSection(context),
+        );
+      default:
+        return Container(key: key);
+    }
   }
 
   Widget _buildHeaderSection(BuildContext context) {
