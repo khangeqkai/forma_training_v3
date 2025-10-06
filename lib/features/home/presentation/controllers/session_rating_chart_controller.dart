@@ -26,6 +26,12 @@ class SessionRatingChartController extends _$SessionRatingChartController {
   }
 
   Future<void> _initialize() async {
+    final currentUser = ref.read(currentUserProvider);
+    if (currentUser == null) {
+      // Don't load if user is not authenticated
+      return;
+    }
+
     await _loadSavedSettings();
     await loadChartData();
   }
