@@ -194,19 +194,32 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
   }) {
     switch (widgetId) {
       case 'best_max_pull':
-        return Container(
+        return Padding(
           key: key,
-          child: _buildBestMaxPullSection(context),
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: BestMaxPullWidgetsRow(
+            selectedDate: _selectedDay,
+          ),
         );
       case 'seven_day_effort':
-        return Container(
+        return Padding(
           key: key,
-          child: _buildSevenDayEffortSection(context),
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: SevenDayEffortChartWidget(
+            selectedDate: _selectedDay,
+          ),
         );
       case 'max_pull_chart':
-        return Container(
+        return Padding(
           key: key,
-          child: _buildMaxPullChartSection(context),
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: const MaxPullChartWidget(),
         );
       default:
         return Container(key: key);
