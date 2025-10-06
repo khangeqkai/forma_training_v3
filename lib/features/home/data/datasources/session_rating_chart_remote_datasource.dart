@@ -20,6 +20,7 @@ class SessionRatingChartRemoteDataSourceImpl
     required String userId,
     required SessionRatingDateRange dateRange,
   }) async {
+    print('[SessionRatingDataSource] Getting distribution for user: $userId, range: $dateRange');
     try {
       // Calculate date range
       final endDate = DateTime.now();
@@ -32,7 +33,10 @@ class SessionRatingChartRemoteDataSourceImpl
         startDate = DateTime(2020, 1, 1);
       }
 
+      print('[SessionRatingDataSource] Date range: $startDate to $endDate');
+
       // Query max pull sessions
+      print('[SessionRatingDataSource] Querying maxpull_sessions...');
       var maxPullQuery = _supabaseClient
           .from('maxpull_sessions')
           .select('session_rating')
@@ -41,6 +45,7 @@ class SessionRatingChartRemoteDataSourceImpl
           .lte('created_at', endDate.toIso8601String());
 
       // Query sustainable force sessions
+      print('[SessionRatingDataSource] Querying sustainableforce_sessions...');
       var sustainableForceQuery = _supabaseClient
           .from('sustainableforce_sessions')
           .select('session_rating')
@@ -49,19 +54,27 @@ class SessionRatingChartRemoteDataSourceImpl
           .lte('created_at', endDate.toIso8601String());
 
       // Execute queries in parallel
+      print('[SessionRatingDataSource] Executing queries...');
       final results = await Future.wait([
         maxPullQuery,
         sustainableForceQuery,
       ]);
 
+      print('[SessionRatingDataSource] Query results received');
+
       final maxPullSessions = results[0] as List<dynamic>;
       final sustainableForceSessions = results[1] as List<dynamic>;
+
+      print('[SessionRatingDataSource] Max pull sessions: ${maxPullSessions.length}');
+      print('[SessionRatingDataSource] Sustainable force sessions: ${sustainableForceSessions.length}');
 
       // Combine all sessions
       final allSessions = [
         ...maxPullSessions,
         ...sustainableForceSessions,
       ];
+
+      print('[SessionRatingDataSource] Total sessions: ${allSessions.length}');
 
       // Count distribution
       final Map<String, int> ratingCounts = {
@@ -87,6 +100,7 @@ class SessionRatingChartRemoteDataSourceImpl
               ))
           .toList();
 
+      print('[SessionRatingDataSource] Distribution built successfully');
       return SessionRatingChartDataEntity(
         distribution: distribution,
         totalSessions: allSessions.length,
@@ -95,11 +109,16 @@ class SessionRatingChartRemoteDataSourceImpl
         dateRange: dateRange,
       );
     } on PostgrestException catch (e) {
+      print('[SessionRatingDataSource] PostgrestException: ${e.message}');
+      print('[SessionRatingDataSource] Details: ${e.details}');
+      print('[SessionRatingDataSource] Hint: ${e.hint}');
       throw NetworkFailure(
         'Database error: ${e.message}',
         'session_rating_distribution_failed',
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('[SessionRatingDataSource] Exception: $e');
+      print('[SessionRatingDataSource] Stack trace: $stackTrace');
       throw NetworkFailure(
         'Failed to get session rating distribution: $e',
         'session_rating_distribution_failed',
