@@ -5,7 +5,7 @@ class TrainingProfileOrderService {
   const TrainingProfileOrderService();
 
   /// Default profile IDs in their original order
-  static const List<String> defaultOrder = ['playground', 'benchmarks', 'trainings', 'training'];
+  static const List<String> defaultOrder = ['playground', 'benchmarks', 'training'];
 
   /// Validates and sanitizes profile order list
   /// Ensures all default profiles are present and removes any unknown profiles
