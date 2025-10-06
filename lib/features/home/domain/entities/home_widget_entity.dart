@@ -34,6 +34,11 @@ class HomeWidgetEntity with _$HomeWidgetEntity {
       title: 'Session Ratings',
       order: 3,
     ),
+    const HomeWidgetEntity(
+      id: 'device_usage_chart',
+      title: 'Device Usage',
+      order: 4,
+    ),
   ];
 
   /// Create a copy with updated order
