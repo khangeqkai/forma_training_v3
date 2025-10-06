@@ -6,8 +6,7 @@ part 'session_rating_chart_data_entity.freezed.dart';
 enum SessionRatingDateRange {
   sevenDays,
   thirtyDays,
-  ninetyDays,
-  allTime;
+  ninetyDays;
 
   String get displayName {
     switch (this) {
@@ -17,12 +16,10 @@ enum SessionRatingDateRange {
         return '30 Days';
       case SessionRatingDateRange.ninetyDays:
         return '90 Days';
-      case SessionRatingDateRange.allTime:
-        return 'All Time';
     }
   }
 
-  int? get days {
+  int get days {
     switch (this) {
       case SessionRatingDateRange.sevenDays:
         return 7;
@@ -30,8 +27,6 @@ enum SessionRatingDateRange {
         return 30;
       case SessionRatingDateRange.ninetyDays:
         return 90;
-      case SessionRatingDateRange.allTime:
-        return null;
     }
   }
 }

@@ -22,16 +22,9 @@ class SessionRatingChartRemoteDataSourceImpl
   }) async {
     print('[SessionRatingDataSource] Getting distribution for user: $userId, range: $dateRange');
     try {
-      // Calculate date range
+      // Calculate date range (max 90 days)
       final endDate = DateTime.now();
-      final DateTime startDate;
-
-      if (dateRange.days != null) {
-        startDate = endDate.subtract(Duration(days: dateRange.days!));
-      } else {
-        // For "all time", use a very old date
-        startDate = DateTime(2020, 1, 1);
-      }
+      final startDate = endDate.subtract(Duration(days: dateRange.days));
 
       print('[SessionRatingDataSource] Date range: $startDate to $endDate');
 
