@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
@@ -232,6 +233,48 @@ class TrainingModeController extends _$TrainingModeController {
   Future<void> resumeStructuredTraining(String deviceId) async {
     state = await _pauseResumeService.resumeStructuredTraining(state, deviceId, _handleTrainingData, ref);
   }
+
+  // ========================================================================
+  // Per-Rep Data Collection Methods (Structured Training)
+  // ========================================================================
+
+  /// Set the selected hand for structured training
+  void setSelectedHand(HandSelection hand) {
+    state = state.copyWith(selectedHand: hand);
+  }
+
+  /// Start collecting high-frequency data for current rep
+  void startRepDataCollection() {
+    _hfDataService.startCollectingForRep();
+  }
+
+  /// Stop collecting data for current rep and return compressed blob
+  /// Returns null if no data collected
+  Future<Uint8List?> stopRepDataCollection() async {
+    return await _hfDataService.stopCollectingForRep();
+  }
+
+  /// Reset HF service for next rep (clears buffer)
+  void resetForNextRep() {
+    _hfDataService.resetForNextRep();
+  }
+
+  /// Get max force from current rep data
+  double getRepMaxForce() {
+    return _hfDataService.getRepMaxForce();
+  }
+
+  /// Get average force from current rep data
+  double getRepAvgForce() {
+    return _hfDataService.getRepAvgForce();
+  }
+
+  /// Get time above target threshold
+  int getTimeAboveTarget(double targetForce) {
+    return _hfDataService.getTimeAboveTarget(targetForce);
+  }
+
+  // ========================================================================
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
