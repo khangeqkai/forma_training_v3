@@ -7,7 +7,7 @@ part of 'best_max_pull_controller.dart';
 // **************************************************************************
 
 String _$bestMaxPullControllerHash() =>
-    r'516a4d44be114ae253842b8ce7e1c68991cc9227';
+    r'91c87e06f84b13d2c019ea1267c205d5d9a849d8';
 
 /// See also [BestMaxPullController].
 @ProviderFor(BestMaxPullController)

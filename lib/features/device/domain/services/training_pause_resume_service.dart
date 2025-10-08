@@ -33,11 +33,10 @@ class TrainingPauseResumeService {
       // Get current data index and pause HF data service
       final currentIndex = _hfDataService.currentIndex;
       _hfDataService.pauseAt(currentIndex);
-      
+
       // Update state to paused
       final updatedState = state.copyWith(
         isBackgroundPaused: true,
-        pausedDataIndex: currentIndex,
         backgroundTime: DateTime.now(),
       );
       
@@ -88,13 +87,12 @@ class TrainingPauseResumeService {
       await _bleManager.sendStartCommand();
 
       // Resume HF data service from next index
-      final resumeIndex = (state.pausedDataIndex ?? 0) + 1;
+      final resumeIndex = (_hfDataService.pausedAtIndex ?? 0) + 1;
       _hfDataService.resumeFrom(resumeIndex);
 
       // Update state to active
       final updatedState = state.copyWith(
         isBackgroundPaused: false,
-        pausedDataIndex: null,
         backgroundTime: null,
         errorMessage: null,
       );
@@ -146,7 +144,6 @@ class TrainingPauseResumeService {
       // Update state to paused
       final updatedState = state.copyWith(
         isBackgroundPaused: true,
-        pausedDataIndex: currentIndex,
         backgroundTime: DateTime.now(),
       );
 
@@ -199,19 +196,19 @@ class TrainingPauseResumeService {
       await _bleManager.sendStartCommand();
       debugPrint('🔄 [TrainingPauseResumeService] BLE data stream restored');
 
-      // Resume HF data service from same index (don't increment - user restarts same rep)
-      final resumeIndex = state.pausedDataIndex ?? 0;
-      _hfDataService.resumeFrom(resumeIndex);
+      // CRITICAL FIX: Reset HF service for fresh data collection
+      // User will restart the same rep from PULL state (rep resets in structured_training_session_page.dart:725)
+      // We need clean data, not mixed with previous partial attempt
+      _hfDataService.reset();
 
       // Update state to active
       final updatedState = state.copyWith(
         isBackgroundPaused: false,
-        pausedDataIndex: null,
         backgroundTime: null,
         errorMessage: null,
       );
 
-      debugPrint('▶️ [TrainingPauseResumeService] Structured training resumed from index $resumeIndex');
+      debugPrint('▶️ [TrainingPauseResumeService] Structured training resumed with fresh data collection');
       return updatedState;
     } catch (e) {
       debugPrint('❌ [TrainingPauseResumeService] Failed to resume structured training: $e');
@@ -219,7 +216,6 @@ class TrainingPauseResumeService {
       // Clear pause state on error
       return state.copyWith(
         isBackgroundPaused: false,
-        pausedDataIndex: null,
         backgroundTime: null,
         errorMessage: 'Failed to resume structured training: $e',
       );

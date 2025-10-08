@@ -7,6 +7,11 @@ const trainingProfilesTable = 'training_profiles';
 const maxPullSessionsTable = 'maxpull_sessions';
 const sustainableSessionsTable = 'sustainable_sessions';
 
+// Training session tables
+const trainingBreakdownLocalTable = 'training_breakdown_local';
+const trainingSessionTable = 'training_session';
+const trainingBreakdownTable = 'training_breakdown';
+
 Schema schema = const Schema(([
   Table(userProfilesTable, [
     Column.text('user_id'),
@@ -109,5 +114,64 @@ Schema schema = const Schema(([
   ], indexes: [
     // Index to allow efficient lookup by user_id
     Index('user_id', [IndexedColumn('user_id')])
+  ]),
+
+  // Local-only temporary breakdown data (NOT synced to Supabase)
+  // PowerSync automatically adds 'id' column for local-only tables
+  Table.localOnly(trainingBreakdownLocalTable, [
+    Column.text('session_temp_id'),
+    Column.integer('set_index'),
+    Column.integer('rep_index'),
+    Column.integer('actual_duration_seconds'),
+    Column.real('actual_max_force'),
+    Column.real('actual_avg_force'),
+    Column.integer('time_above_target_seconds'),
+    Column.text('rep_outcome'),
+    Column.text('temporal_blob_data'),
+    Column.text('started_at'),
+    Column.text('completed_at'),
+    Column.text('created_at'),
+  ], indexes: [
+    Index('session_temp', [IndexedColumn('session_temp_id')]),
+  ]),
+
+  // Synced training session summary
+  // PowerSync auto-generates 'id' column - provide UUID on INSERT but don't define in schema
+  Table(trainingSessionTable, [
+    Column.text('user_id'),
+    Column.text('training_profile_snapshot'),
+    Column.integer('completed_sets'),
+    Column.integer('completed_reps'),
+    Column.integer('actual_duration_seconds'),
+    Column.integer('all_reps_completed'),
+    Column.text('started_at'),
+    Column.text('completed_at'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ], indexes: [
+    Index('user', [IndexedColumn('user_id')]),
+    Index('completed', [IndexedColumn('completed_at')]),
+  ]),
+
+  // Synced training breakdown (per-rep data)
+  // PowerSync auto-generates 'id' column - provide UUID on INSERT but don't define in schema
+  Table(trainingBreakdownTable, [
+    Column.text('user_id'),
+    Column.text('session_id'),
+    Column.integer('set_index'),
+    Column.integer('rep_index'),
+    Column.integer('actual_duration_seconds'),
+    Column.real('actual_max_force'),
+    Column.real('actual_avg_force'),
+    Column.integer('time_above_target_seconds'),
+    Column.text('rep_outcome'),
+    Column.text('temporal_blob_data'),
+    Column.text('started_at'),
+    Column.text('completed_at'),
+    Column.text('created_at'),
+  ], indexes: [
+    Index('user', [IndexedColumn('user_id')]),
+    Index('session', [IndexedColumn('session_id')]),
+    Index('set_rep', [IndexedColumn('session_id'), IndexedColumn('set_index'), IndexedColumn('rep_index')]),
   ]),
 ]));

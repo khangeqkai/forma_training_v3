@@ -88,27 +88,27 @@ class TrainingStateManager {
     if (updatedSession != null) {
       // Add to high-frequency data collection with event detection (only when training is active)
       if (currentState.isTrainingActive &&
-          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force')) {
-        
+          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force' || currentState.trainingType == 'structured_training')) {
+
         // ULTRA DEBUG: Track BLE data input rate
         _bleDataTimes.add(DateTime.now());
         while (_bleDataTimes.length > 60) {
           _bleDataTimes.removeAt(0);
         }
-        
+
         final eventsGenerated = _hfDataService.addDataPoint(
-          updatedSession.currentValue, 
+          updatedSession.currentValue,
           currentState.selectedHand,
         );
-        
-        
+
+
         // Log event generation for debugging
         if (eventsGenerated > 0) {
           debugPrint('🎯 [TrainingStateManager] Generated $eventsGenerated events for sample');
         }
-      } else if (!currentState.isTrainingActive && currentState.trainingType == 'max_pull') {
+      } else if (!currentState.isTrainingActive && (currentState.trainingType == 'max_pull' || currentState.trainingType == 'structured_training')) {
         // Debug: Log when we skip data collection due to inactive training
-        debugPrint('🚫 [TrainingStateManager] Skipping HF data collection - training inactive (${updatedSession.currentValue.toStringAsFixed(1)}kg)');
+        debugPrint('🚫 [TrainingStateManager] Skipping HF data collection - training inactive (${updatedSession.currentValue.toStringAsFixed(1)}kg, trainingType: ${currentState.trainingType})');
       }
       
       // Check if gesture events were added to the session

@@ -38,7 +38,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     _focusedDay = today;
     _selectedDay = today;
     WidgetsBinding.instance.addObserver(this);
-    
+
     // Initial battery refresh and load best max pull data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshBatteryIfConnected();

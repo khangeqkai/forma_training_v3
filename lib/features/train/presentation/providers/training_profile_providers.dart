@@ -5,6 +5,7 @@ import '../../data/datasources/training_profile_local_datasource.dart';
 import '../../data/datasources/training_profile_remote_datasource.dart';
 import '../../data/repositories/training_profile_repository_impl.dart';
 import '../../domain/repositories/training_profile_repository.dart';
+import '../../domain/entities/training_profile_entity.dart';
 
 part 'training_profile_providers.g.dart';
 
@@ -36,5 +37,17 @@ TrainingProfileRepository trainingProfileRepository(Ref ref) {
   return TrainingProfileRepositoryImpl(
     localDataSource: localDataSource,
     remoteDataSource: remoteDataSource,
+  );
+}
+
+/// Fetch training profile by ID
+@riverpod
+Future<TrainingProfileEntity?> trainingProfileById(Ref ref, {required String profileId}) async {
+  final repository = ref.watch(trainingProfileRepositoryProvider);
+  final result = await repository.getTrainingProfile(profileId);
+
+  return result.fold(
+    (failure) => null,
+    (profile) => profile,
   );
 }
