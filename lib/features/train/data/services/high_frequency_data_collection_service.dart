@@ -12,6 +12,10 @@ class HighFrequencyDataCollectionService {
   // Data storage
   final List<(double, HandSelection)> _forceData = [];
 
+  // Per-rep data storage (for structured training)
+  final List<(double, HandSelection)> _repData = [];
+  bool _isCollectingForRep = false;
+
   // Session tracking
   DateTime? _sessionStartTime;
   String _trainingMode = '';
@@ -56,18 +60,28 @@ class HighFrequencyDataCollectionService {
       return 0;
     }
 
-    // Log first few data points to verify collection is working
-    if (_forceData.length < 5) {
-      debugPrint('📊 [HFDataService] addDataPoint #${_forceData.length + 1}: force=$force, hand=$hand, trainingMode=$_trainingMode');
-    } else if (_forceData.length == 5) {
-      debugPrint('📊 [HFDataService] Data collection working... (suppressing further logs)');
-    }
-
     final now = DateTime.now();
 
     // Process data point for max_pull and sustainable_force
     if (_trainingMode == 'max_pull' || _trainingMode == 'sustainable_force') {
+      // Log first few data points to verify collection is working
+      if (_forceData.length < 5) {
+        debugPrint('📊 [HFDataService] addDataPoint #${_forceData.length + 1}: force=$force, hand=$hand, trainingMode=$_trainingMode');
+      } else if (_forceData.length == 5) {
+        debugPrint('📊 [HFDataService] Data collection working... (suppressing further logs)');
+      }
       return _processMaxPullDataPoint(force, hand, now);
+    }
+
+    // Process data point for structured_training (per-rep collection)
+    if (_trainingMode == 'structured_training') {
+      // Only log when actively collecting to prevent spam
+      if (_isCollectingForRep && _repData.length < 5) {
+        debugPrint('📊 [HFDataService] addDataPoint #${_repData.length + 1}: force=$force, hand=$hand');
+      } else if (_isCollectingForRep && _repData.length == 5) {
+        debugPrint('📊 [HFDataService] Rep data collection working... (suppressing further logs)');
+      }
+      return _processStructuredTrainingDataPoint(force, hand, now);
     }
 
     debugPrint('❌ [HFDataService] Unknown training mode: $_trainingMode - no data collected!');
@@ -77,7 +91,7 @@ class HighFrequencyDataCollectionService {
   /// Process data point for max pull mode with threshold filtering
   int _processMaxPullDataPoint(double force, HandSelection hand, DateTime timestamp) {
     final isAboveThreshold = force >= _defaultForceThreshold;
-    
+
     if (isAboveThreshold && !_isCurrentlyPulling) {
       // Transitioning from rest to pulling
       _isCurrentlyPulling = true;
@@ -86,7 +100,7 @@ class HighFrequencyDataCollectionService {
       // Transitioning from pulling to rest
       _isCurrentlyPulling = false;
     }
-    
+
     // For RLE+Delta compression, we need to collect ALL data points (including zeros)
     // This allows the compression algorithm to efficiently store rest periods
     if (_isCurrentlyPulling) {
@@ -97,8 +111,101 @@ class HighFrequencyDataCollectionService {
       // Use HandSelection.none for rest periods
       _forceData.add((0.0, HandSelection.none));
     }
-    
+
     return 0; // No events generated for max_pull mode
+  }
+
+  /// Process data point for structured training mode (per-rep collection)
+  int _processStructuredTrainingDataPoint(double force, HandSelection hand, DateTime timestamp) {
+    // Only collect if actively collecting for a rep
+    if (!_isCollectingForRep) {
+      // Don't log when not collecting - prevents log spam
+      return 0;
+    }
+
+    // Collect all data points for the current rep
+    _repData.add((force, hand));
+
+    return 0; // No events generated for structured_training mode
+  }
+
+  /// Start collecting data for a new rep (structured training)
+  void startCollectingForRep() {
+    if (!_isInitialized) {
+      debugPrint('❌ [HFDataService] startCollectingForRep() called but service not initialized!');
+      return;
+    }
+
+    debugPrint('🎬 [HFDataService] Starting per-rep data collection');
+    _repData.clear();
+    _isCollectingForRep = true;
+  }
+
+  /// Stop collecting data for current rep and return compressed blob
+  /// Returns null if no data collected
+  Future<Uint8List?> stopCollectingForRep() async {
+    if (!_isInitialized || !_isCollectingForRep) {
+      debugPrint('❌ [HFDataService] stopCollectingForRep() called but not collecting! isInitialized: $_isInitialized, isCollecting: $_isCollectingForRep');
+      return null;
+    }
+
+    if (_repData.isEmpty) {
+      debugPrint('⚠️ [HFDataService] stopCollectingForRep() - no data collected for this rep');
+      _isCollectingForRep = false;
+      return null;
+    }
+
+    debugPrint('🗜️ [HFDataService] Stopping per-rep collection - dataPoints: ${_repData.length}');
+
+    try {
+      // Compress the rep data using RLE+Delta compression
+      final compressedBlob = await RleDeltaCompressionService.compress(
+        forceData: _repData,
+      );
+
+      _isCollectingForRep = false;
+
+      if (compressedBlob != null) {
+        debugPrint('✅ [HFDataService] Rep data compressed successfully - size: ${compressedBlob.length} bytes');
+      } else {
+        debugPrint('❌ [HFDataService] Compression returned null');
+      }
+
+      return compressedBlob;
+    } catch (e) {
+      debugPrint('❌ [HFDataService] Error compressing rep data: $e');
+      _isCollectingForRep = false;
+      return null;
+    }
+  }
+
+  /// Reset for next rep (clear rep buffer)
+  void resetForNextRep() {
+    debugPrint('🔄 [HFDataService] Resetting for next rep');
+    _repData.clear();
+    _isCollectingForRep = false;
+  }
+
+  /// Calculate max force from rep data
+  double getRepMaxForce() {
+    if (_repData.isEmpty) return 0.0;
+    return _repData.map((e) => e.$1).reduce((a, b) => a > b ? a : b);
+  }
+
+  /// Calculate average force from rep data
+  double getRepAvgForce() {
+    if (_repData.isEmpty) return 0.0;
+    final sum = _repData.fold<double>(0.0, (sum, e) => sum + e.$1);
+    return sum / _repData.length;
+  }
+
+  /// Calculate time above target threshold
+  /// targetForce: the minimum force threshold to be considered "above target"
+  int getTimeAboveTarget(double targetForce) {
+    if (_repData.isEmpty) return 0;
+    final aboveTargetCount = _repData.where((e) => e.$1 >= targetForce).length;
+    // Convert data point count to seconds (60Hz = 60 data points per second)
+    return (aboveTargetCount / 60).round();
   }
 
   /// Get final compressed data using RLE-Delta compression algorithm
@@ -137,6 +244,8 @@ class HighFrequencyDataCollectionService {
   /// Reset the service for a new session
   void reset() {
     _forceData.clear();
+    _repData.clear();
+    _isCollectingForRep = false;
     _sessionStartTime = null;
     _trainingMode = '';
     _isInitialized = false;

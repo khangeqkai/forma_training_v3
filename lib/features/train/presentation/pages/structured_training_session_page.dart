@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
+import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/training_profile_entity.dart';
@@ -26,6 +29,8 @@ import '../utils/training_session_utils.dart';
 import 'training_session_save_page.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../profile/presentation/widgets/glassmorphic_dialog_widget.dart';
+import '../../../../powersync.dart';
+import '../../../../models/schema.dart';
 
 /// Structured training session page for training profiles with repetition matrix
 class StructuredTrainingSessionPage extends ConsumerStatefulWidget {
@@ -52,16 +57,25 @@ class _StructuredTrainingSessionPageState
   Timer? _backgroundTimer;
   bool _isInGracePeriod = false;
   bool _hasReachedThreshold = false; // Tracks if force reached 2kg threshold
+  bool _holdTimerStarted = false; // Prevents multiple hold timer starts for same rep
+  bool _isProcessingRepComplete = false; // Prevents duplicate rep complete calls
   DateTime? _backgroundTimestamp;
   int? _pausedRestTime; // Store remaining rest time when backgrounded
   int? _pausedRepIndex; // Store which rep we were on when paused
   bool _isResuming = false; // Block training logic during resume
   bool _deviceDisconnectedDuringRest = false; // Track if device disconnected during rest
 
+  // Session data collection
+  late String _sessionTempId; // Temporary ID for grouping reps before save
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+
+    // Generate temporary session ID for grouping reps
+    _sessionTempId = const Uuid().v4();
+    debugPrint('🆔 [StructuredTraining] Session temp ID: $_sessionTempId');
 
     // Training is already initialized from training_page
     // Just start the session
@@ -126,28 +140,54 @@ class _StructuredTrainingSessionPageState
     }
 
     // Handle DOWN state - progress when user drops below 2kg
-    if (sessionState.isShowingDown && currentValue < 2.0) {
+    if (sessionState.isShowingDown && currentValue < 2.0 && !_isProcessingRepComplete) {
       debugPrint('📉 [DOWN] User dropped below 2kg (${currentValue.toStringAsFixed(1)}kg) - progressing');
       _handleRepComplete(isFailed: sessionState.isFailedDown);
       return;
     }
 
-    // Handle entering target zone during PULL state - reset flag and start hold timer
+    // Start HF data collection as soon as user passes 2kg threshold
+    if (currentValue >= 2.0 && !_holdTimerStarted && !sessionState.isInHoldPhase && !sessionState.isShowingDown) {
+      // Set flag immediately to prevent re-triggering
+      _holdTimerStarted = true;
+
+      // Start data collection immediately at 2kg
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      final currentRep = sessionState.currentRepetition;
+
+      if (currentRep != null && currentRep.type != RepetitionType.rest) {
+        // Set hand selection
+        if (currentRep.type == RepetitionType.left) {
+          trainingController.setSelectedHand(HandSelection.left);
+          debugPrint('👈 [StructuredTraining] Set hand to LEFT for rep ${sessionState.currentRepIndex}');
+        } else if (currentRep.type == RepetitionType.right) {
+          trainingController.setSelectedHand(HandSelection.right);
+          debugPrint('👉 [StructuredTraining] Set hand to RIGHT for rep ${sessionState.currentRepIndex}');
+        }
+
+        // Start HF data collection at 2kg (before entering target zone)
+        trainingController.startRepDataCollection();
+        debugPrint('🎬 [StructuredTraining] Started HF data collection at 2kg for rep ${sessionState.currentRepIndex}');
+      }
+    }
+
+    // Check if in target zone to start hold timer
     final isInTargetZone = _isCurrentValueInTargetZone();
     if (currentValue >= 2.0 &&
         isInTargetZone &&
-        sessionState.shouldShowInitialPull) {
+        sessionState.shouldShowInitialPull &&
+        !sessionState.isInHoldPhase) {
       ref
           .read(trainingSessionControllerProvider(widget.profile.id).notifier)
           .resetInitialPullFlag();
-      _startHoldTimer();
+      _startHoldTimerOnly();
     }
     // Start hold timer when entering target zone (normal case)
     else if (currentValue >= 2.0 &&
         isInTargetZone &&
         !sessionState.isInHoldPhase &&
         !sessionState.isShowingDown) {
-      _startHoldTimer();
+      _startHoldTimerOnly();
     }
 
     // Handle grace period during hold
@@ -201,12 +241,15 @@ class _StructuredTrainingSessionPageState
     return isInZone;
   }
 
-  void _startHoldTimer() {
+  void _startHoldTimerOnly() {
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
     final currentRep = sessionState.currentRepetition;
 
     if (currentRep == null) return;
+
+    // Don't start if already in hold phase
+    if (sessionState.isInHoldPhase) return;
 
     final duration = currentRep.durationSeconds;
 
@@ -303,9 +346,126 @@ class _StructuredTrainingSessionPageState
     }
   }
 
-  void _handleRepComplete({required bool isFailed}) {
-    debugPrint('✅ [RepComplete] User dropped below 2kg - ${isFailed ? "FAILED" : "SUCCESS"} - progressing to next rep');
+  Future<void> _handleRepComplete({required bool isFailed}) async {
+    // Prevent duplicate calls
+    if (_isProcessingRepComplete) {
+      debugPrint('⚠️ [RepComplete] Already processing - ignoring duplicate call');
+      return;
+    }
+    _isProcessingRepComplete = true;
 
+    debugPrint('✅ [RepComplete] User dropped below 2kg - ${isFailed ? "FAILED" : "SUCCESS"}');
+
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    final currentRep = sessionState.currentRepetition;
+
+    // ✅ CRITICAL: Skip if rest rep (no database record)
+    if (currentRep == null || currentRep.type == RepetitionType.rest) {
+      debugPrint('⏭️ [StructuredTraining] Rest rep - no breakdown record');
+      ref.read(trainingSessionControllerProvider(widget.profile.id).notifier)
+         .hideDownState();
+      _moveToNextRep();
+      _isProcessingRepComplete = false;
+      return;
+    }
+
+    // ✅ CRITICAL: Calculate set/rep indices BEFORE incrementing currentRepIndex
+    final (setIndex, repIndex) = _calculateSetAndRepIndices(
+      sessionState.currentRepIndex,
+      widget.profile,
+    );
+
+    // Convert to 1-based indexing for database (user-friendly)
+    final setIndexDB = setIndex + 1;
+    final repIndexDB = repIndex + 1;
+
+    debugPrint('✅ [RepComplete] Saving breakdown: set=$setIndexDB, rep=$repIndexDB, outcome=${isFailed ? "failed" : "success"}');
+
+    // ✅ CRITICAL: Stop HF data collection and get metrics BEFORE getting compressed blob
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+
+    // Calculate force metrics from HF data BEFORE stopping collection (which clears the buffer)
+    final maxForce = trainingController.getRepMaxForce();
+    final avgForce = trainingController.getRepAvgForce();
+
+    // Calculate target force for time above target
+    // Get max pull statistics if needed for percentage-based modes
+    MaxPullStatistics? maxPullStats;
+    if (widget.profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
+        widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
+      final maxPullStatsAsync = ref.read(maxPullStatisticsByDeviceProvider(widget.profile.deviceId));
+
+      maxPullStats = maxPullStatsAsync.when(
+        data: (stats) => stats,
+        loading: () => MaxPullDataService.getDefaultStatistics(),
+        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+      );
+    }
+
+    // Calculate actual target force in kg (handles percentage modes correctly)
+    final targetForceKg = _targetService.calculateTargetPower(
+      repetition: currentRep,
+      targetPowerMode: widget.profile.targetPowerMode,
+      maxPullStats: maxPullStats,
+      currentHandType: currentRep.type,
+    ) ?? 0.0;
+
+    final timeAboveTarget = trainingController.getTimeAboveTarget(targetForceKg);
+
+    debugPrint('📊 [RepComplete] Metrics: max=$maxForce kg, avg=$avgForce kg, timeAboveTarget=$timeAboveTarget s (target=$targetForceKg kg)');
+
+    // Now get compressed blob (this will clear the buffer)
+    final compressedBytes = await trainingController.stopRepDataCollection();
+
+    if (compressedBytes == null) {
+      debugPrint('❌ [RepComplete] No HF data collected - skipping save');
+      ref.read(trainingSessionControllerProvider(widget.profile.id).notifier)
+         .hideDownState();
+      _moveToNextRep();
+      _isProcessingRepComplete = false;
+      return;
+    }
+
+    // ✅ CRITICAL: Convert to Base64 string for TEXT column
+    final base64Blob = base64Encode(compressedBytes);
+
+    // Calculate rep duration from actual timestamps
+    final repDuration = DateTime.now().difference(sessionState.repStartTime!).inSeconds;
+
+    // ✅ Save to training_breakdown_local
+    try {
+      final breakdownId = const Uuid().v4(); // Generate UUID for id column
+      await db.execute('''
+        INSERT INTO $trainingBreakdownLocalTable
+        (id, session_temp_id, set_index, rep_index, actual_duration_seconds,
+         actual_max_force, actual_avg_force, time_above_target_seconds,
+         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''', [
+        breakdownId,
+        _sessionTempId,
+        setIndexDB,
+        repIndexDB,
+        repDuration,
+        maxForce,
+        avgForce,
+        timeAboveTarget,
+        isFailed ? 'failed_low_force' : 'success',
+        base64Blob,
+        sessionState.repStartTime!.toIso8601String(),
+        DateTime.now().toIso8601String(),
+        DateTime.now().toIso8601String(),
+      ]);
+
+      debugPrint('✅ [RepComplete] Breakdown saved successfully to local table');
+    } catch (e) {
+      debugPrint('❌ [RepComplete] Failed to save breakdown: $e');
+    }
+
+    // ✅ Reset HF service for next rep
+    trainingController.resetForNextRep();
+
+    // Hide DOWN state
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
         .hideDownState();
@@ -317,13 +477,18 @@ class _StructuredTrainingSessionPageState
       }
     });
 
+    // NOW progress to next rep (increments currentRepIndex)
     _moveToNextRep();
+
+    // Reset processing flag
+    _isProcessingRepComplete = false;
   }
 
   void _moveToNextRep() {
-    // Reset threshold flag for next rep
+    // Reset threshold and hold timer flags for next rep
     setState(() {
       _hasReachedThreshold = false;
+      _holdTimerStarted = false;
     });
 
     ref
@@ -350,15 +515,21 @@ class _StructuredTrainingSessionPageState
         ref.read(trainingSessionControllerProvider(widget.profile.id));
     final currentRep = sessionState.currentRepetition;
 
-    if (currentRep == null) return;
+    if (currentRep == null) {
+      debugPrint('❌ [RestPhase] currentRep is null - cannot start rest');
+      return;
+    }
 
     final duration = currentRep.durationSeconds;
+    debugPrint('💤 [RestPhase] Starting rest phase - duration: ${duration}s, repIndex: ${sessionState.currentRepIndex}');
 
     if (duration == 0) {
+      debugPrint('⏭️ [RestPhase] Duration is 0 - skipping rest');
       _moveToNextRep();
       return;
     }
 
+    debugPrint('💤 [RestPhase] Calling startRestPhase on controller');
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
         .startRestPhase(duration);
@@ -447,30 +618,45 @@ class _StructuredTrainingSessionPageState
         ref.read(trainingSessionControllerProvider(widget.profile.id));
 
     if (sessionState.isInRestPhase) {
-      // Skip rest
+      // Skip rest - just move to next rep (no record needed)
       ref
           .read(trainingSessionControllerProvider(widget.profile.id).notifier)
           .stopRestPhase();
       _moveToNextRep();
     } else {
-      // Skip active rep
-      ref
-          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-          .hideDownState();
-      _moveToNextRep();
+      // ✅ CORRECT: Check if rep started before saving
+      if (sessionState.repStartTime != null) {
+        // Rep started - save as failed (same as grace period timeout)
+        debugPrint('⏭️ [Skip] Rep started - saving as failed');
+        _handleRepComplete(isFailed: true);
+      } else {
+        // Rep never started - just move to next rep (no record)
+        debugPrint('⏭️ [Skip] Rep never started - no record');
+        ref
+            .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+            .hideDownState();
+        _moveToNextRep();
+      }
     }
   }
 
-  void _handleTrainingComplete() {
+  Future<void> _handleTrainingComplete() async {
     if (!mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            TrainingSessionSavePage(profileId: widget.profile.id),
-      ),
-    );
+    // Stop training mode before navigating to save page
+    await _stopTrainingMode();
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TrainingSessionSavePage(
+            profileId: widget.profile.id,
+            sessionTempId: _sessionTempId,
+          ),
+        ),
+      );
+    }
   }
 
   void _handleAppGoingToBackground() {
@@ -596,10 +782,21 @@ class _StructuredTrainingSessionPageState
             context,
             [
               OutlinedButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.of(context).pop(); // Close dialog
-                  _stopTrainingMode();
-                  Navigator.of(context).pop(); // Exit training session
+                  await _stopTrainingMode();
+                  if (context.mounted) {
+                    // Navigate to save page where user can choose to save or discard
+                    await Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TrainingSessionSavePage(
+                          profileId: widget.profile.id,
+                          sessionTempId: _sessionTempId,
+                        ),
+                      ),
+                    );
+                  }
                 },
                 style: OutlinedButton.styleFrom(
                   padding: EdgeInsets.symmetric(
@@ -676,6 +873,7 @@ class _StructuredTrainingSessionPageState
     setState(() {
       _isInGracePeriod = false;
       _hasReachedThreshold = false; // CRITICAL: Prevent grace period trigger when BLE reconnects at 0kg
+      _holdTimerStarted = false;
     });
 
     // Save current state
@@ -706,6 +904,7 @@ class _StructuredTrainingSessionPageState
     setState(() {
       _hasReachedThreshold = false;
       _isInGracePeriod = false;
+      _holdTimerStarted = false;
     });
 
     // Only reset session state if NOT in rest phase AND we haven't progressed due to rest completion
@@ -802,7 +1001,7 @@ class _StructuredTrainingSessionPageState
     debugPrint('✅ [StructuredTraining] Training resumed successfully');
   }
 
-  void _handleSessionTimeout() {
+  void _handleSessionTimeout() async {
     debugPrint('⏱️ [StructuredTraining] Session timed out after 10 minutes');
 
     _backgroundTimer?.cancel();
@@ -810,9 +1009,9 @@ class _StructuredTrainingSessionPageState
     _pausedRestTime = null;
 
     // Stop training mode
-    _stopTrainingMode();
+    await _stopTrainingMode();
 
-    // Show timeout dialog and navigate back
+    // Show timeout dialog and navigate to save page
     if (mounted) {
       showDialog(
         context: context,
@@ -825,21 +1024,30 @@ class _StructuredTrainingSessionPageState
             isError: true,
           ),
           title: 'Session Timed Out',
-          message: 'Your training session was paused for more than 10 minutes and has been ended.',
+          message: 'Your training session was paused for more than 10 minutes. You can still save your progress.',
           actions: [
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.of(context).pop(); // Close dialog
-                  Navigator.of(context).pop(); // Return to previous screen
+                  // Navigate to save page
+                  await Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => TrainingSessionSavePage(
+                        profileId: widget.profile.id,
+                        sessionTempId: _sessionTempId,
+                      ),
+                    ),
+                  );
                 },
                 style: FilledButton.styleFrom(
                   padding: EdgeInsets.symmetric(
                     vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                   ),
                 ),
-                child: const Text('OK'),
+                child: const Text('Continue'),
               ),
             ),
           ],
@@ -849,6 +1057,12 @@ class _StructuredTrainingSessionPageState
   }
 
   Future<void> _stopTrainingMode() async {
+    // Don't try to use ref if widget is disposed
+    if (!mounted) {
+      debugPrint('⚠️ [StructuredTraining] Widget disposed - skipping training mode stop');
+      return;
+    }
+
     try {
       await ref.read(trainingModeControllerProvider.notifier).stopTrainingMode();
       debugPrint('🛑 [StructuredTraining] Training mode stopped');
@@ -858,11 +1072,20 @@ class _StructuredTrainingSessionPageState
   }
 
   Future<void> _handleBackPress() async {
-    // Stop training mode before exiting
+    // Stop training mode before navigating to save page
     await _stopTrainingMode();
 
     if (mounted) {
-      Navigator.of(context).pop();
+      // Navigate to save page where user can choose to save or discard
+      await Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TrainingSessionSavePage(
+            profileId: widget.profile.id,
+            sessionTempId: _sessionTempId,
+          ),
+        ),
+      );
     }
   }
 
@@ -894,6 +1117,31 @@ class _StructuredTrainingSessionPageState
     // Stop training mode when disposing
     _stopTrainingMode();
     super.dispose();
+  }
+
+  /// Helper: Map flat currentRepIndex to (set_index, rep_index)
+  /// Returns (set_index, work_rep_index) where work_rep_index only counts non-rest reps
+  (int, int) _calculateSetAndRepIndices(int flatIndex, TrainingProfileEntity profile) {
+    int remaining = flatIndex;
+
+    for (var setIdx = 0; setIdx < profile.sets.length; setIdx++) {
+      final set = profile.sets[setIdx];
+      if (remaining < set.repetitions.length) {
+        // Found the set - now calculate work rep index (excluding rest reps)
+        // Count work reps BEFORE this position in the same set
+        int workRepIndex = 0;
+        for (int i = 0; i < remaining; i++) {
+          if (set.repetitions[i].type != RepetitionType.rest) {
+            workRepIndex++;
+          }
+        }
+
+        return (setIdx, workRepIndex);  // Return set index and work-rep-only index
+      }
+      remaining -= set.repetitions.length;
+    }
+
+    throw StateError('Invalid rep index: $flatIndex exceeds total reps');
   }
 
   @override
