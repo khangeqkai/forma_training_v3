@@ -7,7 +7,7 @@ part of 'session_rating_chart_controller.dart';
 // **************************************************************************
 
 String _$sessionRatingChartControllerHash() =>
-    r'c703b94c28dfb27af3337133cad331fde8440bb3';
+    r'3d66daec2af6cb4ad4ef680c18646c135fc1052d';
 
 /// See also [SessionRatingChartController].
 @ProviderFor(SessionRatingChartController)

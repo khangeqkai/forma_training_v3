@@ -7,7 +7,7 @@ part of 'device_usage_chart_controller.dart';
 // **************************************************************************
 
 String _$deviceUsageChartControllerHash() =>
-    r'741e8fb1882a0930a23e409c5f2599326442111f';
+    r'3e94d11cdc9cac4529c59e868cb861d6b93f7fef';
 
 /// See also [DeviceUsageChartController].
 @ProviderFor(DeviceUsageChartController)

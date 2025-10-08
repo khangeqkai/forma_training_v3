@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/datasources/device_usage_chart_remote_datasource.dart';
 import '../../data/repositories/device_usage_chart_repository_impl.dart';
 import '../../domain/repositories/device_usage_chart_repository.dart';
@@ -9,7 +10,7 @@ part 'device_usage_chart_providers.g.dart';
 /// Provides device usage chart remote data source
 @riverpod
 DeviceUsageChartRemoteDataSource deviceUsageChartRemoteDataSource(
-  DeviceUsageChartRemoteDataSourceRef ref,
+  Ref ref,
 ) {
   return DeviceUsageChartRemoteDataSourceImpl();
 }
@@ -17,7 +18,7 @@ DeviceUsageChartRemoteDataSource deviceUsageChartRemoteDataSource(
 /// Provides device usage chart repository
 @riverpod
 DeviceUsageChartRepository deviceUsageChartRepository(
-  DeviceUsageChartRepositoryRef ref,
+  Ref ref,
 ) {
   final remoteDataSource = ref.watch(deviceUsageChartRemoteDataSourceProvider);
   return DeviceUsageChartRepositoryImpl(remoteDataSource);
@@ -26,7 +27,7 @@ DeviceUsageChartRepository deviceUsageChartRepository(
 /// Provides get device usage distribution use case
 @riverpod
 GetDeviceUsageDistributionUseCase getDeviceUsageDistributionUseCase(
-  GetDeviceUsageDistributionUseCaseRef ref,
+  Ref ref,
 ) {
   final repository = ref.watch(deviceUsageChartRepositoryProvider);
   return GetDeviceUsageDistributionUseCase(repository);

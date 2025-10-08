@@ -97,7 +97,7 @@ class _TrainingSessionSavePageState
                         color: Theme.of(context)
                             .colorScheme
                             .primary
-                            .withOpacity(0.7),
+                            .withValues(alpha: 0.7),
                       ),
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 32.0)),
@@ -139,10 +139,10 @@ class _TrainingSessionSavePageState
             ResponsiveUtils.responsiveSpacing(context, 24.0),
           ),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withOpacity(0.2),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
               width: 2,
             ),
           ),
@@ -197,7 +197,7 @@ class _TrainingSessionSavePageState
         Text(
           label,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
               ),
         ),
         Row(

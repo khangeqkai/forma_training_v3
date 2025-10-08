@@ -7,7 +7,7 @@ part of 'device_usage_chart_providers.dart';
 // **************************************************************************
 
 String _$deviceUsageChartRemoteDataSourceHash() =>
-    r'daa67020020a025b5c5c092700f212d9af6275f8';
+    r'9e27f804075ab07d876d1da81a8d04b8a1151c09';
 
 /// Provides device usage chart remote data source
 ///
@@ -29,7 +29,7 @@ final deviceUsageChartRemoteDataSourceProvider =
 typedef DeviceUsageChartRemoteDataSourceRef
     = AutoDisposeProviderRef<DeviceUsageChartRemoteDataSource>;
 String _$deviceUsageChartRepositoryHash() =>
-    r'34af6f1163708443267929340d869eb39e9e3cbd';
+    r'ec3a12be99608fcd619963bd1e7821ef6ec8ea44';
 
 /// Provides device usage chart repository
 ///
@@ -51,7 +51,7 @@ final deviceUsageChartRepositoryProvider =
 typedef DeviceUsageChartRepositoryRef
     = AutoDisposeProviderRef<DeviceUsageChartRepository>;
 String _$getDeviceUsageDistributionUseCaseHash() =>
-    r'dd562e6ea78cde4c1c8a8463b08ac47a0deaa3fa';
+    r'939f4eaf50ed61223f9cf26f409ba52fc3a10a89';
 
 /// Provides get device usage distribution use case
 ///
