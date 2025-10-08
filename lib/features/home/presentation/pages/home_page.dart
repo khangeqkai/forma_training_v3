@@ -532,37 +532,6 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     );
   }
 
-  Widget _buildSevenDayEffortSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      child: SevenDayEffortChartWidget(
-        selectedDate: _selectedDay,
-      ),
-    );
-  }
-
-  Widget _buildBestMaxPullSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      child: BestMaxPullWidgetsRow(
-        selectedDate: _selectedDay,
-      ),
-    );
-  }
-
-  Widget _buildMaxPullChartSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      child: const MaxPullChartWidget(),
-    );
-  }
-
   void _handleCalendarError() {
     if (mounted) {
       setState(() {

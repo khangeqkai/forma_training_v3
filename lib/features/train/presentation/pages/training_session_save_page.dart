@@ -210,7 +210,7 @@ class _TrainingSessionSavePageState
                   ),
             ),
             if (isComplete) ...[
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Icon(
                 Icons.check_circle,
                 color: Theme.of(context).colorScheme.primary,
