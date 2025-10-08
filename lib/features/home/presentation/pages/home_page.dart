@@ -68,7 +68,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
   }
 
   void _loadBestMaxPullData() {
-    print('[HomePage] Loading best max pull data');
+    debugPrint('[HomePage] Loading best max pull data');
     // Load all-time best stats (no date filter)
     ref.read(bestMaxPullControllerProvider.notifier).loadBestStats(upToDate: null);
   }

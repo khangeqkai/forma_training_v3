@@ -80,7 +80,7 @@ class SessionRatingChartController extends _$SessionRatingChartController {
         error: null,
         chartData: chartData,
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       state = state.copyWith(
         isLoading: false,
         hasError: true,

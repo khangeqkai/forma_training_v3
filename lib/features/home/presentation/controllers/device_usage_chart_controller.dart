@@ -80,7 +80,7 @@ class DeviceUsageChartController extends _$DeviceUsageChartController {
         error: null,
         chartData: chartData,
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       state = state.copyWith(
         isLoading: false,
         hasError: true,

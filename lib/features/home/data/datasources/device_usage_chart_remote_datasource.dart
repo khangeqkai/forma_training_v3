@@ -78,7 +78,7 @@ class DeviceUsageChartRemoteDataSourceImpl
         endDate: endDate,
         dateRange: dateRange,
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       throw Exception('Failed to get device usage distribution: $e');
     }
   }

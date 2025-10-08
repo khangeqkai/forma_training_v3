@@ -69,7 +69,7 @@ class SessionRatingChartRemoteDataSourceImpl
         'Database error: ${e.message}',
         'session_rating_distribution_failed',
       );
-    } catch (e, stackTrace) {
+    } catch (e) {
       throw NetworkFailure(
         'Failed to get session rating distribution: $e',
         'session_rating_distribution_failed',
