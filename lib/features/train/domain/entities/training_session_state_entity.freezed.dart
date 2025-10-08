@@ -28,7 +28,10 @@ mixin _$TrainingSessionStateEntity {
   bool get shouldShowInitialPull => throw _privateConstructorUsedError;
   int get remainingHoldTime => throw _privateConstructorUsedError;
   int get remainingRestTime => throw _privateConstructorUsedError;
-  DateTime? get repStartTime => throw _privateConstructorUsedError;
+  DateTime? get sessionStartTime =>
+      throw _privateConstructorUsedError; // Set once when session starts (never resets)
+  DateTime? get repStartTime =>
+      throw _privateConstructorUsedError; // Reset per-rep
   bool get skipRepTriggered => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingSessionStateEntity
@@ -58,6 +61,7 @@ abstract class $TrainingSessionStateEntityCopyWith<$Res> {
       bool shouldShowInitialPull,
       int remainingHoldTime,
       int remainingRestTime,
+      DateTime? sessionStartTime,
       DateTime? repStartTime,
       bool skipRepTriggered});
 }
@@ -90,6 +94,7 @@ class _$TrainingSessionStateEntityCopyWithImpl<$Res,
     Object? shouldShowInitialPull = null,
     Object? remainingHoldTime = null,
     Object? remainingRestTime = null,
+    Object? sessionStartTime = freezed,
     Object? repStartTime = freezed,
     Object? skipRepTriggered = null,
   }) {
@@ -142,6 +147,10 @@ class _$TrainingSessionStateEntityCopyWithImpl<$Res,
           ? _value.remainingRestTime
           : remainingRestTime // ignore: cast_nullable_to_non_nullable
               as int,
+      sessionStartTime: freezed == sessionStartTime
+          ? _value.sessionStartTime
+          : sessionStartTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       repStartTime: freezed == repStartTime
           ? _value.repStartTime
           : repStartTime // ignore: cast_nullable_to_non_nullable
@@ -176,6 +185,7 @@ abstract class _$$TrainingSessionStateEntityImplCopyWith<$Res>
       bool shouldShowInitialPull,
       int remainingHoldTime,
       int remainingRestTime,
+      DateTime? sessionStartTime,
       DateTime? repStartTime,
       bool skipRepTriggered});
 }
@@ -207,6 +217,7 @@ class __$$TrainingSessionStateEntityImplCopyWithImpl<$Res>
     Object? shouldShowInitialPull = null,
     Object? remainingHoldTime = null,
     Object? remainingRestTime = null,
+    Object? sessionStartTime = freezed,
     Object? repStartTime = freezed,
     Object? skipRepTriggered = null,
   }) {
@@ -259,6 +270,10 @@ class __$$TrainingSessionStateEntityImplCopyWithImpl<$Res>
           ? _value.remainingRestTime
           : remainingRestTime // ignore: cast_nullable_to_non_nullable
               as int,
+      sessionStartTime: freezed == sessionStartTime
+          ? _value.sessionStartTime
+          : sessionStartTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       repStartTime: freezed == repStartTime
           ? _value.repStartTime
           : repStartTime // ignore: cast_nullable_to_non_nullable
@@ -287,6 +302,7 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
       this.shouldShowInitialPull = false,
       this.remainingHoldTime = 0,
       this.remainingRestTime = 0,
+      this.sessionStartTime,
       this.repStartTime,
       this.skipRepTriggered = false})
       : _repetitions = repetitions,
@@ -333,14 +349,18 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
   @JsonKey()
   final int remainingRestTime;
   @override
+  final DateTime? sessionStartTime;
+// Set once when session starts (never resets)
+  @override
   final DateTime? repStartTime;
+// Reset per-rep
   @override
   @JsonKey()
   final bool skipRepTriggered;
 
   @override
   String toString() {
-    return 'TrainingSessionStateEntity(profileId: $profileId, repetitions: $repetitions, currentRepIndex: $currentRepIndex, isActive: $isActive, isCompleted: $isCompleted, isInHoldPhase: $isInHoldPhase, isShowingDown: $isShowingDown, isFailedDown: $isFailedDown, isInRestPhase: $isInRestPhase, shouldShowInitialPull: $shouldShowInitialPull, remainingHoldTime: $remainingHoldTime, remainingRestTime: $remainingRestTime, repStartTime: $repStartTime, skipRepTriggered: $skipRepTriggered)';
+    return 'TrainingSessionStateEntity(profileId: $profileId, repetitions: $repetitions, currentRepIndex: $currentRepIndex, isActive: $isActive, isCompleted: $isCompleted, isInHoldPhase: $isInHoldPhase, isShowingDown: $isShowingDown, isFailedDown: $isFailedDown, isInRestPhase: $isInRestPhase, shouldShowInitialPull: $shouldShowInitialPull, remainingHoldTime: $remainingHoldTime, remainingRestTime: $remainingRestTime, sessionStartTime: $sessionStartTime, repStartTime: $repStartTime, skipRepTriggered: $skipRepTriggered)';
   }
 
   @override
@@ -372,6 +392,8 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
                 other.remainingHoldTime == remainingHoldTime) &&
             (identical(other.remainingRestTime, remainingRestTime) ||
                 other.remainingRestTime == remainingRestTime) &&
+            (identical(other.sessionStartTime, sessionStartTime) ||
+                other.sessionStartTime == sessionStartTime) &&
             (identical(other.repStartTime, repStartTime) ||
                 other.repStartTime == repStartTime) &&
             (identical(other.skipRepTriggered, skipRepTriggered) ||
@@ -393,6 +415,7 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
       shouldShowInitialPull,
       remainingHoldTime,
       remainingRestTime,
+      sessionStartTime,
       repStartTime,
       skipRepTriggered);
 
@@ -420,6 +443,7 @@ abstract class _TrainingSessionStateEntity extends TrainingSessionStateEntity {
       final bool shouldShowInitialPull,
       final int remainingHoldTime,
       final int remainingRestTime,
+      final DateTime? sessionStartTime,
       final DateTime? repStartTime,
       final bool skipRepTriggered}) = _$TrainingSessionStateEntityImpl;
   const _TrainingSessionStateEntity._() : super._();
@@ -449,7 +473,9 @@ abstract class _TrainingSessionStateEntity extends TrainingSessionStateEntity {
   @override
   int get remainingRestTime;
   @override
-  DateTime? get repStartTime;
+  DateTime? get sessionStartTime; // Set once when session starts (never resets)
+  @override
+  DateTime? get repStartTime; // Reset per-rep
   @override
   bool get skipRepTriggered;
 

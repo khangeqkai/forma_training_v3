@@ -20,7 +20,8 @@ class TrainingSessionStateEntity with _$TrainingSessionStateEntity {
     @Default(false) bool shouldShowInitialPull,
     @Default(0) int remainingHoldTime,
     @Default(0) int remainingRestTime,
-    DateTime? repStartTime,
+    DateTime? sessionStartTime,  // Set once when session starts (never resets)
+    DateTime? repStartTime,       // Reset per-rep
     @Default(false) bool skipRepTriggered,
   }) = _TrainingSessionStateEntity;
 

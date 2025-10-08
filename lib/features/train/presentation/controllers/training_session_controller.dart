@@ -26,10 +26,12 @@ class TrainingSessionController extends _$TrainingSessionController {
 
   /// Start training session
   void startTraining() {
+    final now = DateTime.now();
     state = state.copyWith(
       isActive: true,
       currentRepIndex: 0,
-      repStartTime: DateTime.now(),
+      sessionStartTime: now,  // Set once for entire session
+      repStartTime: now,       // Also set for first rep
       shouldShowInitialPull: true,
     );
   }
@@ -102,10 +104,11 @@ class TrainingSessionController extends _$TrainingSessionController {
         isActive: false,
       );
     } else {
-      // Move to next rep
+      // Move to next rep (sessionStartTime preserved, repStartTime reset)
       state = state.copyWith(
         currentRepIndex: nextIndex,
-        repStartTime: DateTime.now(),
+        repStartTime: DateTime.now(),  // Reset for new rep
+        // sessionStartTime NOT included - preserves original value
         shouldShowInitialPull: true,
         isInHoldPhase: false,
         isShowingDown: false,
@@ -135,7 +138,8 @@ class TrainingSessionController extends _$TrainingSessionController {
   /// Reset to start of current rep (used when resuming from background during non-rest phase)
   void resetToStartOfCurrentRep() {
     state = state.copyWith(
-      repStartTime: DateTime.now(),
+      repStartTime: DateTime.now(),  // Reset rep timer
+      // sessionStartTime NOT included - preserves original session start
       shouldShowInitialPull: true,
       isInHoldPhase: false,
       isShowingDown: false,
@@ -149,7 +153,8 @@ class TrainingSessionController extends _$TrainingSessionController {
     if (repIndex >= 0 && repIndex < state.repetitions.length) {
       state = state.copyWith(
         currentRepIndex: repIndex,
-        repStartTime: DateTime.now(),
+        repStartTime: DateTime.now(),  // Reset rep timer
+        // sessionStartTime NOT included - preserves original session start
         shouldShowInitialPull: true,
         isInHoldPhase: false,
         isShowingDown: false,
