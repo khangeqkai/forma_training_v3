@@ -71,6 +71,12 @@ class TrainingAnimationService {
       if (isInTargetZone() && !_isAnimationPaused && !_isInGracePeriod) {
         _elapsedTimeInZone++;
         onTimerTick(_elapsedTimeInZone);
+
+        // Check if duration reached - call completion callback
+        if (_elapsedTimeInZone >= duration) {
+          timer.cancel();
+          onTimerComplete();
+        }
       }
     });
   }

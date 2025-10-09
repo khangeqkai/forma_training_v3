@@ -336,8 +336,9 @@ class _StructuredTrainingSessionPageState
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
 
     if (currentValue < 2.0) {
-      // User already released - skip to next rep
-      _moveToNextRep();
+      // User already released - save as failed then move to next rep
+      debugPrint('⚠️ [FailedRep] User already released - saving as failed');
+      _handleRepComplete(isFailed: true);
     } else {
       // Still pulling - show failed DOWN state
       ref
@@ -896,36 +897,20 @@ class _StructuredTrainingSessionPageState
     if (!mounted) return;
 
     // FIRST: Clear the paused UI state immediately to show clean screen during countdown
-    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    ref.read(trainingSessionControllerProvider(widget.profile.id));
 
     debugPrint('🧹 [StructuredTraining] Clearing paused state before countdown');
 
-    // Reset widget state flags
+    // Reset widget state flags and BLOCK training logic during countdown
     setState(() {
       _hasReachedThreshold = false;
       _isInGracePeriod = false;
       _holdTimerStarted = false;
+      _isResuming = true; // Block training logic until countdown completes
     });
 
-    // Only reset session state if NOT in rest phase AND we haven't progressed due to rest completion
-    if (!sessionState.isInRestPhase) {
-      // Check if we progressed during background (e.g., rest completed)
-      final progressedDuringBackground = _pausedRepIndex != null &&
-                                         sessionState.currentRepIndex != _pausedRepIndex;
-
-      if (progressedDuringBackground) {
-        debugPrint('✅ [StructuredTraining] Rep progressed during background ($_pausedRepIndex -> ${sessionState.currentRepIndex}) - keeping new rep state');
-        // Don't reset - we're already on the next rep with correct state
-      } else {
-        // Normal case - reset current rep to clean PULL state
-        debugPrint('🔄 [StructuredTraining] Resetting current rep to PULL state');
-        ref
-            .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-            .resetToStartOfCurrentRep();
-      }
-    } else {
-      debugPrint('⏸️ [StructuredTraining] In rest phase - keeping rest state');
-    }
+    // DON'T reset repStartTime here - it will be reset AFTER countdown completes
+    // This ensures duration only counts actual pull time, not countdown time
 
     // BEFORE countdown: Start BLE communication for better responsiveness
     _startBLECommunication(deviceId);
@@ -997,6 +982,31 @@ class _StructuredTrainingSessionPageState
     }
 
     _pausedRepIndex = null;
+
+    // CRITICAL: Clear all stale data (rolling average, buffers) for fresh start
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+    trainingController.clearStaleData();
+
+    // CRITICAL: Reset rep start time NOW (after countdown) so duration only counts actual pull time
+    if (!sessionState.isInRestPhase) {
+      debugPrint('🔄 [Resume] Resetting rep start time for accurate duration');
+      ref
+          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+          .resetToStartOfCurrentRep();
+    }
+
+    // CRITICAL: Set hand selection immediately after countdown so user knows which hand to use
+    final currentRep = sessionState.currentRepetition;
+    if (currentRep != null && currentRep.type != RepetitionType.rest) {
+      if (currentRep.type == RepetitionType.left) {
+        trainingController.setSelectedHand(HandSelection.left);
+        debugPrint('👈 [Resume] Set hand to LEFT for rep ${sessionState.currentRepIndex}');
+      } else if (currentRep.type == RepetitionType.right) {
+        trainingController.setSelectedHand(HandSelection.right);
+        debugPrint('👉 [Resume] Set hand to RIGHT for rep ${sessionState.currentRepIndex}');
+      }
+    }
+
     _isResuming = false;
     debugPrint('✅ [StructuredTraining] Training resumed successfully');
   }
@@ -1114,8 +1124,8 @@ class _StructuredTrainingSessionPageState
     _backgroundTimer?.cancel();
     _animationService.dispose();
 
-    // Stop training mode when disposing
-    _stopTrainingMode();
+    // Don't stop training mode in dispose - it causes "ref after dispose" error
+    // Training mode is already stopped by navigation handlers (_handleBackPress, _handleTrainingComplete)
     super.dispose();
   }
 
@@ -1161,9 +1171,11 @@ class _StructuredTrainingSessionPageState
             final currentValue = trainingState.currentSession?.currentValue;
 
             // Check if threshold reached and update state (2kg threshold)
+            // Block during resume to prevent premature threshold detection
             if (currentValue != null &&
                 currentValue >= 2.0 &&
-                !_hasReachedThreshold) {
+                !_hasReachedThreshold &&
+                !_isResuming) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   setState(() {

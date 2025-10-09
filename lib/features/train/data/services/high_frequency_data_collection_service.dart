@@ -184,6 +184,7 @@ class HighFrequencyDataCollectionService {
     debugPrint('🔄 [HFDataService] Resetting for next rep');
     _repData.clear();
     _isCollectingForRep = false;
+    _isPaused = false; // Clear pause flag for fresh rep attempt
   }
 
   /// Calculate max force from rep data

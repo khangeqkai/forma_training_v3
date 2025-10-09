@@ -258,6 +258,12 @@ class TrainingModeController extends _$TrainingModeController {
     _hfDataService.resetForNextRep();
   }
 
+  /// Clear all stale data (rolling average, buffers) for fresh start after resume
+  void clearStaleData() {
+    debugPrint('🧹 [TrainingModeController] Clearing all stale data (rolling average, buffers)');
+    _dataHandler.clearDataBuffer(); // Clears rolling average + data buffer
+  }
+
   /// Get max force from current rep data
   double getRepMaxForce() {
     return _hfDataService.getRepMaxForce();

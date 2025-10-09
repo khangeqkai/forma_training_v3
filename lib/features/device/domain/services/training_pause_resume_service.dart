@@ -141,6 +141,10 @@ class TrainingPauseResumeService {
       // Pause HF data service
       _hfDataService.pauseAt(currentIndex);
 
+      // CRITICAL: Stop per-rep collection and discard partial data
+      // When backgrounding mid-rep, we want to discard the incomplete attempt
+      _hfDataService.resetForNextRep();
+
       // Update state to paused
       final updatedState = state.copyWith(
         isBackgroundPaused: true,
@@ -196,10 +200,8 @@ class TrainingPauseResumeService {
       await _bleManager.sendStartCommand();
       debugPrint('🔄 [TrainingPauseResumeService] BLE data stream restored');
 
-      // CRITICAL FIX: Reset HF service for fresh data collection
-      // User will restart the same rep from PULL state (rep resets in structured_training_session_page.dart:725)
-      // We need clean data, not mixed with previous partial attempt
-      _hfDataService.reset();
+      // NOTE: resetForNextRep() is called during PAUSE (line 147), not here
+      // The page will call startRepDataCollection() when user pulls above 2kg
 
       // Update state to active
       final updatedState = state.copyWith(
