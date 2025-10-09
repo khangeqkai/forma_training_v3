@@ -231,12 +231,14 @@ class _TrainingSessionSavePageState
       [widget.sessionTempId],
     );
 
-    final completedReps = records.length;
+    // Count only successfully completed reps (rep_outcome = 'success')
+    final successfulReps = records.where((record) => record['rep_outcome'] == 'success').toList();
+    final completedReps = successfulReps.length;
     final totalWorkReps = profile.workRepCount;
     final totalSets = profile.setCount;
 
-    // Calculate completed sets (only fully completed sets)
-    final completedSets = _calculateCompletedSets(profile, completedReps);
+    // Calculate completed sets (only sets where ALL work reps were successful)
+    final completedSets = _calculateCompletedSets(profile, records);
 
     // Calculate actual duration from breakdown timestamps
     String duration = '0s';
@@ -255,7 +257,7 @@ class _TrainingSessionSavePageState
       }
     }
 
-    // Check if all reps completed
+    // Check if all reps completed successfully
     final allRepsCompleted = completedReps >= totalWorkReps;
 
     return {
@@ -268,7 +270,7 @@ class _TrainingSessionSavePageState
     };
   }
 
-  int _calculateCompletedSets(TrainingProfileEntity profile, int completedReps) {
+  int _calculateCompletedSets(TrainingProfileEntity profile, List<Map<String, Object?>> records) {
     int completedSets = 0;
     int repCounter = 0;
 
@@ -276,17 +278,33 @@ class _TrainingSessionSavePageState
       // Count only work reps in this set
       final workRepsInSet =
           set.repetitions.where((r) => r.type != RepetitionType.rest).length;
-      int setEndIndex = repCounter + workRepsInSet;
 
-      if (completedReps >= setEndIndex) {
-        // User completed all work reps in this set
+      // Check if all work reps in this set were successful
+      bool allRepsSuccessful = true;
+      for (int i = 0; i < workRepsInSet; i++) {
+        final recordIndex = repCounter + i;
+        if (recordIndex >= records.length) {
+          // Missing record - set not completed
+          allRepsSuccessful = false;
+          break;
+        }
+
+        final outcome = records[recordIndex]['rep_outcome'] as String?;
+        if (outcome != 'success') {
+          // Failed rep - set not completed
+          allRepsSuccessful = false;
+          break;
+        }
+      }
+
+      if (allRepsSuccessful) {
         completedSets++;
       } else {
-        // User stopped mid-set
+        // Set not fully successful - stop counting
         break;
       }
 
-      repCounter = setEndIndex;
+      repCounter += workRepsInSet;
     }
 
     return completedSets;
