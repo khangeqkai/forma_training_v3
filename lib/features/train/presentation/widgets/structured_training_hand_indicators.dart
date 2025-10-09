@@ -6,15 +6,21 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/opacity.dart';
 import '../../../../core/theme/gradients.dart';
 import '../../domain/entities/repetition_entity.dart';
+import '../../domain/services/structured_training_target_service.dart';
+import '../../domain/services/max_pull_statistics_service.dart';
+import '../../domain/services/max_pull_data_service.dart';
 import '../controllers/training_session_controller.dart';
+import '../providers/max_pull_data_provider.dart';
 
 /// Hand indicators for structured training showing current hand and progress
 class StructuredTrainingHandIndicators extends ConsumerWidget {
   final String profileId;
+  final dynamic trainingProfile; // TrainingProfileEntity
 
   const StructuredTrainingHandIndicators({
     super.key,
     required this.profileId,
+    required this.trainingProfile,
   });
 
   @override
@@ -39,7 +45,8 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
               left: 0,
               right: 0,
               child: StructuredTrainingHandSelectionWidget(
-                  profileId: profileId),
+                  profileId: profileId,
+                  trainingProfile: trainingProfile),
             );
           },
         ),
@@ -145,10 +152,12 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
 
 class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
   final String profileId;
+  final dynamic trainingProfile; // TrainingProfileEntity
 
   const StructuredTrainingHandSelectionWidget({
     super.key,
     required this.profileId,
+    required this.trainingProfile,
   });
 
   @override
@@ -171,6 +180,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
               _buildHandContainer(
                 context: context,
                 ref: ref,
+                sessionState: sessionState,
                 containerWidth: containerWidth,
                 containerHeight: containerHeight,
                 hand: RepetitionType.left,
@@ -181,6 +191,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
               _buildHandContainer(
                 context: context,
                 ref: ref,
+                sessionState: sessionState,
                 containerWidth: containerWidth,
                 containerHeight: containerHeight,
                 hand: RepetitionType.right,
@@ -198,6 +209,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
   Widget _buildHandContainer({
     required BuildContext context,
     required WidgetRef ref,
+    required dynamic sessionState,
     required double containerWidth,
     required double containerHeight,
     required RepetitionType hand,
@@ -205,7 +217,6 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
     required Alignment alignment,
     required EdgeInsets padding,
   }) {
-    final sessionState = ref.watch(trainingSessionControllerProvider(profileId));
 
     // During rest, highlight the NEXT hand (look ahead to next rep)
     bool isSelected;
@@ -222,10 +233,75 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
       isSelected = sessionState.currentHandType == hand;
     }
 
-    // Get hand-specific progress text
-    final progressText = hand == RepetitionType.left
-        ? sessionState.leftHandProgressText
-        : sessionState.rightHandProgressText;
+    // Calculate enhanced display information for the active hand only
+    String? setInfo;
+    String? repInfo;
+    String? targetInfo;
+
+    if (isSelected && sessionState.currentHandType != RepetitionType.rest) {
+      // Calculate set and rep indices
+      final int currentRepIndex = sessionState.currentRepIndex;
+      int flatIndex = 0;
+      int setIndex = 0;
+      int repInSetIndex = 0;
+      int totalRepsInSet = 0;
+
+      for (var setIdx = 0; setIdx < trainingProfile.sets.length; setIdx++) {
+        final set = trainingProfile.sets[setIdx];
+        if (flatIndex + set.repetitions.length > currentRepIndex) {
+          // Found the set
+          setIndex = setIdx;
+          repInSetIndex = currentRepIndex - flatIndex;
+
+          // Count work reps of matching hand type in this set
+          final workRepsInSet = set.repetitions.where((r) => r.type == hand).toList();
+          totalRepsInSet = workRepsInSet.length;
+
+          // Count how many work reps of this hand we've done so far in THIS set
+          int completedInSet = 0;
+          for (int i = 0; i <= repInSetIndex && i < set.repetitions.length; i++) {
+            if (set.repetitions[i].type == hand) {
+              completedInSet++;
+            }
+          }
+
+          setInfo = 'Set ${setIndex + 1}';
+          repInfo = 'Rep $completedInSet/$totalRepsInSet';
+
+          // Calculate actual target power in kg using the service
+          final currentRep = sessionState.currentRepetition;
+          if (currentRep != null && currentRep.targetLoad != null) {
+            // Get max pull stats if needed for percentage modes
+            MaxPullStatistics? maxPullStats;
+            if (trainingProfile.targetPowerMode == TargetPowerMode.percentMaxPull ||
+                trainingProfile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
+              final maxPullStatsAsync = ref.watch(maxPullStatisticsByDeviceProvider(trainingProfile.deviceId));
+              maxPullStats = maxPullStatsAsync.when(
+                data: (stats) => stats,
+                loading: () => MaxPullDataService.getDefaultStatistics(),
+                error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+              );
+            }
+
+            // Calculate actual target in kg
+            final targetService = StructuredTrainingTargetService();
+            final targetKg = targetService.calculateTargetPower(
+              repetition: currentRep,
+              targetPowerMode: trainingProfile.targetPowerMode,
+              maxPullStats: maxPullStats,
+              currentHandType: hand,
+            );
+
+            if (targetKg != null) {
+              targetInfo = '${targetKg.toStringAsFixed(0)}kg';
+            }
+          }
+
+          break;
+        }
+        flatIndex += (set.repetitions.length as int);
+      }
+    }
 
     return GestureDetector(
       onTap: () {
@@ -293,28 +369,78 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
                               const TextStyle(),
                           child: Text(label),
                         ),
-                        SizedBox(
-                            height: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.xs)),
-                        AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onInverseSurface
-                                        .withValues(alpha: 0.8),
-                                    fontSize: 12 *
-                                        ResponsiveUtils.responsiveFontScale(
-                                            context),
-                                    fontWeight: FontWeight.w500,
-                                  ) ??
-                              const TextStyle(),
-                          child: Text(progressText),
-                        ),
+                        if (setInfo != null) ...[
+                          SizedBox(
+                              height: ResponsiveUtils.responsiveSpacing(
+                                  context, AppSpacing.xs)),
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                            style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onInverseSurface
+                                          .withValues(alpha: 0.9),
+                                      fontSize: 11 *
+                                          ResponsiveUtils.responsiveFontScale(
+                                              context),
+                                      fontWeight: FontWeight.w600,
+                                    ) ??
+                                const TextStyle(),
+                            child: Text(setInfo),
+                          ),
+                        ],
+                        if (repInfo != null) ...[
+                          SizedBox(
+                              height: ResponsiveUtils.responsiveSpacing(
+                                  context, 2.0)),
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                            style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onInverseSurface
+                                          .withValues(alpha: 0.8),
+                                      fontSize: 10 *
+                                          ResponsiveUtils.responsiveFontScale(
+                                              context),
+                                      fontWeight: FontWeight.w500,
+                                    ) ??
+                                const TextStyle(),
+                            child: Text(repInfo),
+                          ),
+                        ],
+                        if (targetInfo != null) ...[
+                          SizedBox(
+                              height: ResponsiveUtils.responsiveSpacing(
+                                  context, 2.0)),
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                            style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onInverseSurface
+                                          .withValues(alpha: 0.7),
+                                      fontSize: 10 *
+                                          ResponsiveUtils.responsiveFontScale(
+                                              context),
+                                      fontWeight: FontWeight.w400,
+                                    ) ??
+                                const TextStyle(),
+                            child: Text('Target: $targetInfo'),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -348,27 +474,6 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
                                 ) ??
                             const TextStyle(),
                         child: Text(label),
-                      ),
-                      SizedBox(
-                          height: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.xs)),
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onInverseSurface
-                                      .withValues(alpha: AppOpacity.disabled),
-                                  fontSize: 12 *
-                                      ResponsiveUtils.responsiveFontScale(context),
-                                  fontWeight: FontWeight.w500,
-                                ) ??
-                            const TextStyle(),
-                        child: Text(progressText),
                       ),
                     ],
                   ),

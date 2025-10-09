@@ -1277,6 +1277,7 @@ class _StructuredTrainingSessionPageState
         // Hand indicators always visible
         StructuredTrainingHandIndicators(
           profileId: widget.profile.id,
+          trainingProfile: widget.profile,
         ),
       ],
     );
