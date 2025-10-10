@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'dart:convert';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../../powersync.dart';
 import '../../../../models/schema.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../training_devices/domain/entities/training_device_entity.dart';
+import '../../../training_devices/presentation/controllers/training_device_controller.dart';
+import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
+import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
+import '../../domain/entities/session_rating_entity.dart';
+import '../../domain/services/climbing_grade_session_service.dart';
+import '../../domain/services/training_snapshot_service.dart';
 import '../providers/training_profile_providers.dart';
+import '../services/max_pull_save_modal_handler.dart';
+import '../services/max_pull_metrics_adjustment_service.dart';
+import '../widgets/structured_training_save_form_fields.dart';
 
 /// Page shown after completing a training session
-/// Allows user to save or discard the session data
+/// Allows user to save or discard the session data with full metadata
 class TrainingSessionSavePage extends ConsumerStatefulWidget {
   final String profileId;
   final String sessionTempId;
@@ -30,6 +40,121 @@ class TrainingSessionSavePage extends ConsumerStatefulWidget {
 
 class _TrainingSessionSavePageState
     extends ConsumerState<TrainingSessionSavePage> {
+  SessionRating? _selectedRating;
+  TrainingDeviceEntity? _selectedDevice;
+  late TextEditingController _notesController;
+  late FocusNode _notesFocusNode;
+  late MaxPullSaveModalHandler _modalHandler;
+  late MaxPullMetricsAdjustmentService _metricsService;
+  double? _currentWeight;
+
+  // Climbing grade state
+  String? _currentBoulderingScale;
+  String? _currentBoulderingGrade;
+  String? _currentSportClimbingScale;
+  String? _currentSportClimbingGrade;
+  Map<ClimbingType, Map<String, List<String>>> _gradeData = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _notesController = TextEditingController();
+    _notesFocusNode = FocusNode();
+    _modalHandler = MaxPullSaveModalHandler();
+    _metricsService = MaxPullMetricsAdjustmentService(ref);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUserDevices();
+      _loadUserClimbingMetrics();
+      _loadClimbingGradeData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    _notesFocusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadUserDevices() async {
+    final user = ref.read(currentUserProvider);
+    if (user != null) {
+      await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
+
+      // Wait for devices to load
+      await Future.delayed(const Duration(milliseconds: 100));
+      final deviceState = ref.read(trainingDeviceControllerProvider);
+
+      if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
+        // Get the training profile to find its associated device
+        final profileAsync = ref.read(trainingProfileByIdProvider(profileId: widget.profileId));
+        await profileAsync.when(
+          data: (profile) async {
+            if (profile?.deviceId != null) {
+              // Auto-select the device associated with the training profile
+              final targetDevice = deviceState.devices.firstWhere(
+                (device) => device.id == profile!.deviceId,
+                orElse: () => deviceState.devices.first,
+              );
+              setState(() {
+                _selectedDevice = targetDevice;
+              });
+            } else {
+              // No device in profile, select first available
+              setState(() {
+                _selectedDevice = deviceState.devices.first;
+              });
+            }
+          },
+          loading: () {},
+          error: (_, __) {},
+        );
+      }
+    }
+  }
+
+  Future<void> _loadUserClimbingMetrics() async {
+    final user = ref.read(currentUserProvider);
+    if (user != null) {
+      try {
+        await ref.read(climbingMetricsControllerProvider.notifier).getClimbingMetrics(user.id);
+
+        // Wait a moment for state to update, then read again
+        await Future.delayed(const Duration(milliseconds: 100));
+        final metricsState = ref.read(climbingMetricsControllerProvider);
+
+        if (metricsState.metrics != null) {
+          final metrics = metricsState.metrics!;
+          setState(() {
+            _currentWeight = metrics.weightKg;
+            _currentBoulderingScale = metrics.boulderingScale;
+            _currentBoulderingGrade = metrics.boulderingGrade;
+            _currentSportClimbingScale = metrics.sportClimbingScale;
+            _currentSportClimbingGrade = metrics.sportClimbingGrade;
+          });
+        } else {
+          // Set a default weight if no metrics exist
+          setState(() {
+            _currentWeight = 70.0; // Default 70kg
+          });
+        }
+      } catch (e) {
+        // Set a default weight on error
+        setState(() {
+          _currentWeight = 70.0; // Default 70kg
+        });
+      }
+    }
+  }
+
+  Future<void> _loadClimbingGradeData() async {
+    final service = ref.read(climbingGradeSessionServiceProvider);
+    final result = await service.loadClimbingGradeData();
+    setState(() {
+      _gradeData = result;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(
@@ -39,6 +164,7 @@ class _TrainingSessionSavePageState
       canPop: true,
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: false,
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -70,46 +196,84 @@ class _TrainingSessionSavePageState
   Widget _buildContent(BuildContext context, TrainingProfileEntity profile) {
     return Stack(
       children: [
-        // Main content
+        // Main content with SafeArea containing the title
         SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, 24.0),
-              vertical: ResponsiveUtils.responsiveSpacing(context, 24.0),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Title
-                Text(
-                  'Training Complete',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+          child: Column(
+            children: [
+              // Fixed title at top
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 8.0)),
-
-                // Subtitle
-                Text(
-                  'Review your session and save your progress',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.7),
-                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                    _buildSavePageTitle(context),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                  ],
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 32.0)),
+              ),
+              // Scrollable form content
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(
+                    bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                    ),
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final metricsState = ref.watch(climbingMetricsControllerProvider);
 
-                // Session Summary Card
-                _buildSummaryCard(context, profile),
-              ],
-            ),
+                        // Update local state when metrics become available
+                        // Check weight instead of scales since defaults may be set first
+                        if (metricsState.metrics != null && _currentWeight == null) {
+                          final metrics = metricsState.metrics!;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            setState(() {
+                              _currentWeight = metrics.weightKg;
+                              _currentBoulderingScale = metrics.boulderingScale;
+                              _currentBoulderingGrade = metrics.boulderingGrade;
+                              _currentSportClimbingScale = metrics.sportClimbingScale;
+                              _currentSportClimbingGrade = metrics.sportClimbingGrade;
+                            });
+                          });
+                        }
+
+                        return StructuredTrainingSaveFormFields(
+                          selectedRating: _selectedRating,
+                          selectedDevice: _selectedDevice,
+                          notesController: _notesController,
+                          notesFocusNode: _notesFocusNode,
+                          currentWeight: _currentWeight,
+                          currentBoulderingScale: _currentBoulderingScale,
+                          currentBoulderingGrade: _currentBoulderingGrade,
+                          currentSportClimbingScale: _currentSportClimbingScale,
+                          currentSportClimbingGrade: _currentSportClimbingGrade,
+                          gradeData: _gradeData,
+                          onRatingTap: () => _showSessionRatingPicker(context),
+                          onDeviceTap: () => _showDevicePicker(context),
+                          onNotesChanged: () => setState(() {}),
+                          onWeightDecrease: () => _adjustWeight(-1),
+                          onWeightIncrease: () => _adjustWeight(1),
+                          onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
+                          onBoulderingIncrease: () => _adjustBoulderingGrade(1),
+                          onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
+                          onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+                          onEnsureDefaultGrades: _ensureDefaultGrades,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-
-        // Bottom buttons
+        // Bottom buttons positioned outside SafeArea
         UnifiedBottomBar.saveOrDiscard(
           onSave: () => _handleSave(profile),
           onDiscard: _handleDiscard,
@@ -118,213 +282,103 @@ class _TrainingSessionSavePageState
     );
   }
 
-  Widget _buildSummaryCard(BuildContext context, TrainingProfileEntity profile) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: _getSessionSummary(profile),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final summary = snapshot.data!;
-        final completedReps = summary['completedReps'] as int;
-        final totalWorkReps = summary['totalWorkReps'] as int;
-        final completedSets = summary['completedSets'] as int;
-        final totalSets = summary['totalSets'] as int;
-        final duration = summary['duration'] as String;
-        final allRepsCompleted = summary['allRepsCompleted'] as bool;
-
-        return Container(
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, 24.0),
-          ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-              width: 2,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Profile name
-              Text(
-                profile.name,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 24.0)),
-
-              // Stats
-              _buildStatRow(
-                context,
-                'Reps Completed',
-                '$completedReps / $totalWorkReps',
-                allRepsCompleted,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16.0)),
-
-              _buildStatRow(
-                context,
-                'Sets Completed',
-                '$completedSets / $totalSets',
-                completedSets == totalSets,
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16.0)),
-
-              _buildStatRow(
-                context,
-                'Duration',
-                duration,
-                true,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildStatRow(
-      BuildContext context, String label, String value, bool isComplete) {
+  Widget _buildSavePageTitle(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-              ),
+        Icon(
+          Icons.save_outlined,
+          color: Theme.of(context).colorScheme.onInverseSurface,
+          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.titleOverlay),
         ),
-        Row(
-          children: [
-            Text(
-              value,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            if (isComplete) ...[
-              const SizedBox(width: 8),
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-                size: 20,
-              ),
-            ],
-          ],
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+        Text(
+          'Training Save',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: Theme.of(context).colorScheme.onInverseSurface,
+            fontWeight: FontWeight.bold,
+            fontSize: (ResponsiveUtils.isSmallMobile(context)
+                ? AppFontSizes.titleOverlaySmall
+                : AppFontSizes.titleOverlayStandard) *
+                ResponsiveUtils.responsiveFontScale(context),
+            height: AppLineHeights.normal,
+          ),
         ),
       ],
     );
   }
 
-  Future<Map<String, dynamic>> _getSessionSummary(
-      TrainingProfileEntity profile) async {
-    // Query breakdown records to count completed reps
-    final records = await db.getAll(
-      'SELECT * FROM $trainingBreakdownLocalTable WHERE session_temp_id = ? ORDER BY started_at ASC',
-      [widget.sessionTempId],
-    );
-
-    // Count only successfully completed reps (rep_outcome = 'success')
-    final successfulReps = records.where((record) => record['rep_outcome'] == 'success').toList();
-    final completedReps = successfulReps.length;
-    final totalWorkReps = profile.workRepCount;
-    final totalSets = profile.setCount;
-
-    // Calculate completed sets (only sets where ALL work reps were successful)
-    final completedSets = _calculateCompletedSets(profile, records);
-
-    // Calculate actual duration from breakdown timestamps
-    String duration = '0s';
-    if (records.isNotEmpty) {
-      final firstRepStart = DateTime.parse(records.first['started_at'] as String);
-      final lastRepEnd = DateTime.parse(records.last['completed_at'] as String);
-      final durationSeconds = lastRepEnd.difference(firstRepStart).inSeconds;
-
-      // Format duration as "Xm Ys" or "Xs"
-      if (durationSeconds >= 60) {
-        final minutes = durationSeconds ~/ 60;
-        final seconds = durationSeconds % 60;
-        duration = '${minutes}m ${seconds}s';
-      } else {
-        duration = '${durationSeconds}s';
-      }
-    }
-
-    // Check if all reps completed successfully
-    final allRepsCompleted = completedReps >= totalWorkReps;
-
-    return {
-      'completedReps': completedReps,
-      'totalWorkReps': totalWorkReps,
-      'completedSets': completedSets,
-      'totalSets': totalSets,
-      'duration': duration,
-      'allRepsCompleted': allRepsCompleted,
-    };
-  }
-
-  int _calculateCompletedSets(TrainingProfileEntity profile, List<Map<String, Object?>> records) {
-    int completedSets = 0;
-    int repCounter = 0;
-
-    for (var set in profile.sets) {
-      // Count only work reps in this set
-      final workRepsInSet =
-          set.repetitions.where((r) => r.type != RepetitionType.rest).length;
-
-      // Check if all work reps in this set were successful
-      bool allRepsSuccessful = true;
-      for (int i = 0; i < workRepsInSet; i++) {
-        final recordIndex = repCounter + i;
-        if (recordIndex >= records.length) {
-          // Missing record - set not completed
-          allRepsSuccessful = false;
-          break;
-        }
-
-        final outcome = records[recordIndex]['rep_outcome'] as String?;
-        if (outcome != 'success') {
-          // Failed rep - set not completed
-          allRepsSuccessful = false;
-          break;
-        }
-      }
-
-      if (allRepsSuccessful) {
-        completedSets++;
-      } else {
-        // Set not fully successful - stop counting
-        break;
-      }
-
-      repCounter += workRepsInSet;
-    }
-
-    return completedSets;
-  }
-
   Future<void> _handleSave(TrainingProfileEntity profile) async {
+    // Show rating dialog first if no rating selected
+    if (_selectedRating == null) {
+      _showSessionRatingPicker(context);
+      return;
+    }
+
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
+    // Save climbing metrics if they exist and user has made changes
+    final metricsState = ref.read(climbingMetricsControllerProvider);
+    if (metricsState.metrics != null &&
+        (_metricsService.hasMetricsChanged(
+          currentMetrics: metricsState.metrics!,
+          weight: _currentWeight,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+        ))) {
+      try {
+        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
+          currentMetrics: metricsState.metrics!,
+          weight: _currentWeight,
+          boulderingScale: _currentBoulderingScale,
+          boulderingGrade: _currentBoulderingGrade,
+          sportClimbingScale: _currentSportClimbingScale,
+          sportClimbingGrade: _currentSportClimbingGrade,
+        );
+      } catch (e) {
+        // Handle error silently - metrics will be saved individually anyway
+      }
+    }
+
     try {
       debugPrint('💾 [SavePage] Starting save transaction...');
 
-      // Get session summary
-      final summary = await _getSessionSummary(profile);
-      final completedReps = summary['completedReps'] as int;
-      final completedSets = summary['completedSets'] as int;
-      final allRepsCompleted = summary['allRepsCompleted'] as bool;
-
-      // Query local records to get session timestamps
+      // Query local records to get session data
       final localRecords = await db.getAll(
         'SELECT * FROM $trainingBreakdownLocalTable WHERE session_temp_id = ? ORDER BY started_at ASC',
         [widget.sessionTempId],
       );
+
+      // Calculate session summary
+      final successfulReps = localRecords.where((record) => record['rep_outcome'] == 'success').toList();
+      final completedReps = successfulReps.length;
+      final totalWorkReps = profile.workRepCount;
+
+      // Calculate completed sets (only sets where ALL work reps were successful)
+      int completedSets = 0;
+      int repCounter = 0;
+      for (var set in profile.sets) {
+        final workRepsInSet = set.repetitions.where((r) => r.type != RepetitionType.rest).length;
+        bool allRepsSuccessful = true;
+        for (int i = 0; i < workRepsInSet; i++) {
+          final recordIndex = repCounter + i;
+          if (recordIndex >= localRecords.length || localRecords[recordIndex]['rep_outcome'] != 'success') {
+            allRepsSuccessful = false;
+            break;
+          }
+        }
+        if (allRepsSuccessful) {
+          completedSets++;
+        } else {
+          break;
+        }
+        repCounter += workRepsInSet;
+      }
+
+      final allRepsCompleted = completedReps >= totalWorkReps;
 
       // Calculate actual session duration from first rep start to last rep end
       int sessionDuration = 0;
@@ -338,28 +392,51 @@ class _TrainingSessionSavePageState
       }
 
       final sessionId = const Uuid().v4();
-      final userId = ref.read(currentUserProvider)?.id ?? '';
+      final userId = user.id;
 
       debugPrint('📊 [SavePage] Session summary: completedSets=$completedSets, completedReps=$completedReps, allRepsCompleted=$allRepsCompleted, duration=${sessionDuration}s');
 
-      // Insert training_session record (PowerSync requires id for synced tables)
+      // Build compact array-based snapshots using TrainingSnapshotService
+      String? deviceSnapshotJson;
+      if (_selectedDevice != null) {
+        deviceSnapshotJson = TrainingSnapshotService.createDeviceSnapshot(_selectedDevice!);
+      }
+
+      // Build compact climbing metrics snapshot (array format)
+      String? climbingMetricsSnapshotJson = TrainingSnapshotService.createClimbingMetricsSnapshot(
+        weightKg: _currentWeight,
+        boulderingScale: _currentBoulderingScale,
+        boulderingGrade: _currentBoulderingGrade,
+        sportClimbingScale: _currentSportClimbingScale,
+        sportClimbingGrade: _currentSportClimbingGrade,
+      );
+
+      // Build compact training profile snapshot (abbreviated keys)
+      final trainingProfileSnapshotJson = TrainingSnapshotService.createTrainingProfileSnapshot(profile);
+
+      // Insert training_session record with all metadata
       await db.execute(
         '''
         INSERT INTO $trainingSessionTable
         (id, user_id, training_profile_snapshot,
+         session_rating, device_snapshot, notes, climbing_metrics_snapshot,
          completed_sets, completed_reps, actual_duration_seconds, all_reps_completed,
          started_at, completed_at, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''',
         [
           sessionId,
           userId,
-          jsonEncode(profile.toJson()),
+          trainingProfileSnapshotJson,
+          _selectedRating?.value,
+          deviceSnapshotJson,
+          _notesController.text.isNotEmpty ? _notesController.text : null,
+          climbingMetricsSnapshotJson,
           completedSets,
           completedReps,
           sessionDuration,
           allRepsCompleted ? 1 : 0,
-          DateTime.now().toIso8601String(), // TODO: Use actual session start time
+          DateTime.now().toIso8601String(),
           DateTime.now().toIso8601String(),
           DateTime.now().toIso8601String(),
           DateTime.now().toIso8601String(),
@@ -371,7 +448,7 @@ class _TrainingSessionSavePageState
       debugPrint(
           '📋 [SavePage] Copying ${localRecords.length} breakdown records to synced table');
 
-      // Insert each record with proper UUID and user_id (PowerSync requires id for synced tables)
+      // Insert each record with proper UUID and user_id
       for (final record in localRecords) {
         await db.execute(
           '''
@@ -410,14 +487,14 @@ class _TrainingSessionSavePageState
 
       debugPrint('🧹 [SavePage] Local breakdown records cleared');
 
-
       debugPrint(
           '✅ [SavePage] Session saved successfully! PowerSync will auto-upload.');
 
       if (mounted) {
         // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Training session saved!')),
+        SnackBarService.showSuccess(
+          context,
+          'Training session saved!',
         );
 
         // Navigate back to home/training list
@@ -427,8 +504,9 @@ class _TrainingSessionSavePageState
       debugPrint('❌ [SavePage] Failed to save session: $e');
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save session: $e')),
+        SnackBarService.showError(
+          context,
+          'Failed to save session: $e',
         );
       }
     }
@@ -461,7 +539,7 @@ class _TrainingSessionSavePageState
 
     if (confirmed != true || !mounted) return;
 
-    try{
+    try {
       debugPrint('🗑️ [SavePage] Discarding session...');
 
       // Delete all local data
@@ -470,12 +548,12 @@ class _TrainingSessionSavePageState
         [widget.sessionTempId],
       );
 
-
       debugPrint('✅ [SavePage] Session discarded successfully');
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Training session discarded')),
+        SnackBarService.showInfo(
+          context,
+          'Training session discarded',
         );
 
         // Navigate back to home/training list
@@ -485,10 +563,93 @@ class _TrainingSessionSavePageState
       debugPrint('❌ [SavePage] Failed to discard session: $e');
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to discard session: $e')),
+        SnackBarService.showError(
+          context,
+          'Failed to discard session: $e',
         );
       }
     }
+  }
+
+  void _showSessionRatingPicker(BuildContext context) async {
+    await _modalHandler.showSessionRatingPicker(
+      context: context,
+      notesFocusNode: _notesFocusNode,
+      currentRating: _selectedRating,
+      onRatingChanged: (rating) {
+        setState(() {
+          _selectedRating = rating;
+        });
+      },
+    );
+  }
+
+  void _showDevicePicker(BuildContext context) async {
+    await _modalHandler.showDevicePicker(
+      context: context,
+      ref: ref,
+      notesFocusNode: _notesFocusNode,
+      currentDevice: _selectedDevice,
+      onDeviceChanged: (device) {
+        setState(() {
+          _selectedDevice = device;
+        });
+      },
+    );
+  }
+
+  void _adjustWeight(int delta) async {
+    final newWeight = await _metricsService.adjustWeight(
+      currentWeight: _currentWeight,
+      delta: delta,
+    );
+    setState(() {
+      _currentWeight = newWeight;
+    });
+  }
+
+  void _adjustBoulderingGrade(int delta) {
+    final newGrade = _metricsService.adjustBoulderingGrade(
+      gradeData: _gradeData,
+      currentScale: _currentBoulderingScale,
+      currentGrade: _currentBoulderingGrade,
+      delta: delta,
+    );
+    if (newGrade != null) {
+      setState(() {
+        _currentBoulderingGrade = newGrade;
+      });
+    }
+  }
+
+  void _adjustSportClimbingGrade(int delta) {
+    final newGrade = _metricsService.adjustSportClimbingGrade(
+      gradeData: _gradeData,
+      currentScale: _currentSportClimbingScale,
+      currentGrade: _currentSportClimbingGrade,
+      delta: delta,
+    );
+    if (newGrade != null) {
+      setState(() {
+        _currentSportClimbingGrade = newGrade;
+      });
+    }
+  }
+
+  void _ensureDefaultGrades() {
+    final defaults = _metricsService.ensureDefaultGrades(
+      gradeData: _gradeData,
+      currentBoulderingScale: _currentBoulderingScale,
+      currentBoulderingGrade: _currentBoulderingGrade,
+      currentSportClimbingScale: _currentSportClimbingScale,
+      currentSportClimbingGrade: _currentSportClimbingGrade,
+    );
+
+    setState(() {
+      _currentBoulderingScale = defaults.boulderingScale;
+      _currentBoulderingGrade = defaults.boulderingGrade;
+      _currentSportClimbingScale = defaults.sportClimbingScale;
+      _currentSportClimbingGrade = defaults.sportClimbingGrade;
+    });
   }
 }

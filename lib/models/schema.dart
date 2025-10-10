@@ -139,7 +139,11 @@ Schema schema = const Schema(([
   // PowerSync auto-generates 'id' column - provide UUID on INSERT but don't define in schema
   Table(trainingSessionTable, [
     Column.text('user_id'),
-    Column.text('training_profile_snapshot'),
+    Column.text('training_profile_snapshot'),  // Compact JSON: {n, d, m, s}
+    Column.text('session_rating'),
+    Column.text('device_snapshot'),  // Array: [device_id, name, size_mm, color_hex]
+    Column.text('notes'),
+    Column.text('climbing_metrics_snapshot'),  // Array: [weight_kg, bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade]
     Column.integer('completed_sets'),
     Column.integer('completed_reps'),
     Column.integer('actual_duration_seconds'),
