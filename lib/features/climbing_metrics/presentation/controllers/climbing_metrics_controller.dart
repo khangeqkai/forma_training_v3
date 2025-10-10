@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/unit_conversion_service.dart';
@@ -17,7 +18,7 @@ class ClimbingMetricsState with _$ClimbingMetricsState {
   }) = _ClimbingMetricsState;
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 class ClimbingMetricsController extends _$ClimbingMetricsController {
   @override
   ClimbingMetricsState build() {

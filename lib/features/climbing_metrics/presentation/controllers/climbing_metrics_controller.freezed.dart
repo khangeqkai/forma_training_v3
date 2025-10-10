@@ -139,7 +139,9 @@ class __$$ClimbingMetricsStateImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ClimbingMetricsStateImpl implements _ClimbingMetricsState {
+class _$ClimbingMetricsStateImpl
+    with DiagnosticableTreeMixin
+    implements _ClimbingMetricsState {
   const _$ClimbingMetricsStateImpl(
       {this.isLoading = false, this.metrics, this.error});
 
@@ -152,8 +154,18 @@ class _$ClimbingMetricsStateImpl implements _ClimbingMetricsState {
   final String? error;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'ClimbingMetricsState(isLoading: $isLoading, metrics: $metrics, error: $error)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'ClimbingMetricsState'))
+      ..add(DiagnosticsProperty('isLoading', isLoading))
+      ..add(DiagnosticsProperty('metrics', metrics))
+      ..add(DiagnosticsProperty('error', error));
   }
 
   @override
