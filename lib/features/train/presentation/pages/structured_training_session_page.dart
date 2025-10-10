@@ -1082,6 +1082,9 @@ class _StructuredTrainingSessionPageState
   }
 
   Future<void> _handleBackPress() async {
+    // Save abandoned rep if one was in progress
+    await _saveAbandonedRepIfNeeded();
+
     // Stop training mode before navigating to save page
     await _stopTrainingMode();
 
@@ -1096,6 +1099,105 @@ class _StructuredTrainingSessionPageState
           ),
         ),
       );
+    }
+  }
+
+  Future<void> _saveAbandonedRepIfNeeded() async {
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    final currentRep = sessionState.currentRepetition;
+
+    // Only save if:
+    // 1. There's a current rep
+    // 2. It's not a rest rep
+    // 3. The rep has started (repStartTime is not null)
+    // 4. We're not currently in rest phase
+    if (currentRep == null ||
+        currentRep.type == RepetitionType.rest ||
+        sessionState.repStartTime == null ||
+        sessionState.isInRestPhase) {
+      debugPrint('⏭️ [BackPress] No rep in progress - nothing to save');
+      return;
+    }
+
+    debugPrint('💾 [BackPress] Saving abandoned rep');
+
+    // Calculate set/rep indices
+    final (setIndex, repIndex) = _calculateSetAndRepIndices(
+      sessionState.currentRepIndex,
+      widget.profile,
+    );
+
+    // Convert to 1-based indexing for database
+    final setIndexDB = setIndex + 1;
+    final repIndexDB = repIndex + 1;
+
+    // Get HF data if available
+    final trainingController = ref.read(trainingModeControllerProvider.notifier);
+
+    // Calculate force metrics from HF data BEFORE stopping collection
+    final maxForce = trainingController.getRepMaxForce();
+    final avgForce = trainingController.getRepAvgForce();
+
+    // Calculate target force for time above target
+    MaxPullStatistics? maxPullStats;
+    if (widget.profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
+        widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
+      final maxPullStatsAsync = ref.read(maxPullStatisticsByDeviceProvider(widget.profile.deviceId));
+
+      maxPullStats = maxPullStatsAsync.when(
+        data: (stats) => stats,
+        loading: () => MaxPullDataService.getDefaultStatistics(),
+        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+      );
+    }
+
+    final targetForceKg = _targetService.calculateTargetPower(
+      repetition: currentRep,
+      targetPowerMode: widget.profile.targetPowerMode,
+      maxPullStats: maxPullStats,
+      currentHandType: currentRep.type,
+    ) ?? 0.0;
+
+    final timeAboveTarget = trainingController.getTimeAboveTarget(targetForceKg);
+
+    // Get compressed blob
+    final compressedBytes = await trainingController.stopRepDataCollection();
+
+    // Calculate rep duration
+    final repDuration = DateTime.now().difference(sessionState.repStartTime!).inSeconds;
+
+    // Save to database with 'abandoned' status
+    try {
+      final breakdownId = const Uuid().v4();
+
+      // Convert compressed bytes to Base64 if available
+      final base64Blob = compressedBytes != null ? base64Encode(compressedBytes) : null;
+
+      await db.execute('''
+        INSERT INTO $trainingBreakdownLocalTable
+        (id, session_temp_id, set_index, rep_index, actual_duration_seconds,
+         actual_max_force, actual_avg_force, time_above_target_seconds,
+         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''', [
+        breakdownId,
+        _sessionTempId,
+        setIndexDB,
+        repIndexDB,
+        repDuration,
+        maxForce,
+        avgForce,
+        timeAboveTarget,
+        'abandoned', // New status for abandoned reps
+        base64Blob,
+        sessionState.repStartTime!.toIso8601String(),
+        DateTime.now().toIso8601String(),
+        DateTime.now().toIso8601String(),
+      ]);
+
+      debugPrint('✅ [BackPress] Abandoned rep saved: set=$setIndexDB, rep=$repIndexDB, duration=${repDuration}s');
+    } catch (e) {
+      debugPrint('❌ [BackPress] Failed to save abandoned rep: $e');
     }
   }
 
