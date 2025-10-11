@@ -408,8 +408,7 @@ INSERT INTO training_session VALUES (
   '["device-uuid","Due True Edge",20.0,"#FF4CAF50"]',  -- device_snapshot
   'Felt strong today',  -- notes
   '[76.0,"V-scale","V6","Ewbank (AUS/NZ)","16"]',  -- climbing_metrics_snapshot
-  3,  -- completed_sets
-  6,  -- completed_reps
+  '[[1,1,1,1],[1,0,1,1],[1,1,1,1]]',  -- completion_map (detailed rep-by-rep tracking - can derive completed_reps and completed_sets from this)
   450,  -- actual_duration_seconds
   1,  -- all_reps_completed
   '2025-10-10T17:08:18Z',  -- started_at
