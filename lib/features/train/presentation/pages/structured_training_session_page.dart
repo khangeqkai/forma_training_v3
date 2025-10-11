@@ -389,7 +389,7 @@ class _StructuredTrainingSessionPageState
     final maxForce = trainingController.getRepMaxForce();
     final avgForce = trainingController.getRepAvgForce();
 
-    // Calculate target force for time above target
+    // Calculate target zone for time above lower bound
     // Get max pull statistics if needed for percentage-based modes
     MaxPullStatistics? maxPullStats;
     if (widget.profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
@@ -403,17 +403,19 @@ class _StructuredTrainingSessionPageState
       );
     }
 
-    // Calculate actual target force in kg (handles percentage modes correctly)
-    final targetForceKg = _targetService.calculateTargetPower(
+    // Calculate target zone to get lower bound (target - 10%)
+    final targetZone = _targetService.calculateTargetZone(
       repetition: currentRep,
       targetPowerMode: widget.profile.targetPowerMode,
       maxPullStats: maxPullStats,
       currentHandType: currentRep.type,
-    ) ?? 0.0;
+    );
 
-    final timeAboveTarget = trainingController.getTimeAboveTarget(targetForceKg);
+    // Calculate time spent above lower bound (not target value!)
+    final lowerBoundKg = targetZone?.lowerBound ?? 0.0;
+    final timeAboveLowerBound = trainingController.getTimeAboveTarget(lowerBoundKg);
 
-    debugPrint('📊 [RepComplete] Metrics: max=$maxForce kg, avg=$avgForce kg, timeAboveTarget=$timeAboveTarget s (target=$targetForceKg kg)');
+    debugPrint('📊 [RepComplete] Metrics: max=$maxForce kg, avg=$avgForce kg, timeAboveLowerBound=$timeAboveLowerBound s (lowerBound=$lowerBoundKg kg)');
 
     // Now get compressed blob (this will clear the buffer)
     final compressedBytes = await trainingController.stopRepDataCollection();
@@ -438,19 +440,20 @@ class _StructuredTrainingSessionPageState
       final breakdownId = const Uuid().v4(); // Generate UUID for id column
       await db.execute('''
         INSERT INTO $trainingBreakdownLocalTable
-        (id, session_temp_id, set_index, rep_index, actual_duration_seconds,
+        (id, session_temp_id, set_index, rep_index, rep_type, actual_duration_seconds,
          actual_max_force, actual_avg_force, time_above_target_seconds,
          rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''', [
         breakdownId,
         _sessionTempId,
         setIndexDB,
         repIndexDB,
+        'work', // rep_type
         repDuration,
         maxForce,
         avgForce,
-        timeAboveTarget,
+        timeAboveLowerBound,
         isFailed ? 'failed_low_force' : 'success',
         base64Blob,
         sessionState.repStartTime!.toIso8601String(),
@@ -569,8 +572,11 @@ class _StructuredTrainingSessionPageState
     );
   }
 
-  void _stopRestPhase() {
+  Future<void> _stopRestPhase() async {
     if (!mounted) return;
+
+    // ✅ Save rest breakdown record BEFORE stopping rest phase
+    await _saveRestBreakdownRecord();
 
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
@@ -605,7 +611,7 @@ class _StructuredTrainingSessionPageState
     }
   }
 
-  void _handleSkip() {
+  Future<void> _handleSkip() async {
     // Cancel all timers
     _animationService.cancelAllTimers();
     _isInGracePeriod = false;
@@ -619,20 +625,23 @@ class _StructuredTrainingSessionPageState
         ref.read(trainingSessionControllerProvider(widget.profile.id));
 
     if (sessionState.isInRestPhase) {
-      // Skip rest - just move to next rep (no record needed)
+      // ✅ Skip rest - save rest breakdown record with 'skipped' status
+      await _saveRestBreakdownRecord();
+
       ref
           .read(trainingSessionControllerProvider(widget.profile.id).notifier)
           .stopRestPhase();
       _moveToNextRep();
     } else {
-      // ✅ CORRECT: Check if rep started before saving
+      // ✅ ALWAYS save work rep - even if user never pulled
       if (sessionState.repStartTime != null) {
         // Rep started - save as failed (same as grace period timeout)
         debugPrint('⏭️ [Skip] Rep started - saving as failed');
         _handleRepComplete(isFailed: true);
       } else {
-        // Rep never started - just move to next rep (no record)
-        debugPrint('⏭️ [Skip] Rep never started - no record');
+        // Rep never started - save as skipped with 0.0 metrics
+        debugPrint('⏭️ [Skip] Rep never started - saving as skipped');
+        await _saveSkippedWorkRep();
         ref
             .read(trainingSessionControllerProvider(widget.profile.id).notifier)
             .hideDownState();
@@ -1106,16 +1115,21 @@ class _StructuredTrainingSessionPageState
     final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
     final currentRep = sessionState.currentRepetition;
 
-    // Only save if:
+    // Handle rest period abandonment
+    if (sessionState.isInRestPhase && currentRep?.type == RepetitionType.rest) {
+      debugPrint('💤 [BackPress] Rest period abandoned - saving partial rest record');
+      await _saveRestBreakdownRecord();
+      return;
+    }
+
+    // Only save work rep if:
     // 1. There's a current rep
     // 2. It's not a rest rep
     // 3. The rep has started (repStartTime is not null)
-    // 4. We're not currently in rest phase
     if (currentRep == null ||
         currentRep.type == RepetitionType.rest ||
-        sessionState.repStartTime == null ||
-        sessionState.isInRestPhase) {
-      debugPrint('⏭️ [BackPress] No rep in progress - nothing to save');
+        sessionState.repStartTime == null) {
+      debugPrint('⏭️ [BackPress] No work rep in progress - nothing to save');
       return;
     }
 
@@ -1138,7 +1152,7 @@ class _StructuredTrainingSessionPageState
     final maxForce = trainingController.getRepMaxForce();
     final avgForce = trainingController.getRepAvgForce();
 
-    // Calculate target force for time above target
+    // Calculate target zone for time above lower bound
     MaxPullStatistics? maxPullStats;
     if (widget.profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
         widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
@@ -1151,14 +1165,17 @@ class _StructuredTrainingSessionPageState
       );
     }
 
-    final targetForceKg = _targetService.calculateTargetPower(
+    // Calculate target zone to get lower bound (target - 10%)
+    final targetZone = _targetService.calculateTargetZone(
       repetition: currentRep,
       targetPowerMode: widget.profile.targetPowerMode,
       maxPullStats: maxPullStats,
       currentHandType: currentRep.type,
-    ) ?? 0.0;
+    );
 
-    final timeAboveTarget = trainingController.getTimeAboveTarget(targetForceKg);
+    // Calculate time spent above lower bound (not target value!)
+    final lowerBoundKg = targetZone?.lowerBound ?? 0.0;
+    final timeAboveLowerBound = trainingController.getTimeAboveTarget(lowerBoundKg);
 
     // Get compressed blob
     final compressedBytes = await trainingController.stopRepDataCollection();
@@ -1175,19 +1192,20 @@ class _StructuredTrainingSessionPageState
 
       await db.execute('''
         INSERT INTO $trainingBreakdownLocalTable
-        (id, session_temp_id, set_index, rep_index, actual_duration_seconds,
+        (id, session_temp_id, set_index, rep_index, rep_type, actual_duration_seconds,
          actual_max_force, actual_avg_force, time_above_target_seconds,
          rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''', [
         breakdownId,
         _sessionTempId,
         setIndexDB,
         repIndexDB,
+        'work', // rep_type
         repDuration,
         maxForce,
         avgForce,
-        timeAboveTarget,
+        timeAboveLowerBound,
         'abandoned', // New status for abandoned reps
         base64Blob,
         sessionState.repStartTime!.toIso8601String(),
@@ -1198,6 +1216,128 @@ class _StructuredTrainingSessionPageState
       debugPrint('✅ [BackPress] Abandoned rep saved: set=$setIndexDB, rep=$repIndexDB, duration=${repDuration}s');
     } catch (e) {
       debugPrint('❌ [BackPress] Failed to save abandoned rep: $e');
+    }
+  }
+
+  Future<void> _saveRestBreakdownRecord() async {
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    final currentRep = sessionState.currentRepetition;
+
+    // Verify we're actually in a rest phase
+    if (currentRep == null || currentRep.type != RepetitionType.rest) {
+      debugPrint('⚠️ [RestBreakdown] Not in rest phase - skipping save');
+      return;
+    }
+
+    // Calculate set/rep indices
+    final (setIndex, repIndex) = _calculateSetAndRepIndices(
+      sessionState.currentRepIndex,
+      widget.profile,
+    );
+
+    // Convert to 1-based indexing for database
+    final setIndexDB = setIndex + 1;
+    final repIndexDB = repIndex + 1;
+
+    // Calculate actual rest duration
+    final plannedDuration = currentRep.durationSeconds;
+    final actualDuration = sessionState.repStartTime != null
+        ? DateTime.now().difference(sessionState.repStartTime!).inSeconds
+        : plannedDuration; // If no start time, assume full duration
+
+    // Determine if rest was completed or skipped
+    // Rest is "completed" if actual duration >= planned duration (with 1s tolerance)
+    final restCompleted = actualDuration >= (plannedDuration - 1);
+    final repOutcome = restCompleted ? 'completed' : 'skipped';
+
+    debugPrint('💤 [RestBreakdown] Saving rest record: set=$setIndexDB, rep=$repIndexDB, planned=${plannedDuration}s, actual=${actualDuration}s, outcome=$repOutcome');
+
+    try {
+      final breakdownId = const Uuid().v4();
+      final now = DateTime.now().toIso8601String();
+      final startTime = sessionState.repStartTime?.toIso8601String() ?? now;
+
+      await db.execute('''
+        INSERT INTO $trainingBreakdownLocalTable
+        (id, session_temp_id, set_index, rep_index, rep_type, actual_duration_seconds,
+         actual_max_force, actual_avg_force, time_above_target_seconds,
+         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''', [
+        breakdownId,
+        _sessionTempId,
+        setIndexDB,
+        repIndexDB,
+        'rest', // rep_type
+        actualDuration,
+        null, // actual_max_force (NULL for rest)
+        null, // actual_avg_force (NULL for rest)
+        0, // time_above_target_seconds (0 for rest)
+        repOutcome,
+        '', // temporal_blob_data (empty for rest)
+        startTime,
+        now,
+        now,
+      ]);
+
+      debugPrint('✅ [RestBreakdown] Rest record saved successfully');
+    } catch (e) {
+      debugPrint('❌ [RestBreakdown] Failed to save rest record: $e');
+    }
+  }
+
+  Future<void> _saveSkippedWorkRep() async {
+    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
+    final currentRep = sessionState.currentRepetition;
+
+    // Verify we have a work rep
+    if (currentRep == null || currentRep.type == RepetitionType.rest) {
+      debugPrint('⚠️ [SkippedWorkRep] Not a work rep - skipping save');
+      return;
+    }
+
+    // Calculate set/rep indices
+    final (setIndex, repIndex) = _calculateSetAndRepIndices(
+      sessionState.currentRepIndex,
+      widget.profile,
+    );
+
+    // Convert to 1-based indexing for database
+    final setIndexDB = setIndex + 1;
+    final repIndexDB = repIndex + 1;
+
+    debugPrint('⏭️ [SkippedWorkRep] Saving skipped work rep: set=$setIndexDB, rep=$repIndexDB');
+
+    try {
+      final breakdownId = const Uuid().v4();
+      final now = DateTime.now().toIso8601String();
+
+      await db.execute('''
+        INSERT INTO $trainingBreakdownLocalTable
+        (id, session_temp_id, set_index, rep_index, rep_type, actual_duration_seconds,
+         actual_max_force, actual_avg_force, time_above_target_seconds,
+         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''', [
+        breakdownId,
+        _sessionTempId,
+        setIndexDB,
+        repIndexDB,
+        'work', // rep_type
+        0, // actual_duration_seconds (0 - never started)
+        0.0, // actual_max_force (0.0 for skipped work rep)
+        0.0, // actual_avg_force (0.0 for skipped work rep)
+        0, // time_above_target_seconds (0 for skipped)
+        'skipped', // rep_outcome
+        '', // temporal_blob_data (empty - no force data)
+        now, // started_at (when skip was pressed)
+        now, // completed_at (when skip was pressed)
+        now,
+      ]);
+
+      debugPrint('✅ [SkippedWorkRep] Skipped work rep saved successfully');
+    } catch (e) {
+      debugPrint('❌ [SkippedWorkRep] Failed to save skipped work rep: $e');
     }
   }
 
