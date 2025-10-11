@@ -633,14 +633,19 @@ class _StructuredTrainingSessionPageState
           .stopRestPhase();
       _moveToNextRep();
     } else {
-      // ✅ ALWAYS save work rep - even if user never pulled
-      if (sessionState.repStartTime != null) {
-        // Rep started - save as failed (same as grace period timeout)
-        debugPrint('⏭️ [Skip] Rep started - saving as failed');
+      // ✅ Check if user actually started pulling (HF data collection active)
+      final trainingController = ref.read(trainingModeControllerProvider.notifier);
+      final maxForce = trainingController.getRepMaxForce();
+
+      // If max force > 0, user pulled - save as failed
+      // If max force == 0, user never pulled - save as skipped
+      if (maxForce > 0) {
+        // Rep started (user pulled) - save as failed
+        debugPrint('⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as failed');
         _handleRepComplete(isFailed: true);
       } else {
-        // Rep never started - save as skipped with 0.0 metrics
-        debugPrint('⏭️ [Skip] Rep never started - saving as skipped');
+        // Rep never started (user never pulled) - save as skipped with 0.0 metrics
+        debugPrint('⏭️ [Skip] Rep never started (maxForce=0 kg) - saving as skipped');
         await _saveSkippedWorkRep();
         ref
             .read(trainingSessionControllerProvider(widget.profile.id).notifier)
