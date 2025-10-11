@@ -12,10 +12,10 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
-import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/session_rating_entity.dart';
 import '../../domain/services/climbing_grade_session_service.dart';
 import '../../domain/services/training_snapshot_service.dart';
+import '../../domain/services/training_completion_service.dart';
 import '../providers/training_profile_providers.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
@@ -352,32 +352,18 @@ class _TrainingSessionSavePageState
         [widget.sessionTempId],
       );
 
-      // Calculate session summary
-      final successfulReps = localRecords.where((record) => record['rep_outcome'] == 'success').toList();
-      final completedReps = successfulReps.length;
+      // Build completion_map for detailed rep-by-rep tracking
+      final completionMapJson = TrainingCompletionService.createCompletionMap(
+        profile: profile,
+        breakdownRecords: localRecords,
+      );
+
+      // Calculate session summary from completion_map
+      final completedReps = TrainingCompletionService.calculateCompletedReps(
+        completionMapJson: completionMapJson,
+        profile: profile,
+      );
       final totalWorkReps = profile.workRepCount;
-
-      // Calculate completed sets (only sets where ALL work reps were successful)
-      int completedSets = 0;
-      int repCounter = 0;
-      for (var set in profile.sets) {
-        final workRepsInSet = set.repetitions.where((r) => r.type != RepetitionType.rest).length;
-        bool allRepsSuccessful = true;
-        for (int i = 0; i < workRepsInSet; i++) {
-          final recordIndex = repCounter + i;
-          if (recordIndex >= localRecords.length || localRecords[recordIndex]['rep_outcome'] != 'success') {
-            allRepsSuccessful = false;
-            break;
-          }
-        }
-        if (allRepsSuccessful) {
-          completedSets++;
-        } else {
-          break;
-        }
-        repCounter += workRepsInSet;
-      }
-
       final allRepsCompleted = completedReps >= totalWorkReps;
 
       // Calculate actual session duration from first rep start to last rep end
@@ -394,7 +380,7 @@ class _TrainingSessionSavePageState
       final sessionId = const Uuid().v4();
       final userId = user.id;
 
-      debugPrint('📊 [SavePage] Session summary: completedSets=$completedSets, completedReps=$completedReps, allRepsCompleted=$allRepsCompleted, duration=${sessionDuration}s');
+      debugPrint('📊 [SavePage] Session summary: completedReps=$completedReps, allRepsCompleted=$allRepsCompleted, duration=${sessionDuration}s, completionMap=$completionMapJson');
 
       // Build compact array-based snapshots using TrainingSnapshotService
       String? deviceSnapshotJson;
@@ -420,9 +406,9 @@ class _TrainingSessionSavePageState
         INSERT INTO $trainingSessionTable
         (id, user_id, training_profile_snapshot,
          session_rating, device_snapshot, notes, climbing_metrics_snapshot,
-         completed_sets, completed_reps, actual_duration_seconds, all_reps_completed,
+         completion_map, actual_duration_seconds, all_reps_completed,
          started_at, completed_at, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''',
         [
           sessionId,
@@ -432,8 +418,7 @@ class _TrainingSessionSavePageState
           deviceSnapshotJson,
           _notesController.text.isNotEmpty ? _notesController.text : null,
           climbingMetricsSnapshotJson,
-          completedSets,
-          completedReps,
+          completionMapJson,
           sessionDuration,
           allRepsCompleted ? 1 : 0,
           DateTime.now().toIso8601String(),
