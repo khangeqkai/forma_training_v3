@@ -998,17 +998,17 @@ class _StructuredTrainingSessionPageState
 
     _pausedRepIndex = null;
 
-    // CRITICAL: Clear all stale data (rolling average, buffers) for fresh start
+    // CRITICAL: Clear all stale data (rolling average, buffers) AND reset rep start time for fresh start
+    // This ensures both duration and time tracking start from 0 after resume (Option A: treat as fresh rep)
     final trainingController = ref.read(trainingModeControllerProvider.notifier);
     trainingController.clearStaleData();
 
-    // CRITICAL: Reset rep start time NOW (after countdown) so duration only counts actual pull time
-    if (!sessionState.isInRestPhase) {
-      debugPrint('🔄 [Resume] Resetting rep start time for accurate duration');
-      ref
-          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-          .resetToStartOfCurrentRep();
-    }
+    // CRITICAL: ALWAYS reset rep start time after resume (even during rest phase)
+    // This ensures work reps after rest don't use stale repStartTime from before rest started
+    debugPrint('🔄 [Resume] Resetting rep start time for fresh rep (Option A)');
+    ref
+        .read(trainingSessionControllerProvider(widget.profile.id).notifier)
+        .resetToStartOfCurrentRep();
 
     // CRITICAL: Set hand selection immediately after countdown so user knows which hand to use
     final currentRep = sessionState.currentRepetition;
