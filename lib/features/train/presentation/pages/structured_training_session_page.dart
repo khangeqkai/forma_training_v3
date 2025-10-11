@@ -633,19 +633,20 @@ class _StructuredTrainingSessionPageState
           .stopRestPhase();
       _moveToNextRep();
     } else {
-      // ✅ Check if user actually started pulling (HF data collection active)
+      // ✅ Check if user actually started pulling (reached 2kg threshold)
       final trainingController = ref.read(trainingModeControllerProvider.notifier);
       final maxForce = trainingController.getRepMaxForce();
 
-      // If max force > 0, user pulled - save as failed
-      // If max force == 0, user never pulled - save as skipped
-      if (maxForce > 0) {
-        // Rep started (user pulled) - save as failed
+      // Use 2kg threshold to filter sensor noise (same threshold as HF data collection)
+      // If max force >= 2kg, HF collection started - save as failed
+      // If max force < 2kg, user never pulled (just sensor noise) - save as skipped
+      if (maxForce >= 2.0) {
+        // Rep started (user pulled >= 2kg) - save as failed
         debugPrint('⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as failed');
         _handleRepComplete(isFailed: true);
       } else {
-        // Rep never started (user never pulled) - save as skipped with 0.0 metrics
-        debugPrint('⏭️ [Skip] Rep never started (maxForce=0 kg) - saving as skipped');
+        // Rep never started (maxForce < 2kg, sensor noise) - save as skipped with 0.0 metrics
+        debugPrint('⏭️ [Skip] Rep never started (maxForce=$maxForce kg < 2kg) - saving as skipped');
         await _saveSkippedWorkRep();
         ref
             .read(trainingSessionControllerProvider(widget.profile.id).notifier)
