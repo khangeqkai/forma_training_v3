@@ -438,10 +438,10 @@ class _TrainingSessionSavePageState
         await db.execute(
           '''
           INSERT INTO $trainingBreakdownTable
-          (id, user_id, session_id, set_index, rep_index, actual_duration_seconds,
+          (id, user_id, session_id, set_index, rep_index, rep_type, actual_duration_seconds,
            actual_max_force, actual_avg_force, time_above_target_seconds,
            rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''',
           [
             const Uuid().v4(),
@@ -449,6 +449,7 @@ class _TrainingSessionSavePageState
             sessionId,
             record['set_index'],
             record['rep_index'],
+            record['rep_type'], // 'work' or 'rest'
             record['actual_duration_seconds'],
             record['actual_max_force'],
             record['actual_avg_force'],
