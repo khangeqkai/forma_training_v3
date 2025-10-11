@@ -122,12 +122,13 @@ Schema schema = const Schema(([
     Column.text('session_temp_id'),
     Column.integer('set_index'),
     Column.integer('rep_index'),
+    Column.text('rep_type'),  // 'work' or 'rest'
     Column.integer('actual_duration_seconds'),
-    Column.real('actual_max_force'),
-    Column.real('actual_avg_force'),
-    Column.integer('time_above_target_seconds'),
-    Column.text('rep_outcome'),
-    Column.text('temporal_blob_data'),
+    Column.real('actual_max_force'),  // NULL for rest reps
+    Column.real('actual_avg_force'),  // NULL for rest reps
+    Column.integer('time_above_target_seconds'),  // 0 for rest reps
+    Column.text('rep_outcome'),  // work: 'success'/'failed_low_force'/'skipped', rest: 'completed'/'skipped'
+    Column.text('temporal_blob_data'),  // empty string for rest reps
     Column.text('started_at'),
     Column.text('completed_at'),
     Column.text('created_at'),
@@ -144,8 +145,7 @@ Schema schema = const Schema(([
     Column.text('device_snapshot'),  // Array: [device_id, name, size_mm, color_hex]
     Column.text('notes'),
     Column.text('climbing_metrics_snapshot'),  // Array: [weight_kg, bouldering_scale, bouldering_grade, sport_climbing_scale, sport_climbing_grade]
-    Column.integer('completed_sets'),
-    Column.integer('completed_reps'),
+    Column.text('completion_map'),  // Nested array: [[1,1,0,1], [1,1,1,1], ...] where 1=success/completed, 0=failed/skipped (can derive completed_reps and completed_sets from this)
     Column.integer('actual_duration_seconds'),
     Column.integer('all_reps_completed'),
     Column.text('started_at'),
@@ -164,12 +164,13 @@ Schema schema = const Schema(([
     Column.text('session_id'),
     Column.integer('set_index'),
     Column.integer('rep_index'),
+    Column.text('rep_type'),  // 'work' or 'rest'
     Column.integer('actual_duration_seconds'),
-    Column.real('actual_max_force'),
-    Column.real('actual_avg_force'),
-    Column.integer('time_above_target_seconds'),
-    Column.text('rep_outcome'),
-    Column.text('temporal_blob_data'),
+    Column.real('actual_max_force'),  // NULL for rest reps
+    Column.real('actual_avg_force'),  // NULL for rest reps
+    Column.integer('time_above_target_seconds'),  // 0 for rest reps
+    Column.text('rep_outcome'),  // work: 'success'/'failed_low_force'/'skipped', rest: 'completed'/'skipped'
+    Column.text('temporal_blob_data'),  // empty string for rest reps
     Column.text('started_at'),
     Column.text('completed_at'),
     Column.text('created_at'),
