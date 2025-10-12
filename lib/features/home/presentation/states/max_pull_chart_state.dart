@@ -11,7 +11,7 @@ class MaxPullChartState with _$MaxPullChartState {
     @Default(false) bool isLoadingDevices,
     MaxPullChartDataEntity? chartData,
     @Default([]) List<TrainingDeviceEntity> availableDevices,
-    @Default([]) List<String> selectedDeviceIds,
+    String? selectedDeviceId, // Single device selection
     @Default(MaxPullDateRange.last7Days) MaxPullDateRange selectedDateRange,
     String? error,
   }) = _MaxPullChartState;
@@ -20,4 +20,5 @@ class MaxPullChartState with _$MaxPullChartState {
 
   bool get hasData => chartData != null && chartData!.dataPoints.isNotEmpty;
   bool get hasError => error != null;
+  bool get hasDeviceSelected => selectedDeviceId != null;
 }

@@ -21,7 +21,8 @@ mixin _$MaxPullChartState {
   MaxPullChartDataEntity? get chartData => throw _privateConstructorUsedError;
   List<TrainingDeviceEntity> get availableDevices =>
       throw _privateConstructorUsedError;
-  List<String> get selectedDeviceIds => throw _privateConstructorUsedError;
+  String? get selectedDeviceId =>
+      throw _privateConstructorUsedError; // Single device selection
   MaxPullDateRange get selectedDateRange => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
 
@@ -43,7 +44,7 @@ abstract class $MaxPullChartStateCopyWith<$Res> {
       bool isLoadingDevices,
       MaxPullChartDataEntity? chartData,
       List<TrainingDeviceEntity> availableDevices,
-      List<String> selectedDeviceIds,
+      String? selectedDeviceId,
       MaxPullDateRange selectedDateRange,
       String? error});
 
@@ -69,7 +70,7 @@ class _$MaxPullChartStateCopyWithImpl<$Res, $Val extends MaxPullChartState>
     Object? isLoadingDevices = null,
     Object? chartData = freezed,
     Object? availableDevices = null,
-    Object? selectedDeviceIds = null,
+    Object? selectedDeviceId = freezed,
     Object? selectedDateRange = null,
     Object? error = freezed,
   }) {
@@ -90,10 +91,10 @@ class _$MaxPullChartStateCopyWithImpl<$Res, $Val extends MaxPullChartState>
           ? _value.availableDevices
           : availableDevices // ignore: cast_nullable_to_non_nullable
               as List<TrainingDeviceEntity>,
-      selectedDeviceIds: null == selectedDeviceIds
-          ? _value.selectedDeviceIds
-          : selectedDeviceIds // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+      selectedDeviceId: freezed == selectedDeviceId
+          ? _value.selectedDeviceId
+          : selectedDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
       selectedDateRange: null == selectedDateRange
           ? _value.selectedDateRange
           : selectedDateRange // ignore: cast_nullable_to_non_nullable
@@ -133,7 +134,7 @@ abstract class _$$MaxPullChartStateImplCopyWith<$Res>
       bool isLoadingDevices,
       MaxPullChartDataEntity? chartData,
       List<TrainingDeviceEntity> availableDevices,
-      List<String> selectedDeviceIds,
+      String? selectedDeviceId,
       MaxPullDateRange selectedDateRange,
       String? error});
 
@@ -158,7 +159,7 @@ class __$$MaxPullChartStateImplCopyWithImpl<$Res>
     Object? isLoadingDevices = null,
     Object? chartData = freezed,
     Object? availableDevices = null,
-    Object? selectedDeviceIds = null,
+    Object? selectedDeviceId = freezed,
     Object? selectedDateRange = null,
     Object? error = freezed,
   }) {
@@ -179,10 +180,10 @@ class __$$MaxPullChartStateImplCopyWithImpl<$Res>
           ? _value._availableDevices
           : availableDevices // ignore: cast_nullable_to_non_nullable
               as List<TrainingDeviceEntity>,
-      selectedDeviceIds: null == selectedDeviceIds
-          ? _value._selectedDeviceIds
-          : selectedDeviceIds // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+      selectedDeviceId: freezed == selectedDeviceId
+          ? _value.selectedDeviceId
+          : selectedDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
       selectedDateRange: null == selectedDateRange
           ? _value.selectedDateRange
           : selectedDateRange // ignore: cast_nullable_to_non_nullable
@@ -203,11 +204,10 @@ class _$MaxPullChartStateImpl extends _MaxPullChartState {
       this.isLoadingDevices = false,
       this.chartData,
       final List<TrainingDeviceEntity> availableDevices = const [],
-      final List<String> selectedDeviceIds = const [],
+      this.selectedDeviceId,
       this.selectedDateRange = MaxPullDateRange.last7Days,
       this.error})
       : _availableDevices = availableDevices,
-        _selectedDeviceIds = selectedDeviceIds,
         super._();
 
   @override
@@ -228,16 +228,9 @@ class _$MaxPullChartStateImpl extends _MaxPullChartState {
     return EqualUnmodifiableListView(_availableDevices);
   }
 
-  final List<String> _selectedDeviceIds;
   @override
-  @JsonKey()
-  List<String> get selectedDeviceIds {
-    if (_selectedDeviceIds is EqualUnmodifiableListView)
-      return _selectedDeviceIds;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_selectedDeviceIds);
-  }
-
+  final String? selectedDeviceId;
+// Single device selection
   @override
   @JsonKey()
   final MaxPullDateRange selectedDateRange;
@@ -246,7 +239,7 @@ class _$MaxPullChartStateImpl extends _MaxPullChartState {
 
   @override
   String toString() {
-    return 'MaxPullChartState(isLoading: $isLoading, isLoadingDevices: $isLoadingDevices, chartData: $chartData, availableDevices: $availableDevices, selectedDeviceIds: $selectedDeviceIds, selectedDateRange: $selectedDateRange, error: $error)';
+    return 'MaxPullChartState(isLoading: $isLoading, isLoadingDevices: $isLoadingDevices, chartData: $chartData, availableDevices: $availableDevices, selectedDeviceId: $selectedDeviceId, selectedDateRange: $selectedDateRange, error: $error)';
   }
 
   @override
@@ -262,8 +255,8 @@ class _$MaxPullChartStateImpl extends _MaxPullChartState {
                 other.chartData == chartData) &&
             const DeepCollectionEquality()
                 .equals(other._availableDevices, _availableDevices) &&
-            const DeepCollectionEquality()
-                .equals(other._selectedDeviceIds, _selectedDeviceIds) &&
+            (identical(other.selectedDeviceId, selectedDeviceId) ||
+                other.selectedDeviceId == selectedDeviceId) &&
             (identical(other.selectedDateRange, selectedDateRange) ||
                 other.selectedDateRange == selectedDateRange) &&
             (identical(other.error, error) || other.error == error));
@@ -276,7 +269,7 @@ class _$MaxPullChartStateImpl extends _MaxPullChartState {
       isLoadingDevices,
       chartData,
       const DeepCollectionEquality().hash(_availableDevices),
-      const DeepCollectionEquality().hash(_selectedDeviceIds),
+      selectedDeviceId,
       selectedDateRange,
       error);
 
@@ -296,7 +289,7 @@ abstract class _MaxPullChartState extends MaxPullChartState {
       final bool isLoadingDevices,
       final MaxPullChartDataEntity? chartData,
       final List<TrainingDeviceEntity> availableDevices,
-      final List<String> selectedDeviceIds,
+      final String? selectedDeviceId,
       final MaxPullDateRange selectedDateRange,
       final String? error}) = _$MaxPullChartStateImpl;
   const _MaxPullChartState._() : super._();
@@ -310,7 +303,7 @@ abstract class _MaxPullChartState extends MaxPullChartState {
   @override
   List<TrainingDeviceEntity> get availableDevices;
   @override
-  List<String> get selectedDeviceIds;
+  String? get selectedDeviceId; // Single device selection
   @override
   MaxPullDateRange get selectedDateRange;
   @override
