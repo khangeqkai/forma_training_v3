@@ -18,27 +18,23 @@ class MaxPullChartSettingsDialog extends ConsumerStatefulWidget {
 class _MaxPullChartSettingsDialogState
     extends ConsumerState<MaxPullChartSettingsDialog> {
   late MaxPullDateRange _selectedDateRange;
-  late List<String> _selectedDeviceIds;
 
   @override
   void initState() {
     super.initState();
     final state = ref.read(maxPullChartControllerProvider);
     _selectedDateRange = state.selectedDateRange;
-    _selectedDeviceIds = List.from(state.selectedDeviceIds);
   }
 
   void _applySettings() {
     ref.read(maxPullChartControllerProvider.notifier).applySettingsAndReload(
-      _selectedDateRange,
-      _selectedDeviceIds,
-    );
+          dateRange: _selectedDateRange,
+        );
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(maxPullChartControllerProvider);
     final colorScheme = Theme.of(context).colorScheme;
 
     return BackdropFilter(
@@ -50,9 +46,8 @@ class _MaxPullChartSettingsDialogState
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
             child: Container(
-              constraints: BoxConstraints(
+              constraints: const BoxConstraints(
                 maxWidth: 450,
-                maxHeight: MediaQuery.of(context).size.height * 0.8,
               ),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -119,19 +114,20 @@ class _MaxPullChartSettingsDialogState
                     ),
 
                     // Title
-                    Text(
-                      'Chart Settings',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.fontSize ??
-                                    20) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                      textAlign: TextAlign.center,
+                    Center(
+                      child: Text(
+                        'Chart Settings',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: (Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall
+                                          ?.fontSize ??
+                                      20) *
+                                  ResponsiveUtils.responsiveFontScale(context),
+                            ),
+                      ),
                     ),
 
                     SizedBox(
@@ -241,154 +237,6 @@ class _MaxPullChartSettingsDialogState
                           context, AppSpacing.lg),
                     ),
 
-                    // Device Selection Section
-                    Text(
-                      'Select Devices',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                            fontSize: (Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.fontSize ??
-                                    16) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                    ),
-
-                    SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.sm),
-                    ),
-
-                    // Device list
-                    if (state.isLoadingDevices)
-                      Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(colorScheme.primary),
-                        ),
-                      )
-                    else if (state.availableDevices.isEmpty)
-                      Center(
-                        child: Text(
-                          'No devices available',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurface.withValues(alpha: 0.6),
-                              ),
-                        ),
-                      )
-                    else
-                      Flexible(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: state.availableDevices.map((device) {
-                              final isSelected =
-                                  _selectedDeviceIds.contains(device.id);
-                              return Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: ResponsiveUtils.responsiveSpacing(
-                                      context, AppSpacing.xs),
-                                ),
-                                child: InkWell(
-                                  onTap: () {
-                                    setState(() {
-                                      if (isSelected) {
-                                        _selectedDeviceIds.remove(device.id);
-                                      } else {
-                                        _selectedDeviceIds.add(device.id);
-                                      }
-                                    });
-                                  },
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal:
-                                          ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.md),
-                                      vertical:
-                                          ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.sm),
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? colorScheme.primary
-                                              .withValues(alpha: 0.1)
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? colorScheme.primary
-                                            : colorScheme.outline
-                                                .withValues(alpha: 0.3),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          isSelected
-                                              ? Icons.check_box
-                                              : Icons.check_box_outline_blank,
-                                          color: isSelected
-                                              ? colorScheme.primary
-                                              : colorScheme.onSurface
-                                                  .withValues(alpha: 0.6),
-                                          size:
-                                              ResponsiveUtils.responsiveIconSize(
-                                                  context, 20),
-                                        ),
-                                        SizedBox(
-                                          width: ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.sm),
-                                        ),
-                                        Container(
-                                          width: 12,
-                                          height: 12,
-                                          decoration: BoxDecoration(
-                                            color: device.color,
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.sm),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            device.displayString,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: colorScheme.onSurface,
-                                                  fontSize: (Theme.of(context)
-                                                              .textTheme
-                                                              .bodyMedium
-                                                              ?.fontSize ??
-                                                          14) *
-                                                      ResponsiveUtils
-                                                          .responsiveFontScale(
-                                                              context),
-                                                ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-
-                    SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.lg),
-                    ),
-
                     // Action buttons
                     Row(
                       children: [
@@ -410,9 +258,7 @@ class _MaxPullChartSettingsDialogState
                         ),
                         Expanded(
                           child: FilledButton(
-                            onPressed: _selectedDeviceIds.isEmpty
-                                ? null
-                                : _applySettings,
+                            onPressed: _applySettings,
                             style: FilledButton.styleFrom(
                               padding: EdgeInsets.symmetric(
                                 vertical: ResponsiveUtils.responsiveSpacing(
