@@ -5,7 +5,7 @@ class HomeWidgetOrderService {
   const HomeWidgetOrderService();
 
   /// Default widget IDs in their original order
-  static const List<String> defaultOrder = ['best_max_pull', 'seven_day_effort', 'max_pull_chart', 'session_rating_chart', 'device_usage_chart'];
+  static const List<String> defaultOrder = ['best_max_pull', 'max_pull_chart', 'session_rating_chart', 'device_usage_chart'];
 
   /// Validates and sanitizes widget order list
   /// Ensures all default widgets are present and removes any unknown widgets

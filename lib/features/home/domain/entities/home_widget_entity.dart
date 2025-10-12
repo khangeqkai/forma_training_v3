@@ -20,24 +20,19 @@ class HomeWidgetEntity with _$HomeWidgetEntity {
       order: 0,
     ),
     const HomeWidgetEntity(
-      id: 'seven_day_effort',
-      title: '7-Day Effort',
-      order: 1,
-    ),
-    const HomeWidgetEntity(
       id: 'max_pull_chart',
       title: 'Max Pull Chart',
-      order: 2,
+      order: 1,
     ),
     const HomeWidgetEntity(
       id: 'session_rating_chart',
       title: 'Session Ratings',
-      order: 3,
+      order: 2,
     ),
     const HomeWidgetEntity(
       id: 'device_usage_chart',
       title: 'Device Usage',
-      order: 4,
+      order: 3,
     ),
   ];
 
