@@ -200,13 +200,15 @@ class HighFrequencyDataCollectionService {
     return sum / _repData.length;
   }
 
-  /// Calculate time above target threshold
+  /// Calculate time above target threshold with 1 decimal precision
   /// targetForce: the minimum force threshold to be considered "above target"
-  int getTimeAboveTarget(double targetForce) {
-    if (_repData.isEmpty) return 0;
+  /// Returns time in seconds with 1 decimal place precision (e.g., 5.3s, 6.7s)
+  double getTimeAboveTarget(double targetForce) {
+    if (_repData.isEmpty) return 0.0;
     final aboveTargetCount = _repData.where((e) => e.$1 >= targetForce).length;
     // Convert data point count to seconds (60Hz = 60 data points per second)
-    return (aboveTargetCount / 60).round();
+    // Return with 1 decimal precision
+    return double.parse((aboveTargetCount / 60).toStringAsFixed(1));
   }
 
   /// Get final compressed data using RLE-Delta compression algorithm

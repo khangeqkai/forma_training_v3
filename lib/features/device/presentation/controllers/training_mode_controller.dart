@@ -274,8 +274,8 @@ class TrainingModeController extends _$TrainingModeController {
     return _hfDataService.getRepAvgForce();
   }
 
-  /// Get time above target threshold
-  int getTimeAboveTarget(double targetForce) {
+  /// Get time above target threshold with 1 decimal precision
+  double getTimeAboveTarget(double targetForce) {
     return _hfDataService.getTimeAboveTarget(targetForce);
   }
 
