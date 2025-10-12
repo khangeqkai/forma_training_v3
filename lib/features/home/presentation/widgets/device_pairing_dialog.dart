@@ -116,16 +116,20 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     // Update found devices - get filtered devices through provider
     // Don't update device list if we're connecting to preserve loading state
     final filteredDevices = ref.watch(filteredDevicesProvider);
-    if (_connectingDeviceId == null &&
-        (filteredDevices.length != _foundDevices.length || 
-         !_foundDevices.every((device) => filteredDevices.contains(device)))) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_isDisposed) {
-          setState(() {
-            _foundDevices = List.from(filteredDevices);
-          });
-        }
-      });
+    if (_connectingDeviceId == null) {
+      // Check if device IDs have changed to prevent unnecessary rebuilds
+      final currentIds = _foundDevices.map((d) => d.id).toSet();
+      final newIds = filteredDevices.map((d) => d.id).toSet();
+
+      if (currentIds.length != newIds.length || !currentIds.containsAll(newIds)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_isDisposed) {
+            setState(() {
+              _foundDevices = List.from(filteredDevices);
+            });
+          }
+        });
+      }
     }
 
     // Update error state
@@ -373,11 +377,12 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                                   itemBuilder: (context, index) {
                                     final device = _foundDevices[index];
-                                    final isConnecting = _connectingDeviceId == device.id || 
-                                                       (deviceState.connectionStep == BleConnectionStep.connecting && 
+                                    final isConnecting = _connectingDeviceId == device.id ||
+                                                       (deviceState.connectionStep == BleConnectionStep.connecting &&
                                                         deviceState.connectingDevice?.id == device.id);
-                                    
+
                                     return Container(
+                                      key: ValueKey(device.id), // Stable key prevents list jumping
                                       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
