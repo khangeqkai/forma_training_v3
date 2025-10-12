@@ -4,7 +4,8 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(/mnt/c/Windows/System32/cmd.exe /c \"flutter analyze\")",
-      "WebFetch(domain:docs.powersync.com)"
+      "WebFetch(domain:docs.powersync.com)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []
