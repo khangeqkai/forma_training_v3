@@ -601,7 +601,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         ),
         // Hand indicators (L-R containers and polygons)
         MaxPullHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
-        // Max and effort value displays
+        // Max value displays
         MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
       ],
     );
