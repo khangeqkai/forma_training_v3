@@ -48,20 +48,30 @@ class MaxPullChartController extends _$MaxPullChartController {
         state = state.copyWith(selectedDateRange: savedDateRange);
       }
 
-      // Load saved device IDs
-      final savedDeviceIds = _settingsDataSource!.loadSelectedDevices();
-      if (savedDeviceIds.isNotEmpty) {
-        // Filter to only include device IDs that still exist
-        final validDeviceIds = savedDeviceIds.where((id) =>
-          state.availableDevices.any((device) => device.id == id)
-        ).toList();
+      // Load saved device ID
+      final savedDeviceId = _settingsDataSource!.loadSelectedDevice();
+      String? deviceToSelect;
 
-        if (validDeviceIds.isNotEmpty) {
-          state = state.copyWith(selectedDeviceIds: validDeviceIds);
-          // Auto-load chart data if we have saved selections
-          await loadChartData();
-        }
+      if (savedDeviceId != null &&
+          state.availableDevices.any((device) => device.id == savedDeviceId)) {
+        // Use saved device if it still exists
+        deviceToSelect = savedDeviceId;
+      } else {
+        // Try to find "Due True Edge" as default
+        final dueDevice = state.availableDevices.firstWhere(
+          (device) => device.nickname.toLowerCase().contains('due') &&
+                     device.nickname.toLowerCase().contains('true') &&
+                     device.nickname.toLowerCase().contains('edge'),
+          orElse: () => state.availableDevices.isNotEmpty
+              ? state.availableDevices.first
+              : throw Exception('No devices'),
+        );
+        deviceToSelect = dueDevice.id;
       }
+
+      state = state.copyWith(selectedDeviceId: deviceToSelect);
+      // Auto-load chart data
+      await loadChartData();
     } catch (e) {
       // Silently fail if settings cannot be loaded
     }
@@ -91,8 +101,8 @@ class MaxPullChartController extends _$MaxPullChartController {
     final currentUser = ref.read(currentUserProvider);
     if (currentUser == null) return;
 
-    if (state.selectedDeviceIds.isEmpty) {
-      // Clear chart if no devices selected
+    if (state.selectedDeviceId == null) {
+      // Clear chart if no device selected
       state = state.copyWith(chartData: null);
       return;
     }
@@ -103,7 +113,7 @@ class MaxPullChartController extends _$MaxPullChartController {
       final chartData = await _getChartDataUseCase.execute(
         userId: currentUser.id,
         dateRange: state.selectedDateRange,
-        deviceIds: state.selectedDeviceIds,
+        deviceIds: [state.selectedDeviceId!], // Single device as list
       );
 
       state = state.copyWith(
@@ -126,47 +136,37 @@ class MaxPullChartController extends _$MaxPullChartController {
     }
   }
 
-  void toggleDeviceSelection(String deviceId) {
-    final currentSelection = List<String>.from(state.selectedDeviceIds);
-
-    if (currentSelection.contains(deviceId)) {
-      currentSelection.remove(deviceId);
-    } else {
-      currentSelection.add(deviceId);
+  void setSelectedDevice(String? deviceId) {
+    if (state.selectedDeviceId != deviceId) {
+      state = state.copyWith(selectedDeviceId: deviceId);
+      // Reload chart data with new device
+      loadChartData();
     }
-
-    state = state.copyWith(selectedDeviceIds: currentSelection);
-  }
-
-  void setSelectedDevices(List<String> deviceIds) {
-    state = state.copyWith(selectedDeviceIds: deviceIds);
   }
 
   void clearError() {
     state = state.copyWith(error: null);
   }
 
-  Future<void> applySettingsAndReload(
-    MaxPullDateRange dateRange,
-    List<String> deviceIds,
-  ) async {
+  Future<void> applySettingsAndReload({
+    required MaxPullDateRange dateRange,
+  }) async {
     state = state.copyWith(
       selectedDateRange: dateRange,
-      selectedDeviceIds: deviceIds,
     );
 
     // Save settings to local storage
-    await _saveSettings(dateRange, deviceIds);
+    await _saveSettings();
 
     await loadChartData();
   }
 
-  Future<void> _saveSettings(MaxPullDateRange dateRange, List<String> deviceIds) async {
+  Future<void> _saveSettings() async {
     if (_settingsDataSource == null) return;
 
     try {
-      await _settingsDataSource!.saveDateRange(dateRange);
-      await _settingsDataSource!.saveSelectedDevices(deviceIds);
+      await _settingsDataSource!.saveDateRange(state.selectedDateRange);
+      await _settingsDataSource!.saveSelectedDevice(state.selectedDeviceId);
     } catch (e) {
       // Silently fail if settings cannot be saved
     }
