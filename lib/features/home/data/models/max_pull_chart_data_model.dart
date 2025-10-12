@@ -24,7 +24,8 @@ class MaxPullChartPointModel with _$MaxPullChartPointModel {
     required DateTime date,
     @JsonKey(name: 'device_id') required String deviceId,
     @JsonKey(name: 'device_name') required String deviceName,
-    @JsonKey(name: 'max_pull_value') required double maxPullValue,
+    @JsonKey(name: 'max_pull_left') required double maxPullLeft,
+    @JsonKey(name: 'max_pull_right') required double maxPullRight,
     @JsonKey(name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
     required Color deviceColor,
   }) = _MaxPullChartPointModel;
@@ -81,7 +82,8 @@ extension MaxPullChartPointModelX on MaxPullChartPointModel {
     date: date,
     deviceId: deviceId,
     deviceName: deviceName,
-    maxPullValue: maxPullValue,
+    maxPullLeft: maxPullLeft,
+    maxPullRight: maxPullRight,
     deviceColor: deviceColor,
   );
 }

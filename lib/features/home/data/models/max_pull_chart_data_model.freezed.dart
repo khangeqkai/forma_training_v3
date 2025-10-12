@@ -268,8 +268,10 @@ mixin _$MaxPullChartPointModel {
   String get deviceId => throw _privateConstructorUsedError;
   @JsonKey(name: 'device_name')
   String get deviceName => throw _privateConstructorUsedError;
-  @JsonKey(name: 'max_pull_value')
-  double get maxPullValue => throw _privateConstructorUsedError;
+  @JsonKey(name: 'max_pull_left')
+  double get maxPullLeft => throw _privateConstructorUsedError;
+  @JsonKey(name: 'max_pull_right')
+  double get maxPullRight => throw _privateConstructorUsedError;
   @JsonKey(name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
   Color get deviceColor => throw _privateConstructorUsedError;
 
@@ -293,7 +295,8 @@ abstract class $MaxPullChartPointModelCopyWith<$Res> {
       {DateTime date,
       @JsonKey(name: 'device_id') String deviceId,
       @JsonKey(name: 'device_name') String deviceName,
-      @JsonKey(name: 'max_pull_value') double maxPullValue,
+      @JsonKey(name: 'max_pull_left') double maxPullLeft,
+      @JsonKey(name: 'max_pull_right') double maxPullRight,
       @JsonKey(
           name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
       Color deviceColor});
@@ -318,7 +321,8 @@ class _$MaxPullChartPointModelCopyWithImpl<$Res,
     Object? date = null,
     Object? deviceId = null,
     Object? deviceName = null,
-    Object? maxPullValue = null,
+    Object? maxPullLeft = null,
+    Object? maxPullRight = null,
     Object? deviceColor = null,
   }) {
     return _then(_value.copyWith(
@@ -334,9 +338,13 @@ class _$MaxPullChartPointModelCopyWithImpl<$Res,
           ? _value.deviceName
           : deviceName // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPullValue: null == maxPullValue
-          ? _value.maxPullValue
-          : maxPullValue // ignore: cast_nullable_to_non_nullable
+      maxPullLeft: null == maxPullLeft
+          ? _value.maxPullLeft
+          : maxPullLeft // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxPullRight: null == maxPullRight
+          ? _value.maxPullRight
+          : maxPullRight // ignore: cast_nullable_to_non_nullable
               as double,
       deviceColor: null == deviceColor
           ? _value.deviceColor
@@ -359,7 +367,8 @@ abstract class _$$MaxPullChartPointModelImplCopyWith<$Res>
       {DateTime date,
       @JsonKey(name: 'device_id') String deviceId,
       @JsonKey(name: 'device_name') String deviceName,
-      @JsonKey(name: 'max_pull_value') double maxPullValue,
+      @JsonKey(name: 'max_pull_left') double maxPullLeft,
+      @JsonKey(name: 'max_pull_right') double maxPullRight,
       @JsonKey(
           name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
       Color deviceColor});
@@ -383,7 +392,8 @@ class __$$MaxPullChartPointModelImplCopyWithImpl<$Res>
     Object? date = null,
     Object? deviceId = null,
     Object? deviceName = null,
-    Object? maxPullValue = null,
+    Object? maxPullLeft = null,
+    Object? maxPullRight = null,
     Object? deviceColor = null,
   }) {
     return _then(_$MaxPullChartPointModelImpl(
@@ -399,9 +409,13 @@ class __$$MaxPullChartPointModelImplCopyWithImpl<$Res>
           ? _value.deviceName
           : deviceName // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPullValue: null == maxPullValue
-          ? _value.maxPullValue
-          : maxPullValue // ignore: cast_nullable_to_non_nullable
+      maxPullLeft: null == maxPullLeft
+          ? _value.maxPullLeft
+          : maxPullLeft // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxPullRight: null == maxPullRight
+          ? _value.maxPullRight
+          : maxPullRight // ignore: cast_nullable_to_non_nullable
               as double,
       deviceColor: null == deviceColor
           ? _value.deviceColor
@@ -418,7 +432,8 @@ class _$MaxPullChartPointModelImpl implements _MaxPullChartPointModel {
       {required this.date,
       @JsonKey(name: 'device_id') required this.deviceId,
       @JsonKey(name: 'device_name') required this.deviceName,
-      @JsonKey(name: 'max_pull_value') required this.maxPullValue,
+      @JsonKey(name: 'max_pull_left') required this.maxPullLeft,
+      @JsonKey(name: 'max_pull_right') required this.maxPullRight,
       @JsonKey(
           name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
       required this.deviceColor});
@@ -435,15 +450,18 @@ class _$MaxPullChartPointModelImpl implements _MaxPullChartPointModel {
   @JsonKey(name: 'device_name')
   final String deviceName;
   @override
-  @JsonKey(name: 'max_pull_value')
-  final double maxPullValue;
+  @JsonKey(name: 'max_pull_left')
+  final double maxPullLeft;
+  @override
+  @JsonKey(name: 'max_pull_right')
+  final double maxPullRight;
   @override
   @JsonKey(name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
   final Color deviceColor;
 
   @override
   String toString() {
-    return 'MaxPullChartPointModel(date: $date, deviceId: $deviceId, deviceName: $deviceName, maxPullValue: $maxPullValue, deviceColor: $deviceColor)';
+    return 'MaxPullChartPointModel(date: $date, deviceId: $deviceId, deviceName: $deviceName, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, deviceColor: $deviceColor)';
   }
 
   @override
@@ -456,16 +474,18 @@ class _$MaxPullChartPointModelImpl implements _MaxPullChartPointModel {
                 other.deviceId == deviceId) &&
             (identical(other.deviceName, deviceName) ||
                 other.deviceName == deviceName) &&
-            (identical(other.maxPullValue, maxPullValue) ||
-                other.maxPullValue == maxPullValue) &&
+            (identical(other.maxPullLeft, maxPullLeft) ||
+                other.maxPullLeft == maxPullLeft) &&
+            (identical(other.maxPullRight, maxPullRight) ||
+                other.maxPullRight == maxPullRight) &&
             (identical(other.deviceColor, deviceColor) ||
                 other.deviceColor == deviceColor));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, date, deviceId, deviceName, maxPullValue, deviceColor);
+  int get hashCode => Object.hash(runtimeType, date, deviceId, deviceName,
+      maxPullLeft, maxPullRight, deviceColor);
 
   /// Create a copy of MaxPullChartPointModel
   /// with the given fields replaced by the non-null parameter values.
@@ -489,7 +509,8 @@ abstract class _MaxPullChartPointModel implements MaxPullChartPointModel {
       {required final DateTime date,
       @JsonKey(name: 'device_id') required final String deviceId,
       @JsonKey(name: 'device_name') required final String deviceName,
-      @JsonKey(name: 'max_pull_value') required final double maxPullValue,
+      @JsonKey(name: 'max_pull_left') required final double maxPullLeft,
+      @JsonKey(name: 'max_pull_right') required final double maxPullRight,
       @JsonKey(
           name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
       required final Color deviceColor}) = _$MaxPullChartPointModelImpl;
@@ -506,8 +527,11 @@ abstract class _MaxPullChartPointModel implements MaxPullChartPointModel {
   @JsonKey(name: 'device_name')
   String get deviceName;
   @override
-  @JsonKey(name: 'max_pull_value')
-  double get maxPullValue;
+  @JsonKey(name: 'max_pull_left')
+  double get maxPullLeft;
+  @override
+  @JsonKey(name: 'max_pull_right')
+  double get maxPullRight;
   @override
   @JsonKey(name: 'device_color', fromJson: _colorFromHex, toJson: _colorToHex)
   Color get deviceColor;

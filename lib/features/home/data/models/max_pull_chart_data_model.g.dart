@@ -36,7 +36,8 @@ _$MaxPullChartPointModelImpl _$$MaxPullChartPointModelImplFromJson(
       date: DateTime.parse(json['date'] as String),
       deviceId: json['device_id'] as String,
       deviceName: json['device_name'] as String,
-      maxPullValue: (json['max_pull_value'] as num).toDouble(),
+      maxPullLeft: (json['max_pull_left'] as num).toDouble(),
+      maxPullRight: (json['max_pull_right'] as num).toDouble(),
       deviceColor: _colorFromHex(json['device_color'] as String?),
     );
 
@@ -46,7 +47,8 @@ Map<String, dynamic> _$$MaxPullChartPointModelImplToJson(
       'date': instance.date.toIso8601String(),
       'device_id': instance.deviceId,
       'device_name': instance.deviceName,
-      'max_pull_value': instance.maxPullValue,
+      'max_pull_left': instance.maxPullLeft,
+      'max_pull_right': instance.maxPullRight,
       'device_color': _colorToHex(instance.deviceColor),
     };
 
