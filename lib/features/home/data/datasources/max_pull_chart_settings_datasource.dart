@@ -3,7 +3,7 @@ import '../../domain/entities/max_pull_chart_data_entity.dart';
 
 class MaxPullChartSettingsDataSource {
   static const String _dateRangeKey = 'max_pull_chart_date_range';
-  static const String _selectedDevicesKey = 'max_pull_chart_selected_devices';
+  static const String _selectedDeviceKey = 'max_pull_chart_selected_device';
 
   final SharedPreferences _prefs;
 
@@ -29,25 +29,29 @@ class MaxPullChartSettingsDataSource {
     }
   }
 
-  /// Saves the selected device IDs
-  Future<void> saveSelectedDevices(List<String> deviceIds) async {
-    await _prefs.setStringList(_selectedDevicesKey, deviceIds);
+  /// Saves the selected device ID (single device)
+  Future<void> saveSelectedDevice(String? deviceId) async {
+    if (deviceId == null) {
+      await _prefs.remove(_selectedDeviceKey);
+    } else {
+      await _prefs.setString(_selectedDeviceKey, deviceId);
+    }
   }
 
-  /// Loads the saved device IDs, returns empty list if not set
-  List<String> loadSelectedDevices() {
-    return _prefs.getStringList(_selectedDevicesKey) ?? [];
+  /// Loads the saved device ID, returns null if not set
+  String? loadSelectedDevice() {
+    return _prefs.getString(_selectedDeviceKey);
   }
 
   /// Clears all saved settings
   Future<void> clearSettings() async {
     await _prefs.remove(_dateRangeKey);
-    await _prefs.remove(_selectedDevicesKey);
+    await _prefs.remove(_selectedDeviceKey);
   }
 
   /// Checks if settings have been saved before
   bool hasSettings() {
     return _prefs.containsKey(_dateRangeKey) ||
-           _prefs.containsKey(_selectedDevicesKey);
+           _prefs.containsKey(_selectedDeviceKey);
   }
 }
