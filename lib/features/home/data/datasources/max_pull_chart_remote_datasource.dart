@@ -25,14 +25,15 @@ class MaxPullChartRemoteDatasource {
     final deviceIdsPlaceholder = List.generate(deviceIds.length, (index) => '?').join(', ');
 
     // Query to get max pull data grouped by date and device
-    // For each device on each date, get the highest max pull value (considering both hands)
+    // For each device on each date, get the max values for both left and right hands
     final query = '''
       SELECT
         DATE(created_at) as session_date,
         device_id,
         device_name,
         device_color_hex,
-        MAX(CASE WHEN max_pull_left > max_pull_right THEN max_pull_left ELSE max_pull_right END) as max_pull_value
+        MAX(max_pull_left) as max_pull_left,
+        MAX(max_pull_right) as max_pull_right
       FROM maxpull_sessions
       WHERE user_id = ?
         AND created_at >= ?
@@ -63,7 +64,8 @@ class MaxPullChartRemoteDatasource {
 
       final deviceName = row['device_name'] as String? ?? 'Unknown Device';
       final deviceColorHex = row['device_color_hex'] as String?;
-      final maxPullValue = (row['max_pull_value'] as num).toDouble();
+      final maxPullLeft = (row['max_pull_left'] as num?)?.toDouble() ?? 0.0;
+      final maxPullRight = (row['max_pull_right'] as num?)?.toDouble() ?? 0.0;
 
       // Parse color from hex or use default
       final deviceColor = _parseColorFromHex(deviceColorHex);
@@ -80,7 +82,8 @@ class MaxPullChartRemoteDatasource {
         date: sessionDate,
         deviceId: deviceId,
         deviceName: deviceName,
-        maxPullValue: maxPullValue,
+        maxPullLeft: maxPullLeft,
+        maxPullRight: maxPullRight,
         deviceColor: deviceColor,
       );
 
