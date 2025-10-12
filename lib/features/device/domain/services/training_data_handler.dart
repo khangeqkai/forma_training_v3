@@ -11,13 +11,7 @@ class TrainingDataHandler {
 
   // Debug tracking
   DateTime? _lastSummaryLogTime;
-  
-  // Effort calculation tracking (0.1 seco  nd intervals)
-  final List<double> _currentIntervalReadings = [];
-  DateTime? _currentIntervalStart;
-  double _leftEffortTotal = 0.0;
-  double _rightEffortTotal = 0.0;
-  
+
   // Summary tracking for 10-second intervals
   double _summaryMinValue = double.infinity;
   double _summaryMaxValue = double.negativeInfinity;
@@ -157,42 +151,10 @@ class TrainingDataHandler {
     bool ignoreForceData = false,
   }) {
     final timestamp = DateTime.now();
-    
+
     // Value is already tare-adjusted and averaged (for max_pull) when passed from processTrainingData
     final processedValue = value;
-    
-    // Effort calculation logic - only count if selected hand is not none AND not ignoring force data
-    if (selectedHand != HandSelection.none && !ignoreForceData) {
-      _currentIntervalStart ??= timestamp;
-      
-      // Add current reading to the interval's accumulator (use processed value which is already averaged for max_pull)
-      _currentIntervalReadings.add(processedValue);
-      
-      // Check if 0.05 second (50ms) has passed
-      if (timestamp.difference(_currentIntervalStart!).inMilliseconds >= 50) {
-        // Calculate average for this 0.05 second interval
-        if (_currentIntervalReadings.isNotEmpty) {
-          final intervalAverage = _currentIntervalReadings.reduce((a, b) => a + b) / _currentIntervalReadings.length;
-          
-          // Only add to effort if average > 5kg (and positive after tare adjustment)
-          // Scale by 0.05 since we're measuring 0.05 second intervals instead of full seconds
-          if (intervalAverage > 5.0) {
-            final effortContribution = intervalAverage * 0.05; // 0.05 second worth of effort
-            
-            if (selectedHand == HandSelection.left) {
-              _leftEffortTotal += effortContribution;
-            } else if (selectedHand == HandSelection.right) {
-              _rightEffortTotal += effortContribution;
-            }
-          }
-        }
-        
-        // Reset for next 0.05 second interval
-        _currentIntervalReadings.clear();
-        _currentIntervalStart = timestamp;
-      }
-    }
-    
+
     final dataPoint = TrainingDataPointEntity(
       value: processedValue,  // Use processed value (averaged for max_pull)
       timestamp: timestamp,
@@ -239,8 +201,8 @@ class TrainingDataHandler {
       lastGestureTime: lastGestureTime,
       totalSamples: session.totalSamples + 1,
       status: TrainingSessionStatus.active,
-      leftEffortTotal: _leftEffortTotal,
-      rightEffortTotal: _rightEffortTotal,
+      leftEffortTotal: 0.0, // Effort feature removed
+      rightEffortTotal: 0.0, // Effort feature removed
       currentLeftVoltage: leftVoltage,
       currentRightVoltage: rightVoltage,
       hallTriggered: hallTriggered,
@@ -269,13 +231,7 @@ class TrainingDataHandler {
     _lastSummaryLogTime = null;
     _summaryMinValue = double.infinity;
     _summaryMaxValue = double.negativeInfinity;
-    
-    // Reset effort tracking
-    _currentIntervalReadings.clear();
-    _currentIntervalStart = null;
-    _leftEffortTotal = 0.0;
-    _rightEffortTotal = 0.0;
-    
+
     // Reset rolling average service
     _rollingAverageService.clear();
   }
