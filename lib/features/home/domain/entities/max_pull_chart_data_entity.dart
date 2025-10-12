@@ -21,11 +21,15 @@ class MaxPullChartPointEntity with _$MaxPullChartPointEntity {
     required DateTime date,
     required String deviceId,
     required String deviceName,
-    required double maxPullValue,
+    required double maxPullLeft,
+    required double maxPullRight,
     required Color deviceColor,
   }) = _MaxPullChartPointEntity;
 
   const MaxPullChartPointEntity._();
+
+  /// Returns the higher value between left and right hands
+  double get maxValue => maxPullLeft > maxPullRight ? maxPullLeft : maxPullRight;
 }
 
 @freezed

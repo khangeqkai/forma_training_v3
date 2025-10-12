@@ -242,7 +242,8 @@ mixin _$MaxPullChartPointEntity {
   DateTime get date => throw _privateConstructorUsedError;
   String get deviceId => throw _privateConstructorUsedError;
   String get deviceName => throw _privateConstructorUsedError;
-  double get maxPullValue => throw _privateConstructorUsedError;
+  double get maxPullLeft => throw _privateConstructorUsedError;
+  double get maxPullRight => throw _privateConstructorUsedError;
   Color get deviceColor => throw _privateConstructorUsedError;
 
   /// Create a copy of MaxPullChartPointEntity
@@ -262,7 +263,8 @@ abstract class $MaxPullChartPointEntityCopyWith<$Res> {
       {DateTime date,
       String deviceId,
       String deviceName,
-      double maxPullValue,
+      double maxPullLeft,
+      double maxPullRight,
       Color deviceColor});
 }
 
@@ -285,7 +287,8 @@ class _$MaxPullChartPointEntityCopyWithImpl<$Res,
     Object? date = null,
     Object? deviceId = null,
     Object? deviceName = null,
-    Object? maxPullValue = null,
+    Object? maxPullLeft = null,
+    Object? maxPullRight = null,
     Object? deviceColor = null,
   }) {
     return _then(_value.copyWith(
@@ -301,9 +304,13 @@ class _$MaxPullChartPointEntityCopyWithImpl<$Res,
           ? _value.deviceName
           : deviceName // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPullValue: null == maxPullValue
-          ? _value.maxPullValue
-          : maxPullValue // ignore: cast_nullable_to_non_nullable
+      maxPullLeft: null == maxPullLeft
+          ? _value.maxPullLeft
+          : maxPullLeft // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxPullRight: null == maxPullRight
+          ? _value.maxPullRight
+          : maxPullRight // ignore: cast_nullable_to_non_nullable
               as double,
       deviceColor: null == deviceColor
           ? _value.deviceColor
@@ -326,7 +333,8 @@ abstract class _$$MaxPullChartPointEntityImplCopyWith<$Res>
       {DateTime date,
       String deviceId,
       String deviceName,
-      double maxPullValue,
+      double maxPullLeft,
+      double maxPullRight,
       Color deviceColor});
 }
 
@@ -348,7 +356,8 @@ class __$$MaxPullChartPointEntityImplCopyWithImpl<$Res>
     Object? date = null,
     Object? deviceId = null,
     Object? deviceName = null,
-    Object? maxPullValue = null,
+    Object? maxPullLeft = null,
+    Object? maxPullRight = null,
     Object? deviceColor = null,
   }) {
     return _then(_$MaxPullChartPointEntityImpl(
@@ -364,9 +373,13 @@ class __$$MaxPullChartPointEntityImplCopyWithImpl<$Res>
           ? _value.deviceName
           : deviceName // ignore: cast_nullable_to_non_nullable
               as String,
-      maxPullValue: null == maxPullValue
-          ? _value.maxPullValue
-          : maxPullValue // ignore: cast_nullable_to_non_nullable
+      maxPullLeft: null == maxPullLeft
+          ? _value.maxPullLeft
+          : maxPullLeft // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxPullRight: null == maxPullRight
+          ? _value.maxPullRight
+          : maxPullRight // ignore: cast_nullable_to_non_nullable
               as double,
       deviceColor: null == deviceColor
           ? _value.deviceColor
@@ -383,7 +396,8 @@ class _$MaxPullChartPointEntityImpl extends _MaxPullChartPointEntity {
       {required this.date,
       required this.deviceId,
       required this.deviceName,
-      required this.maxPullValue,
+      required this.maxPullLeft,
+      required this.maxPullRight,
       required this.deviceColor})
       : super._();
 
@@ -394,13 +408,15 @@ class _$MaxPullChartPointEntityImpl extends _MaxPullChartPointEntity {
   @override
   final String deviceName;
   @override
-  final double maxPullValue;
+  final double maxPullLeft;
+  @override
+  final double maxPullRight;
   @override
   final Color deviceColor;
 
   @override
   String toString() {
-    return 'MaxPullChartPointEntity(date: $date, deviceId: $deviceId, deviceName: $deviceName, maxPullValue: $maxPullValue, deviceColor: $deviceColor)';
+    return 'MaxPullChartPointEntity(date: $date, deviceId: $deviceId, deviceName: $deviceName, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, deviceColor: $deviceColor)';
   }
 
   @override
@@ -413,15 +429,17 @@ class _$MaxPullChartPointEntityImpl extends _MaxPullChartPointEntity {
                 other.deviceId == deviceId) &&
             (identical(other.deviceName, deviceName) ||
                 other.deviceName == deviceName) &&
-            (identical(other.maxPullValue, maxPullValue) ||
-                other.maxPullValue == maxPullValue) &&
+            (identical(other.maxPullLeft, maxPullLeft) ||
+                other.maxPullLeft == maxPullLeft) &&
+            (identical(other.maxPullRight, maxPullRight) ||
+                other.maxPullRight == maxPullRight) &&
             (identical(other.deviceColor, deviceColor) ||
                 other.deviceColor == deviceColor));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, date, deviceId, deviceName, maxPullValue, deviceColor);
+  int get hashCode => Object.hash(runtimeType, date, deviceId, deviceName,
+      maxPullLeft, maxPullRight, deviceColor);
 
   /// Create a copy of MaxPullChartPointEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -438,7 +456,8 @@ abstract class _MaxPullChartPointEntity extends MaxPullChartPointEntity {
       {required final DateTime date,
       required final String deviceId,
       required final String deviceName,
-      required final double maxPullValue,
+      required final double maxPullLeft,
+      required final double maxPullRight,
       required final Color deviceColor}) = _$MaxPullChartPointEntityImpl;
   const _MaxPullChartPointEntity._() : super._();
 
@@ -449,7 +468,9 @@ abstract class _MaxPullChartPointEntity extends MaxPullChartPointEntity {
   @override
   String get deviceName;
   @override
-  double get maxPullValue;
+  double get maxPullLeft;
+  @override
+  double get maxPullRight;
   @override
   Color get deviceColor;
 
