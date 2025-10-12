@@ -415,7 +415,7 @@ class _StructuredTrainingSessionPageState
     final lowerBoundKg = targetZone?.lowerBound ?? 0.0;
     final timeAboveLowerBound = trainingController.getTimeAboveTarget(lowerBoundKg);
 
-    debugPrint('📊 [RepComplete] Metrics: max=$maxForce kg, avg=$avgForce kg, timeAboveLowerBound=$timeAboveLowerBound s (lowerBound=$lowerBoundKg kg)');
+    debugPrint('📊 [RepComplete] Metrics: max=${maxForce.toStringAsFixed(1)} kg, avg=${avgForce.toStringAsFixed(1)} kg, timeAboveLowerBound=$timeAboveLowerBound s (lowerBound=${lowerBoundKg.toStringAsFixed(1)} kg)');
 
     // Now get compressed blob (this will clear the buffer)
     final compressedBytes = await trainingController.stopRepDataCollection();
@@ -432,8 +432,9 @@ class _StructuredTrainingSessionPageState
     // ✅ CRITICAL: Convert to Base64 string for TEXT column
     final base64Blob = base64Encode(compressedBytes);
 
-    // Calculate rep duration from actual timestamps
-    final repDuration = DateTime.now().difference(sessionState.repStartTime!).inSeconds;
+    // Calculate rep duration from actual timestamps with 1 decimal precision
+    final repDurationMillis = DateTime.now().difference(sessionState.repStartTime!).inMilliseconds;
+    final repDuration = double.parse((repDurationMillis / 1000).toStringAsFixed(1));
 
     // ✅ Save to training_breakdown_local
     try {
@@ -1186,8 +1187,9 @@ class _StructuredTrainingSessionPageState
     // Get compressed blob
     final compressedBytes = await trainingController.stopRepDataCollection();
 
-    // Calculate rep duration
-    final repDuration = DateTime.now().difference(sessionState.repStartTime!).inSeconds;
+    // Calculate rep duration with 1 decimal precision
+    final repDurationMillis = DateTime.now().difference(sessionState.repStartTime!).inMilliseconds;
+    final repDuration = double.parse((repDurationMillis / 1000).toStringAsFixed(1));
 
     // Save to database with 'abandoned' status
     try {
@@ -1245,11 +1247,11 @@ class _StructuredTrainingSessionPageState
     final setIndexDB = setIndex + 1;
     final repIndexDB = repIndex + 1;
 
-    // Calculate actual rest duration
+    // Calculate actual rest duration with 1 decimal precision
     final plannedDuration = currentRep.durationSeconds;
     final actualDuration = sessionState.repStartTime != null
-        ? DateTime.now().difference(sessionState.repStartTime!).inSeconds
-        : plannedDuration; // If no start time, assume full duration
+        ? double.parse((DateTime.now().difference(sessionState.repStartTime!).inMilliseconds / 1000).toStringAsFixed(1))
+        : plannedDuration.toDouble(); // If no start time, assume full duration
 
     // Determine if rest was completed or skipped
     // Rest is "completed" if actual duration >= planned duration (with 1s tolerance)
