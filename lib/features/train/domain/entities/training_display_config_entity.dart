@@ -82,27 +82,6 @@ class TrainingDisplayConfigEntity with _$TrainingDisplayConfigEntity {
       },
     );
   }
-  
-  /// Create configuration for sustainable force training mode
-  factory TrainingDisplayConfigEntity.sustainableForce() {
-    return const TrainingDisplayConfigEntity(
-      trainingMode: 'sustainable_force',
-      enabledStates: {
-        TrainingDisplayState.pull,
-        TrainingDisplayState.activeReading,
-        TrainingDisplayState.taring,
-        TrainingDisplayState.maxAchieved,
-      },
-      stateStyles: {
-        TrainingDisplayState.pull: DisplayStyleEntity(),
-        TrainingDisplayState.activeReading: DisplayStyleEntity(),
-        TrainingDisplayState.taring: DisplayStyleEntity(
-          animationDuration: Duration(milliseconds: 500),
-        ),
-        TrainingDisplayState.maxAchieved: DisplayStyleEntity(),
-      },
-    );
-  }
 
   /// Create configuration for playground training mode
   factory TrainingDisplayConfigEntity.playground() {

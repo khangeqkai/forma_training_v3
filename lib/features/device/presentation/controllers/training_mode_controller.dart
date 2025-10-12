@@ -299,10 +299,10 @@ class TrainingModeController extends _$TrainingModeController {
   }
 
 
-  /// Perform automatic hand switching for max pull and sustainable force training
+  /// Perform automatic hand switching for max pull training
   void _performAutomaticHandSwitch() {
-    // For max pull and sustainable force modes, check if force is above 5kg before allowing automatic switch
-    if (state.trainingType == 'max_pull' || state.trainingType == 'sustainable_force') {
+    // For max pull mode, check if force is above 5kg before allowing automatic switch
+    if (state.trainingType == 'max_pull') {
       final currentValue = state.currentSession?.currentValue ?? 0.0;
       final isForceHigh = currentValue > 5.0;
 
@@ -311,7 +311,7 @@ class TrainingModeController extends _$TrainingModeController {
         return;
       }
     }
-    
+
     final currentHand = state.selectedHand;
     final newHand = _stateManager.getNextHandForAutoSwitch(currentHand);
 
@@ -416,9 +416,8 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Get compressed temporal data for training sessions
   Future<Uint8List?> getTemporalDataBlob() async {
-    // Collect temporal data for max_pull and sustainable_force sessions
-    // Each mode uses its own compression algorithm
-    if (state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force') {
+    // Collect temporal data for max_pull sessions
+    if (state.trainingType != 'max_pull') {
       return null;
     }
 

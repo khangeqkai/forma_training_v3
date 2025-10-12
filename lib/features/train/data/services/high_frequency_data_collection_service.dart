@@ -3,7 +3,7 @@ import '../../../device/domain/entities/training_session_entity.dart';
 import '../../domain/services/rle_delta_compression_service.dart';
 
 /// High-frequency data collection service with RLE-Delta compression
-/// Used by max_pull and sustainable_force training modes
+/// Used by max_pull training mode
 /// Captures 60Hz force data with aggressive compression (5-14x ratio)
 class HighFrequencyDataCollectionService {
   // Configuration constants
@@ -62,8 +62,8 @@ class HighFrequencyDataCollectionService {
 
     final now = DateTime.now();
 
-    // Process data point for max_pull and sustainable_force
-    if (_trainingMode == 'max_pull' || _trainingMode == 'sustainable_force') {
+    // Process data point for max_pull
+    if (_trainingMode == 'max_pull') {
       // Log first few data points to verify collection is working
       if (_forceData.length < 5) {
         debugPrint('📊 [HFDataService] addDataPoint #${_forceData.length + 1}: force=$force, hand=$hand, trainingMode=$_trainingMode');
@@ -225,11 +225,6 @@ class HighFrequencyDataCollectionService {
       // This provides better compression (3-7x) for typical max pull sessions
       if (_trainingMode == 'max_pull') {
         debugPrint('🗜️ [HFDataService] Using RLE+Delta compression for max_pull');
-        return await RleDeltaCompressionService.compress(
-          forceData: _forceData,
-        );
-      } else if (_trainingMode == 'sustainable_force') {
-        // Sustainable force uses the same compression as max pull
         return await RleDeltaCompressionService.compress(
           forceData: _forceData,
         );

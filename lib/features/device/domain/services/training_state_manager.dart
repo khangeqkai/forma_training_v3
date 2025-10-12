@@ -88,7 +88,7 @@ class TrainingStateManager {
     if (updatedSession != null) {
       // Add to high-frequency data collection with event detection (only when training is active)
       if (currentState.isTrainingActive &&
-          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force' || currentState.trainingType == 'structured_training')) {
+          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'structured_training')) {
 
         // ULTRA DEBUG: Track BLE data input rate
         _bleDataTimes.add(DateTime.now());
@@ -121,10 +121,10 @@ class TrainingStateManager {
         DateTime.now(),
       );
 
-      // Handle automatic hand switching for max pull and sustainable force training
+      // Handle automatic hand switching for max pull training
       if (gestureEventsAdded &&
           currentState.isAutoSwitchingEnabled &&
-          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'sustainable_force')) {
+          currentState.trainingType == 'max_pull') {
         shouldSwitchHand = true;
       }
 

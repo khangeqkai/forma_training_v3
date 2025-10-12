@@ -59,8 +59,8 @@ class TrainingLifecycleService {
     // Enable notifications
     await _bleManager.enableDataStreamNotifications(onDataReceived);
 
-    // Initialize high-frequency data collection for max pull, sustainable force, and structured training sessions
-    if (trainingType == 'max_pull' || trainingType == 'sustainable_force' || trainingType == 'structured_training') {
+    // Initialize high-frequency data collection for max pull and structured training sessions
+    if (trainingType == 'max_pull' || trainingType == 'structured_training') {
       debugPrint('🔥 [TrainingLifecycleService] Initializing HF Data Service for trainingType: $trainingType');
       _hfDataService.reset();
       _hfDataService.initialize(trainingMode: trainingType);
@@ -69,8 +69,8 @@ class TrainingLifecycleService {
       debugPrint('⚠️ [TrainingLifecycleService] HF Data Service NOT initialized for trainingType: $trainingType');
     }
 
-    // Enable auto-switching for max pull and sustainable force training
-    final isAutoSwitchingEnabled = trainingType == 'max_pull' || trainingType == 'sustainable_force';
+    // Enable auto-switching for max pull training
+    final isAutoSwitchingEnabled = trainingType == 'max_pull';
 
     // Notify lifecycle manager that training started
     final lifecycleManager = ref.read(appLifecycleManagerProvider);

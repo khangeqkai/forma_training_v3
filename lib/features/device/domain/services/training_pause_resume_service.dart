@@ -15,9 +15,9 @@ class TrainingPauseResumeService {
   }) : _bleManager = bleManager,
        _hfDataService = hfDataService;
 
-  /// Pause max pull and sustainable force training when app goes to background
+  /// Pause max pull training when app goes to background
   Future<TrainingModeState> pauseMaxPullTraining(TrainingModeState state) async {
-    if ((state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force') || !state.isTrainingActive) {
+    if (state.trainingType != 'max_pull' || !state.isTrainingActive) {
       return state;
     }
 
@@ -55,7 +55,7 @@ class TrainingPauseResumeService {
     void Function(List<int>) handleTrainingData,
     dynamic ref,
   ) async {
-    if ((state.trainingType != 'max_pull' && state.trainingType != 'sustainable_force') || !state.isBackgroundPaused) {
+    if (state.trainingType != 'max_pull' || !state.isBackgroundPaused) {
       return state;
     }
 

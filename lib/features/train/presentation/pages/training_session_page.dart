@@ -12,12 +12,10 @@ import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/coming_soon_content_widget.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
-import '../widgets/sustainable_force_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
-import 'sustainable_force_session_save_page.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
 import '../../../navigation/domain/entities/navigation_state.dart';
 import '../../domain/entities/training_common_enums.dart';
@@ -200,11 +198,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         returnToTrainings: widget.returnToTrainings,
         preferredDeviceId: widget.preferredDeviceId,
       );
-    } else if (widget.trainingType == 'sustainable_force') {
-      savePage = SustainableForceSessionSavePage(
-        returnToTrainings: widget.returnToTrainings,
-        preferredDeviceId: widget.preferredDeviceId,
-      );
     } else {
       // Unknown training type, discard session and exit
       trainingController.discardUnsavedSession();
@@ -234,7 +227,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
 
   void _setMaxPullHandSelection(TargetHands targetHands) {
     final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    
+
     switch (targetHands) {
       case TargetHands.left:
         trainingController.selectHand(HandSelection.left);
@@ -253,7 +246,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     Future(() async {
       if (mounted) {
         // Set hand selection first, then start training
-        if (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force') {
+        if (widget.trainingType == 'max_pull') {
           if (widget.targetHands != null) {
             _setMaxPullHandSelection(widget.targetHands!);
             // Add small delay to ensure state update propagates
@@ -262,13 +255,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
             await Future.delayed(const Duration(milliseconds: 50));
           }
-          // Start training for max_pull and sustainable_force
+          // Start training for max_pull
           await _startTrainingMode();
         } else {
           // Start training for other modes
           await _startTrainingMode();
         }
-        
+
         // Mark initialization complete to stop showing loading state
         if (mounted) {
           setState(() {
@@ -321,14 +314,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
   }
 
   Future<void> _handleBackNavigation() async {
-    // For max_pull and sustainable_force training, show confirmation dialog first
-    if (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force') {
+    // For max_pull training, show confirmation dialog first
+    if (widget.trainingType == 'max_pull') {
       if (mounted) {
         final shouldEnd = await showDialog<bool>(
           context: context,
           builder: (context) => const EndMaxPullSessionDialog(),
         );
-        
+
         // If user confirmed (Yes), check if there's a session to save
         if (shouldEnd == true) {
           if (_trainingStarted) {
@@ -339,22 +332,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             // Check if there's actually a session to save
             final trainingState = ref.read(trainingModeControllerProvider);
             if (trainingState.unsavedSession != null) {
-              // User actually trained - navigate to appropriate save page
-              Widget savePage;
-              if (widget.trainingType == 'max_pull') {
-                savePage = MaxPullSessionSavePage(
-                  returnToTrainings: widget.returnToTrainings,
-                  preferredDeviceId: widget.preferredDeviceId,
-                );
-              } else {
-                // sustainable_force
-                savePage = SustainableForceSessionSavePage(
-                  returnToTrainings: widget.returnToTrainings,
-                  preferredDeviceId: widget.preferredDeviceId,
-                );
-              }
+              // User actually trained - navigate to save page
               Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) => savePage),
+                MaterialPageRoute(
+                  builder: (context) => MaxPullSessionSavePage(
+                    returnToTrainings: widget.returnToTrainings,
+                    preferredDeviceId: widget.preferredDeviceId,
+                  ),
+                ),
               );
             } else {
               // No session to save - just exit directly
@@ -435,9 +420,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
             final trainingState = ref.watch(trainingModeControllerProvider);
             final currentValue = trainingState.currentSession?.currentValue;
             
-            // Check if threshold reached and update state (for max_pull, sustainable_force, and playground)
+            // Check if threshold reached and update state (for max_pull and playground)
             if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold &&
-                (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force' || widget.trainingType == 'playground')) {
+                (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   setState(() {
@@ -457,8 +442,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
               ),
               child: Stack(
                 children: [
-                  // Red overlay that fades out for max_pull, sustainable_force, and playground
-                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force' || widget.trainingType == 'playground')
+                  // Red overlay that fades out for max_pull and playground
+                  if (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 1000),
                       curve: Curves.easeInOut,
@@ -476,14 +461,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
                         horizontal:
                             ResponsiveUtils.responsiveSpacing(context, 24.0), // AppSpacing.pageContent
                       ),
-                      child: _isInitializing && (widget.trainingType == 'playground' || widget.trainingType == 'max_pull' || widget.trainingType == 'sustainable_force')
+                      child: _isInitializing && (widget.trainingType == 'playground' || widget.trainingType == 'max_pull')
                           ? _buildInitializingContent()
                           : widget.trainingType == 'playground'
                           ? _buildPlaygroundContent()
                           : widget.trainingType == 'max_pull'
                           ? _buildMaxPullContent()
-                          : widget.trainingType == 'sustainable_force'
-                          ? _buildSustainableForceContent()
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -624,37 +607,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
     );
   }
 
-  Widget _buildSustainableForceContent() {
-    // Use mobile alignment utility for consistent calculation
-    final backButtonVisualCenter =
-        MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
-
-    // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = 3.0; // AppSpacing.lineThickness
-    final adjustedPadding = backButtonVisualCenter + lineThickness;
-
-    return Stack(
-      children: [
-        // Chart takes full available space (same as max pull mode)
-        Padding(
-          padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: CentralizedRealTimeForceChart(
-            onTap: _handleTareCalibration,
-          ),
-        ),
-        // Title overlay
-        const TrainingTitleOverlayWidget(
-          title: 'Sustainable Force', // AppStrings.sustainableForceOverlay
-          icon: Icons.trending_up,
-        ),
-        // Hand indicators (L-R containers and polygons) - sustainable force specific
-        SustainableForceHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
-        // Max and effort value displays - reuse max pull displays for now
-        MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
-      ],
-    );
-  }
-
   Widget _buildInitializingContent() {
     // Use mobile alignment utility for consistent calculation
     final backButtonVisualCenter =
@@ -706,14 +658,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
         TrainingTitleOverlayWidget(
           title: widget.trainingType == 'playground'
               ? 'Playground'
-              : widget.trainingType == 'max_pull'
-                  ? 'Max Pull'
-                  : 'Sustainable Force', // AppStrings constants
+              : 'Max Pull', // AppStrings constants
           icon: widget.trainingType == 'playground'
               ? Icons.accessibility_new
-              : widget.trainingType == 'max_pull'
-                  ? Icons.timeline
-                  : Icons.trending_up,
+              : Icons.timeline,
         ),
       ],
     );

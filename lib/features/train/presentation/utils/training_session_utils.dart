@@ -25,8 +25,7 @@ class TrainingSessionUtils {
           ),
         );
       case 'max_pull':
-      case 'sustainable_force':
-        // Always show gradient background for max_pull and sustainable_force (overlay handles red fade)
+        // Always show gradient background for max_pull (overlay handles red fade)
         return BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -77,7 +76,7 @@ class TrainingSessionUtils {
 
   /// Get back button icon color for different training types
   static Color getBackButtonIconColor(BuildContext context, String trainingType) {
-    if (trainingType == 'playground' || trainingType == 'max_pull' || trainingType == 'sustainable_force' || trainingType == 'structured_training') {
+    if (trainingType == 'playground' || trainingType == 'max_pull' || trainingType == 'structured_training') {
       return Theme.of(context).colorScheme.onInverseSurface;
     }
     return Theme.of(context).colorScheme.primary;

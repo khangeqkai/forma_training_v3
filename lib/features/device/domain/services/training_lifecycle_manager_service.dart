@@ -54,9 +54,9 @@ class TrainingLifecycleManagerService {
       final currentSession = state.currentSession;
       TrainingSessionEntity? completedSession;
       if (currentSession != null) {
-        // Get temporal data blob BEFORE resetting HF service (for max pull and sustainable force)
+        // Get temporal data blob BEFORE resetting HF service (for max pull)
         Uint8List? temporalDataBlob;
-        if (state.trainingType == 'max_pull' || state.trainingType == 'sustainable_force') {
+        if (state.trainingType == 'max_pull') {
           debugPrint('🗜️ [TrainingLifecycleManagerService] Getting temporal data for trainingType: ${state.trainingType}');
           final stats = _hfDataService.getStatistics();
           debugPrint('📈 [TrainingLifecycleManagerService] HF Data stats before compression - dataPoints: ${stats['totalSamplesCollected']}, events: ${stats['totalEventsGenerated']}');
@@ -74,7 +74,7 @@ class TrainingLifecycleManagerService {
         
         completedSession = _sessionController.completeSession(currentSession);
         
-        // Add temporal data to completed session (for max pull and sustainable force)
+        // Add temporal data to completed session (for max pull)
         if (temporalDataBlob != null) {
           debugPrint('📎 [TrainingLifecycleManagerService] Attaching temporal data blob to completed session (${temporalDataBlob.length} bytes)');
           completedSession = completedSession.copyWith(temporalDataBlob: temporalDataBlob);

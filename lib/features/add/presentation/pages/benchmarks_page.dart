@@ -194,21 +194,6 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                               ),
                             ),
 
-                            SizedBox(
-                                height: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.md)),
-
-                            // Sustainable Force card
-                            _buildBenchmarkCard(
-                              context: context,
-                              ref: ref,
-                              title: AppStrings.sustainableForce,
-                              description: AppStrings.sustainableForceDescription,
-                              icon: Icons.trending_up,
-                              onTap: () =>
-                                  _handleSustainableForceSelection(context, ref),
-                            ),
-
                             const Spacer(),
                           ],
                         ),
@@ -444,28 +429,6 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
         MaterialPageRoute(
           builder: (context) =>
               const TrainingSessionPage(trainingType: 'max_pull'),
-        ),
-      );
-    }
-  }
-
-  void _handleSustainableForceSelection(BuildContext context, WidgetRef ref) {
-    final deviceState = ref.read(deviceControllerProvider);
-    final isConnected = deviceState.connectedDevices.isNotEmpty;
-
-    if (!isConnected) {
-      // Show device pairing dialog if not connected
-      showDialog(
-        context: context,
-        builder: (BuildContext context) => const DevicePairingDialog(),
-      );
-    } else {
-      // Navigate to training session if connected
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              const TrainingSessionPage(trainingType: 'sustainable_force'),
         ),
       );
     }
