@@ -61,7 +61,7 @@ class TrainingCompletionService {
           // Rest rep: [2, actual_duration]
           if (breakdownMap.containsKey(key)) {
             final record = breakdownMap[key]!;
-            final actualDuration = (record['actual_duration_seconds'] as int).toDouble();
+            final actualDuration = (record['actual_duration_seconds'] as num).toDouble();
             setCompletionMap.add([2, actualDuration]);
           } else {
             // No rest record - mark as skipped (0 seconds)
@@ -87,7 +87,7 @@ class TrainingCompletionService {
             }
 
             // Get time above lower bound
-            final timeAboveTarget = (record['time_above_target_seconds'] as int).toDouble();
+            final timeAboveTarget = (record['time_above_target_seconds'] as num).toDouble();
 
             setCompletionMap.add([handType, outcome, timeAboveTarget]);
           } else {
