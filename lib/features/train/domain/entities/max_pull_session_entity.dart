@@ -37,11 +37,6 @@ extension MaxPullSessionEntityX on MaxPullSessionEntity {
     return maxPullLeft > maxPullRight ? maxPullLeft : maxPullRight;
   }
 
-  /// Get the total workload across both hands
-  double get totalWorkload {
-    return workloadLeft + workloadRight;
-  }
-
   /// Check if this is a balanced session (both hands worked)
   bool get isBalancedSession {
     return maxPullLeft > 0 && maxPullRight > 0;
