@@ -366,13 +366,20 @@ class _TrainingSessionSavePageState
       final totalWorkReps = profile.workRepCount;
       final allRepsCompleted = completedReps >= totalWorkReps;
 
-      // Calculate actual session duration from first rep start to last rep end
-      int sessionDuration = 0;
+      // Calculate actual session duration from first rep start to last rep end with 1 decimal precision
+      double sessionDuration = 0.0;
+      DateTime? sessionStartTime;
+      DateTime? sessionEndTime;
+
       if (localRecords.isNotEmpty) {
         final firstRepStart = DateTime.parse(localRecords.first['started_at'] as String);
         final lastRepEnd = DateTime.parse(localRecords.last['completed_at'] as String);
-        sessionDuration = lastRepEnd.difference(firstRepStart).inSeconds;
-        debugPrint('⏱️ [SavePage] Actual session duration: $sessionDuration seconds (from ${localRecords.length} reps)');
+        final sessionDurationMillis = lastRepEnd.difference(firstRepStart).inMilliseconds;
+        sessionDuration = double.parse((sessionDurationMillis / 1000).toStringAsFixed(1));
+        sessionStartTime = firstRepStart;
+        sessionEndTime = lastRepEnd;
+        debugPrint('⏱️ [SavePage] Actual session duration: ${sessionDuration}s (from ${localRecords.length} reps)');
+        debugPrint('⏱️ [SavePage] Session times: start=$sessionStartTime, end=$sessionEndTime');
       } else {
         debugPrint('⚠️ [SavePage] No breakdown records found - using 0 duration');
       }
@@ -421,8 +428,8 @@ class _TrainingSessionSavePageState
           completionMapJson,
           sessionDuration,
           allRepsCompleted ? 1 : 0,
-          DateTime.now().toIso8601String(),
-          DateTime.now().toIso8601String(),
+          sessionStartTime?.toIso8601String() ?? DateTime.now().toIso8601String(),
+          sessionEndTime?.toIso8601String() ?? DateTime.now().toIso8601String(),
           DateTime.now().toIso8601String(),
           DateTime.now().toIso8601String(),
         ],
