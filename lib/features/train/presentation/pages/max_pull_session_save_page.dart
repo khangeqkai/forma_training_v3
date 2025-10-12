@@ -340,8 +340,8 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
           sportClimbingGrade: _currentSportClimbingGrade,
           maxPullLeft: double.parse(currentSession.leftMaxValue.toStringAsFixed(1)),
           maxPullRight: double.parse(currentSession.rightMaxValue.toStringAsFixed(1)),
-          workloadLeft: double.parse(currentSession.leftEffortTotal.toStringAsFixed(1)),
-          workloadRight: double.parse(currentSession.rightEffortTotal.toStringAsFixed(1)),
+          workloadLeft: 0.0, // Effort feature removed - kept for DB compatibility
+          workloadRight: 0.0, // Effort feature removed - kept for DB compatibility
           temporalDataBlob: temporalDataBlob,
         );
         
