@@ -7,7 +7,7 @@ part of 'max_pull_chart_controller.dart';
 // **************************************************************************
 
 String _$maxPullChartControllerHash() =>
-    r'42fbbcd175bdc362bf87f219d469044fbf031229';
+    r'5d9dfba2b78c75bc639f8a513d36dd14735b5ba3';
 
 /// See also [MaxPullChartController].
 @ProviderFor(MaxPullChartController)
