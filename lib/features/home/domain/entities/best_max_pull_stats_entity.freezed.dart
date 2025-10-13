@@ -24,6 +24,8 @@ mixin _$BestMaxPullStatsEntity {
   DateTime? get bestRightHandDate => throw _privateConstructorUsedError;
   String? get bestLeftHandDeviceName => throw _privateConstructorUsedError;
   String? get bestRightHandDeviceName => throw _privateConstructorUsedError;
+  String? get selectedDeviceId => throw _privateConstructorUsedError;
+  String? get selectedDeviceName => throw _privateConstructorUsedError;
 
   /// Create a copy of BestMaxPullStatsEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -46,7 +48,9 @@ abstract class $BestMaxPullStatsEntityCopyWith<$Res> {
       DateTime? bestLeftHandDate,
       DateTime? bestRightHandDate,
       String? bestLeftHandDeviceName,
-      String? bestRightHandDeviceName});
+      String? bestRightHandDeviceName,
+      String? selectedDeviceId,
+      String? selectedDeviceName});
 }
 
 /// @nodoc
@@ -73,6 +77,8 @@ class _$BestMaxPullStatsEntityCopyWithImpl<$Res,
     Object? bestRightHandDate = freezed,
     Object? bestLeftHandDeviceName = freezed,
     Object? bestRightHandDeviceName = freezed,
+    Object? selectedDeviceId = freezed,
+    Object? selectedDeviceName = freezed,
   }) {
     return _then(_value.copyWith(
       bestLeftHand: null == bestLeftHand
@@ -107,6 +113,14 @@ class _$BestMaxPullStatsEntityCopyWithImpl<$Res,
           ? _value.bestRightHandDeviceName
           : bestRightHandDeviceName // ignore: cast_nullable_to_non_nullable
               as String?,
+      selectedDeviceId: freezed == selectedDeviceId
+          ? _value.selectedDeviceId
+          : selectedDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      selectedDeviceName: freezed == selectedDeviceName
+          ? _value.selectedDeviceName
+          : selectedDeviceName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -128,7 +142,9 @@ abstract class _$$BestMaxPullStatsEntityImplCopyWith<$Res>
       DateTime? bestLeftHandDate,
       DateTime? bestRightHandDate,
       String? bestLeftHandDeviceName,
-      String? bestRightHandDeviceName});
+      String? bestRightHandDeviceName,
+      String? selectedDeviceId,
+      String? selectedDeviceName});
 }
 
 /// @nodoc
@@ -154,6 +170,8 @@ class __$$BestMaxPullStatsEntityImplCopyWithImpl<$Res>
     Object? bestRightHandDate = freezed,
     Object? bestLeftHandDeviceName = freezed,
     Object? bestRightHandDeviceName = freezed,
+    Object? selectedDeviceId = freezed,
+    Object? selectedDeviceName = freezed,
   }) {
     return _then(_$BestMaxPullStatsEntityImpl(
       bestLeftHand: null == bestLeftHand
@@ -188,6 +206,14 @@ class __$$BestMaxPullStatsEntityImplCopyWithImpl<$Res>
           ? _value.bestRightHandDeviceName
           : bestRightHandDeviceName // ignore: cast_nullable_to_non_nullable
               as String?,
+      selectedDeviceId: freezed == selectedDeviceId
+          ? _value.selectedDeviceId
+          : selectedDeviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      selectedDeviceName: freezed == selectedDeviceName
+          ? _value.selectedDeviceName
+          : selectedDeviceName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -203,7 +229,9 @@ class _$BestMaxPullStatsEntityImpl extends _BestMaxPullStatsEntity {
       this.bestLeftHandDate,
       this.bestRightHandDate,
       this.bestLeftHandDeviceName,
-      this.bestRightHandDeviceName})
+      this.bestRightHandDeviceName,
+      this.selectedDeviceId,
+      this.selectedDeviceName})
       : super._();
 
   @override
@@ -222,10 +250,14 @@ class _$BestMaxPullStatsEntityImpl extends _BestMaxPullStatsEntity {
   final String? bestLeftHandDeviceName;
   @override
   final String? bestRightHandDeviceName;
+  @override
+  final String? selectedDeviceId;
+  @override
+  final String? selectedDeviceName;
 
   @override
   String toString() {
-    return 'BestMaxPullStatsEntity(bestLeftHand: $bestLeftHand, bestRightHand: $bestRightHand, lastUpdated: $lastUpdated, dateFilter: $dateFilter, bestLeftHandDate: $bestLeftHandDate, bestRightHandDate: $bestRightHandDate, bestLeftHandDeviceName: $bestLeftHandDeviceName, bestRightHandDeviceName: $bestRightHandDeviceName)';
+    return 'BestMaxPullStatsEntity(bestLeftHand: $bestLeftHand, bestRightHand: $bestRightHand, lastUpdated: $lastUpdated, dateFilter: $dateFilter, bestLeftHandDate: $bestLeftHandDate, bestRightHandDate: $bestRightHandDate, bestLeftHandDeviceName: $bestLeftHandDeviceName, bestRightHandDeviceName: $bestRightHandDeviceName, selectedDeviceId: $selectedDeviceId, selectedDeviceName: $selectedDeviceName)';
   }
 
   @override
@@ -249,7 +281,11 @@ class _$BestMaxPullStatsEntityImpl extends _BestMaxPullStatsEntity {
                 other.bestLeftHandDeviceName == bestLeftHandDeviceName) &&
             (identical(
                     other.bestRightHandDeviceName, bestRightHandDeviceName) ||
-                other.bestRightHandDeviceName == bestRightHandDeviceName));
+                other.bestRightHandDeviceName == bestRightHandDeviceName) &&
+            (identical(other.selectedDeviceId, selectedDeviceId) ||
+                other.selectedDeviceId == selectedDeviceId) &&
+            (identical(other.selectedDeviceName, selectedDeviceName) ||
+                other.selectedDeviceName == selectedDeviceName));
   }
 
   @override
@@ -262,7 +298,9 @@ class _$BestMaxPullStatsEntityImpl extends _BestMaxPullStatsEntity {
       bestLeftHandDate,
       bestRightHandDate,
       bestLeftHandDeviceName,
-      bestRightHandDeviceName);
+      bestRightHandDeviceName,
+      selectedDeviceId,
+      selectedDeviceName);
 
   /// Create a copy of BestMaxPullStatsEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -283,7 +321,9 @@ abstract class _BestMaxPullStatsEntity extends BestMaxPullStatsEntity {
       final DateTime? bestLeftHandDate,
       final DateTime? bestRightHandDate,
       final String? bestLeftHandDeviceName,
-      final String? bestRightHandDeviceName}) = _$BestMaxPullStatsEntityImpl;
+      final String? bestRightHandDeviceName,
+      final String? selectedDeviceId,
+      final String? selectedDeviceName}) = _$BestMaxPullStatsEntityImpl;
   const _BestMaxPullStatsEntity._() : super._();
 
   @override
@@ -302,6 +342,10 @@ abstract class _BestMaxPullStatsEntity extends BestMaxPullStatsEntity {
   String? get bestLeftHandDeviceName;
   @override
   String? get bestRightHandDeviceName;
+  @override
+  String? get selectedDeviceId;
+  @override
+  String? get selectedDeviceName;
 
   /// Create a copy of BestMaxPullStatsEntity
   /// with the given fields replaced by the non-null parameter values.
