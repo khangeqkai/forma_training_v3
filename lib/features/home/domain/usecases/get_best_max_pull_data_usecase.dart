@@ -17,10 +17,12 @@ class GetBestMaxPullDataUseCase {
   Future<Either<Failure, BestMaxPullStatsEntity>> call({
     required String userId,
     DateTime? upToDate,
+    String? deviceId,
+    String? deviceName,
   }) async {
     try {
       final DateTime filterDate = upToDate ?? DateTime.now();
-      
+
       // Ensure we include the entire selected day by setting time to end of day
       final DateTime endOfDay = DateTime(
         filterDate.year,
@@ -31,7 +33,7 @@ class GetBestMaxPullDataUseCase {
         59,
         999,
       );
-      
+
       // Get sessions up to the specified date (end of day)
       final sessionsResult = await _sessionRepository.getMaxPullSessionsByDateRange(
         userId,
@@ -46,6 +48,8 @@ class GetBestMaxPullDataUseCase {
           final stats = _calculationService.calculateBestStats(
             sessions,
             upToDate: endOfDay,
+            deviceId: deviceId,
+            deviceName: deviceName,
           );
           return Right(stats);
         },
