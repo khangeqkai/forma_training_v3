@@ -8,8 +8,15 @@ class MaxPullStatsCalculationService {
   BestMaxPullStatsEntity calculateBestStats(
     List<MaxPullSessionEntity> sessions, {
     DateTime? upToDate,
+    String? deviceId,
+    String? deviceName,
   }) {
-    if (sessions.isEmpty) {
+    // Filter sessions by device if specified
+    final filteredSessions = deviceId != null
+        ? sessions.where((session) => session.deviceId == deviceId).toList()
+        : sessions;
+
+    if (filteredSessions.isEmpty) {
       return BestMaxPullStatsEntity(
         bestLeftHand: 0.0,
         bestRightHand: 0.0,
@@ -19,6 +26,8 @@ class MaxPullStatsCalculationService {
         bestRightHandDate: null,
         bestLeftHandDeviceName: null,
         bestRightHandDeviceName: null,
+        selectedDeviceId: deviceId,
+        selectedDeviceName: deviceName,
       );
     }
 
@@ -31,7 +40,7 @@ class MaxPullStatsCalculationService {
     String? bestLeftDeviceName;
     String? bestRightDeviceName;
 
-    for (final session in sessions) {
+    for (final session in filteredSessions) {
       if (session.maxPullLeft > bestLeft) {
         bestLeft = session.maxPullLeft;
         bestLeftDate = session.createdAt;
@@ -53,6 +62,8 @@ class MaxPullStatsCalculationService {
       bestRightHandDate: bestRightDate,
       bestLeftHandDeviceName: bestLeftDeviceName,
       bestRightHandDeviceName: bestRightDeviceName,
+      selectedDeviceId: deviceId,
+      selectedDeviceName: deviceName,
     );
   }
 
