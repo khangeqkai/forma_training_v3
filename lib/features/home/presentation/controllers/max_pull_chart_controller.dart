@@ -136,11 +136,13 @@ class MaxPullChartController extends _$MaxPullChartController {
     }
   }
 
-  void setSelectedDevice(String? deviceId) {
+  Future<void> setSelectedDevice(String? deviceId) async {
     if (state.selectedDeviceId != deviceId) {
       state = state.copyWith(selectedDeviceId: deviceId);
+      // Save device selection to persistence
+      await _saveSettings();
       // Reload chart data with new device
-      loadChartData();
+      await loadChartData();
     }
   }
 
