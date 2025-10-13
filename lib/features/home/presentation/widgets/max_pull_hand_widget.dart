@@ -26,13 +26,6 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
     this.rightDeviceName,
   });
 
-  String _getTitle(String? deviceName) {
-    if (deviceName == null || deviceName.isEmpty) {
-      return 'Max Pull Best';
-    }
-    return 'Max $deviceName';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileControllerProvider);
@@ -40,7 +33,6 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
     final controller = ref.read(bestMaxPullControllerProvider.notifier);
     final availableDevices = controller.availableDevices;
     final selectedDeviceId = controller.selectedDeviceId;
-    final selectedDeviceName = controller.selectedDeviceName;
 
     return Container(
       decoration: BoxDecoration(
@@ -53,101 +45,106 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          // Shared title at top
+          // Title and dropdown in same row
           Padding(
-            padding: EdgeInsets.only(
-              top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            padding: EdgeInsets.fromLTRB(
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             ),
-            child: Text(
-              _getTitle(selectedDeviceName),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14.0,
-                fontFamily: 'Montserrat',
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+            child: Row(
+              children: [
+                // "Max" label
+                Text(
+                  'Max',
+                  style: TextStyle(
+                    fontSize: 14.0,
+                    fontFamily: 'Montserrat',
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+                // Device dropdown
+                if (availableDevices.isNotEmpty)
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                        vertical: ResponsiveUtils.responsiveSpacing(context, 2),
+                      ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedDeviceId,
+                          isDense: true,
+                          isExpanded: true,
+                          dropdownColor: const Color(0xFF3B3E46),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
+                              ),
+                          icon: Icon(
+                            Icons.arrow_drop_down,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: ResponsiveUtils.responsiveIconSize(context, 20),
+                          ),
+                          items: availableDevices.map((device) {
+                            return DropdownMenuItem<String>(
+                              value: device.id,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: device.color,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.xs),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      device.displayString,
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: Theme.of(context).colorScheme.onSurface,
+                                            fontSize:
+                                                ResponsiveUtils.responsiveFontScale(context) *
+                                                    12,
+                                          ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (String? newDeviceId) {
+                            if (newDeviceId != null) {
+                              controller.setSelectedDevice(newDeviceId);
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-
-          // Device dropdown
-          if (availableDevices.isNotEmpty) ...[
-            SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-            ),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                vertical: ResponsiveUtils.responsiveSpacing(context, 2),
-              ),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
-                  width: 1,
-                ),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: selectedDeviceId,
-                  isDense: true,
-                  isExpanded: true,
-                  dropdownColor: const Color(0xFF3B3E46),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
-                      ),
-                  icon: Icon(
-                    Icons.arrow_drop_down,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: ResponsiveUtils.responsiveIconSize(context, 20),
-                  ),
-                  items: availableDevices.map((device) {
-                    return DropdownMenuItem<String>(
-                      value: device.id,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: device.color,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.xs),
-                          ),
-                          Expanded(
-                            child: Text(
-                              device.displayString,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).colorScheme.onSurface,
-                                    fontSize:
-                                        ResponsiveUtils.responsiveFontScale(context) *
-                                            12,
-                                  ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (String? newDeviceId) {
-                    if (newDeviceId != null) {
-                      controller.setSelectedDevice(newDeviceId);
-                    }
-                  },
-                ),
-              ),
-            ),
-          ],
-
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
           // Left and Right sections divided
           Expanded(
@@ -284,23 +281,6 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                   fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
                 ),
                 textAlign: TextAlign.center,
-              ),
-            ],
-
-            // Device name if available
-            if (deviceName != null && deviceName.isNotEmpty) ...[
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-              Text(
-                deviceName,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.8),
-                  fontFamily: 'Poppins',
-                  fontWeight: FontWeight.w500,
-                  fontSize: ResponsiveUtils.responsiveFontScale(context) * 11,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ] else ...[
