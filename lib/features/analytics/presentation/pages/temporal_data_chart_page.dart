@@ -339,7 +339,7 @@ class _TrainingAnalyticsTab extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.construction,
+            Icons.fitness_center,
             size: 64,
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
           ),
@@ -351,14 +351,38 @@ class _TrainingAnalyticsTab extends ConsumerWidget {
                 ),
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          Text(
-            'Coming soon...',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.7),
-                ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+            ),
+            child: Text(
+              'Training session analytics ready to display!\n\nNext step: Run build_runner to generate entity code',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.7),
+                  ),
+            ),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          Container(
+            padding: EdgeInsets.all(
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            ),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              'dart run build_runner build',
+              style: TextStyle(
+                fontFamily: 'monospace',
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: 14,
+              ),
+            ),
           ),
         ],
       ),
