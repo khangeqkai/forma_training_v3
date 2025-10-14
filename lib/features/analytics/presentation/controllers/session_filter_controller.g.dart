@@ -7,7 +7,7 @@ part of 'session_filter_controller.dart';
 // **************************************************************************
 
 String _$sessionFilterControllerHash() =>
-    r'9b77f61734ad3f197324380f3d78d30a50e902bc';
+    r'303a2b635607758e450a3bfa6ca41de55d4abb30';
 
 /// See also [SessionFilterController].
 @ProviderFor(SessionFilterController)

@@ -21,6 +21,7 @@ mixin _$SessionFilterEntity {
   String? get sessionRating => throw _privateConstructorUsedError;
   String? get deviceId => throw _privateConstructorUsedError;
   String? get deviceName => throw _privateConstructorUsedError;
+  SessionType get sessionType => throw _privateConstructorUsedError;
 
   /// Create a copy of SessionFilterEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -40,7 +41,8 @@ abstract class $SessionFilterEntityCopyWith<$Res> {
       DateTime? endDate,
       String? sessionRating,
       String? deviceId,
-      String? deviceName});
+      String? deviceName,
+      SessionType sessionType});
 }
 
 /// @nodoc
@@ -63,6 +65,7 @@ class _$SessionFilterEntityCopyWithImpl<$Res, $Val extends SessionFilterEntity>
     Object? sessionRating = freezed,
     Object? deviceId = freezed,
     Object? deviceName = freezed,
+    Object? sessionType = null,
   }) {
     return _then(_value.copyWith(
       startDate: freezed == startDate
@@ -85,6 +88,10 @@ class _$SessionFilterEntityCopyWithImpl<$Res, $Val extends SessionFilterEntity>
           ? _value.deviceName
           : deviceName // ignore: cast_nullable_to_non_nullable
               as String?,
+      sessionType: null == sessionType
+          ? _value.sessionType
+          : sessionType // ignore: cast_nullable_to_non_nullable
+              as SessionType,
     ) as $Val);
   }
 }
@@ -102,7 +109,8 @@ abstract class _$$SessionFilterEntityImplCopyWith<$Res>
       DateTime? endDate,
       String? sessionRating,
       String? deviceId,
-      String? deviceName});
+      String? deviceName,
+      SessionType sessionType});
 }
 
 /// @nodoc
@@ -123,6 +131,7 @@ class __$$SessionFilterEntityImplCopyWithImpl<$Res>
     Object? sessionRating = freezed,
     Object? deviceId = freezed,
     Object? deviceName = freezed,
+    Object? sessionType = null,
   }) {
     return _then(_$SessionFilterEntityImpl(
       startDate: freezed == startDate
@@ -145,6 +154,10 @@ class __$$SessionFilterEntityImplCopyWithImpl<$Res>
           ? _value.deviceName
           : deviceName // ignore: cast_nullable_to_non_nullable
               as String?,
+      sessionType: null == sessionType
+          ? _value.sessionType
+          : sessionType // ignore: cast_nullable_to_non_nullable
+              as SessionType,
     ));
   }
 }
@@ -157,7 +170,8 @@ class _$SessionFilterEntityImpl extends _SessionFilterEntity {
       this.endDate,
       this.sessionRating,
       this.deviceId,
-      this.deviceName})
+      this.deviceName,
+      this.sessionType = SessionType.all})
       : super._();
 
   @override
@@ -170,10 +184,13 @@ class _$SessionFilterEntityImpl extends _SessionFilterEntity {
   final String? deviceId;
   @override
   final String? deviceName;
+  @override
+  @JsonKey()
+  final SessionType sessionType;
 
   @override
   String toString() {
-    return 'SessionFilterEntity(startDate: $startDate, endDate: $endDate, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName)';
+    return 'SessionFilterEntity(startDate: $startDate, endDate: $endDate, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName, sessionType: $sessionType)';
   }
 
   @override
@@ -189,12 +206,14 @@ class _$SessionFilterEntityImpl extends _SessionFilterEntity {
             (identical(other.deviceId, deviceId) ||
                 other.deviceId == deviceId) &&
             (identical(other.deviceName, deviceName) ||
-                other.deviceName == deviceName));
+                other.deviceName == deviceName) &&
+            (identical(other.sessionType, sessionType) ||
+                other.sessionType == sessionType));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, startDate, endDate, sessionRating, deviceId, deviceName);
+  int get hashCode => Object.hash(runtimeType, startDate, endDate,
+      sessionRating, deviceId, deviceName, sessionType);
 
   /// Create a copy of SessionFilterEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -212,7 +231,8 @@ abstract class _SessionFilterEntity extends SessionFilterEntity {
       final DateTime? endDate,
       final String? sessionRating,
       final String? deviceId,
-      final String? deviceName}) = _$SessionFilterEntityImpl;
+      final String? deviceName,
+      final SessionType sessionType}) = _$SessionFilterEntityImpl;
   const _SessionFilterEntity._() : super._();
 
   @override
@@ -225,6 +245,8 @@ abstract class _SessionFilterEntity extends SessionFilterEntity {
   String? get deviceId;
   @override
   String? get deviceName;
+  @override
+  SessionType get sessionType;
 
   /// Create a copy of SessionFilterEntity
   /// with the given fields replaced by the non-null parameter values.

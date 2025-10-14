@@ -28,6 +28,10 @@ class SessionFilterController extends _$SessionFilterController {
     );
   }
 
+  void updateSessionType(SessionType sessionType) {
+    state = state.copyWith(sessionType: sessionType);
+  }
+
   void clearAllFilters() {
     state = const SessionFilterEntity();
   }

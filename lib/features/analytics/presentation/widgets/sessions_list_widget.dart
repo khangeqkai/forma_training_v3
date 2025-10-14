@@ -1,10 +1,18 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/border_radius.dart';
+import '../../../../core/theme/component_heights.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../domain/entities/session_filter_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
+import '../controllers/session_filter_controller.dart';
+import '../providers/training_sessions_list_provider.dart';
 import '../pages/temporal_data_chart_page.dart';
+import '../pages/training_session_overview_page.dart';
+import '../services/session_display_service.dart';
 import 'session_card_widget.dart';
 import 'delete_session_dialog.dart';
 
@@ -19,6 +27,12 @@ class SessionsListWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final paginatedState = ref.watch(paginatedSessionsControllerProvider);
+    final filter = ref.watch(sessionFilterControllerProvider);
+
+    // Show training sessions if training filter is selected
+    if (filter.sessionType == SessionType.training) {
+      return _buildTrainingSessionsList(context, ref);
+    }
 
     if (paginatedState.isLoading && paginatedState.sessions.isEmpty) {
       return _buildLoading(context);
@@ -144,6 +158,254 @@ class SessionsListWidget extends ConsumerWidget {
             textAlign: TextAlign.center,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTrainingSessionsList(BuildContext context, WidgetRef ref) {
+    final trainingSessions = ref.watch(trainingSessionsListProvider);
+
+    return trainingSessions.when(
+      data: (sessions) {
+        if (sessions.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.fitness_center_outlined,
+                  size: ResponsiveUtils.responsiveIconSize(context, 64),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                Text(
+                  'No Training Sessions Yet',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                Text(
+                  'Complete a training session to see your analytics',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          );
+        }
+
+        return SingleChildScrollView(
+          controller: scrollController,
+          child: Column(
+            children: [
+              ...sessions.map((session) => Column(
+                children: [
+                  _buildTrainingSessionCard(context, session),
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                ],
+              )),
+              const SizedBox(height: AppSpacing.floatingNavSpacing),
+            ],
+          ),
+        );
+      },
+      loading: () => _buildLoading(context),
+      error: (error, stack) => _buildError(context, error.toString()),
+    );
+  }
+
+  Widget _buildTrainingSessionCard(BuildContext context, TrainingSessionListItem session) {
+    final sessionDisplayService = SessionDisplayService();
+
+    return SizedBox(
+      height: ResponsiveUtils.isSmallMobile(context)
+          ? AppComponentHeights.trainingCardSmall
+          : AppComponentHeights.trainingCardStandard,
+      width: double.infinity,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                width: 0.5,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  // Navigate to training session overview
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => TrainingSessionOverviewPage(
+                        sessionId: session.id,
+                      ),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(
+                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.isMobile(context)
+                        ? AppSpacing.lg
+                        : AppSpacing.xl,
+                    vertical: ResponsiveUtils.isMobile(context)
+                        ? AppSpacing.md
+                        : AppSpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Session title
+                      Text(
+                        '${session.profileName} - ${sessionDisplayService.formatDate(session.completedAt)}',
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(
+                              fontSize:
+                                  (ResponsiveUtils.isSmallMobile(context)
+                                          ? 16
+                                          : 18) *
+                                      ResponsiveUtils.responsiveFontScale(
+                                          context),
+                              color: Theme.of(context).colorScheme.primary,
+                              height: 1.0,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+
+                      const SizedBox(height: 2),
+
+                      // Reps and duration
+                      Text(
+                        '${session.completedReps}/${session.totalReps} reps • ${(session.actualDurationSeconds ~/ 60)}:${(session.actualDurationSeconds % 60).toInt().toString().padLeft(2, '0')}',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(
+                              fontSize:
+                                  (ResponsiveUtils.isSmallMobile(context)
+                                          ? 11
+                                          : 12) *
+                                      ResponsiveUtils.responsiveFontScale(
+                                          context),
+                              color: Theme.of(context).colorScheme.primary,
+                              height: 1.2,
+                              fontWeight: FontWeight.w500,
+                            ),
+                      ),
+
+                      const SizedBox(height: 2),
+
+                      // Device info with color dot
+                      if (session.deviceName != null)
+                        Row(
+                          children: [
+                            // Device color dot
+                            if (session.deviceColorHex != null) ...[
+                              Container(
+                                width: ResponsiveUtils.isSmallMobile(context) ? 6 : 8,
+                                height: ResponsiveUtils.isSmallMobile(context) ? 6 : 8,
+                                decoration: BoxDecoration(
+                                  color: sessionDisplayService.parseDeviceColor(
+                                    session.deviceColorHex!,
+                                    Theme.of(context).colorScheme.primary
+                                  ),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+                                    width: 0.5,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                            ],
+                            // Device name and size
+                            Expanded(
+                              child: Text(
+                                '${session.deviceName}${session.deviceSize != null ? " • ${session.deviceSize}mm" : ""}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize:
+                                          (ResponsiveUtils.isSmallMobile(context)
+                                                  ? 10
+                                                  : 11) *
+                                              ResponsiveUtils.responsiveFontScale(
+                                                  context),
+                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                      height: 1.2,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                      // Session rating (difficulty)
+                      if (session.sessionRating.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          sessionDisplayService.getSessionRatingDisplayName(session.sessionRating),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                fontSize:
+                                    (ResponsiveUtils.isSmallMobile(context)
+                                            ? 10
+                                            : 11) *
+                                        ResponsiveUtils.responsiveFontScale(
+                                            context),
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                                height: 1.2,
+                              ),
+                        ),
+                      ],
+
+                      // Session notes (below difficulty)
+                      if (session.notes?.isNotEmpty == true) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          session.notes!,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                fontSize:
+                                    (ResponsiveUtils.isSmallMobile(context)
+                                            ? 10
+                                            : 11) *
+                                        ResponsiveUtils.responsiveFontScale(
+                                            context),
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                height: 1.2,
+                              ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

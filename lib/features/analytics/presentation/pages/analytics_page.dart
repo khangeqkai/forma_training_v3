@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
+import '../../domain/entities/session_filter_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
+import '../controllers/session_filter_controller.dart';
 import '../widgets/sessions_list_widget.dart';
 import '../widgets/filter_button_widget.dart';
 
@@ -86,6 +88,11 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
 
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
+              // Session Type Filter Chips
+              _buildSessionTypeFilter(),
+
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
               // Sessions List
               Expanded(
                 child: SessionsListWidget(
@@ -95,6 +102,52 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSessionTypeFilter() {
+    final currentFilter = ref.watch(sessionFilterControllerProvider);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: SessionType.values.map((type) {
+          final isSelected = currentFilter.sessionType == type;
+
+          return Padding(
+            padding: EdgeInsets.only(
+              right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            ),
+            child: FilterChip(
+              label: Text(type.displayName),
+              selected: isSelected,
+              onSelected: (selected) {
+                if (selected) {
+                  ref.read(sessionFilterControllerProvider.notifier).updateSessionType(type);
+                }
+              },
+              backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+              selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+              labelStyle: TextStyle(
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                  width: isSelected ? 1.5 : 1,
+                ),
+              ),
+              checkmarkColor: Theme.of(context).colorScheme.primary,
+            ),
+          );
+        }).toList(),
       ),
     );
   }
