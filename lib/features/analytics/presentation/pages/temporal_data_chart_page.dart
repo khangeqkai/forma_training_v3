@@ -12,40 +12,176 @@ import '../widgets/pull_analysis_content_widget.dart';
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
   final String? sessionId;
+  final String? sessionType; // 'max_pull' or 'training'
 
-  const TemporalDataChartPage({super.key, this.sessionId});
+  const TemporalDataChartPage({
+    super.key,
+    this.sessionId,
+    this.sessionType,
+  });
 
   @override
   ConsumerState<TemporalDataChartPage> createState() =>
       _TemporalDataChartPageState();
 }
 
-class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
+class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage>
+    with SingleTickerProviderStateMixin {
+  late TabController _topLevelTabController;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize top-level tab controller (Max Pull / Training)
+    _topLevelTabController = TabController(length: 2, vsync: this);
+
+    // Set initial tab based on sessionType
+    if (widget.sessionType == 'training') {
+      _topLevelTabController.index = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _topLevelTabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.primaryContainer,
+              Theme.of(context).colorScheme.secondary,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.pageContent),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.pageContent)),
+
+                    // Title
+                    Text(
+                      'Analytics',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall!
+                                    .fontSize! *
+                                ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.md)),
+
+                    // Top-level Tab Bar (Max Pull / Training)
+                    TabBar(
+                      controller: _topLevelTabController,
+                      tabs: const [
+                        Tab(text: 'Max Pull'),
+                        Tab(text: 'Training'),
+                      ],
+                      labelColor: Theme.of(context).colorScheme.primary,
+                      unselectedLabelColor: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.6),
+                      indicatorColor: Theme.of(context).colorScheme.primary,
+                      labelStyle: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize:
+                            14 * ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                      unselectedLabelStyle: TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize:
+                            14 * ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                    ),
+
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.sm)),
+
+                    // Top-level Tab Content
+                    Expanded(
+                      child: TabBarView(
+                        controller: _topLevelTabController,
+                        children: [
+                          _MaxPullAnalyticsTab(sessionId: widget.sessionId),
+                          _TrainingAnalyticsTab(sessionId: widget.sessionId),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Standardized back button
+              UnifiedBottomBar.backOnly(
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Max Pull Analytics Tab - extracted from original implementation
+class _MaxPullAnalyticsTab extends ConsumerStatefulWidget {
+  final String? sessionId;
+
+  const _MaxPullAnalyticsTab({this.sessionId});
+
+  @override
+  ConsumerState<_MaxPullAnalyticsTab> createState() =>
+      __MaxPullAnalyticsTabState();
+}
+
+class __MaxPullAnalyticsTabState extends ConsumerState<_MaxPullAnalyticsTab> {
   MaxPullSessionEntity? selectedSession;
 
   @override
   void initState() {
     super.initState();
-    // Select specific session if provided, otherwise auto-select first session with temporal data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final sessions = ref.read(maxPullSessionsProvider).value ?? [];
       if (sessions.isNotEmpty) {
         MaxPullSessionEntity? sessionToSelect;
 
         if (widget.sessionId != null) {
-          // Try to find the specific session by ID
           try {
             sessionToSelect =
                 sessions.firstWhere((s) => s.id == widget.sessionId);
           } catch (e) {
-            // Session not found, fall back to auto-selection
             sessionToSelect = null;
           }
         }
 
-        // If no specific session found or no sessionId provided, auto-select
         if (sessionToSelect == null && sessions.isNotEmpty) {
-          // Prefer sessions with temporal data, but fallback to any session
           final sessionsWithData =
               sessions.where((s) => s.temporalDataBlob != null);
           sessionToSelect = sessionsWithData.isNotEmpty
@@ -57,151 +193,81 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
           selectedSession = sessionToSelect;
         });
       }
-      // If no sessions, selectedSession remains null and will show empty state
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final sessionsAsync = ref.watch(maxPullSessionsProvider);
-
-    // Determine number of tabs based on whether selected session has temporal data
     final tabCount = (selectedSession?.temporalDataBlob != null) ? 2 : 1;
 
     return DefaultTabController(
       length: tabCount,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Theme.of(context)
-                    .colorScheme
-                    .primaryContainer, // Auth gradient start
-                Theme.of(context).colorScheme.secondary, // Auth gradient end
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Session date/time
+          if (selectedSession != null)
+            Padding(
+              padding: EdgeInsets.only(
+                  bottom:
+                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              child: Text(
+                CommonUIBuilders.formatSessionDateTime(
+                    selectedSession!.createdAt),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.8),
+                      fontSize:
+                          16 * ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w400,
+                    ),
+              ),
+            ),
+
+          // Sub-level Tab Bar (General Statistics / Chart)
+          TabBar(
+            tabs: [
+              const Tab(text: 'General Statistics'),
+              if (selectedSession?.temporalDataBlob != null)
+                const Tab(text: 'Chart'),
+            ],
+            labelColor: Theme.of(context).colorScheme.primary,
+            unselectedLabelColor: Theme.of(context)
+                .colorScheme
+                .onSurface
+                .withValues(alpha: 0.6),
+            indicatorColor: Theme.of(context).colorScheme.primary,
+            labelStyle: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+            ),
+            unselectedLabelStyle: TextStyle(
+              fontWeight: FontWeight.w400,
+              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
             ),
           ),
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.pageContent),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                          height: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.pageContent)),
 
-                      // Title
-                      Text(
-                        'Max Pull',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontSize: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall!
-                                      .fontSize! *
-                                  ResponsiveUtils.responsiveFontScale(context),
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
-                      // Session date/time
-                      if (selectedSession != null)
-                        Padding(
-                          padding: EdgeInsets.only(
-                              top: ResponsiveUtils.responsiveSpacing(
-                                  context, AppSpacing.xs)),
-                          child: Text(
-                            CommonUIBuilders.formatSessionDateTime(selectedSession!.createdAt),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.8),
-                                  fontSize: 16 *
-                                      ResponsiveUtils.responsiveFontScale(
-                                          context),
-                                  fontWeight: FontWeight.w400,
-                                ),
-                          ),
-                        ),
-
-                      SizedBox(
-                          height: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.md)),
-
-                      // Tab Bar - conditionally show Chart tab
-                      TabBar(
-                        tabs: [
-                          const Tab(text: 'General Statistics'),
-                          if (selectedSession?.temporalDataBlob != null)
-                            const Tab(text: 'Chart'),
-                        ],
-                        labelColor: Theme.of(context).colorScheme.primary,
-                        unselectedLabelColor: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.6),
-                        indicatorColor: Theme.of(context).colorScheme.primary,
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize:
-                              14 * ResponsiveUtils.responsiveFontScale(context),
-                        ),
-                        unselectedLabelStyle: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize:
-                              14 * ResponsiveUtils.responsiveFontScale(context),
-                        ),
-                      ),
-
-                      SizedBox(
-                          height: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.sm)),
-
-                      // Tab Content
-                      Expanded(
-                        child: sessionsAsync.when(
-                          data: (sessions) => TabBarView(
-                            children: [
-                              _buildGeneralStatistics(context, sessions),
-                              if (selectedSession?.temporalDataBlob != null)
-                                _buildChartTab(context, sessions),
-                            ],
-                          ),
-                          loading: () =>
-                              const Center(child: CircularProgressIndicator()),
-                          error: (error, stack) =>
-                              CommonUIBuilders.buildError(context, error.toString()),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Standardized back button
-                UnifiedBottomBar.backOnly(
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
+          // Tab Content
+          Expanded(
+            child: sessionsAsync.when(
+              data: (sessions) => TabBarView(
+                children: [
+                  _buildGeneralStatistics(context, sessions),
+                  if (selectedSession?.temporalDataBlob != null)
+                    _buildChartTab(context, sessions),
+                ],
+              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) =>
+                  CommonUIBuilders.buildError(context, error.toString()),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -215,32 +281,12 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
       return CommonUIBuilders.buildEmptyState(context);
     }
 
-    // Auto-select session if not already selected
-    if (selectedSession == null && sessionsWithData.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {
-            selectedSession = widget.sessionId != null
-                ? sessionsWithData.firstWhere((s) => s.id == widget.sessionId,
-                    orElse: () => sessionsWithData.first)
-                : sessionsWithData.first;
-          });
-        }
-      });
-    }
-
-    if (selectedSession == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    // New pull-based chart system
-    if (selectedSession!.temporalDataBlob == null) {
+    if (selectedSession?.temporalDataBlob == null) {
       return const Center(child: Text('No temporal data available'));
     }
 
     final blobHash = selectedSession!.temporalDataBlob!.hashCode.toString();
 
-    // Return stable widget that watches provider internally
     return PullAnalysisContentWidget(
       key: ValueKey(blobHash),
       blobHash: blobHash,
@@ -253,27 +299,12 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
       return CommonUIBuilders.buildEmptyState(context);
     }
 
-    // Auto-select session if not already selected
-    if (selectedSession == null && sessions.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {
-            selectedSession = widget.sessionId != null
-                ? sessions.firstWhere((s) => s.id == widget.sessionId,
-                    orElse: () => sessions.first)
-                : sessions.first;
-          });
-        }
-      });
-    }
-
     if (selectedSession == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
     return Column(
       children: [
-        // Session selector - only show if no specific session provided and multiple sessions exist
         if (widget.sessionId == null && sessions.length > 1)
           SessionSelectorWidget(
             sessions: sessions,
@@ -284,17 +315,53 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
               });
             },
           ),
-
         if (widget.sessionId == null && sessions.length > 1)
           SizedBox(
-              height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-        // Statistics content - show basic statistics even without temporal data
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         Expanded(
           child: StatisticsContentWidget(session: selectedSession!),
         ),
       ],
+    );
+  }
+}
+
+// Training Analytics Tab - NEW
+class _TrainingAnalyticsTab extends ConsumerWidget {
+  final String? sessionId;
+
+  const _TrainingAnalyticsTab({this.sessionId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.construction,
+            size: 64,
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          Text(
+            'Training Analytics',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          Text(
+            'Coming soon...',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.7),
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
