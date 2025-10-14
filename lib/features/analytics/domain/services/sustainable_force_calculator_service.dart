@@ -38,6 +38,7 @@ class SustainableForceCalculatorService {
   ///
   /// [dataPoints] - Force data points from a single pull
   /// [windowDurationMs] - Analysis window duration in milliseconds (e.g., 1000ms = 1s)
+  ///                       Use -1.0 for Auto mode (50% of pull duration)
   /// [peakForce] - Peak force of the pull for ratio calculation
   ///
   /// Returns the best sustainable window with metrics, or null if insufficient data
@@ -55,13 +56,21 @@ class SustainableForceCalculatorService {
       return null;
     }
 
+    // Handle Auto mode (-1.0): use 50% of pull duration
+    double effectiveWindowMs = windowDurationMs;
+    if (windowDurationMs == -1.0) {
+      final pullDuration = dataPoints.last.timestampMs - dataPoints.first.timestampMs;
+      effectiveWindowMs = pullDuration * 0.5; // Auto = 50% of pull duration
+      debugPrint('📊 [SustainableForce] Auto mode: using ${(effectiveWindowMs / 1000).toStringAsFixed(1)}s (50% of ${(pullDuration / 1000).toStringAsFixed(1)}s pull)');
+    }
+
     // Calculate approximate sampling rate from first few points
     final samplingInterval = dataPoints.length > 1
         ? (dataPoints[1].timestampMs - dataPoints[0].timestampMs)
         : 10.0; // Default 10ms (100Hz)
 
     // Calculate how many samples we need for the window
-    final samplesPerWindow = (windowDurationMs / samplingInterval).ceil();
+    final samplesPerWindow = (effectiveWindowMs / samplingInterval).ceil();
 
     // If window is larger than available data, use all data
     if (samplesPerWindow >= dataPoints.length) {
