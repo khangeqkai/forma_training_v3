@@ -6,10 +6,9 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import '../widgets/statistics_content_widget.dart';
-import '../widgets/temporal_chart_widget.dart';
 import '../widgets/session_selector_widget.dart';
 import '../widgets/common_ui_builders.dart';
-import '../widgets/time_interval_dropdown.dart';
+import '../widgets/pull_analysis_content_widget.dart';
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
   final String? sessionId;
@@ -234,22 +233,18 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Show chart with dropdown for time interval selection
-    return selectedSession!.temporalDataBlob != null
-        ? Column(
-            children: [
-              // Time interval dropdown
-              const Center(
-                child: TimeIntervalDropdown(),
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              // Chart
-              Expanded(
-                child: TemporalChartWidget(session: selectedSession!),
-              ),
-            ],
-          )
-        : const Center(child: Text('No temporal data available'));
+    // New pull-based chart system
+    if (selectedSession!.temporalDataBlob == null) {
+      return const Center(child: Text('No temporal data available'));
+    }
+
+    final blobHash = selectedSession!.temporalDataBlob!.hashCode.toString();
+
+    // Return stable widget that watches provider internally
+    return PullAnalysisContentWidget(
+      key: ValueKey(blobHash),
+      blobHash: blobHash,
+    );
   }
 
   Widget _buildGeneralStatistics(
