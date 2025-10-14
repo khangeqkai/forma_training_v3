@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_chart/fl_chart.dart';
+import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../domain/entities/pull_entity.dart';
+
+/// Time Near Peak section showing sustained maximum force (>90% of peak)
+class TimeNearPeakSectionWidget extends ConsumerWidget {
+  final PullEntity pull;
+
+  const TimeNearPeakSectionWidget({
+    super.key,
+    required this.pull,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sustainResult = pull.sustainDurationResult;
+
+    return Container(
+      padding: EdgeInsets.all(
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      ),
+      decoration: BoxDecoration(
+        color: Colors.blue.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.blue.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Section header
+          Row(
+            children: [
+              Icon(
+                Icons.timer,
+                color: Colors.blue,
+                size: ResponsiveUtils.responsiveIconSize(context, 24),
+              ),
+              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Time Near Peak',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                          ),
+                    ),
+                    Text(
+                      'Duration above 90% of peak force',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontStyle: FontStyle.italic,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+          if (sustainResult != null) ...[
+            // Chart showing >90% region
+            SizedBox(
+              height: 200,
+              child: _buildTimeNearPeakChart(context, sustainResult),
+            ),
+
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+            // Metrics
+            Row(
+              children: [
+                Expanded(
+                  child: _buildMetricCard(
+                    context,
+                    'Sustain Duration',
+                    '${sustainResult.durationSeconds.toStringAsFixed(2)}s',
+                    'Time above threshold',
+                  ),
+                ),
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                Expanded(
+                  child: _buildMetricCard(
+                    context,
+                    '90% Threshold',
+                    '${sustainResult.thresholdForce.toStringAsFixed(1)} kg',
+                    '${(sustainResult.thresholdPercent * 100).toInt()}% of ${sustainResult.peakForce.toStringAsFixed(1)} kg',
+                  ),
+                ),
+              ],
+            ),
+
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+            // Explanation
+            Container(
+              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              decoration: BoxDecoration(
+                color: Colors.blue.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Measures how long you maintain near-maximum force. Longer durations indicate better strength endurance.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                    ),
+              ),
+            ),
+          ] else
+            Center(
+              child: Text(
+                'Insufficient data for time near peak analysis',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                    ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeNearPeakChart(BuildContext context, sustainResult) {
+    // Get all data points
+    final allSpots = pull.dataPoints.map((p) {
+      final relativeTime = p.timestampMs - pull.dataPoints.first.timestampMs;
+      return FlSpot(relativeTime / 1000.0, p.force);
+    }).toList();
+
+    if (allSpots.isEmpty) {
+      return const Center(child: Text('No data available'));
+    }
+
+    final threshold = sustainResult.thresholdForce;
+
+    return LineChart(
+      LineChartData(
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: true,
+          horizontalInterval: pull.maxForce / 4,
+          getDrawingHorizontalLine: (value) {
+            return FlLine(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              strokeWidth: 1,
+            );
+          },
+        ),
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              getTitlesWidget: (value, meta) {
+                return Text(
+                  '${value.toInt()}kg',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                    fontSize: 10,
+                  ),
+                );
+              },
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 24,
+              getTitlesWidget: (value, meta) {
+                return Text(
+                  '${value.toStringAsFixed(1)}s',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                    fontSize: 10,
+                  ),
+                );
+              },
+            ),
+          ),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        borderData: FlBorderData(
+          show: true,
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+          ),
+        ),
+        lineBarsData: [
+          LineChartBarData(
+            spots: allSpots,
+            isCurved: true,
+            color: Colors.blue,
+            barWidth: 2,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: Colors.blue.withValues(alpha: 0.1),
+              cutOffY: threshold,
+              applyCutOffY: true,
+            ),
+          ),
+        ],
+        // Highlight 90% threshold
+        extraLinesData: ExtraLinesData(
+          horizontalLines: [
+            HorizontalLine(
+              y: threshold,
+              color: Colors.blue.withValues(alpha: 0.6),
+              strokeWidth: 2,
+              dashArray: const [5, 5],
+              label: HorizontalLineLabel(
+                show: true,
+                alignment: Alignment.topRight,
+                style: const TextStyle(
+                  color: Colors.blue,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+                labelResolver: (line) => '90% Threshold',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {
+    return Container(
+      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+      decoration: BoxDecoration(
+        color: Colors.blue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.blue.withValues(alpha: 0.8),
+                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.blue,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                ),
+          ),
+          Text(
+            subtitle,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                  fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
