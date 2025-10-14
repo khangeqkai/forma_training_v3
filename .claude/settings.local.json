@@ -8,7 +8,9 @@
       "Bash(find:*)",
       "Bash(rm:*)",
       "Bash(dart run build_runner build:*)",
-      "Bash(flutter analyze:*)"
+      "Bash(flutter analyze:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(dart analyze:*)"
     ],
     "deny": [],
     "ask": []
