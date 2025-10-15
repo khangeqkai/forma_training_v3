@@ -58,7 +58,6 @@ class PerformanceInsightsCardWidget extends ConsumerWidget {
                   value: insights.bestRepDisplayText ?? '',
                   subtitle:
                       '${insights.bestRep!.formattedDuration} • ${insights.bestRep!.formattedAvgForce}',
-                  trailing: '⭐',
                 ),
 
               if (insights.bestRep != null)
@@ -73,7 +72,6 @@ class PerformanceInsightsCardWidget extends ConsumerWidget {
                   value: insights.challengingRepDisplayText ?? '',
                   subtitle:
                       '${insights.mostChallengingRep!.formattedDuration} • ${insights.mostChallengingRep!.formattedAvgForce}',
-                  trailing: '🎯',
                 ),
             ],
           ),
@@ -88,7 +86,6 @@ class PerformanceInsightsCardWidget extends ConsumerWidget {
     required String title,
     required String value,
     required String subtitle,
-    required String trailing,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,14 +130,6 @@ class PerformanceInsightsCardWidget extends ConsumerWidget {
                     ),
               ),
             ],
-          ),
-        ),
-
-        // Trailing emoji/icon
-        Text(
-          trailing,
-          style: TextStyle(
-            fontSize: 24 * ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
       ],

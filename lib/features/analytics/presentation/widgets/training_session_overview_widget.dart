@@ -133,21 +133,18 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
                 children: [
                   _buildStatItem(
                     context,
-                    icon: session.allRepsCompleted ? '✅' : '⚠️',
                     label: 'Reps',
                     value: '${session.completedRepsCount}/${session.totalRepsCount}',
                     percentage: session.completionPercentage,
                   ),
                   _buildStatItem(
                     context,
-                    icon: '📊',
                     label: 'Sets',
                     value: '${session.completedSetsCount}/${session.totalSetsCount}',
                     percentage: (session.completedSetsCount / session.totalSetsCount) * 100,
                   ),
                   _buildStatItem(
                     context,
-                    icon: '⏱️',
                     label: 'Duration',
                     value: session.formattedDuration,
                     percentage: null,
@@ -169,18 +166,12 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
 
   Widget _buildStatItem(
     BuildContext context, {
-    required String icon,
     required String label,
     required String value,
     required double? percentage,
   }) {
     return Column(
       children: [
-        Text(
-          icon,
-          style: const TextStyle(fontSize: 24),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -589,21 +580,12 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            '$completedWorkReps/$totalWorkReps reps',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
-                          Text(
-                            completedWorkReps == totalWorkReps ? '✅' : '⚠️',
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ],
+                      Text(
+                        '$completedWorkReps/$totalWorkReps reps',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
                       Text(
@@ -677,11 +659,17 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              // Rep outcome icon
-              Text(
-                rep.outcomeIcon,
-                style: TextStyle(
-                  fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
+              // Rep outcome indicator
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: rep.isSuccess
+                    ? Colors.green
+                    : rep.isSkipped
+                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
+                      : Colors.orange,
                 ),
               ),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
