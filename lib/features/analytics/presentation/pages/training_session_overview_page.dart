@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../domain/entities/training_session_analytics_entity.dart';
 import '../providers/training_session_analytics_providers.dart';
 import '../widgets/training_session_overview_widget.dart';
 import '../widgets/unified_session_analytics_card_widget.dart';
+import '../widgets/delete_training_session_dialog.dart';
+import '../widgets/edit_training_session_note_dialog.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
   final String sessionId;
@@ -49,15 +52,58 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Title
+                          // Title and note
                           Padding(
                             padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                            child: Text(
-                              'Training Session Analytics',
-                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                    color: Theme.of(context).colorScheme.primary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Training Session Analytics',
+                                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                        color: Theme.of(context).colorScheme.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                                // Note with edit button
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        session.notes?.isNotEmpty == true
+                                            ? session.notes!
+                                            : 'No note added',
+                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                              color: Theme.of(context).colorScheme.primary.withValues(
+                                                alpha: session.notes?.isNotEmpty == true ? 0.7 : 0.5,
+                                              ),
+                                              fontStyle: session.notes?.isNotEmpty == true
+                                                  ? FontStyle.normal
+                                                  : FontStyle.italic,
+                                            ),
+                                      ),
+                                    ),
+                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                                    // Edit icon button
+                                    InkWell(
+                                      onTap: () => _showEditNoteDialog(context, session),
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(
+                                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                                        ),
+                                        child: Icon(
+                                          Icons.edit,
+                                          size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                           // Analytics content
@@ -102,19 +148,48 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                   ),
                 ),
                 error: (error, stack) {
-                  // Debug logging
-                  print('❌ [TrainingSessionOverview] Error loading session: $error');
-                  print('❌ [TrainingSessionOverview] Stack trace: $stack');
                   return _buildErrorState(context, 'Failed to load session: $error');
                 },
               ),
-              // Back button
-              UnifiedBottomBar.backOnly(
-                onPressed: () => Navigator.of(context).pop(),
+              // Back and Delete buttons
+              sessionAsync.maybeWhen(
+                data: (session) {
+                  if (session == null) {
+                    return UnifiedBottomBar.backOnly(
+                      onPressed: () => Navigator.of(context).pop(),
+                    );
+                  }
+                  return UnifiedBottomBar.backAndDelete(
+                    onBack: () => Navigator.of(context).pop(),
+                    onDelete: () => _showDeleteDialog(context, session),
+                  );
+                },
+                orElse: () => UnifiedBottomBar.backOnly(
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context, TrainingSessionAnalyticsEntity session) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => DeleteTrainingSessionDialog(session: session),
+    );
+  }
+
+  void _showEditNoteDialog(BuildContext context, TrainingSessionAnalyticsEntity session) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => EditTrainingSessionNoteDialog(
+        sessionId: session.id,
+        currentNote: session.notes,
       ),
     );
   }

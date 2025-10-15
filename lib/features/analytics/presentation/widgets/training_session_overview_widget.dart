@@ -38,12 +38,6 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
         children: [
           // Set-by-Set Breakdown
           _buildSetBreakdownSection(context, breakdownRecords),
-
-          // Session Notes
-          if (widget.session.notes != null && widget.session.notes!.isNotEmpty) ...[
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            _buildNotesCard(context),
-          ],
         ],
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -412,51 +406,5 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
         ),
       );
     }
-  }
-
-  Widget _buildNotesCard(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Notes',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Text(
-                widget.session.notes!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
