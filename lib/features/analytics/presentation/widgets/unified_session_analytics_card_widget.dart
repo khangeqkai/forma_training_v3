@@ -1,83 +1,27 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
-import '../../domain/entities/training_insights_entity.dart';
 
 /// Unified Session Analytics Card
-/// Combines session completion, target performance, and performance insights
+/// Combines session completion and target performance metrics
 class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
   final TrainingSessionAnalyticsEntity session;
   final List<TrainingBreakdownAnalyticsEntity> breakdownRecords;
-  final TrainingInsightsEntity? insights;
 
   const UnifiedSessionAnalyticsCardWidget({
     super.key,
     required this.session,
     required this.breakdownRecords,
-    this.insights,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Calculate target vs actual metrics
-    final workReps = breakdownRecords.where((r) => r.isWorkRep).toList();
-
-    if (workReps.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    // Calculate target and actual forces
-    final profile = session.trainingProfileSnapshot;
-    final allTargets = <double>[];
-    final allActuals = <double>[];
-
-    for (var setSnapshot in profile.sets) {
-      for (var repSnapshot in setSnapshot.repetitions) {
-        if (repSnapshot.targetLoad != null) {
-          final targetLoad = repSnapshot.targetLoad!;
-
-          // Convert percentage to kg if in percentMaxPull mode
-          if (profile.targetPowerMode == 'percentMaxPull') {
-            final maxValue = repSnapshot.type == 'left'
-                ? session.deviceSnapshot?.maxLeftKg
-                : session.deviceSnapshot?.maxRightKg;
-
-            if (maxValue != null && maxValue > 0) {
-              allTargets.add((maxValue * targetLoad) / 100.0);
-            } else {
-              allTargets.add(targetLoad);
-            }
-          } else {
-            allTargets.add(targetLoad);
-          }
-        }
-      }
-    }
-
-    for (var workRep in workReps) {
-      if (workRep.actualAvgForce != null) {
-        allActuals.add(workRep.actualAvgForce!);
-      }
-    }
-
-    final double? avgTarget = allTargets.isNotEmpty
-        ? allTargets.reduce((a, b) => a + b) / allTargets.length
-        : null;
-    final double? avgActual = allActuals.isNotEmpty
-        ? allActuals.reduce((a, b) => a + b) / allActuals.length
-        : null;
-    final double? maxActual = allActuals.isNotEmpty
-        ? allActuals.reduce((a, b) => a > b ? a : b)
-        : null;
-    final double? adherencePercentage =
-        (avgTarget != null && avgActual != null && avgTarget > 0)
-            ? (avgActual / avgTarget) * 100
-            : null;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(
@@ -102,7 +46,7 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
+              // Header - Title only
               Text(
                 'Session Summary',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -110,54 +54,37 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                     ),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
-              // Session Completion Stats
-              _buildSectionTitle(context, 'Completion'),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildStatItem(
-                    context,
-                    label: 'Reps',
-                    value: '${session.completedRepsCount}/${session.totalRepsCount}',
-                    percentage: session.completionPercentage,
-                  ),
-                  _buildStatItem(
-                    context,
-                    label: 'Sets',
-                    value: '${session.completedSetsCount}/${session.totalSetsCount}',
-                    percentage: (session.completedSetsCount / session.totalSetsCount) * 100,
-                  ),
-                  _buildStatItem(
-                    context,
-                    label: 'Duration',
-                    value: session.formattedDuration,
-                    percentage: null,
-                  ),
-                ],
-              ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
 
-              // Session Rating
+              // Rating and Duration on same row (below title)
               Row(
                 children: [
+                  // Session Rating
                   Icon(
                     Icons.star,
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                     size: 16,
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                  Text(
-                    'Rating: ',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        ),
-                  ),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
                   Text(
                     session.sessionRating,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  // Duration
+                  Icon(
+                    Icons.access_time,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                    size: 16,
+                  ),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                  Text(
+                    session.formattedDuration,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w600,
                         ),
@@ -165,122 +92,10 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                 ],
               ),
 
-              // Divider
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                ),
-                child: Divider(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-                  height: 1,
-                ),
-              ),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-              // Performance Metrics
-              _buildSectionTitle(context, 'Performance'),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  if (avgTarget != null)
-                    _buildPerformanceMetric(
-                      context,
-                      label: 'Target Avg',
-                      value: '${avgTarget.toStringAsFixed(1)}kg',
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    ),
-                  if (avgActual != null)
-                    _buildPerformanceMetric(
-                      context,
-                      label: 'Actual Avg',
-                      value: '${avgActual.toStringAsFixed(1)}kg',
-                      color: adherencePercentage != null
-                          ? _getPercentageColor(context, adherencePercentage)
-                          : Theme.of(context).colorScheme.primary,
-                    ),
-                  if (maxActual != null)
-                    _buildPerformanceMetric(
-                      context,
-                      label: 'Actual Max',
-                      value: '${maxActual.toStringAsFixed(1)}kg',
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                ],
-              ),
-
-              // Adherence Bar
-              if (adherencePercentage != null) ...[
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Target Adherence',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                          ),
-                    ),
-                    Text(
-                      '${adherencePercentage.toStringAsFixed(1)}%',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: _getPercentageColor(context, adherencePercentage),
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: (adherencePercentage / 100).clamp(0.0, 1.0),
-                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      _getPercentageColor(context, adherencePercentage),
-                    ),
-                    minHeight: 8,
-                  ),
-                ),
-              ],
-
-              // Performance Insights
-              if (insights != null) ...[
-                // Divider
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                  ),
-                  child: Divider(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-                    height: 1,
-                  ),
-                ),
-
-                _buildSectionTitle(context, 'Rep Highlights'),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-                // Best Rep
-                if (insights!.bestRep != null) ...[
-                  _buildInsightRow(
-                    context,
-                    icon: Icons.star_outline,
-                    title: 'Best Rep',
-                    value: insights!.bestRepDisplayText ?? '',
-                    subtitle: '${insights!.bestRep!.formattedDuration} • ${insights!.bestRep!.formattedAvgForce}',
-                  ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                ],
-
-                // Challenging Rep
-                if (insights!.mostChallengingRep != null)
-                  _buildInsightRow(
-                    context,
-                    icon: Icons.flag_outlined,
-                    title: 'Challenging Rep',
-                    value: insights!.challengingRepDisplayText ?? '',
-                    subtitle: '${insights!.mostChallengingRep!.formattedDuration} • ${insights!.mostChallengingRep!.formattedAvgForce}',
-                  ),
-              ],
+              // Visual completion bar chart (all reps including rest)
+              _buildCompletionBarChart(context, breakdownRecords),
             ],
           ),
         ),
@@ -288,131 +103,304 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Text(
-      title,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-            fontWeight: FontWeight.w600,
-            fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
-            letterSpacing: 0.5,
-          ),
-    );
+  /// Get target duration for a specific rep from profile snapshot
+  double? _getTargetDuration(TrainingBreakdownAnalyticsEntity rep) {
+    final profile = session.trainingProfileSnapshot;
+
+    // Convert 1-based indices to 0-based
+    final setIdx = rep.setIndex - 1;
+    final repIdx = rep.repIndex - 1;
+
+    if (setIdx < 0 || setIdx >= profile.sets.length) return null;
+
+    final set = profile.sets[setIdx];
+    if (repIdx < 0 || repIdx >= set.repetitions.length) return null;
+
+    final repSnapshot = set.repetitions[repIdx];
+    return repSnapshot.durationSeconds.toDouble();
   }
 
-  Widget _buildStatItem(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required double? percentage,
-  }) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-              ),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-        if (percentage != null) ...[
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
-          Text(
-            '${percentage.toStringAsFixed(0)}%',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: _getPercentageColor(context, percentage),
-                  fontWeight: FontWeight.w500,
-                ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget _buildCompletionBarChart(
+    BuildContext context,
+    List<TrainingBreakdownAnalyticsEntity> allReps,
+  ) {
+    // Group reps by set and sort by rep_index to maintain order (work + rest)
+    final setGroups = <int, List<TrainingBreakdownAnalyticsEntity>>{};
+    for (var rep in allReps) {
+      if (!setGroups.containsKey(rep.setIndex)) {
+        setGroups[rep.setIndex] = [];
+      }
+      setGroups[rep.setIndex]!.add(rep);
+    }
 
-  Widget _buildPerformanceMetric(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-              ),
-        ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+    // Sort reps within each set by rep_index
+    for (var reps in setGroups.values) {
+      reps.sort((a, b) => a.repIndex.compareTo(b.repIndex));
+    }
+
+    final sortedSetIndices = setGroups.keys.toList()..sort();
+
+    // Create bar groups for each rep (including rest)
+    final barGroups = <BarChartGroupData>[];
+    int xIndex = 0;
+
+    for (var setIndex in sortedSetIndices) {
+      final repsInSet = setGroups[setIndex]!;
+
+      for (var rep in repsInSet) {
+        // Calculate duration completion percentage
+        final targetDuration = _getTargetDuration(rep);
+        final double barHeight;
+        final Color color;
+
+        if (rep.isSkipped) {
+          // Skipped reps = 0%
+          barHeight = 0.0;
+          color = Theme.of(context).colorScheme.primary.withValues(alpha: 0.3);
+        } else if (targetDuration != null && targetDuration > 0) {
+          // Show actual_duration / target_duration as percentage
+          barHeight = (rep.actualDurationSeconds / targetDuration * 100).clamp(0.0, 150.0);
+
+          // Color based on completion ratio
+          if (rep.isRestRep) {
+            // Rest reps: blue if completed
+            color = Colors.blue.withValues(alpha: 0.6);
+          } else {
+            // Work reps: green if success, orange if failed
+            color = rep.isSuccess ? Colors.green : Colors.orange;
+          }
+        } else {
+          // No target duration available - show as 100% if success
+          barHeight = rep.isSuccess ? 100.0 : 0.0;
+          color = rep.isRestRep
+              ? Colors.blue.withValues(alpha: 0.6)
+              : rep.isSuccess
+                ? Colors.green
+                : Colors.orange;
+        }
+
+        barGroups.add(
+          BarChartGroupData(
+            x: xIndex,
+            barRods: [
+              BarChartRodData(
+                toY: barHeight,
                 color: color,
-                fontWeight: FontWeight.w600,
+                width: 20,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(4),
+                  topRight: Radius.circular(4),
+                ),
               ),
-        ),
-      ],
-    );
-  }
+            ],
+            barsSpace: 2, // Tight spacing between bars in same set
+          ),
+        );
+        xIndex++;
+      }
+    }
 
-  Widget _buildInsightRow(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String value,
-    required String subtitle,
-  }) {
-    return Row(
+    // Calculate minimum width needed for bars (20px per bar + 2px spacing)
+    final minWidth = allReps.length * 22.0;
+    final shouldScroll = minWidth > MediaQuery.of(context).size.width - 64; // Account for padding
+
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Icon
-        Icon(
-          icon,
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-          size: ResponsiveUtils.responsiveIconSize(context, 18),
+        // Bar chart with horizontal scroll
+        SizedBox(
+          height: 170,
+          child: shouldScroll
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: minWidth,
+                    child: BarChart(
+                      BarChartData(
+                        alignment: BarChartAlignment.start,
+                        maxY: 150,
+                        minY: 0,
+                        barGroups: barGroups,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: 50,
+                    getDrawingHorizontalLine: (value) {
+                      return FlLine(
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                        strokeWidth: 1,
+                      );
+                    },
+                  ),
+                  titlesData: FlTitlesData(
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 32,
+                        interval: 50,
+                        getTitlesWidget: (value, meta) {
+                          return Text(
+                            '${value.toInt()}%',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                ),
+                          );
+                        },
+                      ),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 32,
+                        interval: 1,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index < 0 || index >= allReps.length) {
+                            return const SizedBox.shrink();
+                          }
+
+                          final rep = allReps[index];
+
+                          // Show rep number within its set
+                          return Padding(
+                            padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, 4)),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'R${rep.repIndex}',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                        fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                      ),
+                                ),
+                                Text(
+                                  'S${rep.setIndex}',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                                        fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                                      ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                        borderData: FlBorderData(show: false),
+                        barTouchData: BarTouchData(enabled: false),
+                      ),
+                    ),
+                  ),
+                )
+              : BarChart(
+                  BarChartData(
+                    alignment: BarChartAlignment.center,
+                    maxY: 150,
+                    minY: 0,
+                    barGroups: barGroups,
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                      horizontalInterval: 50,
+                      getDrawingHorizontalLine: (value) {
+                        return FlLine(
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                          strokeWidth: 1,
+                        );
+                      },
+                    ),
+                    titlesData: FlTitlesData(
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 32,
+                          interval: 50,
+                          getTitlesWidget: (value, meta) {
+                            return Text(
+                              '${value.toInt()}%',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                                    fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                  ),
+                            );
+                          },
+                        ),
+                      ),
+                      rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 32,
+                          interval: 1,
+                          getTitlesWidget: (value, meta) {
+                            final index = value.toInt();
+                            if (index < 0 || index >= allReps.length) {
+                              return const SizedBox.shrink();
+                            }
+
+                            final rep = allReps[index];
+
+                            // Show rep number within its set
+                            return Padding(
+                              padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, 4)),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'R${rep.repIndex}',
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                          fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                        ),
+                                  ),
+                                  Text(
+                                    'S${rep.setIndex}',
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                                          fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    borderData: FlBorderData(show: false),
+                    barTouchData: BarTouchData(enabled: false),
+                  ),
+                ),
         ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
-        // Content
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+        // Legend - centered with proper spacing
+        Center(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             children: [
-              // Title
-              Text(
-                title,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
-                    ),
-              ),
-              const SizedBox(height: 2),
-
-              // Value
-              Text(
-                value,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-              const SizedBox(height: 2),
-
-              // Subtitle
-              Text(
-                subtitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
-                    ),
-              ),
+              _buildLegendItem(context, Colors.green, 'Work Complete'),
+              _buildLegendItem(context, Colors.orange, 'Work Failed'),
+              _buildLegendItem(context, Colors.blue.withValues(alpha: 0.6), 'Rest Complete'),
+              _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: 0.3), 'Skipped'),
             ],
           ),
         ),
@@ -420,13 +408,28 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
     );
   }
 
-  Color _getPercentageColor(BuildContext context, double percentage) {
-    if (percentage >= 95) {
-      return Colors.green;
-    } else if (percentage >= 85) {
-      return Colors.orange;
-    } else {
-      return Colors.red;
-    }
+  Widget _buildLegendItem(BuildContext context, Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+              ),
+        ),
+      ],
+    );
   }
+
 }
