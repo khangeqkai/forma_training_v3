@@ -71,18 +71,18 @@ MaxPullDataValidationService maxPullDataValidationService(Ref ref) {
 @riverpod
 Future<List<MaxPullSessionEntity>> maxPullSessions(Ref ref) async {
   final user = ref.watch(currentUserProvider);
-  
+
   if (user == null) {
     return []; // Return empty list if no user is logged in
   }
-  
-  
+
+
   final useCase = ref.read(getMaxPullSessionsUsecaseProvider);
   final result = await useCase.call(GetMaxPullSessionsParams.recent(
     user.id,
     limit: 50,
   ));
-  
+
   return result.fold(
     (failure) {
       throw Exception(failure.message);

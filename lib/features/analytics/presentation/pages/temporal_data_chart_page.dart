@@ -49,6 +49,84 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage>
 
   @override
   Widget build(BuildContext context) {
+    // If a specific sessionId is provided, show only that session's analytics
+    // Otherwise, show the top-level tabs for browsing all sessions
+    if (widget.sessionId != null) {
+      return _buildSingleSessionView(context);
+    }
+
+    return _buildMultiSessionView(context);
+  }
+
+  // Single session view - shows only the selected session's analytics
+  Widget _buildSingleSessionView(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).colorScheme.primaryContainer,
+              Theme.of(context).colorScheme.secondary,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.pageContent),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.pageContent)),
+
+                    // Title
+                    Text(
+                      'Session Analytics',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall!
+                                    .fontSize! *
+                                ResponsiveUtils.responsiveFontScale(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.md)),
+
+                    // Show the max pull analytics directly
+                    Expanded(
+                      child: _MaxPullAnalyticsTab(sessionId: widget.sessionId),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Standardized back button
+              UnifiedBottomBar.backOnly(
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Multi-session view - shows top-level tabs for Max Pull / Training
+  Widget _buildMultiSessionView(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
