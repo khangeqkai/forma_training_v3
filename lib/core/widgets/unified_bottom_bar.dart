@@ -105,6 +105,28 @@ class UnifiedBottomBar extends StatelessWidget {
     );
   }
 
+  /// Factory constructor for back and delete buttons
+  factory UnifiedBottomBar.backAndDelete({
+    VoidCallback? onBack,
+    required VoidCallback onDelete,
+    IconData deleteIcon = Icons.delete_outline,
+  }) {
+    return UnifiedBottomBar(
+      leftButton: CircularIconButton(
+        icon: Icons.arrow_back,
+        onPressed: onBack,
+        isSelected: false,
+        enableHapticFeedback: true,
+      ),
+      rightButton: CircularIconButton(
+        icon: deleteIcon,
+        onPressed: onDelete,
+        isSelected: false,
+        enableHapticFeedback: true,
+      ),
+    );
+  }
+
   /// Factory constructor for back and skip buttons (training mode)
   factory UnifiedBottomBar.backAndSkip({
     VoidCallback? onBack,
