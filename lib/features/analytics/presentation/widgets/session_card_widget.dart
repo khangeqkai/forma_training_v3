@@ -194,7 +194,7 @@ class SessionCardWidget extends ConsumerWidget {
                                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                                       height: 1.2,
                                     ),
-                                maxLines: 2,
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],

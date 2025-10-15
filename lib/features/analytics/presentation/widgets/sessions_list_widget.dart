@@ -7,6 +7,7 @@ import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/component_heights.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/session_filter_entity.dart';
+import '../../domain/entities/training_session_analytics_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
 import '../controllers/session_filter_controller.dart';
 import '../providers/training_sessions_list_provider.dart';
@@ -15,6 +16,7 @@ import '../pages/training_session_overview_page.dart';
 import '../services/session_display_service.dart';
 import 'session_card_widget.dart';
 import 'delete_session_dialog.dart';
+import 'delete_training_session_dialog.dart';
 
 class SessionsListWidget extends ConsumerWidget {
   final ScrollController scrollController;
@@ -334,27 +336,31 @@ class SessionsListWidget extends ConsumerWidget {
                         ? AppSpacing.md
                         : AppSpacing.lg,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Row(
                     children: [
-                      // Session title
+                      // Session details
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                      // Session title (adaptive font size for long names)
                       Text(
                         '${session.profileName} - ${sessionDisplayService.formatDate(session.completedAt)}',
                         style: Theme.of(context)
                             .textTheme
                             .headlineSmall
                             ?.copyWith(
-                              fontSize:
-                                  (ResponsiveUtils.isSmallMobile(context)
-                                          ? 16
-                                          : 18) *
-                                      ResponsiveUtils.responsiveFontScale(
-                                          context),
+                              fontSize: _getAdaptiveTitleFontSize(
+                                context,
+                                session.profileName,
+                              ),
                               color: Theme.of(context).colorScheme.primary,
                               height: 1.0,
                               fontWeight: FontWeight.w600,
                             ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
 
                       const SizedBox(height: 2),
@@ -464,10 +470,35 @@ class SessionsListWidget extends ConsumerWidget {
                                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                                 height: 1.2,
                               ),
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
+                          ],
+                        ),
+                      ),
+
+                      // Delete button
+                      GestureDetector(
+                        onTap: () => _showDeleteTrainingSessionConfirmation(context, session),
+                        child: Container(
+                          width: ResponsiveUtils.responsiveIconSize(context, 40),
+                          height: ResponsiveUtils.responsiveIconSize(context, 40),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 8)),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.delete_outline,
+                            color: Theme.of(context).colorScheme.error,
+                            size: ResponsiveUtils.responsiveIconSize(context, 24),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -494,5 +525,64 @@ class SessionsListWidget extends ConsumerWidget {
       context: context,
       builder: (BuildContext context) => DeleteSessionDialog(session: session),
     );
+  }
+
+  void _showDeleteTrainingSessionConfirmation(BuildContext context, TrainingSessionListItem session) {
+    // Create a minimal entity for the dialog - it only needs id, profile name, completed date, and duration
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) => DeleteTrainingSessionDialog(
+        session: TrainingSessionAnalyticsEntity(
+          id: session.id,
+          userId: '', // Not needed for delete
+          trainingProfileSnapshot: TrainingProfileSnapshot(
+            name: session.profileName,
+            deviceId: '',
+            targetPowerMode: '',
+            sets: [],
+          ),
+          sessionRating: session.sessionRating,
+          deviceSnapshot: null,
+          notes: session.notes,
+          climbingMetricsSnapshot: null,
+          completionMap: [],
+          actualDurationSeconds: session.actualDurationSeconds,
+          allRepsCompleted: session.allRepsCompleted,
+          startedAt: session.completedAt,
+          completedAt: session.completedAt,
+          createdAt: session.completedAt,
+        ),
+      ),
+    );
+  }
+
+  /// Calculate adaptive font size for training session title based on profile name length
+  /// Long names get smaller font to prevent wrapping and bottom overflow
+  double _getAdaptiveTitleFontSize(BuildContext context, String profileName) {
+    // Title format: "{profileName} - {date}"
+    // Date adds ~13 characters (e.g., "Nov 11, 2025")
+    // With separator " - ", total overhead is ~16 characters
+
+    final totalLength = profileName.length + 16;
+
+    // Thresholds based on average character width and card width
+    // - Short names (< 25 total chars): Normal size (18/16)
+    // - Medium names (25-35 chars): Reduced size (15/14)
+    // - Long names (> 35 chars): Small size (13/12)
+
+    final double baseFontSize;
+    if (totalLength > 35) {
+      // Long name - use small font
+      baseFontSize = ResponsiveUtils.isSmallMobile(context) ? 12 : 13;
+    } else if (totalLength > 25) {
+      // Medium name - use medium font
+      baseFontSize = ResponsiveUtils.isSmallMobile(context) ? 14 : 15;
+    } else {
+      // Short name - use normal font
+      baseFontSize = ResponsiveUtils.isSmallMobile(context) ? 16 : 18;
+    }
+
+    return baseFontSize * ResponsiveUtils.responsiveFontScale(context);
   }
 }
