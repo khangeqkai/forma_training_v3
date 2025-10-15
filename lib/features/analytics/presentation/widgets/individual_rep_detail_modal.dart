@@ -7,7 +7,6 @@ import '../../../../core/theme/border_radius.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
-import '../../domain/services/training_adherence_calculator_service.dart';
 import '../widgets/rep_force_over_time_chart_widget.dart';
 
 /// Full-screen modal showing detailed rep analytics with force-over-time chart
@@ -23,10 +22,6 @@ class IndividualRepDetailModal extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final adherenceCalc = TrainingAdherenceCalculatorService();
-    final adherencePct = adherenceCalc.calculateRepAdherence(breakdown);
-    final adherenceRating = adherenceCalc.getAdherenceRating(adherencePct);
-
     // Get target force for this rep from session profile
     final targetForce = _getTargetForceForRep();
 
@@ -77,19 +72,14 @@ class IndividualRepDetailModal extends ConsumerWidget {
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
-                    // Force-over-time chart
-                    if (breakdown.temporalBlobData != null)
-                      _buildForceChart(context),
+                    // Rep Metrics Card (moved above chart)
+                    _buildRepMetricsCard(context, targetForce, forceStability),
 
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
-                    // Rep Metrics Card
-                    _buildRepMetricsCard(context, adherencePct, targetForce),
-
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-
-                    // Contact Quality Card
-                    _buildContactQualityCard(context, forceStability, targetForce),
+                    // Force-over-time chart (moved below metrics)
+                    if (breakdown.temporalBlobData != null)
+                      _buildForceChart(context),
                   ],
                 ),
               ),
@@ -133,7 +123,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
     );
   }
 
-  Widget _buildRepMetricsCard(BuildContext context, double adherencePct, double? targetForce) {
+  Widget _buildRepMetricsCard(BuildContext context, double? targetForce, double forceStability) {
     return _buildGlassmorphicCard(
       context,
       child: Column(
@@ -187,13 +177,22 @@ class IndividualRepDetailModal extends ConsumerWidget {
                 breakdown.actualAvgForce! >= targetForce * 0.9,
           ),
 
-          // Time in Target
+          // Time Above Target (actually measures time above lower bound = 90% of target)
           _buildMetricRow(
             context,
-            'Time in Target',
-            '${breakdown.timeAboveTargetSeconds.toStringAsFixed(1)}s (${adherencePct.toStringAsFixed(0)}%)',
+            'Time Above Target',
+            '${breakdown.timeAboveTargetSeconds.toStringAsFixed(1)}s',
+            targetForce != null ? '(≥90%: ${(targetForce * 0.9).toStringAsFixed(1)}kg)' : null,
+            breakdown.isSuccess,
+          ),
+
+          // Force Stability (moved from Contact Quality card)
+          _buildMetricRow(
+            context,
+            'Force Stability',
+            '${forceStability.toStringAsFixed(0)}%',
             null,
-            adherencePct >= 85,
+            forceStability >= 85,
           ),
 
           // Outcome
@@ -224,53 +223,6 @@ class IndividualRepDetailModal extends ConsumerWidget {
                     ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContactQualityCard(BuildContext context, double forceStability, double? targetForce) {
-    return _buildGlassmorphicCard(
-      context,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.analytics_outlined,
-                color: Theme.of(context).colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 20),
-              ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-              Text(
-                'Contact Quality',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-              ),
-            ],
-          ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-          // Time to Target (placeholder - would need temporal data analysis)
-          _buildMetricRow(
-            context,
-            'Time to Target',
-            'Coming soon',
-            null,
-            true,
-          ),
-
-          // Force Stability
-          _buildMetricRow(
-            context,
-            'Force Stability',
-            '${forceStability.toStringAsFixed(0)}%',
-            '(Low variance = stable hold)',
-            forceStability >= 85,
           ),
         ],
       ),
@@ -315,7 +267,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            flex: 2,
+            flex: 5,
             child: Text(
               '$label:',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -339,14 +291,12 @@ class IndividualRepDetailModal extends ConsumerWidget {
                           color: Colors.green,
                         ),
                       ),
-                    Expanded(
-                      child: Text(
-                        value,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
+                    Text(
+                      value,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
                   ],
                 ),
@@ -385,7 +335,25 @@ class IndividualRepDetailModal extends ConsumerWidget {
 
   double? _getTargetForceForRep() {
     final repSnapshot = _findRepInProfile();
-    return repSnapshot?.targetLoad;
+    if (repSnapshot == null) return null;
+
+    final targetLoad = repSnapshot.targetLoad;
+    if (targetLoad == null) return null;
+
+    // Convert percentage to kg if in percentMaxPull mode
+    if (session.trainingProfileSnapshot.targetPowerMode == 'percentMaxPull') {
+      final maxValue = repSnapshot.type == 'left'
+          ? session.deviceSnapshot?.maxLeftKg
+          : session.deviceSnapshot?.maxRightKg;
+
+      if (maxValue != null && maxValue > 0) {
+        return (maxValue * targetLoad) / 100.0;
+      } else {
+        return targetLoad; // Fallback if no max pull data
+      }
+    } else {
+      return targetLoad; // Manual mode - already in kg
+    }
   }
 
   String _getTargetDuration() {
@@ -408,18 +376,14 @@ class IndividualRepDetailModal extends ConsumerWidget {
 
     final setSnapshot = session.trainingProfileSnapshot.sets[breakdown.setIndex - 1];
 
-    // Count only work reps (not rest) to find matching rep
-    int workRepCount = 0;
-    for (final rep in setSnapshot.repetitions) {
-      if (rep.type != 'rest') {
-        workRepCount++;
-        if (workRepCount == breakdown.repIndex) {
-          return rep;
-        }
-      }
+    // repIndex now counts ALL reps (including rest) - directly use as array index
+    final repIndexInSet = breakdown.repIndex - 1; // Convert from 1-based to 0-based
+
+    if (repIndexInSet >= setSnapshot.repetitions.length || repIndexInSet < 0) {
+      return null;
     }
 
-    return null;
+    return setSnapshot.repetitions[repIndexInSet];
   }
 
   double _calculateForceStability() {
