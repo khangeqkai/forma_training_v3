@@ -245,109 +245,120 @@ class __MaxPullAnalyticsTabState extends ConsumerState<_MaxPullAnalyticsTab> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final sessions = ref.read(maxPullSessionsProvider).value ?? [];
-      if (sessions.isNotEmpty) {
-        MaxPullSessionEntity? sessionToSelect;
-
-        if (widget.sessionId != null) {
-          try {
-            sessionToSelect =
-                sessions.firstWhere((s) => s.id == widget.sessionId);
-          } catch (e) {
-            sessionToSelect = null;
-          }
-        }
-
-        if (sessionToSelect == null && sessions.isNotEmpty) {
-          final sessionsWithData =
-              sessions.where((s) => s.temporalDataBlob != null);
-          sessionToSelect = sessionsWithData.isNotEmpty
-              ? sessionsWithData.first
-              : sessions.first;
-        }
-
-        setState(() {
-          selectedSession = sessionToSelect;
-        });
-      }
-    });
+    // Don't preselect session in initState - let the build method handle it
+    // This ensures we wait for the provider to load
   }
 
   @override
   Widget build(BuildContext context) {
     final sessionsAsync = ref.watch(maxPullSessionsProvider);
-    final tabCount = (selectedSession?.temporalDataBlob != null) ? 2 : 1;
 
-    return DefaultTabController(
-      length: tabCount,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Session date/time
-          if (selectedSession != null)
-            Padding(
-              padding: EdgeInsets.only(
-                  bottom:
-                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              child: Text(
-                CommonUIBuilders.formatSessionDateTime(
-                    selectedSession!.createdAt),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.8),
-                      fontSize:
-                          16 * ResponsiveUtils.responsiveFontScale(context),
-                      fontWeight: FontWeight.w400,
-                    ),
-              ),
-            ),
+    return sessionsAsync.when(
+      data: (sessions) {
+        // Select session when data loads
+        if (selectedSession == null && sessions.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _selectInitialSession(sessions);
+          });
+        }
 
-          // Sub-level Tab Bar (General Statistics / Chart)
-          TabBar(
-            tabs: [
-              const Tab(text: 'General Statistics'),
-              if (selectedSession?.temporalDataBlob != null)
-                const Tab(text: 'Chart'),
-            ],
-            labelColor: Theme.of(context).colorScheme.primary,
-            unselectedLabelColor: Theme.of(context)
-                .colorScheme
-                .onSurface
-                .withValues(alpha: 0.6),
-            indicatorColor: Theme.of(context).colorScheme.primary,
-            labelStyle: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
-            ),
-            unselectedLabelStyle: TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
-            ),
-          ),
+        final tabCount = (selectedSession?.temporalDataBlob != null) ? 2 : 1;
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        return DefaultTabController(
+          length: tabCount,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Session date/time
+              if (selectedSession != null)
+                Padding(
+                  padding: EdgeInsets.only(
+                      bottom:
+                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  child: Text(
+                    CommonUIBuilders.formatSessionDateTime(
+                        selectedSession!.createdAt),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.8),
+                          fontSize:
+                              16 * ResponsiveUtils.responsiveFontScale(context),
+                          fontWeight: FontWeight.w400,
+                        ),
+                  ),
+                ),
 
-          // Tab Content
-          Expanded(
-            child: sessionsAsync.when(
-              data: (sessions) => TabBarView(
-                children: [
-                  _buildGeneralStatistics(context, sessions),
+              // Sub-level Tab Bar (General Statistics / Chart)
+              TabBar(
+                tabs: [
+                  const Tab(text: 'General Statistics'),
                   if (selectedSession?.temporalDataBlob != null)
-                    _buildChartTab(context, sessions),
+                    const Tab(text: 'Chart'),
                 ],
+                labelColor: Theme.of(context).colorScheme.primary,
+                unselectedLabelColor: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.6),
+                indicatorColor: Theme.of(context).colorScheme.primary,
+                labelStyle: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                ),
               ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) =>
-                  CommonUIBuilders.buildError(context, error.toString()),
-            ),
+
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+              // Tab Content
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _buildGeneralStatistics(context, sessions),
+                    if (selectedSession?.temporalDataBlob != null)
+                      _buildChartTab(context, sessions),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) =>
+          CommonUIBuilders.buildError(context, error.toString()),
     );
+  }
+
+  void _selectInitialSession(List<MaxPullSessionEntity> sessions) {
+    MaxPullSessionEntity? sessionToSelect;
+
+    if (widget.sessionId != null) {
+      try {
+        sessionToSelect = sessions.firstWhere((s) => s.id == widget.sessionId);
+      } catch (e) {
+        sessionToSelect = null;
+      }
+    }
+
+    if (sessionToSelect == null && sessions.isNotEmpty) {
+      final sessionsWithData =
+          sessions.where((s) => s.temporalDataBlob != null);
+      sessionToSelect = sessionsWithData.isNotEmpty
+          ? sessionsWithData.first
+          : sessions.first;
+    }
+
+    if (sessionToSelect != null) {
+      setState(() {
+        selectedSession = sessionToSelect;
+      });
+    }
   }
 
   Widget _buildChartTab(
