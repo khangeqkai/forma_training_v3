@@ -6,13 +6,12 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
-import '../../domain/services/training_adherence_calculator_service.dart';
 import '../providers/training_session_analytics_providers.dart';
 import 'individual_rep_detail_modal.dart';
 
 /// Training Session Overview Widget
 /// Shows completion stats, target comparison, and set-by-set breakdown
-class TrainingSessionOverviewWidget extends ConsumerWidget {
+class TrainingSessionOverviewWidget extends ConsumerStatefulWidget {
   final TrainingSessionAnalyticsEntity session;
 
   const TrainingSessionOverviewWidget({
@@ -21,41 +20,31 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainingSessionOverviewWidget> createState() => _TrainingSessionOverviewWidgetState();
+}
+
+class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionOverviewWidget> {
+  int _currentSetIndex = 0; // 0-based index for navigation
+
+  @override
+  Widget build(BuildContext context) {
     final breakdownAsync = ref.watch(
-      trainingBreakdownBySessionProvider(session.id),
+      trainingBreakdownBySessionProvider(widget.session.id),
     );
 
-    // Calculate safe area for bottom back button
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    final backButtonSpace =
-        bottomPadding + 8.0 + (isSmallScreen ? 45.0 : 50.0) + 16.0;
-
     return breakdownAsync.when(
-      data: (breakdownRecords) => SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) +
-              backButtonSpace,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Set-by-Set Breakdown
-            _buildSetBreakdownSection(context, breakdownRecords),
+      data: (breakdownRecords) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Set-by-Set Breakdown
+          _buildSetBreakdownSection(context, breakdownRecords),
 
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-
-            // Session Notes
-            if (session.notes != null && session.notes!.isNotEmpty)
-              _buildNotesCard(context),
+          // Session Notes
+          if (widget.session.notes != null && widget.session.notes!.isNotEmpty) ...[
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            _buildNotesCard(context),
           ],
-        ),
+        ],
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
@@ -81,16 +70,6 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
     );
   }
 
-  Color _getPercentageColor(BuildContext context, double percentage) {
-    if (percentage >= 95) {
-      return Colors.green;
-    } else if (percentage >= 85) {
-      return Colors.orange;
-    } else {
-      return Colors.red;
-    }
-  }
-
   Widget _buildSetBreakdownSection(
     BuildContext context,
     List<TrainingBreakdownAnalyticsEntity> breakdownRecords,
@@ -107,28 +86,80 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
     // Sort sets by index
     final sortedSetIndices = setGroups.keys.toList()..sort();
 
+    // Ensure current index is within bounds
+    if (_currentSetIndex >= sortedSetIndices.length) {
+      _currentSetIndex = sortedSetIndices.length - 1;
+    }
+    if (_currentSetIndex < 0) {
+      _currentSetIndex = 0;
+    }
+
+    final totalSets = sortedSetIndices.length;
+    final currentSetNumber = sortedSetIndices.isNotEmpty ? sortedSetIndices[_currentSetIndex] : 1;
+    final currentSetRecords = sortedSetIndices.isNotEmpty ? setGroups[currentSetNumber]! : <TrainingBreakdownAnalyticsEntity>[];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Set-by-Set Breakdown',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w600,
+        // Header with navigation
+        Row(
+          children: [
+            // Left arrow button
+            IconButton(
+              onPressed: _currentSetIndex > 0
+                  ? () {
+                      setState(() {
+                        _currentSetIndex--;
+                      });
+                    }
+                  : null,
+              icon: Icon(
+                Icons.chevron_left,
+                color: _currentSetIndex > 0
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
               ),
-        ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-        ...sortedSetIndices.map((setIndex) {
-          final setRecords = setGroups[setIndex]!;
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              iconSize: ResponsiveUtils.responsiveIconSize(context, 32),
             ),
-            child: _buildSetCard(context, setIndex, setRecords),
-          );
-        }),
+
+            // Set indicator
+            Expanded(
+              child: Center(
+                child: Text(
+                  'Set ${_currentSetIndex + 1}/$totalSets',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ),
+
+            // Right arrow button
+            IconButton(
+              onPressed: _currentSetIndex < totalSets - 1
+                  ? () {
+                      setState(() {
+                        _currentSetIndex++;
+                      });
+                    }
+                  : null,
+              icon: Icon(
+                Icons.chevron_right,
+                color: _currentSetIndex < totalSets - 1
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+              ),
+              iconSize: ResponsiveUtils.responsiveIconSize(context, 32),
+            ),
+          ],
+        ),
+
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+        // Current set card
+        if (sortedSetIndices.isNotEmpty)
+          _buildSetCard(context, currentSetNumber, currentSetRecords),
       ],
     );
   }
@@ -138,227 +169,201 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
     int setIndex,
     List<TrainingBreakdownAnalyticsEntity> setRecords,
   ) {
-    final workReps = setRecords.where((r) => r.isWorkRep).toList();
+    // Sort all reps (work + rest) by rep_index to maintain order
+    final allReps = setRecords.toList()..sort((a, b) => a.repIndex.compareTo(b.repIndex));
+
+    final workReps = allReps.where((r) => r.isWorkRep).toList();
     final completedWorkReps = workReps.where((r) => r.isSuccess).length;
     final totalWorkReps = workReps.length;
 
-    // Calculate average force for this set
-    final avgForces = workReps
-        .where((r) => r.actualAvgForce != null)
-        .map((r) => r.actualAvgForce!)
-        .toList();
-    final setAvgForce =
-        avgForces.isNotEmpty ? avgForces.reduce((a, b) => a + b) / avgForces.length : 0.0;
-
-    // Get target for this set (from first work rep, convert if needed)
-    // setIndex is 1-based from DB, but profile.sets is 0-based array
-    double? targetForce;
-    if (setIndex > 0 && setIndex <= session.trainingProfileSnapshot.sets.length) {
-      final setSnapshot = session.trainingProfileSnapshot.sets[setIndex - 1];
-      final workRepSnapshot = setSnapshot.repetitions.firstWhere(
-        (r) => r.type != 'rest',
-        orElse: () => setSnapshot.repetitions.first,
-      );
-
-      final targetLoad = workRepSnapshot.targetLoad;
-      if (targetLoad != null) {
-        // Convert percentage to kg if in percentMaxPull mode
-        if (session.trainingProfileSnapshot.targetPowerMode == 'percentMaxPull') {
-          final maxValue = workRepSnapshot.type == 'left'
-              ? session.deviceSnapshot?.maxLeftKg
-              : session.deviceSnapshot?.maxRightKg;
-
-          if (maxValue != null && maxValue > 0) {
-            targetForce = (maxValue * targetLoad) / 100.0;
-          } else {
-            targetForce = targetLoad; // Fallback
-          }
-        } else {
-          targetForce = targetLoad; // Manual mode
-        }
-      }
-    }
-
-    final adherence = targetForce != null && targetForce > 0
-        ? (setAvgForce / targetForce) * 100
-        : null;
-
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-        ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(
+        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
       ),
-      collapsedShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-        ),
-      ),
-      backgroundColor: Colors.transparent,
-      collapsedBackgroundColor: Colors.transparent,
-      iconColor: Theme.of(context).colorScheme.primary,
-      collapsedIconColor: Theme.of(context).colorScheme.primary,
-      title: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-        ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            decoration: BoxDecoration(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+            ),
+            border: Border.all(
               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-              ),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                width: 0.5,
-              ),
+              width: 0.5,
             ),
-            padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            ),
-            child: Row(
-              children: [
-                // Set number
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: completedWorkReps == totalWorkReps
-                        ? Colors.green.withValues(alpha: 0.2)
-                        : Colors.orange.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '$setIndex',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ),
+          ),
+          child: Column(
+            children: [
+              // Set header
+              Container(
+                padding: EdgeInsets.all(
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                 ),
+                child: Row(
+                  children: [
+                    // Set number
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: completedWorkReps == totalWorkReps
+                            ? Colors.green.withValues(alpha: 0.2)
+                            : Colors.orange.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$setIndex',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ),
+                    ),
 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
-                // Set stats
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                    // Set stats - just show completion
+                    Expanded(
+                      child: Text(
                         '$completedWorkReps/$totalWorkReps reps',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600,
                             ),
                       ),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
-                      Text(
-                        'Avg: ${setAvgForce.toStringAsFixed(1)}kg',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
 
-                // Adherence percentage
-                if (adherence != null)
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(context, 8),
-                      vertical: ResponsiveUtils.responsiveSpacing(context, 4),
-                    ),
-                    decoration: BoxDecoration(
-                      color: _getPercentageColor(context, adherence).withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${adherence.toStringAsFixed(0)}%',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: _getPercentageColor(context, adherence),
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ),
-              ],
-            ),
+              // Reps list (all reps including rest)
+              ...allReps.map((rep) => _buildRepRow(context, rep)),
+            ],
           ),
         ),
       ),
-      children: workReps.map((rep) => _buildRepRow(context, rep)).toList(),
     );
   }
 
+  /// Get rest time display showing actual vs target
+  String _getRestTimeDisplay(TrainingBreakdownAnalyticsEntity rep) {
+    // Get target duration from profile snapshot
+    final profile = widget.session.trainingProfileSnapshot;
+    final setIdx = rep.setIndex - 1;
+    final repIdx = rep.repIndex - 1;
+
+    if (setIdx >= 0 && setIdx < profile.sets.length) {
+      final set = profile.sets[setIdx];
+      if (repIdx >= 0 && repIdx < set.repetitions.length) {
+        final repSnapshot = set.repetitions[repIdx];
+        final targetDuration = repSnapshot.durationSeconds;
+        return '${rep.formattedDuration} / ${targetDuration.toStringAsFixed(1)}s';
+      }
+    }
+
+    // Fallback if target not found
+    return rep.formattedDuration;
+  }
+
+  /// Get work rep display showing actual vs target duration and average force
+  String _getWorkRepDisplay(TrainingBreakdownAnalyticsEntity rep) {
+    // Get target duration from profile snapshot
+    final profile = widget.session.trainingProfileSnapshot;
+    final setIdx = rep.setIndex - 1;
+    final repIdx = rep.repIndex - 1;
+
+    if (setIdx >= 0 && setIdx < profile.sets.length) {
+      final set = profile.sets[setIdx];
+      if (repIdx >= 0 && repIdx < set.repetitions.length) {
+        final repSnapshot = set.repetitions[repIdx];
+        final targetDuration = repSnapshot.durationSeconds;
+        return '${rep.formattedDuration} / ${targetDuration.toStringAsFixed(1)}s • Avg: ${rep.formattedAvgForce}';
+      }
+    }
+
+    // Fallback if target not found
+    return '${rep.formattedDuration} • Avg: ${rep.formattedAvgForce}';
+  }
+
   Widget _buildRepRow(BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
-    final adherenceCalc = TrainingAdherenceCalculatorService();
-    final adherencePct = adherenceCalc.calculateRepAdherence(rep);
+    // Determine status text and color
+    final String statusText;
+    final Color statusColor;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          // Open individual rep detail modal
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => IndividualRepDetailModal(
-                breakdown: rep,
-                session: session,
-              ),
-            ),
-          );
-        },
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              // Rep outcome indicator
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: rep.isSuccess
-                    ? Colors.green
-                    : rep.isSkipped
-                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
-                      : Colors.orange,
-                ),
-              ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+    if (rep.isRestRep) {
+      statusText = 'Rest';
+      statusColor = Colors.blue;
+    } else if (rep.isSkipped) {
+      statusText = 'Skipped';
+      statusColor = Theme.of(context).colorScheme.primary.withValues(alpha: 0.5);
+    } else if (rep.isSuccess) {
+      statusText = 'Success';
+      statusColor = Colors.green;
+    } else {
+      statusText = 'Failed';
+      statusColor = Colors.orange;
+    }
 
-              // Rep info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    // Build the content widget
+    final contentWidget = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      ),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            width: 0.5,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          // Rep outcome indicator
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: statusColor,
+            ),
+          ),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+          // Rep info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
                     Text(
-                      'Rep ${rep.repIndex}',
+                      rep.isRestRep ? 'Rest ${rep.repIndex}' : 'Rep ${rep.repIndex}',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
-                    SizedBox(height: 2),
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                     Text(
-                      '${rep.formattedDuration} • ${rep.formattedAvgForce}',
+                      statusText,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: statusColor,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      rep.isRestRep
+                          ? _getRestTimeDisplay(rep)
+                          : _getWorkRepDisplay(rep),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                             fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
@@ -368,39 +373,45 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
                 ),
               ),
 
-              // Adherence for successful reps
-              if (rep.isSuccess)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, 8),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, 4),
-                  ),
-                  decoration: BoxDecoration(
-                    color: _getPercentageColor(context, adherencePct).withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${adherencePct.toStringAsFixed(0)}%',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: _getPercentageColor(context, adherencePct),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
-                        ),
-                  ),
+              // Chevron icon - only show for completed/failed work reps (not rest or skipped)
+              if (!rep.isRestRep && !rep.isSkipped) ...[
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                  size: ResponsiveUtils.responsiveIconSize(context, 20),
                 ),
-
-              // Chevron icon
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-              Icon(
-                Icons.chevron_right,
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                size: ResponsiveUtils.responsiveIconSize(context, 20),
-              ),
+              ],
             ],
           ),
-        ),
-      ),
     );
+
+    // Only wrap completed/failed work reps with InkWell to make them tappable
+    // Rest reps and skipped reps should not be tappable (no force data)
+    if (rep.isRestRep || rep.isSkipped) {
+      return Material(
+        color: Colors.transparent,
+        child: contentWidget,
+      );
+    } else {
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            // Open individual rep detail modal for completed/failed work reps only
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => IndividualRepDetailModal(
+                  breakdown: rep,
+                  session: widget.session,
+                ),
+              ),
+            );
+          },
+          child: contentWidget,
+        ),
+      );
+    }
   }
 
   Widget _buildNotesCard(BuildContext context) {
@@ -437,7 +448,7 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
               SizedBox(
                   height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
               Text(
-                session.notes!,
+                widget.session.notes!,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                     ),
