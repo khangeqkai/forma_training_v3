@@ -11,7 +11,8 @@
       "Bash(flutter analyze:*)",
       "Bash(cmd.exe:*)",
       "Bash(dart analyze:*)",
-      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"dart run build_runner build\")"
+      "Bash(/mnt/c/Windows/System32/cmd.exe /c \"dart run build_runner build\")",
+      "Bash(flutter:*)"
     ],
     "deny": [],
     "ask": []
