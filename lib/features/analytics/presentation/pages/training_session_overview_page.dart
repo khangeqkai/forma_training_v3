@@ -50,7 +50,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                       Padding(
                         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
                         child: Text(
-                          session.trainingProfileSnapshot.name,
+                          'Training Session Analytics',
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w600,
