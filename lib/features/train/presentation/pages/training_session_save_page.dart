@@ -21,6 +21,7 @@ import '../providers/max_pull_data_provider.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
+import '../widgets/discard_confirmation_dialog.dart';
 
 /// Page shown after completing a training session
 /// Allows user to save or discard the session data with full metadata
@@ -530,28 +531,11 @@ class _TrainingSessionSavePageState
   }
 
   Future<void> _handleDiscard() async {
-    // Show confirmation dialog
+    // Show styled confirmation dialog
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Discard Session?'),
-        content: const Text(
-          'Are you sure you want to discard this training session? This action cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
+      barrierDismissible: true,
+      builder: (context) => const DiscardConfirmationDialog(),
     );
 
     if (confirmed != true || !mounted) return;
