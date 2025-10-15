@@ -432,9 +432,12 @@ class _StructuredTrainingSessionPageState
     // ✅ CRITICAL: Apply complete storage pipeline: RLE-Delta → Zstd → Base64
     final base64Blob = await TemporalBlobStorageService.prepareForStorage(compressedBytes);
 
-    // Calculate rep duration from actual timestamps with 1 decimal precision
-    final repDurationMillis = DateTime.now().difference(sessionState.repStartTime!).inMilliseconds;
-    final repDuration = double.parse((repDurationMillis / 1000).toStringAsFixed(1));
+    // Calculate rep duration from sample count (60Hz sample rate)
+    // This is more accurate than wall-clock time as it only counts actual pulling time
+    final sampleCount = trainingController.getRepSampleCount();
+    final repDuration = double.parse((sampleCount / 60.0).toStringAsFixed(1));
+
+    debugPrint('⏱️ [RepComplete] Duration calculation: $sampleCount samples ÷ 60Hz = ${repDuration}s');
 
     // ✅ Save to training_breakdown_local
     try {
@@ -1382,23 +1385,16 @@ class _StructuredTrainingSessionPageState
   }
 
   /// Helper: Map flat currentRepIndex to (set_index, rep_index)
-  /// Returns (set_index, work_rep_index) where work_rep_index only counts non-rest reps
+  /// Returns (set_index, rep_index_within_set) where rep_index counts ALL reps (including rest)
   (int, int) _calculateSetAndRepIndices(int flatIndex, TrainingProfileEntity profile) {
     int remaining = flatIndex;
 
     for (var setIdx = 0; setIdx < profile.sets.length; setIdx++) {
       final set = profile.sets[setIdx];
       if (remaining < set.repetitions.length) {
-        // Found the set - now calculate work rep index (excluding rest reps)
-        // Count work reps BEFORE this position in the same set
-        int workRepIndex = 0;
-        for (int i = 0; i < remaining; i++) {
-          if (set.repetitions[i].type != RepetitionType.rest) {
-            workRepIndex++;
-          }
-        }
-
-        return (setIdx, workRepIndex);  // Return set index and work-rep-only index
+        // Found the set - rep_index is the position within the set (0-based)
+        // This counts ALL reps (work + rest)
+        return (setIdx, remaining);  // Return set index and position within set
       }
       remaining -= set.repetitions.length;
     }

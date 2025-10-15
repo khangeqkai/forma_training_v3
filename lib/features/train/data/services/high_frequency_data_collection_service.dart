@@ -211,6 +211,11 @@ class HighFrequencyDataCollectionService {
     return double.parse((aboveTargetCount / 60).toStringAsFixed(1));
   }
 
+  /// Get rep sample count (number of data points collected)
+  int getRepSampleCount() {
+    return _repData.length;
+  }
+
   /// Get final compressed data using RLE-Delta compression algorithm
   Future<Uint8List?> getFinalCompressedData() async {
     debugPrint('🗜️ [HFDataService] getFinalCompressedData() called - trainingMode: $_trainingMode, isInitialized: $_isInitialized, dataPoints: ${_forceData.length}');
