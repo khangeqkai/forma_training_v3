@@ -147,6 +147,10 @@ class _RepForceOverTimeChartWidgetState
     // Get target force for this rep
     final targetForce = _getTargetForceForRep();
     final lowerBound = targetForce != null ? targetForce * 0.9 : null;
+    final upperBound = targetForce != null ? targetForce * 1.1 : null;
+
+    print('📊 [RepChart] Target force: $targetForce, Lower: $lowerBound, Upper: $upperBound');
+    print('📊 [RepChart] Set: ${widget.breakdown.setIndex}, Rep: ${widget.breakdown.repIndex}');
 
     // Convert temporal data to chart spots
     final spots = <FlSpot>[];
@@ -159,7 +163,12 @@ class _RepForceOverTimeChartWidgetState
     final maxForce = _forceData!
         .map((d) => d.force)
         .reduce((a, b) => a > b ? a : b);
-    final yMax = (maxForce * 1.2).ceilToDouble();
+
+    // Include target zone upper bound in Y-axis calculation
+    final maxValue = upperBound != null
+        ? [maxForce, upperBound].reduce((a, b) => a > b ? a : b)
+        : maxForce;
+    final yMax = (maxValue * 1.2).ceilToDouble();
 
     return Padding(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -239,12 +248,26 @@ class _RepForceOverTimeChartWidgetState
                 dotData: FlDotData(show: false),
                 dashArray: [5, 5],
               ),
-            // Lower bound line (dashed)
+            // Lower bound line (dashed) - 90% of target
             if (lowerBound != null)
               LineChartBarData(
                 spots: [
                   FlSpot(0, lowerBound),
                   FlSpot(widget.breakdown.actualDurationSeconds, lowerBound),
+                ],
+                isCurved: false,
+                color: Colors.orange.withValues(alpha: 0.5),
+                barWidth: 1,
+                isStrokeCapRound: false,
+                dotData: FlDotData(show: false),
+                dashArray: [3, 3],
+              ),
+            // Upper bound line (dashed) - 110% of target
+            if (upperBound != null)
+              LineChartBarData(
+                spots: [
+                  FlSpot(0, upperBound),
+                  FlSpot(widget.breakdown.actualDurationSeconds, upperBound),
                 ],
                 isCurved: false,
                 color: Colors.orange.withValues(alpha: 0.5),
@@ -292,7 +315,25 @@ class _RepForceOverTimeChartWidgetState
 
   double? _getTargetForceForRep() {
     final repSnapshot = _findRepInProfile();
-    return repSnapshot?.targetLoad;
+    if (repSnapshot == null) return null;
+
+    final targetLoad = repSnapshot.targetLoad;
+    if (targetLoad == null) return null;
+
+    // Convert percentage to kg if in percentMaxPull mode
+    if (widget.session.trainingProfileSnapshot.targetPowerMode == 'percentMaxPull') {
+      final maxValue = repSnapshot.type == 'left'
+          ? widget.session.deviceSnapshot?.maxLeftKg
+          : widget.session.deviceSnapshot?.maxRightKg;
+
+      if (maxValue != null && maxValue > 0) {
+        return (maxValue * targetLoad) / 100.0;
+      } else {
+        return targetLoad; // Fallback if no max pull data
+      }
+    } else {
+      return targetLoad; // Manual mode - already in kg
+    }
   }
 
   RepSnapshot? _findRepInProfile() {
@@ -304,17 +345,13 @@ class _RepForceOverTimeChartWidgetState
     final setSnapshot =
         widget.session.trainingProfileSnapshot.sets[widget.breakdown.setIndex - 1];
 
-    // Count only work reps to find matching rep
-    int workRepCount = 0;
-    for (final rep in setSnapshot.repetitions) {
-      if (rep.type != 'rest') {
-        workRepCount++;
-        if (workRepCount == widget.breakdown.repIndex) {
-          return rep;
-        }
-      }
+    // repIndex now counts ALL reps (including rest) - directly use as array index
+    final repIndexInSet = widget.breakdown.repIndex - 1; // Convert from 1-based to 0-based
+
+    if (repIndexInSet >= setSnapshot.repetitions.length || repIndexInSet < 0) {
+      return null;
     }
 
-    return null;
+    return setSnapshot.repetitions[repIndexInSet];
   }
 }
