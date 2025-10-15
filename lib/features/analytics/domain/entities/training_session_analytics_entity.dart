@@ -83,9 +83,6 @@ class TrainingProfileSnapshot with _$TrainingProfileSnapshot {
 
     final jsonMap = json as Map<String, dynamic>;
 
-    print('📦 [TrainingProfileSnapshot] Parsing profile: ${jsonMap['n']}');
-    print('📦 [TrainingProfileSnapshot] Sets count: ${(jsonMap['s'] as List).length}');
-
     return TrainingProfileSnapshot(
       name: jsonMap['n'] as String,
       deviceId: jsonMap['d'] as String,
@@ -95,17 +92,12 @@ class TrainingProfileSnapshot with _$TrainingProfileSnapshot {
             // Handle if set is still a String
             dynamic setData = s;
             if (setData is String) {
-              print('  📦 Set is String, decoding...');
               setData = jsonDecode(setData);
             }
 
             if (setData == null) {
-              print('  ❌ Set data is null!');
               throw Exception('Set data is null');
             }
-
-            print('  📦 Set data type: ${setData.runtimeType}');
-            print('  📦 Set data: $setData');
 
             return SetSnapshot.fromCompactJson(setData);
           })
@@ -125,13 +117,8 @@ class SetSnapshot with _$SetSnapshot {
   }) = _SetSnapshot;
 
   factory SetSnapshot.fromCompactJson(dynamic json) {
-    print('    🎯 [SetSnapshot] Parsing set...');
-    print('    🎯 [SetSnapshot] Input type: ${json.runtimeType}');
-    print('    🎯 [SetSnapshot] Input: $json');
-
     // Handle if json is still a String
     if (json is String) {
-      print('    🎯 [SetSnapshot] Is String, decoding...');
       json = jsonDecode(json);
     }
 
@@ -140,7 +127,6 @@ class SetSnapshot with _$SetSnapshot {
     }
 
     final jsonMap = json as Map<String, dynamic>;
-    print('    🎯 [SetSnapshot] Keys: ${jsonMap.keys}');
 
     return SetSnapshot(
       id: jsonMap['i'] as String, // Use 'i' not 'id'

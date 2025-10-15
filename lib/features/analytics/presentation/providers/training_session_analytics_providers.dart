@@ -42,16 +42,11 @@ Future<TrainingSessionAnalyticsEntity?> trainingSessionById(
   Ref ref,
   String sessionId,
 ) async {
-  print('🔍 [trainingSessionById] Loading session: $sessionId');
-
   final user = ref.watch(currentUserProvider);
 
   if (user == null) {
-    print('❌ [trainingSessionById] No user logged in');
     return null;
   }
-
-  print('✅ [trainingSessionById] User: ${user.id}');
 
   // Use global PowerSync database instance
 
@@ -68,20 +63,13 @@ Future<TrainingSessionAnalyticsEntity?> trainingSessionById(
       [sessionId, user.id],
     );
 
-    print('✅ [trainingSessionById] Query returned ${results.length} results');
-
     if (results.isEmpty) {
-      print('⚠️ [trainingSessionById] No session found with id: $sessionId');
       return null;
     }
 
-    print('✅ [trainingSessionById] Parsing session data...');
     final session = _parseTrainingSession(results.first);
-    print('✅ [trainingSessionById] Session parsed successfully: ${session.trainingProfileSnapshot.name}');
     return session;
-  } catch (e, stack) {
-    print('❌ [trainingSessionById] Error: $e');
-    print('❌ [trainingSessionById] Stack: $stack');
+  } catch (e) {
     rethrow;
   }
 }
@@ -194,14 +182,10 @@ TrainingSessionAnalyticsEntity _parseTrainingSession(Map<String, dynamic> row) {
     }
   }
 
-  print('🗺️ [completionMap] Raw data: $completionMapJson');
-  print('🗺️ [completionMap] Type: ${completionMapJson.runtimeType}');
-
   // The completion_map format is: [[[hand, status, duration], [rest_marker, duration]], ...]
   // Where: [0/1, status, duration] = work rep, [2, duration] = rest period
   // We need to extract just the status (index 1) for WORK reps only (skip rest periods)
   final completionMap = (completionMapJson as List).map((set) {
-    print('  🗺️ [Set] Data: $set');
     return (set as List)
         .where((rep) {
           // Filter: Only include work reps (hand 0 or 1), skip rest (marker 2)
@@ -209,7 +193,6 @@ TrainingSessionAnalyticsEntity _parseTrainingSession(Map<String, dynamic> row) {
             final firstElement = rep[0];
             final isRest = (firstElement == 2 || (firstElement is num && firstElement.toInt() == 2));
             if (isRest) {
-              print('    🗺️ [Rep] SKIPPING rest period: $rep');
               return false;
             }
             return true;
@@ -220,11 +203,9 @@ TrainingSessionAnalyticsEntity _parseTrainingSession(Map<String, dynamic> row) {
           if (rep is List && rep.length >= 2) {
             // Extract status from [hand, status, duration]
             final status = rep[1];
-            print('    🗺️ [Rep] Extracting status: $status from $rep');
             return (status is num) ? status.toInt() : status as int;
           } else {
             // Fallback: assume it's already just the status
-            print('    🗺️ [Rep] Using value directly: $rep');
             return rep as int;
           }
         })

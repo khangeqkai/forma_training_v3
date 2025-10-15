@@ -301,7 +301,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
                   ],
                 ),
                 if (subtitle != null) ...[
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(

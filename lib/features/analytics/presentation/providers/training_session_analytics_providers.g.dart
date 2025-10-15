@@ -29,7 +29,7 @@ final trainingSessionsAnalyticsProvider =
 typedef TrainingSessionsAnalyticsRef
     = AutoDisposeFutureProviderRef<List<TrainingSessionAnalyticsEntity>>;
 String _$trainingSessionByIdHash() =>
-    r'cb149578e3d2dd95a06e3445ddd32abb5629be85';
+    r'6f9735ba628e70f984b07aa61d9ea248f2cb2e51';
 
 /// Copied from Dart SDK
 class _SystemHash {

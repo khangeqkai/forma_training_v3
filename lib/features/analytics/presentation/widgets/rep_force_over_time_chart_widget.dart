@@ -51,16 +51,12 @@ class _RepForceOverTimeChartWidgetState
       // It's now zstd-compressed binary data that we need to decompress
       final zstdCompressedData = widget.breakdown.temporalBlobData!;
 
-      print('🔍 [RepChart] Temporal data length: ${zstdCompressedData.length}');
-      print('🔍 [RepChart] First 4 bytes: ${zstdCompressedData.length >= 4 ? [zstdCompressedData[0], zstdCompressedData[1], zstdCompressedData[2], zstdCompressedData[3]] : "too short"}');
-
       // Verify this is Zstd data (magic bytes 0x28B52FFD)
       if (zstdCompressedData.length < 4 ||
           zstdCompressedData[0] != 0x28 ||
           zstdCompressedData[1] != 0xB5 ||
           zstdCompressedData[2] != 0x2F ||
           zstdCompressedData[3] != 0xFD) {
-        print('❌ [RepChart] Invalid Zstd header. Expected: [40, 181, 47, 253]');
         setState(() {
           _error = 'Invalid temporal data format (missing Zstd header)';
           _isLoading = false;
@@ -68,14 +64,11 @@ class _RepForceOverTimeChartWidgetState
         return;
       }
 
-      print('✅ [RepChart] Zstd header valid, decompressing...');
-
       // Zstd decompress
       final zstdDecompressed =
           await ZstdCompressionService.decompressTemporalBlob(zstdCompressedData);
 
       if (zstdDecompressed == null) {
-        print('❌ [RepChart] Decompression failed');
         setState(() {
           _error = 'Failed to decompress data';
           _isLoading = false;
@@ -83,20 +76,14 @@ class _RepForceOverTimeChartWidgetState
         return;
       }
 
-      print('✅ [RepChart] Decompressed ${zstdDecompressed.length} bytes');
-
       // RLE-Delta decode
       final temporalData = await TemporalDataDecoder.decode(zstdDecompressed);
-
-      print('✅ [RepChart] Decoded ${temporalData.length} data points');
 
       setState(() {
         _forceData = temporalData;
         _isLoading = false;
       });
-    } catch (e, stack) {
-      print('❌ [RepChart] Error: $e');
-      print('❌ [RepChart] Stack: $stack');
+    } catch (e) {
       setState(() {
         _error = 'Error loading chart: $e';
         _isLoading = false;
@@ -148,9 +135,6 @@ class _RepForceOverTimeChartWidgetState
     final targetForce = _getTargetForceForRep();
     final lowerBound = targetForce != null ? targetForce * 0.9 : null;
     final upperBound = targetForce != null ? targetForce * 1.1 : null;
-
-    print('📊 [RepChart] Target force: $targetForce, Lower: $lowerBound, Upper: $upperBound');
-    print('📊 [RepChart] Set: ${widget.breakdown.setIndex}, Rep: ${widget.breakdown.repIndex}');
 
     // Convert temporal data to chart spots
     final spots = <FlSpot>[];
@@ -220,8 +204,8 @@ class _RepForceOverTimeChartWidgetState
                 },
               ),
             ),
-            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           ),
           borderData: FlBorderData(
             show: true,
@@ -245,8 +229,8 @@ class _RepForceOverTimeChartWidgetState
                 color: Colors.white.withValues(alpha: 0.5),
                 barWidth: 2,
                 isStrokeCapRound: false,
-                dotData: FlDotData(show: false),
-                dashArray: [5, 5],
+                dotData: const FlDotData(show: false),
+                dashArray: const [5, 5],
               ),
             // Lower bound line (dashed) - 90% of target
             if (lowerBound != null)
@@ -259,8 +243,8 @@ class _RepForceOverTimeChartWidgetState
                 color: Colors.orange.withValues(alpha: 0.5),
                 barWidth: 1,
                 isStrokeCapRound: false,
-                dotData: FlDotData(show: false),
-                dashArray: [3, 3],
+                dotData: const FlDotData(show: false),
+                dashArray: const [3, 3],
               ),
             // Upper bound line (dashed) - 110% of target
             if (upperBound != null)
@@ -273,8 +257,8 @@ class _RepForceOverTimeChartWidgetState
                 color: Colors.orange.withValues(alpha: 0.5),
                 barWidth: 1,
                 isStrokeCapRound: false,
-                dotData: FlDotData(show: false),
-                dashArray: [3, 3],
+                dotData: const FlDotData(show: false),
+                dashArray: const [3, 3],
               ),
             // Actual force line
             LineChartBarData(
@@ -283,7 +267,7 @@ class _RepForceOverTimeChartWidgetState
               color: Theme.of(context).colorScheme.primary,
               barWidth: 3,
               isStrokeCapRound: true,
-              dotData: FlDotData(show: false),
+              dotData: const FlDotData(show: false),
               belowBarData: BarAreaData(
                 show: true,
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),

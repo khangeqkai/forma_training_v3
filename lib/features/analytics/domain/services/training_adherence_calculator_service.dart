@@ -92,8 +92,6 @@ class TrainingAdherenceCalculatorService {
     double? maxLeftKg,
     double? maxRightKg,
   }) {
-    print('🎯 [TargetCalc] Mode: ${profile.targetPowerMode}, MaxL: $maxLeftKg, MaxR: $maxRightKg');
-
     final allReps = profile.sets
         .expand((set) => set.repetitions)
         .where((rep) => rep.type != 'rest' && rep.targetLoad != null)
@@ -112,24 +110,20 @@ class TrainingAdherenceCalculatorService {
 
         if (maxValue == null || maxValue == 0) {
           // Fallback if no max pull data
-          print('⚠️ [TargetCalc] No max for ${rep.type}, returning raw: $targetLoad');
           return targetLoad; // Return raw value
         }
 
         // Convert percentage to kg: (maxValue * percentage) / 100
         final convertedValue = (maxValue * targetLoad) / 100.0;
-        print('🎯 [TargetCalc] ${rep.type}: $targetLoad% × $maxValue = $convertedValue kg');
         return convertedValue;
       }
 
       // For manual mode, targetLoad is already in kg
-      print('🎯 [TargetCalc] Manual mode: $targetLoad kg');
       return targetLoad;
     }).toList();
 
     final totalTarget = targetValues.reduce((a, b) => a + b);
     final avgTarget = totalTarget / targetValues.length;
-    print('🎯 [TargetCalc] Average target: $avgTarget kg (from ${targetValues.length} reps)');
     return avgTarget;
   }
 
