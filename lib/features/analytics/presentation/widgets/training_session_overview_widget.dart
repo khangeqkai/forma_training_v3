@@ -490,9 +490,10 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
         avgForces.isNotEmpty ? avgForces.reduce((a, b) => a + b) / avgForces.length : 0.0;
 
     // Get target for this set (from first work rep, convert if needed)
+    // setIndex is 1-based from DB, but profile.sets is 0-based array
     double? targetForce;
-    if (setIndex < session.trainingProfileSnapshot.sets.length) {
-      final setSnapshot = session.trainingProfileSnapshot.sets[setIndex];
+    if (setIndex > 0 && setIndex <= session.trainingProfileSnapshot.sets.length) {
+      final setSnapshot = session.trainingProfileSnapshot.sets[setIndex - 1];
       final workRepSnapshot = setSnapshot.repetitions.firstWhere(
         (r) => r.type != 'rest',
         orElse: () => setSnapshot.repetitions.first,
@@ -572,7 +573,7 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
                   ),
                   child: Center(
                     child: Text(
-                      '${setIndex + 1}',
+                      '$setIndex',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,
