@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../providers/training_session_analytics_providers.dart';
+import '../providers/training_insights_provider.dart';
+import '../widgets/training_session_overview_widget.dart';
+import '../widgets/performance_insights_card_widget.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
   final String sessionId;
@@ -14,6 +18,9 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sessionAsync = ref.watch(trainingSessionByIdProvider(sessionId));
+    final insightsAsync = ref.watch(trainingInsightsProvider(sessionId));
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -30,72 +37,80 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
         child: SafeArea(
           child: Stack(
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.pageContent)),
-
-                    // Title
-                    Text(
-                      'Training Session',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall!
-                                    .fontSize! *
-                                ResponsiveUtils.responsiveFontScale(context),
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.lg)),
-
-                    // Coming soon message
-                    Expanded(
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.analytics_outlined,
-                              size: ResponsiveUtils.responsiveIconSize(context, 64),
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                            ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                            Text(
-                              'General Statistics',
-                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              // Main content
+              sessionAsync.when(
+                data: (session) {
+                  if (session == null) {
+                    return _buildErrorState(context, 'Session not found');
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title
+                      Padding(
+                        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                        child: Text(
+                          session.trainingProfileSnapshot.name,
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w600,
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                            Text(
-                              'Detailed training analytics coming soon',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                      // Analytics content
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.fromLTRB(
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                            0,
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg) + 80,
+                          ),
+                          child: Column(
+                            children: [
+                              // Performance Insights Card
+                              insightsAsync.when(
+                                data: (insights) {
+                                  if (insights == null) {
+                                    return SizedBox.shrink();
+                                  }
+                                  return Column(
+                                    children: [
+                                      PerformanceInsightsCardWidget(insights: insights),
+                                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                                    ],
+                                  );
+                                },
+                                loading: () => Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                ),
+                                error: (_, __) => SizedBox.shrink(),
+                              ),
 
+                              // Original training session overview
+                              TrainingSessionOverviewWidget(session: session),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+                loading: () => Center(
+                  child: CircularProgressIndicator(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                error: (error, stack) {
+                  // Debug logging
+                  print('❌ [TrainingSessionOverview] Error loading session: $error');
+                  print('❌ [TrainingSessionOverview] Stack trace: $stack');
+                  return _buildErrorState(context, 'Failed to load session: $error');
+                },
+              ),
               // Back button
               UnifiedBottomBar.backOnly(
                 onPressed: () => Navigator.of(context).pop(),
@@ -103,6 +118,28 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context, String message) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: ResponsiveUtils.responsiveIconSize(context, 64),
+            color: Theme.of(context).colorScheme.error,
+          ),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+          ),
+        ],
       ),
     );
   }

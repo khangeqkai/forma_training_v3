@@ -6,7 +6,9 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
+import '../../domain/services/training_adherence_calculator_service.dart';
 import '../providers/training_session_analytics_providers.dart';
+import 'individual_rep_detail_modal.dart';
 
 /// Training Session Overview Widget
 /// Shows completion stats, target comparison, and set-by-set breakdown
@@ -254,7 +256,7 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    // Get target forces from profile
+    // Get target forces from profile (convert percentages to kg if needed)
     final profile = session.trainingProfileSnapshot;
     final allTargets = <double>[];
     final allActuals = <double>[];
@@ -262,7 +264,24 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
     for (var setSnapshot in profile.sets) {
       for (var repSnapshot in setSnapshot.repetitions) {
         if (repSnapshot.targetLoad != null) {
-          allTargets.add(repSnapshot.targetLoad!);
+          final targetLoad = repSnapshot.targetLoad!;
+
+          // Convert percentage to kg if in percentMaxPull mode
+          if (profile.targetPowerMode == 'percentMaxPull') {
+            final maxValue = repSnapshot.type == 'left'
+                ? session.deviceSnapshot?.maxLeftKg
+                : session.deviceSnapshot?.maxRightKg;
+
+            if (maxValue != null && maxValue > 0) {
+              allTargets.add((maxValue * targetLoad) / 100.0);
+            } else {
+              // Fallback: use raw value if no max pull data
+              allTargets.add(targetLoad);
+            }
+          } else {
+            // Manual mode: targetLoad is already in kg
+            allTargets.add(targetLoad);
+          }
         }
       }
     }
@@ -470,7 +489,7 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
     final setAvgForce =
         avgForces.isNotEmpty ? avgForces.reduce((a, b) => a + b) / avgForces.length : 0.0;
 
-    // Get target for this set (from first work rep)
+    // Get target for this set (from first work rep, convert if needed)
     double? targetForce;
     if (setIndex < session.trainingProfileSnapshot.sets.length) {
       final setSnapshot = session.trainingProfileSnapshot.sets[setIndex];
@@ -478,109 +497,246 @@ class TrainingSessionOverviewWidget extends ConsumerWidget {
         (r) => r.type != 'rest',
         orElse: () => setSnapshot.repetitions.first,
       );
-      targetForce = workRepSnapshot.targetLoad;
+
+      final targetLoad = workRepSnapshot.targetLoad;
+      if (targetLoad != null) {
+        // Convert percentage to kg if in percentMaxPull mode
+        if (session.trainingProfileSnapshot.targetPowerMode == 'percentMaxPull') {
+          final maxValue = workRepSnapshot.type == 'left'
+              ? session.deviceSnapshot?.maxLeftKg
+              : session.deviceSnapshot?.maxRightKg;
+
+          if (maxValue != null && maxValue > 0) {
+            targetForce = (maxValue * targetLoad) / 100.0;
+          } else {
+            targetForce = targetLoad; // Fallback
+          }
+        } else {
+          targetForce = targetLoad; // Manual mode
+        }
+      }
     }
 
     final adherence = targetForce != null && targetForce > 0
         ? (setAvgForce / targetForce) * 100
         : null;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+        ),
       ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
+      collapsedShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+      collapsedBackgroundColor: Colors.transparent,
+      iconColor: Theme.of(context).colorScheme.primary,
+      collapsedIconColor: Theme.of(context).colorScheme.primary,
+      title: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
+          child: Container(
+            decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
+              borderRadius: BorderRadius.circular(
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+              ),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                width: 0.5,
+              ),
+            ),
+            padding: EdgeInsets.all(
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            ),
+            child: Row(
+              children: [
+                // Set number
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: completedWorkReps == totalWorkReps
+                        ? Colors.green.withValues(alpha: 0.2)
+                        : Colors.orange.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${setIndex + 1}',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+
+                // Set stats
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '$completedWorkReps/$totalWorkReps reps',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                          Text(
+                            completedWorkReps == totalWorkReps ? '✅' : '⚠️',
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+                      Text(
+                        'Avg: ${setAvgForce.toStringAsFixed(1)}kg',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Adherence percentage
+                if (adherence != null)
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ResponsiveUtils.responsiveSpacing(context, 8),
+                      vertical: ResponsiveUtils.responsiveSpacing(context, 4),
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getPercentageColor(context, adherence).withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${adherence.toStringAsFixed(0)}%',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: _getPercentageColor(context, adherence),
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+              ],
             ),
           ),
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        ),
+      ),
+      children: workReps.map((rep) => _buildRepRow(context, rep)).toList(),
+    );
+  }
+
+  Widget _buildRepRow(BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
+    final adherenceCalc = TrainingAdherenceCalculatorService();
+    final adherencePct = adherenceCalc.calculateRepAdherence(rep);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          // Open individual rep detail modal
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => IndividualRepDetailModal(
+                breakdown: rep,
+                session: session,
+              ),
+            ),
+          );
+        },
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+          ),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                width: 0.5,
+              ),
+            ),
           ),
           child: Row(
             children: [
-              // Set number
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: completedWorkReps == totalWorkReps
-                      ? Colors.green.withValues(alpha: 0.2)
-                      : Colors.orange.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Text(
-                    '${setIndex + 1}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
+              // Rep outcome icon
+              Text(
+                rep.outcomeIcon,
+                style: TextStyle(
+                  fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
                 ),
               ),
-
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
-              // Set stats
+              // Rep info
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          '$completedWorkReps/$totalWorkReps reps',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
-                        Text(
-                          completedWorkReps == totalWorkReps ? '✅' : '⚠️',
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
                     Text(
-                      'Avg: ${setAvgForce.toStringAsFixed(1)}kg',
+                      'Rep ${rep.repIndex}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '${rep.formattedDuration} • ${rep.formattedAvgForce}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
                           ),
                     ),
                   ],
                 ),
               ),
 
-              // Adherence percentage
-              if (adherence != null)
+              // Adherence for successful reps
+              if (rep.isSuccess)
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: ResponsiveUtils.responsiveSpacing(context, 8),
                     vertical: ResponsiveUtils.responsiveSpacing(context, 4),
                   ),
                   decoration: BoxDecoration(
-                    color: _getPercentageColor(context, adherence).withValues(alpha: 0.2),
+                    color: _getPercentageColor(context, adherencePct).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    '${adherence.toStringAsFixed(0)}%',
+                    '${adherencePct.toStringAsFixed(0)}%',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: _getPercentageColor(context, adherence),
+                          color: _getPercentageColor(context, adherencePct),
                           fontWeight: FontWeight.w600,
+                          fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
                         ),
                   ),
                 ),
+
+              // Chevron icon
+              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              Icon(
+                Icons.chevron_right,
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                size: ResponsiveUtils.responsiveIconSize(context, 20),
+              ),
             ],
           ),
         ),

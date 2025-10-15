@@ -42,31 +42,48 @@ Future<TrainingSessionAnalyticsEntity?> trainingSessionById(
   Ref ref,
   String sessionId,
 ) async {
+  print('🔍 [trainingSessionById] Loading session: $sessionId');
+
   final user = ref.watch(currentUserProvider);
 
   if (user == null) {
+    print('❌ [trainingSessionById] No user logged in');
     return null;
   }
+
+  print('✅ [trainingSessionById] User: ${user.id}');
 
   // Use global PowerSync database instance
 
-  final results = await db.getAll(
-    '''
-    SELECT id, user_id, training_profile_snapshot, session_rating,
-           device_snapshot, notes, climbing_metrics_snapshot, completion_map,
-           actual_duration_seconds, all_reps_completed, started_at, completed_at, created_at
-    FROM training_session
-    WHERE id = ? AND user_id = ?
-    LIMIT 1
-    ''',
-    [sessionId, user.id],
-  );
+  try {
+    final results = await db.getAll(
+      '''
+      SELECT id, user_id, training_profile_snapshot, session_rating,
+             device_snapshot, notes, climbing_metrics_snapshot, completion_map,
+             actual_duration_seconds, all_reps_completed, started_at, completed_at, created_at
+      FROM training_session
+      WHERE id = ? AND user_id = ?
+      LIMIT 1
+      ''',
+      [sessionId, user.id],
+    );
 
-  if (results.isEmpty) {
-    return null;
+    print('✅ [trainingSessionById] Query returned ${results.length} results');
+
+    if (results.isEmpty) {
+      print('⚠️ [trainingSessionById] No session found with id: $sessionId');
+      return null;
+    }
+
+    print('✅ [trainingSessionById] Parsing session data...');
+    final session = _parseTrainingSession(results.first);
+    print('✅ [trainingSessionById] Session parsed successfully: ${session.trainingProfileSnapshot.name}');
+    return session;
+  } catch (e, stack) {
+    print('❌ [trainingSessionById] Error: $e');
+    print('❌ [trainingSessionById] Stack: $stack');
+    rethrow;
   }
-
-  return _parseTrainingSession(results.first);
 }
 
 /// Provider to fetch breakdown records for a training session
@@ -132,29 +149,87 @@ Future<List<TrainingBreakdownAnalyticsEntity>> trainingBreakdownBySet(
 
 /// Helper function to parse training session from database row
 TrainingSessionAnalyticsEntity _parseTrainingSession(Map<String, dynamic> row) {
-  // Parse training profile snapshot from compact JSON
-  final profileSnapshotJson = jsonDecode(row['training_profile_snapshot'] as String);
-  final profileSnapshot = TrainingProfileSnapshot.fromCompactJson(profileSnapshotJson);
+  // Parse training profile snapshot from compact JSON (handle double-escaping)
+  dynamic profileJson = row['training_profile_snapshot'];
+  if (profileJson is String) {
+    profileJson = jsonDecode(profileJson);
+    if (profileJson is String) {
+      profileJson = jsonDecode(profileJson);
+    }
+  }
+  final profileSnapshot = TrainingProfileSnapshot.fromCompactJson(profileJson);
 
-  // Parse device snapshot from JSON array
+  // Parse device snapshot from JSON array (handle double-escaping)
   DeviceSnapshot? deviceSnapshot;
   if (row['device_snapshot'] != null) {
-    final deviceArray = jsonDecode(row['device_snapshot'] as String) as List;
-    deviceSnapshot = DeviceSnapshot.fromJsonArray(deviceArray);
+    dynamic deviceJson = row['device_snapshot'];
+    if (deviceJson is String) {
+      deviceJson = jsonDecode(deviceJson);
+      if (deviceJson is String) {
+        deviceJson = jsonDecode(deviceJson);
+      }
+    }
+    deviceSnapshot = DeviceSnapshot.fromJsonArray(deviceJson as List);
   }
 
-  // Parse climbing metrics snapshot from JSON array
+  // Parse climbing metrics snapshot from JSON array (handle double-escaping)
   ClimbingMetricsSnapshot? climbingMetricsSnapshot;
   if (row['climbing_metrics_snapshot'] != null) {
-    final metricsArray = jsonDecode(row['climbing_metrics_snapshot'] as String) as List;
-    climbingMetricsSnapshot = ClimbingMetricsSnapshot.fromJsonArray(metricsArray);
+    dynamic metricsJson = row['climbing_metrics_snapshot'];
+    if (metricsJson is String) {
+      metricsJson = jsonDecode(metricsJson);
+      if (metricsJson is String) {
+        metricsJson = jsonDecode(metricsJson);
+      }
+    }
+    climbingMetricsSnapshot = ClimbingMetricsSnapshot.fromJsonArray(metricsJson as List);
   }
 
-  // Parse completion map from nested array
-  final completionMapJson = jsonDecode(row['completion_map'] as String) as List;
-  final completionMap = completionMapJson
-      .map((set) => (set as List).map((rep) => rep as int).toList())
-      .toList();
+  // Parse completion map from nested array (handle double-escaping)
+  dynamic completionMapJson = row['completion_map'];
+  if (completionMapJson is String) {
+    completionMapJson = jsonDecode(completionMapJson);
+    if (completionMapJson is String) {
+      completionMapJson = jsonDecode(completionMapJson);
+    }
+  }
+
+  print('🗺️ [completionMap] Raw data: $completionMapJson');
+  print('🗺️ [completionMap] Type: ${completionMapJson.runtimeType}');
+
+  // The completion_map format is: [[[hand, status, duration], [rest_marker, duration]], ...]
+  // Where: [0/1, status, duration] = work rep, [2, duration] = rest period
+  // We need to extract just the status (index 1) for WORK reps only (skip rest periods)
+  final completionMap = (completionMapJson as List).map((set) {
+    print('  🗺️ [Set] Data: $set');
+    return (set as List)
+        .where((rep) {
+          // Filter: Only include work reps (hand 0 or 1), skip rest (marker 2)
+          if (rep is List && rep.isNotEmpty) {
+            final firstElement = rep[0];
+            final isRest = (firstElement == 2 || (firstElement is num && firstElement.toInt() == 2));
+            if (isRest) {
+              print('    🗺️ [Rep] SKIPPING rest period: $rep');
+              return false;
+            }
+            return true;
+          }
+          return true;
+        })
+        .map((rep) {
+          if (rep is List && rep.length >= 2) {
+            // Extract status from [hand, status, duration]
+            final status = rep[1];
+            print('    🗺️ [Rep] Extracting status: $status from $rep');
+            return (status is num) ? status.toInt() : status as int;
+          } else {
+            // Fallback: assume it's already just the status
+            print('    🗺️ [Rep] Using value directly: $rep');
+            return rep as int;
+          }
+        })
+        .toList();
+  }).toList();
 
   return TrainingSessionAnalyticsEntity(
     id: row['id'] as String,

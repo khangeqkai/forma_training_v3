@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'training_session_analytics_entity.freezed.dart';
@@ -74,13 +75,40 @@ class TrainingProfileSnapshot with _$TrainingProfileSnapshot {
     required List<SetSnapshot> sets, // 's' in JSON
   }) = _TrainingProfileSnapshot;
 
-  factory TrainingProfileSnapshot.fromCompactJson(Map<String, dynamic> json) {
+  factory TrainingProfileSnapshot.fromCompactJson(dynamic json) {
+    // Handle if json is still a String (shouldn't be after double decode, but just in case)
+    if (json is String) {
+      json = jsonDecode(json);
+    }
+
+    final jsonMap = json as Map<String, dynamic>;
+
+    print('📦 [TrainingProfileSnapshot] Parsing profile: ${jsonMap['n']}');
+    print('📦 [TrainingProfileSnapshot] Sets count: ${(jsonMap['s'] as List).length}');
+
     return TrainingProfileSnapshot(
-      name: json['n'] as String,
-      deviceId: json['d'] as String,
-      targetPowerMode: json['m'] as String,
-      sets: (json['s'] as List)
-          .map((s) => SetSnapshot.fromCompactJson(s as Map<String, dynamic>))
+      name: jsonMap['n'] as String,
+      deviceId: jsonMap['d'] as String,
+      targetPowerMode: jsonMap['m'] as String,
+      sets: (jsonMap['s'] as List)
+          .map((s) {
+            // Handle if set is still a String
+            dynamic setData = s;
+            if (setData is String) {
+              print('  📦 Set is String, decoding...');
+              setData = jsonDecode(setData);
+            }
+
+            if (setData == null) {
+              print('  ❌ Set data is null!');
+              throw Exception('Set data is null');
+            }
+
+            print('  📦 Set data type: ${setData.runtimeType}');
+            print('  📦 Set data: $setData');
+
+            return SetSnapshot.fromCompactJson(setData);
+          })
           .toList(),
     );
   }
@@ -96,14 +124,38 @@ class SetSnapshot with _$SetSnapshot {
     required int orderIndex,
   }) = _SetSnapshot;
 
-  factory SetSnapshot.fromCompactJson(Map<String, dynamic> json) {
+  factory SetSnapshot.fromCompactJson(dynamic json) {
+    print('    🎯 [SetSnapshot] Parsing set...');
+    print('    🎯 [SetSnapshot] Input type: ${json.runtimeType}');
+    print('    🎯 [SetSnapshot] Input: $json');
+
+    // Handle if json is still a String
+    if (json is String) {
+      print('    🎯 [SetSnapshot] Is String, decoding...');
+      json = jsonDecode(json);
+    }
+
+    if (json == null) {
+      throw Exception('SetSnapshot json is null');
+    }
+
+    final jsonMap = json as Map<String, dynamic>;
+    print('    🎯 [SetSnapshot] Keys: ${jsonMap.keys}');
+
     return SetSnapshot(
-      id: json['id'] as String,
-      name: json['name'] as String?,
-      repetitions: (json['r'] as List)
-          .map((r) => RepSnapshot.fromCompactJson(r as Map<String, dynamic>))
+      id: jsonMap['i'] as String, // Use 'i' not 'id'
+      name: jsonMap['n'] as String?,  // Use 'n' not 'name'
+      repetitions: (jsonMap['r'] as List)
+          .map((r) {
+            // Handle if rep is still a String
+            dynamic repData = r;
+            if (repData is String) {
+              repData = jsonDecode(repData);
+            }
+            return RepSnapshot.fromCompactJson(repData);
+          })
           .toList(),
-      orderIndex: json['o'] as int,
+      orderIndex: jsonMap['o'] as int,
     );
   }
 }
@@ -118,17 +170,26 @@ class RepSnapshot with _$RepSnapshot {
     double? targetLoad, // null for rest
   }) = _RepSnapshot;
 
-  factory RepSnapshot.fromCompactJson(Map<String, dynamic> json) {
+  factory RepSnapshot.fromCompactJson(dynamic json) {
+    // Handle if json is still a String
+    if (json is String) {
+      json = jsonDecode(json);
+    }
+
+    final jsonMap = json as Map<String, dynamic>;
+
     return RepSnapshot(
-      id: json['id'] as String,
-      type: json['t'] as String,
-      durationSeconds: json['d'] as int,
-      targetLoad: json['l'] as double?,
+      id: jsonMap['i'] as String,  // Use 'i' not 'id'
+      type: jsonMap['t'] as String,
+      durationSeconds: jsonMap['d'] as int,
+      targetLoad: (jsonMap['l'] as num?)?.toDouble(), // Handle int or double
     );
   }
 }
 
-/// Device snapshot from JSON array: [device_id, name, size_mm, color_hex]
+/// Device snapshot from JSON array
+/// Format v1 (legacy): [device_id, name, size_mm, color_hex]
+/// Format v2 (current): [device_id, name, size_mm, color_hex, max_left_kg, max_right_kg]
 @freezed
 class DeviceSnapshot with _$DeviceSnapshot {
   const factory DeviceSnapshot({
@@ -136,14 +197,19 @@ class DeviceSnapshot with _$DeviceSnapshot {
     required String name,
     required double sizeMm,
     required String colorHex,
+    double? maxLeftKg,   // Max pull left hand at time of training (v2+)
+    double? maxRightKg,  // Max pull right hand at time of training (v2+)
   }) = _DeviceSnapshot;
 
   factory DeviceSnapshot.fromJsonArray(List<dynamic> array) {
     return DeviceSnapshot(
       deviceId: array[0] as String,
       name: array[1] as String,
-      sizeMm: array[2] as double,
+      sizeMm: (array[2] as num).toDouble(),
       colorHex: array[3] as String,
+      // Backward compatible: check array length before accessing max pull values
+      maxLeftKg: array.length > 4 ? (array[4] as num?)?.toDouble() : null,
+      maxRightKg: array.length > 5 ? (array[5] as num?)?.toDouble() : null,
     );
   }
 }

@@ -10,14 +10,21 @@ import '../../domain/entities/training_profile_entity.dart';
 /// - training_profile_snapshot: {n, d, m, s} (abbreviated keys)
 class TrainingSnapshotService {
   /// Create device snapshot array
-  /// Format: [device_id, name, size_mm, color_hex]
-  /// Example: ["uuid-123", "Due True Edge", 20.0, "#FF4CAF50"]
-  static String createDeviceSnapshot(TrainingDeviceEntity device) {
+  /// Format v1 (legacy): [device_id, name, size_mm, color_hex]
+  /// Format v2 (current): [device_id, name, size_mm, color_hex, max_left_kg, max_right_kg]
+  /// Example: ["uuid-123", "Due True Edge", 20.0, "#FF4CAF50", 42.5, 45.2]
+  static String createDeviceSnapshot(
+    TrainingDeviceEntity device, {
+    double? maxLeftKg,   // Optional: max pull left hand at time of training
+    double? maxRightKg,  // Optional: max pull right hand at time of training
+  }) {
     return jsonEncode([
       device.id,
       device.nickname,
       device.sizeMm,
       device.colorHex,
+      maxLeftKg,    // Can be null for legacy compatibility
+      maxRightKg,   // Can be null for legacy compatibility
     ]);
   }
 
@@ -78,20 +85,33 @@ class TrainingSnapshotService {
   }
 
   /// Parse device snapshot array back to map
-  /// Returns: {device_id, name, size_mm, color_hex}
+  /// Returns: {device_id, name, size_mm, color_hex, max_left_kg, max_right_kg}
+  /// Supports both v1 (4 elements) and v2 (6 elements) formats
   static Map<String, dynamic>? parseDeviceSnapshot(String? snapshotJson) {
     if (snapshotJson == null) return null;
 
     try {
       final array = jsonDecode(snapshotJson) as List<dynamic>;
-      if (array.length != 4) return null;
+      if (array.length < 4) return null; // Must have at least 4 elements
 
-      return {
+      final result = <String, dynamic>{
         'device_id': array[0] as String,
         'name': array[1] as String,
         'size_mm': array[2] as double,
         'color_hex': array[3] as String,
       };
+
+      // Add max pull values if available (v2 format)
+      if (array.length > 4) {
+        final maxLeft = array[4];
+        result['max_left_kg'] = maxLeft != null ? (maxLeft as num).toDouble() : null;
+      }
+      if (array.length > 5) {
+        final maxRight = array[5];
+        result['max_right_kg'] = maxRight != null ? (maxRight as num).toDouble() : null;
+      }
+
+      return result;
     } catch (e) {
       return null;
     }

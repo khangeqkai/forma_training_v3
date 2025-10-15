@@ -29,24 +29,30 @@ class SessionsListWidget extends ConsumerWidget {
     final paginatedState = ref.watch(paginatedSessionsControllerProvider);
     final filter = ref.watch(sessionFilterControllerProvider);
 
-    // Show training sessions if training filter is selected
+    // Show training sessions only if training filter is selected
     if (filter.sessionType == SessionType.training) {
       return _buildTrainingSessionsList(context, ref);
     }
 
-    if (paginatedState.isLoading && paginatedState.sessions.isEmpty) {
-      return _buildLoading(context);
+    // Show max pull sessions only if maxPull filter is selected
+    if (filter.sessionType == SessionType.maxPull) {
+      if (paginatedState.isLoading && paginatedState.sessions.isEmpty) {
+        return _buildLoading(context);
+      }
+
+      if (paginatedState.error != null && paginatedState.sessions.isEmpty) {
+        return _buildError(context, paginatedState.error!);
+      }
+
+      if (paginatedState.sessions.isEmpty) {
+        return _buildEmptyState(context);
+      }
+
+      return _buildPaginatedSessionsList(context, paginatedState);
     }
 
-    if (paginatedState.error != null && paginatedState.sessions.isEmpty) {
-      return _buildError(context, paginatedState.error!);
-    }
-
-    if (paginatedState.sessions.isEmpty) {
-      return _buildEmptyState(context);
-    }
-
-    return _buildPaginatedSessionsList(context, paginatedState);
+    // Show ALL sessions (both max pull and training merged)
+    return _buildAllSessionsList(context, ref);
   }
 
   Widget _buildPaginatedSessionsList(BuildContext context, PaginatedSessionsState state) {
@@ -159,6 +165,69 @@ class SessionsListWidget extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildAllSessionsList(BuildContext context, WidgetRef ref) {
+    final maxPullState = ref.watch(paginatedSessionsControllerProvider);
+    final trainingSessionsAsync = ref.watch(trainingSessionsListProvider);
+
+    return trainingSessionsAsync.when(
+      data: (trainingSessions) {
+        // Merge both session types and sort by date
+        final allSessions = <dynamic>[];
+
+        // Add max pull sessions with type marker
+        for (var session in maxPullState.sessions) {
+          allSessions.add({'type': 'maxPull', 'data': session, 'date': session.createdAt});
+        }
+
+        // Add training sessions with type marker
+        for (var session in trainingSessions) {
+          allSessions.add({'type': 'training', 'data': session, 'date': session.completedAt});
+        }
+
+        // Sort by date descending (newest first)
+        allSessions.sort((a, b) => (b['date'] as DateTime).compareTo(a['date'] as DateTime));
+
+        if (allSessions.isEmpty) {
+          return _buildEmptyState(context);
+        }
+
+        return SingleChildScrollView(
+          controller: scrollController,
+          child: Column(
+            children: [
+              ...allSessions.map((sessionWrapper) {
+                if (sessionWrapper['type'] == 'maxPull') {
+                  final session = sessionWrapper['data'] as MaxPullSessionEntity;
+                  return Column(
+                    children: [
+                      SessionCardWidget(
+                        session: session,
+                        onTap: () => _navigateToSessionDetail(context, session),
+                        onDelete: () => _showDeleteConfirmation(context, session),
+                      ),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    ],
+                  );
+                } else {
+                  final session = sessionWrapper['data'] as TrainingSessionListItem;
+                  return Column(
+                    children: [
+                      _buildTrainingSessionCard(context, session),
+                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    ],
+                  );
+                }
+              }),
+              const SizedBox(height: AppSpacing.floatingNavSpacing),
+            ],
+          ),
+        );
+      },
+      loading: () => _buildLoading(context),
+      error: (error, stack) => _buildError(context, error.toString()),
     );
   }
 

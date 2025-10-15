@@ -1088,6 +1088,9 @@ mixin _$DeviceSnapshot {
   String get name => throw _privateConstructorUsedError;
   double get sizeMm => throw _privateConstructorUsedError;
   String get colorHex => throw _privateConstructorUsedError;
+  double? get maxLeftKg =>
+      throw _privateConstructorUsedError; // Max pull left hand at time of training (v2+)
+  double? get maxRightKg => throw _privateConstructorUsedError;
 
   /// Create a copy of DeviceSnapshot
   /// with the given fields replaced by the non-null parameter values.
@@ -1102,7 +1105,13 @@ abstract class $DeviceSnapshotCopyWith<$Res> {
           DeviceSnapshot value, $Res Function(DeviceSnapshot) then) =
       _$DeviceSnapshotCopyWithImpl<$Res, DeviceSnapshot>;
   @useResult
-  $Res call({String deviceId, String name, double sizeMm, String colorHex});
+  $Res call(
+      {String deviceId,
+      String name,
+      double sizeMm,
+      String colorHex,
+      double? maxLeftKg,
+      double? maxRightKg});
 }
 
 /// @nodoc
@@ -1124,6 +1133,8 @@ class _$DeviceSnapshotCopyWithImpl<$Res, $Val extends DeviceSnapshot>
     Object? name = null,
     Object? sizeMm = null,
     Object? colorHex = null,
+    Object? maxLeftKg = freezed,
+    Object? maxRightKg = freezed,
   }) {
     return _then(_value.copyWith(
       deviceId: null == deviceId
@@ -1142,6 +1153,14 @@ class _$DeviceSnapshotCopyWithImpl<$Res, $Val extends DeviceSnapshot>
           ? _value.colorHex
           : colorHex // ignore: cast_nullable_to_non_nullable
               as String,
+      maxLeftKg: freezed == maxLeftKg
+          ? _value.maxLeftKg
+          : maxLeftKg // ignore: cast_nullable_to_non_nullable
+              as double?,
+      maxRightKg: freezed == maxRightKg
+          ? _value.maxRightKg
+          : maxRightKg // ignore: cast_nullable_to_non_nullable
+              as double?,
     ) as $Val);
   }
 }
@@ -1154,7 +1173,13 @@ abstract class _$$DeviceSnapshotImplCopyWith<$Res>
       __$$DeviceSnapshotImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String deviceId, String name, double sizeMm, String colorHex});
+  $Res call(
+      {String deviceId,
+      String name,
+      double sizeMm,
+      String colorHex,
+      double? maxLeftKg,
+      double? maxRightKg});
 }
 
 /// @nodoc
@@ -1174,6 +1199,8 @@ class __$$DeviceSnapshotImplCopyWithImpl<$Res>
     Object? name = null,
     Object? sizeMm = null,
     Object? colorHex = null,
+    Object? maxLeftKg = freezed,
+    Object? maxRightKg = freezed,
   }) {
     return _then(_$DeviceSnapshotImpl(
       deviceId: null == deviceId
@@ -1192,6 +1219,14 @@ class __$$DeviceSnapshotImplCopyWithImpl<$Res>
           ? _value.colorHex
           : colorHex // ignore: cast_nullable_to_non_nullable
               as String,
+      maxLeftKg: freezed == maxLeftKg
+          ? _value.maxLeftKg
+          : maxLeftKg // ignore: cast_nullable_to_non_nullable
+              as double?,
+      maxRightKg: freezed == maxRightKg
+          ? _value.maxRightKg
+          : maxRightKg // ignore: cast_nullable_to_non_nullable
+              as double?,
     ));
   }
 }
@@ -1203,7 +1238,9 @@ class _$DeviceSnapshotImpl implements _DeviceSnapshot {
       {required this.deviceId,
       required this.name,
       required this.sizeMm,
-      required this.colorHex});
+      required this.colorHex,
+      this.maxLeftKg,
+      this.maxRightKg});
 
   @override
   final String deviceId;
@@ -1213,10 +1250,15 @@ class _$DeviceSnapshotImpl implements _DeviceSnapshot {
   final double sizeMm;
   @override
   final String colorHex;
+  @override
+  final double? maxLeftKg;
+// Max pull left hand at time of training (v2+)
+  @override
+  final double? maxRightKg;
 
   @override
   String toString() {
-    return 'DeviceSnapshot(deviceId: $deviceId, name: $name, sizeMm: $sizeMm, colorHex: $colorHex)';
+    return 'DeviceSnapshot(deviceId: $deviceId, name: $name, sizeMm: $sizeMm, colorHex: $colorHex, maxLeftKg: $maxLeftKg, maxRightKg: $maxRightKg)';
   }
 
   @override
@@ -1229,12 +1271,16 @@ class _$DeviceSnapshotImpl implements _DeviceSnapshot {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.sizeMm, sizeMm) || other.sizeMm == sizeMm) &&
             (identical(other.colorHex, colorHex) ||
-                other.colorHex == colorHex));
+                other.colorHex == colorHex) &&
+            (identical(other.maxLeftKg, maxLeftKg) ||
+                other.maxLeftKg == maxLeftKg) &&
+            (identical(other.maxRightKg, maxRightKg) ||
+                other.maxRightKg == maxRightKg));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, deviceId, name, sizeMm, colorHex);
+  int get hashCode => Object.hash(
+      runtimeType, deviceId, name, sizeMm, colorHex, maxLeftKg, maxRightKg);
 
   /// Create a copy of DeviceSnapshot
   /// with the given fields replaced by the non-null parameter values.
@@ -1251,7 +1297,9 @@ abstract class _DeviceSnapshot implements DeviceSnapshot {
       {required final String deviceId,
       required final String name,
       required final double sizeMm,
-      required final String colorHex}) = _$DeviceSnapshotImpl;
+      required final String colorHex,
+      final double? maxLeftKg,
+      final double? maxRightKg}) = _$DeviceSnapshotImpl;
 
   @override
   String get deviceId;
@@ -1261,6 +1309,10 @@ abstract class _DeviceSnapshot implements DeviceSnapshot {
   double get sizeMm;
   @override
   String get colorHex;
+  @override
+  double? get maxLeftKg; // Max pull left hand at time of training (v2+)
+  @override
+  double? get maxRightKg;
 
   /// Create a copy of DeviceSnapshot
   /// with the given fields replaced by the non-null parameter values.

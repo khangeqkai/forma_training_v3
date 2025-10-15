@@ -17,6 +17,7 @@ import '../../domain/services/climbing_grade_session_service.dart';
 import '../../domain/services/training_snapshot_service.dart';
 import '../../domain/services/training_completion_service.dart';
 import '../providers/training_profile_providers.dart';
+import '../providers/max_pull_data_provider.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
@@ -392,7 +393,30 @@ class _TrainingSessionSavePageState
       // Build compact array-based snapshots using TrainingSnapshotService
       String? deviceSnapshotJson;
       if (_selectedDevice != null) {
-        deviceSnapshotJson = TrainingSnapshotService.createDeviceSnapshot(_selectedDevice!);
+        // Query latest max pull statistics for device to include historical context
+        try {
+          final maxPullStats = await ref.read(
+            maxPullStatisticsByDeviceProvider(
+              _selectedDevice!.id,
+            ).future,
+          );
+
+          debugPrint('📊 [SavePage] Max pull data for device ${_selectedDevice!.nickname}: L=${maxPullStats.leftHandMax}, R=${maxPullStats.rightHandMax}');
+
+          deviceSnapshotJson = TrainingSnapshotService.createDeviceSnapshot(
+            _selectedDevice!,
+            maxLeftKg: maxPullStats.leftHandMax,
+            maxRightKg: maxPullStats.rightHandMax,
+          );
+        } catch (e) {
+          // No max pull data available for this device - save without it
+          debugPrint('⚠️ [SavePage] No max pull data found for device ${_selectedDevice!.nickname}: $e');
+          deviceSnapshotJson = TrainingSnapshotService.createDeviceSnapshot(
+            _selectedDevice!,
+            maxLeftKg: null,
+            maxRightKg: null,
+          );
+        }
       }
 
       // Build compact climbing metrics snapshot (array format)
