@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/services/temporal_blob_storage_service.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
@@ -429,8 +429,8 @@ class _StructuredTrainingSessionPageState
       return;
     }
 
-    // ✅ CRITICAL: Convert to Base64 string for TEXT column
-    final base64Blob = base64Encode(compressedBytes);
+    // ✅ CRITICAL: Apply complete storage pipeline: RLE-Delta → Zstd → Base64
+    final base64Blob = await TemporalBlobStorageService.prepareForStorage(compressedBytes);
 
     // Calculate rep duration from actual timestamps with 1 decimal precision
     final repDurationMillis = DateTime.now().difference(sessionState.repStartTime!).inMilliseconds;
@@ -1195,8 +1195,10 @@ class _StructuredTrainingSessionPageState
     try {
       final breakdownId = const Uuid().v4();
 
-      // Convert compressed bytes to Base64 if available
-      final base64Blob = compressedBytes != null ? base64Encode(compressedBytes) : null;
+      // Apply complete storage pipeline: RLE-Delta → Zstd → Base64
+      final base64Blob = compressedBytes != null
+          ? await TemporalBlobStorageService.prepareForStorage(compressedBytes)
+          : null;
 
       await db.execute('''
         INSERT INTO $trainingBreakdownLocalTable
