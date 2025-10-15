@@ -6,7 +6,7 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../providers/training_session_analytics_providers.dart';
 import '../providers/training_insights_provider.dart';
 import '../widgets/training_session_overview_widget.dart';
-import '../widgets/performance_insights_card_widget.dart';
+import '../widgets/unified_session_analytics_card_widget.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
   final String sessionId;
@@ -20,6 +20,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sessionAsync = ref.watch(trainingSessionByIdProvider(sessionId));
     final insightsAsync = ref.watch(trainingInsightsProvider(sessionId));
+    final breakdownAsync = ref.watch(trainingBreakdownBySessionProvider(sessionId));
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -68,29 +69,43 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                           ),
                           child: Column(
                             children: [
-                              // Performance Insights Card
-                              insightsAsync.when(
-                                data: (insights) {
-                                  if (insights == null) {
-                                    return SizedBox.shrink();
-                                  }
-                                  return Column(
-                                    children: [
-                                      PerformanceInsightsCardWidget(insights: insights),
-                                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-                                    ],
+                              // Unified Session Analytics Card
+                              breakdownAsync.when(
+                                data: (breakdownRecords) {
+                                  return insightsAsync.when(
+                                    data: (insights) {
+                                      return Column(
+                                        children: [
+                                          UnifiedSessionAnalyticsCardWidget(
+                                            session: session,
+                                            breakdownRecords: breakdownRecords,
+                                            insights: insights,
+                                          ),
+                                          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                                        ],
+                                      );
+                                    },
+                                    loading: () => const Center(child: CircularProgressIndicator()),
+                                    error: (_, __) {
+                                      // If insights fail, still show card without insights
+                                      return Column(
+                                        children: [
+                                          UnifiedSessionAnalyticsCardWidget(
+                                            session: session,
+                                            breakdownRecords: breakdownRecords,
+                                            insights: null,
+                                          ),
+                                          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                                        ],
+                                      );
+                                    },
                                   );
                                 },
-                                loading: () => Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                ),
-                                error: (_, __) => SizedBox.shrink(),
+                                loading: () => const Center(child: CircularProgressIndicator()),
+                                error: (_, __) => const SizedBox.shrink(),
                               ),
 
-                              // Original training session overview
+                              // Set-by-Set Breakdown and Notes
                               TrainingSessionOverviewWidget(session: session),
                             ],
                           ),
