@@ -140,6 +140,7 @@ class AddPage extends ConsumerWidget {
           context: context,
           ref: ref,
           profile: profile,
+          index: index,
         );
       },
       itemPadding: (context, index) => EdgeInsets.only(
@@ -155,6 +156,7 @@ class AddPage extends ConsumerWidget {
     required BuildContext context,
     required WidgetRef ref,
     required TrainingProfileEntity profile,
+    required int index,
   }) {
     return _buildTrainingCard(
       key: key,
@@ -164,6 +166,7 @@ class AddPage extends ConsumerWidget {
       icon: profile.icon,
       onTap: () => _handleProfileAction(context, ref, profile),
       showDragHandle: true,
+      dragIndex: index,
     );
   }
 
@@ -175,6 +178,7 @@ class AddPage extends ConsumerWidget {
     required IconData icon,
     required VoidCallback onTap,
     bool showDragHandle = false,
+    int? dragIndex,
   }) {
     return SizedBox(
       key: key,
@@ -279,7 +283,7 @@ class AddPage extends ConsumerWidget {
                         height: ResponsiveUtils.responsiveIconSize(context, 24),
                         child: showDragHandle
                             ? ReorderableDragStartListener(
-                                index: 0, // This will be handled by the ReorderableListView
+                                index: dragIndex!,
                                 child: Icon(
                                   Icons.drag_handle,
                                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),

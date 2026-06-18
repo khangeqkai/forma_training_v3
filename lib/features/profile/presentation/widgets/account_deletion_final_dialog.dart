@@ -152,9 +152,11 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
                                 ? null
                                 : () async {
                                     await ref.read(accountDeletionControllerProvider.notifier).deleteAccount();
-                                    
-                                    // Close dialog if successful (no error)
-                                    if (context.mounted && deletionState.error == null) {
+
+                                    // Close dialog only if successful — read FRESH state,
+                                    // not the stale build-time snapshot, so failures surface.
+                                    if (context.mounted &&
+                                        ref.read(accountDeletionControllerProvider).error == null) {
                                       Navigator.of(context).pop();
                                     }
                                   },

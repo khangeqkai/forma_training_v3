@@ -1,0 +1,210 @@
+# Bug Audit — Tracking Doc
+
+Generated from a parallel bug-hunt (4 agents) + parallel adversarial verification (4 agents).
+Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED · ⚠️ PARTIAL · ❌ FALSE POSITIVE.
+
+**Date:** 2026-06-18
+**Second pass:** 2026-06-18 — independent re-hunt (4 agents) + adversarial verification (10 skeptics). Corroborated the entire first pass and added the items tagged **`(2nd pass)`** below.
+**Status legend:** `[ ]` todo · `[~]` in progress · `[x]` fixed
+
+---
+
+## 🔴 High Severity
+
+### [x] H1 — Drag reorders the wrong profile ✅ CONFIRMED — FIXED
+- **File:** `lib/features/add/presentation/pages/add_page.dart:282`
+- **Bug:** `ReorderableDragStartListener(index: 0, ...)` is hardcoded for *every* card. Dragging any card reports `oldIndex: 0`, so the wrong profile is moved and persisted via `saveTrainingProfileOrder`.
+- **Fix:** Threaded the real `index` from `itemBuilder` down through `_buildTrainingCardFromProfile` (now `required int index`) → `_buildTrainingCard` (`int? dragIndex`) into `ReorderableDragStartListener(index: dragIndex!)`. Removed the misleading comment. `flutter analyze` clean.
+
+### [x] H2 — Silent account-deletion failure ✅ CONFIRMED — FIXED
+- **File:** `lib/features/profile/presentation/widgets/account_deletion_final_dialog.dart:157`
+- **Bug:** Delete button checked a **stale** `deletionState` snapshot captured at build (line ~14), which is always `error == null`. On failure the dialog popped as if it succeeded; error UI (lines 106–128) never showed. Violates NO-FALLBACK / fail-fast.
+- **Fix:** Read fresh state in the guard: `ref.read(accountDeletionControllerProvider).error == null`. Controller sets `error` in state on failure (never throws), so the dialog now stays open and surfaces the error.
+
+### [ ] H3 — 40 kg fallback drives live training targets ✅ CONFIRMED
+- **Files:**
+  - `lib/features/train/domain/services/max_pull_data_service.dart:370-380` (`getDefaultStatistics()` returns hardcoded 40/35 kg)
+  - UI consumers that catch the (correctly-thrown) "no data" error and substitute 40 kg:
+    - `lib/features/train/presentation/pages/structured_training_session_page.dart` ~220-224, ~400-402, ~1172-1174
+    - `lib/features/train/presentation/widgets/centralized_real_time_force_chart.dart` ~370-374
+- **Bug:** The device-specific provider (`maxPullStatisticsByDeviceProvider`) correctly `throw`s on no-data/error. But the UI `.when(error: (_,__) => getDefaultStatistics(), loading: ... => 40kg)` swallows it and feeds 40 kg straight into `_targetService.calculateTargetZone(...)`. A user with no max-pull history trains against a fabricated 32 kg (80% of 40) target. The `loading:` branch also briefly uses 40 kg even when valid data exists.
+- **Fix:** Remove the 40 kg fallback in UI `.when` branches; render an explicit "no max-pull data — record a max pull / switch to manual" blocking state instead. Delete/retire `getDefaultStatistics()`.
+
+### [ ] H4 — Double-tap Save writes duplicate sessions ✅ CONFIRMED
+- **Files:** `lib/features/train/presentation/pages/training_session_save_page.dart:313` and `lib/features/train/presentation/pages/max_pull_session_save_page.dart:283`
+- **Bug:** Neither `_handleSave` has an in-flight guard. `UnifiedBottomBar.saveOrDiscard`'s `_SaveButton` (`unified_bottom_bar.dart:308-309`) is a bare `InkWell` with no debounce/disabled state. Each save generates a fresh `Uuid().v4()`, so a double-tap during the async insert writes two complete sessions (local + remote).
+- **Fix:** Add an `_isSaving` flag (or disable the button during the await) on both save pages.
+
+### [ ] H5 — Structured save is not transactional ✅ CONFIRMED
+- **File:** `lib/features/train/presentation/pages/training_session_save_page.dart:436-504`
+- **Bug:** Session INSERT (436), N breakdown INSERTs in a loop (469-496), and local DELETE (501) are separate `db.execute` calls in a single try/catch — **no `db.writeTransaction`**. A mid-loop failure leaves an orphaned session row with incomplete breakdowns; cleanup never runs.
+- **Fix:** Wrap the insert+delete sequence in `db.writeTransaction`.
+
+### [ ] H6 — Cross-user reads not scoped to user ✅ CONFIRMED (exploitability depends on RLS)
+- **Files:**
+  - `lib/features/train/data/datasources/max_pull_session_remote_datasource.dart:61-65` (`getMaxPullSession`)
+  - `lib/features/training_devices/data/datasources/training_device_remote_datasource.dart:89-93` (`getTrainingDevice`)
+- **Bug:** Both filter only `.eq('id', ...)` with no `.eq('user_id', ...)`, unlike all sibling queries which ARE scoped. (Note: `deleteMaxPullSession` / `updateMaxPullSession` share the same gap.) Relies entirely on Supabase RLS.
+- **Fix:** Add `.eq('user_id', userId)` for defense-in-depth.
+
+### [ ] H7 — BLE scan listener leaks on every restart ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/device/data/services/ble_scanner.dart:32`
+- **Bug:** `FlutterBluePlus.onScanResults.listen(...)` is never assigned to a `StreamSubscription` (the class has no such field). `stopScan()` resets `_isScanning = false` without cancelling, so each subsequent `scanForDevices()` passes the line-18 guard and registers **another** uncancelled listener on the broadcast stream. `dispose()` cancels nothing. The `isClosed`/`_isScanning` checks only suppress emissions — they don't stop the per-result loop from running on every leaked listener for the object's lifetime.
+- **Fix:** Store the subscription in a field; cancel it in `stopScan()`/`dispose()` before re-listening.
+
+---
+
+## 🟠 Medium Severity
+
+### [ ] M1 — Max-pull save discards in-memory session before error check ✅ CONFIRMED
+- **File:** `lib/features/train/presentation/pages/max_pull_session_save_page.dart:348-386`
+- **Bug:** `clearUnsavedSession()` (line 349) runs **before** the `sessionState.error` check (line 352). On save failure the in-memory session is wiped and never persisted. The comment claiming data "is still preserved in training state" is false.
+- **Fix:** Only clear after confirming success; keep the session on error and surface a real failure.
+
+### [ ] M2 — Device snapshot columns dropped when caching remote sessions ✅ CONFIRMED
+- **File:** `lib/features/train/data/datasources/max_pull_session_local_datasource.dart:93-118`
+- **Bug:** `createMaxPullSessionWithId` (used by `_upsertMaxPullSessionLocally` to cache remote rows) omits `device_name`, `device_size_mm`, `device_color_hex` — unlike `createMaxPullSession` (line ~50). Cached sessions read back NULL → home charts show "Unknown Device"/default color.
+- **Fix:** Add the three columns to `createMaxPullSessionWithId`'s INSERT.
+
+### [ ] M3 — Fabricated default body metrics ✅ CONFIRMED (NO-FALLBACK violation)
+- **File:** `lib/features/climbing_metrics/data/models/climbing_metrics_model.dart:77-78`
+- **Bug:** `weight_kg ?? 70.0`, `height_cm ?? 170.0`. Null column silently substitutes placeholder body metrics that feed training calculations. (Same pattern: `created_at`/`updated_at ?? DateTime.now()` lines 85/87; `user_profile_model.dart:84-89`.)
+- **Fix:** Throw an explicit error on null instead of substituting.
+
+### [ ] M4 — Unguarded OTA status parse crashes on short packet ✅ CONFIRMED
+- **File:** `lib/features/device/domain/services/ota_ble_service.dart:113-120` (+ `ota_status_entity.dart:60-63`)
+- **Bug:** Listener only checks `data.isNotEmpty`, then calls `OtaStatusEntity.fromBytes(data)` which throws `ArgumentError` if `length < 10`. The `.listen(...)` has no `onError` → unhandled async exception mid-OTA. (Same in `ota_ble_datasource.dart:41-48`.)
+- **Fix:** Length-guard before parsing, or add `onError` and skip malformed packets.
+
+### [ ] M5 — OTA fire-and-forget swallows transfer errors ✅ CONFIRMED (impact mislabeled)
+- **File:** `lib/features/device/domain/services/ota_ble_service.dart:172-203`
+- **Bug:** `_continueOtaTransferAsync(...)` called **without `await`**; its outer `catch (e) {}` is **empty**. Transfer/timeout/write failures are silently swallowed and never reach `statusStream`. (Correction: there is no `isOtaInProgress` field — the real symptom is the UI never learns the transfer failed.)
+- **Fix:** Surface the error via `statusStream` / an error sink; don't swallow.
+
+### [ ] M6 — OTA pre-check error swallowed by catch ✅ CONFIRMED
+- **File:** `lib/features/device/domain/services/ota_ble_service.dart:316-330` (`_waitForStatus`)
+- **Bug:** The early `getCurrentStatus()` throw on `currentStatus.isError` (323-327) is inside a `try` whose untyped `catch (e)` (328) swallows it. A pre-existing device error is ignored and the call blocks until timeout instead of failing fast.
+- **Fix:** Re-throw `OtaBleException` (or check error status outside the catch).
+
+### [ ] M7 — `PostgrestException` not mapped in central error handler ✅ CONFIRMED
+- **File:** `lib/core/services/error_handler.dart:140-160`
+- **Bug:** `handleAsync` catches `SocketException`/`TimeoutException`/`AuthException` + generic, but not `PostgrestException`. Any Supabase DB error routed through it collapses to "An unexpected error occurred." (Only bites paths that don't map it themselves.)
+- **Fix:** Add an `on PostgrestException` clause preserving code/message.
+
+### [ ] M8 — Client clobbers DB-managed timestamps ✅ CONFIRMED
+- **File:** `lib/features/profile/data/datasources/profile_remote_datasource.dart:22,67`
+- **Bug:** `profile.toJson()` emits `created_at`/`updated_at` (required model fields) and sends them on both INSERT and UPDATE, overwriting DB-managed values with client-computed (possibly skewed/local) timestamps that `ORDER BY` relies on.
+- **Fix:** Strip `created_at`/`updated_at` from the remote payload; let the DB own them.
+
+### [ ] M9 — Calibration status stream has no `onError` ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/device/data/services/ble_calibration_service.dart:103-109`
+- **Bug:** `characteristic.lastValueStream.listen(...)` omits `onError`. The surrounding `try/catch` only guards synchronous setup (`setNotifyValue` + listener registration), not async stream errors delivered later. A BLE stream error (e.g. device disconnect mid-calibration) becomes an unhandled async exception in the zone. (Same shape as M4; sibling to the training-data stream in the Downgraded section.)
+- **Fix:** Add an `onError` handler that surfaces/logs the failure and tears down cleanly.
+
+### [ ] M10 — `getConnectedDevices` returns `[]` on error ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/device/data/datasources/ble_remote_datasource.dart:122-124`
+- **Bug:** `catch (e) { return []; }` swallows platform/BLE exceptions (Bluetooth off, permission revoked) and reports them as the legitimate "none connected" state. The repository (`device_repository_impl.dart:137-147`) wraps this in `Either<Failure, …>` — that error channel is bypassed, so callers can't distinguish error from empty. NO-FALLBACK violation.
+- **Fix:** Let the exception propagate to the repository's `Either` mapping instead of returning `[]`.
+
+### [ ] M11 — CRC32 mismatch mislabeled as format error ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/device/data/datasources/ota_ble_datasource.dart:181-190`
+- **Bug:** The genuine `throw DeviceFailure('…checksum mismatch…', 'firmware_checksum_mismatch')` (lines 181-184) sits **inside** the `try`, and the bare `catch (e)` (line 186) re-throws everything as `DeviceFailure('Invalid CRC32 checksum format…', 'firmware_invalid_checksum')`. A real corrupted-firmware mismatch is masked as a metadata-format error; the `firmware_checksum_mismatch` code is unreachable.
+- **Fix:** Move the mismatch check outside the `try`, or scope the catch to `on FormatException` (the `int.parse` only) / `rethrow` when `e is DeviceFailure`.
+
+### [ ] M12 — Climbing-grade CSV failure silently returns placeholder scales ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/profile/data/datasources/climbing_grade_datasource.dart:38-50`
+- **Bug:** On any asset-load/parse failure the catch returns a hand-built map containing only `"I don't know" → ["I don't know"]`, dropping every real scale (V-Scale, Font, YDS, French, …) with no log or rethrow. The legitimate "I don't know" option is injected later by the domain service — this catch-block version is a degraded substitute. NO-FALLBACK violation; downstream finger-strength lookups treat it as the lowest grade.
+- **Fix:** Remove the catch / rethrow a descriptive error so an asset failure surfaces explicitly.
+
+### [ ] M13 — Save pages fabricate 70 kg body weight and persist it ✅ CONFIRMED `(2nd pass)`
+- **Files:** `lib/features/train/presentation/pages/max_pull_session_save_page.dart:134,140`; `lib/features/train/presentation/pages/training_session_save_page.dart:140,146`
+- **Bug:** When climbing metrics are absent or load fails, `_currentWeight = 70.0` (literal default). This is **persisted**, not UI-only: it flows into `SaveMaxPullSessionParams` (`max_pull_session_save_page.dart:336`) and into the climbing-metrics snapshot JSON written to `training_session.climbing_metrics_snapshot` (`training_session_save_page.dart:425-430` → `training_snapshot_service.dart:50` → DB insert ~452). Same NO-FALLBACK class as the 40 kg default (H3). (Sibling to M3, which fabricates the same body metrics in the model layer.)
+- **Fix:** Block the save / surface an explicit error when real body weight is unavailable instead of writing 70 kg.
+
+---
+
+## 🟡 Low Severity
+
+### [ ] L1 — Imperial validation bounds reject legit max kg/cm ✅ CONFIRMED
+- **File:** `lib/core/utils/unit_converter.dart:49,57`
+- **Bug:** `300 kg = 661.39 lbs` truncated to `661` (bound `<= 661`); `250 cm = 98.43 in` truncated to `98`. A user at the legitimate max fails validation after toggling units. `getMaxWeight`/`getMaxHeight` use the same truncated bounds.
+- **Fix:** Round bounds outward (ceil the max, floor the min) or validate in canonical units.
+- **`(2nd pass)` related location:** `lib/features/profile/domain/services/validation_service.dart:104-131` has its **own** hardcoded imperial bounds (≤136.1 kg / ≤243.84 cm) that are tighter than its metric bounds (≤300 kg / ≤250 cm) — a legit metric-max value is rejected after toggling to imperial. Root cause here is ValidationService's constants, *not* `AppDefaults` (which are consistent). Fix this file too.
+
+### [ ] L2 — `5' 12"` imperial-height rounding ✅ (from hunt)
+- **File:** `lib/features/climbing_metrics/domain/entities/climbing_metrics_entity.dart:29-36`
+- **Bug:** `inches = ((heightFt - heightFtWhole) * 12).round()` can round to 12 (e.g. ~182 cm → 11.65" → 12), displaying `5' 12"` instead of `6' 0"`.
+- **Fix:** Carry over to feet when inches rounds to 12.
+- **`(2nd pass)` related location:** same `floor`(feet)/`round`(inches)-with-no-carry bug in `lib/core/services/unit_conversion_service.dart:32-34` (e.g. 181.6 cm → `5'12"`). Fix both.
+
+### [ ] L3 — OTP backspace can delete two digits ✅ (from hunt)
+- **File:** `lib/features/auth/presentation/widgets/otp_field.dart:145-162`
+- **Bug:** Two uncoordinated backspace paths (key-event `onBackspace` + `onChanged` clear) both fire; one backspace on a non-first filled field wipes current + previous digit.
+- **Fix:** Coordinate the two paths so a single backspace deletes one digit.
+
+### [ ] L4 — Navigation default state mismatch ⚠️ CONFIRMED but cosmetic
+- **File:** `lib/features/navigation/domain/entities/navigation_state.dart:18-21`
+- **Bug:** `currentTab` defaults to `AppTab.home` (index 1) but `currentIndex` defaults to `0` (Add). No current consumer of `currentTabIndex`, so dormant — but would land an index-driven `PageView` on the wrong tab.
+- **Fix:** `@Default(0)` → `AppTab.home.index`, or remove the redundant `currentIndex`.
+
+### [ ] L5 — Grade-picker modal crashes on empty map / empty grade list ✅ CONFIRMED `(verdict corrected 2nd pass)`
+- **File:** `lib/features/profile/presentation/widgets/modals/climbing_grade_picker_modal.dart:43,45,56`
+- **Correction:** An earlier note marked this unreproducible — that review checked the **wrong file** (`climbing_grade_picker_widget.dart`, which *is* guarded). The bug lives in the **modal**:
+  - `:43` `availableGrades.keys.first` → `StateError` on empty map. **Reachable:** grade-load failure leaves `climbingGrades` null → `state.climbingGrades?[type] ?? {}` yields `{}` → the modal is shown unconditionally with an empty map (`onboarding_step_one_widget.dart:612-632`).
+  - `:45`/`:56` unguarded `_selectedGrade!` / `?.first` → crash on an **empty grade list** (a CSV header with no data rows produces a scale → `[]`); usually throws at `:45`.
+- **Sub-claim (c) is a FALSE POSITIVE:** both the modal (`:185`) and the widget (`:215`) embed the scale *name* in the scroll-controller key, so two equal-count scales do **not** collide. No display/save desync from that key.
+- **Fix:** Guard the empty map (`:43`) and empty grade list (`:45`,`:56`) in the modal's `initState`.
+
+### [ ] L6 — `reconnectToFormaDevice` swallows error detail ⚠️ DOWNGRADED `(2nd pass)`
+- **File:** `lib/features/device/data/services/ble_connection_service.dart:138-140`
+- **Bug:** `catch (e) { /* silently fail */ }` discards all reconnect/discovery errors (return type `void`, no log/propagation). **Not** a silent-success bug, though: the sole caller (`ble_training_mode_service.dart:15-23`) re-checks `isConnected` and throws an explicit "No Forma device connected" — so behavior fails fast correctly. Only the underlying cause (e.g. service-discovery failure on a connected device) is lost.
+- **Fix:** Log/propagate the caught error so the real cause is observable.
+
+### [ ] L7 — OTA forwarding subscription leaks across re-inits ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/device/data/datasources/ota_ble_datasource.dart:41-48`
+- **Bug:** `_otaService!.statusStream.listen(...)` is not stored to a field (the class has none for it), so `dispose()` (`:143`) cancels nothing. Each `initializeOtaService` call disposes the old service/controller but leaves the prior forwarding subscription dangling — one leak per re-init. (Goes dormant since the source is disposed, but still a resource leak.)
+- **Fix:** Store the subscription and cancel it in `dispose()` / before re-listening.
+
+### [ ] L8 — Max-pull save silently drops device snapshot on lookup failure ✅ CONFIRMED `(2nd pass)`
+- **File:** `lib/features/train/presentation/controllers/max_pull_session_controller.dart:71-88`
+- **Bug:** Three empty branches — `fold` left (fetch failure, `:71-74`), inner `catch` (device not found, `:81-83`), outer `catch` (`:86-88`) — all "continue without snapshot," saving the session with `deviceId` set but `deviceName`/`deviceSizeMm`/`deviceColorHex` null and no error to the user. (Verifier notes this is arguably a fail-fast/NO-FALLBACK violation, not merely Low. Pairs with M2, which loses the same fields on the cache path.)
+- **Fix:** Surface the lookup failure instead of saving a session with a missing device snapshot.
+
+### [ ] L9 — Training-profile load substitutes default profiles on error ⚠️ DOWNGRADED `(2nd pass)`
+- **File:** `lib/features/add/presentation/controllers/training_profile_controller.dart:42-48`
+- **Bug:** On load failure the catch sets `profiles: TrainingProfileEntity.defaultProfiles` **and** an `error` string together (a contradictory state that masks the failure). Severity is Low, not High: `defaultProfiles` are the three **static navigation tiles** (Playground / Benchmarks / Training), not user data — the user can only reorder them, and the repo already falls back to them. So no real user data is fabricated; it's a policy-consistency smell.
+- **Fix:** On error, surface a clean error state rather than substituting + flagging simultaneously.
+
+---
+
+## 🧹 Systemic — NO-FALLBACK policy violations (cluster)
+Repositories returning default/empty data on remote errors, making "network failed" indistinguishable from "no data." Fix by propagating `Left(Failure)`.
+
+### [ ] S1 — Profile repo re-routes onboarded users on transient error
+- **File:** `lib/features/profile/data/repositories/profile_repository_impl.dart:84-97, 142-152` (+ `profile_local_datasource.dart:156-158`)
+- `getProfile` returns `profile_not_found` and `checkOnboardingComplete` returns `false` on swallowed errors → can push an existing user back through onboarding.
+- **`(2nd pass)` same pattern:** `lib/features/climbing_metrics/data/repositories/climbing_metrics_repository_impl.dart:53-66` — any non-`climbing_metrics_not_found` remote error (incl. transient network) is swallowed and returned as `climbing_metrics_not_found`, masquerading an outage as "no data" and risking a re-run of profile setup / duplicate inserts.
+
+### [ ] S2 — Session/profile/device repos return empty list on remote error
+- **Files:** `max_pull_session_repository_impl.dart` (~95,130,165,238,280,317); `training_profile_repository_impl.dart:63-66`; `training_device_repository_impl.dart:63-66`; `home_widget_repository_impl.dart:25-28`; `add/.../training_profile_repository_impl.dart:25-28`
+- Remote failure → `Right([])` / default lists, reporting errors as "no data."
+
+### [ ] S3 — Timezone / mixed-format timestamp comparison in charts ⚠️ PARTIAL
+- **Files:** `device_usage_chart_remote_datasource.dart:23-24`, `session_rating_chart_remote_datasource.dart:25-26`
+- Local `DateTime.now().toIso8601String()` (no `Z`) compared as strings against stored `created_at`. **Bonus bug found:** the two local insert paths store timestamps in different string formats (`datetime()` space-separated vs `toIso8601String()` with `T`), making string comparison unsound. (`max_pull_chart` takes dates as params, not `now()`; `session_rating` is range-only with no `DATE()` bucketing.)
+- **Fix:** Normalize to UTC on write and query; unify insert timestamp format.
+
+---
+
+## ❌ False Positives (do not fix — recorded for completeness)
+
+- **Onboarding crash + fabricated profile** (`onboarding_page.dart:63-66`) — REFUTED. Continue button gated by `isFormValid` requiring birthDate/gender/height/weight non-null. `birthDate!` can't crash; the `?? Gender.male()` etc. are **dead code**. *(Optional: delete the dead fallbacks for policy hygiene.)*
+- **Stuck OTP resend spinner** (`otp_input_widget.dart:416-441`) — REFUTED. Widget only renders when `currentStep == otpVerification`, set only after `email` is assigned; `email` is nulled only in `signOut` which unmounts the widget. Null branch unreachable.
+- **Date-picker commits default birthdate without user choice** (`date_picker_modal.dart:30-32,99-112`) — REFUTED `(2nd pass)`. The continue button only `Navigator.pop`s and never re-fires `onDateChanged`, but the caller (`onboarding_step_one_widget.dart:361-367`) *intentionally* commits the "25 years ago" default via `updateBirthDate(...)` **before** opening the modal; `onDateChanged` only overrides it on scroll. By design — no silent/incorrect commit.
+
+---
+
+## ⚠️ Downgraded (verify impact before investing)
+
+- **Grace-period timer not self-cancelled** (`training_animation_service.dart:146`) — PARTIAL. Real asymmetry vs other timers, but every reset path calls `cancelAllTimers()`/`cancelGracePeriod()` and re-entry is flag-guarded, so no orphan can fire after recovery. Defensive cleanup only.
+- **BLE training subscription leak** (`ble_training_mode_service.dart`) — CONFIRMED but bounded. `dispose()` has zero callers and disconnect never cancels the subscription, but the re-enable path self-cancels one prior subscription → *one* persistent leak, not unbounded growth. Still worth wiring `dispose()`/cancel into `cleanup()`.
