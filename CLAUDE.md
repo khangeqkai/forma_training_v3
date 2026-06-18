@@ -59,6 +59,31 @@ git add .claude/settings.local.json
 git commit -m "config: update Claude Code tool permissions"
 ```
 
+## Knowledge Graph (graphify)
+
+A graphify knowledge graph of the codebase lives in `graphify-out/`. **Consult it before answering architecture/"how does X connect" questions, and refresh it after structural code changes.**
+
+**Scope (intentional)**: the graph is built ONLY from hand-written Dart under `lib/`. The following are deliberately excluded as noise — **keep them out on every rebuild**:
+- Generated code: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`
+- Compiled output: `web/*.worker.js` and other `.js`
+- Platform scaffolding, launcher icons/images, standalone scripts (e.g. `max_pull_visualizer.py`)
+
+A whole-project run pulls in ~33% junk (compiled JS, generated files, icons) — do not do it. Build clean instead:
+```bash
+# Clean rebuild: lib/ hand-written Dart only (code-only → fast AST, no LLM cost)
+find lib -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' ! -name '*.gr.dart'
+# then run AST extraction over that list (see ~/.claude/skills/graphify/SKILL.md)
+```
+
+**Query / explore** the existing graph (no rebuild needed):
+```
+/graphify query "how does the device BLE layer connect to training sessions"
+/graphify explain "failures.dart"
+/graphify path "Auth UI" "Device BLE Data"
+```
+
+**Git**: only `graphify-out/GRAPH_REPORT.md` is tracked. `graph.json`, `graph.html`, `cache/`, and `manifest.json` are gitignored (large/regenerable/machine-local). Because `graph.json` is ignored, the `commit` skill's `git add graphify-out/graph.json` step is a harmless no-op.
+
 ## Architecture Rules
 
 ### Clean Architecture (3-Layer)
