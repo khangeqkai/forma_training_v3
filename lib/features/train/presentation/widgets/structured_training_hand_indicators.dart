@@ -8,7 +8,6 @@ import '../../../../core/theme/gradients.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/structured_training_target_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
-import '../../domain/services/max_pull_data_service.dart';
 import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 
@@ -276,10 +275,13 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
             if (trainingProfile.targetPowerMode == TargetPowerMode.percentMaxPull ||
                 trainingProfile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
               final maxPullStatsAsync = ref.watch(maxPullStatisticsByDeviceProvider(trainingProfile.deviceId));
+              // NO-FALLBACK: never substitute a fabricated default max pull. On
+              // a transient fetch error or while loading, leave stats null → no
+              // target shown (handled below) instead of a fake 40 kg target.
               maxPullStats = maxPullStatsAsync.when(
                 data: (stats) => stats,
-                loading: () => MaxPullDataService.getDefaultStatistics(),
-                error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+                loading: () => null,
+                error: (_, __) => null,
               );
             }
 

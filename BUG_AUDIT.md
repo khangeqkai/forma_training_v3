@@ -21,14 +21,14 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** Delete button checked a **stale** `deletionState` snapshot captured at build (line ~14), which is always `error == null`. On failure the dialog popped as if it succeeded; error UI (lines 106–128) never showed. Violates NO-FALLBACK / fail-fast.
 - **Fix:** Read fresh state in the guard: `ref.read(accountDeletionControllerProvider).error == null`. Controller sets `error` in state on failure (never throws), so the dialog now stays open and surfaces the error.
 
-### [ ] H3 — 40 kg fallback drives live training targets ✅ CONFIRMED
+### [x] H3 — 40 kg fallback drives live training targets ⚠️ PARTIAL (headline FALSE POSITIVE) — FIXED
 - **Files:**
-  - `lib/features/train/domain/services/max_pull_data_service.dart:370-380` (`getDefaultStatistics()` returns hardcoded 40/35 kg)
-  - UI consumers that catch the (correctly-thrown) "no data" error and substitute 40 kg:
-    - `lib/features/train/presentation/pages/structured_training_session_page.dart` ~220-224, ~400-402, ~1172-1174
-    - `lib/features/train/presentation/widgets/centralized_real_time_force_chart.dart` ~370-374
-- **Bug:** The device-specific provider (`maxPullStatisticsByDeviceProvider`) correctly `throw`s on no-data/error. But the UI `.when(error: (_,__) => getDefaultStatistics(), loading: ... => 40kg)` swallows it and feeds 40 kg straight into `_targetService.calculateTargetZone(...)`. A user with no max-pull history trains against a fabricated 32 kg (80% of 40) target. The `loading:` branch also briefly uses 40 kg even when valid data exists.
-- **Fix:** Remove the 40 kg fallback in UI `.when` branches; render an explicit "no max-pull data — record a max pull / switch to manual" blocking state instead. Delete/retire `getDefaultStatistics()`.
+  - `lib/features/train/presentation/pages/structured_training_session_page.dart` ~220-224, ~400-402, ~1172-1174
+  - `lib/features/train/presentation/widgets/centralized_real_time_force_chart.dart` ~370-374
+  - `lib/features/train/presentation/widgets/structured_training_hand_indicators.dart` ~279-283
+- **Correction (verified by tracing the entry path):** The headline claim — *"a user with no max-pull history trains against a fabricated 32 kg target"* — is a **FALSE POSITIVE**. `StructuredTrainingSessionPage` is reachable from exactly one place (`training_page.dart:309`, via `_initializeTrainingAndShowTare`), which only runs on the `ValidationSuccess` branch of `_handleStartTraining`. That handler calls `validateMaxPullDataForMode(...)` and, for the no-data case, shows the blocking **`MaxPullRequiredDialog`** ("Max Pull Required → Measure Now"). So a user with no data is gated out, not trained against 40 kg.
+- **Real (narrower) bug:** The in-session `.when(loading: => 40kg, error: => 40kg)` branches still fabricated 40 kg for users who **do** have data, on (a) the first-frame load flash and (b) a *transient* fetch error mid-session. Note the inconsistency: the entry gate treats a fetch error as *block* (`failure => false`), while the session treated it as *fabricate 40 kg*. NO-FALLBACK violation, but lower severity than "High / new users."
+- **Fix applied:** Changed the 5 `.when` blocks to return `null` on `loading`/`error` instead of `getDefaultStatistics()`. `calculateTargetZone`/`calculateTargetPower` already return null for null stats, and every caller already guards null (`targetZone == null` / `targetKg != null`) — so no fabricated target, no crash, and the load-flash is gone. Removed the now-dead `max_pull_data_service.dart` imports from all three files. `flutter analyze` clean. (`getDefaultStatistics()` itself left in place — still referenced by the provider's `userId == null` branch; out of scope for this bug.)
 
 ### [ ] H4 — Double-tap Save writes duplicate sessions ✅ CONFIRMED
 - **Files:** `lib/features/train/presentation/pages/training_session_save_page.dart:313` and `lib/features/train/presentation/pages/max_pull_session_save_page.dart:283`

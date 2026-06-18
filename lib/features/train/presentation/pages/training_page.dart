@@ -12,9 +12,10 @@ import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../add/presentation/pages/benchmarks_page.dart';
 import '../../domain/entities/training_profile_entity.dart';
+import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/training_session_validation_service.dart';
 import '../controllers/training_profile_controller.dart';
-import '../providers/max_pull_session_providers.dart';
+import '../providers/max_pull_data_provider.dart';
 import '../widgets/training_profile_selector.dart';
 import '../widgets/copy_profile_dialog.dart';
 import '../widgets/max_pull_required_dialog.dart';
@@ -171,13 +172,27 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     // Check device connection
     final isDeviceConnected = deviceState.connectedDevices.isNotEmpty;
 
-    // Check max pull data for the specific device and target power mode
-    final maxPullValidationService = ref.read(maxPullDataValidationServiceProvider);
-    final hasMaxPullData = await maxPullValidationService.validateMaxPullDataForMode(
-      userId: authState.user!.id,
-      deviceId: profile.deviceId,
-      targetPowerMode: profile.targetPowerMode,
-    );
+    // Check max pull data via the SAME provider the session uses, so the gate
+    // and the live target math can never disagree (single source of truth).
+    // Only percentage modes need data; manual is always fine.
+    bool hasMaxPullData = true;
+    if (profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
+        profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
+      try {
+        final stats = await ref.read(
+          maxPullStatisticsByDeviceProvider(profile.deviceId).future,
+        );
+        // percentMaxPull: provider already throws if no all-time data exists.
+        // percentTodaysMaxPull: additionally require a session recorded today.
+        hasMaxPullData =
+            profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull
+                ? stats.todaysMax != null
+                : true;
+      } catch (_) {
+        // No-data OR fetch error → block with the Max Pull Required dialog.
+        hasMaxPullData = false;
+      }
+    }
 
     // Validate prerequisites
     final validationResult = validationService.validate(

@@ -4,7 +4,6 @@ import '../../../../core/providers/infrastructure_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/max_pull_session_entity.dart';
 import '../../domain/repositories/max_pull_session_repository.dart';
-import '../../domain/services/max_pull_data_validation_service.dart';
 import '../../domain/usecases/save_max_pull_session_usecase.dart';
 import '../../domain/usecases/get_max_pull_sessions_usecase.dart';
 import '../../domain/usecases/delete_max_pull_session_usecase.dart';
@@ -59,12 +58,6 @@ ValidateDeviceHandDataUseCase validateDeviceHandDataUsecase(Ref ref) {
 @riverpod
 DeleteMaxPullSessionUseCase deleteMaxPullSessionUsecase(Ref ref) {
   return DeleteMaxPullSessionUseCase(ref.read(maxPullSessionRepositoryProvider));
-}
-
-// Services
-@riverpod
-MaxPullDataValidationService maxPullDataValidationService(Ref ref) {
-  return MaxPullDataValidationService(ref.read(maxPullSessionRepositoryProvider));
 }
 
 // Data providers

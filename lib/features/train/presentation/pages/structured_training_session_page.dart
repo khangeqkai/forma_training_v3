@@ -13,7 +13,6 @@ import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/structured_training_target_service.dart';
-import '../../domain/services/max_pull_data_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
 import '../../domain/services/training_sound_service.dart';
 import '../controllers/training_session_controller.dart';
@@ -217,10 +216,15 @@ class _StructuredTrainingSessionPageState
         widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
       final maxPullStatsAsync = ref.read(maxPullStatisticsByDeviceProvider(widget.profile.deviceId));
 
+      // NO-FALLBACK: never substitute a fabricated default max pull. The entry
+      // gate (training_page.dart) already blocks the no-data case with an
+      // explicit "Max Pull Required" dialog. On a transient fetch error or
+      // while loading, leave stats null → no target zone (handled below)
+      // instead of training against a fake 40 kg target.
       maxPullStats = maxPullStatsAsync.when(
         data: (stats) => stats,
-        loading: () => MaxPullDataService.getDefaultStatistics(),
-        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+        loading: () => null,
+        error: (_, __) => null,
       );
     }
 
@@ -396,10 +400,15 @@ class _StructuredTrainingSessionPageState
         widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
       final maxPullStatsAsync = ref.read(maxPullStatisticsByDeviceProvider(widget.profile.deviceId));
 
+      // NO-FALLBACK: never substitute a fabricated default max pull. The entry
+      // gate (training_page.dart) already blocks the no-data case with an
+      // explicit "Max Pull Required" dialog. On a transient fetch error or
+      // while loading, leave stats null → no target zone (handled below)
+      // instead of training against a fake 40 kg target.
       maxPullStats = maxPullStatsAsync.when(
         data: (stats) => stats,
-        loading: () => MaxPullDataService.getDefaultStatistics(),
-        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+        loading: () => null,
+        error: (_, __) => null,
       );
     }
 
@@ -1168,10 +1177,15 @@ class _StructuredTrainingSessionPageState
         widget.profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
       final maxPullStatsAsync = ref.read(maxPullStatisticsByDeviceProvider(widget.profile.deviceId));
 
+      // NO-FALLBACK: never substitute a fabricated default max pull. The entry
+      // gate (training_page.dart) already blocks the no-data case with an
+      // explicit "Max Pull Required" dialog. On a transient fetch error or
+      // while loading, leave stats null → no target zone (handled below)
+      // instead of training against a fake 40 kg target.
       maxPullStats = maxPullStatsAsync.when(
         data: (stats) => stats,
-        loading: () => MaxPullDataService.getDefaultStatistics(),
-        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+        loading: () => null,
+        error: (_, __) => null,
       );
     }
 

@@ -11,7 +11,6 @@ import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/usecases/process_chart_data_usecase.dart';
 import '../../domain/services/structured_training_target_service.dart';
-import '../../domain/services/max_pull_data_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
 import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
@@ -367,10 +366,13 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       // Use device-specific stats from the profile's selected device
       final maxPullStatsAsync = ref.watch(maxPullStatisticsByDeviceProvider(profile.deviceId));
 
+      // NO-FALLBACK: never substitute a fabricated default max pull. On a
+      // transient fetch error or while loading, leave stats null → no target
+      // zone (handled below) instead of drawing a fake 40 kg zone.
       maxPullStats = maxPullStatsAsync.when(
         data: (stats) => stats,
-        loading: () => MaxPullDataService.getDefaultStatistics(),
-        error: (_, __) => MaxPullDataService.getDefaultStatistics(),
+        loading: () => null,
+        error: (_, __) => null,
       );
     }
 
