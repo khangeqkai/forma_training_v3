@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/theme_provider.dart';
+import '../../../training_devices/domain/entities/training_device_entity.dart';
+import '../../domain/entities/repetition_entity.dart';
+import '../../domain/entities/set_entity.dart';
+import 'training_form_fields_widget.dart';
+import 'repetition_matrix_widget.dart';
+
+/// Scrollable body of the training configuration page: the title, the form
+/// fields (name / device / target power) and the set & repetition matrix.
+///
+/// Pure presentation — all state arrives via constructor params and every
+/// mutation is surfaced through callbacks handled by the page.
+class TrainingConfigurationFormBody extends StatelessWidget {
+  final TextEditingController nameController;
+  final TrainingDeviceEntity? selectedDevice;
+  final List<TrainingDeviceEntity> availableDevices;
+  final TargetPowerMode selectedTargetPower;
+  final List<SetEntity> sets;
+  final Set<String> selectedSetIds;
+  final Set<String> selectedRepIds;
+
+  final ValueChanged<TrainingDeviceEntity?> onDeviceChanged;
+  final ValueChanged<TargetPowerMode> onTargetPowerChanged;
+  final VoidCallback onAddSet;
+  final VoidCallback onLoadTemplate;
+  final ValueChanged<String> onToggleSetSelection;
+  final ValueChanged<String> onToggleRepSelection;
+  final VoidCallback onSelectAll;
+  final VoidCallback onDeselectAll;
+  final VoidCallback onDeleteSelected;
+  final VoidCallback onCopySelected;
+  final ValueChanged<String> onAddRepToSet;
+  final ValueChanged<Repetition> onEditRepetition;
+  final ValueChanged<String> onDeleteRepetition;
+  final ValueChanged<String> onDuplicateSet;
+  final ValueChanged<String> onDeleteSet;
+  final void Function(String setId, String? name) onUpdateSetName;
+  final void Function(int oldIndex, int newIndex) onReorderSets;
+
+  const TrainingConfigurationFormBody({
+    super.key,
+    required this.nameController,
+    required this.selectedDevice,
+    required this.availableDevices,
+    required this.selectedTargetPower,
+    required this.sets,
+    required this.selectedSetIds,
+    required this.selectedRepIds,
+    required this.onDeviceChanged,
+    required this.onTargetPowerChanged,
+    required this.onAddSet,
+    required this.onLoadTemplate,
+    required this.onToggleSetSelection,
+    required this.onToggleRepSelection,
+    required this.onSelectAll,
+    required this.onDeselectAll,
+    required this.onDeleteSelected,
+    required this.onCopySelected,
+    required this.onAddRepToSet,
+    required this.onEditRepetition,
+    required this.onDeleteRepetition,
+    required this.onDuplicateSet,
+    required this.onDeleteSet,
+    required this.onUpdateSetName,
+    required this.onReorderSets,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal:
+              ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.pageContent)),
+
+              // Title
+              Text(
+                'Training Configuration',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: colorScheme.primary,
+                      fontSize: Theme.of(context)
+                              .textTheme
+                              .headlineMedium!
+                              .fontSize! *
+                          ResponsiveUtils.responsiveFontScale(context),
+                    ),
+              ),
+
+              SizedBox(
+                  height:
+                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+
+              // Form fields widget
+              TrainingFormFieldsWidget(
+                nameController: nameController,
+                selectedDevice: selectedDevice,
+                availableDevices: availableDevices,
+                selectedTargetPower: selectedTargetPower,
+                repetitionCount: sets.fold<int>(
+                    0, (sum, set) => sum + set.repetitionCount),
+                totalDurationSeconds: sets.fold<int>(
+                    0, (sum, set) => sum + set.totalDurationSeconds),
+                onDeviceChanged: onDeviceChanged,
+                onTargetPowerChanged: onTargetPowerChanged,
+              ),
+
+              // Repetition matrix widget (now with sets)
+              RepetitionMatrixWidget(
+                sets: sets,
+                selectedSetIds: selectedSetIds,
+                selectedRepIds: selectedRepIds,
+                targetPowerMode: selectedTargetPower,
+                onAddSet: onAddSet,
+                onLoadTemplate: onLoadTemplate,
+                onToggleSetSelection: onToggleSetSelection,
+                onToggleRepSelection: onToggleRepSelection,
+                onSelectAll: onSelectAll,
+                onDeselectAll: onDeselectAll,
+                onDeleteSelected: onDeleteSelected,
+                onCopySelected: onCopySelected,
+                onAddRepToSet: onAddRepToSet,
+                onEditRepetition: onEditRepetition,
+                onDeleteRepetition: onDeleteRepetition,
+                onDuplicateSet: onDuplicateSet,
+                onDeleteSet: onDeleteSet,
+                onUpdateSetName: onUpdateSetName,
+                onReorderSets: onReorderSets,
+              ),
+
+              // Bottom spacing to account for the save button
+              const SizedBox(height: 120),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

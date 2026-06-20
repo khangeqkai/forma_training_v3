@@ -15,35 +15,6 @@ MaxPullDataService maxPullDataService(Ref ref) {
   return MaxPullDataService(repository);
 }
 
-/// Provider for max pull statistics
-@riverpod
-Future<MaxPullStatistics> maxPullStatistics(
-  Ref ref, {
-  int? lookbackDays,
-}) async {
-  final authState = ref.watch(authControllerProvider);
-  final userId = authState.user?.id;
-  
-  if (userId == null) {
-    // Return default statistics if no user
-    return MaxPullDataService.getDefaultStatistics();
-  }
-  
-  final dataService = ref.watch(maxPullDataServiceProvider);
-  final result = await dataService.getMaxPullStatistics(
-    userId,
-    lookbackDays: lookbackDays,
-  );
-  
-  return result.fold(
-    (failure) {
-      // Return default statistics on failure
-      return MaxPullDataService.getDefaultStatistics();
-    },
-    (statistics) => statistics,
-  );
-}
-
 /// Provider for today's max pull specifically
 @riverpod  
 Future<double?> todaysMaxPull(Ref ref) async {
@@ -87,12 +58,16 @@ Future<MaxPullStatistics> maxPullStatisticsByDevice(
 }) async {
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
-  
+
   if (userId == null) {
-    // Return default statistics if no user
-    return MaxPullDataService.getDefaultStatistics();
+    // NO-FALLBACK: never fabricate default statistics. Fail fast so callers
+    // (which already guard via try/catch and .when(error)) block the action.
+    throw const NetworkFailure(
+      'No authenticated user. Please sign in to load max pull data.',
+      'no_authenticated_user_error',
+    );
   }
-  
+
   final dataService = ref.watch(maxPullDataServiceProvider);
   final result = await dataService.getMaxPullStatisticsByDevice(
     userId,
@@ -146,45 +121,5 @@ Future<bool> hasMaxPullDataForDevice(Ref ref, String deviceId) async {
   return result.fold(
     (failure) => false,
     (hasData) => hasData,
-  );
-}
-
-/// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-@riverpod
-Future<MaxPullStatistics> maxPullStatisticsByDeviceAndHand(
-  Ref ref,
-  String deviceId,
-  HandType hand, {
-  int? lookbackDays,
-}) async {
-  final authState = ref.watch(authControllerProvider);
-  final userId = authState.user?.id;
-  
-  if (userId == null) {
-    return MaxPullDataService.getDefaultStatistics();
-  }
-  
-  final dataService = ref.watch(maxPullDataServiceProvider);
-  final result = await dataService.getHandStatisticsByDevice(
-    userId,
-    deviceId,
-    hand,
-    lookbackDays: lookbackDays,
-  );
-  
-  return result.fold(
-    (failure) => throw failure,
-    (statistics) {
-      // Check if we got valid statistics for the specific hand
-      final handMax = hand == HandType.left ? statistics.leftHandMax : statistics.rightHandMax;
-      if (handMax == null) {
-        final handName = hand == HandType.left ? 'left' : 'right';
-        throw NetworkFailure(
-          'No valid $handName-hand data found for this device. Please complete at least one $handName-hand max pull session.',
-          'no_device_hand_data_error',
-        );
-      }
-      return statistics;
-    },
   );
 }

@@ -227,35 +227,6 @@ class MaxPullDataService {
     }
   }
   
-  /// Get statistics for a specific hand with a specific device
-  Future<Either<Failure, MaxPullStatistics>> getHandStatisticsByDevice(
-    String userId,
-    String deviceId,
-    HandType hand, {
-    int? lookbackDays,
-  }) async {
-    try {
-      final result = lookbackDays != null
-          ? await _repository.getMaxPullSessionsByDeviceAndDateRange(
-              userId,
-              deviceId,
-              DateTime.now().subtract(Duration(days: lookbackDays)),
-              DateTime.now(),
-            )
-          : await _repository.getMaxPullSessionsByDevice(userId, deviceId);
-      
-      return result.fold(
-        (failure) => Left(failure),
-        (sessions) => Right(_statisticsService.calculateHandStatistics(sessions, hand)),
-      );
-    } catch (e) {
-      return Left(NetworkFailure(
-        'Failed to calculate device-specific hand statistics: $e',
-        'device_hand_statistics_error',
-      ));
-    }
-  }
-  
   /// Get performance trend analysis for a specific device
   Future<Either<Failure, PerformanceTrend>> getPerformanceTrendByDevice(
     String userId,
@@ -364,18 +335,5 @@ class MaxPullDataService {
         'check_device_max_pull_data_error',
       ));
     }
-  }
-
-  /// Get fallback values when no data is available
-  static MaxPullStatistics getDefaultStatistics() {
-    // Reasonable fallback values for users with no max pull history
-    return const MaxPullStatistics(
-      allTimeMax: 40.0,        // Default 40kg max pull
-      averageMax: 35.0,        // Default 35kg average
-      todaysMax: null,         // No today's data
-      leftHandMax: 40.0,       
-      rightHandMax: 40.0,
-      combinedMax: 40.0,
-    );
   }
 }

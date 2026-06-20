@@ -27,172 +27,6 @@ final maxPullDataServiceProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef MaxPullDataServiceRef = AutoDisposeProviderRef<MaxPullDataService>;
-String _$maxPullStatisticsHash() => r'e451573c352e8f3f18c601d317ab839c8aea38bf';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
-  }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-/// Provider for max pull statistics
-///
-/// Copied from [maxPullStatistics].
-@ProviderFor(maxPullStatistics)
-const maxPullStatisticsProvider = MaxPullStatisticsFamily();
-
-/// Provider for max pull statistics
-///
-/// Copied from [maxPullStatistics].
-class MaxPullStatisticsFamily extends Family<AsyncValue<MaxPullStatistics>> {
-  /// Provider for max pull statistics
-  ///
-  /// Copied from [maxPullStatistics].
-  const MaxPullStatisticsFamily();
-
-  /// Provider for max pull statistics
-  ///
-  /// Copied from [maxPullStatistics].
-  MaxPullStatisticsProvider call({
-    int? lookbackDays,
-  }) {
-    return MaxPullStatisticsProvider(
-      lookbackDays: lookbackDays,
-    );
-  }
-
-  @override
-  MaxPullStatisticsProvider getProviderOverride(
-    covariant MaxPullStatisticsProvider provider,
-  ) {
-    return call(
-      lookbackDays: provider.lookbackDays,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'maxPullStatisticsProvider';
-}
-
-/// Provider for max pull statistics
-///
-/// Copied from [maxPullStatistics].
-class MaxPullStatisticsProvider
-    extends AutoDisposeFutureProvider<MaxPullStatistics> {
-  /// Provider for max pull statistics
-  ///
-  /// Copied from [maxPullStatistics].
-  MaxPullStatisticsProvider({
-    int? lookbackDays,
-  }) : this._internal(
-          (ref) => maxPullStatistics(
-            ref as MaxPullStatisticsRef,
-            lookbackDays: lookbackDays,
-          ),
-          from: maxPullStatisticsProvider,
-          name: r'maxPullStatisticsProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$maxPullStatisticsHash,
-          dependencies: MaxPullStatisticsFamily._dependencies,
-          allTransitiveDependencies:
-              MaxPullStatisticsFamily._allTransitiveDependencies,
-          lookbackDays: lookbackDays,
-        );
-
-  MaxPullStatisticsProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.lookbackDays,
-  }) : super.internal();
-
-  final int? lookbackDays;
-
-  @override
-  Override overrideWith(
-    FutureOr<MaxPullStatistics> Function(MaxPullStatisticsRef provider) create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: MaxPullStatisticsProvider._internal(
-        (ref) => create(ref as MaxPullStatisticsRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        lookbackDays: lookbackDays,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeFutureProviderElement<MaxPullStatistics> createElement() {
-    return _MaxPullStatisticsProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MaxPullStatisticsProvider &&
-        other.lookbackDays == lookbackDays;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, lookbackDays.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
-}
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin MaxPullStatisticsRef on AutoDisposeFutureProviderRef<MaxPullStatistics> {
-  /// The parameter `lookbackDays` of this provider.
-  int? get lookbackDays;
-}
-
-class _MaxPullStatisticsProviderElement
-    extends AutoDisposeFutureProviderElement<MaxPullStatistics>
-    with MaxPullStatisticsRef {
-  _MaxPullStatisticsProviderElement(super.provider);
-
-  @override
-  int? get lookbackDays => (origin as MaxPullStatisticsProvider).lookbackDays;
-}
-
 String _$todaysMaxPullHash() => r'5a35bf6c55a1d21b9c3d3842cdcfd74753bef4ac';
 
 /// Provider for today's max pull specifically
@@ -232,7 +66,28 @@ final hasMaxPullDataProvider = AutoDisposeFutureProvider<bool>.internal(
 // ignore: unused_element
 typedef HasMaxPullDataRef = AutoDisposeFutureProviderRef<bool>;
 String _$maxPullStatisticsByDeviceHash() =>
-    r'f45e58a9f3af194448c51aa034d71706fce5810f';
+    r'145a0cdf92a63681f5fb962c15fc864fb26237c0';
+
+/// Copied from Dart SDK
+class _SystemHash {
+  _SystemHash._();
+
+  static int combine(int hash, int value) {
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + value);
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
+    return hash ^ (hash >> 6);
+  }
+
+  static int finish(int hash) {
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
+    // ignore: parameter_assignments
+    hash = hash ^ (hash >> 11);
+    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
+  }
+}
 
 /// Provider for device-specific max pull statistics (for structured training target calculations)
 ///
@@ -684,192 +539,6 @@ class _HasMaxPullDataForDeviceProviderElement
 
   @override
   String get deviceId => (origin as HasMaxPullDataForDeviceProvider).deviceId;
-}
-
-String _$maxPullStatisticsByDeviceAndHandHash() =>
-    r'31e9a711e5e34cbf4156352a389a9766abbd486f';
-
-/// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-///
-/// Copied from [maxPullStatisticsByDeviceAndHand].
-@ProviderFor(maxPullStatisticsByDeviceAndHand)
-const maxPullStatisticsByDeviceAndHandProvider =
-    MaxPullStatisticsByDeviceAndHandFamily();
-
-/// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-///
-/// Copied from [maxPullStatisticsByDeviceAndHand].
-class MaxPullStatisticsByDeviceAndHandFamily
-    extends Family<AsyncValue<MaxPullStatistics>> {
-  /// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-  ///
-  /// Copied from [maxPullStatisticsByDeviceAndHand].
-  const MaxPullStatisticsByDeviceAndHandFamily();
-
-  /// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-  ///
-  /// Copied from [maxPullStatisticsByDeviceAndHand].
-  MaxPullStatisticsByDeviceAndHandProvider call(
-    String deviceId,
-    HandType hand, {
-    int? lookbackDays,
-  }) {
-    return MaxPullStatisticsByDeviceAndHandProvider(
-      deviceId,
-      hand,
-      lookbackDays: lookbackDays,
-    );
-  }
-
-  @override
-  MaxPullStatisticsByDeviceAndHandProvider getProviderOverride(
-    covariant MaxPullStatisticsByDeviceAndHandProvider provider,
-  ) {
-    return call(
-      provider.deviceId,
-      provider.hand,
-      lookbackDays: provider.lookbackDays,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'maxPullStatisticsByDeviceAndHandProvider';
-}
-
-/// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-///
-/// Copied from [maxPullStatisticsByDeviceAndHand].
-class MaxPullStatisticsByDeviceAndHandProvider
-    extends AutoDisposeFutureProvider<MaxPullStatistics> {
-  /// Provider for device+hand specific max pull statistics (for precise endurance calculations)
-  ///
-  /// Copied from [maxPullStatisticsByDeviceAndHand].
-  MaxPullStatisticsByDeviceAndHandProvider(
-    String deviceId,
-    HandType hand, {
-    int? lookbackDays,
-  }) : this._internal(
-          (ref) => maxPullStatisticsByDeviceAndHand(
-            ref as MaxPullStatisticsByDeviceAndHandRef,
-            deviceId,
-            hand,
-            lookbackDays: lookbackDays,
-          ),
-          from: maxPullStatisticsByDeviceAndHandProvider,
-          name: r'maxPullStatisticsByDeviceAndHandProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$maxPullStatisticsByDeviceAndHandHash,
-          dependencies: MaxPullStatisticsByDeviceAndHandFamily._dependencies,
-          allTransitiveDependencies:
-              MaxPullStatisticsByDeviceAndHandFamily._allTransitiveDependencies,
-          deviceId: deviceId,
-          hand: hand,
-          lookbackDays: lookbackDays,
-        );
-
-  MaxPullStatisticsByDeviceAndHandProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.deviceId,
-    required this.hand,
-    required this.lookbackDays,
-  }) : super.internal();
-
-  final String deviceId;
-  final HandType hand;
-  final int? lookbackDays;
-
-  @override
-  Override overrideWith(
-    FutureOr<MaxPullStatistics> Function(
-            MaxPullStatisticsByDeviceAndHandRef provider)
-        create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: MaxPullStatisticsByDeviceAndHandProvider._internal(
-        (ref) => create(ref as MaxPullStatisticsByDeviceAndHandRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        deviceId: deviceId,
-        hand: hand,
-        lookbackDays: lookbackDays,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeFutureProviderElement<MaxPullStatistics> createElement() {
-    return _MaxPullStatisticsByDeviceAndHandProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MaxPullStatisticsByDeviceAndHandProvider &&
-        other.deviceId == deviceId &&
-        other.hand == hand &&
-        other.lookbackDays == lookbackDays;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, deviceId.hashCode);
-    hash = _SystemHash.combine(hash, hand.hashCode);
-    hash = _SystemHash.combine(hash, lookbackDays.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
-}
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin MaxPullStatisticsByDeviceAndHandRef
-    on AutoDisposeFutureProviderRef<MaxPullStatistics> {
-  /// The parameter `deviceId` of this provider.
-  String get deviceId;
-
-  /// The parameter `hand` of this provider.
-  HandType get hand;
-
-  /// The parameter `lookbackDays` of this provider.
-  int? get lookbackDays;
-}
-
-class _MaxPullStatisticsByDeviceAndHandProviderElement
-    extends AutoDisposeFutureProviderElement<MaxPullStatistics>
-    with MaxPullStatisticsByDeviceAndHandRef {
-  _MaxPullStatisticsByDeviceAndHandProviderElement(super.provider);
-
-  @override
-  String get deviceId =>
-      (origin as MaxPullStatisticsByDeviceAndHandProvider).deviceId;
-  @override
-  HandType get hand =>
-      (origin as MaxPullStatisticsByDeviceAndHandProvider).hand;
-  @override
-  int? get lookbackDays =>
-      (origin as MaxPullStatisticsByDeviceAndHandProvider).lookbackDays;
 }
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

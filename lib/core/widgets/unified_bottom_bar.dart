@@ -60,12 +60,19 @@ class UnifiedBottomBar extends StatelessWidget {
   }
 
   /// Factory constructor for back and save buttons
+  ///
+  /// While [isSaving] is true the Save button shows a spinner and is disabled,
+  /// preventing a double-tap from launching a second concurrent save (which
+  /// would write a duplicate program/profile). The back button stays enabled:
+  /// it routes through a discard-confirmation dialog and acts as an escape
+  /// hatch, so it must remain available during an in-flight save.
   factory UnifiedBottomBar.backAndSave({
     VoidCallback? onBack,
     required VoidCallback onSave,
     String saveText = 'Save Changes',
     IconData saveIcon = Icons.save,
     bool hideOnKeyboard = true,
+    bool isSaving = false,
   }) {
     return UnifiedBottomBar(
       leftButton: CircularIconButton(
@@ -78,6 +85,7 @@ class UnifiedBottomBar extends StatelessWidget {
         onPressed: onSave,
         text: saveText,
         icon: saveIcon,
+        isSaving: isSaving,
       ),
       hideOnKeyboard: hideOnKeyboard,
     );
@@ -155,21 +163,27 @@ class UnifiedBottomBar extends StatelessWidget {
   }
 
   /// Factory constructor for save/discard pattern
+  ///
+  /// While [isSaving] is true the Save button shows a spinner and both Save
+  /// and Discard are disabled, preventing a double-tap from launching a second
+  /// concurrent save (which would write a duplicate session).
   factory UnifiedBottomBar.saveOrDiscard({
     required VoidCallback onSave,
     required VoidCallback onDiscard,
     String saveText = 'Save',
     String discardText = 'No',
+    bool isSaving = false,
   }) {
     return UnifiedBottomBar(
       centerContent: _SaveButton(
         onPressed: onSave,
         text: saveText,
         icon: Icons.save,
+        isSaving: isSaving,
       ),
       rightButton: CircularIconButton(
         icon: Icons.close,
-        onPressed: onDiscard,
+        onPressed: isSaving ? null : onDiscard,
         isSelected: false,
         enableHapticFeedback: true,
       ),
@@ -190,8 +204,12 @@ class UnifiedBottomBar extends StatelessWidget {
     // Responsive dimensions matching navigation bar
     final containerHeight = customHeight ?? (isSmallScreen ? 72.0 : 80.0);
     final sideSpacing = isSmallScreen ? 8.0 : 16.0;
-    final buttonSpacing = isSmallScreen ? AppSpacing.navigationButtonSpacing : AppSpacing.buttonSpace;
-    final circularButtonSize = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
+    final buttonSpacing = isSmallScreen
+        ? AppSpacing.navigationButtonSpacing
+        : AppSpacing.buttonSpace;
+    final circularButtonSize = isSmallScreen
+        ? AppSpacing.navButtonHeightSmall
+        : AppSpacing.navButtonHeightStandard;
 
     // System padding
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
@@ -199,7 +217,8 @@ class UnifiedBottomBar extends StatelessWidget {
     final rightPadding = MediaQuery.of(context).viewPadding.right;
 
     // Final bottom position - consistent across ALL uses
-    final bottomPosition = customBottomPadding ?? (bottomPadding + AppSpacing.sm);
+    final bottomPosition =
+        customBottomPadding ?? (bottomPadding + AppSpacing.sm);
 
     return Positioned(
       left: 0,
@@ -236,7 +255,8 @@ class UnifiedBottomBar extends StatelessWidget {
             // Right button slot
             if (rightButton != null)
               Positioned(
-                right: showFloatingBackground ? 0 : (rightPadding + sideSpacing),
+                right:
+                    showFloatingBackground ? 0 : (rightPadding + sideSpacing),
                 top: (containerHeight - circularButtonSize) / 2,
                 width: circularButtonSize,
                 height: circularButtonSize,
@@ -257,6 +277,7 @@ class _SaveButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? iconColor;
   final Color? textColor;
+  final bool isSaving;
 
   const _SaveButton({
     required this.onPressed,
@@ -265,6 +286,7 @@ class _SaveButton extends StatelessWidget {
     this.backgroundColor,
     this.iconColor,
     this.textColor,
+    this.isSaving = false,
   });
 
   @override
@@ -272,7 +294,9 @@ class _SaveButton extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
     final buttonWidth = isSmallScreen ? 168.0 : 184.0;
-    final buttonHeight = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
+    final buttonHeight = isSmallScreen
+        ? AppSpacing.navButtonHeightSmall
+        : AppSpacing.navButtonHeightStandard;
     final colorScheme = Theme.of(context).colorScheme;
 
     return LayoutBuilder(
@@ -281,52 +305,69 @@ class _SaveButton extends StatelessWidget {
         final maxWidth = constraints.maxWidth;
         final finalWidth = maxWidth > buttonWidth ? buttonWidth : maxWidth;
 
-        return Container(
-          width: finalWidth,
-          height: buttonHeight,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                backgroundColor ?? colorScheme.secondaryContainer,
-                (backgroundColor ?? colorScheme.secondaryContainer).withValues(alpha: 0.8),
+        final foregroundColor = textColor ?? colorScheme.primary;
+
+        return Opacity(
+          opacity: isSaving ? 0.6 : 1.0,
+          child: Container(
+            width: finalWidth,
+            height: buttonHeight,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  backgroundColor ?? colorScheme.secondaryContainer,
+                  (backgroundColor ?? colorScheme.secondaryContainer)
+                      .withValues(alpha: 0.8),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(AppBorderRadius.button),
+              boxShadow: [
+                BoxShadow(
+                  color: colorScheme.shadow.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                  spreadRadius: 0,
+                ),
               ],
             ),
-            borderRadius: BorderRadius.circular(AppBorderRadius.button),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-                spreadRadius: 0,
-              ),
-            ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onPressed,
-              borderRadius: BorderRadius.circular(AppBorderRadius.button),
-              child: Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      icon,
-                      color: iconColor ?? colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      text,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: textColor ?? colorScheme.primary,
-                            fontSize: isSmallScreen ? 14 : 16,
-                            fontWeight: FontWeight.w600,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: isSaving ? null : onPressed,
+                borderRadius: BorderRadius.circular(AppBorderRadius.button),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (isSaving)
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(foregroundColor),
                           ),
-                    ),
-                  ],
+                        )
+                      else
+                        Icon(
+                          icon,
+                          color: iconColor ?? foregroundColor,
+                          size: 20,
+                        ),
+                      const SizedBox(width: 8),
+                      Text(
+                        text,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              color: foregroundColor,
+                              fontSize: isSmallScreen ? 14 : 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -347,7 +388,8 @@ extension UnifiedBottomBarExtensions on UnifiedBottomBar {
     Color? backgroundColor,
     IconData icon = Icons.arrow_back,
   }) {
-    final effectiveOnPressed = onPressed ?? (context != null ? () => Navigator.of(context).maybePop() : null);
+    final effectiveOnPressed = onPressed ??
+        (context != null ? () => Navigator.of(context).maybePop() : null);
 
     return UnifiedBottomBar.backOnly(
       onPressed: effectiveOnPressed,

@@ -30,10 +30,15 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Real (narrower) bug:** The in-session `.when(loading: => 40kg, error: => 40kg)` branches still fabricated 40 kg for users who **do** have data, on (a) the first-frame load flash and (b) a *transient* fetch error mid-session. Note the inconsistency: the entry gate treats a fetch error as *block* (`failure => false`), while the session treated it as *fabricate 40 kg*. NO-FALLBACK violation, but lower severity than "High / new users."
 - **Fix applied:** Changed the 5 `.when` blocks to return `null` on `loading`/`error` instead of `getDefaultStatistics()`. `calculateTargetZone`/`calculateTargetPower` already return null for null stats, and every caller already guards null (`targetZone == null` / `targetKg != null`) — so no fabricated target, no crash, and the load-flash is gone. Removed the now-dead `max_pull_data_service.dart` imports from all three files. `flutter analyze` clean. (`getDefaultStatistics()` itself left in place — still referenced by the provider's `userId == null` branch; out of scope for this bug.)
 
-### [ ] H4 — Double-tap Save writes duplicate sessions ✅ CONFIRMED
+### [x] H4 — Double-tap Save writes duplicate sessions ✅ CONFIRMED — FIXED
 - **Files:** `lib/features/train/presentation/pages/training_session_save_page.dart:313` and `lib/features/train/presentation/pages/max_pull_session_save_page.dart:283`
 - **Bug:** Neither `_handleSave` has an in-flight guard. `UnifiedBottomBar.saveOrDiscard`'s `_SaveButton` (`unified_bottom_bar.dart:308-309`) is a bare `InkWell` with no debounce/disabled state. Each save generates a fresh `Uuid().v4()`, so a double-tap during the async insert writes two complete sessions (local + remote).
-- **Fix:** Add an `_isSaving` flag (or disable the button during the await) on both save pages.
+- **Root cause:** concurrent re-entry of an async submit handler with no single-flight guard. Dart is single-threaded, so a *synchronous* guard set before the first `await` is airtight — the second tap's callback runs as a later event and is rejected.
+- **Fix applied:**
+  - Both `_handleSave` methods now reject re-entry synchronously before the first await (`if (_isSaving) return; setState(() => _isSaving = true);`) and reset the flag in a `finally` (guarded by `mounted`, so the success path that pops/unmounts is skipped while an error keeps the page and re-enables the button).
+  - `UnifiedBottomBar.saveOrDiscard` gained an `isSaving` param: `_SaveButton` disables `onTap` + shows a spinner (reusing the `CalibrationActionButton` pattern), and the discard button is disabled too so it can't race the in-flight save.
+  - Defense-in-depth: `MaxPullSessionController.saveMaxPullSession` returns early `if (state.isSaving)` (reuses the existing `isSaving` field, mirroring `training_profile_controller`).
+  - `flutter analyze` clean. No codegen/schema change. **H5** (missing `db.writeTransaction`) and data-layer idempotency intentionally left as separate items.
 
 ### [ ] H5 — Structured save is not transactional ✅ CONFIRMED
 - **File:** `lib/features/train/presentation/pages/training_session_save_page.dart:436-504`

@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
-import '../../../../powersync.dart';
-import '../../../../models/schema.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
@@ -14,10 +11,8 @@ import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/session_rating_entity.dart';
 import '../../domain/services/climbing_grade_session_service.dart';
-import '../../domain/services/training_snapshot_service.dart';
-import '../../domain/services/training_completion_service.dart';
+import '../controllers/training_session_save_controller.dart';
 import '../providers/training_profile_providers.dart';
-import '../providers/max_pull_data_provider.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
@@ -50,6 +45,10 @@ class _TrainingSessionSavePageState
   late MaxPullMetricsAdjustmentService _metricsService;
   double? _currentWeight;
 
+  // In-flight guard: prevents a double-tap from launching a second concurrent
+  // save (which would write a duplicate session).
+  bool _isSaving = false;
+
   // Climbing grade state
   String? _currentBoulderingScale;
   String? _currentBoulderingGrade;
@@ -81,7 +80,9 @@ class _TrainingSessionSavePageState
   Future<void> _loadUserDevices() async {
     final user = ref.read(currentUserProvider);
     if (user != null) {
-      await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
+      await ref
+          .read(trainingDeviceControllerProvider.notifier)
+          .getUserDevices(user.id);
 
       // Wait for devices to load
       await Future.delayed(const Duration(milliseconds: 100));
@@ -89,7 +90,8 @@ class _TrainingSessionSavePageState
 
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
         // Get the training profile to find its associated device
-        final profileAsync = ref.read(trainingProfileByIdProvider(profileId: widget.profileId));
+        final profileAsync =
+            ref.read(trainingProfileByIdProvider(profileId: widget.profileId));
         await profileAsync.when(
           data: (profile) async {
             if (profile?.deviceId != null) {
@@ -119,7 +121,9 @@ class _TrainingSessionSavePageState
     final user = ref.read(currentUserProvider);
     if (user != null) {
       try {
-        await ref.read(climbingMetricsControllerProvider.notifier).getClimbingMetrics(user.id);
+        await ref
+            .read(climbingMetricsControllerProvider.notifier)
+            .getClimbingMetrics(user.id);
 
         // Wait a moment for state to update, then read again
         await Future.delayed(const Duration(milliseconds: 100));
@@ -159,8 +163,8 @@ class _TrainingSessionSavePageState
 
   @override
   Widget build(BuildContext context) {
-    final profileAsync = ref.watch(
-        trainingProfileByIdProvider(profileId: widget.profileId));
+    final profileAsync =
+        ref.watch(trainingProfileByIdProvider(profileId: widget.profileId));
 
     return PopScope(
       canPop: true,
@@ -205,14 +209,19 @@ class _TrainingSessionSavePageState
               // Fixed title at top
               Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                  horizontal: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.pageContent),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.pageContent)),
                     _buildSavePageTitle(context),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                    SizedBox(
+                        height: ResponsiveUtils.responsiveSpacing(
+                            context, AppSpacing.xl)),
                   ],
                 ),
               ),
@@ -220,27 +229,33 @@ class _TrainingSessionSavePageState
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(
-                    bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
+                    bottom: AppSpacing
+                        .floatingNavSpacing, // Space for bottom action bar
                   ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                      horizontal: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.pageContent),
                     ),
                     child: Consumer(
                       builder: (context, ref, child) {
-                        final metricsState = ref.watch(climbingMetricsControllerProvider);
+                        final metricsState =
+                            ref.watch(climbingMetricsControllerProvider);
 
                         // Update local state when metrics become available
                         // Check weight instead of scales since defaults may be set first
-                        if (metricsState.metrics != null && _currentWeight == null) {
+                        if (metricsState.metrics != null &&
+                            _currentWeight == null) {
                           final metrics = metricsState.metrics!;
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             setState(() {
                               _currentWeight = metrics.weightKg;
                               _currentBoulderingScale = metrics.boulderingScale;
                               _currentBoulderingGrade = metrics.boulderingGrade;
-                              _currentSportClimbingScale = metrics.sportClimbingScale;
-                              _currentSportClimbingGrade = metrics.sportClimbingGrade;
+                              _currentSportClimbingScale =
+                                  metrics.sportClimbingScale;
+                              _currentSportClimbingGrade =
+                                  metrics.sportClimbingGrade;
                             });
                           });
                         }
@@ -261,10 +276,13 @@ class _TrainingSessionSavePageState
                           onNotesChanged: () => setState(() {}),
                           onWeightDecrease: () => _adjustWeight(-1),
                           onWeightIncrease: () => _adjustWeight(1),
-                          onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
+                          onBoulderingDecrease: () =>
+                              _adjustBoulderingGrade(-1),
                           onBoulderingIncrease: () => _adjustBoulderingGrade(1),
-                          onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
-                          onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+                          onSportClimbingDecrease: () =>
+                              _adjustSportClimbingGrade(-1),
+                          onSportClimbingIncrease: () =>
+                              _adjustSportClimbingGrade(1),
                           onEnsureDefaultGrades: _ensureDefaultGrades,
                         );
                       },
@@ -279,6 +297,7 @@ class _TrainingSessionSavePageState
         UnifiedBottomBar.saveOrDiscard(
           onSave: () => _handleSave(profile),
           onDiscard: _handleDiscard,
+          isSaving: _isSaving,
         ),
       ],
     );
@@ -291,20 +310,22 @@ class _TrainingSessionSavePageState
         Icon(
           Icons.save_outlined,
           color: Theme.of(context).colorScheme.onInverseSurface,
-          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.titleOverlay),
+          size: ResponsiveUtils.responsiveIconSize(
+              context, AppIconSizes.titleOverlay),
         ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+        SizedBox(
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
         Text(
           'Training Save',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onInverseSurface,
-            fontWeight: FontWeight.bold,
-            fontSize: (ResponsiveUtils.isSmallMobile(context)
-                ? AppFontSizes.titleOverlaySmall
-                : AppFontSizes.titleOverlayStandard) *
-                ResponsiveUtils.responsiveFontScale(context),
-            height: AppLineHeights.normal,
-          ),
+                color: Theme.of(context).colorScheme.onInverseSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: (ResponsiveUtils.isSmallMobile(context)
+                        ? AppFontSizes.titleOverlaySmall
+                        : AppFontSizes.titleOverlayStandard) *
+                    ResponsiveUtils.responsiveFontScale(context),
+                height: AppLineHeights.normal,
+              ),
         ),
       ],
     );
@@ -320,213 +341,79 @@ class _TrainingSessionSavePageState
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    // Save climbing metrics if they exist and user has made changes
-    final metricsState = ref.read(climbingMetricsControllerProvider);
-    if (metricsState.metrics != null &&
-        (_metricsService.hasMetricsChanged(
-          currentMetrics: metricsState.metrics!,
-          weight: _currentWeight,
-          boulderingScale: _currentBoulderingScale,
-          boulderingGrade: _currentBoulderingGrade,
-          sportClimbingScale: _currentSportClimbingScale,
-          sportClimbingGrade: _currentSportClimbingGrade,
-        ))) {
-      try {
-        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
-          currentMetrics: metricsState.metrics!,
-          weight: _currentWeight,
-          boulderingScale: _currentBoulderingScale,
-          boulderingGrade: _currentBoulderingGrade,
-          sportClimbingScale: _currentSportClimbingScale,
-          sportClimbingGrade: _currentSportClimbingGrade,
-        );
-      } catch (e) {
-        // Handle error silently - metrics will be saved individually anyway
-      }
-    }
-
+    // In-flight guard: reject a second tap synchronously before the first
+    // await, so a double-tap can't launch a second concurrent save.
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
     try {
-      debugPrint('💾 [SavePage] Starting save transaction...');
-
-      // Query local records to get session data
-      final localRecords = await db.getAll(
-        'SELECT * FROM $trainingBreakdownLocalTable WHERE session_temp_id = ? ORDER BY started_at ASC',
-        [widget.sessionTempId],
-      );
-
-      // Build completion_map for detailed rep-by-rep tracking
-      final completionMapJson = TrainingCompletionService.createCompletionMap(
-        profile: profile,
-        breakdownRecords: localRecords,
-      );
-
-      // Calculate session summary from completion_map
-      final completedReps = TrainingCompletionService.calculateCompletedReps(
-        completionMapJson: completionMapJson,
-        profile: profile,
-      );
-      final totalWorkReps = profile.workRepCount;
-      final allRepsCompleted = completedReps >= totalWorkReps;
-
-      // Calculate actual session duration from first rep start to last rep end with 1 decimal precision
-      double sessionDuration = 0.0;
-      DateTime? sessionStartTime;
-      DateTime? sessionEndTime;
-
-      if (localRecords.isNotEmpty) {
-        final firstRepStart = DateTime.parse(localRecords.first['started_at'] as String);
-        final lastRepEnd = DateTime.parse(localRecords.last['completed_at'] as String);
-        final sessionDurationMillis = lastRepEnd.difference(firstRepStart).inMilliseconds;
-        sessionDuration = double.parse((sessionDurationMillis / 1000).toStringAsFixed(1));
-        sessionStartTime = firstRepStart;
-        sessionEndTime = lastRepEnd;
-        debugPrint('⏱️ [SavePage] Actual session duration: ${sessionDuration}s (from ${localRecords.length} reps)');
-        debugPrint('⏱️ [SavePage] Session times: start=$sessionStartTime, end=$sessionEndTime');
-      } else {
-        debugPrint('⚠️ [SavePage] No breakdown records found - using 0 duration');
-      }
-
-      final sessionId = const Uuid().v4();
-      final userId = user.id;
-
-      debugPrint('📊 [SavePage] Session summary: completedReps=$completedReps, allRepsCompleted=$allRepsCompleted, duration=${sessionDuration}s, completionMap=$completionMapJson');
-
-      // Build compact array-based snapshots using TrainingSnapshotService
-      String? deviceSnapshotJson;
-      if (_selectedDevice != null) {
-        // Query latest max pull statistics for device to include historical context
+      // Save climbing metrics if they exist and user has made changes
+      final metricsState = ref.read(climbingMetricsControllerProvider);
+      if (metricsState.metrics != null &&
+          (_metricsService.hasMetricsChanged(
+            currentMetrics: metricsState.metrics!,
+            weight: _currentWeight,
+            boulderingScale: _currentBoulderingScale,
+            boulderingGrade: _currentBoulderingGrade,
+            sportClimbingScale: _currentSportClimbingScale,
+            sportClimbingGrade: _currentSportClimbingGrade,
+          ))) {
         try {
-          final maxPullStats = await ref.read(
-            maxPullStatisticsByDeviceProvider(
-              _selectedDevice!.id,
-            ).future,
-          );
-
-          debugPrint('📊 [SavePage] Max pull data for device ${_selectedDevice!.nickname}: L=${maxPullStats.leftHandMax}, R=${maxPullStats.rightHandMax}');
-
-          deviceSnapshotJson = TrainingSnapshotService.createDeviceSnapshot(
-            _selectedDevice!,
-            maxLeftKg: maxPullStats.leftHandMax,
-            maxRightKg: maxPullStats.rightHandMax,
-          );
+          await ref
+              .read(climbingMetricsControllerProvider.notifier)
+              .updateClimbingMetrics(
+                currentMetrics: metricsState.metrics!,
+                weight: _currentWeight,
+                boulderingScale: _currentBoulderingScale,
+                boulderingGrade: _currentBoulderingGrade,
+                sportClimbingScale: _currentSportClimbingScale,
+                sportClimbingGrade: _currentSportClimbingGrade,
+              );
         } catch (e) {
-          // No max pull data available for this device - save without it
-          debugPrint('⚠️ [SavePage] No max pull data found for device ${_selectedDevice!.nickname}: $e');
-          deviceSnapshotJson = TrainingSnapshotService.createDeviceSnapshot(
-            _selectedDevice!,
-            maxLeftKg: null,
-            maxRightKg: null,
-          );
+          // Handle error silently - metrics will be saved individually anyway
         }
       }
 
-      // Build compact climbing metrics snapshot (array format)
-      String? climbingMetricsSnapshotJson = TrainingSnapshotService.createClimbingMetricsSnapshot(
-        weightKg: _currentWeight,
-        boulderingScale: _currentBoulderingScale,
-        boulderingGrade: _currentBoulderingGrade,
-        sportClimbingScale: _currentSportClimbingScale,
-        sportClimbingGrade: _currentSportClimbingGrade,
+      // Persist the session via the controller (all DB work lives in the
+      // data layer). Snackbars + navigation stay here as presentation concerns.
+      final result = await ref
+          .read(trainingSessionSaveControllerProvider.notifier)
+          .saveSession(
+            userId: user.id,
+            sessionTempId: widget.sessionTempId,
+            profile: profile,
+            device: _selectedDevice,
+            sessionRating: _selectedRating?.value,
+            notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+            currentWeight: _currentWeight,
+            boulderingScale: _currentBoulderingScale,
+            boulderingGrade: _currentBoulderingGrade,
+            sportClimbingScale: _currentSportClimbingScale,
+            sportClimbingGrade: _currentSportClimbingGrade,
+          );
+
+      if (!mounted) return;
+
+      result.fold(
+        (failure) {
+          SnackBarService.showError(
+            context,
+            'Failed to save session: ${failure.message}',
+          );
+        },
+        (_) {
+          SnackBarService.showSuccess(
+            context,
+            'Training session saved!',
+          );
+
+          // Navigate back to home/training list
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        },
       );
-
-      // Build compact training profile snapshot (abbreviated keys)
-      final trainingProfileSnapshotJson = TrainingSnapshotService.createTrainingProfileSnapshot(profile);
-
-      // Insert training_session record with all metadata
-      await db.execute(
-        '''
-        INSERT INTO $trainingSessionTable
-        (id, user_id, training_profile_snapshot,
-         session_rating, device_snapshot, notes, climbing_metrics_snapshot,
-         completion_map, actual_duration_seconds, all_reps_completed,
-         started_at, completed_at, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''',
-        [
-          sessionId,
-          userId,
-          trainingProfileSnapshotJson,
-          _selectedRating?.value,
-          deviceSnapshotJson,
-          _notesController.text.isNotEmpty ? _notesController.text : null,
-          climbingMetricsSnapshotJson,
-          completionMapJson,
-          sessionDuration,
-          allRepsCompleted ? 1 : 0,
-          sessionStartTime?.toIso8601String() ?? DateTime.now().toIso8601String(),
-          sessionEndTime?.toIso8601String() ?? DateTime.now().toIso8601String(),
-          DateTime.now().toIso8601String(),
-          DateTime.now().toIso8601String(),
-        ],
-      );
-
-      debugPrint('✅ [SavePage] Training session record inserted');
-
-      debugPrint(
-          '📋 [SavePage] Copying ${localRecords.length} breakdown records to synced table');
-
-      // Insert each record with proper UUID and user_id
-      for (final record in localRecords) {
-        await db.execute(
-          '''
-          INSERT INTO $trainingBreakdownTable
-          (id, user_id, session_id, set_index, rep_index, rep_type, actual_duration_seconds,
-           actual_max_force, actual_avg_force, time_above_target_seconds,
-           rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ''',
-          [
-            const Uuid().v4(),
-            userId,
-            sessionId,
-            record['set_index'],
-            record['rep_index'],
-            record['rep_type'], // 'work' or 'rest'
-            record['actual_duration_seconds'],
-            record['actual_max_force'],
-            record['actual_avg_force'],
-            record['time_above_target_seconds'],
-            record['rep_outcome'],
-            record['temporal_blob_data'],
-            record['started_at'],
-            record['completed_at'],
-            DateTime.now().toIso8601String(),
-          ],
-        );
-      }
-
-      debugPrint('✅ [SavePage] All breakdown records copied to synced table');
-
-      // Clear local table
-      await db.execute(
-        'DELETE FROM $trainingBreakdownLocalTable WHERE session_temp_id = ?',
-        [widget.sessionTempId],
-      );
-
-      debugPrint('🧹 [SavePage] Local breakdown records cleared');
-
-      debugPrint(
-          '✅ [SavePage] Session saved successfully! PowerSync will auto-upload.');
-
-      if (mounted) {
-        // Show success message
-        SnackBarService.showSuccess(
-          context,
-          'Training session saved!',
-        );
-
-        // Navigate back to home/training list
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
-    } catch (e) {
-      debugPrint('❌ [SavePage] Failed to save session: $e');
-
-      if (mounted) {
-        SnackBarService.showError(
-          context,
-          'Failed to save session: $e',
-        );
-      }
+    } finally {
+      // Re-enable the button on error (page stays). On success the page has
+      // already popped/unmounted, so the guarded setState is skipped.
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -540,18 +427,20 @@ class _TrainingSessionSavePageState
 
     if (confirmed != true || !mounted) return;
 
-    try {
-      debugPrint('🗑️ [SavePage] Discarding session...');
+    final result = await ref
+        .read(trainingSessionSaveControllerProvider.notifier)
+        .discardSession(widget.sessionTempId);
 
-      // Delete all local data
-      await db.execute(
-        'DELETE FROM $trainingBreakdownLocalTable WHERE session_temp_id = ?',
-        [widget.sessionTempId],
-      );
+    if (!mounted) return;
 
-      debugPrint('✅ [SavePage] Session discarded successfully');
-
-      if (mounted) {
+    result.fold(
+      (failure) {
+        SnackBarService.showError(
+          context,
+          'Failed to discard session: ${failure.message}',
+        );
+      },
+      (_) {
         SnackBarService.showInfo(
           context,
           'Training session discarded',
@@ -559,17 +448,8 @@ class _TrainingSessionSavePageState
 
         // Navigate back to home/training list
         Navigator.of(context).popUntil((route) => route.isFirst);
-      }
-    } catch (e) {
-      debugPrint('❌ [SavePage] Failed to discard session: $e');
-
-      if (mounted) {
-        SnackBarService.showError(
-          context,
-          'Failed to discard session: $e',
-        );
-      }
-    }
+      },
+    );
   }
 
   void _showSessionRatingPicker(BuildContext context) async {

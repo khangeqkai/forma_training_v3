@@ -49,12 +49,17 @@ class _RepetitionDetailDialogState extends State<RepetitionDetailDialog> {
     // Set default values
     _currentDuration = widget.initialDuration ?? 5; // Default 5 seconds
 
-    // Set default target load based on mode
+    // Initial scroll-wheel position only (not a saved target): an existing
+    // repetition opens on its stored value; a brand-new one opens on a neutral
+    // starting index the user scrolls from. This is distinct from the
+    // NO-FALLBACK policy, which forbids substituting a fabricated value for
+    // real data that is missing — here the user is actively choosing the value,
+    // and whatever is shown is only persisted once they confirm with Save.
     if (widget.type != RepetitionType.rest) {
       if (widget.isPercentageMode) {
-        _currentTargetLoad = widget.initialTargetLoad ?? 50.0; // Default 50%
+        _currentTargetLoad = widget.initialTargetLoad ?? 50.0; // % wheel start
       } else {
-        _currentTargetLoad = widget.initialTargetLoad ?? 40.0; // Default 40kg
+        _currentTargetLoad = widget.initialTargetLoad ?? 1.0; // kg wheel start
       }
     } else {
       _currentTargetLoad = 0.0; // Not used for rest

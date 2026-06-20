@@ -46,6 +46,9 @@ class MaxPullSessionController extends _$MaxPullSessionController {
     required double workloadRight,
     Uint8List? temporalDataBlob,
   }) async {
+    // Defense-in-depth single-flight guard: ignore a concurrent save request
+    // while one is already in flight (prevents duplicate session rows).
+    if (state.isSaving) return;
     state = state.copyWith(isSaving: true, error: null);
 
     try {
@@ -53,7 +56,7 @@ class MaxPullSessionController extends _$MaxPullSessionController {
       String? deviceName;
       double? deviceSizeMm;
       String? deviceColorHex;
-      
+
       if (deviceId != null) {
         // Check if this is the standard device (fixed UUID)
         if (deviceId == '00000000-0000-0000-0000-000000000001') {
@@ -65,9 +68,10 @@ class MaxPullSessionController extends _$MaxPullSessionController {
         } else {
           // Look up custom device from database
           try {
-            final devicesUsecase = ref.read(getUserTrainingDevicesUsecaseProvider);
+            final devicesUsecase =
+                ref.read(getUserTrainingDevicesUsecaseProvider);
             final devicesResult = await devicesUsecase(userId);
-            
+
             devicesResult.fold(
               (failure) {
                 // Device fetch failed - continue without snapshot
@@ -210,7 +214,8 @@ class MaxPullSessionController extends _$MaxPullSessionController {
 
     try {
       final usecase = ref.read(getMaxPullSessionsUsecaseProvider);
-      final params = GetMaxPullSessionsParams.byDateRange(userId, startDate, endDate);
+      final params =
+          GetMaxPullSessionsParams.byDateRange(userId, startDate, endDate);
       final result = await usecase(params);
 
       result.fold(
@@ -231,7 +236,8 @@ class MaxPullSessionController extends _$MaxPullSessionController {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to get max pull sessions by date range. Please try again.',
+        error:
+            'Failed to get max pull sessions by date range. Please try again.',
       );
     }
   }

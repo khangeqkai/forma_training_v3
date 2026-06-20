@@ -19,7 +19,7 @@ import '../controllers/max_pull_session_controller.dart';
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   final bool returnToTrainings;
   final String? preferredDeviceId;
-  
+
   const MaxPullSessionSavePage({
     super.key,
     this.returnToTrainings = false,
@@ -27,10 +27,12 @@ class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<MaxPullSessionSavePage> createState() => _MaxPullSessionSavePageState();
+  ConsumerState<MaxPullSessionSavePage> createState() =>
+      _MaxPullSessionSavePageState();
 }
 
-class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage> {
+class _MaxPullSessionSavePageState
+    extends ConsumerState<MaxPullSessionSavePage> {
   SessionRating? _selectedRating;
   TrainingDeviceEntity? _selectedDevice;
   late TextEditingController _notesController;
@@ -38,7 +40,11 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   late MaxPullSaveModalHandler _modalHandler;
   late MaxPullMetricsAdjustmentService _metricsService;
   double? _currentWeight;
-  
+
+  // In-flight guard: prevents a double-tap from launching a second concurrent
+  // save (which would write a duplicate session).
+  bool _isSaving = false;
+
   // Climbing grade state
   String? _currentBoulderingScale;
   String? _currentBoulderingGrade;
@@ -70,15 +76,17 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
   Future<void> _loadUserDevices() async {
     final user = ref.read(currentUserProvider);
     if (user != null) {
-      await ref.read(trainingDeviceControllerProvider.notifier).getUserDevices(user.id);
-      
+      await ref
+          .read(trainingDeviceControllerProvider.notifier)
+          .getUserDevices(user.id);
+
       // Wait for devices to load
       await Future.delayed(const Duration(milliseconds: 100));
       final deviceState = ref.read(trainingDeviceControllerProvider);
-      
+
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
         TrainingDeviceEntity? targetDevice;
-        
+
         // First priority: Use preferredDeviceId if provided (from structured training profile)
         if (widget.preferredDeviceId != null) {
           targetDevice = deviceState.devices.firstWhere(
@@ -88,20 +96,23 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
         } else {
           // Fallback: Auto-select "Due True Edge" if available
           targetDevice = deviceState.devices.firstWhere(
-            (device) => device.nickname.toLowerCase().contains('due') && 
-                        device.nickname.toLowerCase().contains('20mm') &&
-                        device.nickname.toLowerCase().contains('true edge'),
+            (device) =>
+                device.nickname.toLowerCase().contains('due') &&
+                device.nickname.toLowerCase().contains('20mm') &&
+                device.nickname.toLowerCase().contains('true edge'),
             orElse: () => deviceState.devices.firstWhere(
-              (device) => device.sizeMm == 20 && 
-                          device.nickname.toLowerCase().contains('due'),
+              (device) =>
+                  device.sizeMm == 20 &&
+                  device.nickname.toLowerCase().contains('due'),
               orElse: () => deviceState.devices.firstWhere(
                 (device) => device.sizeMm == 20,
-                orElse: () => deviceState.devices.first, // Fallback to first device
+                orElse: () =>
+                    deviceState.devices.first, // Fallback to first device
               ),
             ),
           );
         }
-        
+
         setState(() {
           _selectedDevice = targetDevice;
         });
@@ -113,12 +124,14 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     final user = ref.read(currentUserProvider);
     if (user != null) {
       try {
-        await ref.read(climbingMetricsControllerProvider.notifier).getClimbingMetrics(user.id);
-        
+        await ref
+            .read(climbingMetricsControllerProvider.notifier)
+            .getClimbingMetrics(user.id);
+
         // Wait a moment for state to update, then read again
         await Future.delayed(const Duration(milliseconds: 100));
         final metricsState = ref.read(climbingMetricsControllerProvider);
-        
+
         if (metricsState.metrics != null) {
           final metrics = metricsState.metrics!;
           setState(() {
@@ -145,7 +158,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: false, // Prevent automatic resizing
@@ -171,14 +183,19 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
                   // Fixed title at top
                   Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                      horizontal: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.pageContent),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                        SizedBox(
+                            height: ResponsiveUtils.responsiveSpacing(
+                                context, AppSpacing.pageContent)),
                         _buildSavePageTitle(context),
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                        SizedBox(
+                            height: ResponsiveUtils.responsiveSpacing(
+                                context, AppSpacing.xl)),
                       ],
                     ),
                   ),
@@ -186,31 +203,39 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(
-                        bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
+                        bottom: AppSpacing
+                            .floatingNavSpacing, // Space for bottom action bar
                       ),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                          horizontal: ResponsiveUtils.responsiveSpacing(
+                              context, AppSpacing.pageContent),
                         ),
                         child: Consumer(
                           builder: (context, ref, child) {
-                            final metricsState = ref.watch(climbingMetricsControllerProvider);
-                            
+                            final metricsState =
+                                ref.watch(climbingMetricsControllerProvider);
+
                             // Update local state when metrics become available
-                            if (metricsState.metrics != null && 
-                                (_currentBoulderingScale == null || _currentSportClimbingScale == null)) {
+                            if (metricsState.metrics != null &&
+                                (_currentBoulderingScale == null ||
+                                    _currentSportClimbingScale == null)) {
                               final metrics = metricsState.metrics!;
                               WidgetsBinding.instance.addPostFrameCallback((_) {
                                 setState(() {
                                   _currentWeight = metrics.weightKg;
-                                  _currentBoulderingScale = metrics.boulderingScale;
-                                  _currentBoulderingGrade = metrics.boulderingGrade;
-                                  _currentSportClimbingScale = metrics.sportClimbingScale;
-                                  _currentSportClimbingGrade = metrics.sportClimbingGrade;
+                                  _currentBoulderingScale =
+                                      metrics.boulderingScale;
+                                  _currentBoulderingGrade =
+                                      metrics.boulderingGrade;
+                                  _currentSportClimbingScale =
+                                      metrics.sportClimbingScale;
+                                  _currentSportClimbingGrade =
+                                      metrics.sportClimbingGrade;
                                 });
                               });
                             }
-                            
+
                             return MaxPullSaveFormFields(
                               selectedRating: _selectedRating,
                               selectedDevice: _selectedDevice,
@@ -219,18 +244,25 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
                               currentWeight: _currentWeight,
                               currentBoulderingScale: _currentBoulderingScale,
                               currentBoulderingGrade: _currentBoulderingGrade,
-                              currentSportClimbingScale: _currentSportClimbingScale,
-                              currentSportClimbingGrade: _currentSportClimbingGrade,
+                              currentSportClimbingScale:
+                                  _currentSportClimbingScale,
+                              currentSportClimbingGrade:
+                                  _currentSportClimbingGrade,
                               gradeData: _gradeData,
-                              onRatingTap: () => _showSessionRatingPicker(context),
+                              onRatingTap: () =>
+                                  _showSessionRatingPicker(context),
                               onDeviceTap: () => _showDevicePicker(context),
                               onNotesChanged: () => setState(() {}),
                               onWeightDecrease: () => _adjustWeight(-1),
                               onWeightIncrease: () => _adjustWeight(1),
-                              onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
-                              onBoulderingIncrease: () => _adjustBoulderingGrade(1),
-                              onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
-                              onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+                              onBoulderingDecrease: () =>
+                                  _adjustBoulderingGrade(-1),
+                              onBoulderingIncrease: () =>
+                                  _adjustBoulderingGrade(1),
+                              onSportClimbingDecrease: () =>
+                                  _adjustSportClimbingGrade(-1),
+                              onSportClimbingIncrease: () =>
+                                  _adjustSportClimbingGrade(1),
                               onEnsureDefaultGrades: _ensureDefaultGrades,
                             );
                           },
@@ -245,6 +277,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
             UnifiedBottomBar.saveOrDiscard(
               onSave: () => _handleSave(context),
               onDiscard: () => _handleNo(context),
+              isSaving: _isSaving,
             ),
           ],
         ),
@@ -259,26 +292,26 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
         Icon(
           Icons.save_outlined,
           color: Theme.of(context).colorScheme.onInverseSurface,
-          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.titleOverlay),
+          size: ResponsiveUtils.responsiveIconSize(
+              context, AppIconSizes.titleOverlay),
         ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+        SizedBox(
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
         Text(
           'Max Pull Save',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onInverseSurface,
-            fontWeight: FontWeight.bold,
-            fontSize: (ResponsiveUtils.isSmallMobile(context) 
-                ? AppFontSizes.titleOverlaySmall 
-                : AppFontSizes.titleOverlayStandard) *
-                ResponsiveUtils.responsiveFontScale(context),
-            height: AppLineHeights.normal,
-          ),
+                color: Theme.of(context).colorScheme.onInverseSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: (ResponsiveUtils.isSmallMobile(context)
+                        ? AppFontSizes.titleOverlaySmall
+                        : AppFontSizes.titleOverlayStandard) *
+                    ResponsiveUtils.responsiveFontScale(context),
+                height: AppLineHeights.normal,
+              ),
         ),
       ],
     );
   }
-
-
 
   Future<void> _handleSave(BuildContext context) async {
     // Show rating dialog first if no rating selected
@@ -287,102 +320,127 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       // Return early to let user select rating, they can press Save again
       return;
     }
-    
+
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    // Save climbing metrics if they exist and user has made changes
-    final metricsState = ref.read(climbingMetricsControllerProvider);
-    if (metricsState.metrics != null && 
-        (_metricsService.hasMetricsChanged(
-          currentMetrics: metricsState.metrics!,
-          weight: _currentWeight,
-          boulderingScale: _currentBoulderingScale,
-          boulderingGrade: _currentBoulderingGrade,
-          sportClimbingScale: _currentSportClimbingScale,
-          sportClimbingGrade: _currentSportClimbingGrade,
-        ))) {
-      try {
-        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
-          currentMetrics: metricsState.metrics!,
-          weight: _currentWeight,
-          boulderingScale: _currentBoulderingScale,
-          boulderingGrade: _currentBoulderingGrade,
-          sportClimbingScale: _currentSportClimbingScale,
-          sportClimbingGrade: _currentSportClimbingGrade,
-        );
-      } catch (e) {
-        // Handle error silently in production - metrics will be saved individually anyway
+    // In-flight guard: reject a second tap synchronously before the first
+    // await, so a double-tap can't launch a second concurrent save.
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      // Save climbing metrics if they exist and user has made changes
+      final metricsState = ref.read(climbingMetricsControllerProvider);
+      if (metricsState.metrics != null &&
+          (_metricsService.hasMetricsChanged(
+            currentMetrics: metricsState.metrics!,
+            weight: _currentWeight,
+            boulderingScale: _currentBoulderingScale,
+            boulderingGrade: _currentBoulderingGrade,
+            sportClimbingScale: _currentSportClimbingScale,
+            sportClimbingGrade: _currentSportClimbingGrade,
+          ))) {
+        try {
+          await ref
+              .read(climbingMetricsControllerProvider.notifier)
+              .updateClimbingMetrics(
+                currentMetrics: metricsState.metrics!,
+                weight: _currentWeight,
+                boulderingScale: _currentBoulderingScale,
+                boulderingGrade: _currentBoulderingGrade,
+                sportClimbingScale: _currentSportClimbingScale,
+                sportClimbingGrade: _currentSportClimbingGrade,
+              );
+        } catch (e) {
+          // Handle error silently in production - metrics will be saved individually anyway
+        }
       }
-    }
-    
-    // Extract session data from training mode controller
-    final trainingState = ref.read(trainingModeControllerProvider);
-    final currentSession = trainingState.unsavedSession ?? trainingState.currentSession;
-    
-    // Extract session data for saving
-    
-    if (currentSession != null) {
-      try {
-        // Use temporal data blob that was captured during session stop
-        final temporalDataBlob = currentSession.temporalDataBlob;
-        
-        // Save the max pull session with all collected data
-        await ref.read(maxPullSessionControllerProvider.notifier).saveMaxPullSession(
-          userId: user.id,
-          sessionRating: _selectedRating!.value,
-          deviceId: _selectedDevice?.id,
-          notes: _notesController.text.isNotEmpty ? _notesController.text : null,
-          currentWeight: _currentWeight != null ? double.parse(_currentWeight!.toStringAsFixed(1)) : null,
-          boulderingScale: _currentBoulderingScale,
-          boulderingGrade: _currentBoulderingGrade,
-          sportClimbingScale: _currentSportClimbingScale,
-          sportClimbingGrade: _currentSportClimbingGrade,
-          maxPullLeft: double.parse(currentSession.leftMaxValue.toStringAsFixed(1)),
-          maxPullRight: double.parse(currentSession.rightMaxValue.toStringAsFixed(1)),
-          workloadLeft: 0.0, // Effort feature removed - kept for DB compatibility
-          workloadRight: 0.0, // Effort feature removed - kept for DB compatibility
-          temporalDataBlob: temporalDataBlob,
-        );
-        
-        // Clear the unsaved session after successful save
-        ref.read(trainingModeControllerProvider.notifier).clearUnsavedSession();
 
-        // Check for any errors in saving the session
-        final sessionState = ref.read(maxPullSessionControllerProvider);
-        if (sessionState.error != null && context.mounted) {
-          // Show error but don't prevent navigation - session data is still preserved in training state
-          SnackBarService.showWarning(
-            context,
-            'Warning: ${sessionState.error}',
-          );
-        }
-      } catch (e) {
-        // Show error but don't prevent navigation - this is not critical for user flow
-        if (context.mounted) {
-          SnackBarService.showWarning(
-            context,
-            'Warning: Failed to save session data',
-          );
+      // Extract session data from training mode controller
+      final trainingState = ref.read(trainingModeControllerProvider);
+      final currentSession =
+          trainingState.unsavedSession ?? trainingState.currentSession;
+
+      // Extract session data for saving
+
+      if (currentSession != null) {
+        try {
+          // Use temporal data blob that was captured during session stop
+          final temporalDataBlob = currentSession.temporalDataBlob;
+
+          // Save the max pull session with all collected data
+          await ref
+              .read(maxPullSessionControllerProvider.notifier)
+              .saveMaxPullSession(
+                userId: user.id,
+                sessionRating: _selectedRating!.value,
+                deviceId: _selectedDevice?.id,
+                notes: _notesController.text.isNotEmpty
+                    ? _notesController.text
+                    : null,
+                currentWeight: _currentWeight != null
+                    ? double.parse(_currentWeight!.toStringAsFixed(1))
+                    : null,
+                boulderingScale: _currentBoulderingScale,
+                boulderingGrade: _currentBoulderingGrade,
+                sportClimbingScale: _currentSportClimbingScale,
+                sportClimbingGrade: _currentSportClimbingGrade,
+                maxPullLeft: double.parse(
+                    currentSession.leftMaxValue.toStringAsFixed(1)),
+                maxPullRight: double.parse(
+                    currentSession.rightMaxValue.toStringAsFixed(1)),
+                workloadLeft:
+                    0.0, // Effort feature removed - kept for DB compatibility
+                workloadRight:
+                    0.0, // Effort feature removed - kept for DB compatibility
+                temporalDataBlob: temporalDataBlob,
+              );
+
+          // Clear the unsaved session after successful save
+          ref
+              .read(trainingModeControllerProvider.notifier)
+              .clearUnsavedSession();
+
+          // Check for any errors in saving the session
+          final sessionState = ref.read(maxPullSessionControllerProvider);
+          if (sessionState.error != null && context.mounted) {
+            // Show error but don't prevent navigation - session data is still preserved in training state
+            SnackBarService.showWarning(
+              context,
+              'Warning: ${sessionState.error}',
+            );
+          }
+        } catch (e) {
+          // Show error but don't prevent navigation - this is not critical for user flow
+          if (context.mounted) {
+            SnackBarService.showWarning(
+              context,
+              'Warning: Failed to save session data',
+            );
+          }
         }
       }
-    }
-    
-    if (!context.mounted) return;
-    // Training was already stopped when session was preserved - no need to stop again
-    if (context.mounted) {
-      if (widget.returnToTrainings) {
-        // For returnToTrainings flow, we need to pop back through the stack
-        // Stack: Trainings -> TrainingSession -> MaxPullSave (current)
-        // We want to return to Trainings with a success result
-        
-        // Pop the save page first
-        Navigator.of(context).pop();
-        // Then pop the training session page with success result
-        Navigator.of(context).pop(true);
-      } else {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+
+      if (!context.mounted) return;
+      // Training was already stopped when session was preserved - no need to stop again
+      if (context.mounted) {
+        if (widget.returnToTrainings) {
+          // For returnToTrainings flow, we need to pop back through the stack
+          // Stack: Trainings -> TrainingSession -> MaxPullSave (current)
+          // We want to return to Trainings with a success result
+
+          // Pop the save page first
+          Navigator.of(context).pop();
+          // Then pop the training session page with success result
+          Navigator.of(context).pop(true);
+        } else {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
       }
+    } finally {
+      // On success the page has already popped/unmounted, so this is skipped;
+      // it only re-enables the button if the page is somehow still mounted.
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -476,7 +534,6 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
     }
   }
 
-  
   void _ensureDefaultGrades() {
     final defaults = _metricsService.ensureDefaultGrades(
       gradeData: _gradeData,
@@ -485,7 +542,7 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       currentSportClimbingScale: _currentSportClimbingScale,
       currentSportClimbingGrade: _currentSportClimbingGrade,
     );
-    
+
     setState(() {
       _currentBoulderingScale = defaults.boulderingScale;
       _currentBoulderingGrade = defaults.boulderingGrade;
@@ -493,5 +550,4 @@ class _MaxPullSessionSavePageState extends ConsumerState<MaxPullSessionSavePage>
       _currentSportClimbingGrade = defaults.sportClimbingGrade;
     });
   }
-
 }
