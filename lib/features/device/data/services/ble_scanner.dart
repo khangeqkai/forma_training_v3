@@ -8,6 +8,7 @@ class BleScanner {
   final StreamController<List<BleDeviceModel>> _scanController =
       StreamController.broadcast();
   Timer? _scanTimer;
+  StreamSubscription<List<ScanResult>>? _scanResultsSub;
   bool _isScanning = false;
 
   Stream<List<BleDeviceModel>> scanForDevices({
@@ -28,8 +29,12 @@ class BleScanner {
         _scanController.add([]);
       }
 
-      // Listen to scan results - onScanResults clears results between scans
-      FlutterBluePlus.onScanResults.listen((results) {
+      // Listen to scan results - onScanResults clears results between scans.
+      // Cancel any prior subscription first so only one listener is ever active
+      // (this class is a keepAlive singleton; an unstored listener would leak
+      // one per scan-start for the app's lifetime).
+      await _scanResultsSub?.cancel();
+      _scanResultsSub = FlutterBluePlus.onScanResults.listen((results) {
         // Clear previous cache and rebuild from current scan results only
         discoveredDevices.clear();
         final filteredDevices = <BleDeviceModel>[];
@@ -89,6 +94,8 @@ class BleScanner {
       yield* _scanController.stream;
     } catch (e) {
       _isScanning = false;
+      await _scanResultsSub?.cancel();
+      _scanResultsSub = null;
       throw DeviceFailure('Failed to scan for devices: $e', 'scan_error');
     }
   }
@@ -104,6 +111,11 @@ class BleScanner {
       }
     } catch (e) {
       _isScanning = false; // Ensure state is correct even if stop fails
+    } finally {
+      // Always tear down the scan-results listener (idempotent). This is the
+      // path the scan-timeout timer always hits, so it cleans up every scan.
+      await _scanResultsSub?.cancel();
+      _scanResultsSub = null;
     }
   }
 
@@ -111,6 +123,8 @@ class BleScanner {
     // Stop scanning first to prevent new events
     _isScanning = false;
     _scanTimer?.cancel();
+    _scanResultsSub?.cancel();
+    _scanResultsSub = null;
 
     // Close scan controller if not already closed
     if (!_scanController.isClosed) {

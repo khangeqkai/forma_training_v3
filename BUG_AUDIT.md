@@ -52,10 +52,11 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** Both filter only `.eq('id', ...)` with no `.eq('user_id', ...)`, unlike all sibling queries which ARE scoped. (Note: `deleteMaxPullSession` / `updateMaxPullSession` share the same gap.) Relies entirely on Supabase RLS.
 - **Fix:** Add `.eq('user_id', userId)` for defense-in-depth.
 
-### [ ] H7 — BLE scan listener leaks on every restart ✅ CONFIRMED `(2nd pass)`
+### [x] H7 — BLE scan listener leaks on every restart ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/services/ble_scanner.dart:32`
 - **Bug:** `FlutterBluePlus.onScanResults.listen(...)` is never assigned to a `StreamSubscription` (the class has no such field). `stopScan()` resets `_isScanning = false` without cancelling, so each subsequent `scanForDevices()` passes the line-18 guard and registers **another** uncancelled listener on the broadcast stream. `dispose()` cancels nothing. The `isClosed`/`_isScanning` checks only suppress emissions — they don't stop the per-result loop from running on every leaked listener for the object's lifetime.
-- **Fix:** Store the subscription in a field; cancel it in `stopScan()`/`dispose()` before re-listening.
+- **Root cause (verified by history + lifetime trace):** Unstored subscription = no lifecycle ownership. `BleScanner` is created once behind a `@Riverpod(keepAlive: true)` datasource (`device_providers.dart:14`, `ble_remote_datasource.dart:29`), so the singleton — and every leaked listener — lives for the whole app session; the leak never resets until a full app relaunch. The `scanResults`→`onScanResults` switch (commit `bd0b95a`) and all prior versions used the same bare-`.listen` pattern, so this was **never** a botched fix — it's original. The presentation-layer `_scanSubscription` in `ble_device_scan_manager.dart` is a **different** stream (the scanner's output) at a different layer and was already correctly managed — easy to mistake for "handled," but it does not touch the inner leak.
+- **Fix applied:** Added a `StreamSubscription<List<ScanResult>>? _scanResultsSub` field and made setup/teardown symmetric: `scanForDevices` cancels any prior sub before re-listening and stores the new one (also cancels in its `catch`); `stopScan()` cancels + nulls it in a `finally` (idempotent — this is the path the 5 s scan-timeout timer always hits, so every scan self-cleans); `dispose()` cancels it before closing the controller. Enforces the invariant "at most one active `onScanResults` listener," and incidentally fixes a latent staleness bug (each leaked listener held its own `discoveredDevices` closure map). One file, no API/signature/codegen/schema change. `flutter analyze` clean.
 
 ---
 
