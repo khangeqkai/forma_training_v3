@@ -40,10 +40,10 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
   - Defense-in-depth: `MaxPullSessionController.saveMaxPullSession` returns early `if (state.isSaving)` (reuses the existing `isSaving` field, mirroring `training_profile_controller`).
   - `flutter analyze` clean. No codegen/schema change. **H5** (missing `db.writeTransaction`) and data-layer idempotency intentionally left as separate items.
 
-### [ ] H5 — Structured save is not transactional ✅ CONFIRMED
-- **File:** `lib/features/train/presentation/pages/training_session_save_page.dart:436-504`
-- **Bug:** Session INSERT (436), N breakdown INSERTs in a loop (469-496), and local DELETE (501) are separate `db.execute` calls in a single try/catch — **no `db.writeTransaction`**. A mid-loop failure leaves an orphaned session row with incomplete breakdowns; cleanup never runs.
-- **Fix:** Wrap the insert+delete sequence in `db.writeTransaction`.
+### [x] H5 — Structured save is not transactional ✅ CONFIRMED — FIXED
+- **File:** `lib/features/train/data/datasources/training_session_save_local_datasource.dart:55-143` (`persistSession`). *(Logic moved here from `training_session_save_page.dart:436-504` by commit `cb4c99e`; the original audit path is stale.)*
+- **Bug:** Session INSERT, N breakdown INSERTs in a loop, and the `training_breakdown_local` DELETE were separate `db.execute` calls — **no `db.writeTransaction`**. A mid-loop failure left an orphaned session row with incomplete breakdowns, and the temp-table cleanup never ran; PowerSync then synced the inconsistent state.
+- **Fix applied:** Wrapped all three steps in a single `db.writeTransaction((tx) async {...})` using `tx.execute`, mirroring the existing delete path (`training_session_delete_provider.dart:17-29`). Now all-or-nothing: a failure rolls back the session, breakdowns, and the temp DELETE together. Success-confirmation `debugPrint`s moved after the transaction commits. No SQL/param/signature change; error still propagates as `Left(DatabaseFailure)`. Max-pull save (single INSERT) and `discardSession` (single DELETE) are already atomic — unchanged.
 
 ### [ ] H6 — Cross-user reads not scoped to user ✅ CONFIRMED (exploitability depends on RLS)
 - **Files:**

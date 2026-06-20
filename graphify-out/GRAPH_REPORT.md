@@ -1,7 +1,7 @@
 # Graph Report - forma_training_v3  (2026-06-20)
 
 ## Corpus Check
-- 714 files · ~638,495 words
+- 714 files · ~638,602 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

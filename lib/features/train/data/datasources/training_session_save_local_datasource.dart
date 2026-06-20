@@ -68,77 +68,78 @@ class TrainingSessionSaveLocalDataSourceImpl
     required String completedAt,
     required List<Map<String, dynamic>> breakdownRecords,
   }) async {
-    // Insert training_session record with all metadata
-    await db.execute(
-      '''
-      INSERT INTO $trainingSessionTable
-      (id, user_id, training_profile_snapshot,
-       session_rating, device_snapshot, notes, climbing_metrics_snapshot,
-       completion_map, actual_duration_seconds, all_reps_completed,
-       started_at, completed_at, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ''',
-      [
-        sessionId,
-        userId,
-        trainingProfileSnapshotJson,
-        sessionRating,
-        deviceSnapshotJson,
-        notes,
-        climbingMetricsSnapshotJson,
-        completionMapJson,
-        sessionDuration,
-        allRepsCompleted ? 1 : 0,
-        startedAt,
-        completedAt,
-        DateTime.now().toIso8601String(),
-        DateTime.now().toIso8601String(),
-      ],
-    );
-
-    debugPrint('✅ [SaveSession] Training session record inserted');
-
-    debugPrint(
-        '📋 [SaveSession] Copying ${breakdownRecords.length} breakdown records to synced table');
-
-    // Insert each record with proper UUID and user_id
-    for (final record in breakdownRecords) {
-      await db.execute(
+    // Persist the session, its breakdowns, and the local-table cleanup as a
+    // single atomic unit. A mid-loop failure rolls everything back, so we never
+    // leave an orphaned session row, partial breakdowns, or stale temp records.
+    await db.writeTransaction((tx) async {
+      // Insert training_session record with all metadata
+      await tx.execute(
         '''
-        INSERT INTO $trainingBreakdownTable
-        (id, user_id, session_id, set_index, rep_index, rep_type, actual_duration_seconds,
-         actual_max_force, actual_avg_force, time_above_target_seconds,
-         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO $trainingSessionTable
+        (id, user_id, training_profile_snapshot,
+         session_rating, device_snapshot, notes, climbing_metrics_snapshot,
+         completion_map, actual_duration_seconds, all_reps_completed,
+         started_at, completed_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''',
         [
-          const Uuid().v4(),
-          userId,
           sessionId,
-          record['set_index'],
-          record['rep_index'],
-          record['rep_type'], // 'work' or 'rest'
-          record['actual_duration_seconds'],
-          record['actual_max_force'],
-          record['actual_avg_force'],
-          record['time_above_target_seconds'],
-          record['rep_outcome'],
-          record['temporal_blob_data'],
-          record['started_at'],
-          record['completed_at'],
+          userId,
+          trainingProfileSnapshotJson,
+          sessionRating,
+          deviceSnapshotJson,
+          notes,
+          climbingMetricsSnapshotJson,
+          completionMapJson,
+          sessionDuration,
+          allRepsCompleted ? 1 : 0,
+          startedAt,
+          completedAt,
+          DateTime.now().toIso8601String(),
           DateTime.now().toIso8601String(),
         ],
       );
-    }
 
-    debugPrint('✅ [SaveSession] All breakdown records copied to synced table');
+      // Insert each record with proper UUID and user_id
+      for (final record in breakdownRecords) {
+        await tx.execute(
+          '''
+          INSERT INTO $trainingBreakdownTable
+          (id, user_id, session_id, set_index, rep_index, rep_type, actual_duration_seconds,
+           actual_max_force, actual_avg_force, time_above_target_seconds,
+           rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ''',
+          [
+            const Uuid().v4(),
+            userId,
+            sessionId,
+            record['set_index'],
+            record['rep_index'],
+            record['rep_type'], // 'work' or 'rest'
+            record['actual_duration_seconds'],
+            record['actual_max_force'],
+            record['actual_avg_force'],
+            record['time_above_target_seconds'],
+            record['rep_outcome'],
+            record['temporal_blob_data'],
+            record['started_at'],
+            record['completed_at'],
+            DateTime.now().toIso8601String(),
+          ],
+        );
+      }
 
-    // Clear local table
-    await db.execute(
-      'DELETE FROM $trainingBreakdownLocalTable WHERE session_temp_id = ?',
-      [sessionTempId],
-    );
+      // Clear local table
+      await tx.execute(
+        'DELETE FROM $trainingBreakdownLocalTable WHERE session_temp_id = ?',
+        [sessionTempId],
+      );
+    });
 
+    debugPrint('✅ [SaveSession] Training session record inserted');
+    debugPrint(
+        '✅ [SaveSession] ${breakdownRecords.length} breakdown records copied to synced table');
     debugPrint('🧹 [SaveSession] Local breakdown records cleared');
   }
 
