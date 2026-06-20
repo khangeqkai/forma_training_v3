@@ -70,12 +70,26 @@ extension ClimbingMetricsModelX on ClimbingMetricsModel {
       }
     }
 
+    // Bodyweight and height are required user data — never fabricate them
+    // (NO-FALLBACK policy). A null here means a corrupt/incomplete row, which
+    // must surface loudly rather than masquerade as a real 70 kg / 170 cm user.
+    final weightKg = safeGet<num>('weight_kg');
+    final heightCm = safeGet<num>('height_cm');
+    if (weightKg == null) {
+      throw Exception(
+          'climbing_metrics row has null weight_kg — bodyweight is required, no fallback.');
+    }
+    if (heightCm == null) {
+      throw Exception(
+          'climbing_metrics row has null height_cm — height is required, no fallback.');
+    }
+
     return ClimbingMetricsModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
       gender: safeGet<String>('gender') ?? '',
-      weightKg: (safeGet<num>('weight_kg') ?? 70.0).toDouble(),
-      heightCm: (safeGet<num>('height_cm') ?? 170.0).toDouble(),
+      weightKg: weightKg.toDouble(),
+      heightCm: heightCm.toDouble(),
       // Dual climbing grade fields
       boulderingScale: safeGet<String>('bouldering_scale'),
       boulderingGrade: safeGet<String>('bouldering_grade'),

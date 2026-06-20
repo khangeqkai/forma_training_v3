@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../../../core/widgets/metrics_load_error_panel.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
@@ -44,6 +45,12 @@ class _TrainingSessionSavePageState
   late MaxPullSaveModalHandler _modalHandler;
   late MaxPullMetricsAdjustmentService _metricsService;
   double? _currentWeight;
+
+  // True when the user's climbing metrics genuinely failed to load (offline on
+  // an un-synced device, or a DB/server error). We surface a retry instead of
+  // fabricating a bodyweight — NO-FALLBACK policy. While metrics are still
+  // loading this is false and [_currentWeight] is null.
+  bool _metricsLoadFailed = false;
 
   // In-flight guard: prevents a double-tap from launching a second concurrent
   // save (which would write a duplicate session).
@@ -119,43 +126,40 @@ class _TrainingSessionSavePageState
 
   Future<void> _loadUserClimbingMetrics() async {
     final user = ref.read(currentUserProvider);
-    if (user != null) {
-      try {
-        await ref
-            .read(climbingMetricsControllerProvider.notifier)
-            .getClimbingMetrics(user.id);
+    if (user == null) return;
 
-        // Wait a moment for state to update, then read again
-        await Future.delayed(const Duration(milliseconds: 100));
-        final metricsState = ref.read(climbingMetricsControllerProvider);
+    setState(() => _metricsLoadFailed = false);
 
-        if (metricsState.metrics != null) {
-          final metrics = metricsState.metrics!;
-          setState(() {
-            _currentWeight = metrics.weightKg;
-            _currentBoulderingScale = metrics.boulderingScale;
-            _currentBoulderingGrade = metrics.boulderingGrade;
-            _currentSportClimbingScale = metrics.sportClimbingScale;
-            _currentSportClimbingGrade = metrics.sportClimbingGrade;
-          });
-        } else {
-          // Set a default weight if no metrics exist
-          setState(() {
-            _currentWeight = 70.0; // Default 70kg
-          });
-        }
-      } catch (e) {
-        // Set a default weight on error
-        setState(() {
-          _currentWeight = 70.0; // Default 70kg
-        });
-      }
+    await ref
+        .read(climbingMetricsControllerProvider.notifier)
+        .getClimbingMetrics(user.id);
+
+    // getClimbingMetrics awaits the read and updates state before returning, so
+    // the result is available now (no race, no delay needed). Detect failure via
+    // `error`, not `metrics != null`: the keepAlive controller can hold a stale
+    // metrics row from an earlier load (e.g. the profile screen), so a genuine
+    // reload failure (offline/DB error) leaves `metrics` non-null. We surface a
+    // retry on any error — never fabricate or silently reuse a stale bodyweight.
+    final metricsState = ref.read(climbingMetricsControllerProvider);
+    final metrics = metricsState.metrics;
+
+    if (metricsState.error == null && metrics != null) {
+      setState(() {
+        _currentWeight = metrics.weightKg;
+        _currentBoulderingScale = metrics.boulderingScale;
+        _currentBoulderingGrade = metrics.boulderingGrade;
+        _currentSportClimbingScale = metrics.sportClimbingScale;
+        _currentSportClimbingGrade = metrics.sportClimbingGrade;
+      });
+    } else {
+      setState(() => _metricsLoadFailed = true);
     }
   }
 
   Future<void> _loadClimbingGradeData() async {
     final service = ref.read(climbingGradeSessionServiceProvider);
     final result = await service.loadClimbingGradeData();
+    if (!mounted) return;
     setState(() {
       _gradeData = result;
     });
@@ -225,71 +229,8 @@ class _TrainingSessionSavePageState
                   ],
                 ),
               ),
-              // Scrollable form content
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(
-                    bottom: AppSpacing
-                        .floatingNavSpacing, // Space for bottom action bar
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.pageContent),
-                    ),
-                    child: Consumer(
-                      builder: (context, ref, child) {
-                        final metricsState =
-                            ref.watch(climbingMetricsControllerProvider);
-
-                        // Update local state when metrics become available
-                        // Check weight instead of scales since defaults may be set first
-                        if (metricsState.metrics != null &&
-                            _currentWeight == null) {
-                          final metrics = metricsState.metrics!;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            setState(() {
-                              _currentWeight = metrics.weightKg;
-                              _currentBoulderingScale = metrics.boulderingScale;
-                              _currentBoulderingGrade = metrics.boulderingGrade;
-                              _currentSportClimbingScale =
-                                  metrics.sportClimbingScale;
-                              _currentSportClimbingGrade =
-                                  metrics.sportClimbingGrade;
-                            });
-                          });
-                        }
-
-                        return StructuredTrainingSaveFormFields(
-                          selectedRating: _selectedRating,
-                          selectedDevice: _selectedDevice,
-                          notesController: _notesController,
-                          notesFocusNode: _notesFocusNode,
-                          currentWeight: _currentWeight,
-                          currentBoulderingScale: _currentBoulderingScale,
-                          currentBoulderingGrade: _currentBoulderingGrade,
-                          currentSportClimbingScale: _currentSportClimbingScale,
-                          currentSportClimbingGrade: _currentSportClimbingGrade,
-                          gradeData: _gradeData,
-                          onRatingTap: () => _showSessionRatingPicker(context),
-                          onDeviceTap: () => _showDevicePicker(context),
-                          onNotesChanged: () => setState(() {}),
-                          onWeightDecrease: () => _adjustWeight(-1),
-                          onWeightIncrease: () => _adjustWeight(1),
-                          onBoulderingDecrease: () =>
-                              _adjustBoulderingGrade(-1),
-                          onBoulderingIncrease: () => _adjustBoulderingGrade(1),
-                          onSportClimbingDecrease: () =>
-                              _adjustSportClimbingGrade(-1),
-                          onSportClimbingIncrease: () =>
-                              _adjustSportClimbingGrade(1),
-                          onEnsureDefaultGrades: _ensureDefaultGrades,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
+              // Scrollable form content (or loading / load-error state)
+              Expanded(child: _buildMetricsBody(context)),
             ],
           ),
         ),
@@ -300,6 +241,51 @@ class _TrainingSessionSavePageState
           isSaving: _isSaving,
         ),
       ],
+    );
+  }
+
+  /// Body of the save screen: the form once the user's bodyweight has loaded, a
+  /// loader while it loads, or a retry panel if the load genuinely failed. We
+  /// never render the form with a fabricated weight.
+  Widget _buildMetricsBody(BuildContext context) {
+    if (_metricsLoadFailed) {
+      return MetricsLoadErrorPanel(onRetry: _loadUserClimbingMetrics);
+    }
+    if (_currentWeight == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveUtils.responsiveSpacing(
+              context, AppSpacing.pageContent),
+        ),
+        child: StructuredTrainingSaveFormFields(
+          selectedRating: _selectedRating,
+          selectedDevice: _selectedDevice,
+          notesController: _notesController,
+          notesFocusNode: _notesFocusNode,
+          currentWeight: _currentWeight,
+          currentBoulderingScale: _currentBoulderingScale,
+          currentBoulderingGrade: _currentBoulderingGrade,
+          currentSportClimbingScale: _currentSportClimbingScale,
+          currentSportClimbingGrade: _currentSportClimbingGrade,
+          gradeData: _gradeData,
+          onRatingTap: () => _showSessionRatingPicker(context),
+          onDeviceTap: () => _showDevicePicker(context),
+          onNotesChanged: () => setState(() {}),
+          onWeightDecrease: () => _adjustWeight(-1),
+          onWeightIncrease: () => _adjustWeight(1),
+          onBoulderingDecrease: () => _adjustBoulderingGrade(-1),
+          onBoulderingIncrease: () => _adjustBoulderingGrade(1),
+          onSportClimbingDecrease: () => _adjustSportClimbingGrade(-1),
+          onSportClimbingIncrease: () => _adjustSportClimbingGrade(1),
+          onEnsureDefaultGrades: _ensureDefaultGrades,
+        ),
+      ),
     );
   }
 
@@ -338,6 +324,17 @@ class _TrainingSessionSavePageState
       return;
     }
 
+    // Block save until the real bodyweight is available — never persist a
+    // missing/fabricated weight. With the load-error UI this button is normally
+    // unreachable while weight is null, but guard here too as a safety net.
+    if (_currentWeight == null) {
+      SnackBarService.showError(
+        context,
+        "Couldn't load your bodyweight. Tap Retry before saving.",
+      );
+      return;
+    }
+
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
@@ -357,19 +354,31 @@ class _TrainingSessionSavePageState
             sportClimbingScale: _currentSportClimbingScale,
             sportClimbingGrade: _currentSportClimbingGrade,
           ))) {
-        try {
-          await ref
-              .read(climbingMetricsControllerProvider.notifier)
-              .updateClimbingMetrics(
-                currentMetrics: metricsState.metrics!,
-                weight: _currentWeight,
-                boulderingScale: _currentBoulderingScale,
-                boulderingGrade: _currentBoulderingGrade,
-                sportClimbingScale: _currentSportClimbingScale,
-                sportClimbingGrade: _currentSportClimbingGrade,
-              );
-        } catch (e) {
-          // Handle error silently - metrics will be saved individually anyway
+        await ref
+            .read(climbingMetricsControllerProvider.notifier)
+            .updateClimbingMetrics(
+              currentMetrics: metricsState.metrics!,
+              weight: _currentWeight,
+              boulderingScale: _currentBoulderingScale,
+              boulderingGrade: _currentBoulderingGrade,
+              sportClimbingScale: _currentSportClimbingScale,
+              sportClimbingGrade: _currentSportClimbingGrade,
+            );
+
+        // updateClimbingMetrics records failures in its error state rather than
+        // throwing, so check that — never swallow it. Persisting the profile
+        // metrics is best-effort and must not block saving the session.
+        final metricsError =
+            ref.read(climbingMetricsControllerProvider).error;
+        if (metricsError != null) {
+          debugPrint(
+              '⚠️ [SaveSession] Failed to update climbing metrics: $metricsError');
+          if (mounted) {
+            SnackBarService.showWarning(
+              context,
+              "Couldn't update your profile metrics, but saving the session.",
+            );
+          }
         }
       }
 
@@ -383,7 +392,8 @@ class _TrainingSessionSavePageState
             profile: profile,
             device: _selectedDevice,
             sessionRating: _selectedRating?.value,
-            notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+            notes:
+                _notesController.text.isNotEmpty ? _notesController.text : null,
             currentWeight: _currentWeight,
             boulderingScale: _currentBoulderingScale,
             boulderingGrade: _currentBoulderingGrade,
@@ -480,10 +490,16 @@ class _TrainingSessionSavePageState
   }
 
   void _adjustWeight(int delta) async {
+    final base = _currentWeight;
+    // Arrows only render once a real weight has loaded.
+    if (base == null) {
+      return;
+    }
     final newWeight = await _metricsService.adjustWeight(
-      currentWeight: _currentWeight,
+      currentWeight: base,
       delta: delta,
     );
+    if (!mounted) return;
     setState(() {
       _currentWeight = newWeight;
     });

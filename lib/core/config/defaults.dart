@@ -1,14 +1,10 @@
 /// Application default values and validation ranges
 /// Centralized configuration for consistent defaults across the app
 class AppDefaults {
-  // Profile defaults (stored in metric units)
-  
-  /// Default weight in kilograms
-  static const double weightKg = 70.0;
-  
-  /// Default height in centimeters
-  static const double heightCm = 170.0;
-  
+  // NOTE: There are intentionally NO default weight/height values here.
+  // Bodyweight and height are required user data and must never be fabricated
+  // (NO-FALLBACK policy) — the onboarding picker forces a deliberate choice.
+
   // Validation ranges (metric)
   
   /// Minimum weight in kilograms

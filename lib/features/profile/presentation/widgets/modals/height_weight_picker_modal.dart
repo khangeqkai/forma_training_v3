@@ -6,6 +6,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
 import '../../../../../core/theme/spacing.dart';
 
+/// Height/weight wheel picker.
+///
+/// DESIGN DECISION — intentional friction, NOT a bug:
+/// On a fresh open (no initial values) the wheels are *parked* at 170 cm /
+/// 70 kg purely as a neutral starting scroll position. That parked value is
+/// deliberately NOT committable — the Confirm button stays disabled ("scroll
+/// to set") until the user has actually moved each wheel ([_heightTouched] /
+/// [_weightTouched]). Values are written back via [onHeightChanged] /
+/// [onWeightChanged] only on an explicit Confirm tap, never live-on-scroll.
+/// This is the NO-FALLBACK guarantee: no code path can commit the displayed
+/// 170/70 as if the user chose it. Do not "fix" the friction by auto-enabling
+/// Confirm — that would reintroduce exactly the fabricated default this design
+/// removes.
 class HeightWeightPickerModal extends ConsumerStatefulWidget {
   final double? initialHeight;
   final double? initialWeight;
@@ -32,25 +45,28 @@ class _HeightWeightPickerModalState
   late double _currentHeight;
   late double _currentWeight;
 
+  // Whether the user has deliberately set each value. A wheel that merely shows
+  // a starting number does NOT count — we only commit a value the user actually
+  // chose (scrolled, or an initial value that was already set). NO-FALLBACK.
+  late bool _heightTouched;
+  late bool _weightTouched;
+
   @override
   void initState() {
     super.initState();
 
-    // Set default values if none provided
-    _currentHeight = widget.initialHeight ?? 170.0; // Default height in cm
-    _currentWeight = widget.initialWeight ?? 70.0; // Default weight in kg
+    // Show a neutral starting position, but do not treat it as a chosen value.
+    _currentHeight = widget.initialHeight ?? 170.0; // Display default (cm)
+    _currentWeight = widget.initialWeight ?? 70.0; // Display default (kg)
+    _heightTouched = widget.initialHeight != null;
+    _weightTouched = widget.initialWeight != null;
 
-    // Calculate initial scroll positions
-    int heightIndex = 0;
-    int weightIndex = 0;
-
-    // Only set non-zero initial positions if we have initial values
-    if (widget.initialHeight != null || widget.initialWeight != null) {
-      // Height: 100-250cm
-      heightIndex = (_currentHeight - 100).clamp(0, 150).toInt();
-      // Weight: 30-300kg
-      weightIndex = (_currentWeight - 30).clamp(0, 270).toInt();
-    }
+    // Open at the neutral display default (not pinned to the minimum) so the
+    // user scrolls only a short distance. This is just a starting position — it
+    // is not committed until the user deliberately confirms.
+    // Height: 100-250cm, Weight: 30-300kg.
+    final int heightIndex = (_currentHeight - 100).clamp(0, 150).toInt();
+    final int weightIndex = (_currentWeight - 30).clamp(0, 270).toInt();
 
     _heightController = FixedExtentScrollController(initialItem: heightIndex);
     _weightController = FixedExtentScrollController(initialItem: weightIndex);
@@ -66,6 +82,8 @@ class _HeightWeightPickerModalState
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    // Only allow confirming once the user has deliberately set both values.
+    final bool canConfirm = _heightTouched && _weightTouched;
     final mediaQuery = MediaQuery.of(context);
     final screenHeight = mediaQuery.size.height;
     final bottomPadding = mediaQuery.padding.bottom;
@@ -112,16 +130,23 @@ class _HeightWeightPickerModalState
                 Container(
                   height: ResponsiveUtils.responsiveSpacing(context, 60),
                   padding: EdgeInsets.only(
-                    top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                    top: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.lg),
+                    left: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.lg),
+                    right: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.lg),
                   ),
                   child: Text(
                     'Select height & weight',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
-                          fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.fontSize ??
+                                  20) *
                               ResponsiveUtils.responsiveFontScale(context),
                         ),
                   ),
@@ -137,11 +162,10 @@ class _HeightWeightPickerModalState
                           scrollController: _heightController,
                           itemExtent: 44,
                           onSelectedItemChanged: (index) {
-                            final height = 100.0 + index;
                             setState(() {
-                              _currentHeight = height;
+                              _currentHeight = 100.0 + index;
+                              _heightTouched = true;
                             });
-                            widget.onHeightChanged(height);
                           },
                           children: List.generate(
                             151, // 100-250cm
@@ -149,7 +173,8 @@ class _HeightWeightPickerModalState
                               return Center(
                                 child: Text(
                                   '${100 + index} cm',
-                                  style: TextStyle(color: colorScheme.onSurface),
+                                  style:
+                                      TextStyle(color: colorScheme.onSurface),
                                 ),
                               );
                             },
@@ -163,11 +188,10 @@ class _HeightWeightPickerModalState
                           scrollController: _weightController,
                           itemExtent: 44,
                           onSelectedItemChanged: (index) {
-                            final weight = 30.0 + index;
                             setState(() {
-                              _currentWeight = weight;
+                              _currentWeight = 30.0 + index;
+                              _weightTouched = true;
                             });
-                            widget.onWeightChanged(weight);
                           },
                           children: List.generate(
                             271, // 30-300kg
@@ -175,7 +199,8 @@ class _HeightWeightPickerModalState
                               return Center(
                                 child: Text(
                                   '${30 + index} kg',
-                                  style: TextStyle(color: colorScheme.onSurface),
+                                  style:
+                                      TextStyle(color: colorScheme.onSurface),
                                 ),
                               );
                             },
@@ -189,13 +214,22 @@ class _HeightWeightPickerModalState
                 Container(
                   height: ResponsiveUtils.responsiveSpacing(context, 60),
                   padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                    horizontal: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.lg),
+                    vertical: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.sm),
                   ),
                   child: SizedBox(
                     width: double.infinity,
                     child: TextButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: canConfirm
+                          ? () {
+                              // Commit the deliberately-chosen values only now.
+                              widget.onHeightChanged(_currentHeight);
+                              widget.onWeightChanged(_currentWeight);
+                              Navigator.pop(context);
+                            }
+                          : null,
                       style: TextButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
@@ -203,14 +237,23 @@ class _HeightWeightPickerModalState
                         ),
                       ),
                       child: Text(
-                        'continue',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                      ResponsiveUtils.responsiveFontScale(context),
-                                ),
+                        canConfirm ? 'continue' : 'scroll to set',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(
+                              color: canConfirm
+                                  ? colorScheme.onSurface
+                                  : colorScheme.onSurface
+                                      .withValues(alpha: 0.4),
+                              fontWeight: FontWeight.bold,
+                              fontSize: (Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.fontSize ??
+                                      15) *
+                                  ResponsiveUtils.responsiveFontScale(context),
+                            ),
                       ),
                     ),
                   ),
@@ -222,7 +265,4 @@ class _HeightWeightPickerModalState
       ),
     );
   }
-
-
-  /// Shows the height weight picker modal
 }

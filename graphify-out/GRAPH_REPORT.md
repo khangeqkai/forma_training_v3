@@ -1,11 +1,11 @@
 # Graph Report - forma_training_v3  (2026-06-20)
 
 ## Corpus Check
-- 714 files · ~638,602 words
+- 715 files · ~639,549 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7197 nodes · 20708 edges · 148 communities detected
+- 7214 nodes · 20732 edges · 148 communities detected
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -161,10 +161,10 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `js()` - 759 edges
-2. `package:flutter/material.dart` - 451 edges
-3. `package:flutter_riverpod/flutter_riverpod.dart` - 327 edges
-4. `../../core/theme/spacing.dart` - 234 edges
-5. `../../core/theme/responsive_helpers.dart` - 178 edges
+2. `package:flutter/material.dart` - 453 edges
+3. `package:flutter_riverpod/flutter_riverpod.dart` - 328 edges
+4. `../../core/theme/spacing.dart` - 235 edges
+5. `../../core/theme/responsive_helpers.dart` - 179 edges
 6. `b()` - 169 edges
 7. `../../../../core/errors/failures.dart` - 150 edges
 8. `dart:ui` - 144 edges
@@ -186,8 +186,8 @@
 ## Communities
 
 ### Community 0 - "Community 0"
-Cohesion: 0.01
-Nodes (808): account_deletion_confirmation_dialog.dart, account_deletion_final_dialog.dart, ble_characteristic_card_widget.dart, ble_discovered_characteristic_card_widget.dart, climbing_grade_picker_widget.dart, ../controllers/account_deletion_controller.dart, ../controllers/analysis_window_controller.dart, ../controllers/auth_controller.dart (+800 more)
+Cohesion: 0.0
+Nodes (840): ble_characteristic_card_widget.dart, climbing_grade_picker_widget.dart, contact_strength_section_widget.dart, ../controllers/account_deletion_controller.dart, ../controllers/analysis_window_controller.dart, ../controllers/auth_controller.dart, ../controllers/chart_time_interval_controller.dart, ../controllers/device_usage_chart_controller.dart (+832 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.02
@@ -199,271 +199,271 @@ Nodes (650): $0(), $1(), $2(), $3(), $4(), $5(), a_(), a0() (+642 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.01
-Nodes (454): ble_configuration_controls_widget.dart, ble_connection_service.dart, ble_data_formatter.dart, ble_service_section_widget.dart, ble_testing_header_widget.dart, calibration_action_button.dart, calibration_connection_status_card.dart, calibration_error_card.dart (+446 more)
+Nodes (420): ble_configuration_controls_widget.dart, ble_connection_service.dart, ble_data_formatter.dart, ble_discovered_characteristic_card_widget.dart, ble_service_section_widget.dart, ble_testing_header_widget.dart, config_sections/device_name_config_widget.dart, config_sections/gesture_config_widget.dart (+412 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.01
-Nodes (320): core/config/app_config.dart, ../../../../core/errors/failures.dart, ../../../../core/services/temporal_blob_storage_service.dart, ../../../../core/utils/either.dart, crc32_service.dart, ../../data/datasources/account_deletion_remote_datasource.dart, ../../data/datasources/training_session_save_local_datasource.dart, ../../data/repositories/account_deletion_repository_impl.dart (+312 more)
+Nodes (437): ../../../add/presentation/pages/benchmarks_page.dart, ../../../auth/presentation/controllers/auth_controller.dart, benchmarks_page.dart, ../controllers/training_profile_controller.dart, ../controllers/training_session_controller.dart, ../../../../core/services/temporal_blob_storage_service.dart, ../../../../core/theme/gradients.dart, ../../../../core/theme/mobile_alignment_constants.dart (+429 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.01
-Nodes (291): ../../../auth/presentation/providers/auth_providers.dart, ../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart, dart:convert, dart:developer, ../../data/datasources/best_max_pull_settings_datasource.dart, ../../data/datasources/ble_remote_datasource.dart, ../../data/datasources/device_usage_chart_remote_datasource.dart, ../../data/datasources/max_pull_chart_remote_datasource.dart (+283 more)
+Nodes (308): core/config/app_config.dart, ../../../../core/errors/failures.dart, ../../../../core/utils/either.dart, ../../data/datasources/account_deletion_remote_datasource.dart, ../../data/datasources/ble_remote_datasource.dart, ../../data/repositories/account_deletion_repository_impl.dart, ../../data/repositories/device_repository_impl.dart, ../datasources/account_deletion_remote_datasource.dart (+300 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.01
-Nodes (316): ../../../add/presentation/pages/benchmarks_page.dart, benchmarks_page.dart, ../controllers/training_profile_controller.dart, ../../../../core/theme/theme_provider.dart, ../../../../core/widgets/reorderable_list_wrapper.dart, ../../domain/constants/training_icon_constants.dart, ../../domain/entities/repetition_entity.dart, ../../domain/entities/set_entity.dart (+308 more)
+Nodes (293): ble_device_entity.dart, ../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart, ../../../../core/services/unit_conversion_service.dart, ../../data/datasources/best_max_pull_settings_datasource.dart, ../../data/datasources/training_profile_local_datasource.dart, ../../data/datasources/training_profile_remote_datasource.dart, ../../data/datasources/training_session_save_local_datasource.dart, ../../data/repositories/training_profile_repository_impl.dart (+285 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.01
-Nodes (196): ble_device_entity.dart, ../../data/datasources/max_pull_session_local_datasource.dart, ../../data/datasources/max_pull_session_remote_datasource.dart, ../../data/repositories/max_pull_session_repository_impl.dart, ../datasources/max_pull_session_local_datasource.dart, ../datasources/max_pull_session_remote_datasource.dart, discovered_characteristic_entity.dart, ../../domain/entities/climbing_metrics_entity.dart (+188 more)
+Nodes (233): ../../../auth/presentation/providers/auth_providers.dart, ../controllers/onboarding_controller.dart, ../controllers/profile_controller.dart, ../../../../core/config/app_strings.dart, ../../../../core/config/defaults.dart, ../../../../core/services/settings_service.dart, dart:convert, dart:developer (+225 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.02
-Nodes (202): contact_strength_calculator_service.dart, ../../../../core/providers/app_lifecycle_provider.dart, dart:collection, device_controller.dart, ../../../device/domain/entities/training_session_entity.dart, ../../domain/services/rle_delta_compression_service.dart, ../../domain/services/training_ble_manager.dart, ../../domain/services/training_data_handler.dart (+194 more)
+Nodes (187): contact_strength_calculator_service.dart, ../../../../core/providers/app_lifecycle_provider.dart, dart:collection, device_controller.dart, ../../domain/services/rle_delta_compression_service.dart, ../../domain/services/training_ble_manager.dart, ../../domain/services/training_data_handler.dart, ../../domain/services/training_data_processor_service.dart (+179 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.02
-Nodes (185): ../../../auth/presentation/controllers/auth_controller.dart, ../controllers/training_session_controller.dart, ../../../../core/theme/mobile_alignment_constants.dart, ../../../../core/theme/training_display_constants.dart, ../../../device/domain/entities/device_connection_state.dart, ../../../device/presentation/controllers/training_mode_controller.dart, ../../domain/entities/training_display_config_entity.dart, ../../domain/entities/training_display_state_entity.dart (+177 more)
+Nodes (138): climbing_grade_arrow_field.dart, ../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart, ../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart, ../controllers/max_pull_session_controller.dart, ../controllers/training_session_save_controller.dart, ../../../../core/widgets/metrics_load_error_panel.dart, ../../data/datasources/climbing_metrics_local_datasource.dart, ../../data/datasources/climbing_metrics_remote_datasource.dart (+130 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.02
-Nodes (167): ../controllers/onboarding_controller.dart, ../../../../core/config/app_strings.dart, ../../../../core/config/defaults.dart, ../../../../core/services/settings_service.dart, ../../data/datasources/climbing_grade_datasource.dart, ../../data/datasources/profile_local_datasource.dart, ../../data/datasources/profile_picture_storage_datasource.dart, ../../data/datasources/profile_remote_datasource.dart (+159 more)
+Nodes (143): ../controllers/training_mode_controller.dart, ../../../../core/theme/colors.dart, ../../../../core/theme/training_display_constants.dart, ../../domain/entities/training_display_config_entity.dart, ../../domain/entities/training_display_state_entity.dart, ../../domain/entities/training_session_entity.dart, ../../domain/entities/training_session_state_entity.dart, ../../domain/services/training_display_calculation_service.dart (+135 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.02
-Nodes (129): ../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart, ../../../../core/providers/infrastructure_providers.dart, ../../../../core/services/error_handler.dart, ../../../../core/services/network_service.dart, ../../../../core/services/unit_conversion_service.dart, ../../data/datasources/auth_remote_datasource.dart, ../../data/datasources/climbing_metrics_local_datasource.dart, ../../data/datasources/climbing_metrics_remote_datasource.dart (+121 more)
+Nodes (102): ../../data/datasources/device_usage_chart_remote_datasource.dart, ../../data/datasources/max_pull_chart_remote_datasource.dart, ../../data/datasources/max_pull_chart_settings_datasource.dart, ../../data/datasources/session_rating_chart_remote_datasource.dart, ../../data/datasources/training_device_local_datasource.dart, ../../data/datasources/training_device_remote_datasource.dart, ../../data/repositories/device_usage_chart_repository_impl.dart, ../../data/repositories/max_pull_chart_repository_impl.dart (+94 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.03
-Nodes (105): climbing_grade_arrow_field.dart, ../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart, ../controllers/max_pull_session_controller.dart, ../controllers/training_session_save_controller.dart, ../datasources/max_pull_chart_remote_datasource.dart, device_form_field.dart, ../../domain/entities/max_pull_chart_data_entity.dart, ../../../domain/entities/session_rating_entity.dart (+97 more)
+Nodes (117): account_deletion_confirmation_dialog.dart, account_deletion_final_dialog.dart, ../../../../core/providers/infrastructure_providers.dart, ../../../../core/services/error_handler.dart, ../../../../core/services/network_service.dart, ../../data/datasources/auth_remote_datasource.dart, ../../data/datasources/max_pull_session_local_datasource.dart, ../../data/datasources/max_pull_session_remote_datasource.dart (+109 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.03
-Nodes (104): circular_icon_button.dart, ../../domain/services/climbing_grade_management_service.dart, AnimatedContainer, build, CircularIconButton, build, Container, Icon (+96 more)
+Cohesion: 0.04
+Nodes (84): ../controllers/best_max_pull_controller.dart, ../controllers/home_widget_controller.dart, ../../data/repositories/home_widget_repository_impl.dart, ../datasources/home_widget_local_datasource.dart, ../../domain/entities/home_widget_entity.dart, ../../domain/repositories/home_widget_repository.dart, ../../domain/services/home_widget_order_service.dart, max_pull_chart_settings_dialog.dart (+76 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.03
-Nodes (100): ../../data/datasources/firmware_remote_datasource.dart, ../../data/datasources/ota_ble_datasource.dart, ../../data/repositories/firmware_repository_impl.dart, ../datasources/firmware_remote_datasource.dart, ../datasources/ota_ble_datasource.dart, ../../domain/entities/firmware_entity.dart, ../../domain/entities/ota_session_entity.dart, ../../domain/entities/ota_status_entity.dart (+92 more)
+Cohesion: 0.04
+Nodes (73): calibration_action_button.dart, calibration_connection_status_card.dart, calibration_error_card.dart, calibration_glass_card.dart, calibration_instructions_card.dart, calibration_progress_card.dart, calibration_results_card.dart, calibration_weight_input_card.dart (+65 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.04
-Nodes (89): ../../../add/presentation/pages/add_page.dart, ../../../analytics/presentation/pages/analytics_page.dart, ../controllers/best_max_pull_controller.dart, ../controllers/home_widget_controller.dart, ../controllers/navigation_controller.dart, ../../../../core/widgets/circular_icon_button.dart, ../../data/repositories/home_widget_repository_impl.dart, ../datasources/home_widget_local_datasource.dart (+81 more)
+Cohesion: 0.05
+Nodes (68): ../../../../core/theme/durations.dart, ../../../../core/utils/form_validators.dart, ../../domain/services/otp_processing_service.dart, clearAllFields, combineOtpFromControllers, isOtpComplete, isValidOtpDigit, OtpProcessingService (+60 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.05
-Nodes (56): ../entities/repetition_entity.dart, ../entities/set_entity.dart, ../entities/training_profile_entity.dart, ../entities/training_template_entity.dart, max_pull_statistics_service.dart, TrainingProfileRepository, isValidProfileOrder, TrainingProfileOrderService (+48 more)
+Nodes (55): ../entities/repetition_entity.dart, ../entities/set_entity.dart, ../entities/training_profile_entity.dart, ../entities/training_template_entity.dart, TrainingProfileRepository, isValidProfileOrder, TrainingProfileOrderService, hasMaxPullDataForDevice (+47 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.05
-Nodes (60): ../controllers/training_device_controller.dart, ../datasources/training_device_local_datasource.dart, ../datasources/training_device_remote_datasource.dart, ../../domain/entities/training_device_entity.dart, ../../domain/repositories/training_device_repository.dart, Left, Right, TrainingDeviceRepositoryImpl (+52 more)
+Cohesion: 0.06
+Nodes (57): ../../data/datasources/firmware_remote_datasource.dart, ../../data/datasources/ota_ble_datasource.dart, ../../data/repositories/firmware_repository_impl.dart, ../datasources/firmware_remote_datasource.dart, ../datasources/ota_ble_datasource.dart, ../../domain/entities/firmware_entity.dart, ../../domain/entities/ota_status_entity.dart, ../../domain/repositories/firmware_repository.dart (+49 more)
 
 ### Community 18 - "Community 18"
+Cohesion: 0.08
+Nodes (39): ../../../add/presentation/pages/add_page.dart, ../../../analytics/presentation/pages/analytics_page.dart, ../controllers/navigation_controller.dart, ../../../../core/widgets/circular_icon_button.dart, ../../domain/entities/navigation_state.dart, ../../../home/presentation/pages/home_page.dart, build, changeTab (+31 more)
+
+### Community 19 - "Community 19"
 Cohesion: 0.07
 Nodes (25): Enum, _calculate_stats(), decompress_blob(), _decompress_rle_delta(), DecompressedMaxPullData, _extract_rest_periods(), ForceSample, HandSelection (+17 more)
 
-### Community 19 - "Community 19"
-Cohesion: 0.12
-Nodes (25): dart:io, ../errors/failures.dart, _cleanErrorMessage, ErrorHandler, getFailureMessage, getUserFriendlyMessage, isRecoverable, _mapSupabaseAuthError (+17 more)
-
 ### Community 20 - "Community 20"
+Cohesion: 0.09
+Nodes (34): dart:math, dual_stream_compression_service.dart, high_frequency_data_collection_service.dart, ArgumentError, exponentialBackoff, Function, getStrategyForOperation, immediate (+26 more)
+
+### Community 21 - "Community 21"
 Cohesion: 0.12
 Nodes (26): ../../domain/entities/session_filter_entity.dart, build, clearAllFilters, clearDateFilter, clearDeviceFilter, clearRatingFilter, SessionFilterController, SessionFilterEntity (+18 more)
 
-### Community 21 - "Community 21"
+### Community 22 - "Community 22"
 Cohesion: 0.11
 Nodes (19): RegisterPlugins(), FlutterWindow(), OnCreate(), Create(), Destroy(), EnableFullDpiSupportIfAvailable(), GetClientArea(), GetThisFromHandle() (+11 more)
 
-### Community 22 - "Community 22"
+### Community 23 - "Community 23"
 Cohesion: 0.13
 Nodes (25): calculateBackButtonVisualCenter, getButtonSize, getChartAspectRatio, getChartPadding, isSmallMobileScreen, MobileAlignmentConstants, MobileAlignmentUtils, getMaxContentWidth (+17 more)
 
-### Community 23 - "Community 23"
+### Community 24 - "Community 24"
 Cohesion: 0.07
 Nodes (27): call, combine, finish, getProviderOverride, HasMaxPullDataForDeviceFamily, HasMaxPullDataForDeviceProvider, _HasMaxPullDataForDeviceProviderElement, HasMaxPullDataForDeviceRef (+19 more)
 
-### Community 24 - "Community 24"
+### Community 25 - "Community 25"
 Cohesion: 0.15
 Nodes (24): ../config/defaults.dart, cmToFeet, cmToFeetAndInches, cmToInches, feetAndInchesToCm, feetToCm, formatHeight, formatWeight (+16 more)
 
-### Community 25 - "Community 25"
+### Community 26 - "Community 26"
 Cohesion: 0.14
 Nodes (10): ../entities/ble_testing_state.dart, ../entities/discovered_characteristic_entity.dart, BleTestingRepository, DiscoverBleCharacteristicsUseCase, GetBleCharacteristicsUseCase, InitializeBleTestingUseCase, ReadBleCharacteristicUseCase, WriteBleCharacteristicBytesUseCase (+2 more)
 
-### Community 26 - "Community 26"
+### Community 27 - "Community 27"
 Cohesion: 0.17
 Nodes (21): cmToFeet, cmToFeetAndInches, cmToInches, feetAndInchesToCm, feetToCm, formatHeight, formatWeight, getHeightUnit (+13 more)
 
-### Community 27 - "Community 27"
+### Community 28 - "Community 28"
+Cohesion: 0.16
+Nodes (18): circular_icon_button.dart, AnimatedContainer, build, CircularIconButton, build, Container, Icon, LayoutBuilder (+10 more)
+
+### Community 29 - "Community 29"
 Cohesion: 0.16
 Nodes (18): ../entities/training_display_config_entity.dart, ../entities/training_display_state_entity.dart, calculateCenteredPositioning, calculateTextWidth, convertForDisplay, DisplayPositioning, getDisplayText, _getFontSize (+10 more)
 
-### Community 28 - "Community 28"
+### Community 30 - "Community 30"
 Cohesion: 0.1
 Nodes (19): call, combine, finish, getProviderOverride, overrideWith, ProviderOverride, _SystemHash, TrainingBreakdownBySessionFamily (+11 more)
 
-### Community 29 - "Community 29"
-Cohesion: 0.19
-Nodes (18): contact_strength_section_widget.dart, ../../domain/services/session_overview_calculator_service.dart, build, _buildPullDetailTab, Column, didUpdateWidget, dispose, initState (+10 more)
-
-### Community 30 - "Community 30"
+### Community 31 - "Community 31"
 Cohesion: 0.12
 Nodes (18): _, _BleTestingState, DeepCollectionEquality, EqualUnmodifiableListView, EqualUnmodifiableMapView, error, _ErrorResult, Function (+10 more)
 
-### Community 31 - "Community 31"
+### Community 32 - "Community 32"
 Cohesion: 0.12
 Nodes (17): _, _Active, _ErrorAlreadyActive, _ErrorBattery, _ErrorCrc32, _ErrorFinalize, _ErrorSize, _ErrorWrite (+9 more)
 
-### Community 32 - "Community 32"
+### Community 33 - "Community 33"
 Cohesion: 0.12
 Nodes (15): call, combine, DetectedPullsFamily, DetectedPullsProvider, _DetectedPullsProviderElement, DetectedPullsRef, finish, getProviderOverride (+7 more)
 
-### Community 33 - "Community 33"
+### Community 34 - "Community 34"
 Cohesion: 0.13
 Nodes (16): _, _Broadcast, DeepCollectionEquality, _DiscoveredCharacteristicEntity, EqualUnmodifiableListView, _ExtendedProperties, Function, identical (+8 more)
 
-### Community 34 - "Community 34"
+### Community 35 - "Community 35"
 Cohesion: 0.26
 Nodes (12): ../entities/training_breakdown_analytics_entity.dart, ../entities/training_session_analytics_entity.dart, calculateAverageActualForce, calculateAverageTargetForce, calculateMaximumActualForce, calculateOverallAdherence, calculateRepAdherence, calculateSetAdherence (+4 more)
 
-### Community 35 - "Community 35"
+### Community 36 - "Community 36"
 Cohesion: 0.15
 Nodes (14): _, _Aborted, _Completed, _Downloading, _Failed, Function, identical, _Initialized (+6 more)
 
-### Community 36 - "Community 36"
+### Community 37 - "Community 37"
 Cohesion: 0.15
 Nodes (14): _, build, call, combine, finish, getProviderOverride, overrideWith, ProviderOverride (+6 more)
 
-### Community 37 - "Community 37"
+### Community 38 - "Community 38"
 Cohesion: 0.28
 Nodes (11): AuthFailure, DatabaseFailure, DeviceFailure, Failure, NetworkFailure, PermissionFailure, ProfileFailure, StorageFailure (+3 more)
 
-### Community 38 - "Community 38"
+### Community 39 - "Community 39"
+Cohesion: 0.3
+Nodes (10): hide, Icon, showError, showInfo, showLoading, showMessage, showSuccess, showWarning (+2 more)
+
+### Community 40 - "Community 40"
+Cohesion: 0.3
+Nodes (10): AutoScrollingText, build, dispose, initState, LayoutBuilder, MarqueeTextWidget, _MarqueeTextWidgetState, SingleChildScrollView (+2 more)
+
+### Community 41 - "Community 41"
 Cohesion: 0.18
 Nodes (12): _, _ClimbingMetricsSnapshot, DeepCollectionEquality, _DeviceSnapshot, EqualUnmodifiableListView, identical, _RepSnapshot, _SetSnapshot (+4 more)
 
-### Community 39 - "Community 39"
+### Community 42 - "Community 42"
 Cohesion: 0.17
 Nodes (11): call, combine, finish, getProviderOverride, overrideWith, ProviderOverride, _SystemHash, TemporalDataFamily (+3 more)
 
-### Community 40 - "Community 40"
+### Community 43 - "Community 43"
 Cohesion: 0.17
 Nodes (11): call, combine, finish, getProviderOverride, overrideWith, ProviderOverride, _SystemHash, TrainingInsightsFamily (+3 more)
 
-### Community 41 - "Community 41"
+### Community 44 - "Community 44"
 Cohesion: 0.17
 Nodes (11): call, combine, DeleteTrainingSessionFamily, DeleteTrainingSessionProvider, _DeleteTrainingSessionProviderElement, DeleteTrainingSessionRef, finish, getProviderOverride (+3 more)
 
-### Community 42 - "Community 42"
+### Community 45 - "Community 45"
 Cohesion: 0.17
 Nodes (11): call, combine, finish, getProviderOverride, overrideWith, ProviderOverride, _SystemHash, UpdateTrainingSessionNoteFamily (+3 more)
 
-### Community 43 - "Community 43"
-Cohesion: 0.3
-Nodes (10): ../../domain/entities/session_overview_entity.dart, build, _buildHandCard, _buildMetricItem, _buildSessionAverages, Container, Function, Padding (+2 more)
-
-### Community 44 - "Community 44"
+### Community 46 - "Community 46"
 Cohesion: 0.17
 Nodes (11): call, combine, finish, FirmwareUpdatesForDeviceFamily, FirmwareUpdatesForDeviceProvider, _FirmwareUpdatesForDeviceProviderElement, FirmwareUpdatesForDeviceRef, getProviderOverride (+3 more)
 
-### Community 45 - "Community 45"
-Cohesion: 0.3
-Nodes (10): callSync, ChartProcessingParams, ChartProcessingResult, copyWith, getPerformanceStats, _processChartData, ProcessChartDataUseCase, resetPerformanceCounters (+2 more)
-
-### Community 46 - "Community 46"
+### Community 47 - "Community 47"
 Cohesion: 0.17
 Nodes (11): call, combine, finish, getProviderOverride, overrideWith, ProviderOverride, _SystemHash, TrainingProfileByIdFamily (+3 more)
-
-### Community 47 - "Community 47"
-Cohesion: 0.3
-Nodes (10): AutoScrollingText, build, dispose, initState, LayoutBuilder, MarqueeTextWidget, _MarqueeTextWidgetState, SingleChildScrollView (+2 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.3
 Nodes (10): AnimatedBuilder, _AnimatedDots, _AnimatedDotsState, build, Container, DeviceReconnectionOverlay, dispose, initState (+2 more)
 
 ### Community 49 - "Community 49"
+Cohesion: 0.3
+Nodes (10): callSync, ChartProcessingParams, ChartProcessingResult, copyWith, getPerformanceStats, _processChartData, ProcessChartDataUseCase, resetPerformanceCounters (+2 more)
+
+### Community 50 - "Community 50"
 Cohesion: 0.2
 Nodes (11): _, DeepCollectionEquality, EqualUnmodifiableListView, EqualUnmodifiableMapView, identical, _then, toString, _TrainingDataPointEntity (+3 more)
 
-### Community 50 - "Community 50"
+### Community 51 - "Community 51"
 Cohesion: 0.18
 Nodes (4): fl_register_plugins(), main(), my_application_activate(), my_application_new()
 
-### Community 51 - "Community 51"
+### Community 52 - "Community 52"
 Cohesion: 0.22
 Nodes (10): _, _Female, Function, identical, _Male, orElse, _Other, _then (+2 more)
 
-### Community 52 - "Community 52"
+### Community 53 - "Community 53"
 Cohesion: 0.22
 Nodes (10): _, _Easy, Function, _Hard, identical, _Moderate, orElse, toString (+2 more)
 
-### Community 53 - "Community 53"
+### Community 54 - "Community 54"
 Cohesion: 0.22
 Nodes (10): _, DeepCollectionEquality, _DisplayStyleEntity, EqualUnmodifiableListView, EqualUnmodifiableMapView, EqualUnmodifiableSetView, identical, _then (+2 more)
 
-### Community 54 - "Community 54"
+### Community 55 - "Community 55"
 Cohesion: 0.25
 Nodes (9): _, DeepCollectionEquality, EqualUnmodifiableListView, identical, _RestPeriodData, _TemporalDataSummary, _TemporalForceData, _then (+1 more)
 
-### Community 55 - "Community 55"
+### Community 56 - "Community 56"
 Cohesion: 0.25
 Nodes (9): _, DeepCollectionEquality, EqualUnmodifiableListView, identical, _MaxPullChartDataModel, _MaxPullChartPointModel, _MaxPullDeviceGroupModel, _then (+1 more)
 
-### Community 56 - "Community 56"
+### Community 57 - "Community 57"
 Cohesion: 0.25
 Nodes (9): _, DeepCollectionEquality, EqualUnmodifiableListView, identical, _MaxPullChartDataEntity, _MaxPullChartPointEntity, _MaxPullDeviceGroupEntity, _then (+1 more)
 
-### Community 57 - "Community 57"
+### Community 58 - "Community 58"
 Cohesion: 0.25
 Nodes (9): _, _Bouldering, _ClimbingGradeEntity, Function, identical, orElse, _SportClimbing, _then (+1 more)
 
-### Community 58 - "Community 58"
+### Community 59 - "Community 59"
 Cohesion: 0.43
 Nodes (6): dart:core, extractDigits, formatPhoneNumber, FormValidators, removeSpecialCharacters, sanitizeInput
 
-### Community 59 - "Community 59"
+### Community 60 - "Community 60"
 Cohesion: 0.29
 Nodes (8): _, _BleDeviceModel, DeepCollectionEquality, EqualUnmodifiableListView, EqualUnmodifiableMapView, identical, _then, toString
 
-### Community 60 - "Community 60"
+### Community 61 - "Community 61"
 Cohesion: 0.29
 Nodes (8): _, _BleDeviceEntity, DeepCollectionEquality, EqualUnmodifiableListView, EqualUnmodifiableMapView, identical, _then, toString
 
-### Community 61 - "Community 61"
+### Community 62 - "Community 62"
 Cohesion: 0.29
 Nodes (8): _, debugFillProperties, DeepCollectionEquality, EqualUnmodifiableListView, identical, _OtaControllerState, _then, toString
 
-### Community 62 - "Community 62"
+### Community 63 - "Community 63"
 Cohesion: 0.29
 Nodes (8): _, DeepCollectionEquality, _DeviceUsageChartDataEntity, _DeviceUsageDistribution, EqualUnmodifiableListView, identical, _then, toString
 
-### Community 63 - "Community 63"
+### Community 64 - "Community 64"
 Cohesion: 0.29
 Nodes (8): _, DeepCollectionEquality, EqualUnmodifiableListView, identical, _RatingDistribution, _SessionRatingChartDataEntity, _then, toString
 
-### Community 64 - "Community 64"
-Cohesion: 0.36
-Nodes (4): ../entities/home_widget_entity.dart, HomeWidgetRepository, HomeWidgetOrderService, isValidWidgetOrder
-
 ### Community 65 - "Community 65"
+Cohesion: 0.36
+Nodes (4): ../entities/device_usage_chart_data_entity.dart, DeviceUsageChartRepository, GetDeviceUsageDistributionUseCase, ../repositories/device_usage_chart_repository.dart
+
+### Community 66 - "Community 66"
 Cohesion: 0.36
 Nodes (4): ../entities/session_rating_chart_data_entity.dart, SessionRatingChartRepository, GetSessionRatingDistributionUseCase, ../repositories/session_rating_chart_repository.dart
 
-### Community 66 - "Community 66"
-Cohesion: 0.43
-Nodes (6): build, Container, Function, GestureDetector, OnboardingFormField, OnboardingTextFormField
-
 ### Community 67 - "Community 67"
-Cohesion: 0.29
-Nodes (8): _, DeepCollectionEquality, EqualUnmodifiableMapView, identical, _then, toString, _TrainingDisplayData, _TrainingDisplayEntity
+Cohesion: 0.36
+Nodes (4): ../entities/home_widget_entity.dart, HomeWidgetRepository, HomeWidgetOrderService, isValidWidgetOrder
 
 ### Community 68 - "Community 68"
 Cohesion: 0.36
 Nodes (4): ../entities/climbing_grade_entity.dart, ClimbingGradeRepository, GetClimbingGradesUseCase, ../repositories/climbing_grade_repository.dart
 
 ### Community 69 - "Community 69"
-Cohesion: 0.36
-Nodes (4): ../entities/device_usage_chart_data_entity.dart, DeviceUsageChartRepository, GetDeviceUsageDistributionUseCase, ../repositories/device_usage_chart_repository.dart
+Cohesion: 0.29
+Nodes (8): _, DeepCollectionEquality, EqualUnmodifiableMapView, identical, _then, toString, _TrainingDisplayData, _TrainingDisplayEntity
 
 ### Community 70 - "Community 70"
 Cohesion: 0.29
@@ -550,40 +550,40 @@ Cohesion: 0.4
 Nodes (6): _, _ClimbingMetricsState, debugFillProperties, identical, _then, toString
 
 ### Community 91 - "Community 91"
+Cohesion: 0.53
+Nodes (4): GestureProfile, GestureProfiles, getDisplayText, SleepTimeouts
+
+### Community 92 - "Community 92"
 Cohesion: 0.4
 Nodes (6): _, _CalibrationData, _CalibrationEntity, identical, _then, toString
 
-### Community 92 - "Community 92"
-Cohesion: 0.53
-Nodes (4): build, Container, NoDeviceWarningWidget, SizedBox
-
 ### Community 93 - "Community 93"
-Cohesion: 0.53
-Nodes (4): AgeCalculator, calculateAge, calculateAgeFromDates, isValidAge
-
-### Community 94 - "Community 94"
 Cohesion: 0.4
 Nodes (6): _, DeepCollectionEquality, identical, _MaxPullSessionModel, _then, toString
 
-### Community 95 - "Community 95"
+### Community 94 - "Community 94"
 Cohesion: 0.4
 Nodes (6): _, DeepCollectionEquality, identical, _MaxPullSessionEntity, _then, toString
 
-### Community 96 - "Community 96"
-Cohesion: 0.53
-Nodes (4): build, ClimbingGradeArrowField, Container, SizedBox
-
-### Community 97 - "Community 97"
+### Community 95 - "Community 95"
 Cohesion: 0.53
 Nodes (4): build, Container, DeviceNicknameInputWidget, Function
 
-### Community 98 - "Community 98"
+### Community 96 - "Community 96"
 Cohesion: 0.33
 Nodes (3): RegisterGeneratedPlugins(), NSWindow, MainFlutterWindow
 
-### Community 99 - "Community 99"
+### Community 97 - "Community 97"
 Cohesion: 0.47
 Nodes (4): wWinMain(), CreateAndAttachConsole(), GetCommandLineArguments(), Utf8FromUtf16()
+
+### Community 98 - "Community 98"
+Cohesion: 0.53
+Nodes (4): build, ClimbingGradeArrowField, Container, SizedBox
+
+### Community 99 - "Community 99"
+Cohesion: 0.53
+Nodes (4): AgeCalculator, calculateAge, calculateAgeFromDates, isValidAge
 
 ### Community 100 - "Community 100"
 Cohesion: 0.6
@@ -778,7 +778,7 @@ Cohesion: 1.0
 Nodes (1): Decode zigzag-encoded integer
 
 ## Knowledge Gaps
-- **614 isolated node(s):** `Decompresses Max Pull RLE+Delta compressed temporal data blobs`, `Decompress base64-encoded RLE+Delta compressed max pull data         Args:`, `Decompress RLE+Delta compressed data back to force samples`, `Extract rest periods from zero sequences in the data`, `Calculate session statistics` (+609 more)
+- **628 isolated node(s):** `Decompresses Max Pull RLE+Delta compressed temporal data blobs`, `Decompress base64-encoded RLE+Delta compressed max pull data         Args:`, `Decompress RLE+Delta compressed data back to force samples`, `Extract rest periods from zero sequences in the data`, `Calculate session statistics` (+623 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **Thin community `Community 70`** (7 nodes): `FlutterAppDelegate`, `AppDelegate.swift`, `AppDelegate.swift`, `AppDelegate`, `.application()`, `.applicationShouldTerminateAfterLastWindowClosed()`, `.applicationSupportsSecureRestorableState()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
@@ -830,16 +830,16 @@ Nodes (1): Decode zigzag-encoded integer
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `package:flutter/material.dart` connect `Community 0` to `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 17`, `Community 19`, `Community 20`, `Community 22`, `Community 27`, `Community 29`, `Community 43`, `Community 47`, `Community 48`, `Community 66`, `Community 92`, `Community 96`, `Community 97`?**
-  _High betweenness centrality (0.162) - this node is a cross-community bridge._
-- **Why does `package:flutter_riverpod/flutter_riverpod.dart` connect `Community 0` to `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 17`, `Community 19`, `Community 20`, `Community 88`, `Community 29`?**
-  _High betweenness centrality (0.143) - this node is a cross-community bridge._
-- **Why does `package:freezed_annotation/freezed_annotation.dart` connect `Community 7` to `Community 3`, `Community 5`, `Community 10`, `Community 11`, `Community 12`, `Community 14`, `Community 15`, `Community 17`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `package:flutter/material.dart` connect `Community 0` to `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 18`, `Community 21`, `Community 23`, `Community 28`, `Community 29`, `Community 39`, `Community 40`, `Community 48`, `Community 91`, `Community 95`, `Community 98`?**
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+- **Why does `package:flutter_riverpod/flutter_riverpod.dart` connect `Community 0` to `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 17`, `Community 18`, `Community 21`, `Community 88`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `package:riverpod_annotation/riverpod_annotation.dart` connect `Community 6` to `Community 0`, `Community 3`, `Community 4`, `Community 5`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 17`, `Community 18`, `Community 21`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **What connects `Decompresses Max Pull RLE+Delta compressed temporal data blobs`, `Decompress base64-encoded RLE+Delta compressed max pull data         Args:`, `Decompress RLE+Delta compressed data back to force samples` to the rest of the system?**
-  _614 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _628 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.01 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.02 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**

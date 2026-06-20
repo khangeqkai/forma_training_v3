@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_strings.dart';
-import '../../../../core/config/defaults.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/user_profile_entity.dart';
@@ -62,8 +61,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             username: onboardingState.username,
             dateOfBirth: onboardingState.birthDate!,
             gender: onboardingState.gender ?? const Gender.male(),
-            weight: onboardingState.weight ?? AppDefaults.weightKg,
-            height: onboardingState.height ?? AppDefaults.heightCm,
+            // Non-null guaranteed: the Complete button is gated by form
+            // validation that requires height and weight. No fabricated default.
+            weight: onboardingState.weight!,
+            height: onboardingState.height!,
             isWeightMetric: isMetric,
             isHeightMetric: isMetric,
             // Dual climbing grades
@@ -72,7 +73,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             sportClimbingScale: onboardingState.sportClimbingScale,
             sportClimbingGrade: onboardingState.sportClimbingGrade,
           );
-      
+
       // Check if profile creation was successful by looking at the profile state
       final finalProfileState = ref.read(profileControllerProvider);
       if (finalProfileState.error != null) {

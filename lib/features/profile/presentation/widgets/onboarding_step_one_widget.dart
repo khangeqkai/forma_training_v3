@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/onboarding_controller.dart';
 import 'onboarding_form_field.dart';
+import 'onboarding_continue_button.dart';
 import 'modals/date_picker_modal.dart';
 import 'modals/gender_picker_modal.dart';
 import 'modals/height_weight_picker_modal.dart';
@@ -76,7 +76,8 @@ class _OnboardingStepOneWidgetState
         borderRadius: BorderRadius.circular(35),
       ),
       child: SafeArea(
-        bottom: false, // Don't apply SafeArea to bottom - let button position itself
+        bottom:
+            false, // Don't apply SafeArea to bottom - let button position itself
         child: Padding(
           padding: AppEdgeInsets.lg,
           child: SingleChildScrollView(
@@ -91,17 +92,18 @@ class _OnboardingStepOneWidgetState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-              // Title
-              Text(
-                'Tell us about yourself!',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+                    // Title
+                    Text(
+                      'Tell us about yourself!',
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
                     ),
-              ),
-              AppSizedBox.heightXl,
+                    AppSizedBox.heightXl,
 
-              // Full Name Field
+                    // Full Name Field
                     OnboardingTextFormField(
                       hint: 'full name',
                       controller: _fullNameController,
@@ -144,19 +146,38 @@ class _OnboardingStepOneWidgetState
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       height: () {
-                        final validationMessage = ref.read(onboardingControllerProvider.notifier).validateUsername();
-                        return (onboardingState.username.isNotEmpty && validationMessage != null && validationMessage.isNotEmpty) ? 24.0 : 0.0;
+                        final validationMessage = ref
+                            .read(onboardingControllerProvider.notifier)
+                            .validateUsername();
+                        return (onboardingState.username.isNotEmpty &&
+                                validationMessage != null &&
+                                validationMessage.isNotEmpty)
+                            ? 24.0
+                            : 0.0;
                       }(),
                       child: () {
-                        final validationMessage = ref.read(onboardingControllerProvider.notifier).validateUsername();
-                        return (onboardingState.username.isNotEmpty && validationMessage != null && validationMessage.isNotEmpty)
+                        final validationMessage = ref
+                            .read(onboardingControllerProvider.notifier)
+                            .validateUsername();
+                        return (onboardingState.username.isNotEmpty &&
+                                validationMessage != null &&
+                                validationMessage.isNotEmpty)
                             ? Padding(
-                                padding: const EdgeInsets.only(left: AppSpacing.lg + AppSpacing.xs, top: AppSpacing.sm),
+                                padding: const EdgeInsets.only(
+                                    left: AppSpacing.lg + AppSpacing.xs,
+                                    top: AppSpacing.sm),
                                 child: Text(
                                   validationMessage,
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: onboardingState.isUsernameAvailable && !onboardingState.isCheckingUsername
-                                            ? colorScheme.primary.withValues(alpha: 0.6)
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: onboardingState
+                                                    .isUsernameAvailable &&
+                                                !onboardingState
+                                                    .isCheckingUsername
+                                            ? colorScheme.primary
+                                                .withValues(alpha: 0.6)
                                             : colorScheme.secondaryContainer,
                                         fontSize: 12,
                                       ),
@@ -205,100 +226,18 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getSportClimbingDisplay(),
                       onTap: () => _showSportClimbingPicker(context),
                     ),
-              AppSizedBox.heightMd,
+                    AppSizedBox.heightMd,
 
-              const Spacer(),
+                    const Spacer(),
 
-              // Continue Button
-              _buildContinueButton(context),
+                    // Continue Button
+                    OnboardingContinueButton(onContinue: widget.onContinue),
                   ],
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildContinueButton(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final onboardingState = ref.watch(onboardingControllerProvider);
-    final isValid = onboardingState.isFormValid;
-    
-    // Use responsive design system
-    final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
-    final centerHeight = isSmallScreen 
-        ? AppSpacing.navButtonHeightSmall 
-        : AppSpacing.navButtonHeightStandard;
-    final preferredWidth = isSmallScreen 
-        ? AppSpacing.navCenterWidthSmall 
-        : AppSpacing.navCenterWidthStandard;
-    final sideSpacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd);
-    final buttonSpacing = isSmallScreen 
-        ? AppSpacing.navigationButtonSpacing 
-        : AppSpacing.buttonSpace;
-
-    // Match main navigation positioning exactly
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    
-    return Container(
-      height: centerHeight + AppSpacing.xl, // Extra height for bottom margin
-      margin: EdgeInsets.only(
-        left: sideSpacing,
-        right: sideSpacing,
-        bottom: bottomPadding + AppSpacing.sm, // Match main navigation positioning
-      ),
-      child: Stack(
-        children: [
-          // Position the button exactly like the middle bar in navigation
-          Positioned(
-            left: buttonSpacing,
-            right: buttonSpacing,
-            bottom: 0, // Match exact navigation bar positioning
-            height: centerHeight,
-            child: Center(
-              child: Container(
-                width: preferredWidth,
-                height: centerHeight,
-                decoration: ShapeDecoration(
-                  color: isValid
-                      ? colorScheme.surface
-                      : colorScheme.surface.withValues(alpha: 0.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(35),
-                  ),
-                  shadows: isValid ? [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                      spreadRadius: 0,
-                    ),
-                  ] : [],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: isValid ? () => widget.onContinue?.call() : null,
-                    borderRadius: BorderRadius.circular(35),
-                    child: Center(
-                      child: Text(
-                        'continue',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: isValid
-                                  ? colorScheme.onSurface
-                                  : colorScheme.onSurface.withValues(alpha: 0.5),
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -463,22 +402,11 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    final state = ref.read(onboardingControllerProvider);
-
-    // Set defaults if no values exist
-    if (state.height == null) {
-      ref.read(onboardingControllerProvider.notifier).updateHeight(170.0);
-    }
-    if (state.weight == null) {
-      ref.read(onboardingControllerProvider.notifier).updateWeight(70.0);
-    }
-
-    final updatedState = ref.read(onboardingControllerProvider);
-
-    if (!mounted) {
-      _isModalOpen = false;
-      return;
-    }
+    // Do NOT seed defaults here. Opening the picker must not commit a value the
+    // user never chose — the modal writes height/weight back only when the user
+    // deliberately confirms. Until then they stay null and onboarding stays
+    // blocked with "Please enter your weight". NO-FALLBACK policy.
+    final currentState = ref.read(onboardingControllerProvider);
 
     if (!context.mounted) {
       _isModalOpen = false;
@@ -488,8 +416,8 @@ class _OnboardingStepOneWidgetState
     await showCupertinoModalPopup(
       context: context,
       builder: (modalContext) => HeightWeightPickerModal(
-        initialHeight: updatedState.height,
-        initialWeight: updatedState.weight,
+        initialHeight: currentState.height,
+        initialWeight: currentState.weight,
         onHeightChanged: (height) {
           ref.read(onboardingControllerProvider.notifier).updateHeight(height);
         },
