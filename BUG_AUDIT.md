@@ -62,10 +62,10 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 
 ## 🟠 Medium Severity
 
-### [ ] M1 — Max-pull save discards in-memory session before error check ✅ CONFIRMED
-- **File:** `lib/features/train/presentation/pages/max_pull_session_save_page.dart:348-386`
-- **Bug:** `clearUnsavedSession()` (line 349) runs **before** the `sessionState.error` check (line 352). On save failure the in-memory session is wiped and never persisted. The comment claiming data "is still preserved in training state" is false.
-- **Fix:** Only clear after confirming success; keep the session on error and surface a real failure.
+### [x] M1 — Max-pull save discards in-memory session before error check ✅ CONFIRMED — FIXED
+- **File:** `lib/features/train/presentation/pages/max_pull_session_save_page.dart` (`_handleSave`, ~361-433). *(Audit line refs 348-386 were stale — the save flow had shifted to ~401-441.)*
+- **Bug:** Two coupled defects. (1) `clearUnsavedSession()` ran **before** the `sessionState.error` check, so a failed save wiped the in-memory session anyway. (2) The navigation block popped the page **unconditionally** after the `try`, so the page left even on failure — fixing only the clear order wouldn't help. The comment/warning claiming data "is still preserved in training state" was false (it was cleared two lines earlier). PowerSync covers *network* failure (the save writes to the local PowerSync DB and syncs later), so the real trigger is a **local SQLite write failure** (constraint/disk/lock) — lower-probability but still real data loss.
+- **Fix applied:** Restructured `_handleSave` to mirror the sibling `training_session_save_page.dart`'s proven pattern. After `await saveMaxPullSession(...)`, read `error` from controller state: on failure → keep the unsaved session, **stay on the page**, surface the real message via `showError('Failed to save session: $saveError')`, and `return` (the `finally`'s `mounted`-guarded `setState` re-enables the Save button, so a re-tap retries; Discard still cancels). Only on success is `clearUnsavedSession()` called and navigation run. Also: a null `currentSession` now shows an error + stays instead of silently navigating; dropped the now-redundant inner `try/catch` (controller sets `error` state, never throws — matches the sibling). `flutter analyze` clean; no schema/API/codegen change.
 
 ### [ ] M2 — Device snapshot columns dropped when caching remote sessions ✅ CONFIRMED
 - **File:** `lib/features/train/data/datasources/max_pull_session_local_datasource.dart:93-118`

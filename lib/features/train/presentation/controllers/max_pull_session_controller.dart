@@ -66,29 +66,32 @@ class MaxPullSessionController extends _$MaxPullSessionController {
           deviceSizeMm = standardDevice.sizeMm;
           deviceColorHex = standardDevice.colorHex;
         } else {
-          // Look up custom device from database
-          try {
-            final devicesUsecase =
-                ref.read(getUserTrainingDevicesUsecaseProvider);
-            final devicesResult = await devicesUsecase(userId);
+          // Look up the custom device to capture a snapshot of its details for
+          // historical preservation. If it can't be resolved, fail fast — never
+          // persist a session with a missing device snapshot (NO-FALLBACK
+          // policy). The page keeps the unsaved session and surfaces the error.
+          final devicesUsecase =
+              ref.read(getUserTrainingDevicesUsecaseProvider);
+          final devicesResult = await devicesUsecase(userId);
 
-            devicesResult.fold(
-              (failure) {
-                // Device fetch failed - continue without snapshot
-              },
-              (devices) {
-                try {
-                  final device = devices.firstWhere((d) => d.id == deviceId);
-                  deviceName = device.nickname;
-                  deviceSizeMm = device.sizeMm;
-                  deviceColorHex = device.colorHex;
-                } catch (e) {
-                  // Device not found - continue without snapshot
-                }
-              },
-            );
-          } catch (e) {
-            // Error during device fetch - continue without snapshot
+          final snapshotError = devicesResult.fold<String?>(
+            (failure) => 'Could not load your devices: ${failure.message}',
+            (devices) {
+              final matches = devices.where((d) => d.id == deviceId);
+              if (matches.isEmpty) {
+                return 'Selected device not found. Please reselect your device.';
+              }
+              final device = matches.first;
+              deviceName = device.nickname;
+              deviceSizeMm = device.sizeMm;
+              deviceColorHex = device.colorHex;
+              return null;
+            },
+          );
+
+          if (snapshotError != null) {
+            state = state.copyWith(isSaving: false, error: snapshotError);
+            return;
           }
         }
       }

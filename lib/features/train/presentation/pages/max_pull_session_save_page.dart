@@ -363,81 +363,76 @@ class _MaxPullSessionSavePageState
       final currentSession =
           trainingState.unsavedSession ?? trainingState.currentSession;
 
-      // Extract session data for saving
-
-      if (currentSession != null) {
-        try {
-          // Use temporal data blob that was captured during session stop
-          final temporalDataBlob = currentSession.temporalDataBlob;
-
-          // Save the max pull session with all collected data
-          await ref
-              .read(maxPullSessionControllerProvider.notifier)
-              .saveMaxPullSession(
-                userId: user.id,
-                sessionRating: _selectedRating!.value,
-                deviceId: _selectedDevice?.id,
-                notes: _notesController.text.isNotEmpty
-                    ? _notesController.text
-                    : null,
-                currentWeight: _currentWeight != null
-                    ? double.parse(_currentWeight!.toStringAsFixed(1))
-                    : null,
-                boulderingScale: _currentBoulderingScale,
-                boulderingGrade: _currentBoulderingGrade,
-                sportClimbingScale: _currentSportClimbingScale,
-                sportClimbingGrade: _currentSportClimbingGrade,
-                maxPullLeft: double.parse(
-                    currentSession.leftMaxValue.toStringAsFixed(1)),
-                maxPullRight: double.parse(
-                    currentSession.rightMaxValue.toStringAsFixed(1)),
-                workloadLeft:
-                    0.0, // Effort feature removed - kept for DB compatibility
-                workloadRight:
-                    0.0, // Effort feature removed - kept for DB compatibility
-                temporalDataBlob: temporalDataBlob,
-              );
-
-          // Clear the unsaved session after successful save
-          ref
-              .read(trainingModeControllerProvider.notifier)
-              .clearUnsavedSession();
-
-          // Check for any errors in saving the session
-          final sessionState = ref.read(maxPullSessionControllerProvider);
-          if (sessionState.error != null && context.mounted) {
-            // Show error but don't prevent navigation - session data is still preserved in training state
-            SnackBarService.showWarning(
-              context,
-              'Warning: ${sessionState.error}',
-            );
-          }
-        } catch (e) {
-          // Show error but don't prevent navigation - this is not critical for user flow
-          if (context.mounted) {
-            SnackBarService.showWarning(
-              context,
-              'Warning: Failed to save session data',
-            );
-          }
+      // No in-memory session to persist. Surface it and stay on the page
+      // rather than navigating away as if the save had succeeded.
+      if (currentSession == null) {
+        if (context.mounted) {
+          SnackBarService.showError(
+            context,
+            'No session data to save. Please retry or discard.',
+          );
         }
+        return;
       }
+
+      // Save the max pull session with all collected data. The controller
+      // records failures in its `error` state rather than throwing.
+      final temporalDataBlob = currentSession.temporalDataBlob;
+      await ref.read(maxPullSessionControllerProvider.notifier).saveMaxPullSession(
+            userId: user.id,
+            sessionRating: _selectedRating!.value,
+            deviceId: _selectedDevice?.id,
+            notes:
+                _notesController.text.isNotEmpty ? _notesController.text : null,
+            currentWeight: _currentWeight != null
+                ? double.parse(_currentWeight!.toStringAsFixed(1))
+                : null,
+            boulderingScale: _currentBoulderingScale,
+            boulderingGrade: _currentBoulderingGrade,
+            sportClimbingScale: _currentSportClimbingScale,
+            sportClimbingGrade: _currentSportClimbingGrade,
+            maxPullLeft:
+                double.parse(currentSession.leftMaxValue.toStringAsFixed(1)),
+            maxPullRight:
+                double.parse(currentSession.rightMaxValue.toStringAsFixed(1)),
+            workloadLeft:
+                0.0, // Effort feature removed - kept for DB compatibility
+            workloadRight:
+                0.0, // Effort feature removed - kept for DB compatibility
+            temporalDataBlob: temporalDataBlob,
+          );
+
+      // Save failed: keep the in-memory session intact, stay on the page, and
+      // surface the real error. The `finally` re-enables the button so a re-tap
+      // retries; Discard remains available to cancel. NEVER clear or navigate
+      // here — that would silently lose the unsaved session.
+      final saveError = ref.read(maxPullSessionControllerProvider).error;
+      if (saveError != null) {
+        if (context.mounted) {
+          SnackBarService.showError(
+            context,
+            'Failed to save session: $saveError',
+          );
+        }
+        return;
+      }
+
+      // Success: only now is it safe to drop the in-memory session.
+      ref.read(trainingModeControllerProvider.notifier).clearUnsavedSession();
 
       if (!context.mounted) return;
       // Training was already stopped when session was preserved - no need to stop again
-      if (context.mounted) {
-        if (widget.returnToTrainings) {
-          // For returnToTrainings flow, we need to pop back through the stack
-          // Stack: Trainings -> TrainingSession -> MaxPullSave (current)
-          // We want to return to Trainings with a success result
+      if (widget.returnToTrainings) {
+        // For returnToTrainings flow, we need to pop back through the stack
+        // Stack: Trainings -> TrainingSession -> MaxPullSave (current)
+        // We want to return to Trainings with a success result
 
-          // Pop the save page first
-          Navigator.of(context).pop();
-          // Then pop the training session page with success result
-          Navigator.of(context).pop(true);
-        } else {
-          Navigator.of(context).popUntil((route) => route.isFirst);
-        }
+        // Pop the save page first
+        Navigator.of(context).pop();
+        // Then pop the training session page with success result
+        Navigator.of(context).pop(true);
+      } else {
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } finally {
       // On success the page has already popped/unmounted, so this is skipped;
