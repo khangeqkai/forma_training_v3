@@ -8,18 +8,6 @@ class FormValidators {
   /// Maximum age requirement (120 years)
   static const int maxAge = 120;
 
-  /// Minimum weight in kg
-  static const double minWeightKg = 20.0;
-
-  /// Maximum weight in kg
-  static const double maxWeightKg = 300.0;
-
-  /// Minimum height in cm
-  static const double minHeightCm = 100.0;
-
-  /// Maximum height in cm
-  static const double maxHeightCm = 250.0;
-
   /// Email validation with comprehensive checks
   static String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -126,42 +114,6 @@ class FormValidators {
     final phoneRegex = RegExp(r'^[\+]?[\d\s\-\(\)\.]{10,20}$');
     if (!phoneRegex.hasMatch(trimmedValue)) {
       return 'Please enter a valid phone number';
-    }
-
-    return null;
-  }
-
-  /// Weight validation (in kg)
-  static String? validateWeight(String? value, {bool isRequired = true}) {
-    if (value == null || value.trim().isEmpty) {
-      return isRequired ? 'Weight is required' : null;
-    }
-
-    final double? weight = double.tryParse(value.trim());
-    if (weight == null) {
-      return 'Please enter a valid weight';
-    }
-
-    if (weight < minWeightKg || weight > maxWeightKg) {
-      return 'Weight must be between ${minWeightKg.toInt()} and ${maxWeightKg.toInt()} kg';
-    }
-
-    return null;
-  }
-
-  /// Height validation (in cm)
-  static String? validateHeight(String? value, {bool isRequired = true}) {
-    if (value == null || value.trim().isEmpty) {
-      return isRequired ? 'Height is required' : null;
-    }
-
-    final double? height = double.tryParse(value.trim());
-    if (height == null) {
-      return 'Please enter a valid height';
-    }
-
-    if (height < minHeightCm || height > maxHeightCm) {
-      return 'Height must be between ${minHeightCm.toInt()} and ${maxHeightCm.toInt()} cm';
     }
 
     return null;

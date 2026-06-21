@@ -43,9 +43,11 @@ class OnboardingState with _$OnboardingState {
     if (isMetric) {
       return '${height!.toInt()} cm, ${weight!.toInt()} kg';
     } else {
-      // Convert to imperial
-      final feet = (height! / 30.48).floor();
-      final inches = ((height! % 30.48) / 2.54).round();
+      // Convert to imperial (round total inches first so 11.5" carries into
+      // the next foot instead of displaying e.g. 5' 12").
+      final totalInches = (height! / 2.54).round();
+      final feet = totalInches ~/ 12;
+      final inches = totalInches % 12;
       final lbs = (weight! * 2.205).round();
       return '$feet\'$inches", $lbs lbs';
     }

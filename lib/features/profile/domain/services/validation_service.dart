@@ -1,3 +1,4 @@
+import '../../../../core/config/defaults.dart';
 import '../entities/user_profile_entity.dart';
 
 /// Service for validating onboarding form data
@@ -96,17 +97,13 @@ class ValidationService {
       return 'Please enter your height';
     }
 
-    if (isMetric) {
-      // Height in centimeters
-      if (height < 100 || height > 250) {
-        return 'Please enter a valid height (100-250 cm)';
-      }
-    } else {
-      // Height in centimeters (converted from feet/inches)
-      if (height < 121.92 || height > 243.84) {
-        // 4'0" to 8'0"
-        return 'Please enter a valid height (4\'0" - 8\'0")';
-      }
+    // Height is always stored in centimeters; validate the canonical bounds
+    // (single source of truth: AppDefaults) regardless of display unit so
+    // toggling units can't reject a legit value.
+    if (height < AppDefaults.minHeightCm || height > AppDefaults.maxHeightCm) {
+      return isMetric
+          ? 'Please enter a valid height (100-250 cm)'
+          : 'Please enter a valid height (3\'3" - 8\'2")';
     }
 
     return null;
@@ -118,17 +115,13 @@ class ValidationService {
       return 'Please enter your weight';
     }
 
-    if (isMetric) {
-      // Weight in kilograms
-      if (weight < 30 || weight > 300) {
-        return 'Please enter a valid weight (30-300 kg)';
-      }
-    } else {
-      // Weight in kilograms (converted from pounds)
-      if (weight < 13.6 || weight > 136.1) {
-        // 30-300 lbs
-        return 'Please enter a valid weight (30-300 lbs)';
-      }
+    // Weight is always stored in kilograms; validate the canonical bounds
+    // (single source of truth: AppDefaults) regardless of display unit so
+    // toggling units can't reject a legit value.
+    if (weight < AppDefaults.minWeightKg || weight > AppDefaults.maxWeightKg) {
+      return isMetric
+          ? 'Please enter a valid weight (20-300 kg)'
+          : 'Please enter a valid weight (44-661 lbs)';
     }
 
     return null;

@@ -141,17 +141,16 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 
 ## 🟡 Low Severity
 
-### [ ] L1 — Imperial validation bounds reject legit max kg/cm ✅ CONFIRMED
-- **File:** `lib/core/utils/unit_converter.dart:49,57`
-- **Bug:** `300 kg = 661.39 lbs` truncated to `661` (bound `<= 661`); `250 cm = 98.43 in` truncated to `98`. A user at the legitimate max fails validation after toggling units. `getMaxWeight`/`getMaxHeight` use the same truncated bounds.
-- **Fix:** Round bounds outward (ceil the max, floor the min) or validate in canonical units.
-- **`(2nd pass)` related location:** `lib/features/profile/domain/services/validation_service.dart:104-131` has its **own** hardcoded imperial bounds (≤136.1 kg / ≤243.84 cm) that are tighter than its metric bounds (≤300 kg / ≤250 cm) — a legit metric-max value is rejected after toggling to imperial. Root cause here is ValidationService's constants, *not* `AppDefaults` (which are consistent). Fix this file too.
+### [x] L1 — Imperial validation bounds reject legit max kg/cm ⚠️ CONFIRMED (cited file was dead) — FIXED
+- **File:** `lib/features/profile/domain/services/validation_service.dart:104-131` (the live path). *(The audit's original cite — `lib/core/utils/unit_converter.dart:49,57` — was **dead code**: zero imports anywhere, a full duplicate of `UnitConversionService`. Its `isValidWeight`/`getMaxWeight`/etc. were never called.)*
+- **Bug:** `validateHeight`/`validateWeight` (called from `onboarding_controller`) receive the value **always in canonical cm/kg** — `isMetric` only changes the displayed message. Yet the imperial branch used **tighter, unit-mismatched bounds**: height 121.92–243.84 cm vs metric 100–250 cm; weight 13.6–136.1 kg ("30–300 lbs") vs metric 30–300 kg. So a legit 250 cm / 150 kg value valid in metric was rejected after toggling to imperial.
+- **Fix applied:** Since the value is always canonical, both validators now check the **same canonical bounds regardless of `isMetric`**, sourced from `AppDefaults` (single source of truth: 100–250 cm, **20–300 kg**); only the error-message string switches units (imperial messages: `3'3" - 8'2"`, `44-661 lbs`). Removes the toggle inconsistency at the root. Deleted the dead `unit_converter.dart` entirely.
+- **Consolidation (cleanup pass):** The 20-vs-30 kg discrepancy was *dead-code vs live-code* — the live `ValidationService` enforced 30 kg while the unreachable `FormValidators`/`UnitConversionService` paths said 20 kg. Standardized on **20 kg** (loosening only ever accepts more, so no existing profile conflicts) and purged the duplication: deleted `FormValidators.validateWeight/validateHeight` (+ its duplicate kg/cm constants), `UnitConversionService.{isValidWeight,isValidHeight,getMin/Max Weight/Height,getWeightRange,getHeightRange,getWeightUnit,getHeightUnit,formatWeight,formatHeight}`, and the orphaned `AppDefaults` imperial-validation + display-precision constants. `ValidationService` is now the sole weight/height validator; `UnitConversionService` keeps only pure conversion primitives. `flutter analyze` clean; no codegen/schema change.
 
-### [ ] L2 — `5' 12"` imperial-height rounding ✅ (from hunt)
-- **File:** `lib/features/climbing_metrics/domain/entities/climbing_metrics_entity.dart:29-36`
-- **Bug:** `inches = ((heightFt - heightFtWhole) * 12).round()` can round to 12 (e.g. ~182 cm → 11.65" → 12), displaying `5' 12"` instead of `6' 0"`.
-- **Fix:** Carry over to feet when inches rounds to 12.
-- **`(2nd pass)` related location:** same `floor`(feet)/`round`(inches)-with-no-carry bug in `lib/core/services/unit_conversion_service.dart:32-34` (e.g. 181.6 cm → `5'12"`). Fix both.
+### [x] L2 — `5' 12"` imperial-height rounding ⚠️ CONFIRMED (cited locations were dead; real live bug found) — FIXED
+- **Live file:** `lib/features/profile/presentation/controllers/onboarding_controller.dart:46-51` (`getHeightWeightDisplay`, rendered in onboarding via `onboarding_step_one_widget.dart:210`). *(This is the actual user-visible carry-over bug — the audit didn't list it.)* Both originally-cited locations were **dead code**: `climbing_metrics_entity.dart`'s `heightImperialDisplay`/`heightInches`/`heightFtWhole`/`heightFt`/`weightLbs` getters had **zero consumers**, and `unit_conversion_service.cmToFeetAndInches` was reachable only via `formatHeight`/`getHeightRange`, which are themselves uncalled.
+- **Bug:** `floor`(feet) + `round`(inches) with no carry: `inches = ((height % 30.48) / 2.54).round()` can round to 12 (e.g. 182 cm → 11.65" → 12), displaying `5' 12"` instead of `6' 0"`.
+- **Fix applied:** Round **total inches first, then split** (carry-safe): `total = (height/2.54).round(); feet = total ~/ 12; inches = total % 12;`. Applied to the live `getHeightWeightDisplay` and to the shared `unit_conversion_service.cmToFeetAndInches` (single source of truth, kept correct). Deleted the dead, bug-carrying imperial getters from `climbing_metrics_entity.dart` (`weightLbs`/`heightFt`/`heightFtWhole`/`heightInches`/`heightImperialDisplay`). `flutter analyze` clean; no codegen/schema change.
 
 ### [ ] L3 — OTP backspace can delete two digits ✅ (from hunt)
 - **File:** `lib/features/auth/presentation/widgets/otp_field.dart:145-162`

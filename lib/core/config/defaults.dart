@@ -18,21 +18,7 @@ class AppDefaults {
   
   /// Maximum height in centimeters
   static const double maxHeightCm = 250.0;
-  
-  // Validation ranges (imperial equivalents)
-  
-  /// Minimum weight in pounds (equivalent to minWeightKg)
-  static const double minWeightLbs = 44.0;
-  
-  /// Maximum weight in pounds (equivalent to maxWeightKg)
-  static const double maxWeightLbs = 661.0;
-  
-  /// Minimum height in inches (equivalent to minHeightCm)
-  static const double minHeightInches = 39.0;
-  
-  /// Maximum height in inches (equivalent to maxHeightCm)
-  static const double maxHeightInches = 98.0;
-  
+
   // Unit conversion constants
   
   /// Kilograms to pounds conversion multiplier
@@ -57,18 +43,7 @@ class AppDefaults {
   
   /// Maximum age for user registration
   static const int maxAgeYears = 120;
-  
-  // Precision settings
-  
-  /// Weight decimal places for display
-  static const int weightDecimalPlaces = 1;
-  
-  /// Height decimal places for display (metric)
-  static const int heightDecimalPlaces = 0;
-  
-  /// Imperial height decimal places
-  static const int imperialHeightDecimalPlaces = 0;
-  
+
   // Shared preferences keys
   
   /// Key for storing unit system preference

@@ -22,20 +22,6 @@ class ClimbingMetricsEntity with _$ClimbingMetricsEntity {
 
   const ClimbingMetricsEntity._();
 
-  double get weightLbs => weightKg * 2.20462;
-
-  double get heightFt => heightCm / 30.48;
-
-  int get heightFtWhole => heightFt.floor();
-
-  double get heightInches => (heightFt - heightFtWhole) * 12;
-
-  String get heightImperialDisplay {
-    final ft = heightFtWhole;
-    final inches = heightInches.round();
-    return "$ft' $inches\"";
-  }
-
   /// Returns true if the user has bouldering grade information
   bool get hasBoulderingGrade =>
       boulderingScale != null &&
