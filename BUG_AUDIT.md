@@ -78,17 +78,17 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** `weight_kg ?? 70.0`, `height_cm ?? 170.0`. Null column silently substitutes placeholder body metrics that feed training calculations. This is the data-layer root of the stray-70 kg data that M13 fixed at the presentation layer.
 - **Fix applied:** `fromRow` now reads `weight_kg`/`height_cm` and throws a descriptive `Exception` when either is null (matching the existing `safeGet` throw style) instead of substituting 70/170. A genuine load failure is caught upstream by the repository and surfaced via M13's retry panel — never masked. (Still open, separate: `created_at`/`updated_at ?? DateTime.now()`; `user_profile_model.dart:84-89`.)
 
-### [ ] M4 — Unguarded OTA status parse crashes on short packet ✅ CONFIRMED
+### [x] M4 — Unguarded OTA status parse crashes on short packet ✅ CONFIRMED — FIXED
 - **File:** `lib/features/device/domain/services/ota_ble_service.dart:113-120` (+ `ota_status_entity.dart:60-63`)
 - **Bug:** Listener only checks `data.isNotEmpty`, then calls `OtaStatusEntity.fromBytes(data)` which throws `ArgumentError` if `length < 10`. The `.listen(...)` has no `onError` → unhandled async exception mid-OTA. (Same in `ota_ble_datasource.dart:41-48`.)
 - **Fix:** Length-guard before parsing, or add `onError` and skip malformed packets.
 
-### [ ] M5 — OTA fire-and-forget swallows transfer errors ✅ CONFIRMED (impact mislabeled)
+### [x] M5 — OTA fire-and-forget swallows transfer errors ✅ CONFIRMED (impact mislabeled) — FIXED
 - **File:** `lib/features/device/domain/services/ota_ble_service.dart:172-203`
 - **Bug:** `_continueOtaTransferAsync(...)` called **without `await`**; its outer `catch (e) {}` is **empty**. Transfer/timeout/write failures are silently swallowed and never reach `statusStream`. (Correction: there is no `isOtaInProgress` field — the real symptom is the UI never learns the transfer failed.)
 - **Fix:** Surface the error via `statusStream` / an error sink; don't swallow.
 
-### [ ] M6 — OTA pre-check error swallowed by catch ✅ CONFIRMED
+### [x] M6 — OTA pre-check error swallowed by catch ✅ CONFIRMED — FIXED
 - **File:** `lib/features/device/domain/services/ota_ble_service.dart:316-330` (`_waitForStatus`)
 - **Bug:** The early `getCurrentStatus()` throw on `currentStatus.isError` (323-327) is inside a `try` whose untyped `catch (e)` (328) swallows it. A pre-existing device error is ignored and the call blocks until timeout instead of failing fast.
 - **Fix:** Re-throw `OtaBleException` (or check error status outside the catch).
@@ -113,7 +113,7 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** `catch (e) { return []; }` swallows platform/BLE exceptions (Bluetooth off, permission revoked) and reports them as the legitimate "none connected" state. The repository (`device_repository_impl.dart:137-147`) wraps this in `Either<Failure, …>` — that error channel is bypassed, so callers can't distinguish error from empty. NO-FALLBACK violation.
 - **Fix:** Let the exception propagate to the repository's `Either` mapping instead of returning `[]`.
 
-### [ ] M11 — CRC32 mismatch mislabeled as format error ✅ CONFIRMED `(2nd pass)`
+### [x] M11 — CRC32 mismatch mislabeled as format error ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/datasources/ota_ble_datasource.dart:181-190`
 - **Bug:** The genuine `throw DeviceFailure('…checksum mismatch…', 'firmware_checksum_mismatch')` (lines 181-184) sits **inside** the `try`, and the bare `catch (e)` (line 186) re-throws everything as `DeviceFailure('Invalid CRC32 checksum format…', 'firmware_invalid_checksum')`. A real corrupted-firmware mismatch is masked as a metadata-format error; the `firmware_checksum_mismatch` code is unreachable.
 - **Fix:** Move the mismatch check outside the `try`, or scope the catch to `on FormatException` (the `int.parse` only) / `rethrow` when `e is DeviceFailure`.
@@ -176,7 +176,7 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** `catch (e) { /* silently fail */ }` discards all reconnect/discovery errors (return type `void`, no log/propagation). **Not** a silent-success bug, though: the sole caller (`ble_training_mode_service.dart:15-23`) re-checks `isConnected` and throws an explicit "No Forma device connected" — so behavior fails fast correctly. Only the underlying cause (e.g. service-discovery failure on a connected device) is lost.
 - **Fix:** Log/propagate the caught error so the real cause is observable.
 
-### [ ] L7 — OTA forwarding subscription leaks across re-inits ✅ CONFIRMED `(2nd pass)`
+### [x] L7 — OTA forwarding subscription leaks across re-inits ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/datasources/ota_ble_datasource.dart:41-48`
 - **Bug:** `_otaService!.statusStream.listen(...)` is not stored to a field (the class has none for it), so `dispose()` (`:143`) cancels nothing. Each `initializeOtaService` call disposes the old service/controller but leaves the prior forwarding subscription dangling — one leak per re-init. (Goes dormant since the source is disposed, but still a resource leak.)
 - **Fix:** Store the subscription and cancel it in `dispose()` / before re-listening.

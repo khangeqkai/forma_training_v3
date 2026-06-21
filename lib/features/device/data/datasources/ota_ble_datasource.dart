@@ -20,6 +20,7 @@ class OtaBleDataSourceImpl implements OtaBleDataSource {
   OtaBleService? _otaService;
   BluetoothDevice? _currentDevice;
   StreamController<OtaStatusEntity>? _statusController;
+  StreamSubscription<OtaStatusEntity>? _statusForwardingSub;
 
   @override
   Future<void> initializeOtaService(BluetoothDevice device) async {
@@ -35,18 +36,19 @@ class OtaBleDataSourceImpl implements OtaBleDataSource {
       await _otaService!.initialize();
       
       // Set up status stream forwarding
+      await _statusForwardingSub?.cancel();
       _statusController?.close();
       _statusController = StreamController<OtaStatusEntity>.broadcast();
-      
-      _otaService!.statusStream.listen(
+
+      _statusForwardingSub = _otaService!.statusStream.listen(
         (status) {
-          _statusController!.add(status);
+          _statusController?.add(status);
         },
         onError: (error) {
-          _statusController!.addError(error);
+          _statusController?.addError(error);
         },
       );
-      
+
     } on OtaBleException catch (e) {
       throw DeviceFailure(e.message, e.errorCode ?? 'ota_init_failed');
     } catch (e) {
@@ -141,8 +143,10 @@ class OtaBleDataSourceImpl implements OtaBleDataSource {
 
   @override
   void dispose() {
+    _statusForwardingSub?.cancel();
     _otaService?.dispose();
     _statusController?.close();
+    _statusForwardingSub = null;
     _otaService = null;
     _currentDevice = null;
     _statusController = null;
@@ -172,21 +176,21 @@ class OtaBleDataSourceImpl implements OtaBleDataSource {
 
     // Validate CRC32 if provided
     if (firmware.crc32Checksum != null) {
+      final int expectedCrc32;
       try {
-        // Import CRC32 service for validation
-        final calculatedCrc32 = _calculateCrc32(firmwareData);
-        final expectedCrc32 = int.parse(firmware.crc32Checksum!, radix: 16);
-        
-        if (calculatedCrc32 != expectedCrc32) {
-          throw const DeviceFailure(
-            'Firmware CRC32 checksum mismatch. File may be corrupted.',
-            'firmware_checksum_mismatch',
-          );
-        }
-      } catch (e) {
+        expectedCrc32 = int.parse(firmware.crc32Checksum!, radix: 16);
+      } on FormatException {
         throw const DeviceFailure(
           'Invalid CRC32 checksum format in firmware metadata.',
           'firmware_invalid_checksum',
+        );
+      }
+
+      final calculatedCrc32 = _calculateCrc32(firmwareData);
+      if (calculatedCrc32 != expectedCrc32) {
+        throw const DeviceFailure(
+          'Firmware CRC32 checksum mismatch. File may be corrupted.',
+          'firmware_checksum_mismatch',
         );
       }
     }

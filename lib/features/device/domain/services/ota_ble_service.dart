@@ -112,10 +112,19 @@ class OtaBleService {
     await _statusCharacteristic!.setNotifyValue(true);
     _statusSubscription = _statusCharacteristic!.lastValueStream.listen(
       (data) {
-        if (data.isNotEmpty) {
-          final status = OtaStatusEntity.fromBytes(data);
-          _statusController.add(status);
+        if (data.length < 10) return; // ignore malformed/short notifications
+        try {
+          _statusController.add(OtaStatusEntity.fromBytes(data));
+        } catch (e) {
+          if (!_statusController.isClosed) {
+            _statusController.addError(
+              OtaBleException('Failed to parse OTA status packet: $e'),
+            );
+          }
         }
+      },
+      onError: (error) {
+        if (!_statusController.isClosed) _statusController.addError(error);
       },
     );
   }
@@ -198,7 +207,11 @@ class OtaBleService {
         }
       });
     } catch (e) {
-      // Status monitoring will pick up any error states automatically
+      if (!_statusController.isClosed) {
+        _statusController.addError(
+          e is OtaBleException ? e : OtaBleException('OTA transfer failed: $e'),
+        );
+      }
     }
   }
 
@@ -325,8 +338,10 @@ class OtaBleService {
           'OTA error: ${currentStatus.statusCode.displayName} - ${currentStatus.statusCode.errorDescription}',
         );
       }
+    } on OtaBleException {
+      rethrow; // a real device error status must fail fast
     } catch (e) {
-      // If we can't read current status, continue waiting for notifications
+      // Couldn't read current status — fall through and wait for notifications.
     }
 
     final timer = Timer(timeout, () {
