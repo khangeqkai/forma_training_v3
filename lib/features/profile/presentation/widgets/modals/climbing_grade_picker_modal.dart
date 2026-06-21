@@ -39,23 +39,27 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
   void initState() {
     super.initState();
 
-    // Set default values
-    _selectedScale = widget.initialScale ?? widget.availableGrades.keys.first;
-    _selectedGrade =
-        widget.initialGrade ?? widget.availableGrades[_selectedScale]?.first;
+    // Set default values. Guard against empty data: callers should not open the
+    // modal with an empty map, but never throw here if they do — fall back to
+    // null selections (the build() handles a null scale/grade gracefully).
+    final scales = widget.availableGrades.keys.toList();
+    _selectedScale =
+        widget.initialScale ?? (scales.isNotEmpty ? scales.first : null);
+
+    final gradesForScale = _selectedScale == null
+        ? const <String>[]
+        : (widget.availableGrades[_selectedScale] ?? const <String>[]);
+    _selectedGrade = widget.initialGrade ??
+        (gradesForScale.isNotEmpty ? gradesForScale.first : null);
 
     // Calculate initial scroll positions
-    final scales = widget.availableGrades.keys.toList();
-    int scaleIndex = scales.indexOf(_selectedScale!);
+    int scaleIndex =
+        _selectedScale == null ? 0 : scales.indexOf(_selectedScale!);
     if (scaleIndex < 0) scaleIndex = 0;
 
-    int gradeIndex = 0;
-    if (_selectedScale != null &&
-        widget.availableGrades[_selectedScale!] != null) {
-      final grades = widget.availableGrades[_selectedScale!]!;
-      gradeIndex = grades.indexOf(_selectedGrade!);
-      if (gradeIndex < 0) gradeIndex = 0;
-    }
+    int gradeIndex =
+        _selectedGrade == null ? 0 : gradesForScale.indexOf(_selectedGrade!);
+    if (gradeIndex < 0) gradeIndex = 0;
 
     _scaleController = FixedExtentScrollController(initialItem: scaleIndex);
     _gradeController = FixedExtentScrollController(initialItem: gradeIndex);

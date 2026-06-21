@@ -451,10 +451,9 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    final state = ref.read(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
 
-    if (state.climbingGrades == null) {
+    if (ref.read(onboardingControllerProvider).climbingGrades == null) {
       await controller.loadClimbingGrades();
     }
 
@@ -462,6 +461,10 @@ class _OnboardingStepOneWidgetState
       _isModalOpen = false;
       return;
     }
+
+    // Re-read state AFTER the potential async load: the earlier snapshot is a
+    // stale immutable copy that would still report climbingGrades == null.
+    final state = ref.read(onboardingControllerProvider);
 
     const boulderingType = ClimbingType.bouldering();
     final availableGrades = state.climbingGrades?[boulderingType] ?? {};
@@ -524,10 +527,9 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    final state = ref.read(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
 
-    if (state.climbingGrades == null) {
+    if (ref.read(onboardingControllerProvider).climbingGrades == null) {
       await controller.loadClimbingGrades();
     }
 
@@ -535,6 +537,10 @@ class _OnboardingStepOneWidgetState
       _isModalOpen = false;
       return;
     }
+
+    // Re-read state AFTER the potential async load: the earlier snapshot is a
+    // stale immutable copy that would still report climbingGrades == null.
+    final state = ref.read(onboardingControllerProvider);
 
     const sportClimbingType = ClimbingType.sportClimbing();
     final availableGrades = state.climbingGrades?[sportClimbingType] ?? {};

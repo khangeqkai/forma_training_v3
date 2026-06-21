@@ -1,118 +1,57 @@
-import 'dart:convert';
-import 'package:flutter/services.dart';
-
-class FingerStrengthData {
-  final String grade;
-  final String scale;
-  final double oneHandedPercentage;
-  
-  const FingerStrengthData({
-    required this.grade,
-    required this.scale,
-    required this.oneHandedPercentage,
-  });
-}
+import 'climbing_finger_strength_data.dart';
 
 class FingerStrengthLookupService {
-  static Map<String, Map<String, double>>? _boulderingCache;
-  static Map<String, Map<String, double>>? _sportClimbingCache;
-  
-  /// Loads bouldering finger strength data from CSV
+  /// Returns bouldering finger-strength benchmarks keyed by scale, then grade.
+  /// Static reference data (see [kBoulderingFingerStrength]); async signature
+  /// retained for call-site compatibility.
   Future<Map<String, Map<String, double>>> loadBoulderingStrengthData() async {
-    if (_boulderingCache != null) return _boulderingCache!;
-    
-    try {
-      final csvData = await rootBundle.loadString('docs/bouldering_finger_strength_ratios.csv');
-      final lines = const LineSplitter().convert(csvData);
-      
-      final Map<String, Map<String, double>> strengthByScale = {
-        'V-scale': {},
-        'Fontainebleau (Font)': {},
-      };
-      
-      // Skip header
-      for (var i = 1; i < lines.length; i++) {
-        final values = lines[i].split(',');
-        if (values.length >= 8) {
-          final vGrade = values[1].trim();
-          final fontGrade = values[2].trim();
-          final realisticBenchmark = double.tryParse(values[6].trim()) ?? 0; // New realistic benchmark column
-          
-          strengthByScale['V-scale']![vGrade] = realisticBenchmark;
-          strengthByScale['Fontainebleau (Font)']![fontGrade] = realisticBenchmark;
-        }
-      }
-      
-      _boulderingCache = strengthByScale;
-      return strengthByScale;
-    } catch (e) {
-      // Error loading bouldering strength data: $e
-      return {};
-    }
+    return kBoulderingFingerStrength;
   }
-  
-  /// Loads sport climbing finger strength data from CSV
-  Future<Map<String, Map<String, double>>> loadSportClimbingStrengthData() async {
-    if (_sportClimbingCache != null) return _sportClimbingCache!;
-    
-    try {
-      final csvData = await rootBundle.loadString('docs/sport_climbing_finger_strength_ratios.csv');
-      final lines = const LineSplitter().convert(csvData);
-      
-      final Map<String, Map<String, double>> strengthByScale = {
-        'YDS (USA)': {},
-        'French (Sport)': {},
-        'Ewbank (AUS/NZ)': {},
-      };
-      
-      // Skip header
-      for (var i = 1; i < lines.length; i++) {
-        final values = lines[i].split(',');
-        if (values.length >= 9) {
-          final ydsGrade = values[1].trim();
-          final frenchGrade = values[2].trim();
-          final ewbankGrade = values[3].trim();
-          final realisticBenchmark = double.tryParse(values[7].trim()) ?? 0; // New realistic benchmark column
-          
-          strengthByScale['YDS (USA)']![ydsGrade] = realisticBenchmark;
-          strengthByScale['French (Sport)']![frenchGrade] = realisticBenchmark;
-          strengthByScale['Ewbank (AUS/NZ)']![ewbankGrade] = realisticBenchmark;
-        }
-      }
-      
-      _sportClimbingCache = strengthByScale;
-      return strengthByScale;
-    } catch (e) {
-      // Error loading sport climbing strength data: $e
-      return {};
-    }
+
+  /// Returns sport-climbing finger-strength benchmarks keyed by scale, then
+  /// grade. Static reference data (see [kSportClimbingFingerStrength]).
+  Future<Map<String, Map<String, double>>>
+      loadSportClimbingStrengthData() async {
+    return kSportClimbingFingerStrength;
   }
-  
-  /// Gets finger strength percentage for a specific bouldering grade
-  /// If "I don't know" is selected, returns the lowest grade strength (VB = 20%)
-  Future<double?> getBoulderingStrengthPercentage(String? scale, String? grade) async {
+
+  /// Lowest benchmark in a dataset (i.e. the easiest grade). Derived from the
+  /// data itself so it can never drift out of sync with the grade tables.
+  double _lowestBenchmark(Map<String, Map<String, double>> data) => data.values
+      .expand((grades) => grades.values)
+      .reduce((a, b) => a < b ? a : b);
+
+  /// Gets finger strength percentage for a specific bouldering grade.
+  /// If "I don't know" is selected, treat the user as the easiest grade and
+  /// return its benchmark (VB = 30%).
+  Future<double?> getBoulderingStrengthPercentage(
+      String? scale, String? grade) async {
     if (scale == null || grade == null) return null;
-    
-    // For "I don't know", use lowest bouldering grade strength (VB = 20%)
-    if (scale == "I don't know" || grade == "I don't know") {
-      return 20.0; // VB grade strength percentage
-    }
-    
+
     final data = await loadBoulderingStrengthData();
+
+    // For "I don't know", use the easiest bouldering grade strength (VB = 30%).
+    if (scale == "I don't know" || grade == "I don't know") {
+      return _lowestBenchmark(data);
+    }
+
     return data[scale]?[grade];
   }
-  
-  /// Gets finger strength percentage for a specific sport climbing grade
-  /// If "I don't know" is selected, returns the lowest grade strength (5.6 = 35%)
-  Future<double?> getSportClimbingStrengthPercentage(String? scale, String? grade) async {
+
+  /// Gets finger strength percentage for a specific sport climbing grade.
+  /// If "I don't know" is selected, treat the user as the easiest grade and
+  /// return its benchmark (5.6 = 33%).
+  Future<double?> getSportClimbingStrengthPercentage(
+      String? scale, String? grade) async {
     if (scale == null || grade == null) return null;
-    
-    // For "I don't know", use lowest sport climbing grade strength (5.6 = 35%)
-    if (scale == "I don't know" || grade == "I don't know") {
-      return 35.0; // 5.6 grade strength percentage
-    }
-    
+
     final data = await loadSportClimbingStrengthData();
+
+    // For "I don't know", use the easiest sport climbing grade strength (5.6 = 33%).
+    if (scale == "I don't know" || grade == "I don't know") {
+      return _lowestBenchmark(data);
+    }
+
     return data[scale]?[grade];
   }
 }
