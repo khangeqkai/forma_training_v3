@@ -103,15 +103,15 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** `profile.toJson()` emits `created_at`/`updated_at` (required model fields) and sends them on both INSERT and UPDATE, overwriting DB-managed values with client-computed (possibly skewed/local) timestamps that `ORDER BY` relies on.
 - **Fix:** Strip `created_at`/`updated_at` from the remote payload; let the DB own them.
 
-### [ ] M9 — Calibration status stream has no `onError` ✅ CONFIRMED `(2nd pass)`
+### [x] M9 — Calibration status stream has no `onError` ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/services/ble_calibration_service.dart:103-109`
 - **Bug:** `characteristic.lastValueStream.listen(...)` omits `onError`. The surrounding `try/catch` only guards synchronous setup (`setNotifyValue` + listener registration), not async stream errors delivered later. A BLE stream error (e.g. device disconnect mid-calibration) becomes an unhandled async exception in the zone. (Same shape as M4; sibling to the training-data stream in the Downgraded section.)
-- **Fix:** Add an `onError` handler that surfaces/logs the failure and tears down cleanly.
+- **Fix applied:** Threaded an optional `onError` callback through the subscription chain — `subscribeToCalibrationStatus` (service + `ble_testing_datasource.dart`) now accepts `{void Function(Object error)? onError}` and passes it to `.listen(onError:)`. Both call sites in `calibration_controller.dart` (initial subscribe + retry re-subscribe) pass a new `_onStatusStreamError` handler that stops the progress timer and sets `isConnected: false` + an error message, so a mid-calibration disconnect surfaces in the UI instead of crashing the zone. Also replaced the retry path's `// Silently handle error` catch with the same handler. `flutter analyze` clean; no codegen/schema change.
 
-### [ ] M10 — `getConnectedDevices` returns `[]` on error ✅ CONFIRMED `(2nd pass)`
+### [x] M10 — `getConnectedDevices` returns `[]` on error ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/datasources/ble_remote_datasource.dart:122-124`
 - **Bug:** `catch (e) { return []; }` swallows platform/BLE exceptions (Bluetooth off, permission revoked) and reports them as the legitimate "none connected" state. The repository (`device_repository_impl.dart:137-147`) wraps this in `Either<Failure, …>` — that error channel is bypassed, so callers can't distinguish error from empty. NO-FALLBACK violation.
-- **Fix:** Let the exception propagate to the repository's `Either` mapping instead of returning `[]`.
+- **Fix applied:** Removed the `try { … } catch (e) { return []; }` wrapper, keeping the body unchanged. BLE/platform exceptions now propagate to the repository's existing `try/catch → Left(DeviceFailure('Failed to get connected devices…', 'get_connected_error'))` (`device_repository_impl.dart:142-145`), so "lookup failed" is distinguishable from "no devices connected." No caller change. `flutter analyze` clean.
 
 ### [x] M11 — CRC32 mismatch mislabeled as format error ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/datasources/ota_ble_datasource.dart:181-190`
@@ -171,10 +171,10 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Sub-claim (c) is a FALSE POSITIVE:** both the modal (`:185`) and the widget (`:215`) embed the scale *name* in the scroll-controller key, so two equal-count scales do **not** collide. No display/save desync from that key.
 - **Fix:** Guard the empty map (`:43`) and empty grade list (`:45`,`:56`) in the modal's `initState`.
 
-### [ ] L6 — `reconnectToFormaDevice` swallows error detail ⚠️ DOWNGRADED `(2nd pass)`
+### [x] L6 — `reconnectToFormaDevice` swallows error detail ⚠️ DOWNGRADED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/services/ble_connection_service.dart:138-140`
 - **Bug:** `catch (e) { /* silently fail */ }` discards all reconnect/discovery errors (return type `void`, no log/propagation). **Not** a silent-success bug, though: the sole caller (`ble_training_mode_service.dart:15-23`) re-checks `isConnected` and throws an explicit "No Forma device connected" — so behavior fails fast correctly. Only the underlying cause (e.g. service-discovery failure on a connected device) is lost.
-- **Fix:** Log/propagate the caught error so the real cause is observable.
+- **Fix applied:** Replaced the empty catch with `throw Exception('Failed to reconnect to Forma device: …')`. The "no Forma device found" path is unaffected (it never threw — the loop just returns, and the caller still hits its explicit "No Forma device connected" guard), while a `_discoverAllCharacteristics()` failure on a *found* device now propagates its real cause instead of leaving the device "connected" with no characteristics and surfacing later as a misleading "characteristic not found." `flutter analyze` clean.
 
 ### [x] L7 — OTA forwarding subscription leaks across re-inits ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/datasources/ota_ble_datasource.dart:41-48`

@@ -136,7 +136,10 @@ class BleConnectionService {
         }
       }
     } catch (e) {
-      // Silently fail
+      // Don't swallow: a service-discovery failure on a found device would
+      // otherwise leave it "connected" with no characteristics, masking the
+      // real cause as a later "characteristic not found". Propagate it.
+      throw Exception('Failed to reconnect to Forma device: ${e.toString()}');
     }
   }
 

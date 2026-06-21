@@ -40,8 +40,10 @@ class CalibrationController extends _$CalibrationController {
       }
 
       // Subscribe to status notifications
-      _statusSubscription =
-          await _dataSource!.subscribeToCalibrationStatus(_onStatusChanged);
+      _statusSubscription = await _dataSource!.subscribeToCalibrationStatus(
+        _onStatusChanged,
+        onError: _onStatusStreamError,
+      );
 
       state = state.copyWith(
         isConnected: true,
@@ -170,18 +172,20 @@ class CalibrationController extends _$CalibrationController {
     // The device will immediately send its current status, but we ignore it during retry
     if (_dataSource != null) {
       try {
-        _statusSubscription =
-            await _dataSource!.subscribeToCalibrationStatus((newStatus) {
-          // Ignore status updates that would revert us back to completed state during retry
-          if (state.phase == CalibrationPhase.none &&
-              state.status == CalibrationStatus.idle &&
-              newStatus == CalibrationStatus.calibrationComplete) {
-            return;
-          }
-          _onStatusChanged(newStatus);
-        });
+        _statusSubscription = await _dataSource!.subscribeToCalibrationStatus(
+          (newStatus) {
+            // Ignore status updates that would revert us back to completed state during retry
+            if (state.phase == CalibrationPhase.none &&
+                state.status == CalibrationStatus.idle &&
+                newStatus == CalibrationStatus.calibrationComplete) {
+              return;
+            }
+            _onStatusChanged(newStatus);
+          },
+          onError: _onStatusStreamError,
+        );
       } catch (e) {
-        // Silently handle error
+        _onStatusStreamError(e);
       }
     }
   }
@@ -215,6 +219,18 @@ class CalibrationController extends _$CalibrationController {
   }
 
   /// Handle status updates from device notifications
+  /// Handle async errors from the calibration status BLE stream (e.g. the
+  /// device disconnecting mid-calibration). Surfaces the failure instead of
+  /// letting it become an unhandled async exception.
+  void _onStatusStreamError(Object error) {
+    _stopProgressTimer();
+    state = state.copyWith(
+      isConnected: false,
+      errorMessage: 'Calibration connection lost: ${error.toString()}',
+      lastUpdated: DateTime.now(),
+    );
+  }
+
   void _onStatusChanged(CalibrationStatus newStatus) {
     final now = DateTime.now();
 

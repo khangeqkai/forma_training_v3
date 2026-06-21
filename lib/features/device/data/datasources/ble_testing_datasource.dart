@@ -106,8 +106,10 @@ class BleTestingDataSource {
 
   /// Subscribe to calibration status notifications
   Future<StreamSubscription<List<int>>> subscribeToCalibrationStatus(
-      Function(CalibrationStatus) onStatusChanged) async {
-    return _calibrationService.subscribeToCalibrationStatus(onStatusChanged);
+      Function(CalibrationStatus) onStatusChanged,
+      {void Function(Object error)? onError}) async {
+    return _calibrationService.subscribeToCalibrationStatus(onStatusChanged,
+        onError: onError);
   }
 
   /// Read calibration data (16-byte packet)

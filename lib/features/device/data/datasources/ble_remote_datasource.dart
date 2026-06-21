@@ -92,36 +92,35 @@ class BleRemoteDataSourceImpl implements BleRemoteDataSource {
 
   @override
   Future<List<BleDeviceModel>> getConnectedDevices() async {
-    try {
-      final connectedDevices = FlutterBluePlus.connectedDevices;
-      final deviceModels = <BleDeviceModel>[];
+    // No fallback: a BLE/platform error (Bluetooth off, permission revoked)
+    // must propagate to the repository's Either mapping so callers can tell
+    // "lookup failed" apart from "no devices connected".
+    final connectedDevices = FlutterBluePlus.connectedDevices;
+    final deviceModels = <BleDeviceModel>[];
 
-      for (final device in connectedDevices) {
-        final deviceName = device.platformName.isNotEmpty
-            ? device.platformName
-            : 'Unknown Device';
+    for (final device in connectedDevices) {
+      final deviceName = device.platformName.isNotEmpty
+          ? device.platformName
+          : 'Unknown Device';
 
-        // Only return Forma devices
-        if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
-          final deviceId = device.remoteId.toString();
+      // Only return Forma devices
+      if (deviceName.startsWith(BleConstants.formaDevicePrefix)) {
+        final deviceId = device.remoteId.toString();
 
-          deviceModels.add(BleDeviceModel(
-            id: deviceId,
-            name: deviceName,
-            platformName: device.platformName,
-            rssi: 0, // RSSI not available for connected devices
-            isConnectable: true,
-            isConnected: true,
-            serviceUuids: [],
-            lastSeen: DateTime.now(),
-          ));
-        }
+        deviceModels.add(BleDeviceModel(
+          id: deviceId,
+          name: deviceName,
+          platformName: device.platformName,
+          rssi: 0, // RSSI not available for connected devices
+          isConnectable: true,
+          isConnected: true,
+          serviceUuids: [],
+          lastSeen: DateTime.now(),
+        ));
       }
-
-      return deviceModels;
-    } catch (e) {
-      return [];
     }
+
+    return deviceModels;
   }
 
   @override

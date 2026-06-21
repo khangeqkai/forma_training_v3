@@ -79,7 +79,8 @@ class BleCalibrationService {
 
   /// Subscribe to calibration status notifications
   Future<StreamSubscription<List<int>>> subscribeToCalibrationStatus(
-      Function(CalibrationStatus) onStatusChanged) async {
+      Function(CalibrationStatus) onStatusChanged,
+      {void Function(Object error)? onError}) async {
     if (!_connectionService.isConnected) {
       throw Exception('Device not connected for calibration status');
     }
@@ -100,13 +101,16 @@ class BleCalibrationService {
       await characteristic.setNotifyValue(true);
 
       // Listen for status updates
-      final subscription = characteristic.lastValueStream.listen((data) {
-        if (data.isNotEmpty) {
-          final statusCode = data[0];
-          final status = CalibrationStatus.fromCode(statusCode);
-          onStatusChanged(status);
-        }
-      });
+      final subscription = characteristic.lastValueStream.listen(
+        (data) {
+          if (data.isNotEmpty) {
+            final statusCode = data[0];
+            final status = CalibrationStatus.fromCode(statusCode);
+            onStatusChanged(status);
+          }
+        },
+        onError: (error) => onError?.call(error),
+      );
 
       return subscription;
     } catch (e) {
