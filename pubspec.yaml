@@ -72,12 +72,6 @@ flutter:
   fonts:
     - family: Montserrat
       fonts:
-        - asset: assets/Montserrat/static/Montserrat-Thin.ttf
-          weight: 100
-        - asset: assets/Montserrat/static/Montserrat-ExtraLight.ttf
-          weight: 200
-        - asset: assets/Montserrat/static/Montserrat-Light.ttf
-          weight: 300
         - asset: assets/Montserrat/static/Montserrat-Regular.ttf
           weight: 400
         - asset: assets/Montserrat/static/Montserrat-Medium.ttf
@@ -88,8 +82,6 @@ flutter:
           weight: 700
         - asset: assets/Montserrat/static/Montserrat-ExtraBold.ttf
           weight: 800
-        - asset: assets/Montserrat/static/Montserrat-Black.ttf
-          weight: 900
 
 flutter_launcher_icons:
   android: true

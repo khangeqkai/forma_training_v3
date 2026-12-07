@@ -71,6 +71,8 @@ npx wrangler deploy
 
 - **Never** deploy a plain `flutter build web --release`: it brings back the caching service worker that pins phones to old builds.
 - **Keyboard**: phone browsers shrink the page and report no keyboard inset. Ask `KeyboardVisibilityScope.isVisible(context)`; never read `MediaQuery.viewInsets` directly, and never switch layouts on orientation.
+- **Backgrounding**: decide whether the app left the foreground with `isAppBackgrounded(state)` (`lib/core/utils/app_background.dart`); in a browser `inactive` only means the window lost focus.
+- **Leave warning**: pages holding an unsaved training session mix in `BrowserLeaveGuard` so reload/tab close asks first.
 - **Browser-only behaviour** stays behind `kIsWeb` or in `web/` so the Android/iOS apps are unaffected.
 
 ## Knowledge Graph (graphify)

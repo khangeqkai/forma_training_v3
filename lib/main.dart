@@ -15,6 +15,7 @@ import 'package:forma_training/core/theme/theme_provider.dart';
 import 'package:forma_training/features/train/domain/services/training_sound_service.dart';
 import 'package:forma_training/core/widgets/keyboard_visibility_scope.dart';
 import 'package:forma_training/core/widgets/web_phone_frame.dart';
+import 'package:forma_training/core/platform/browser_page.dart';
 
 import './powersync.dart';
 
@@ -57,6 +58,10 @@ Future<void> _runApp() async {
 
   await openDatabase();
 
+  if (kIsWeb) {
+    _requestPersistentBrowserStorage();
+  }
+
   // Initialize network monitoring
   await NetworkService().initialize();
 
@@ -64,6 +69,24 @@ Future<void> _runApp() async {
   TrainingSoundService().unlockOnFirstUserGesture();
   runApp(
     const ProviderScope(child: MyApp()),
+  );
+}
+
+/// Web only: ask the browser not to evict the local database, which can hold
+/// sessions recorded offline and not yet synced. Not awaited: some browsers
+/// answer through a permission prompt, and startup must not wait on it.
+void _requestPersistentBrowserStorage() {
+  final log = Logger('browser-storage');
+  BrowserPage.requestPersistentStorage().then(
+    (granted) {
+      if (!granted) {
+        log.warning('Browser declined persistent storage; '
+            'unsynced local data can be evicted under storage pressure');
+      }
+    },
+    onError: (Object error) {
+      log.warning('Could not request persistent storage', error);
+    },
   );
 }
 

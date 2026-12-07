@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/services/temporal_blob_storage_service.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
+import '../../../../core/utils/app_background.dart';
+import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
@@ -47,7 +49,7 @@ class StructuredTrainingSessionPage extends ConsumerStatefulWidget {
 
 class _StructuredTrainingSessionPageState
     extends ConsumerState<StructuredTrainingSessionPage>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin, WidgetsBindingObserver, BrowserLeaveGuard {
   final StructuredTrainingTargetService _targetService =
       StructuredTrainingTargetService();
   final TrainingAnimationService _animationService =
@@ -1378,7 +1380,7 @@ class _StructuredTrainingSessionPageState
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
 
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    if (isAppBackgrounded(state)) {
       // App going to background - pause training
       _handleAppGoingToBackground();
     } else if (state == AppLifecycleState.resumed) {

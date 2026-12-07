@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/widgets/metrics_load_error_panel.dart';
 import '../../../../core/services/snackbar_service.dart';
@@ -37,7 +38,7 @@ class TrainingSessionSavePage extends ConsumerStatefulWidget {
 }
 
 class _TrainingSessionSavePageState
-    extends ConsumerState<TrainingSessionSavePage> {
+    extends ConsumerState<TrainingSessionSavePage> with BrowserLeaveGuard {
   SessionRating? _selectedRating;
   TrainingDeviceEntity? _selectedDevice;
   late TextEditingController _notesController;

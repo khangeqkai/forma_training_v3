@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
+import '../../../../core/utils/app_background.dart';
+import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
@@ -39,11 +41,13 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
       _TrainingSessionPageState();
 }
 
-class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with WidgetsBindingObserver {
+class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
+    with WidgetsBindingObserver, BrowserLeaveGuard {
   bool _trainingStarted = false;
   bool _hasReachedThreshold = false; // For both max_pull and playground
   bool _isInitializing = true; // Prevent display flicker during initialization
   bool _hasCheckedForUnsavedSession = false; // Prevent multiple checks
+  bool _isBackgrounded = false; // Set between going to background and resuming
 
   @override
   void initState() {
@@ -99,11 +103,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> with 
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    if (isAppBackgrounded(state)) {
       // App going to background - handle based on training type
+      _isBackgrounded = true;
       _handleAppGoingToBackground();
-    } else if (state == AppLifecycleState.resumed) {
-      // App returning from background - handle based on training type and pause state
+    } else if (state == AppLifecycleState.resumed && _isBackgrounded) {
+      // App returning from background - handle based on training type and pause state.
+      // A browser also reports `resumed` when the window merely regains
+      // focus; that is not a return from the background.
+      _isBackgrounded = false;
       _handleAppReturningFromBackground();
     }
   }

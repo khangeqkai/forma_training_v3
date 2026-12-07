@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
@@ -33,7 +34,7 @@ class MaxPullSessionSavePage extends ConsumerStatefulWidget {
 }
 
 class _MaxPullSessionSavePageState
-    extends ConsumerState<MaxPullSessionSavePage> {
+    extends ConsumerState<MaxPullSessionSavePage> with BrowserLeaveGuard {
   SessionRating? _selectedRating;
   TrainingDeviceEntity? _selectedDevice;
   late TextEditingController _notesController;
