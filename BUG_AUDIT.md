@@ -45,12 +45,13 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** Session INSERT, N breakdown INSERTs in a loop, and the `training_breakdown_local` DELETE were separate `db.execute` calls — **no `db.writeTransaction`**. A mid-loop failure left an orphaned session row with incomplete breakdowns, and the temp-table cleanup never ran; PowerSync then synced the inconsistent state.
 - **Fix applied:** Wrapped all three steps in a single `db.writeTransaction((tx) async {...})` using `tx.execute`, mirroring the existing delete path (`training_session_delete_provider.dart:17-29`). Now all-or-nothing: a failure rolls back the session, breakdowns, and the temp DELETE together. Success-confirmation `debugPrint`s moved after the transaction commits. No SQL/param/signature change; error still propagates as `Left(DatabaseFailure)`. Max-pull save (single INSERT) and `discardSession` (single DELETE) are already atomic — unchanged.
 
-### [ ] H6 — Cross-user reads not scoped to user ✅ CONFIRMED (exploitability depends on RLS)
+### [x] H6 — Cross-user reads not scoped to user ✅ CONFIRMED (exploitability depends on RLS) — FIXED
 - **Files:**
   - `lib/features/train/data/datasources/max_pull_session_remote_datasource.dart:61-65` (`getMaxPullSession`)
   - `lib/features/training_devices/data/datasources/training_device_remote_datasource.dart:89-93` (`getTrainingDevice`)
 - **Bug:** Both filter only `.eq('id', ...)` with no `.eq('user_id', ...)`, unlike all sibling queries which ARE scoped. (Note: `deleteMaxPullSession` / `updateMaxPullSession` share the same gap.) Relies entirely on Supabase RLS.
 - **Fix:** Add `.eq('user_id', userId)` for defense-in-depth.
+- **Fix applied:** `getMaxPullSession`, `updateMaxPullSession`, `deleteMaxPullSession`, `getTrainingDevice` and `deleteTrainingDevice` now also filter on the signed-in user's id, read from `auth.currentUser` inside each datasource (`_requireUserId()`, which throws `AuthFailure` when signed out, before the generic catch). No signature change.
 
 ### [x] H7 — BLE scan listener leaks on every restart ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/services/ble_scanner.dart:32`

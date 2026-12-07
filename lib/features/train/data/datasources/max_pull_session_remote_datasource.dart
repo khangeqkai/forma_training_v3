@@ -31,6 +31,19 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
 
   MaxPullSessionRemoteDataSourceImpl(this._supabaseClient);
 
+  /// Id of the signed-in user. Single-row queries filter on it as well as on
+  /// the row id, so they never rely on row-level security alone.
+  String _requireUserId() {
+    final user = _supabaseClient.auth.currentUser;
+    if (user == null) {
+      throw const AuthFailure(
+        'Sign in to access max pull sessions.',
+        'max_pull_session_not_signed_in',
+      );
+    }
+    return user.id;
+  }
+
   @override
   Future<MaxPullSessionModel> createMaxPullSession(MaxPullSessionModel session) async {
     try {
@@ -57,11 +70,13 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
 
   @override
   Future<MaxPullSessionModel> getMaxPullSession(String sessionId) async {
+    final userId = _requireUserId();
     try {
       final response = await _supabaseClient
           .from('maxpull_sessions')
           .select()
           .eq('id', sessionId)
+          .eq('user_id', userId)
           .single();
 
       return MaxPullSessionModel.fromJson(response);
@@ -176,11 +191,13 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
 
   @override
   Future<MaxPullSessionModel> updateMaxPullSession(MaxPullSessionModel session) async {
+    final userId = _requireUserId();
     try {
       final response = await _supabaseClient
           .from('maxpull_sessions')
           .update(session.toJson())
           .eq('id', session.id)
+          .eq('user_id', userId)
           .select()
           .single();
 
@@ -197,11 +214,13 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
 
   @override
   Future<void> deleteMaxPullSession(String sessionId) async {
+    final userId = _requireUserId();
     try {
       await _supabaseClient
           .from('maxpull_sessions')
           .delete()
-          .eq('id', sessionId);
+          .eq('id', sessionId)
+          .eq('user_id', userId);
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
     } catch (e) {

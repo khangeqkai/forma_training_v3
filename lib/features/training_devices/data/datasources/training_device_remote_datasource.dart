@@ -15,6 +15,19 @@ class TrainingDeviceRemoteDataSourceImpl implements TrainingDeviceRemoteDataSour
 
   TrainingDeviceRemoteDataSourceImpl({required this.supabaseClient});
 
+  /// Id of the signed-in user. Single-row queries filter on it as well as on
+  /// the row id, so they never rely on row-level security alone.
+  String _requireUserId() {
+    final user = supabaseClient.auth.currentUser;
+    if (user == null) {
+      throw const AuthFailure(
+        'Sign in to access training devices.',
+        'training_device_not_signed_in',
+      );
+    }
+    return user.id;
+  }
+
   @override
   Future<TrainingDeviceModel> createTrainingDevice(TrainingDeviceModel device) async {
     try {
@@ -65,11 +78,13 @@ class TrainingDeviceRemoteDataSourceImpl implements TrainingDeviceRemoteDataSour
 
   @override
   Future<void> deleteTrainingDevice(String deviceId) async {
+    final userId = _requireUserId();
     try {
       await supabaseClient
           .from(trainingDevicesTable)
           .delete()
-          .eq('id', deviceId);
+          .eq('id', deviceId)
+          .eq('user_id', userId);
     } on PostgrestException catch (e) {
       throw DatabaseFailure(
         'Failed to delete training device: ${e.message}',
@@ -85,11 +100,13 @@ class TrainingDeviceRemoteDataSourceImpl implements TrainingDeviceRemoteDataSour
 
   @override
   Future<TrainingDeviceModel?> getTrainingDevice(String deviceId) async {
+    final userId = _requireUserId();
     try {
       final response = await supabaseClient
           .from(trainingDevicesTable)
           .select()
           .eq('id', deviceId)
+          .eq('user_id', userId)
           .maybeSingle();
 
       return response != null ? TrainingDeviceModel.fromJson(response) : null;

@@ -24,6 +24,12 @@ Future<void> main() async {
 }
 
 Future<void> _runApp() async {
+  // A browser's console is open to anyone at the keyboard, and debugPrint
+  // still prints in release builds; keep session and profile ids out of it.
+  if (kIsWeb && kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
+
   Logger.root.level = Level.INFO;
   Logger.root.onRecord.listen((record) {
     if (kDebugMode) {
