@@ -1,0 +1,13 @@
+{
+  // Cloudflare Workers static-assets deploy of the Flutter web build.
+  // Build first:  tool/build_web.sh
+  // Deploy:       npx wrangler deploy
+  "name": "forma-app",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "95636769.online", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./build/web"
+  }
+}

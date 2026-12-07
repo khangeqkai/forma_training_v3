@@ -1,3 +1,4 @@
+import 'keyboard_visibility_scope.dart';
 import 'package:flutter/material.dart';
 import '../theme/spacing.dart';
 import '../theme/border_radius.dart';
@@ -196,7 +197,7 @@ class UnifiedBottomBar extends StatelessWidget {
     final isSmallScreen = screenWidth < 360;
 
     // Keyboard visibility check
-    final keyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+    final keyboardVisible = KeyboardVisibilityScope.isVisible(context);
     if (hideOnKeyboard && keyboardVisible) {
       return const SizedBox.shrink();
     }

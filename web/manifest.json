@@ -1,11 +1,11 @@
 {
-    "name": "supabase_todolist",
-    "short_name": "supabase_todolist",
+    "name": "Forma Training",
+    "short_name": "Forma",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#282B32",
+    "theme_color": "#282B32",
+    "description": "Climbing strength training with your Forma device.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

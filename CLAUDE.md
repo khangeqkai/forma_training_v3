@@ -59,6 +59,20 @@ git add .claude/settings.local.json
 git commit -m "config: update Claude Code tool permissions"
 ```
 
+## Web Build (browser version)
+
+The app also runs in the browser (Cloudflare Workers static assets, see `wrangler.jsonc`). iPhone users open it in the Bluefy browser for Web Bluetooth.
+
+```bash
+# Build (no caching service worker), then deploy
+tool/build_web.sh
+npx wrangler deploy
+```
+
+- **Never** deploy a plain `flutter build web --release`: it brings back the caching service worker that pins phones to old builds.
+- **Keyboard**: phone browsers shrink the page and report no keyboard inset. Ask `KeyboardVisibilityScope.isVisible(context)`; never read `MediaQuery.viewInsets` directly, and never switch layouts on orientation.
+- **Browser-only behaviour** stays behind `kIsWeb` or in `web/` so the Android/iOS apps are unaffected.
+
 ## Knowledge Graph (graphify)
 
 A graphify knowledge graph of the codebase lives in `graphify-out/`. **Consult it before answering architecture/"how does X connect" questions, and refresh it after structural code changes.**

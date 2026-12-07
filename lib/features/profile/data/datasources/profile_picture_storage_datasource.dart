@@ -24,7 +24,9 @@ class ProfilePictureStorageDataSource {
       
       // Use a fixed filename per user without extension to automatically overwrite old images
       // This prevents orphaned files when user changes image format (jpg -> png)
-      final extension = path.extension(imageFile.path);
+      // XFile.name, not .path: in a browser the path is a blob: URL with no
+      // file extension, while name is the picked file's real name everywhere.
+      final extension = path.extension(imageFile.name);
       final fileName = '${userId}_profile';  // Fixed name per user, no extension
       final filePath = 'profile_pictures/$fileName';
 
@@ -138,7 +140,7 @@ class ProfilePictureStorageDataSource {
 
   /// Validate image file
   static bool isValidImageFile(XFile file) {
-    final extension = path.extension(file.path).toLowerCase();
+    final extension = path.extension(file.name).toLowerCase();
     return ['.jpg', '.jpeg', '.png', '.gif', '.webp'].contains(extension);
   }
 }

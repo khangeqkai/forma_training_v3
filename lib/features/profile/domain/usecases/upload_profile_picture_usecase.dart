@@ -42,7 +42,9 @@ class UploadProfilePictureUsecase {
 
   bool _isValidImageFile(XFile file) {
     final validExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
-    final fileName = file.path.toLowerCase();
+    // XFile.name, not .path: in a browser the path is a blob: URL with no
+    // file extension.
+    final fileName = file.name.toLowerCase();
     return validExtensions.any((ext) => fileName.endsWith(ext));
   }
 }

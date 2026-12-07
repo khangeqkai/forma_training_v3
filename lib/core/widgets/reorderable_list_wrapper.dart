@@ -89,6 +89,11 @@ class ReorderableListWrapper<T> extends StatelessWidget {
       header: header,
       itemCount: items.length,
       onReorder: onReorder,
+      // Flutter's default differs by platform: long-press-to-drag on mobile,
+      // but on desktop (including desktop browsers) it overlays its own drag
+      // handle icon on every item, which duplicates and misaligns with the
+      // handles the cards already draw. Use long-press-to-drag everywhere.
+      buildDefaultDragHandles: false,
       proxyDecorator: (child, index, animation) {
         return _buildDragFeedback(context, child, index, animation);
       },
@@ -96,16 +101,16 @@ class ReorderableListWrapper<T> extends StatelessWidget {
         final item = items[index];
         final widget = itemBuilder(context, item, index);
 
-        // Apply padding if provided
-        if (itemPadding != null) {
-          return Padding(
-            key: widget.key,
-            padding: itemPadding!(context, index),
-            child: widget,
-          );
-        }
-
-        return widget;
+        return ReorderableDelayedDragStartListener(
+          key: widget.key,
+          index: index,
+          child: itemPadding != null
+              ? Padding(
+                  padding: itemPadding!(context, index),
+                  child: widget,
+                )
+              : widget,
+        );
       },
     );
   }

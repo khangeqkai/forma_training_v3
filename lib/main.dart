@@ -12,6 +12,9 @@ import 'package:forma_training/features/auth/domain/usecases/get_current_user_us
 import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
 import 'package:forma_training/features/profile/presentation/widgets/onboarding_wrapper.dart';
 import 'package:forma_training/core/theme/theme_provider.dart';
+import 'package:forma_training/features/train/domain/services/training_sound_service.dart';
+import 'package:forma_training/core/widgets/keyboard_visibility_scope.dart';
+import 'package:forma_training/core/widgets/web_phone_frame.dart';
 
 import './powersync.dart';
 
@@ -56,6 +59,9 @@ Future<void> _runApp() async {
 
   // Initialize network monitoring
   await NetworkService().initialize();
+
+  // Browsers only allow audio that starts from a user's tap (no-op on native)
+  TrainingSoundService().unlockOnFirstUserGesture();
   runApp(
     const ProviderScope(child: MyApp()),
   );
@@ -175,6 +181,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: currentDarkTheme,
       themeMode: ThemeMode.dark,
+      builder: (context, child) => WebPhoneFrame(
+        child: KeyboardVisibilityScope(child: child!),
+      ),
       home: isAuthenticated ? const OnboardingWrapper() : const AuthPage(),
     );
   }
