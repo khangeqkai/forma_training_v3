@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/component_heights.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/durations.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
-import 'otp_field.dart';
+import 'otp_digit_box.dart';
 
 class OtpInputWidget extends ConsumerStatefulWidget {
   const OtpInputWidget({super.key});
@@ -16,10 +20,14 @@ class OtpInputWidget extends ConsumerStatefulWidget {
 }
 
 class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
-  final List<TextEditingController> _controllers =
-      List.generate(6, (index) => TextEditingController());
-  final List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
-  final List<String> _previousValues = List.generate(6, (index) => '');
+  /// Font size of the invisible code input. iOS browsers zoom the page when
+  /// a focused input's text is smaller than 16px.
+  static const double _inputFontSize = 16;
+
+  // One input holds the whole code; the six boxes only display its digits.
+  final TextEditingController _codeController = TextEditingController();
+  final FocusNode _codeFocusNode = FocusNode();
+  String _previousCode = '';
 
   Timer? _autoVerifyTimer;
   bool _isVerifying = false;
@@ -32,18 +40,23 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     // Don't auto-focus - let user tap to show keyboard
     // This provides better UX especially on iOS where keyboard
     // management is more restrictive
+    _codeFocusNode.addListener(_handleFocusChanged);
+  }
+
+  void _handleFocusChanged() {
+    // Rebuild to move the active-box highlight and show/hide the hint
+    if (mounted && !_isDisposed) {
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
     _isDisposed = true;
     _autoVerifyTimer?.cancel();
-    for (var controller in _controllers) {
-      controller.dispose();
-    }
-    for (var focusNode in _focusNodes) {
-      focusNode.dispose();
-    }
+    _codeFocusNode.removeListener(_handleFocusChanged);
+    _codeController.dispose();
+    _codeFocusNode.dispose();
     super.dispose();
   }
 
@@ -177,57 +190,90 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   }
 
   Widget _buildOtpFields() {
+    final authState = ref.watch(authControllerProvider);
+    final code = _codeController.text;
+    final activeIndex = _codeFocusNode.hasFocus
+        ? math.min(code.length, OtpProcessingService.otpLength - 1)
+        : null;
+    const boxHeight = AppComponentHeights.inputFieldLarge;
+
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(6, (index) => _buildOtpField(index)),
+        child: SizedBox(
+          height: boxHeight,
+          child: Stack(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(
+                  OtpProcessingService.otpLength,
+                  (index) => OtpDigitBox(
+                    digit: index < code.length ? code[index] : '',
+                    isActive: index == activeIndex,
+                    isLoading: authState.isLoading,
+                  ),
+                ),
+              ),
+              // The real input: invisible, covering every box, so a tap
+              // anywhere on the row focuses it directly.
+              Positioned.fill(
+                child: TextField(
+                  controller: _codeController,
+                  focusNode: _codeFocusNode,
+                  enabled: !authState.isLoading,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  maxLength: OtpProcessingService.otpLength,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  showCursor: false,
+                  enableInteractiveSelection: false,
+                  // Line height equal to the box height makes the field's
+                  // tap area as tall as the boxes.
+                  style: const TextStyle(
+                    color: Colors.transparent,
+                    fontSize: _inputFontSize,
+                    height: boxHeight / _inputFontSize,
+                  ),
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
+                    isCollapsed: true,
+                    counterText: '',
+                    semanticCounterText: AppStrings.otpFieldAccessibility,
+                  ),
+                  onTap: _moveCaretToEnd,
+                  onChanged: _handleCodeChanged,
+                  onEditingComplete: _handleEditingComplete,
+                  onTapOutside: (_) => _codeFocusNode.unfocus(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildOtpField(int index) {
-    return OtpField(
-      controller: _controllers[index],
-      focusNode: _focusNodes[index],
-      index: index,
-      onChanged: _handleOtpInput,
-      onBackspace: _handleBackspace,
-      onTap: () => _handleFieldTap(index),
-      onEditingComplete: () => _handleEditingComplete(index),
-    );
-  }
-
   Widget _buildKeyboardHint() {
-    return Focus(
-      child: Builder(
-        builder: (context) {
-          // Check if any OTP field has focus using FocusScope
-          final hasFocus = FocusScope.of(context).hasFocus &&
-              _focusNodes.any((node) => node.hasFocus);
+    if (_codeFocusNode.hasFocus) {
+      return const SizedBox.shrink();
+    }
 
-          if (hasFocus) {
-            return const SizedBox.shrink();
-          }
-
-          return Center(
-            child: Text(
-              'Tap any field to enter your code',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.7),
-                    fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
-                        ResponsiveUtils.responsiveFontScale(context),
-                  ),
+    return Center(
+      child: Text(
+        'Tap any field to enter your code',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+              fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
+                  ResponsiveUtils.responsiveFontScale(context),
             ),
-          );
-        },
       ),
     );
   }
@@ -273,96 +319,51 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   }
 
   // Event Handlers
-  void _handleOtpInput(int index, String value) {
+  void _moveCaretToEnd() {
+    // Digits are always appended and removed at the end of the code
+    _codeController.selection =
+        TextSelection.collapsed(offset: _codeController.text.length);
+  }
+
+  void _handleCodeChanged(String code) {
     if (_isDisposed) return;
 
-    final previousValue = _previousValues[index];
+    final previousCode = _previousCode;
+    _previousCode = code;
 
-    // Validate digit input
-    if (value.isNotEmpty && !OtpProcessingService.isValidOtpDigit(value)) {
-      return; // Ignore invalid input
-    }
-
-    if (value.isNotEmpty && previousValue.isEmpty) {
-      // New value entered
-      _previousValues[index] = value;
+    if (code.length > previousCode.length) {
       OtpProcessingService.provideHapticFeedback(OtpInputAction.digitEntered);
-
-      // Move to next field
-      final nextIndex =
-          OtpProcessingService.getNextFocusIndex(index, value, previousValue);
-      if (nextIndex != null) {
-        _focusNodes[nextIndex].requestFocus();
-      } else if (index == 5) {
-        // All fields filled, dismiss keyboard and provide completion feedback
-        FocusScope.of(context).unfocus();
-        OtpProcessingService.provideHapticFeedback(OtpInputAction.complete);
-      }
-    } else if (value.isEmpty && previousValue.isNotEmpty) {
-      // Backspace detected - current field was cleared
-      _previousValues[index] = '';
+    } else if (code.length < previousCode.length) {
       OtpProcessingService.provideHapticFeedback(OtpInputAction.backspace);
-    } else if (value.isNotEmpty && previousValue.isNotEmpty) {
-      // Value replaced
-      _previousValues[index] = value;
-      OtpProcessingService.provideHapticFeedback(OtpInputAction.digitEntered);
     }
 
-    // Rebuild to show/hide clear button
+    // Rebuild so the boxes show the new digits
     if (mounted) {
       setState(() {});
     }
 
-    // Auto-verify with debounce if all fields are filled
-    final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
-    if (OtpProcessingService.isOtpComplete(otp) && !_isVerifying) {
+    if (!OtpProcessingService.isOtpComplete(code)) {
+      // The code was edited after completion; don't verify a stale value
+      _autoVerifyTimer?.cancel();
+      return;
+    }
+
+    // All digits entered: dismiss keyboard and auto-verify with debounce
+    _codeFocusNode.unfocus();
+    OtpProcessingService.provideHapticFeedback(OtpInputAction.complete);
+    if (!_isVerifying) {
       _scheduleAutoVerify();
     }
   }
 
-  void _handleBackspace(int index) {
+  void _handleEditingComplete() {
     if (_isDisposed) return;
 
-    final prevIndex = OtpProcessingService.getPreviousFocusIndex(index);
-    if (prevIndex != null) {
-      _focusNodes[prevIndex].requestFocus();
-      _controllers[prevIndex].clear();
-      _previousValues[prevIndex] = '';
-      OtpProcessingService.provideHapticFeedback(OtpInputAction.backspace);
-      if (mounted) {
-        setState(() {});
-      }
-    }
-  }
+    _codeFocusNode.unfocus();
 
-  void _handleFieldTap(int index) {
-    if (_isDisposed) return;
-
-    // Select all text when tapped for easy editing
-    OtpProcessingService.selectAllText(_controllers[index]);
-    OtpProcessingService.provideHapticFeedback(OtpInputAction.fieldTap);
-
-    // Ensure field has focus to show keyboard
-    if (!_focusNodes[index].hasFocus) {
-      _focusNodes[index].requestFocus();
-    }
-  }
-
-  void _handleEditingComplete(int index) {
-    if (_isDisposed) return;
-
-    // On last field or when current field is empty, dismiss keyboard
-    if (index == 5 || _controllers[index].text.isEmpty) {
-      FocusScope.of(context).unfocus();
-
-      // Check if all fields are filled for auto-verify
-      final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
-      if (OtpProcessingService.isOtpComplete(otp) && !_isVerifying) {
-        _scheduleAutoVerify();
-      }
-    } else if (_controllers[index].text.isNotEmpty) {
-      // Move to next field when done editing current field
-      _focusNodes[index + 1].requestFocus();
+    if (OtpProcessingService.isOtpComplete(_codeController.text) &&
+        !_isVerifying) {
+      _scheduleAutoVerify();
     }
   }
 
@@ -373,7 +374,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     _autoVerifyTimer?.cancel();
 
     // Schedule auto-verification using service
-    final otp = OtpProcessingService.combineOtpFromControllers(_controllers);
+    final otp = _codeController.text;
     _autoVerifyTimer = OtpProcessingService.scheduleAutoVerification(
       otp: otp,
       onVerify: () {
@@ -454,12 +455,9 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   void _clearOtpInputs() {
     if (_isDisposed) return;
 
-    // Use service to clear all fields
-    OtpProcessingService.clearAllFields(_controllers, _previousValues);
+    _codeController.clear();
+    _previousCode = '';
     OtpProcessingService.provideHapticFeedback(OtpInputAction.clear);
-
-    // Focus first field
-    _focusNodes[0].requestFocus();
 
     // Cancel any pending auto-verification
     _autoVerifyTimer?.cancel();

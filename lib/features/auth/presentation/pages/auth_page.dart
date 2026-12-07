@@ -88,8 +88,6 @@ class AuthPage extends ConsumerWidget {
                     child: ResponsiveUtils.responsiveLayout(
                       context,
                       mobile: _buildMobileOtpLayout(context, ref, authState),
-                      mobileLandscape:
-                          _buildLandscapeOtpLayout(context, ref, authState),
                       tablet: _buildTabletOtpLayout(context, ref, authState),
                     ),
                   ),
@@ -138,50 +136,6 @@ class AuthPage extends ConsumerWidget {
                         context, AppSpacing.xl)),
               ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLandscapeOtpLayout(
-      BuildContext context, WidgetRef ref, AuthState authState) {
-    return Row(
-      children: [
-        Expanded(
-          flex: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Enter verification code',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: Theme.of(context)
-                              .textTheme
-                              .headlineMedium!
-                              .fontSize! *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
-              ),
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
-              const OtpInputWidget(),
-            ],
-          ),
-        ),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-        const Expanded(
-          flex: 1,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              // Back button handled by Stack overlay
-            ],
           ),
         ),
       ],

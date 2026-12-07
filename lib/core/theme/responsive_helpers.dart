@@ -134,27 +134,22 @@ class ResponsiveUtils {
     }
   }
 
-  /// Check if device is in landscape mode
-  static bool isLandscape(BuildContext context) {
-    return MediaQuery.of(context).orientation == Orientation.landscape;
-  }
-
-  /// Get appropriate layout for screen size and orientation
+  /// Get appropriate layout for screen size.
+  ///
+  /// Deliberately not orientation-based: some phone browsers shrink the page
+  /// when the on-screen keyboard opens, which makes an upright phone look
+  /// sideways. Swapping layouts at that moment rebuilds the focused text
+  /// field and closes the keyboard.
   static Widget responsiveLayout(
     BuildContext context, {
     required Widget mobile,
     Widget? tablet,
     Widget? desktop,
-    Widget? mobileLandscape,
   }) {
-    if (isLandscape(context) && mobileLandscape != null) {
-      return mobileLandscape;
-    }
-
-    if (isDesktop(context) && desktop != null) {
-      return desktop;
-    } else if (isTablet(context) && tablet != null) {
-      return tablet;
+    if (isDesktop(context)) {
+      return desktop ?? tablet ?? mobile;
+    } else if (isTablet(context)) {
+      return tablet ?? mobile;
     } else {
       return mobile;
     }
