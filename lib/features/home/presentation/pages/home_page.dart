@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:table_calendar/table_calendar.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
@@ -13,6 +12,7 @@ import '../controllers/best_max_pull_controller.dart';
 import '../controllers/home_widget_controller.dart';
 import '../providers/home_widget_providers.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
+import '../widgets/home_week_calendar.dart';
 import '../widgets/max_pull_chart_widget.dart';
 import '../widgets/session_rating_chart_widget.dart';
 import '../widgets/device_usage_chart_widget.dart';
@@ -25,17 +25,9 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver {
-  DateTime _selectedDay = DateTime.now();
-  DateTime _focusedDay = DateTime.now();
-  bool _calendarError = false;
-  final CalendarFormat _calendarFormat = CalendarFormat.week;
-
   @override
   void initState() {
     super.initState();
-    final today = DateTime.now();
-    _focusedDay = today;
-    _selectedDay = today;
     WidgetsBinding.instance.addObserver(this);
 
     // Initial battery refresh and load best max pull data
@@ -72,17 +64,6 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
     ref.read(bestMaxPullControllerProvider.notifier).loadBestStats(upToDate: null);
   }
 
-  void _resetCalendar() {
-    if (mounted) {
-      setState(() {
-        _calendarError = false;
-        final today = DateTime.now();
-        _focusedDay = today;
-        _selectedDay = today;
-      });
-    }
-  }
-
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +92,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
                   SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
                   // Calendar section
-                  _buildCalendarSection(context),
+                  const HomeWeekCalendar(),
                 ],
               ),
             ),
@@ -302,230 +283,5 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           ),
       ],
     );
-  }
-
-
-  Widget _buildCalendarSection(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      child: _calendarError
-          ? _buildCalendarErrorState(context)
-          : _buildCalendar(context),
-    );
-  }
-
-  Widget _buildCalendarErrorState(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.calendar_today,
-          size: 48,
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'Calendar temporarily unavailable',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.7),
-              ),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _resetCalendar,
-          child: Text(
-            'Retry',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCalendar(BuildContext context) {
-    return TableCalendar<dynamic>(
-      firstDay: DateTime.utc(2020, 1, 1),
-      lastDay: DateTime.utc(2030, 12, 31),
-      focusedDay: _focusedDay,
-      selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-      calendarFormat: _calendarFormat,
-      availableCalendarFormats: const {
-        CalendarFormat.week: 'Week',
-      },
-      startingDayOfWeek: StartingDayOfWeek.monday,
-      calendarStyle: CalendarStyle(
-        outsideDaysVisible: false,
-        weekendTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-        holidayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-        defaultTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-        selectedTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-        todayTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-        selectedDecoration: const BoxDecoration(
-          color: Colors.transparent,
-          shape: BoxShape.rectangle,
-        ),
-        todayDecoration: const BoxDecoration(
-          color: Colors.transparent,
-          shape: BoxShape.rectangle,
-        ),
-        defaultDecoration: const BoxDecoration(
-          color: Colors.transparent,
-          shape: BoxShape.rectangle,
-        ),
-        weekendDecoration: const BoxDecoration(
-          color: Colors.transparent,
-          shape: BoxShape.rectangle,
-        ),
-        holidayDecoration: const BoxDecoration(
-          color: Colors.transparent,
-          shape: BoxShape.rectangle,
-        ),
-        cellMargin: const EdgeInsets.all(4),
-      ),
-      headerStyle: HeaderStyle(
-        formatButtonVisible: false,
-        titleCentered: true,
-        leftChevronIcon: Icon(
-          Icons.chevron_left,
-          color: Theme.of(context).colorScheme.primary,
-          size: 24,
-        ),
-        rightChevronIcon: Icon(
-          Icons.chevron_right,
-          color: Theme.of(context).colorScheme.primary,
-          size: 24,
-        ),
-        titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: AppFontSizes.profileSubtitle,
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: AppFontSizes.profileSubtitle,
-            ),
-      ),
-      daysOfWeekStyle: DaysOfWeekStyle(
-        weekdayStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-        weekendStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                  fontFamily: 'Poppins',
-                ) ??
-            TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
-              fontFamily: 'Poppins',
-            ),
-      ),
-      onDaySelected: (selectedDay, focusedDay) {
-        if (mounted) {
-          try {
-            setState(() {
-              _selectedDay = selectedDay;
-              _focusedDay = focusedDay;
-            });
-            // Note: Best max pull shows all-time high, no need to reload on date change
-          } catch (e) {
-            _handleCalendarError();
-          }
-        }
-      },
-      onPageChanged: (focusedDay) {
-        if (mounted) {
-          try {
-            setState(() {
-              _focusedDay = focusedDay;
-            });
-          } catch (e) {
-            _handleCalendarError();
-          }
-        }
-      },
-    );
-  }
-
-  void _handleCalendarError() {
-    if (mounted) {
-      setState(() {
-        _calendarError = true;
-      });
-    }
   }
 }

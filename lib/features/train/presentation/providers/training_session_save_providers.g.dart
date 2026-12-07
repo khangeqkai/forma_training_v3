@@ -27,7 +27,7 @@ final trainingSessionSaveLocalDataSourceProvider =
 typedef TrainingSessionSaveLocalDataSourceRef
     = AutoDisposeProviderRef<TrainingSessionSaveLocalDataSource>;
 String _$trainingSessionSaveRepositoryHash() =>
-    r'956d7e8f88a6b6b01c4f1976d923b169f3bcdf0f';
+    r'b6d1da3895fb51aaad667e99a506086e8780a1c6';
 
 /// See also [trainingSessionSaveRepository].
 @ProviderFor(trainingSessionSaveRepository)
@@ -47,7 +47,7 @@ final trainingSessionSaveRepositoryProvider =
 typedef TrainingSessionSaveRepositoryRef
     = AutoDisposeProviderRef<TrainingSessionSaveRepository>;
 String _$saveTrainingSessionUsecaseHash() =>
-    r'1b055036ffb8f059fc3e3c3c522a9416f9a5fcd5';
+    r'c8302ee7239685171840a0b9a62bc55605fdc631';
 
 /// See also [saveTrainingSessionUsecase].
 @ProviderFor(saveTrainingSessionUsecase)
