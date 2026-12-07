@@ -1,9 +1,24 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../datasources/web_bluetooth/web_bluetooth_bridge.dart';
 
+/// On web there are no app-level Bluetooth or location permissions: the
+/// browser asks the user through its own device picker. The only requirement
+/// is that the browser has Web Bluetooth at all, and its absence is thrown as
+/// a [DeviceFailure] telling the user which browser to use.
 class BlePermissionsManager {
+  bool _requireWebBluetooth() {
+    if (!WebBluetoothBridge.isApiAvailable) {
+      throw webBluetoothUnsupportedFailure();
+    }
+    return true;
+  }
+
   Future<bool> isBluetoothEnabled() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       final isSupported = await FlutterBluePlus.isSupported;
       if (!isSupported) {
@@ -20,6 +35,8 @@ class BlePermissionsManager {
   }
 
   Future<bool> enableBluetooth() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isAndroid) {
         await FlutterBluePlus.turnOn();
@@ -36,6 +53,8 @@ class BlePermissionsManager {
   }
 
   Future<bool> hasLocationPermission() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isAndroid) {
         final status = await Permission.locationWhenInUse.status;
@@ -64,6 +83,8 @@ class BlePermissionsManager {
   }
 
   Future<bool> requestLocationPermission() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isAndroid) {
         final status = await Permission.locationWhenInUse.request();
@@ -99,6 +120,8 @@ class BlePermissionsManager {
   }
 
   Future<bool> hasBluetoothPermissions() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isAndroid) {
         final scanStatus = await Permission.bluetoothScan.status;
@@ -123,6 +146,8 @@ class BlePermissionsManager {
   }
 
   Future<bool> requestBluetoothPermissions() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isAndroid) {
         final permissions = [
@@ -152,6 +177,8 @@ class BlePermissionsManager {
 
   /// Comprehensive check for all required permissions on iOS
   Future<bool> hasAllRequiredPermissions() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isIOS) {
         // Check location permission
@@ -176,6 +203,8 @@ class BlePermissionsManager {
 
   /// Request all required permissions on iOS
   Future<bool> requestAllRequiredPermissions() async {
+    if (kIsWeb) return _requireWebBluetooth();
+
     try {
       if (Platform.isIOS) {
         // First request location permission

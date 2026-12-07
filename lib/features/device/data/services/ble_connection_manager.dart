@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../../../core/errors/failures.dart';
 import '../models/ble_device_model.dart';
@@ -11,12 +12,16 @@ class BleConnectionManager {
 
   Future<void> connectToDevice(String deviceId) async {
     try {
-      // Check bluetooth state first
-      final adapterState = await FlutterBluePlus.adapterState.first;
+      // Check bluetooth state first. Browsers expose no adapter state; there
+      // the device id only exists because the user just picked it from the
+      // browser's Bluetooth list, and a powered-off adapter fails the connect.
+      if (!kIsWeb) {
+        final adapterState = await FlutterBluePlus.adapterState.first;
 
-      if (adapterState != BluetoothAdapterState.on) {
-        throw const DeviceFailure(
-            'Bluetooth is not enabled', 'bluetooth_disabled');
+        if (adapterState != BluetoothAdapterState.on) {
+          throw const DeviceFailure(
+              'Bluetooth is not enabled', 'bluetooth_disabled');
+        }
       }
 
       // Get device using direct lookup

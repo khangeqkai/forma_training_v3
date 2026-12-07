@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
@@ -23,6 +24,12 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
   String? _connectingDeviceId;
   bool _isDisposed = false;
 
+  /// Web only: the device picked in the browser's Bluetooth list that this
+  /// dialog already started connecting to. Picking it there is the user's
+  /// choice, so the dialog connects without a second tap; remembering the id
+  /// stops a failed connection from being retried on every rebuild.
+  String? _autoConnectedDeviceId;
+
   @override
   void dispose() {
     // Stop scanning when dialog is disposed (before marking as disposed)
@@ -42,6 +49,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       _isScanning = true;
       _error = null;
       _foundDevices.clear();
+      _autoConnectedDeviceId = null;
     });
 
     ref.read(deviceControllerProvider.notifier).startScan();
@@ -127,6 +135,18 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
             setState(() {
               _foundDevices = List.from(filteredDevices);
             });
+          }
+        });
+      }
+
+      if (kIsWeb &&
+          filteredDevices.length == 1 &&
+          _autoConnectedDeviceId != filteredDevices.single.id) {
+        final pickedDevice = filteredDevices.single;
+        _autoConnectedDeviceId = pickedDevice.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_isDisposed) {
+            _connectToDevice(pickedDevice);
           }
         });
       }

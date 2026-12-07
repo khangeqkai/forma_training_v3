@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import '../../providers/device_providers.dart';
+import '../../../core/web_bluetooth_failure_codes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BlePermissionManager {
@@ -62,6 +64,12 @@ class BlePermissionManager {
       return false;
     }
 
+    // Browsers have no app-level Bluetooth or location permissions: the
+    // browser's own device picker is the permission prompt.
+    if (kIsWeb) {
+      return true;
+    }
+
     // For iOS, use the proper sequential permission flow
     // For Android, use the original flow
     if (Platform.isIOS) {
@@ -102,6 +110,11 @@ class BlePermissionManager {
     final enableResult = await scanUsecase.enableBluetooth();
     final bluetoothEnabled = enableResult.fold(
       (failure) {
+        // An unsupported browser carries its own instructions (which browser
+        // to use); surface that instead of the generic permissions error.
+        if (failure.code == WebBluetoothFailureCodes.unsupported) {
+          throw failure;
+        }
         return false;
       },
       (enabled) {

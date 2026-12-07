@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import '../errors/failures.dart';
 import '../utils/either.dart';
 
@@ -66,6 +67,12 @@ class NetworkService {
 
   /// Check if device has actual internet access (not just connected to network)
   Future<bool> _hasInternetAccess() async {
+    // Browsers cannot do DNS lookups. The browser's own online state (already
+    // reported through connectivity_plus by the caller) is the only signal.
+    if (kIsWeb) {
+      return true;
+    }
+
     try {
       // Try to reach a reliable endpoint
       final result = await InternetAddress.lookup('google.com')

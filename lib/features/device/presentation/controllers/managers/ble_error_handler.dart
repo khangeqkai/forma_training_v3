@@ -1,4 +1,5 @@
 import '../../../../../core/errors/failures.dart';
+import '../../../core/web_bluetooth_failure_codes.dart';
 
 class BleErrorHandler {
   static String getErrorMessage(dynamic error) {
@@ -10,6 +11,10 @@ class BleErrorHandler {
   }
 
   static String getConnectionErrorMessage(Failure failure) {
+    if (WebBluetoothFailureCodes.all.contains(failure.code)) {
+      return failure.message;
+    }
+
     switch (failure.code) {
       case 'device_not_found':
         return 'Device not found. Please scan for devices first, then connect immediately after the device appears in the list.';

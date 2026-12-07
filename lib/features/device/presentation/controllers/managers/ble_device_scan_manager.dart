@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import '../../../domain/entities/device_connection_state.dart';
 import '../../../domain/entities/ble_device_entity.dart';
 import '../../providers/device_providers.dart';
@@ -14,7 +15,7 @@ class BleDeviceScanManager {
   Future<void> startScan({
     Duration? timeout,
     required Function(List<BleDeviceEntity>) onDevicesFound,
-    required Function(String) onError,
+    required Function(Object) onError,
     required Function() onScanComplete,
     required Function(DeviceConnectionState) updateState,
   }) async {
@@ -40,23 +41,27 @@ class BleDeviceScanManager {
             onDevicesFound(devices);
           }
         },
-        onError: (error) {
-          onError(error.toString());
+        onError: (Object error) {
+          onError(error);
         },
         onDone: () {
           onScanComplete();
         },
       );
 
-      // Set timeout for scan completion
-      Timer(timeout ?? BleConstants.scanTimeout, () {
-        if (_scanSubscription != null) {
-          stopScan();
-          onScanComplete();
-        }
-      });
+      // Set timeout for scan completion. In a browser the "scan" is the
+      // browser's device picker, which stays open until the user chooses or
+      // dismisses it; the stream closes itself then, so no timeout applies.
+      if (!kIsWeb) {
+        Timer(timeout ?? BleConstants.scanTimeout, () {
+          if (_scanSubscription != null) {
+            stopScan();
+            onScanComplete();
+          }
+        });
+      }
     } catch (error) {
-      onError(error.toString());
+      onError(error);
     }
   }
 

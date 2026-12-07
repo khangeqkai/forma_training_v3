@@ -68,6 +68,10 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final isEnabled = await remoteDataSource.isBluetoothEnabled();
       return Right(isEnabled);
     } catch (e) {
+      if (e is Failure) {
+        return Left(e);
+      }
+
       return Left(DeviceFailure(
           'Failed to check Bluetooth state: ${e.toString()}',
           'bluetooth_check_error'));
@@ -80,6 +84,10 @@ class DeviceRepositoryImpl implements DeviceRepository {
       final enabled = await remoteDataSource.enableBluetooth();
       return Right(enabled);
     } catch (e) {
+      if (e is Failure) {
+        return Left(e);
+      }
+
       return Left(DeviceFailure('Failed to enable Bluetooth: ${e.toString()}',
           'bluetooth_enable_error'));
     }
