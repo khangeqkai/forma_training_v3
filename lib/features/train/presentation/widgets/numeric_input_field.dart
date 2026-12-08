@@ -142,7 +142,6 @@ class _NumericInputFieldState extends State<NumericInputField> {
                                 ResponsiveUtils.responsiveFontScale(context),
                             fontWeight: FontWeight.w500,
                             height: 1.0,
-                            fontFamily: 'Poppins',
                           ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -165,7 +164,6 @@ class _NumericInputFieldState extends State<NumericInputField> {
                               ResponsiveUtils.responsiveFontScale(context),
                           fontWeight: FontWeight.w500,
                           height: 1.0,
-                          fontFamily: 'Poppins',
                         ),
                   ),
           ),
@@ -177,7 +175,8 @@ class _NumericInputFieldState extends State<NumericInputField> {
                         .colorScheme
                         .primary
                         .withValues(alpha: 0.6),
-                    fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height10,
                   ),
             ),
         ],
@@ -320,9 +319,9 @@ class _CompactNumericInputFieldState extends State<CompactNumericInputField> {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontSize:
-                          16 * ResponsiveUtils.responsiveFontScale(context),
+                          GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height16,
                       fontWeight: FontWeight.w600,
-                      fontFamily: 'Poppins',
                     ),
                 decoration: const InputDecoration(
                   border: InputBorder.none,
@@ -341,9 +340,9 @@ class _CompactNumericInputFieldState extends State<CompactNumericInputField> {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontSize:
-                          16 * ResponsiveUtils.responsiveFontScale(context),
+                          GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height16,
                       fontWeight: FontWeight.w600,
-                      fontFamily: 'Poppins',
                     ),
               ),
       ),

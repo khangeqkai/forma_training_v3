@@ -57,8 +57,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
                   children: [
                     if (canRead)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                        padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(4),
@@ -76,8 +75,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
                     if (canRead && canWrite) const SizedBox(width: 4),
                     if (canWrite)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                        padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color:
                               Theme.of(context).colorScheme.secondaryContainer,

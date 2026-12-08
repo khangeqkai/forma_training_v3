@@ -38,7 +38,8 @@ class SetsAndRepsSection extends StatelessWidget {
           'Sets & Reps',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -98,7 +99,8 @@ class SetsAndRepsSection extends StatelessWidget {
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height16,
                 fontWeight: FontWeight.w400,
               ),
         ),
@@ -146,7 +148,7 @@ class SetsAndRepsSection extends StatelessWidget {
                   style: Theme.of(context).textTheme.displayLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                         fontSize:
-                            60 * ResponsiveUtils.responsiveFontScale(context),
+                            GridTypography.size60 * ResponsiveUtils.responsiveFontScale(context),
                         fontWeight: FontWeight.w500,
                         height: 1.0,
                       ),

@@ -7,7 +7,7 @@ import '../../../home/presentation/pages/home_page.dart';
 import '../../../add/presentation/pages/add_page.dart';
 import '../../../analytics/presentation/pages/analytics_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
-import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 
 class MainNavigationPage extends ConsumerStatefulWidget {
@@ -59,7 +59,6 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   @override
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationControllerProvider);
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -87,8 +86,7 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
             Positioned(
               left: 0,
               right: 0,
-              bottom: bottomPadding +
-                  AppSpacing.sm, // Position above system navigation
+              bottom: BottomBarGeometry.bottomOffset(context),
               child: CustomBottomNavigation(
                 currentTab: navigationState.currentTab,
                 onTabSelected: _onTabSelected,

@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/pull_entity.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Contact Strength section showing early explosive force (0-200ms)
 class ContactStrengthSectionWidget extends ConsumerWidget {
@@ -51,14 +52,16 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: Colors.purple,
                             fontWeight: FontWeight.w700,
-                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height16,
                           ),
                     ),
                     Text(
                       'Early explosive force generation (0-200ms)',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height11,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -115,7 +118,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 'Measures how quickly you generate force from initial contact. Higher RFD indicates more explosive power.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height10,
                     ),
               ),
             ),
@@ -174,7 +178,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                   '${value.toInt()}',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
+                    height: GridTypography.height10,
                   ),
                 );
               },
@@ -190,7 +195,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                   '${value.toInt()}ms',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
+                    height: GridTypography.height10,
                   ),
                 );
               },
@@ -230,7 +236,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 show: true,
                 style: const TextStyle(
                   color: Colors.purple,
-                  fontSize: 10,
+                  fontSize: GridTypography.size10,
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.bold,
                 ),
                 labelResolver: (line) => '100ms',
@@ -245,7 +252,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 show: true,
                 style: const TextStyle(
                   color: Colors.purple,
-                  fontSize: 10,
+                  fontSize: GridTypography.size10,
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.bold,
                 ),
                 labelResolver: (line) => '200ms',
@@ -271,7 +279,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.purple.withValues(alpha: 0.8),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -281,14 +290,16 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Colors.purple,
                   fontWeight: FontWeight.w700,
-                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height18,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height9,
                 ),
           ),
         ],

@@ -6,6 +6,7 @@ import '../../../../core/theme/border_radius.dart';
 import '../../../../core/config/app_strings.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../providers/profile_providers.dart';
+import '../../../../core/theme/typography.dart';
 
 class ClimbingGradeSelectorWidget extends ConsumerStatefulWidget {
   final ClimbingType? initialClimbingType;
@@ -256,7 +257,8 @@ class _ClimbingGradeSelectorWidgetState
                 _errorMessage!,
                 style: TextStyle(
                   color: colorScheme.error,
-                  fontSize: 16,
+                  fontSize: GridTypography.size16,
+                  height: GridTypography.height16,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -301,7 +303,8 @@ class _ClimbingGradeSelectorWidgetState
                     type!.displayName,
                     style: TextStyle(
                       color: colorScheme.onSurface,
-                      fontSize: 16,
+                      fontSize: GridTypography.size16,
+                      height: GridTypography.height16,
                     ),
                   ),
                 );
@@ -325,7 +328,8 @@ class _ClimbingGradeSelectorWidgetState
                       AppStrings.selectType,
                       style: TextStyle(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 14,
+                        fontSize: GridTypography.size14,
+                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -341,7 +345,8 @@ class _ClimbingGradeSelectorWidgetState
                           scale,
                           style: TextStyle(
                             color: colorScheme.onSurface,
-                            fontSize: 16,
+                            fontSize: GridTypography.size16,
+                            height: GridTypography.height16,
                           ),
                         ),
                       );
@@ -365,7 +370,8 @@ class _ClimbingGradeSelectorWidgetState
                       AppStrings.selectScale,
                       style: TextStyle(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 14,
+                        fontSize: GridTypography.size14,
+                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -381,7 +387,8 @@ class _ClimbingGradeSelectorWidgetState
                           grade,
                           style: TextStyle(
                             color: colorScheme.onSurface,
-                            fontSize: 16,
+                            fontSize: GridTypography.size16,
+                            height: GridTypography.height16,
                           ),
                         ),
                       );

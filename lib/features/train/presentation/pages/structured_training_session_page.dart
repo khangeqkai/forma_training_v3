@@ -22,6 +22,7 @@ import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
+import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/structured_training_display_widget.dart';
 import '../widgets/structured_training_hand_indicators.dart';
 import '../widgets/resume_countdown_dialog.dart';
@@ -29,7 +30,7 @@ import '../services/training_animation_service.dart';
 import '../utils/training_session_utils.dart';
 import 'training_session_save_page.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
-import '../../../profile/presentation/widgets/glassmorphic_dialog_widget.dart';
+import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../../../../powersync.dart';
 import '../../../../models/schema.dart';
 
@@ -1464,7 +1465,7 @@ class _StructuredTrainingSessionPageState
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: ResponsiveUtils.responsiveSpacing(
-                            context, 24.0),
+                            context, AppSpacing.lg),
                       ),
                       child: _buildStructuredTrainingContent(),
                     ),
@@ -1484,13 +1485,8 @@ class _StructuredTrainingSessionPageState
   }
 
   Widget _buildStructuredTrainingContent() {
-    // Use mobile alignment utility for consistent calculation (consistent visual alignment)
-    final backButtonVisualCenter =
-        MobileAlignmentUtils.calculateBackButtonVisualCenter(context);
-
-    // Account for full line thickness (3.0px barWidth) to align visual baseline
-    const lineThickness = 3.0;
-    final adjustedPadding = backButtonVisualCenter + lineThickness;
+    final adjustedPadding =
+        MobileAlignmentUtils.chartBottomPaddingForBaseline(context);
 
     return Stack(
       children: [
@@ -1503,27 +1499,8 @@ class _StructuredTrainingSessionPageState
             structuredTrainingProfile: widget.profile, // Pass full profile for targetPowerMode
           ),
         ),
-        // Title overlay (no icon - text only)
-        Positioned(
-          top: ResponsiveUtils.responsiveSpacing(context, 24.0),
-          left: 0,
-          right: 0,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, 24.0),
-            ),
-            child: Text(
-              widget.profile.name,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: (ResponsiveUtils.isSmallMobile(context) ? 18.0 : 22.0) *
-                        ResponsiveUtils.responsiveFontScale(context),
-                    height: 1.0,
-                  ),
-            ),
-          ),
-        ),
+        // Title overlay: the profile name, no icon
+        TrainingTitleOverlayWidget(title: widget.profile.name),
         // Custom training display with PULL LH/RH message and kg values
         Consumer(
           builder: (context, ref, child) {

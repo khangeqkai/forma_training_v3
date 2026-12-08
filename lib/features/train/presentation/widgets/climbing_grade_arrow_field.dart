@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/typography.dart';
 
 class ClimbingGradeArrowField extends StatelessWidget {
   final String hint;
@@ -21,13 +23,7 @@ class ClimbingGradeArrowField extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final hasValue = scale != null && grade != null;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18), // Match weight field exactly
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return FormFieldSurface(
       child: Row(
         children: [
           // Left arrow (decrease)
@@ -58,7 +54,8 @@ class ClimbingGradeArrowField extends StatelessWidget {
                         '${hint.split(' ')[0]}:$grade', // "Bouldering:V4" or "Sport:16"
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: colorScheme.primary,
-                          fontSize: 16, // Match weight field exactly
+                          fontSize: GridTypography.size16,
+                          height: GridTypography.height16, // Match weight field exactly
                           fontWeight: FontWeight.w500,
                         ),
                         textAlign: TextAlign.center,
@@ -68,7 +65,8 @@ class ClimbingGradeArrowField extends StatelessWidget {
                         scale!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.primary.withValues(alpha: 0.6),
-                          fontSize: 12, // Fixed size for scale text
+                          fontSize: GridTypography.size12,
+                          height: GridTypography.height12, // Fixed size for scale text
                           fontWeight: FontWeight.normal,
                         ),
                         textAlign: TextAlign.center,
@@ -79,7 +77,8 @@ class ClimbingGradeArrowField extends StatelessWidget {
                     hint,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: colorScheme.primary.withValues(alpha: 0.6),
-                      fontSize: 16, // Match weight field exactly
+                      fontSize: GridTypography.size16,
+                      height: GridTypography.height16, // Match weight field exactly
                       fontWeight: FontWeight.normal,
                     ),
                     textAlign: TextAlign.center,

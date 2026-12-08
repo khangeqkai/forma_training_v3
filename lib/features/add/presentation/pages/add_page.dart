@@ -12,6 +12,7 @@ import '../../domain/entities/training_profile_entity.dart';
 import '../controllers/training_profile_controller.dart';
 import '../providers/training_profile_providers.dart';
 import 'benchmarks_page.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class AddPage extends ConsumerWidget {
   const AddPage({super.key});
@@ -146,7 +147,7 @@ class AddPage extends ConsumerWidget {
       itemPadding: (context, index) => EdgeInsets.only(
         bottom: index < profiles.length - 1
             ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
-            : AppSpacing.floatingNavSpacing, // Extra space for floating navigation bar
+            : BottomBarGeometry.of(context).contentClearance,
       ),
     );
   }

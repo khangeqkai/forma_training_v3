@@ -28,7 +28,8 @@ class DurationSection extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),

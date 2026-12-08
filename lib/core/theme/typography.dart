@@ -108,95 +108,97 @@ extension ThemeTextStyleExtensions on TextTheme {
   /// Profile hashtag text style - small, normal weight, 16px total height
   TextStyle get profileHashtag => const TextStyle(
     fontSize: AppFontSizes.profileHashtag,
-    fontFamily: 'Poppins',
     height: AppLineHeights.normal, // 16px × 1.0 = 16px total (was 0.8, now properly aligned)
   );
 }
 
-/// 8-Point Grid Typography Helper
-/// Pre-calculated font + line height combinations that ensure 8-point grid alignment
-class GridTypography {
-  // 16px total height combinations
-  /// 8px font with comfortable line height = 16px total
-  static const TextStyle text8Comfortable = TextStyle(
-    fontSize: AppFontSizes.xs,
-    height: 2.0, // 8 × 2.0 = 16px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 16px font with normal line height = 16px total
-  static const TextStyle text16Normal = TextStyle(
-    fontSize: AppFontSizes.sm,
-    height: AppLineHeights.normal, // 16 × 1.0 = 16px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 16px font with normal line height = 16px total (medium)
-  static const TextStyle text16NormalMd = TextStyle(
-    fontSize: AppFontSizes.md,
-    height: AppLineHeights.normal, // 16 × 1.0 = 16px total
-    fontFamily: 'Montserrat',
-  );
-  
-  // 24px total height combinations
-  /// 16px font with relaxed line height = 24px total
-  static const TextStyle text16Relaxed = TextStyle(
-    fontSize: AppFontSizes.md,
-    height: AppLineHeights.relaxed, // 16 × 1.5 = 24px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 16px font with relaxed line height = 24px total (mdLg)
-  static const TextStyle text16RelaxedMdLg = TextStyle(
-    fontSize: AppFontSizes.mdLg,
-    height: AppLineHeights.relaxed, // 16 × 1.5 = 24px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 24px font with normal line height = 24px total
-  static const TextStyle text24Normal = TextStyle(
-    fontSize: AppFontSizes.lg,
-    height: AppLineHeights.normal, // 24 × 1.0 = 24px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 24px font with normal line height = 24px total (xl)
-  static const TextStyle text24NormalXl = TextStyle(
-    fontSize: AppFontSizes.xl,
-    height: AppLineHeights.normal, // 24 × 1.0 = 24px total
-    fontFamily: 'Montserrat',
-  );
-  
-  // 32px total height combinations
-  /// 32px font with normal line height = 32px total
-  static const TextStyle text32Normal = TextStyle(
-    fontSize: AppFontSizes.xxl,
-    height: AppLineHeights.normal, // 32 × 1.0 = 32px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 32px font with normal line height = 32px total (xxxl)
-  static const TextStyle text32NormalXxxl = TextStyle(
-    fontSize: AppFontSizes.xxxl,
-    height: AppLineHeights.normal, // 32 × 1.0 = 32px total
-    fontFamily: 'Montserrat',
-  );
-  
-  // 48px total height combinations
-  /// 40px font with balanced line height = 48px total
-  static const TextStyle text40Balanced = TextStyle(
-    fontSize: AppFontSizes.huge,
-    height: AppLineHeights.balanced, // 40 × 1.2 = 48px total
-    fontFamily: 'Montserrat',
-  );
-  
-  /// 48px font with normal line height = 48px total
-  static const TextStyle text48Normal = TextStyle(
-    fontSize: AppFontSizes.massive,
-    height: AppLineHeights.normal, // 48 × 1.0 = 48px total
-    fontFamily: 'Montserrat',
-  );
+/// Text sizes paired with the line height that puts each line on the 8px grid.
+///
+/// Always set both, so the line (font size × height) is a multiple of 8:
+///
+/// ```dart
+/// style: textTheme.bodySmall?.copyWith(
+///   fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+///   height: GridTypography.height12, // 12 × 16/12 = 16px line
+/// )
+/// ```
+///
+/// Keep an explicit `height:` instead only where a layout depends on a tight
+/// line (big numeric readouts). Add a pair here for a new size.
+abstract final class GridTypography {
+  /// 8px text on a 16px line.
+  static const double size8 = 8;
+  static const double height8 = 16 / 8;
 
-  // Private constructor to prevent instantiation
-  const GridTypography._();
+  /// 9px text on a 16px line.
+  static const double size9 = 9;
+  static const double height9 = 16 / 9;
+
+  /// 10px text on a 16px line.
+  static const double size10 = 10;
+  static const double height10 = 16 / 10;
+
+  /// 11px text on a 16px line.
+  static const double size11 = 11;
+  static const double height11 = 16 / 11;
+
+  /// 12px text on a 16px line.
+  static const double size12 = 12;
+  static const double height12 = 16 / 12;
+
+  /// 13px text on a 16px line.
+  static const double size13 = 13;
+  static const double height13 = 16 / 13;
+
+  /// 14px text on a 16px line.
+  static const double size14 = 14;
+  static const double height14 = 16 / 14;
+
+  /// 16px text on a 24px line.
+  static const double size16 = 16;
+  static const double height16 = 24 / 16;
+
+  /// 18px text on a 24px line.
+  static const double size18 = 18;
+  static const double height18 = 24 / 18;
+
+  /// 20px text on a 24px line.
+  static const double size20 = 20;
+  static const double height20 = 24 / 20;
+
+  /// 22px text on a 24px line.
+  static const double size22 = 22;
+  static const double height22 = 24 / 22;
+
+  /// 28px text on a 32px line.
+  static const double size28 = 28;
+  static const double height28 = 32 / 28;
+
+  /// 30px text on a 40px line.
+  static const double size30 = 30;
+  static const double height30 = 40 / 30;
+
+  /// 32px text on a 40px line.
+  static const double size32 = 32;
+  static const double height32 = 40 / 32;
+
+  /// 36px text on a 40px line.
+  static const double size36 = 36;
+  static const double height36 = 40 / 36;
+
+  /// 40px text on a 48px line.
+  static const double size40 = 40;
+  static const double height40 = 48 / 40;
+
+  /// 48px text on a 56px line.
+  static const double size48 = 48;
+  static const double height48 = 56 / 48;
+
+  /// 60px text on a 72px line.
+  static const double size60 = 60;
+  static const double height60 = 72 / 60;
+
+  /// 72px text on a 80px line.
+  static const double size72 = 72;
+  static const double height72 = 80 / 72;
 }

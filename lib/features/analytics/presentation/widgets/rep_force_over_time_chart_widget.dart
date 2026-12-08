@@ -8,6 +8,7 @@ import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
 import '../../../../core/services/zstd_compression_service.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Chart showing force-over-time for a single rep
 class RepForceOverTimeChartWidget extends ConsumerStatefulWidget {
@@ -191,7 +192,8 @@ class _RepForceOverTimeChartWidgetState
                     '${value.toInt()}kg',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
-                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height10,
                     ),
                   );
                 },
@@ -205,7 +207,8 @@ class _RepForceOverTimeChartWidgetState
                     '${value.toInt()}s',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
-                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height10,
                     ),
                   );
                 },
@@ -291,7 +294,8 @@ class _RepForceOverTimeChartWidgetState
                     '${spot.y.toStringAsFixed(1)}kg\n${spot.x.toStringAsFixed(1)}s',
                     TextStyle(
                       color: Colors.white,
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height12,
                       fontWeight: FontWeight.w600,
                     ),
                   );

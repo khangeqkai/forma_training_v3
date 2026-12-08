@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/typography.dart';
 
 class DeviceNicknameInputWidget extends StatelessWidget {
   final String initialValue;
@@ -16,27 +19,25 @@ class DeviceNicknameInputWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return FormFieldSurface(
+      fixedHeight: false,
       child: TextFormField(
         initialValue: initialValue,
         maxLength: 32,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.primary,
-              fontSize: 16,
+              fontSize: GridTypography.size16,
+              height: GridTypography.height16,
             ),
         decoration: InputDecoration(
           hintText: 'nickname',
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 16,
+                fontSize: GridTypography.size16,
+                height: GridTypography.height16,
               ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          contentPadding: AppEdgeInsets.formField,
           counterStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.primary.withValues(alpha: 0.6),
               ),

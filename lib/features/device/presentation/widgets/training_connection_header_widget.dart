@@ -5,6 +5,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../controllers/training_mode_controller.dart';
+import '../../../../core/theme/typography.dart';
 
 class TrainingConnectionHeaderWidget extends ConsumerWidget {
   final bool hasConnectedDevice;
@@ -184,7 +185,8 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant,
-                                    fontSize: 10,
+                                    fontSize: GridTypography.size10,
+                                    height: GridTypography.height10,
                                   ),
                         ),
                       ),

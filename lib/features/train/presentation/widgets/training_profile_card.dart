@@ -127,7 +127,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
                 widget.profile.name,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
                   fontWeight: FontWeight.w600,
                   height: 1.2,
                 ),
@@ -316,7 +316,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
                         color: isEnabled
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.outline,
-                        fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height16,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),
@@ -367,7 +368,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
               'Device missing - Select a device to continue',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onErrorContainer,
-                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -509,14 +511,16 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-            fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+            height: GridTypography.height13,
           ),
         ),
         Text(
           value,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+            height: GridTypography.height13,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -548,7 +552,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
             'Sets Breakdown',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+              fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+              height: GridTypography.height14,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -562,7 +567,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
               '+ ${widget.profile.setCount - 5} more sets',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height11,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -591,7 +597,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
               '$setNumber',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height12,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -603,7 +610,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
             '$workReps work reps',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-              fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+              fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+              height: GridTypography.height12,
             ),
           ),
         ),
@@ -611,7 +619,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           setDuration,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-            fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+            height: GridTypography.height12,
           ),
         ),
       ],

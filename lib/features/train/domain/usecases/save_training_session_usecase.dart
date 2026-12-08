@@ -7,6 +7,7 @@ import '../entities/training_profile_entity.dart';
 import '../services/training_completion_service.dart';
 import '../services/training_snapshot_service.dart';
 import '../repositories/training_session_save_repository.dart';
+import '../../../../core/utils/stored_time.dart';
 
 /// Persists a completed structured training session.
 ///
@@ -69,10 +70,11 @@ class SaveTrainingSessionUseCase {
     DateTime? sessionEndTime;
 
     if (localRecords.isNotEmpty) {
-      final firstRepStart =
-          DateTime.parse(localRecords.first['started_at'] as String);
-      final lastRepEnd =
-          DateTime.parse(localRecords.last['completed_at'] as String);
+      // Breakdown times are device wall-clock time (see StoredTime).
+      final firstRepStart = StoredTime.parseWallClock(
+          localRecords.first['started_at'] as String);
+      final lastRepEnd = StoredTime.parseWallClock(
+          localRecords.last['completed_at'] as String);
       final sessionDurationMillis =
           lastRepEnd.difference(firstRepStart).inMilliseconds;
       sessionDuration =

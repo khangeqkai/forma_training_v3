@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -22,6 +21,7 @@ import '../widgets/max_pull_required_dialog.dart';
 import '../widgets/pre_training_tare_dialog.dart';
 import 'training_configuration_page.dart';
 import 'structured_training_session_page.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
@@ -470,122 +470,97 @@ class _DeleteProfileDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: 450,
-                maxHeight: MediaQuery.of(context).size.height * 0.6,
-              ),
+    return GlassDialog(
+      maxWidth: 450,
+      maxHeight: MediaQuery.of(context).size.height * 0.6,
+      child: Padding(
+        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
                   colors: [
-                    colorScheme.primaryContainer.withValues(alpha: 0.9),
-                    colorScheme.secondary.withValues(alpha: 0.9),
+                    colorScheme.error.withValues(alpha: 0.2),
+                    colorScheme.errorContainer.withValues(alpha: 0.2),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(20),
               ),
-              child: Padding(
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            colorScheme.error.withValues(alpha: 0.2),
-                            colorScheme.errorContainer.withValues(alpha: 0.2),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Icon(
-                        Icons.warning_amber_rounded,
-                        color: colorScheme.error,
-                        size: ResponsiveUtils.responsiveIconSize(context, 32),
-                      ),
-                    ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    Text(
-                      'Delete Profile',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                            ResponsiveUtils.responsiveFontScale(context),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                    Text(
-                      'Are you sure you want to delete "$profileName"? This action cannot be undone.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.8),
-                        fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                            ResponsiveUtils.responsiveFontScale(context),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(false),
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                              ),
-                              side: BorderSide(
-                                color: colorScheme.primary.withValues(alpha: 0.5),
-                              ),
-                            ),
-                            child: Text(
-                              'Cancel',
-                              style: TextStyle(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () => Navigator.of(context).pop(true),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: colorScheme.error,
-                              foregroundColor: colorScheme.onError,
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                              ),
-                            ),
-                            child: const Text(
-                              'Delete',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              child: Icon(
+                Icons.warning_amber_rounded,
+                color: colorScheme.error,
+                size: ResponsiveUtils.responsiveIconSize(context, 32),
               ),
             ),
-          ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            Text(
+              'Delete Profile',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            Text(
+              'Are you sure you want to delete "$profileName"? This action cannot be undone.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.8),
+                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      ),
+                      side: BorderSide(
+                        color: colorScheme.primary.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.error,
+                      foregroundColor: colorScheme.onError,
+                      padding: EdgeInsets.symmetric(
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      ),
+                    ),
+                    child: const Text(
+                      'Delete',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class CreateDeviceDialog extends ConsumerStatefulWidget {
   final VoidCallback onUpdate;
@@ -43,283 +44,247 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0), // Background blur
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5), // Dialog content blur
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: 420,
-                minHeight: 300,
-                maxHeight: MediaQuery.of(context).size.height * 0.8, // 80% of screen height
-              ),
+    return GlassDialog(
+      maxWidth: 420,
+      minHeight: 300,
+      maxHeight: MediaQuery.of(context).size.height * 0.8,
+      child: Padding(
+        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Device Icon
+            Container(
+              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
                   colors: [
-                    colorScheme.primaryContainer.withValues(alpha: 0.9),
-                    colorScheme.secondary.withValues(alpha: 0.9),
+                    colorScheme.primary.withValues(alpha: 0.2),
+                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(25),
-                border: GradientBoxBorder(
-                  gradient: LinearGradient(
-                    colors: [
-                      colorScheme.primary.withValues(alpha: 0.5),
-                      colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  width: 2,
-                ),
+                borderRadius: BorderRadius.circular(20),
               ),
-              child: Padding(
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+              child: Icon(
+                Icons.add_circle_outline,
+                color: colorScheme.primary,
+                size: ResponsiveUtils.responsiveIconSize(context, 32),
+              ),
+            ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            
+            // Title
+            Text(
+              'Create New Device',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            
+            // Scrollable Content
+            Flexible(
+              child: SingleChildScrollView(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Device Icon
-                    Container(
-                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            colorScheme.primary.withValues(alpha: 0.2),
-                            colorScheme.secondaryContainer.withValues(alpha: 0.2),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Icon(
-                        Icons.add_circle_outline,
-                        color: colorScheme.primary,
-                        size: ResponsiveUtils.responsiveIconSize(context, 32),
-                      ),
-                    ),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    
-                    // Title
+                    // Name field
                     Text(
-                      'Create New Device',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      'Device Name',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
                             ResponsiveUtils.responsiveFontScale(context),
                       ),
-                      textAlign: TextAlign.center,
                     ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    TextField(
+                      controller: _nameController,
+                      decoration: const InputDecoration(
+                        hintText: 'Enter device name',
+                        border: OutlineInputBorder(),
+                      ),
+                      maxLength: 32,
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                     
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    // Size field
+                    Text(
+                      'Size: ${_currentSize.toInt()}mm',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    Slider(
+                      value: _currentSize,
+                      min: 1.0,
+                      max: 150.0,
+                      divisions: 149,
+                      onChanged: (value) {
+                        setState(() {
+                          _currentSize = value;
+                        });
+                      },
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                     
-                    // Scrollable Content
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Name field
-                            Text(
-                              'Device Name',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface,
-                                fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                                    ResponsiveUtils.responsiveFontScale(context),
-                              ),
+                    // Color picker
+                    Text(
+                      'Color',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    
+                    // Selected Color Display
+                    Container(
+                      width: double.infinity,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: _selectedColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colorScheme.outline.withValues(alpha: 0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: _showColorPicker,
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                             ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                            TextField(
-                              controller: _nameController,
-                              decoration: const InputDecoration(
-                                hintText: 'Enter device name',
-                                border: OutlineInputBorder(),
-                              ),
-                              maxLength: 32,
-                            ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                            
-                            // Size field
-                            Text(
-                              'Size: ${_currentSize.toInt()}mm',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface,
-                                fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                                    ResponsiveUtils.responsiveFontScale(context),
-                              ),
-                            ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                            Slider(
-                              value: _currentSize,
-                              min: 1.0,
-                              max: 150.0,
-                              divisions: 149,
-                              onChanged: (value) {
-                                setState(() {
-                                  _currentSize = value;
-                                });
-                              },
-                            ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                            
-                            // Color picker
-                            Text(
-                              'Color',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface,
-                                fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                                    ResponsiveUtils.responsiveFontScale(context),
-                              ),
-                            ),
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                            
-                            // Selected Color Display
-                            Container(
-                              width: double.infinity,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                color: _selectedColor,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: colorScheme.outline.withValues(alpha: 0.3),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: _showColorPicker,
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: _selectedColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2,
                                     ),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 32,
-                                          height: 32,
-                                          decoration: BoxDecoration(
-                                            color: _selectedColor,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 2,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black.withValues(alpha: 0.2),
-                                                blurRadius: 4,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                                        Expanded(
-                                          child: Text(
-                                            'Tap to choose color',
-                                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                              color: _getContrastingTextColor(_selectedColor),
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        Icon(
-                                          Icons.palette_outlined,
-                                          color: _getContrastingTextColor(_selectedColor),
-                                          size: 24,
-                                        ),
-                                      ],
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.2),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                                Expanded(
+                                  child: Text(
+                                    'Tap to choose color',
+                                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                      color: _getContrastingTextColor(_selectedColor),
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    
-                    // Error Message (if any)
-                    if (_errorMessage != null)
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                        margin: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                        decoration: BoxDecoration(
-                          color: colorScheme.errorContainer.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: colorScheme.error.withValues(alpha: 0.5),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              color: colorScheme.error,
-                              size: 20,
-                            ),
-                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                            Expanded(
-                              child: Text(
-                                _errorMessage!,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onErrorContainer,
-                                  fontWeight: FontWeight.w500,
+                                Icon(
+                                  Icons.palette_outlined,
+                                  color: _getContrastingTextColor(_selectedColor),
+                                  size: 24,
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    
-                    // Fixed Action Buttons (outside scroll area)
-                    Row(
-                      children: [
-                        // Cancel Button - Material 3 Outlined Button
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                            child: const Text('Cancel'),
-                          ),
-                        ),
-                        
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        
-                        // Create Button - Material 3 Filled Button
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _isLoading ? null : _createDevice,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Text('Create'),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
             ),
-          ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            
+            // Error Message (if any)
+            if (_errorMessage != null)
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                margin: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                decoration: BoxDecoration(
+                  color: colorScheme.errorContainer.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: colorScheme.error.withValues(alpha: 0.5),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: colorScheme.error,
+                      size: 20,
+                    ),
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            
+            // Fixed Action Buttons (outside scroll area)
+            Row(
+              children: [
+                // Cancel Button - Material 3 Outlined Button
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                
+                // Create Button - Material 3 Filled Button
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _isLoading ? null : _createDevice,
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Create'),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

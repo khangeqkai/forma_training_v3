@@ -6,6 +6,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import '../../../../core/theme/typography.dart';
 
 class SessionNotesWidget extends ConsumerStatefulWidget {
   final MaxPullSessionEntity session;
@@ -92,7 +93,8 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w600,
-                          fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                          fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                          height: GridTypography.height16,
                         ),
                       ),
                     ),
@@ -117,13 +119,15 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                     maxLines: 4,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height14,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Add your notes about this session...',
                       hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height14,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
@@ -202,7 +206,7 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                       displaySession.notes!,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
                         height: 1.4,
                       ),
                     )
@@ -211,7 +215,8 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                       'No notes added yet. Tap the edit button to add notes.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height14,
                         fontStyle: FontStyle.italic,
                       ),
                     ),

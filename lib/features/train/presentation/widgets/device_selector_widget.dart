@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/widgets/form_field_surface.dart';
 
 class DeviceSelectorWidget extends ConsumerStatefulWidget {
   final String? selectedDeviceId;
@@ -59,7 +59,8 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
             'Training Device',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+              fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+              height: GridTypography.height18,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -74,84 +75,76 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
 
   Widget _buildContent(TrainingDeviceState deviceState, ColorScheme colorScheme) {
     if (deviceState.isLoading) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Center(
+      return const FormFieldSurface(
+        child: Center(
           child: CircularProgressIndicator(),
         ),
       );
     }
 
     if (deviceState.error != null) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              Icons.error_outline,
-              color: colorScheme.error,
-              size: 24,
+      return FormFieldSurface(
+        fixedHeight: false,
+        child: Padding(
+          padding: AppEdgeInsets.formField,
+          child: Column(
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  color: colorScheme.error,
+                  size: 24,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Failed to load devices',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.error,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: _loadDevices,
+                  child: const Text('Retry'),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Failed to load devices',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: _loadDevices,
-              child: const Text('Retry'),
-            ),
-          ],
         ),
       );
     }
 
     if (deviceState.devices.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              Icons.devices_other,
-              color: colorScheme.primary.withValues(alpha: 0.6),
-              size: 32,
+      return FormFieldSurface(
+        fixedHeight: false,
+        child: Padding(
+          padding: AppEdgeInsets.formField,
+          child: Column(
+              children: [
+                Icon(
+                  Icons.devices_other,
+                  color: colorScheme.primary.withValues(alpha: 0.6),
+                  size: 32,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'No training devices found',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.primary.withValues(alpha: 0.8),
+                    fontSize: GridTypography.size16,
+                    height: GridTypography.height16,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Add a training device first to enable device-specific targets',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.primary.withValues(alpha: 0.6),
+                    fontSize: GridTypography.size14,
+                    height: GridTypography.height14,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              'No training devices found',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Add a training device first to enable device-specific targets',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 14,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
         ),
       );
     }
@@ -172,60 +165,54 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
           )
         : null;
 
-    return GestureDetector(
+    return FormFieldSurface(
       onTap: () => _showDevicePicker(context, sortedDevices),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: selectedDevice != null
-            ? Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: selectedDevice.color,
-                      shape: BoxShape.circle,
-                    ),
+      child: selectedDevice != null
+          ? Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: selectedDevice.color,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${selectedDevice.nickname} (${selectedDevice.sizeMm.toInt()}mm)',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.primary,
-                          fontSize: 16,
-                        ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_drop_down,
-                    color: colorScheme.primary.withValues(alpha: 0.7),
-                    size: 24,
-                  ),
-                ],
-              )
-            : Row(
-                children: [
-                  Text(
-                    'Select device',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.primary.withValues(alpha: 0.6),
-                          fontSize: 16,
-                        ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_drop_down,
-                    color: colorScheme.primary.withValues(alpha: 0.4),
-                    size: 24,
-                  ),
-                ],
-              ),
-      ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${selectedDevice.nickname} (${selectedDevice.sizeMm.toInt()}mm)',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.primary,
+                        fontSize: GridTypography.size16,
+                        height: GridTypography.height16,
+                      ),
+                ),
+                const Spacer(),
+                Icon(
+                  Icons.arrow_drop_down,
+                  color: colorScheme.primary.withValues(alpha: 0.7),
+                  size: 24,
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Text(
+                  'Select device',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.primary.withValues(alpha: 0.6),
+                        fontSize: GridTypography.size16,
+                        height: GridTypography.height16,
+                      ),
+                ),
+                const Spacer(),
+                Icon(
+                  Icons.arrow_drop_down,
+                  color: colorScheme.primary.withValues(alpha: 0.4),
+                  size: 24,
+                ),
+              ],
+            ),
     );
   }
 
@@ -264,125 +251,99 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
             left: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
             right: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(25),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      colorScheme.surface.withValues(alpha: 0.5),
-                      colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                    ],
+          child: GlassPanel(
+            style: GlassPanelStyle.sheet,
+            child: Column(
+              children: [
+                // Header with title
+                Container(
+                  height: ResponsiveUtils.responsiveSpacing(modalContext, 60),
+                  padding: EdgeInsets.only(
+                    top: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
+                    left: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
+                    right: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
                   ),
-                  borderRadius: BorderRadius.circular(25),
-                  border: GradientBoxBorder(
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary,
-                        colorScheme.secondaryContainer,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                  child: Text(
+                    'Select your device',
+                    style: Theme.of(modalContext).textTheme.titleLarge?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: (Theme.of(modalContext).textTheme.titleLarge?.fontSize ?? 20) *
+                          ResponsiveUtils.responsiveFontScale(modalContext),
                     ),
-                    width: 2,
                   ),
                 ),
-                child: Column(
-                  children: [
-                    // Header with title
-                    Container(
-                      height: ResponsiveUtils.responsiveSpacing(modalContext, 60),
-                      padding: EdgeInsets.only(
-                        top: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
-                        left: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
-                        right: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
+                // Device picker
+                Expanded(
+                  child: CupertinoPicker(
+                    scrollController: FixedExtentScrollController(initialItem: initialIndex),
+                    itemExtent: 44,
+                    onSelectedItemChanged: (index) {
+                      // Update the tracked index but don't call the callback yet
+                      currentSelectedIndex = index;
+                    },
+                    children: devices.map((device) => 
+                      Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: device.color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${device.nickname} (${device.sizeMm.toInt()}mm)',
+                              style: TextStyle(
+                                color: colorScheme.onSurface,
+                                fontSize: GridTypography.size16,
+                                height: GridTypography.height16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ).toList(),
+                  ),
+                ),
+                // Continue button
+                Container(
+                  height: ResponsiveUtils.responsiveSpacing(modalContext, 60),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
+                    vertical: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.sm),
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () {
+                        // Select the currently centered item when continue is pressed
+                        widget.onDeviceSelected(devices[currentSelectedIndex].id);
+                        Navigator.pop(modalContext);
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                       ),
                       child: Text(
-                        'Select your device',
-                        style: Theme.of(modalContext).textTheme.titleLarge?.copyWith(
+                        'continue',
+                        style: Theme.of(modalContext).textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
-                          fontSize: (Theme.of(modalContext).textTheme.titleLarge?.fontSize ?? 20) *
+                          fontSize: (Theme.of(modalContext).textTheme.titleMedium?.fontSize ?? 15) *
                               ResponsiveUtils.responsiveFontScale(modalContext),
                         ),
                       ),
                     ),
-                    // Device picker
-                    Expanded(
-                      child: CupertinoPicker(
-                        scrollController: FixedExtentScrollController(initialItem: initialIndex),
-                        itemExtent: 44,
-                        onSelectedItemChanged: (index) {
-                          // Update the tracked index but don't call the callback yet
-                          currentSelectedIndex = index;
-                        },
-                        children: devices.map((device) => 
-                          Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: device.color,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '${device.nickname} (${device.sizeMm.toInt()}mm)',
-                                  style: TextStyle(
-                                    color: colorScheme.onSurface,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ).toList(),
-                      ),
-                    ),
-                    // Continue button
-                    Container(
-                      height: ResponsiveUtils.responsiveSpacing(modalContext, 60),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.lg),
-                        vertical: ResponsiveUtils.responsiveSpacing(modalContext, AppSpacing.sm),
-                      ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: TextButton(
-                          onPressed: () {
-                            // Select the currently centered item when continue is pressed
-                            widget.onDeviceSelected(devices[currentSelectedIndex].id);
-                            Navigator.pop(modalContext);
-                          },
-                          style: TextButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          child: Text(
-                            'continue',
-                            style: Theme.of(modalContext).textTheme.titleMedium?.copyWith(
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(modalContext).textTheme.titleMedium?.fontSize ?? 15) *
-                                  ResponsiveUtils.responsiveFontScale(modalContext),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         );

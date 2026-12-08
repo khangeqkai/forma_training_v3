@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/spacing.dart';
+import '../theme/bottom_bar_geometry.dart';
 
 class CircularIconButton extends StatelessWidget {
   final IconData icon;
@@ -27,11 +27,7 @@ class CircularIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final screenWidth = MediaQuery.of(context).size.width;
-    
-    // Smart responsive dimensions matching navigation bar
-    final isSmallScreen = screenWidth < 360;
-    final buttonSize = size ?? (isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard);
+    final buttonSize = size ?? BottomBarGeometry.of(context).buttonSize;
     final effectiveIconSize = iconSize ?? 24.0;
     
     return AnimatedContainer(
@@ -46,7 +42,7 @@ class CircularIconButton extends StatelessWidget {
           BoxShadow(
             color: colorScheme.shadow.withValues(alpha: 0.1),
             blurRadius: 8,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
             spreadRadius: 0,
           ),
         ],

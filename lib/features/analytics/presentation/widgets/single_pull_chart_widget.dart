@@ -6,6 +6,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Widget to display a single pull with detailed chart and metadata
 class SinglePullChartWidget extends ConsumerWidget {
@@ -60,7 +61,8 @@ class SinglePullChartWidget extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w600,
-                      fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height18,
                     ),
               ),
               Container(
@@ -122,7 +124,8 @@ class SinglePullChartWidget extends ConsumerWidget {
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height12,
               ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -131,7 +134,8 @@ class SinglePullChartWidget extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w600,
-                fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height14,
               ),
         ),
       ],
@@ -160,7 +164,8 @@ class SinglePullChartWidget extends ConsumerWidget {
             'Note: Overlapping colors show simultaneous phases (e.g., green = rising + holding)',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height9,
                   fontStyle: FontStyle.italic,
                 ),
           ),
@@ -187,7 +192,8 @@ class SinglePullChartWidget extends ConsumerWidget {
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height10,
               ),
         ),
       ],
@@ -252,7 +258,8 @@ class SinglePullChartWidget extends ConsumerWidget {
                 getTitlesWidget: (value, meta) => Text(
                   '${value.toInt()}kg',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height12,
                       ),
                 ),
               ),
@@ -265,7 +272,8 @@ class SinglePullChartWidget extends ConsumerWidget {
                 getTitlesWidget: (value, meta) => Text(
                   _formatTimeLabel(value),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height12,
                       ),
                 ),
               ),
@@ -326,7 +334,8 @@ class SinglePullChartWidget extends ConsumerWidget {
                     TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height12,
                     ),
                   );
                 }).toList();

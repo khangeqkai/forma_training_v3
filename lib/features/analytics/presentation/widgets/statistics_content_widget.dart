@@ -14,6 +14,7 @@ import '../../domain/entities/expected_strength_result_entity.dart';
 import '../providers/temporal_data_providers.dart';
 import 'hand_difference_bar_widget.dart';
 import 'session_notes_widget.dart';
+import '../../../../core/theme/typography.dart';
 
 class StatisticsContentWidget extends ConsumerWidget {
   final MaxPullSessionEntity session;
@@ -441,7 +442,8 @@ class StatisticsContentWidget extends ConsumerWidget {
         const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.bold,
-          fontSize: 14,
+          fontSize: GridTypography.size14,
+          height: GridTypography.height14,
         ),
       );
     }
@@ -459,7 +461,8 @@ class StatisticsContentWidget extends ConsumerWidget {
       TextStyle(
         color: color,
         fontWeight: FontWeight.bold,
-        fontSize: 14,
+        fontSize: GridTypography.size14,
+        height: GridTypography.height14,
       ),
     );
   }
@@ -483,7 +486,8 @@ class StatisticsContentWidget extends ConsumerWidget {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: GridTypography.size12,
+              height: GridTypography.height12,
             ),
             labelResolver: (line) => '${result.strengthKg.toStringAsFixed(1)}kg',
           ),
@@ -499,7 +503,8 @@ class StatisticsContentWidget extends ConsumerWidget {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: GridTypography.size12,
+              height: GridTypography.height12,
             ),
             labelResolver: (line) => result.combinedGradeDisplay,
           ),
@@ -520,7 +525,8 @@ class StatisticsContentWidget extends ConsumerWidget {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: GridTypography.size12,
+              height: GridTypography.height12,
             ),
             labelResolver: (line) => '${result.strengthKg.toStringAsFixed(1)}kg',
           ),
@@ -536,7 +542,8 @@ class StatisticsContentWidget extends ConsumerWidget {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: GridTypography.size12,
+              height: GridTypography.height12,
             ),
             labelResolver: (line) => result.grade,
           ),
@@ -553,7 +560,8 @@ class StatisticsContentWidget extends ConsumerWidget {
             style: const TextStyle(
               color: Colors.white70,
               fontWeight: FontWeight.w500,
-              fontSize: 11,
+              fontSize: GridTypography.size11,
+              height: GridTypography.height11,
             ),
             labelResolver: (line) => '${result.secondaryStrengthKg!.toStringAsFixed(1)}kg',
           ),
@@ -569,7 +577,8 @@ class StatisticsContentWidget extends ConsumerWidget {
             style: const TextStyle(
               color: Colors.white70,
               fontWeight: FontWeight.w500,
-              fontSize: 11,
+              fontSize: GridTypography.size11,
+              height: GridTypography.height11,
             ),
             labelResolver: (line) => result.secondaryGrade!,
           ),

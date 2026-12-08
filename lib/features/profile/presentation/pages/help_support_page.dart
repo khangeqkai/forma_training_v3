@@ -1,12 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../widgets/profile_menu_item_widget.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class HelpSupportPage extends ConsumerWidget {
   const HelpSupportPage({super.key});
@@ -265,110 +264,73 @@ class HelpSupportPage extends ConsumerWidget {
       builder: (BuildContext context) {
         final colorScheme = Theme.of(context).colorScheme;
         
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(25),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-                child: Container(
-                  constraints: BoxConstraints(
-                    maxWidth: 450,
-                    maxHeight: MediaQuery.of(context).size.height * 0.8,
-                  ),
+        return GlassDialog(
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+          child: Padding(
+            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Help Icon
+                Container(
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
                       colors: [
-                        colorScheme.primaryContainer.withValues(alpha: 0.9),
-                        colorScheme.secondary.withValues(alpha: 0.9),
+                        colorScheme.primary.withValues(alpha: 0.2),
+                        colorScheme.secondaryContainer.withValues(alpha: 0.2),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(25),
-                    border: GradientBoxBorder(
-                      gradient: LinearGradient(
-                        colors: [
-                          colorScheme.primary.withValues(alpha: 0.5),
-                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      width: 2,
-                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Help Icon
-                        Container(
-                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                colorScheme.primary.withValues(alpha: 0.2),
-                                colorScheme.secondaryContainer.withValues(alpha: 0.2),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Icon(
-                            Icons.help_outline,
-                            color: colorScheme.primary,
-                            size: ResponsiveUtils.responsiveIconSize(context, 32),
-                          ),
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Title
-                        Text(
-                          content['title'] ?? 'Help Topic',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Content
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: Text(
-                              content['content'] ?? 'Content not available',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                                    ResponsiveUtils.responsiveFontScale(context),
-                              ),
-                            ),
-                          ),
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Close Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Close'),
-                          ),
-                        ),
-                      ],
+                  child: Icon(
+                    Icons.help_outline,
+                    color: colorScheme.primary,
+                    size: ResponsiveUtils.responsiveIconSize(context, 32),
+                  ),
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Title
+                Text(
+                  content['title'] ?? 'Help Topic',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                        ResponsiveUtils.responsiveFontScale(context),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Content
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Text(
+                      content['content'] ?? 'Content not available',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.8),
+                        fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Close Button
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Close'),
+                  ),
+                ),
+              ],
             ),
           ),
         );

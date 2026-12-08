@@ -16,6 +16,7 @@ import '../widgets/home_week_calendar.dart';
 import '../widgets/max_pull_chart_widget.dart';
 import '../widgets/session_rating_chart_widget.dart';
 import '../widgets/device_usage_chart_widget.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -151,7 +152,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           top: index == 0 ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) : 0,
           bottom: index < widgets.length - 1
               ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
-              : AppSpacing.floatingNavSpacing,
+              : BottomBarGeometry.of(context).contentClearance,
         ),
       ),
     );

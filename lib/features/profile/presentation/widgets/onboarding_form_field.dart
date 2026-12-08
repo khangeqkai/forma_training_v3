@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/typography.dart';
 
 class OnboardingFormField extends StatelessWidget {
   final String hint;
@@ -25,24 +28,17 @@ class OnboardingFormField extends StatelessWidget {
     }
 
     // Otherwise, create a tappable field
-    return GestureDetector(
+    return FormFieldSurface(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          hasValue ? value! : hint,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: hasValue
-                    ? colorScheme.primary
-                    : colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 16,
-              ),
-        ),
+      child: Text(
+        hasValue ? value! : hint,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: hasValue
+                  ? colorScheme.primary
+                  : colorScheme.primary.withValues(alpha: 0.6),
+              fontSize: GridTypography.size16,
+              height: GridTypography.height16,
+            ),
       ),
     );
   }
@@ -68,29 +64,26 @@ class OnboardingTextFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return FormFieldSurface(
+      fixedHeight: false,
       child: TextFormField(
         controller: controller,
         focusNode: focusNode,
         textCapitalization: textCapitalization,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.primary,
-              fontSize: 16,
+              fontSize: GridTypography.size16,
+              height: GridTypography.height16,
             ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 16,
+                fontSize: GridTypography.size16,
+                height: GridTypography.height16,
               ),
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          contentPadding: AppEdgeInsets.formField,
         ),
         onChanged: onChanged,
       ),

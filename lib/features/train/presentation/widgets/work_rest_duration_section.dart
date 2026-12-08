@@ -26,7 +26,8 @@ class WorkRestDurationSection extends StatelessWidget {
           'Interval Timing',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -53,7 +54,8 @@ class WorkRestDurationSection extends StatelessWidget {
                       'Work',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height16,
                             fontWeight: FontWeight.w500,
                           ),
                     ),
@@ -80,7 +82,8 @@ class WorkRestDurationSection extends StatelessWidget {
                       'Rest',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height16,
                             fontWeight: FontWeight.w500,
                           ),
                     ),

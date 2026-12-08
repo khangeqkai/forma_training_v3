@@ -58,7 +58,8 @@ class PowerTargetManagementSection extends StatelessWidget {
           'Power Target Management',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -102,7 +103,8 @@ class PowerTargetManagementSection extends StatelessWidget {
             'Set $setNumber',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height16,
                   fontWeight: FontWeight.w500,
                 ),
           ),
@@ -175,7 +177,7 @@ class PowerTargetManagementSection extends StatelessWidget {
                   displayValue,
                   style: Theme.of(context).textTheme.displayLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: 32 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size32 * ResponsiveUtils.responsiveFontScale(context),
                         fontWeight: FontWeight.w500,
                         height: 1.0,
                       ),
@@ -184,7 +186,8 @@ class PowerTargetManagementSection extends StatelessWidget {
                   unitSuffix,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height16,
                         fontWeight: FontWeight.w400,
                       ),
                 ),

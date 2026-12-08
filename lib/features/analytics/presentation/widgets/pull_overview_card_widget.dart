@@ -5,6 +5,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Overview card showing the most important pull metrics at a glance
 class PullOverviewCardWidget extends ConsumerWidget {
@@ -41,7 +42,8 @@ class PullOverviewCardWidget extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size20 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height20,
                     ),
               ),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -63,7 +65,8 @@ class PullOverviewCardWidget extends ConsumerWidget {
                             ? AppColors.chartLeftHand
                             : AppColors.chartRightHand,
                         fontWeight: FontWeight.w600,
-                        fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height12,
                       ),
                 ),
               ),
@@ -78,7 +81,8 @@ class PullOverviewCardWidget extends ConsumerWidget {
                 'Peak Force',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height12,
                     ),
               ),
               Text(
@@ -86,7 +90,8 @@ class PullOverviewCardWidget extends ConsumerWidget {
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w800,
-                      fontSize: 32 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size32 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height32,
                     ),
               ),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
@@ -94,7 +99,8 @@ class PullOverviewCardWidget extends ConsumerWidget {
                 'Duration: ${pull.formattedDuration}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height11,
                     ),
               ),
             ],

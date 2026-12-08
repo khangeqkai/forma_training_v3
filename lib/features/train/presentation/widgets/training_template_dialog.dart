@@ -1,8 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../domain/entities/training_template_entity.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class TrainingTemplateDialog extends StatelessWidget {
   const TrainingTemplateDialog({super.key});
@@ -12,111 +11,75 @@ class TrainingTemplateDialog extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final templates = TrainingTemplateEntity.getAllTemplates();
 
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: 450,
-                maxHeight: MediaQuery.of(context).size.height * 0.8,
-              ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colorScheme.primaryContainer.withValues(alpha: 0.9),
-                    colorScheme.secondary.withValues(alpha: 0.9),
-                  ],
+    return GlassDialog(
+      maxWidth: 450,
+      maxHeight: MediaQuery.of(context).size.height * 0.8,
+      child: Padding(
+        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header
+            Row(
+              children: [
+                Icon(
+                  Icons.list_alt_rounded,
+                  color: colorScheme.primary,
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
                 ),
-                borderRadius: BorderRadius.circular(25),
-                border: GradientBoxBorder(
-                  gradient: LinearGradient(
-                    colors: [
-                      colorScheme.primary.withValues(alpha: 0.5),
-                      colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                Expanded(
+                  child: Text(
+                    'Training Templates',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                          ResponsiveUtils.responsiveFontScale(context),
+                    ),
                   ),
-                  width: 2,
                 ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(
+                    Icons.close,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+
+            Text(
+              'Choose a pre-configured training program',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.7),
+                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                    ResponsiveUtils.responsiveFontScale(context),
               ),
-              child: Padding(
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            ),
+
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+
+            // Template cards
+            Flexible(
+              child: SingleChildScrollView(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Header
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.list_alt_rounded,
-                          color: colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
-                        ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        Expanded(
-                          child: Text(
-                            'Training Templates',
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                                  ResponsiveUtils.responsiveFontScale(context),
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: Icon(
-                            Icons.close,
-                            color: colorScheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-
-                    Text(
-                      'Choose a pre-configured training program',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.7),
-                        fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                  children: templates.map((template) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                       ),
-                    ),
-
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-
-                    // Template cards
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: templates.map((template) {
-                            return Padding(
-                              padding: EdgeInsets.only(
-                                bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                              ),
-                              child: _TemplateCard(
-                                template: template,
-                                onTap: () => Navigator.of(context).pop(template),
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                      child: _TemplateCard(
+                        template: template,
+                        onTap: () => Navigator.of(context).pop(template),
                       ),
-                    ),
-                  ],
+                    );
+                  }).toList(),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

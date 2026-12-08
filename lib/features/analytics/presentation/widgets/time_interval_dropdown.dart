@@ -5,6 +5,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/enums/chart_time_interval.dart';
 import '../controllers/chart_time_interval_controller.dart';
+import '../../../../core/theme/typography.dart';
 
 class TimeIntervalDropdown extends ConsumerWidget {
   const TimeIntervalDropdown({super.key});
@@ -36,7 +37,8 @@ class TimeIntervalDropdown extends ConsumerWidget {
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+              fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+              height: GridTypography.height14,
             ),
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -57,7 +59,8 @@ class TimeIntervalDropdown extends ConsumerWidget {
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w600,
-              fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+              fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+              height: GridTypography.height14,
             ),
             dropdownColor: Theme.of(context).colorScheme.surface,
             items: ChartTimeInterval.allIntervals.map((ChartTimeInterval interval) {
@@ -68,7 +71,8 @@ class TimeIntervalDropdown extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w500,
-                    fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height14,
                   ),
                 ),
               );

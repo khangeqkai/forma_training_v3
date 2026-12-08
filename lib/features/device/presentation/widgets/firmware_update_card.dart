@@ -310,7 +310,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
 
   Widget _buildInfoChip(ThemeData theme, IconData icon, String text, {Color? color}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+      padding: AppEdgeInsets.badge,
       decoration: BoxDecoration(
         color: (color ?? theme.colorScheme.outline).withValues(alpha: 0.1),
         borderRadius: AppBorderRadii.small,

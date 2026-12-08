@@ -26,8 +26,48 @@ final calendarSessionsLocalDataSourceProvider =
 // ignore: unused_element
 typedef CalendarSessionsLocalDataSourceRef
     = AutoDisposeProviderRef<CalendarSessionsLocalDataSource>;
+String _$calendarSessionsRepositoryHash() =>
+    r'27c7ba1c2924b2fc575b5f2630299f6809b6762f';
+
+/// See also [calendarSessionsRepository].
+@ProviderFor(calendarSessionsRepository)
+final calendarSessionsRepositoryProvider =
+    AutoDisposeProvider<CalendarSessionsRepository>.internal(
+  calendarSessionsRepository,
+  name: r'calendarSessionsRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$calendarSessionsRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CalendarSessionsRepositoryRef
+    = AutoDisposeProviderRef<CalendarSessionsRepository>;
+String _$watchCalendarSessionsByDayUseCaseHash() =>
+    r'3734b7a416b7da2dcf54d505773c435785e84447';
+
+/// See also [watchCalendarSessionsByDayUseCase].
+@ProviderFor(watchCalendarSessionsByDayUseCase)
+final watchCalendarSessionsByDayUseCaseProvider =
+    AutoDisposeProvider<WatchCalendarSessionsByDayUseCase>.internal(
+  watchCalendarSessionsByDayUseCase,
+  name: r'watchCalendarSessionsByDayUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$watchCalendarSessionsByDayUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef WatchCalendarSessionsByDayUseCaseRef
+    = AutoDisposeProviderRef<WatchCalendarSessionsByDayUseCase>;
 String _$calendarSessionsByDayHash() =>
-    r'27e27f58538f5f7d1415ccd3ea6c52618747df15';
+    r'204cbab7b5e7c0d194aea6664999a0f166c97a63';
 
 /// The signed-in user's saved sessions grouped by local calendar day.
 /// Updates when a session is saved or deleted.

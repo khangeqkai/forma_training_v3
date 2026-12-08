@@ -11,6 +11,7 @@ import 'modals/date_picker_modal.dart';
 import 'modals/gender_picker_modal.dart';
 import 'modals/height_weight_picker_modal.dart';
 import 'modals/climbing_grade_picker_modal.dart';
+import '../../../../core/theme/typography.dart';
 
 class OnboardingStepOneWidget extends ConsumerStatefulWidget {
   final VoidCallback? onContinue;
@@ -179,7 +180,8 @@ class _OnboardingStepOneWidgetState
                                             ? colorScheme.primary
                                                 .withValues(alpha: 0.6)
                                             : colorScheme.secondaryContainer,
-                                        fontSize: 12,
+                                        fontSize: GridTypography.size12,
+                                        height: GridTypography.height12,
                                       ),
                                 ),
                               )

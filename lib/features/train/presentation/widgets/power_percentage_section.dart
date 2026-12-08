@@ -45,7 +45,8 @@ class PowerPercentageSection extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -138,7 +139,8 @@ class PowerPercentageSection extends StatelessWidget {
                                 color: isSelected 
                                     ? Theme.of(context).colorScheme.primary
                                     : Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                                fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                                height: GridTypography.height16,
                                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                               ),
                         ),
@@ -162,7 +164,8 @@ class PowerPercentageSection extends StatelessWidget {
           'Percentage',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height16,
                 fontWeight: FontWeight.w400,
               ),
         ),
@@ -213,7 +216,7 @@ class PowerPercentageSection extends StatelessWidget {
                         style: Theme.of(context).textTheme.displayLarge?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontSize:
-                                  60 * ResponsiveUtils.responsiveFontScale(context),
+                                  GridTypography.size60 * ResponsiveUtils.responsiveFontScale(context),
                               fontWeight: FontWeight.w500,
                               height: 1.0,
                             ),
@@ -223,7 +226,7 @@ class PowerPercentageSection extends StatelessWidget {
                         style: Theme.of(context).textTheme.displayLarge?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontSize:
-                                  40 * ResponsiveUtils.responsiveFontScale(context),
+                                  GridTypography.size40 * ResponsiveUtils.responsiveFontScale(context),
                               fontWeight: FontWeight.w400,
                               height: 1.0,
                             ),
@@ -277,7 +280,8 @@ class PowerPercentageSection extends StatelessWidget {
           'Weight (kg)',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height16,
                 fontWeight: FontWeight.w400,
               ),
         ),
@@ -328,7 +332,7 @@ class PowerPercentageSection extends StatelessWidget {
                         style: Theme.of(context).textTheme.displayLarge?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontSize:
-                                  60 * ResponsiveUtils.responsiveFontScale(context),
+                                  GridTypography.size60 * ResponsiveUtils.responsiveFontScale(context),
                               fontWeight: FontWeight.w500,
                               height: 1.0,
                             ),
@@ -338,7 +342,7 @@ class PowerPercentageSection extends StatelessWidget {
                         style: Theme.of(context).textTheme.displayLarge?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontSize:
-                                  30 * ResponsiveUtils.responsiveFontScale(context),
+                                  GridTypography.size30 * ResponsiveUtils.responsiveFontScale(context),
                               fontWeight: FontWeight.w400,
                               height: 1.0,
                             ),

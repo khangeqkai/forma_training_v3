@@ -4,6 +4,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/calibration_entity.dart';
 import 'calibration_glass_card.dart';
+import '../../../../core/theme/typography.dart';
 
 class CalibrationConnectionStatusCard extends StatelessWidget {
   final dynamic deviceState;
@@ -70,7 +71,8 @@ class CalibrationConnectionStatusCard extends StatelessWidget {
                 'Ready',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16,
+                  fontSize: GridTypography.size16,
+                  height: GridTypography.height16,
                   fontWeight: FontWeight.w500,
                 ),
               ),

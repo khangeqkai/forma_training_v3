@@ -59,7 +59,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                 Text(
                   'Max',
                   style: TextStyle(
-                    fontSize: 14.0,
+                    fontSize: GridTypography.size14,
+                    height: GridTypography.height14,
                     fontFamily: 'Montserrat',
                     fontWeight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.primary,
@@ -252,7 +253,6 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                     text: displayValue.toStringAsFixed(1),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w400,
                       fontSize: ResponsiveUtils.responsiveFontScale(context) * 30,
                     ),
@@ -276,7 +276,6 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                 DateFormat('MMM dd, yyyy').format(maxPullDate),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontFamily: 'Poppins',
                   fontWeight: FontWeight.w400,
                   fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
                 ),

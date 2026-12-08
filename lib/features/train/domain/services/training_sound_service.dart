@@ -15,6 +15,11 @@ class TrainingSoundService {
   static const String _restCompleteSound =
       'Sounds/456162__bwg2020__correct-2.wav';
 
+  /// Where [_restCompleteSound] has faded below -60 dB (it ends at 1.41 s).
+  /// The unlock plays from here: a real play the browser counts, with nothing
+  /// to hear. Re-measure if the sound file changes.
+  static const Duration _silentTailStart = Duration(milliseconds: 1300);
+
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isUnlocking = false;
 
@@ -24,7 +29,12 @@ class TrainingSoundService {
   /// inside a user's tap, and training sounds fire from timers. A tap
   /// therefore starts and immediately stops the sound once, which unlocks the
   /// browser's audio element for later timer-driven plays. The element is
-  /// kept alive (ReleaseMode.stop) because a re-created one is locked again.
+  /// kept alive (ReleaseMode.stop) because a re-created one is locked again,
+  /// and for the same reason the unlock must use the real sound's file: a
+  /// different file makes the player build a new element.
+  ///
+  /// The unlock is silent: it plays only the clip's silent tail, at volume 0
+  /// where the browser honours volume (iPhone browsers ignore it).
   ///
   /// Taps that focus a text field are skipped: starting audio while the
   /// on-screen keyboard is opening makes iPhone browsers close the keyboard.
@@ -56,7 +66,11 @@ class TrainingSoundService {
   Future<void> _unlockWebAudio() async {
     try {
       await _audioPlayer.setReleaseMode(ReleaseMode.stop);
-      await _audioPlayer.play(AssetSource(_restCompleteSound));
+      await _audioPlayer.play(
+        AssetSource(_restCompleteSound),
+        volume: 0,
+        position: _silentTailStart,
+      );
       await _audioPlayer.stop();
       GestureBinding.instance.pointerRouter
           .removeGlobalRoute(_handlePointerEvent);
@@ -74,6 +88,7 @@ class TrainingSoundService {
       await _audioPlayer.stop();
       await _audioPlayer.play(
         AssetSource(_restCompleteSound),
+        volume: 1,
         mode: PlayerMode.lowLatency,
       );
     } catch (e) {

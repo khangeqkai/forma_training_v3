@@ -5,6 +5,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../controllers/session_filter_controller.dart';
 import 'session_filter_dialog.dart';
+import '../../../../core/theme/typography.dart';
 
 class FilterButtonWidget extends ConsumerWidget {
   const FilterButtonWidget({super.key});
@@ -76,7 +77,7 @@ class FilterButtonWidget extends ConsumerWidget {
                 child: Text(
                   activeFilterCount.toString(),
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onPrimary,
                     height: 1.0,

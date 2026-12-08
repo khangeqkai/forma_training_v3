@@ -79,19 +79,19 @@ class ResponsiveUtils {
   /// Get responsive icon size based on screen size
   static double responsiveIconSize(BuildContext context, double baseSize) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final scaleFactor = screenWidth / ResponsiveBreakpoints.mobile;
-    return (baseSize * scaleFactor).clamp(baseSize * 0.8, baseSize * 1.5);
+    final scaleFactor = (screenWidth / ResponsiveBreakpoints.mobile).clamp(0.8, 1.5);
+    return _scaleOnGrid(baseSize, scaleFactor);
   }
 
   /// Get responsive border radius based on screen size
   static double responsiveBorderRadius(
       BuildContext context, double baseRadius) {
     if (isDesktop(context)) {
-      return baseRadius * 1.2;
+      return _scaleOnGrid(baseRadius, 1.2);
     } else if (isTablet(context)) {
-      return baseRadius * 1.1;
+      return _scaleOnGrid(baseRadius, 1.1);
     } else if (isSmallMobile(context)) {
-      return baseRadius * 0.9;
+      return _scaleOnGrid(baseRadius, 0.9);
     } else {
       return baseRadius;
     }
@@ -113,14 +113,24 @@ class ResponsiveUtils {
   /// Get responsive spacing based on screen size
   static double responsiveSpacing(BuildContext context, double baseSpacing) {
     if (isDesktop(context)) {
-      return baseSpacing * 1.3;
+      return _scaleOnGrid(baseSpacing, 1.3);
     } else if (isTablet(context)) {
-      return baseSpacing * 1.15;
+      return _scaleOnGrid(baseSpacing, 1.15);
     } else if (isSmallMobile(context)) {
-      return baseSpacing * 0.85;
+      return _scaleOnGrid(baseSpacing, 0.85);
     } else {
       return baseSpacing;
     }
+  }
+
+  /// Scales [base] by [factor], keeping grid values on the grid.
+  ///
+  /// A base on the 4px grid (the design tokens) lands on the nearest grid
+  /// step, so 16 at 0.85 is 12, not 13.6. Other bases scale exactly.
+  static double _scaleOnGrid(double base, double factor) {
+    final scaled = base * factor;
+    if (base % AppSpacing.xs != 0) return scaled;
+    return (scaled / AppSpacing.xs).round() * AppSpacing.xs;
   }
 
   /// Get max width for content on large screens
@@ -146,8 +156,10 @@ class ResponsiveUtils {
     Widget? tablet,
     Widget? desktop,
   }) {
+    // A wide screen without its own layout uses the mobile one, not the
+    // tablet one.
     if (isDesktop(context)) {
-      return desktop ?? tablet ?? mobile;
+      return desktop ?? mobile;
     } else if (isTablet(context)) {
       return tablet ?? mobile;
     } else {

@@ -8,6 +8,7 @@ import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../providers/training_session_analytics_providers.dart';
 import 'individual_rep_detail_modal.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Training Session Overview Widget
 /// Shows completion stats, target comparison, and set-by-set breakdown
@@ -348,7 +349,8 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: statusColor,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                                fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                                height: GridTypography.height11,
                               ),
                         ),
                       ],
@@ -360,7 +362,8 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                           : _getWorkRepDisplay(rep),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height11,
                           ),
                     ),
                   ],

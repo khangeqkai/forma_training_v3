@@ -1,5 +1,6 @@
 import 'keyboard_visibility_scope.dart';
 import 'package:flutter/material.dart';
+import '../theme/bottom_bar_geometry.dart';
 import '../theme/spacing.dart';
 import '../theme/border_radius.dart';
 import 'circular_icon_button.dart';
@@ -193,74 +194,60 @@ class UnifiedBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-
     // Keyboard visibility check
     final keyboardVisible = KeyboardVisibilityScope.isVisible(context);
     if (hideOnKeyboard && keyboardVisible) {
       return const SizedBox.shrink();
     }
 
-    // Responsive dimensions matching navigation bar
-    final containerHeight = customHeight ?? (isSmallScreen ? 72.0 : 80.0);
-    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
-    final buttonSpacing = isSmallScreen
-        ? AppSpacing.navigationButtonSpacing
-        : AppSpacing.buttonSpace;
-    final circularButtonSize = isSmallScreen
-        ? AppSpacing.navButtonHeightSmall
-        : AppSpacing.navButtonHeightStandard;
-
-    // System padding
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    final leftPadding = MediaQuery.of(context).viewPadding.left;
-    final rightPadding = MediaQuery.of(context).viewPadding.right;
-
-    // Final bottom position - consistent across ALL uses
-    final bottomPosition =
-        customBottomPadding ?? (bottomPadding + AppSpacing.sm);
+    final geometry = BottomBarGeometry.of(context);
+    final containerHeight = customHeight ?? geometry.height;
+    final buttonSize = geometry.buttonSize;
+    final buttonTop = (containerHeight - buttonSize) / 2;
+    final viewPadding = MediaQuery.viewPaddingOf(context);
 
     return Positioned(
       left: 0,
       right: 0,
-      bottom: bottomPosition,
+      bottom: customBottomPadding ?? BottomBarGeometry.bottomOffset(context),
       child: Container(
         height: containerHeight,
-        margin: EdgeInsets.only(
-          left: showFloatingBackground ? sideSpacing : 0,
-          right: showFloatingBackground ? sideSpacing : 0,
+        margin: EdgeInsets.symmetric(
+          horizontal: showFloatingBackground ? geometry.sideInset : 0,
         ),
         child: Stack(
           children: [
             // Left button slot
             if (leftButton != null)
               Positioned(
-                left: showFloatingBackground ? 0 : (leftPadding + sideSpacing),
-                top: (containerHeight - circularButtonSize) / 2,
-                width: circularButtonSize,
-                height: circularButtonSize,
+                left: showFloatingBackground
+                    ? 0
+                    : (viewPadding.left + geometry.sideInset),
+                top: buttonTop,
+                width: buttonSize,
+                height: buttonSize,
                 child: leftButton!,
               ),
 
             // Center content slot
             if (centerContent != null)
               Positioned(
-                left: buttonSpacing,
-                right: buttonSpacing,
-                top: (containerHeight - circularButtonSize) / 2,
-                height: circularButtonSize,
+                left: geometry.centerInset,
+                right: geometry.centerInset,
+                top: buttonTop,
+                height: buttonSize,
                 child: Center(child: centerContent!),
               ),
 
             // Right button slot
             if (rightButton != null)
               Positioned(
-                right:
-                    showFloatingBackground ? 0 : (rightPadding + sideSpacing),
-                top: (containerHeight - circularButtonSize) / 2,
-                width: circularButtonSize,
-                height: circularButtonSize,
+                right: showFloatingBackground
+                    ? 0
+                    : (viewPadding.right + geometry.sideInset),
+                top: buttonTop,
+                width: buttonSize,
+                height: buttonSize,
                 child: rightButton!,
               ),
           ],
@@ -292,12 +279,12 @@ class _SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-    final buttonWidth = isSmallScreen ? 168.0 : 184.0;
-    final buttonHeight = isSmallScreen
-        ? AppSpacing.navButtonHeightSmall
-        : AppSpacing.navButtonHeightStandard;
+    final geometry = BottomBarGeometry.of(context);
+    final isSmallScreen = geometry.isSmallScreen;
+    final buttonWidth = isSmallScreen
+        ? AppSpacing.navCenterWidthSmall
+        : AppSpacing.navCenterWidthStandard;
+    final buttonHeight = geometry.buttonSize;
     final colorScheme = Theme.of(context).colorScheme;
 
     return LayoutBuilder(

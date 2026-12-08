@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
@@ -14,6 +13,8 @@ import '../../../training_devices/presentation/pages/device_list_page.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import 'account_deletion_confirmation_dialog.dart';
 import 'account_deletion_final_dialog.dart';
+import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/typography.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
@@ -155,7 +156,8 @@ class ProfileMenuListWidget extends ConsumerWidget {
                                   ? theme.colorScheme.primary.withValues(alpha: 0.4)
                                   : theme.colorScheme.primary,
                               fontWeight: FontWeight.w400,
-                              fontSize: 20,
+                              fontSize: GridTypography.size20,
+                              height: GridTypography.height20,
                             ),
                           ),
                           if (subtitle != null) ...[
@@ -166,7 +168,8 @@ class ProfileMenuListWidget extends ConsumerWidget {
                                 color: isDisabled 
                                     ? theme.colorScheme.primary.withValues(alpha: 0.3)
                                     : theme.colorScheme.primary.withValues(alpha: 0.7),
-                                fontSize: 14,
+                                fontSize: GridTypography.size14,
+                                height: GridTypography.height14,
                               ),
                             ),
                           ],
@@ -231,129 +234,93 @@ class ProfileMenuListWidget extends ConsumerWidget {
       builder: (BuildContext context) {
         final colorScheme = Theme.of(context).colorScheme;
         
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(25),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-                child: Container(
-                  constraints: BoxConstraints(
-                    maxWidth: 420,
-                    minHeight: 200,
-                    maxHeight: MediaQuery.of(context).size.height * 0.8,
-                  ),
+        return GlassDialog(
+          maxWidth: 420,
+          minHeight: 200,
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+          child: Padding(
+            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Logout Icon
+                Container(
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
                       colors: [
-                        colorScheme.primaryContainer.withValues(alpha: 0.9),
-                        colorScheme.secondary.withValues(alpha: 0.9),
+                        colorScheme.errorContainer.withValues(alpha: 0.3),
+                        colorScheme.error.withValues(alpha: 0.2),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(25),
-                    border: GradientBoxBorder(
-                      gradient: LinearGradient(
-                        colors: [
-                          colorScheme.primary.withValues(alpha: 0.5),
-                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      width: 2,
-                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Logout Icon
-                        Container(
-                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                colorScheme.errorContainer.withValues(alpha: 0.3),
-                                colorScheme.error.withValues(alpha: 0.2),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Icon(
-                            Icons.logout_outlined,
-                            color: colorScheme.error,
-                            size: ResponsiveUtils.responsiveIconSize(context, 32),
-                          ),
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Title
-                        Text(
-                          'Sign Out',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        
-                        // Content
-                        Text(
-                          'Are you sure you want to sign out?',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurface.withValues(alpha: 0.8),
-                            fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Action Buttons
-                        Row(
-                          children: [
-                            // Cancel Button
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: const Text('Cancel'),
-                              ),
-                            ),
-                            
-                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                            
-                            // Sign Out Button
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () async {
-                                  Navigator.of(context).pop();
-                                  await _performSignOut(context, ref);
-                                },
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: colorScheme.error,
-                                  foregroundColor: colorScheme.onError,
-                                ),
-                                child: const Text('Sign Out'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  child: Icon(
+                    Icons.logout_outlined,
+                    color: colorScheme.error,
+                    size: ResponsiveUtils.responsiveIconSize(context, 32),
                   ),
                 ),
-              ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Title
+                Text(
+                  'Sign Out',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                        ResponsiveUtils.responsiveFontScale(context),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                
+                // Content
+                Text(
+                  'Are you sure you want to sign out?',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface.withValues(alpha: 0.8),
+                    fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                        ResponsiveUtils.responsiveFontScale(context),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Action Buttons
+                Row(
+                  children: [
+                    // Cancel Button
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    
+                    // Sign Out Button
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () async {
+                          Navigator.of(context).pop();
+                          await _performSignOut(context, ref);
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colorScheme.error,
+                          foregroundColor: colorScheme.onError,
+                        ),
+                        child: const Text('Sign Out'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         );

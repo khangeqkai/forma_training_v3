@@ -74,7 +74,7 @@ extension UserProfileModelX on UserProfileModel {
       }
     }
 
-    // Timestamps are never substituted with "now": a missing one is an error.
+    // Dates are never substituted with "now": a missing one is an error.
     String requiredText(String key) {
       final value = safeGet<String>(key);
       if (value == null) {
@@ -89,8 +89,7 @@ extension UserProfileModelX on UserProfileModel {
       name: safeGet<String>('name') ?? '',
       username: safeGet<String>('username'),
       profilePictureUrl: safeGet<String>('profile_picture_url'),
-      dateOfBirth: DateTime.parse(
-          safeGet<String>('date_of_birth') ?? DateTime.now().toIso8601String()),
+      dateOfBirth: DateTime.parse(requiredText('date_of_birth')),
       onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,
       createdAt: DateTime.parse(requiredText('created_at')),
       updatedAt: DateTime.parse(requiredText('updated_at')),

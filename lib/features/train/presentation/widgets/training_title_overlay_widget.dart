@@ -4,14 +4,17 @@ import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 
+/// Title shown over the chart on every training page.
+///
+/// [icon] is optional: structured sessions show the profile name alone.
 class TrainingTitleOverlayWidget extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final IconData? icon;
 
   const TrainingTitleOverlayWidget({
     super.key,
     required this.title,
-    required this.icon,
+    this.icon,
   });
 
   @override
@@ -26,13 +29,19 @@ class TrainingTitleOverlayWidget extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: Theme.of(context).colorScheme.onInverseSurface,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.titleOverlay),
-            ),
-            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
-            Text(
+            if (icon != null) ...[
+              Icon(
+                icon,
+                color: Theme.of(context).colorScheme.onInverseSurface,
+                size: ResponsiveUtils.responsiveIconSize(
+                    context, AppIconSizes.titleOverlay),
+              ),
+              SizedBox(
+                  width: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.smMd)),
+            ],
+            Flexible(
+              child: Text(
               title,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.onInverseSurface,
@@ -42,6 +51,7 @@ class TrainingTitleOverlayWidget extends StatelessWidget {
                             ResponsiveUtils.responsiveFontScale(context),
                     height: AppLineHeights.normal,
                   ),
+              ),
             ),
           ],
         ),

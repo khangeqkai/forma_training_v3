@@ -55,7 +55,8 @@ class IndividualRepsPerSetSection extends StatelessWidget {
           'Reps Management',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -99,7 +100,8 @@ class IndividualRepsPerSetSection extends StatelessWidget {
             'Set $setNumber',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height16,
                   fontWeight: FontWeight.w500,
                 ),
           ),
@@ -155,7 +157,7 @@ class IndividualRepsPerSetSection extends StatelessWidget {
               reps.toString(),
               style: Theme.of(context).textTheme.displayLarge?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: 36 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size36 * ResponsiveUtils.responsiveFontScale(context),
                     fontWeight: FontWeight.w500,
                     height: 1.0,
                   ),

@@ -17,6 +17,7 @@ import '../services/session_display_service.dart';
 import 'session_card_widget.dart';
 import 'delete_session_dialog.dart';
 import 'delete_training_session_dialog.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class SessionsListWidget extends ConsumerWidget {
   final ScrollController scrollController;
@@ -97,7 +98,7 @@ class SessionsListWidget extends ConsumerWidget {
           ],
           
           // Bottom padding for floating navigation bar
-          const SizedBox(height: AppSpacing.floatingNavSpacing),
+          SizedBox(height: BottomBarGeometry.of(context).contentClearance),
         ],
       ),
     );
@@ -223,7 +224,7 @@ class SessionsListWidget extends ConsumerWidget {
                   );
                 }
               }),
-              const SizedBox(height: AppSpacing.floatingNavSpacing),
+              SizedBox(height: BottomBarGeometry.of(context).contentClearance),
             ],
           ),
         );
@@ -279,7 +280,7 @@ class SessionsListWidget extends ConsumerWidget {
                   SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 ],
               )),
-              const SizedBox(height: AppSpacing.floatingNavSpacing),
+              SizedBox(height: BottomBarGeometry.of(context).contentClearance),
             ],
           ),
         );

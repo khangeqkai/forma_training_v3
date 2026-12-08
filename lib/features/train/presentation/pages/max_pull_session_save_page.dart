@@ -17,6 +17,7 @@ import '../../domain/services/climbing_grade_session_service.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../controllers/max_pull_session_controller.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   final bool returnToTrainings;
@@ -239,8 +240,8 @@ class _MaxPullSessionSavePageState
       return const Center(child: CircularProgressIndicator());
     }
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(
-        bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
+      padding: EdgeInsets.only(
+        bottom: BottomBarGeometry.of(context).contentClearance,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(

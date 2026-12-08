@@ -7,6 +7,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Unified Session Analytics Card
 /// Combines session completion and target performance metrics
@@ -243,7 +244,8 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                             '${value.toInt()}%',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                                  height: GridTypography.height10,
                                 ),
                           );
                         },
@@ -278,14 +280,16 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                                   'R${rep.repIndex}',
                                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                        fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                        fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                                        height: GridTypography.height10,
                                       ),
                                 ),
                                 Text(
                                   'S${rep.setIndex}',
                                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                                        fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                                        fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                                        height: GridTypography.height9,
                                       ),
                                 ),
                               ],
@@ -329,7 +333,8 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                               '${value.toInt()}%',
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                                    fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                    fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                                    height: GridTypography.height10,
                                   ),
                             );
                           },
@@ -364,14 +369,16 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                                     'R${rep.repIndex}',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                          fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                                          fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                                          height: GridTypography.height10,
                                         ),
                                   ),
                                   Text(
                                     'S${rep.setIndex}',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                                          fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                                          fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                                          height: GridTypography.height9,
                                         ),
                                   ),
                                 ],
@@ -425,7 +432,8 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height11,
               ),
         ),
       ],

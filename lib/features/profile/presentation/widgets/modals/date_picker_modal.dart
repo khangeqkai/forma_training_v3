@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:ui';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
 import '../../../../../core/theme/spacing.dart';
+import '../../../../../core/widgets/glass_panel.dart';
 
 class DatePickerModal extends StatefulWidget {
   final DateTime? initialDate;
@@ -46,104 +45,77 @@ class _DatePickerModalState extends State<DatePickerModal> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomPadding),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(25),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            height: modalHeight,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  colorScheme.surface.withValues(alpha: 0.5),
-                  colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                ],
+      child: GlassPanel(
+        style: GlassPanelStyle.sheet,
+        height: modalHeight,
+        child: Column(
+          children: [
+            // Header with title
+            Container(
+              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              padding: EdgeInsets.only(
+                top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
               ),
-              borderRadius: BorderRadius.circular(25),
-              border: GradientBoxBorder(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary,
-                    colorScheme.secondaryContainer,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                width: 2,
+              child: Text(
+                'Select your birthdate',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
+                          ResponsiveUtils.responsiveFontScale(context),
+                    ),
               ),
             ),
-            child: Column(
-              children: [
-                // Header with title
-                Container(
-                  height: ResponsiveUtils.responsiveSpacing(context, 60),
-                  padding: EdgeInsets.only(
-                    top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                  ),
-                  child: Text(
-                    'Select your birthdate',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                              ResponsiveUtils.responsiveFontScale(context),
-                        ),
-                  ),
-                ),
-                // Date picker
-                Expanded(
-                  child: CupertinoDatePicker(
-                    mode: CupertinoDatePickerMode.date,
-                    initialDateTime: _selectedDate,
-                    maximumDate:
-                        DateTime.now().subtract(const Duration(days: 365 * 13)),
-                    minimumDate: DateTime.now()
-                        .subtract(const Duration(days: 365 * 120)),
-                    onDateTimeChanged: (date) {
-                      setState(() {
-                        _selectedDate = date;
-                      });
-                      widget.onDateChanged(date);
-                    },
-                  ),
-                ),
-                // Continue button
-                Container(
-                  height: ResponsiveUtils.responsiveSpacing(context, 60),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                      child: Text(
-                        'continue',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                      ResponsiveUtils.responsiveFontScale(context),
-                                ),
-                      ),
+            // Date picker
+            Expanded(
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.date,
+                initialDateTime: _selectedDate,
+                maximumDate:
+                    DateTime.now().subtract(const Duration(days: 365 * 13)),
+                minimumDate: DateTime.now()
+                    .subtract(const Duration(days: 365 * 120)),
+                onDateTimeChanged: (date) {
+                  setState(() {
+                    _selectedDate = date;
+                  });
+                  widget.onDateChanged(date);
+                },
+              ),
+            ),
+            // Continue button
+            Container(
+              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
+                  child: Text(
+                    'continue',
+                    style:
+                        Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
+                                  ResponsiveUtils.responsiveFontScale(context),
+                            ),
+                  ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/session_overview_entity.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Session Overview Widget showing left vs right hand comparison
 class SessionOverviewWidget extends StatelessWidget {
@@ -29,7 +30,8 @@ class SessionOverviewWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
-                  fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size20 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height20,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -40,7 +42,8 @@ class SessionOverviewWidget extends StatelessWidget {
             'Total Pulls: ${overview.totalPulls}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height14,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -108,7 +111,8 @@ class SessionOverviewWidget extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: accentColor,
                     fontWeight: FontWeight.w700,
-                    fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height14,
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -142,7 +146,8 @@ class SessionOverviewWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: accentColor,
                   fontWeight: FontWeight.w700,
-                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height14,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -153,7 +158,8 @@ class SessionOverviewWidget extends StatelessWidget {
             'Total Pulls: ${metrics.totalPulls}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height11,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -169,7 +175,8 @@ class SessionOverviewWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: accentColor,
                   fontWeight: FontWeight.w600,
-                  fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height12,
                 ),
           ),
 
@@ -262,7 +269,8 @@ class SessionOverviewWidget extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                 ),
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
@@ -271,7 +279,8 @@ class SessionOverviewWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: accentColor,
                   fontWeight: FontWeight.w700,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height16,
                 ),
           ),
           GestureDetector(
@@ -280,7 +289,8 @@ class SessionOverviewWidget extends StatelessWidget {
               pullLabel,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: accentColor.withValues(alpha: onTap != null ? 0.8 : 0.5),
-                    fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height10,
                     decoration: onTap != null ? TextDecoration.underline : null,
                     decorationColor: accentColor.withValues(alpha: 0.8),
                   ),
@@ -309,7 +319,8 @@ class SessionOverviewWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height16,
                 ),
           ),
 
@@ -326,7 +337,8 @@ class SessionOverviewWidget extends StatelessWidget {
                       'Left',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Colors.blue,
-                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height11,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -335,7 +347,8 @@ class SessionOverviewWidget extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: Colors.blue,
                             fontWeight: FontWeight.w700,
-                            fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height18,
                           ),
                     ),
                   ],
@@ -349,7 +362,8 @@ class SessionOverviewWidget extends StatelessWidget {
                       'Right',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Colors.red,
-                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height11,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -358,7 +372,8 @@ class SessionOverviewWidget extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: Colors.red,
                             fontWeight: FontWeight.w700,
-                            fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height18,
                           ),
                     ),
                   ],

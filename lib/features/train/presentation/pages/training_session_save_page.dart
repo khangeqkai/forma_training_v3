@@ -19,6 +19,7 @@ import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
 import '../widgets/discard_confirmation_dialog.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 
 /// Page shown after completing a training session
 /// Allows user to save or discard the session data with full metadata
@@ -264,8 +265,8 @@ class _TrainingSessionSavePageState
       return const Center(child: CircularProgressIndicator());
     }
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(
-        bottom: AppSpacing.floatingNavSpacing, // Space for bottom action bar
+      padding: EdgeInsets.only(
+        bottom: BottomBarGeometry.of(context).contentClearance,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(

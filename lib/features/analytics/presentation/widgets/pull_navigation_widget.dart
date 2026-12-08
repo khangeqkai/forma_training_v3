@@ -4,6 +4,7 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/component_heights.dart';
 import '../controllers/pull_navigation_controller.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Widget for navigating between individual pulls with left/right buttons
 class PullNavigationWidget extends ConsumerWidget {
@@ -62,7 +63,8 @@ class PullNavigationWidget extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height16,
                   ),
             ),
           ),

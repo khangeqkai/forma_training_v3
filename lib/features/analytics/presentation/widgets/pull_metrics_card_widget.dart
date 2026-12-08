@@ -5,6 +5,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/colors.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Widget displaying comprehensive pull metrics with neutral, research-based presentation
 /// Shows Contact Strength + Rising Phase + Hold metrics separately
@@ -71,7 +72,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height18,
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
@@ -93,7 +95,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
                           ? AppColors.chartLeftHand
                           : AppColors.chartRightHand,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height12,
                     ),
               ),
             ),
@@ -108,7 +111,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
               'Peak Force',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height11,
                   ),
             ),
             Text(
@@ -116,7 +120,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w800,
-                    fontSize: 28 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size28 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height28,
                   ),
             ),
           ],
@@ -141,7 +146,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
             'Contact Strength',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.purple.withValues(alpha: 0.8),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -159,14 +165,16 @@ class PullMetricsCardWidget extends ConsumerWidget {
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                               color: Colors.purple,
                               fontWeight: FontWeight.w700,
-                              fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                              fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                              height: GridTypography.height16,
                             ),
                       ),
                       Text(
                         'kg/s @100ms',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                              fontSize: 8 * ResponsiveUtils.responsiveFontScale(context),
+                              fontSize: GridTypography.size8 * ResponsiveUtils.responsiveFontScale(context),
+                              height: GridTypography.height8,
                             ),
                       ),
                     ],
@@ -182,14 +190,16 @@ class PullMetricsCardWidget extends ConsumerWidget {
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                               color: Colors.purple.withValues(alpha: 0.8),
                               fontWeight: FontWeight.w700,
-                              fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                              fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                              height: GridTypography.height16,
                             ),
                       ),
                       Text(
                         'kg/s @200ms',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                              fontSize: 8 * ResponsiveUtils.responsiveFontScale(context),
+                              fontSize: GridTypography.size8 * ResponsiveUtils.responsiveFontScale(context),
+                              height: GridTypography.height8,
                             ),
                       ),
                     ],
@@ -225,7 +235,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
             'Rising Phase',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.orange.withValues(alpha: 0.8),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -236,14 +247,16 @@ class PullMetricsCardWidget extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Colors.orange,
                     fontWeight: FontWeight.w700,
-                    fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height18,
                   ),
             ),
             Text(
               'kg/s (70-100%)',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height9,
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
@@ -251,7 +264,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
               '${rfdResult.windowDuration.toStringAsFixed(2)}s window',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.orange.withValues(alpha: 0.7),
-                    fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height9,
                     fontWeight: FontWeight.w500,
                   ),
             ),
@@ -283,7 +297,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
             'Time Near Peak',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.blue.withValues(alpha: 0.8),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -294,14 +309,16 @@ class PullMetricsCardWidget extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Colors.blue,
                     fontWeight: FontWeight.w700,
-                    fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height18,
                   ),
             ),
             Text(
               'seconds',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height9,
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
@@ -309,7 +326,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
               'Above ${(sustainResult.thresholdPercent * 100).toInt()}% of peak',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.blue.withValues(alpha: 0.7),
-                    fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height9,
                     fontWeight: FontWeight.w500,
                   ),
             ),
@@ -353,7 +371,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height10,
               ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
@@ -362,7 +381,8 @@ class PullMetricsCardWidget extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w600,
-                fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height12,
               ),
         ),
       ],

@@ -110,7 +110,6 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
       color: color,
       fontWeight: FontWeight.w500,
       fontSize: _dayFontSize,
-      fontFamily: 'Poppins',
     );
   }
 

@@ -6,6 +6,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/services/sustainable_force_calculator_service.dart';
 import '../controllers/analysis_window_controller.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Sustainable Force section showing best N-second average force
 /// This is the ONLY section where Analysis Window matters
@@ -68,14 +69,16 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: Colors.green,
                             fontWeight: FontWeight.w700,
-                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height16,
                           ),
                     ),
                     Text(
                       'Best average force in selected time window',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height11,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -107,7 +110,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                       'Analysis Window',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.green.withValues(alpha: 0.9),
-                            fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height13,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -132,7 +136,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                             ),
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: Colors.green,
-                                  fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                                  fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                                  height: GridTypography.height13,
                                   fontWeight: FontWeight.w600,
                                 ),
                             items: availableWindows.map((window) {
@@ -187,7 +192,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   'Pull duration: ${(pullDurationMs / 1000).toStringAsFixed(1)}s • Longer windows measure endurance, shorter windows measure explosive sustainability',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height9,
                         fontStyle: FontStyle.italic,
                       ),
                 ),
@@ -242,7 +248,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                 'Shows the highest average force you maintained during the selected time window. Higher values indicate better strength endurance.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height10,
                     ),
               ),
             ),
@@ -306,7 +313,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   '${value.toInt()}kg',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
+                    height: GridTypography.height10,
                   ),
                 );
               },
@@ -321,7 +329,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   '${value.toStringAsFixed(1)}s',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
+                    height: GridTypography.height10,
                   ),
                 );
               },
@@ -376,7 +385,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 style: const TextStyle(
                   color: Colors.green,
-                  fontSize: 10,
+                  fontSize: GridTypography.size10,
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.bold,
                 ),
                 labelResolver: (line) => 'Avg: ${sustainableResult.averageForce.toStringAsFixed(1)}kg',
@@ -402,7 +412,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.green.withValues(alpha: 0.8),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -412,14 +423,16 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Colors.green,
                   fontWeight: FontWeight.w700,
-                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height18,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height9,
                 ),
           ),
         ],

@@ -346,7 +346,7 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                                           .textTheme
                                           .labelSmall
                                           ?.copyWith(
-                                            fontSize: 10 *
+                                            fontSize: GridTypography.size10 *
                                                 ResponsiveUtils
                                                     .responsiveFontScale(
                                                         context),

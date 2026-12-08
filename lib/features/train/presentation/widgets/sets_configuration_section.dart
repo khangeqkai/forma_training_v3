@@ -53,7 +53,8 @@ class SetsConfigurationSection extends StatelessWidget {
               'Set Management',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height18,
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -88,9 +89,9 @@ class SetsConfigurationSection extends StatelessWidget {
                     '${setsConfig.length} Sets',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                          fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                          height: GridTypography.height16,
                           fontWeight: FontWeight.w500,
-                          fontFamily: 'Poppins',
                         ),
                   ),
                 ),
@@ -158,7 +159,8 @@ class SetsConfigurationSection extends StatelessWidget {
               'Set',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height13,
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -173,7 +175,8 @@ class SetsConfigurationSection extends StatelessWidget {
               'Reps',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height13,
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -188,7 +191,8 @@ class SetsConfigurationSection extends StatelessWidget {
               powerMode == PowerMode.manual ? 'Power (kg)' : 'Power (%)',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                    height: GridTypography.height13,
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -212,9 +216,9 @@ class SetsConfigurationSection extends StatelessWidget {
                 '$setNumber',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height18,
                       fontWeight: FontWeight.w600,
-                      fontFamily: 'Poppins',
                     ),
               ),
             ),

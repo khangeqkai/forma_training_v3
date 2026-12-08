@@ -1,11 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../controllers/training_device_controller.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class DeviceListItemWidget extends ConsumerWidget {
   final TrainingDeviceEntity device;
@@ -58,7 +58,8 @@ class DeviceListItemWidget extends ConsumerWidget {
                         deviceName: device.nickname,
                         textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurface,
-                          fontSize: 20,
+                          fontSize: GridTypography.size20,
+                          height: GridTypography.height20,
                         ) ?? const TextStyle(),
                       ),
                     ),
@@ -72,7 +73,8 @@ class DeviceListItemWidget extends ConsumerWidget {
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
                               fontWeight: FontWeight.w400,
-                              fontSize: 20,
+                              fontSize: GridTypography.size20,
+                              height: GridTypography.height20,
                             ),
                       ),
                     ),
@@ -92,178 +94,142 @@ class DeviceListItemWidget extends ConsumerWidget {
       builder: (BuildContext dialogContext) {
         final colorScheme = Theme.of(dialogContext).colorScheme;
         
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0), // Background blur
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(25),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5), // Dialog content blur
-                child: Container(
-                  constraints: BoxConstraints(
-                    maxWidth: 420,
-                    minHeight: 200,
-                    maxHeight: MediaQuery.of(dialogContext).size.height * 0.8,
-                  ),
+        return GlassDialog(
+          maxWidth: 420,
+          minHeight: 200,
+          maxHeight: MediaQuery.of(dialogContext).size.height * 0.8,
+          child: Padding(
+            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Warning Icon
+                Container(
+                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
                       colors: [
-                        colorScheme.primaryContainer.withValues(alpha: 0.9),
-                        colorScheme.secondary.withValues(alpha: 0.9),
+                        colorScheme.errorContainer.withValues(alpha: 0.3),
+                        colorScheme.error.withValues(alpha: 0.2),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(25),
-                    border: GradientBoxBorder(
-                      gradient: LinearGradient(
-                        colors: [
-                          colorScheme.primary.withValues(alpha: 0.5),
-                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      width: 2,
-                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Warning Icon
-                        Container(
-                          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                colorScheme.errorContainer.withValues(alpha: 0.3),
-                                colorScheme.error.withValues(alpha: 0.2),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Icon(
-                            Icons.warning_rounded,
-                            color: colorScheme.error,
-                            size: ResponsiveUtils.responsiveIconSize(context, 32),
-                          ),
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Device Name Title
-                        Text(
-                          device.nickname,
-                          style: Theme.of(dialogContext).textTheme.headlineSmall?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(dialogContext).textTheme.headlineSmall?.fontSize ?? 20) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        
-                        // Device Info and Warning
-                        Column(
-                          children: [
-                            // Device color and size info
-                            Container(
-                              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                              decoration: BoxDecoration(
-                                color: device.color.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: device.color.withValues(alpha: 0.4),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      color: device.color,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.8),
-                                        width: 2,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.2),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                                  Text(
-                                    '${device.sizeMm.toInt()}mm',
-                                    style: Theme.of(dialogContext).textTheme.bodyLarge?.copyWith(
-                                      color: colorScheme.onSurface,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            
-                            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                            
-                            // Warning message
-                            Text(
-                              'Are you sure you want to delete this device?\n\nThis action cannot be undone.',
-                              style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                                fontSize: (Theme.of(dialogContext).textTheme.bodyMedium?.fontSize ?? 14) *
-                                    ResponsiveUtils.responsiveFontScale(context),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Action Buttons
-                        Row(
-                          children: [
-                            // Cancel Button - Material 3 Outlined Button
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => Navigator.of(dialogContext).pop(),
-                                child: const Text('Cancel'),
-                              ),
-                            ),
-                            
-                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                            
-                            // Delete Button - Material 3 Filled Button with error color
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () => _confirmDelete(dialogContext, context, ref),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: colorScheme.error,
-                                  foregroundColor: colorScheme.onError,
-                                ),
-                                child: const Text('Delete'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  child: Icon(
+                    Icons.warning_rounded,
+                    color: colorScheme.error,
+                    size: ResponsiveUtils.responsiveIconSize(context, 32),
                   ),
                 ),
-              ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Device Name Title
+                Text(
+                  device.nickname,
+                  style: Theme.of(dialogContext).textTheme.headlineSmall?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize: (Theme.of(dialogContext).textTheme.headlineSmall?.fontSize ?? 20) *
+                        ResponsiveUtils.responsiveFontScale(context),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                
+                // Device Info and Warning
+                Column(
+                  children: [
+                    // Device color and size info
+                    Container(
+                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                      decoration: BoxDecoration(
+                        color: device.color.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: device.color.withValues(alpha: 0.4),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: device.color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                          Text(
+                            '${device.sizeMm.toInt()}mm',
+                            style: Theme.of(dialogContext).textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    
+                    // Warning message
+                    Text(
+                      'Are you sure you want to delete this device?\n\nThis action cannot be undone.',
+                      style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.8),
+                        fontSize: (Theme.of(dialogContext).textTheme.bodyMedium?.fontSize ?? 14) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Action Buttons
+                Row(
+                  children: [
+                    // Cancel Button - Material 3 Outlined Button
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    
+                    // Delete Button - Material 3 Filled Button with error color
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => _confirmDelete(dialogContext, context, ref),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colorScheme.error,
+                          foregroundColor: colorScheme.onError,
+                        ),
+                        child: const Text('Delete'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         );

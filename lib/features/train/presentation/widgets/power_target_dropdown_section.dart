@@ -34,7 +34,8 @@ class PowerTargetDropdownSection extends StatelessWidget {
                 'Power Target',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height18,
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -71,7 +72,8 @@ class PowerTargetDropdownSection extends StatelessWidget {
           dropdownColor: Theme.of(context).colorScheme.surface,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height14,
               ),
           padding: EdgeInsets.symmetric(
             horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -90,7 +92,8 @@ class PowerTargetDropdownSection extends StatelessWidget {
                 mode.displayName,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height14,
                     ),
                 overflow: TextOverflow.ellipsis,
               ),

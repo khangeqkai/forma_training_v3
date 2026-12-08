@@ -23,7 +23,8 @@ class TrainingIconSelectorWidget extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+            height: GridTypography.height16,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -69,7 +70,8 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                       'Current Selection',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        fontSize: 12 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height12,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -77,7 +79,8 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                       selectedIconName.replaceAll('_', ' ').toUpperCase(),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -135,7 +138,8 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                 category.key,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -294,7 +298,8 @@ class TrainingIconSelectorBottomSheet extends StatelessWidget {
                     title,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: 20 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size20 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height20,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

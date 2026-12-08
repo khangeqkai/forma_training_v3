@@ -31,10 +31,10 @@ class AppSpacing {
   /// Page content spacing (16.0) - used for consistent page padding
   static const double pageContent = 16.0;
   
-  /// Button space offset (56.0) - space reserved for back button placement
+  /// Center-slot inset of the bottom bar on standard screens
   static const double buttonSpace = 56.0;
   
-  /// Navigation button spacing (48.0 small, 55.0 standard) - spacing for navigation elements
+  /// Center-slot inset of the bottom bar on small screens (see [buttonSpace])
   static const double navigationButtonSpacing = 48.0;
   
   /// Chart baseline adjustment (40.0) - spacing for chart alignment
@@ -66,14 +66,8 @@ class AppSpacing {
   /// Hand selection container height (176.0) - L/R container height in max pull mode
   static const double containerHeight = 176.0;
   
-  /// Chart line thickness (4.0) - thickness for chart baseline alignment
-  static const double lineThickness = 4.0;
-  
   /// Backdrop filter blur radius (16.0) - blur effect for hand selection containers
   static const double blurRadius = 16.0;
-
-  /// Floating navigation bottom spacing (100.0) - space for content under floating navigation
-  static const double floatingNavSpacing = 100.0;
 
   // Private constructor to prevent instantiation
   const AppSpacing._();
@@ -119,6 +113,20 @@ class AppEdgeInsets {
   /// Vertical large padding
   static const EdgeInsets verticalLg =
       EdgeInsets.symmetric(vertical: AppSpacing.lg);
+
+  /// Text padding inside a text input: with a 24px line of body text the
+  /// field is exactly `AppComponentHeights.inputField` (56) tall.
+  static const EdgeInsets formField = EdgeInsets.all(AppSpacing.md);
+
+  /// Side padding of tap-to-pick fields, which take their height from
+  /// `AppComponentHeights.inputField` instead of from padding.
+  static const EdgeInsets formFieldHorizontal = horizontalMd;
+
+  /// Padding of small text badges and tags (READ, WRITE, version labels).
+  static const EdgeInsets badge = EdgeInsets.symmetric(
+    horizontal: AppSpacing.sm,
+    vertical: AppSpacing.xs / 2,
+  );
 
   // Private constructor to prevent instantiation
   const AppEdgeInsets._();

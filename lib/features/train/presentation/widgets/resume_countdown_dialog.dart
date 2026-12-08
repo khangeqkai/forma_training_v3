@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Dialog that shows a countdown (3, 2, 1) before resuming training
 class ResumeCountdownDialog extends StatefulWidget {
@@ -114,7 +115,8 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
                           style: Theme.of(context).textTheme.displayLarge?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 72,
+                                fontSize: GridTypography.size72,
+                                height: GridTypography.height72,
                               ),
                         ),
                       ),

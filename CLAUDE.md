@@ -184,21 +184,23 @@ ReorderableListWrapper<MyEntity>(
 **Component Heights** (`AppComponentHeights`): 40, 48, 56, 64, 72, 96, 104, etc.
 **Border Radius** (`AppBorderRadius`): 8, 16, 24, 32, etc.
 
-**Typography Grid Alignment**:
+**Typography Grid Alignment**: set every font size with its grid line height from `GridTypography` (`lib/core/theme/typography.dart`), so each line is a multiple of 8px:
 ```dart
-// ✅ Use total line height (font size × line height) divisible by 8
-GridTypography.text16Normal    // 16px × 1.0 = 16px total
-GridTypography.text20Balanced  // 20px × 1.2 = 24px total
-GridTypography.text28Strategic // 28px × 1.14 = 32px total
-
-// ✅ Strategic line heights for perfect alignment
-AppLineHeights.normal      // 1.0 - exact font size
-AppLineHeights.comfortable // 1.33 - for readability  
-AppLineHeights.strategic   // 1.14 - custom alignment
-AppLineHeights.balanced    // 1.2 - middle ground
+style: textTheme.bodySmall?.copyWith(
+  fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
+  height: GridTypography.height12, // 12px text on a 16px line
+)
 ```
+A big numeric readout that needs a tight line keeps its own `height:`. A new size gets a new pair in `GridTypography`.
 
 **Grid Benefits**: Consistent visual rhythm, predictable responsive scaling, clean component alignment
+
+**Guard**: `test/design_system/design_token_guard_test.dart` fails on new off-grid layout numbers or raw `fontSize` literals. Existing off-grid numbers are grandfathered per file in `design_token_baseline.json`; after removing some, regenerate the baseline (command at the top of the test).
+
+### Shared Surfaces
+
+- **Dialogs and picker sheets**: build on `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon + title + message + actions.
+- **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) gives every field the same box and 56px height; text inputs pad with `AppEdgeInsets.formField`.
 
 ## Mobile Responsiveness Rules
 
@@ -208,7 +210,7 @@ AppLineHeights.balanced    // 1.2 - middle ground
 ResponsiveUtils.responsiveSpacing(context, baseValue)    // All spacing
 ResponsiveUtils.responsiveFontScale(context)             // All fonts  
 ResponsiveUtils.responsiveIconSize(context, baseSize)    // All icons
-MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button alignment
+MobileAlignmentUtils.chartBottomPaddingForBaseline(context) // Chart zero line level with bottom bar buttons
 ```
 
 ## Development Guidelines
@@ -285,12 +287,12 @@ MobileAlignmentUtils.calculateBackButtonVisualCenter(context) // Back button ali
 
 - **Single source of truth**: `/lib/core/widgets/unified_bottom_bar.dart`
 - **Factory patterns**: `UnifiedBottomBar.backOnly()`, `backAndAdd()`, `backAndSave()`, `saveOrDiscard()`
-- **Global height control**: Change one line (line 172) to adjust ALL bottom button heights app-wide
+- **Geometry**: `BottomBarGeometry` (`lib/core/theme/bottom_bar_geometry.dart`) is the only source of the bar's size and position. The main navigation bar, `UnifiedBottomBar`, content clearance under the bar (`contentClearance`) and the training chart baseline all read it; `test/design_system/bottom_bar_alignment_test.dart` pins the bars to it.
 - **Usage**: Place directly in Stack - `Stack([SafeArea(child: content), UnifiedBottomBar.backOnly()])`
 - **NO wrappers**: Direct usage only, all legacy button widgets removed for consistency
 
 ### Training Page Titles
-Use overlay titles with `Stack` + `Positioned` to preserve chart/content positioning
+Use `TrainingTitleOverlayWidget` (icon optional) as a child of the page `Stack`, so every training mode puts its title in the same place
 
 #### Chart Content Alignment
 When overlaying titles on charts, ensure proper positioning alignment with bottom buttons.

@@ -34,7 +34,8 @@ class ProfileTextField extends StatelessWidget {
         inputFormatters: inputFormatters,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+              fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+              height: GridTypography.height16,
             ),
         decoration: InputDecoration(
           labelText: label,
@@ -43,7 +44,8 @@ class ProfileTextField extends StatelessWidget {
                     .colorScheme
                     .primary
                     .withValues(alpha: 0.6),
-                fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                height: GridTypography.height14,
               ),
           prefixIcon: Icon(
             icon,

@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/pull_entity.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Time Near Peak section showing sustained maximum force (>90% of peak)
 class TimeNearPeakSectionWidget extends ConsumerWidget {
@@ -51,14 +52,16 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: Colors.blue,
                             fontWeight: FontWeight.w700,
-                            fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height16,
                           ),
                     ),
                     Text(
                       'Duration above 90% of peak force',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                            fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height11,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -115,7 +118,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                 'Measures how long you maintain near-maximum force. Longer durations indicate better strength endurance.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height10,
                     ),
               ),
             ),
@@ -169,7 +173,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                   '${value.toInt()}kg',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
+                    height: GridTypography.height10,
                   ),
                 );
               },
@@ -184,7 +189,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                   '${value.toStringAsFixed(1)}s',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 10,
+                    fontSize: GridTypography.size10,
+                    height: GridTypography.height10,
                   ),
                 );
               },
@@ -227,7 +233,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 style: const TextStyle(
                   color: Colors.blue,
-                  fontSize: 10,
+                  fontSize: GridTypography.size10,
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.bold,
                 ),
                 labelResolver: (line) => '90% Threshold',
@@ -253,7 +260,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.blue.withValues(alpha: 0.8),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -263,14 +271,16 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Colors.blue,
                   fontWeight: FontWeight.w700,
-                  fontSize: 18 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height18,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: 9 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height9,
                 ),
           ),
         ],

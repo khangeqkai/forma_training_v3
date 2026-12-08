@@ -107,6 +107,15 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       }
     }
 
+    // Timestamps are never substituted with "now": a missing one is an error.
+    String requiredText(String key) {
+      final value = safeGet<String>(key);
+      if (value == null) {
+        throw FormatException('Max pull session row has no "$key" value');
+      }
+      return value;
+    }
+
     final storedBlob = safeGet<String>('temporal_data_blob');
     final temporalDataBlob = _decodeTemporalDataBlob(storedBlob);
 
@@ -136,10 +145,8 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       temporalDataUnreadable:
           storedBlob != null && storedBlob.isNotEmpty && temporalDataBlob == null,
       // Stored as UTC (see StoredTime); entities carry local time.
-      createdAt: StoredTime.parseUtcInstant(safeGet<String>('created_at') ??
-          StoredTime.formatUtcInstant(DateTime.now())),
-      updatedAt: StoredTime.parseUtcInstant(safeGet<String>('updated_at') ??
-          StoredTime.formatUtcInstant(DateTime.now())),
+      createdAt: StoredTime.parseUtcInstant(requiredText('created_at')),
+      updatedAt: StoredTime.parseUtcInstant(requiredText('updated_at')),
     );
   }
 

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:ui';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../domain/entities/climbing_grade_entity.dart';
 import '../../../../../core/theme/responsive_helpers.dart';
 import '../../../../../core/theme/spacing.dart';
+import '../../../../../core/widgets/glass_panel.dart';
 
 class ClimbingGradePickerModal extends StatefulWidget {
   final ClimbingType climbingType;
@@ -87,171 +86,144 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomPadding),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(25),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            height: modalHeight,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  colorScheme.surface.withValues(alpha: 0.5),
-                  colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      child: GlassPanel(
+        style: GlassPanelStyle.sheet,
+        height: modalHeight,
+        child: Column(
+          children: [
+            // Header
+            Container(
+              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              padding: EdgeInsets.only(
+                top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+              ),
+              child: Center(
+                child: Text(
+                  'Select ${widget.climbingType.displayName.toLowerCase()} level',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            // Picker content
+            Expanded(
+              child: Row(
+                children: [
+                  // Scale picker
+                  Expanded(
+                    child: CupertinoPicker(
+                      key: ValueKey('${widget.climbingType.value}_scale'),
+                      scrollController: _scaleController,
+                      itemExtent: 40,
+                      onSelectedItemChanged: (index) {
+                        final scales = widget.availableGrades.keys.toList();
+                        final newScale = scales[index];
+                        final firstGrade =
+                            widget.availableGrades[newScale]?.first;
+
+                        setState(() {
+                          _selectedScale = newScale;
+                          _selectedGrade = firstGrade;
+                        });
+
+                        // Update grade picker to show first grade of new scale
+                        if (_gradeController.hasClients) {
+                          _gradeController.animateToItem(
+                            0,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          );
+                        }
+
+                        widget.onScaleChanged(newScale);
+                        widget.onGradeChanged(firstGrade);
+                      },
+                      children: widget.availableGrades.keys
+                          .map((scale) => Center(
+                                child: Text(scale,
+                                    style: TextStyle(
+                                        color: colorScheme.onSurface)),
+                              ))
+                          .toList(),
+                    ),
+                  ),
+                  // Grade picker
+                  Expanded(
+                    child: _selectedScale != null &&
+                            widget.availableGrades[_selectedScale] != null
+                        ? CupertinoPicker(
+                            key: ValueKey(
+                                '${widget.climbingType.value}_grade_$_selectedScale'),
+                            scrollController: _gradeController,
+                            itemExtent: 40,
+                            onSelectedItemChanged: (index) {
+                              final grades =
+                                  widget.availableGrades[_selectedScale!]!;
+                              final newGrade = grades[index];
+
+                              setState(() {
+                                _selectedGrade = newGrade;
+                              });
+
+                              widget.onGradeChanged(newGrade);
+                            },
+                            children:
+                                widget.availableGrades[_selectedScale!]!
+                                    .map((grade) => Center(
+                                          child: Text(grade,
+                                              style: TextStyle(
+                                                  color: colorScheme.onSurface)),
+                                        ))
+                                    .toList(),
+                          )
+                        : Center(
+                            child: Text(
+                              'Select scale first',
+                              style: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.7)),
+                            ),
+                          ),
+                  ),
                 ],
               ),
-              borderRadius: BorderRadius.circular(25),
-              border: GradientBoxBorder(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary,
-                    colorScheme.secondaryContainer,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            ),
+            // Continue button
+            Container(
+              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                  child: Text(
+                    'continue',
+                    style:
+                        Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
+                                  ResponsiveUtils.responsiveFontScale(context),
+                            ),
+                  ),
                 ),
-                width: 2,
               ),
             ),
-            child: Column(
-              children: [
-                // Header
-                Container(
-                  height: ResponsiveUtils.responsiveSpacing(context, 60),
-                  padding: EdgeInsets.only(
-                    top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'Select ${widget.climbingType.displayName.toLowerCase()} level',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                                ResponsiveUtils.responsiveFontScale(context),
-                          ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                // Picker content
-                Expanded(
-                  child: Row(
-                    children: [
-                      // Scale picker
-                      Expanded(
-                        child: CupertinoPicker(
-                          key: ValueKey('${widget.climbingType.value}_scale'),
-                          scrollController: _scaleController,
-                          itemExtent: 40,
-                          onSelectedItemChanged: (index) {
-                            final scales = widget.availableGrades.keys.toList();
-                            final newScale = scales[index];
-                            final firstGrade =
-                                widget.availableGrades[newScale]?.first;
-
-                            setState(() {
-                              _selectedScale = newScale;
-                              _selectedGrade = firstGrade;
-                            });
-
-                            // Update grade picker to show first grade of new scale
-                            if (_gradeController.hasClients) {
-                              _gradeController.animateToItem(
-                                0,
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              );
-                            }
-
-                            widget.onScaleChanged(newScale);
-                            widget.onGradeChanged(firstGrade);
-                          },
-                          children: widget.availableGrades.keys
-                              .map((scale) => Center(
-                                    child: Text(scale,
-                                        style: TextStyle(
-                                            color: colorScheme.onSurface)),
-                                  ))
-                              .toList(),
-                        ),
-                      ),
-                      // Grade picker
-                      Expanded(
-                        child: _selectedScale != null &&
-                                widget.availableGrades[_selectedScale] != null
-                            ? CupertinoPicker(
-                                key: ValueKey(
-                                    '${widget.climbingType.value}_grade_$_selectedScale'),
-                                scrollController: _gradeController,
-                                itemExtent: 40,
-                                onSelectedItemChanged: (index) {
-                                  final grades =
-                                      widget.availableGrades[_selectedScale!]!;
-                                  final newGrade = grades[index];
-
-                                  setState(() {
-                                    _selectedGrade = newGrade;
-                                  });
-
-                                  widget.onGradeChanged(newGrade);
-                                },
-                                children:
-                                    widget.availableGrades[_selectedScale!]!
-                                        .map((grade) => Center(
-                                              child: Text(grade,
-                                                  style: TextStyle(
-                                                      color: colorScheme.onSurface)),
-                                            ))
-                                        .toList(),
-                              )
-                            : Center(
-                                child: Text(
-                                  'Select scale first',
-                                  style: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.7)),
-                                ),
-                              ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Continue button
-                Container(
-                  height: ResponsiveUtils.responsiveSpacing(context, 60),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                      child: Text(
-                        'continue',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                      ResponsiveUtils.responsiveFontScale(context),
-                                ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );

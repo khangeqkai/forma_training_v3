@@ -10,6 +10,7 @@ import '../widgets/session_selector_widget.dart';
 import '../widgets/common_ui_builders.dart';
 import '../widgets/pull_analysis_content_widget.dart';
 import '../widgets/session_export_button.dart';
+import '../../../../core/theme/typography.dart';
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
   final String? sessionId;
@@ -190,12 +191,14 @@ class _TemporalDataChartPageState extends ConsumerState<TemporalDataChartPage>
                       labelStyle: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize:
-                            14 * ResponsiveUtils.responsiveFontScale(context),
+                            GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height14,
                       ),
                       unselectedLabelStyle: TextStyle(
                         fontWeight: FontWeight.w400,
                         fontSize:
-                            14 * ResponsiveUtils.responsiveFontScale(context),
+                            GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height14,
                       ),
                     ),
 
@@ -294,8 +297,9 @@ class __MaxPullAnalyticsTabState extends ConsumerState<_MaxPullAnalyticsTab> {
                                     .colorScheme
                                     .primary
                                     .withValues(alpha: 0.8),
-                                fontSize: 16 *
+                                fontSize: GridTypography.size16 *
                                     ResponsiveUtils.responsiveFontScale(context),
+                                height: GridTypography.height16,
                                 fontWeight: FontWeight.w400,
                               ),
                         ),
@@ -321,11 +325,13 @@ class __MaxPullAnalyticsTabState extends ConsumerState<_MaxPullAnalyticsTab> {
                 indicatorColor: Theme.of(context).colorScheme.primary,
                 labelStyle: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height14,
                 ),
                 unselectedLabelStyle: TextStyle(
                   fontWeight: FontWeight.w400,
-                  fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height14,
                 ),
               ),
 
@@ -485,7 +491,8 @@ class _TrainingAnalyticsTab extends ConsumerWidget {
               style: TextStyle(
                 fontFamily: 'monospace',
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: 14,
+                fontSize: GridTypography.size14,
+                height: GridTypography.height14,
               ),
             ),
           ),

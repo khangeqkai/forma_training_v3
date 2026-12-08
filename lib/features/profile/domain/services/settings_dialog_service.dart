@@ -1,11 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../../powersync.dart';
-import '../../presentation/widgets/glassmorphic_dialog_widget.dart';
+import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class SettingsDialogService {
   static void showNotificationsDialog(BuildContext context) {
@@ -184,65 +183,29 @@ class SettingsDialogService {
       barrierDismissible: false,
       builder: (BuildContext context) {
         final colorScheme = Theme.of(context).colorScheme;
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(25),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    maxWidth: 320,
-                    minHeight: 150,
+        return GlassDialog(
+          maxWidth: 320,
+          minHeight: 150,
+          child: Padding(
+            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: colorScheme.primary),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                Text(
+                  'Resetting database...',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w500,
                   ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        colorScheme.primaryContainer.withValues(alpha: 0.9),
-                        colorScheme.secondary.withValues(alpha: 0.9),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(25),
-                    border: GradientBoxBorder(
-                      gradient: LinearGradient(
-                        colors: [
-                          colorScheme.primary.withValues(alpha: 0.5),
-                          colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      width: 2,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircularProgressIndicator(color: colorScheme.primary),
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        Text(
-                          'Resetting database...',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
+              ],
             ),
           ),
         );
       },
     );
   }
-}
+}

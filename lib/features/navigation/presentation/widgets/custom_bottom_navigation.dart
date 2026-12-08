@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/widgets/circular_icon_button.dart';
 import '../../domain/entities/navigation_state.dart';
@@ -17,44 +17,37 @@ class CustomBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    // Smart responsive dimensions that preserve design intent
-    final isSmallScreen = screenWidth < 360;
-    final circularButtonSize = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
-    final containerHeight = isSmallScreen ? 72.0 : 80.0;
-    final sideSpacing = isSmallScreen ? 8.0 : 16.0;
-    final buttonSpacing = isSmallScreen ? AppSpacing.navigationButtonSpacing : AppSpacing.buttonSpace;
+    final geometry = BottomBarGeometry.of(context);
 
     return Container(
-      height: containerHeight,
-      margin: EdgeInsets.only(left: sideSpacing, right: sideSpacing),
+      height: geometry.height,
+      margin: EdgeInsets.symmetric(horizontal: geometry.sideInset),
       child: Stack(
         children: [
           // Left section - circular shape
           Positioned(
             left: 0,
-            top: (containerHeight - circularButtonSize) / 2,
-            width: circularButtonSize,
-            height: circularButtonSize,
+            top: geometry.buttonTop,
+            width: geometry.buttonSize,
+            height: geometry.buttonSize,
             child: _buildLeftSection(context, colorScheme),
           ),
 
           // Center section - with proper constraints
           Positioned(
-            left: buttonSpacing,
-            right: buttonSpacing,
-            top: (containerHeight - (isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard)) / 2,
-            height: isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard,
+            left: geometry.centerInset,
+            right: geometry.centerInset,
+            top: geometry.buttonTop,
+            height: geometry.buttonSize,
             child: _buildCenterSection(context, colorScheme),
           ),
 
           // Right section - circular shape
           Positioned(
             right: 0,
-            top: (containerHeight - circularButtonSize) / 2,
-            width: circularButtonSize,
-            height: circularButtonSize,
+            top: geometry.buttonTop,
+            width: geometry.buttonSize,
+            height: geometry.buttonSize,
             child: _buildRightSection(context, colorScheme),
           ),
         ],
@@ -75,9 +68,9 @@ class CustomBottomNavigation extends StatelessWidget {
   }
 
   Widget _buildCenterSection(BuildContext context, ColorScheme colorScheme) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
-    final centerHeight = isSmallScreen ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard;
+    final geometry = BottomBarGeometry.of(context);
+    final isSmallScreen = geometry.isSmallScreen;
+    final centerHeight = geometry.buttonSize;
 
     return Center(
       child: LayoutBuilder(
@@ -152,12 +145,10 @@ class CustomBottomNavigation extends StatelessWidget {
     required ColorScheme colorScheme,
   }) {
     final isSelected = currentTab == tab;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 360;
+    final isSmallScreen = BottomBarGeometry.of(context).isSmallScreen;
 
-    // Slightly smaller containers on small screens
-    final containerSize = isSmallScreen ? 32.0 : 32.0;
-    final iconSize = isSmallScreen ? 24.0 : 24.0;
+    const containerSize = 32.0;
+    const iconSize = 24.0;
     final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
 
     return Expanded(

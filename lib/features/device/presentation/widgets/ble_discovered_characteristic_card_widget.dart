@@ -50,8 +50,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                   children: [
                     if (characteristic.canRead)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                        padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(4),
@@ -70,8 +69,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                       const SizedBox(width: 4),
                     if (characteristic.canWrite)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                        padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color:
                               Theme.of(context).colorScheme.secondaryContainer,
@@ -90,8 +88,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                     if (characteristic.canNotify)
                       Container(
                         margin: const EdgeInsets.only(left: 4),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                        padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color:
                               Theme.of(context).colorScheme.tertiaryContainer,

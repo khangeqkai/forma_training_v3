@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/typography.dart';
 
 class NotesTextFormField extends StatelessWidget {
   final String hint;
@@ -20,12 +23,8 @@ class NotesTextFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return FormFieldSurface(
+      fixedHeight: false,
       child: Stack(
         children: [
           TextFormField(
@@ -35,30 +34,32 @@ class NotesTextFormField extends StatelessWidget {
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: colorScheme.primary,
-                  fontSize: 16,
+                  fontSize: GridTypography.size16,
+                  height: GridTypography.height16,
                 ),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: 16,
+                    fontSize: GridTypography.size16,
+                    height: GridTypography.height16,
                   ),
               border: InputBorder.none,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              contentPadding: AppEdgeInsets.formField,
               counterText: '', // Hide default counter
             ),
             onChanged: onChanged,
           ),
           // Custom character counter positioned at bottom right
           Positioned(
-            right: 20,
-            bottom: 18,
+            right: AppSpacing.md,
+            bottom: AppSpacing.md,
             child: Text(
               '${controller.text.length}/$maxLength',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.primary.withValues(alpha: 0.4),
-                    fontSize: 12,
+                    fontSize: GridTypography.size12,
+                    height: GridTypography.height12,
                   ),
             ),
           ),

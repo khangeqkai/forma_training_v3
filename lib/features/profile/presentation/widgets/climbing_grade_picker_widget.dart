@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../domain/services/climbing_grade_management_service.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Widget for selecting climbing grade scale and grade for a specific climbing type
 class ClimbingGradePickerWidget extends StatefulWidget {
@@ -142,7 +143,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
             'No climbing grades available',
             style: TextStyle(
               color: colorScheme.onSurfaceVariant,
-              fontSize: 14,
+              fontSize: GridTypography.size14,
+              height: GridTypography.height14,
             ),
           ),
         ),
@@ -166,7 +168,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                       'No scales available',
                       style: TextStyle(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 14,
+                        fontSize: GridTypography.size14,
+                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -182,7 +185,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                           scale,
                           style: TextStyle(
                             color: colorScheme.onSurface,
-                            fontSize: 16,
+                            fontSize: GridTypography.size16,
+                            height: GridTypography.height16,
                           ),
                         ),
                       );
@@ -206,7 +210,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                       'Select scale',
                       style: TextStyle(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: 14,
+                        fontSize: GridTypography.size14,
+                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -222,7 +227,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                           grade,
                           style: TextStyle(
                             color: colorScheme.onSurface,
-                            fontSize: 16,
+                            fontSize: GridTypography.size16,
+                            height: GridTypography.height16,
                           ),
                         ),
                       );

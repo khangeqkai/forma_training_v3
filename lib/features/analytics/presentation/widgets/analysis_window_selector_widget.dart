@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../controllers/analysis_window_controller.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Widget for selecting the analysis window duration using a dropdown
 class AnalysisWindowSelectorWidget extends ConsumerWidget {
@@ -36,7 +37,8 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
                 'Analysis Window',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                      fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height14,
                       fontWeight: FontWeight.w500,
                     ),
               ),
@@ -65,7 +67,8 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
                       ),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                            fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                            height: GridTypography.height14,
                             fontWeight: FontWeight.w600,
                           ),
                       items: availableWindows.map((window) {
@@ -81,7 +84,8 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
                                 label,
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       color: Theme.of(context).colorScheme.primary,
-                                      fontSize: 14 * ResponsiveUtils.responsiveFontScale(context),
+                                      fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                                      height: GridTypography.height14,
                                       fontWeight: FontWeight.w600,
                                     ),
                               ),
@@ -90,7 +94,8 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
                                   description,
                                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                                        fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                                        fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                                        height: GridTypography.height11,
                                       ),
                                 ),
                             ],
@@ -113,7 +118,8 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
             'Time window for calculating "Sustainable Force" metric. Longer windows measure endurance capacity, shorter windows measure explosive power sustainability.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                  fontSize: 10 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height10,
                   fontStyle: FontStyle.italic,
                 ),
           ),

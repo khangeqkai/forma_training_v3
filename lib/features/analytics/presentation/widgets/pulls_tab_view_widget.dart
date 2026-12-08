@@ -10,6 +10,7 @@ import 'contact_strength_section_widget.dart';
 import 'rising_phase_section_widget.dart';
 import 'time_near_peak_section_widget.dart';
 import 'sustainable_force_section_widget.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Tab-based view for pulls with Overview tab and individual pull tabs
 class PullsTabViewWidget extends ConsumerStatefulWidget {
@@ -73,7 +74,8 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
               child: Text(
                 'Overview',
                 style: TextStyle(
-                  fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -91,7 +93,8 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
                     Text(
                       '${index + 1}/${widget.pulls.length}',
                       style: TextStyle(
-                        fontSize: 13 * ResponsiveUtils.responsiveFontScale(context),
+                        fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
+                        height: GridTypography.height13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -105,7 +108,8 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
                       child: Text(
                         handLabel,
                         style: TextStyle(
-                          fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                          fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                          height: GridTypography.height11,
                           fontWeight: FontWeight.w700,
                           color: handColor,
                         ),

@@ -1,14 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
+import '../../../../core/widgets/glass_panel.dart';
 
 class ProfilePictureWidget extends ConsumerWidget {
   final String? profilePictureUrl;
@@ -147,185 +146,149 @@ class _ProfilePictureModal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: 420,
-                minHeight: 200,
-                maxHeight: MediaQuery.of(context).size.height * 0.8,
-              ),
+    return GlassDialog(
+      maxWidth: 420,
+      minHeight: 200,
+      maxHeight: MediaQuery.of(context).size.height * 0.8,
+      child: Padding(
+        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Profile Picture Icon
+            Container(
+              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
                   colors: [
-                    colorScheme.primaryContainer.withValues(alpha: 0.9),
-                    colorScheme.secondary.withValues(alpha: 0.9),
+                    colorScheme.primary.withValues(alpha: 0.2),
+                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(25),
-                border: GradientBoxBorder(
-                  gradient: LinearGradient(
-                    colors: [
-                      colorScheme.primary.withValues(alpha: 0.5),
-                      colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  width: 2,
-                ),
+                borderRadius: BorderRadius.circular(20),
               ),
-              child: Padding(
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Profile Picture Icon
-                    Container(
-                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            colorScheme.primary.withValues(alpha: 0.2),
-                            colorScheme.secondaryContainer.withValues(alpha: 0.2),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Icon(
-                        Icons.person,
-                        color: colorScheme.primary,
-                        size: ResponsiveUtils.responsiveIconSize(context, 32),
-                      ),
-                    ),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    
-                    // Title
-                    Text(
-                      'Profile Picture',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                            ResponsiveUtils.responsiveFontScale(context),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                    
-                    // Content
-                    Text(
-                      'Choose how you\'d like to update your profile picture.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.8),
-                        fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                            ResponsiveUtils.responsiveFontScale(context),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    
-                    // Action Buttons
-                    Column(
-                      children: [
-                        // Take Photo Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () => _pickImage(context, ImageSource.camera),
-                            icon: Icon(
-                              Icons.photo_camera,
-                              size: ResponsiveUtils.responsiveIconSize(context, 20),
-                            ),
-                            label: const Text('Take Photo'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: colorScheme.primary,
-                              foregroundColor: colorScheme.onPrimary,
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                              ),
-                            ),
-                          ),
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        
-                        // Choose from Gallery Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () => _pickImage(context, ImageSource.gallery),
-                            icon: Icon(
-                              Icons.photo_library,
-                              size: ResponsiveUtils.responsiveIconSize(context, 20),
-                            ),
-                            label: const Text('Choose from Gallery'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: colorScheme.primary,
-                              foregroundColor: colorScheme.onPrimary,
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                              ),
-                            ),
-                          ),
-                        ),
-                        
-                        // Remove Photo Button (if has current image)
-                        if (hasCurrentImage) ...[
-                          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: () => _deleteImage(context),
-                              icon: Icon(
-                                Icons.delete_outline,
-                                size: ResponsiveUtils.responsiveIconSize(context, 20),
-                              ),
-                              label: const Text('Remove Photo'),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: colorScheme.error,
-                                foregroundColor: colorScheme.onError,
-                                padding: EdgeInsets.symmetric(
-                                  vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                        
-                        // Cancel Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.pop(context),
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                              ),
-                            ),
-                            child: const Text('Cancel'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              child: Icon(
+                Icons.person,
+                color: colorScheme.primary,
+                size: ResponsiveUtils.responsiveIconSize(context, 32),
               ),
             ),
-          ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            
+            // Title
+            Text(
+              'Profile Picture',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.bold,
+                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            
+            // Content
+            Text(
+              'Choose how you\'d like to update your profile picture.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.8),
+                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
+                    ResponsiveUtils.responsiveFontScale(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            
+            // Action Buttons
+            Column(
+              children: [
+                // Take Photo Button
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _pickImage(context, ImageSource.camera),
+                    icon: Icon(
+                      Icons.photo_camera,
+                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                    ),
+                    label: const Text('Take Photo'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
+                      padding: EdgeInsets.symmetric(
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      ),
+                    ),
+                  ),
+                ),
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                
+                // Choose from Gallery Button
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _pickImage(context, ImageSource.gallery),
+                    icon: Icon(
+                      Icons.photo_library,
+                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                    ),
+                    label: const Text('Choose from Gallery'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
+                      padding: EdgeInsets.symmetric(
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      ),
+                    ),
+                  ),
+                ),
+                
+                // Remove Photo Button (if has current image)
+                if (hasCurrentImage) ...[
+                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _deleteImage(context),
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      ),
+                      label: const Text('Remove Photo'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colorScheme.error,
+                        foregroundColor: colorScheme.onError,
+                        padding: EdgeInsets.symmetric(
+                          vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                
+                // Cancel Button
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      ),
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -409,4 +372,4 @@ class _ProfilePictureModal extends ConsumerWidget {
       }
     }
   }
-}
+}

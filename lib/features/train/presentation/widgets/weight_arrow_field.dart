@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/typography.dart';
 
 class WeightArrowField extends ConsumerWidget {
   final String hint;
@@ -25,13 +27,7 @@ class WeightArrowField extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final hasValue = weight != null;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return FormFieldSurface(
       child: Row(
         children: [
           // Left arrow (decrease)
@@ -62,7 +58,8 @@ class WeightArrowField extends ConsumerWidget {
                       color: hasValue
                           ? colorScheme.primary
                           : colorScheme.primary.withValues(alpha: 0.6),
-                      fontSize: 16,
+                      fontSize: GridTypography.size16,
+                      height: GridTypography.height16,
                       fontWeight: hasValue ? FontWeight.w500 : FontWeight.normal,
                     ),
               ),

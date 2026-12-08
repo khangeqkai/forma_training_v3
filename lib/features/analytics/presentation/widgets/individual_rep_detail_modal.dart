@@ -8,6 +8,7 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../widgets/rep_force_over_time_chart_widget.dart';
+import '../../../../core/theme/typography.dart';
 
 /// Full-screen modal showing detailed rep analytics with force-over-time chart
 class IndividualRepDetailModal extends ConsumerWidget {
@@ -208,7 +209,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
               Text(
                 breakdown.outcomeIcon,
                 style: TextStyle(
-                  fontSize: 16 * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
+                  height: GridTypography.height16,
                 ),
               ),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -307,7 +309,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.5),
-                          fontSize: 11 * ResponsiveUtils.responsiveFontScale(context),
+                          fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
+                          height: GridTypography.height11,
                         ),
                   ),
                 ],

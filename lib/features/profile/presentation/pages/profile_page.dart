@@ -7,6 +7,7 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_info_card.dart';
 import '../widgets/profile_menu_list_widget.dart';
+import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -88,7 +89,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     left: ResponsiveUtils.responsiveSpacing(context, 16),
                     right: ResponsiveUtils.responsiveSpacing(context, 16),
                     top: 0,
-                    bottom: AppSpacing.floatingNavSpacing, // Space for floating navigation bar
+                    bottom: BottomBarGeometry.of(context).contentClearance,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

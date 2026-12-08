@@ -386,9 +386,10 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
                                           .colorScheme
                                           .onInverseSurface
                                           .withValues(alpha: 0.9),
-                                      fontSize: 11 *
+                                      fontSize: GridTypography.size11 *
                                           ResponsiveUtils.responsiveFontScale(
                                               context),
+                                      height: GridTypography.height11,
                                       fontWeight: FontWeight.w600,
                                     ) ??
                                 const TextStyle(),
@@ -410,9 +411,10 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
                                           .colorScheme
                                           .onInverseSurface
                                           .withValues(alpha: 0.8),
-                                      fontSize: 10 *
+                                      fontSize: GridTypography.size10 *
                                           ResponsiveUtils.responsiveFontScale(
                                               context),
+                                      height: GridTypography.height10,
                                       fontWeight: FontWeight.w500,
                                     ) ??
                                 const TextStyle(),
@@ -434,9 +436,10 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
                                           .colorScheme
                                           .onInverseSurface
                                           .withValues(alpha: 0.7),
-                                      fontSize: 10 *
+                                      fontSize: GridTypography.size10 *
                                           ResponsiveUtils.responsiveFontScale(
                                               context),
+                                      height: GridTypography.height10,
                                       fontWeight: FontWeight.w400,
                                     ) ??
                                 const TextStyle(),

@@ -5,6 +5,8 @@ import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/border_radius.dart';
 import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/typography.dart';
 
 class DeviceSizePickerWidget extends StatelessWidget {
   final double selectedSize;
@@ -20,22 +22,15 @@ class DeviceSizePickerWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     
-    return GestureDetector(
+    return FormFieldSurface(
       onTap: () => _showSizePicker(context),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(AppBorderRadius.extraLarge),
-        ),
-        child: Text(
-          '${selectedSize.toInt()}mm',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: colorScheme.primary,
-                fontSize: 16,
-              ),
-        ),
+      child: Text(
+        '${selectedSize.toInt()}mm',
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: colorScheme.primary,
+              fontSize: GridTypography.size16,
+              height: GridTypography.height16,
+            ),
       ),
     );
   }

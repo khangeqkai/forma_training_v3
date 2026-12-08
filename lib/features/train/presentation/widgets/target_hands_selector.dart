@@ -49,7 +49,8 @@ class TargetHandsSelector extends StatelessWidget {
                           .primary
                           .withValues(alpha: 0.6),
                       fontSize:
-                          14 * ResponsiveUtils.responsiveFontScale(context),
+                          GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
+                      height: GridTypography.height14,
                     ),
               ),
             ],
@@ -115,9 +116,10 @@ class TargetHandsSelector extends StatelessWidget {
                                           .colorScheme
                                           .primary
                                           .withValues(alpha: 0.8),
-                                  fontSize: 14 *
+                                  fontSize: GridTypography.size14 *
                                       ResponsiveUtils.responsiveFontScale(
                                           context),
+                                  height: GridTypography.height14,
                                   fontWeight: isSelected
                                       ? FontWeight.w600
                                       : FontWeight.w400,

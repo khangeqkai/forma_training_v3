@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/session_rating_entity.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/theme/typography.dart';
 
 class SessionRatingFormField extends StatelessWidget {
   final String hint;
@@ -18,24 +20,17 @@ class SessionRatingFormField extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final hasValue = value != null;
 
-    return GestureDetector(
+    return FormFieldSurface(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          hasValue ? value!.displayName : hint,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: hasValue
-                    ? colorScheme.primary
-                    : colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: 16,
-              ),
-        ),
+      child: Text(
+        hasValue ? value!.displayName : hint,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: hasValue
+                  ? colorScheme.primary
+                  : colorScheme.primary.withValues(alpha: 0.6),
+              fontSize: GridTypography.size16,
+              height: GridTypography.height16,
+            ),
       ),
     );
   }
