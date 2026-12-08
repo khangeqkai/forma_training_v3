@@ -14,6 +14,7 @@ import '../providers/home_widget_providers.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
 import '../widgets/home_week_calendar.dart';
 import '../widgets/max_pull_chart_widget.dart';
+import '../widgets/profile_avatar_button.dart';
 import '../widgets/session_rating_chart_widget.dart';
 import '../widgets/device_usage_chart_widget.dart';
 import '../../../../core/theme/bottom_bar_geometry.dart';
@@ -220,6 +221,9 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
 
           // Pair Device button - fixed width
           const PairDeviceButton(),
+
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const ProfileAvatarButton(),
         ],
       );
     } catch (e) {
@@ -239,6 +243,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
           const PairDeviceButton(),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const ProfileAvatarButton(),
         ],
       );
     }

@@ -201,4 +201,8 @@ abstract final class GridTypography {
   /// 72px text on a 80px line.
   static const double size72 = 72;
   static const double height72 = 80 / 72;
+
+  /// 64px text on a 64px line (big numeric readouts).
+  static const double size64 = 64;
+  static const double height64 = 64 / 64;
 }

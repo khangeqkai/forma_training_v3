@@ -144,6 +144,47 @@ class AppStrings {
   static const String permissionsIssuesTip3 =
       'Enable "Nearby devices" permission on Android 12+';
 
+  // Pairing: nothing found
+  static const String noFormaDeviceTitle = 'No Forma device found';
+  static const String noFormaDeviceIntro = 'Check these, then scan again:';
+  static const String noFormaDeviceCheckPower =
+      'Turn the device on. Its light should blink.';
+  static const String noFormaDeviceCheckDistance =
+      'Keep it within 3 m of your phone.';
+  static const String noFormaDeviceCheckOtherPhone =
+      'Disconnect it from any other phone.';
+  static const String scanAgain = 'Scan again';
+  static const String connectionHelp = 'Still stuck? Connection help';
+
+  // Pairing: permission explainer (Android / iOS only)
+  static const String permissionExplainerTitle =
+      'Forma uses Bluetooth to find your device';
+  static const String permissionExplainerBodyIos =
+      'Next, your phone asks for Bluetooth access. We never read where you are.';
+  static const String permissionExplainerBodyAndroid =
+      'Next, your phone asks for Bluetooth access. Android also asks for Location because Bluetooth scans need it. We never read where you are.';
+  static const String notNow = 'Not now';
+  static const String continueLabel = 'Continue';
+
+  // Pairing: missing permission errors
+  static const String openSettings = 'Open settings';
+  static const String bluetoothTurnedOff =
+      'Bluetooth is turned off. Turn it on, then scan again.';
+  static const String bluetoothPermissionMissingAndroid =
+      'Nearby devices (Bluetooth) permission is off. Allow it in Settings to find your device.';
+  static const String bluetoothPermissionMissingIos =
+      'Bluetooth access is off for Forma. Allow it in Settings to find your device.';
+  static const String locationPermissionMissing =
+      'Location permission is off. Bluetooth scans need it, and Forma never reads where you are. Allow it in Settings.';
+
+  // Pair button
+  static const String pairShort = 'Pair';
+  static const String pairButtonSemanticsConnected = 'Device connected';
+  static const String pairButtonSemanticsBattery = 'battery';
+  static const String pairButtonSemanticsConnecting = 'Connecting to device';
+  static const String pairButtonSemanticsNotConnected =
+      'No device connected. Tap to pair.';
+
   // Private constructor to prevent instantiation
   const AppStrings._();
 }

@@ -17,11 +17,13 @@ import '../controllers/training_profile_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../widgets/training_profile_selector.dart';
 import '../widgets/copy_profile_dialog.dart';
+import '../widgets/delete_profile_dialog.dart';
 import '../widgets/max_pull_required_dialog.dart';
 import '../widgets/pre_training_tare_dialog.dart';
+import '../widgets/train_error_dialog.dart';
+import '../../../../core/errors/failures.dart';
 import 'training_configuration_page.dart';
 import 'structured_training_session_page.dart';
-import '../../../../core/widgets/glass_panel.dart';
 
 class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
@@ -31,6 +33,9 @@ class TrainingPage extends ConsumerStatefulWidget {
 }
 
 class _TrainingPageState extends ConsumerState<TrainingPage> {
+  /// Failure code `maxPullStatisticsByDeviceProvider` throws (as a
+  /// [NetworkFailure]) when the device genuinely has no max pull.
+  static const _noMaxPullDataCode = 'no_device_data_error';
 
   @override
   void initState() {
@@ -128,7 +133,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   Future<void> _handleDelete(TrainingProfileEntity profile) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => _DeleteProfileDialog(profileName: profile.name),
+      builder: (context) => DeleteProfileDialog(profileName: profile.name),
     );
 
     if (confirmed == true) {
@@ -178,6 +183,11 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     bool hasMaxPullData = true;
     if (profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
         profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
+      // The device name is shown in both max pull dialogs; block if unknown.
+      if (_deviceNickname(profile) == null) {
+        await _showDeviceMissingDialog();
+        return;
+      }
       try {
         final stats = await ref.read(
           maxPullStatisticsByDeviceProvider(profile.deviceId).future,
@@ -188,9 +198,16 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
             profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull
                 ? stats.todaysMax != null
                 : true;
-      } catch (_) {
-        // No-data OR fetch error → block with the Max Pull Required dialog.
-        hasMaxPullData = false;
+      } catch (e) {
+        // Only the provider's explicit "no data" failure means no max pull.
+        // Anything else is a load failure and must not claim there is none.
+        if (e is NetworkFailure && e.code == _noMaxPullDataCode) {
+          hasMaxPullData = false;
+        } else {
+          debugPrint('Failed to load max pull statistics: $e');
+          await _showMaxPullLoadFailedDialog(profile);
+          return;
+        }
       }
     }
 
@@ -216,12 +233,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       case MaxPullDataMissing():
         // Show max pull required dialog with device name
         if (mounted) {
-          // Get device name from training devices
-          final deviceState = ref.read(trainingDeviceControllerProvider);
-          final device = deviceState.devices
-              .where((d) => d.id == profile.deviceId)
-              .firstOrNull;
-          final deviceName = device?.nickname ?? 'Unknown Device';
+          final deviceName = _deviceNickname(profile)!;
 
           final shouldMeasure = await showDialog<bool>(
             context: context,
@@ -249,6 +261,43 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
           await _initializeTrainingAndShowTare(profile);
         }
         break;
+    }
+  }
+
+  /// Nickname of the profile's device, or null when it is not in the list.
+  String? _deviceNickname(TrainingProfileEntity profile) {
+    return ref
+        .read(trainingDeviceControllerProvider)
+        .devices
+        .where((d) => d.id == profile.deviceId)
+        .firstOrNull
+        ?.nickname;
+  }
+
+  Future<void> _showDeviceMissingDialog() async {
+    if (!mounted) return;
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => const TrainErrorDialog(
+        title: 'Device not found',
+        message: 'The device for this profile is no longer in your list. '
+            'Edit the profile and choose a device, then try again.',
+      ),
+    );
+  }
+
+  Future<void> _showMaxPullLoadFailedDialog(
+      TrainingProfileEntity profile) async {
+    if (!mounted) return;
+    final retry = await showDialog<bool>(
+      context: context,
+      builder: (context) =>
+          MaxPullLoadFailedDialog(deviceName: _deviceNickname(profile)!),
+    );
+    if (retry == true && mounted) {
+      // Drop the failed result so the retry re-reads from the server.
+      ref.invalidate(maxPullStatisticsByDeviceProvider(profile.deviceId));
+      await _handleStartTraining(profile);
     }
   }
 
@@ -285,11 +334,18 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         _showTareDialog(profile);
       }
     } catch (e) {
+      debugPrint('Failed to start training: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to start training: $e'),
+            content: const Text(
+                'Couldn\'t start training. Check the device is on and in range.'),
             backgroundColor: Theme.of(context).colorScheme.error,
+            action: SnackBarAction(
+              label: 'Try again',
+              textColor: Theme.of(context).colorScheme.onError,
+              onPressed: () => _initializeTrainingAndShowTare(profile),
+            ),
           ),
         );
       }
@@ -453,112 +509,6 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
             UnifiedBottomBar.backAndAdd(
               onBack: () => Navigator.of(context).pop(),
               onAdd: profileState.isLoading ? () {} : _handleAddProfile,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DeleteProfileDialog extends StatelessWidget {
-  final String profileName;
-
-  const _DeleteProfileDialog({required this.profileName});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GlassDialog(
-      maxWidth: 450,
-      maxHeight: MediaQuery.of(context).size.height * 0.6,
-      child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.error.withValues(alpha: 0.2),
-                    colorScheme.errorContainer.withValues(alpha: 0.2),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(
-                Icons.warning_amber_rounded,
-                color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
-              ),
-            ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-            Text(
-              'Delete Profile',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            Text(
-              'Are you sure you want to delete "$profileName"? This action cannot be undone.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                      ),
-                      side: BorderSide(
-                        color: colorScheme.primary.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(true),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colorScheme.error,
-                      foregroundColor: colorScheme.onError,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                      ),
-                    ),
-                    child: const Text(
-                      'Delete',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ),
           ],
         ),

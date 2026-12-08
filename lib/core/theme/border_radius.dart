@@ -118,3 +118,9 @@ class AppBorderRadii {
   // Private constructor to prevent instantiation
   const AppBorderRadii._();
 }
+
+/// Border widths.
+abstract final class AppBorderWidth {
+  /// Hairline border (1.0)
+  static const double hairline = 1.0;
+}

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/bottom_bar_geometry.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../../../core/widgets/circular_icon_button.dart';
 import '../../domain/entities/navigation_state.dart';
+import 'train_pill_button.dart';
 
+/// Floating three-part bar: Home, the Train pill, Analytics.
 class CustomBottomNavigation extends StatelessWidget {
   final AppTab currentTab;
-  final Function(AppTab) onTabSelected;
+  final ValueChanged<AppTab> onTabSelected;
 
   const CustomBottomNavigation({
     super.key,
@@ -16,191 +17,80 @@ class CustomBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final geometry = BottomBarGeometry.of(context);
 
     return Container(
       height: geometry.height,
       margin: EdgeInsets.symmetric(horizontal: geometry.sideInset),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          // Left section - circular shape
           Positioned(
             left: 0,
             top: geometry.buttonTop,
             width: geometry.buttonSize,
             height: geometry.buttonSize,
-            child: _buildLeftSection(context, colorScheme),
+            child: _buildCircle(
+              context,
+              tab: AppTab.home,
+              icon: Icons.home_outlined,
+              selectedIcon: Icons.home,
+            ),
           ),
-
-          // Center section - with proper constraints
           Positioned(
             left: geometry.centerInset,
             right: geometry.centerInset,
             top: geometry.buttonTop,
             height: geometry.buttonSize,
-            child: _buildCenterSection(context, colorScheme),
+            child: TrainPillButton(
+              isSelected: currentTab == AppTab.train,
+              onPressed: () => onTabSelected(AppTab.train),
+            ),
           ),
-
-          // Right section - circular shape
           Positioned(
             right: 0,
             top: geometry.buttonTop,
             width: geometry.buttonSize,
             height: geometry.buttonSize,
-            child: _buildRightSection(context, colorScheme),
+            child: _buildCircle(
+              context,
+              tab: AppTab.analytics,
+              icon: Icons.query_stats_outlined,
+              selectedIcon: Icons.query_stats,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildLeftSection(BuildContext context, ColorScheme colorScheme) {
-    final isSelected = currentTab == AppTab.add;
-
-    return CircularIconButton(
-      icon: Icons.add,
-      onPressed: () => onTabSelected(AppTab.add),
-      isSelected: isSelected,
-      iconColor: isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
-      backgroundColor: colorScheme.surface,
-    );
-  }
-
-  Widget _buildCenterSection(BuildContext context, ColorScheme colorScheme) {
-    final geometry = BottomBarGeometry.of(context);
-    final isSmallScreen = geometry.isSmallScreen;
-    final centerHeight = geometry.buttonSize;
-
-    return Center(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // Ensure the center section doesn't exceed available space
-          final maxWidth = constraints.maxWidth;
-          final preferredWidth = isSmallScreen ? 112.0 : 128.0; // Reduced width for 2 items
-          final centerWidth =
-              maxWidth > preferredWidth ? preferredWidth : maxWidth;
-
-          return Container(
-            width: centerWidth,
-            height: centerHeight,
-            decoration: ShapeDecoration(
-              color: colorScheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(AppBorderRadius.button), // Updated to 8-point grid
-              ),
-              shadows: [
-                BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                  spreadRadius: 0,
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildNavItem(
-                  context: context,
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home,
-                  tab: AppTab.home,
-                  colorScheme: colorScheme,
-                ),
-                _buildNavItem(
-                  context: context,
-                  icon: Icons.query_stats_outlined,
-                  selectedIcon: Icons.query_stats,
-                  tab: AppTab.analytics,
-                  colorScheme: colorScheme,
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildRightSection(BuildContext context, ColorScheme colorScheme) {
-    final isSelected = currentTab == AppTab.profile;
-
-    return CircularIconButton(
-      icon: Icons.person,
-      onPressed: () => onTabSelected(AppTab.profile),
-      isSelected: isSelected,
-      iconColor: isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
-      backgroundColor: colorScheme.surface,
-    );
-  }
-
-  Widget _buildNavItem({
-    required BuildContext context,
+  Widget _buildCircle(
+    BuildContext context, {
+    required AppTab tab,
     required IconData icon,
     required IconData selectedIcon,
-    required AppTab tab,
-    required ColorScheme colorScheme,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     final isSelected = currentTab == tab;
-    final isSmallScreen = BottomBarGeometry.of(context).isSmallScreen;
 
-    const containerSize = 32.0;
-    const iconSize = 24.0;
-    final horizontalMargin = isSmallScreen ? 1.0 : 2.0;
-
-    return Expanded(
-      child: AnimatedScale(
-        scale: isSelected ? 1.05 : 1.0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.elasticOut,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          margin:
-              EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? colorScheme.onSurface.withValues(alpha: 0.2)
-                : Colors.transparent,
-            shape: BoxShape.circle,
-          ),
-          child: Material(
-            color: colorScheme.surface,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => onTabSelected(tab),
-              child: Container(
-                width: containerSize,
-                height: containerSize,
-                alignment: Alignment.center,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) {
-                    return ScaleTransition(
-                      scale: animation,
-                      child: child,
-                    );
-                  },
-                  child: Icon(
-                    isSelected ? selectedIcon : icon,
-                    key: ValueKey('${tab.name}_$isSelected'),
-                    size: iconSize,
-                    color: isSelected
-                        ? colorScheme.secondaryContainer
-                        : colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: tab.label,
+      excludeSemantics: true,
+      onTap: () => onTabSelected(tab),
+      child: Tooltip(
+        message: tab.label,
+        excludeFromSemantics: true,
+        child: CircularIconButton(
+          icon: isSelected ? selectedIcon : icon,
+          onPressed: () => onTabSelected(tab),
+          isSelected: isSelected,
+          iconColor:
+              isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
+          backgroundColor: colorScheme.surface,
         ),
       ),
     );
   }
-
 }

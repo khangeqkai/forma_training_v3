@@ -7,6 +7,9 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../device/presentation/widgets/bluetooth_permission_explainer_dialog.dart';
+import '../../../profile/presentation/pages/help_support_page.dart';
+import 'no_device_found_panel.dart';
 
 class DevicePairingDialog extends ConsumerStatefulWidget {
   const DevicePairingDialog({super.key});
@@ -43,7 +46,17 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     super.dispose();
   }
 
-  void _startScan() {
+  Future<void> _startScan() async {
+    final controller = ref.read(deviceControllerProvider.notifier);
+
+    // Native only: explain the OS Bluetooth/location prompts before the first
+    // one. The browser's device picker needs no explanation.
+    if (!kIsWeb && await controller.needsOsPermissionPrompt()) {
+      if (!mounted) return;
+      final accepted = await BluetoothPermissionExplainerDialog.show(context);
+      if (!accepted || !mounted) return;
+    }
+
     setState(() {
       _isScanning = true;
       _error = null;
@@ -51,7 +64,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
       _autoConnectedDeviceId = null;
     });
 
-    ref.read(deviceControllerProvider.notifier).startScan();
+    controller.startScan();
   }
 
   void _stopScan() {
@@ -163,7 +176,12 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     }
 
     final colorScheme = Theme.of(context).colorScheme;
-    
+    final showNoResults = !kIsWeb &&
+        deviceState.scanState == BleScanState.noResults &&
+        !_isScanning &&
+        _foundDevices.isEmpty &&
+        _error == null;
+
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
@@ -241,6 +259,14 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Nothing found: what to check, scan again, help
+                    if (showNoResults)
+                      NoDeviceFoundPanel(
+                        onScanAgain: _startScan,
+                        onOpenHelp: () =>
+                            HelpSupportPage.showDeviceConnectionGuide(context),
+                      )
+                    else
                     // Scan button
                     SizedBox(
                       width: double.infinity,
@@ -298,6 +324,14 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                 ),
                               ),
                             ),
+                            if (deviceState.scanState ==
+                                BleScanState.permissionDenied)
+                              TextButton(
+                                onPressed: ref
+                                    .read(deviceControllerProvider.notifier)
+                                    .openPermissionSettings,
+                                child: const Text(AppStrings.openSettings),
+                              ),
                             IconButton(
                               onPressed: () {
                                 setState(() {

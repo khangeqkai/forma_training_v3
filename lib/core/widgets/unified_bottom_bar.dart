@@ -1,8 +1,10 @@
 import 'keyboard_visibility_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/bottom_bar_geometry.dart';
 import '../theme/spacing.dart';
 import '../theme/border_radius.dart';
+import '../theme/typography.dart';
 import 'circular_icon_button.dart';
 
 /// Unified bottom bar component that handles all bottom bar variations in the app.
@@ -18,6 +20,10 @@ class UnifiedBottomBar extends StatelessWidget {
 
   /// Widget to display in the right position (add, skip, or profile button)
   final Widget? rightButton;
+
+  /// Whether the right button sizes itself (a labelled pill) instead of
+  /// being a square the width of the bar's buttons.
+  final bool rightButtonFitsContent;
 
   /// Whether to show the floating background (for main navigation only)
   final bool showFloatingBackground;
@@ -36,6 +42,7 @@ class UnifiedBottomBar extends StatelessWidget {
     this.leftButton,
     this.centerContent,
     this.rightButton,
+    this.rightButtonFitsContent = false,
     this.showFloatingBackground = false,
     this.hideOnKeyboard = false,
     this.customHeight,
@@ -142,6 +149,7 @@ class UnifiedBottomBar extends StatelessWidget {
     VoidCallback? onBack,
     VoidCallback? onSkip,
     bool showSkip = true,
+    String? skipLabel,
   }) {
     return UnifiedBottomBar(
       leftButton: CircularIconButton(
@@ -150,15 +158,22 @@ class UnifiedBottomBar extends StatelessWidget {
         isSelected: false,
         enableHapticFeedback: true,
       ),
+      rightButtonFitsContent: skipLabel != null,
       rightButton: showSkip
           ? Opacity(
               opacity: onSkip != null ? 1.0 : 0.5,
-              child: CircularIconButton(
-                icon: Icons.skip_next,
-                onPressed: onSkip,
-                isSelected: false,
-                enableHapticFeedback: onSkip != null,
-              ),
+              child: skipLabel == null
+                  ? CircularIconButton(
+                      icon: Icons.skip_next,
+                      onPressed: onSkip,
+                      isSelected: false,
+                      enableHapticFeedback: onSkip != null,
+                    )
+                  : _LabelledPillButton(
+                      icon: Icons.skip_next,
+                      label: skipLabel,
+                      onPressed: onSkip,
+                    ),
             )
           : null,
     );
@@ -246,7 +261,7 @@ class UnifiedBottomBar extends StatelessWidget {
                     ? 0
                     : (viewPadding.right + geometry.sideInset),
                 top: buttonTop,
-                width: buttonSize,
+                width: rightButtonFitsContent ? null : buttonSize,
                 height: buttonSize,
                 child: rightButton!,
               ),
@@ -258,6 +273,77 @@ class UnifiedBottomBar extends StatelessWidget {
 }
 
 /// Internal save button widget used by the unified bar
+/// Pill-shaped bar button with an icon and a text label, sized by
+/// [BottomBarGeometry] so it lines up with the circular buttons.
+class _LabelledPillButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _LabelledPillButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final height = BottomBarGeometry.of(context).buttonSize;
+    final radius = BorderRadius.circular(height / 2);
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.shadow.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    onPressed!();
+                  },
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 24, color: colorScheme.onSurface),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontSize: GridTypography.size14,
+                          height: GridTypography.height14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SaveButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String text;

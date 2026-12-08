@@ -286,7 +286,8 @@ MobileAlignmentUtils.chartBottomPaddingForBaseline(context) // Chart zero line l
 **CRITICAL**: All bottom buttons use `UnifiedBottomBar` for consistent positioning.
 
 - **Single source of truth**: `/lib/core/widgets/unified_bottom_bar.dart`
-- **Factory patterns**: `UnifiedBottomBar.backOnly()`, `backAndAdd()`, `backAndSave()`, `saveOrDiscard()`
+- **Factory patterns**: `UnifiedBottomBar.backOnly()`, `backAndAdd()`, `backAndSave()`, `backAndSkip()` (pass `skipLabel` for a labelled pill), `saveOrDiscard()`
+- **Main navigation**: `CustomBottomNavigation` is Home (circle), Train (centre pill, `AppTab.train` → `AddPage`) and Analytics (circle). Profile has no bar item: the Home header avatar opens `AppTab.profile`.
 - **Geometry**: `BottomBarGeometry` (`lib/core/theme/bottom_bar_geometry.dart`) is the only source of the bar's size and position. The main navigation bar, `UnifiedBottomBar`, content clearance under the bar (`contentClearance`) and the training chart baseline all read it; `test/design_system/bottom_bar_alignment_test.dart` pins the bars to it.
 - **Usage**: Place directly in Stack - `Stack([SafeArea(child: content), UnifiedBottomBar.backOnly()])`
 - **NO wrappers**: Direct usage only, all legacy button widgets removed for consistency

@@ -7,6 +7,12 @@ class AppColors {
   /// Used for glassmorphism effects in UI components
   static const Color glassOverlay = Color.fromRGBO(59, 62, 70, 0.5);
 
+  /// Active hand box gradient start (top). White text on it is >= 3.6:1.
+  static const Color handActiveStart = Color(0xFF9A8636);
+
+  /// Active hand box gradient end (bottom). White text on it is >= 5:1.
+  static const Color handActiveEnd = Color(0xFF7E6D2A);
+
   /// Max Pull gradient color
   /// Used for Max Pull training mode background gradient
   static const Color maxPullGradient = Color(0xFFA4903E);
@@ -41,4 +47,4 @@ class AppColors {
 
   // Private constructor to prevent instantiation
   const AppColors._();
-}
+}

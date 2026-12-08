@@ -69,5 +69,12 @@ enum BleScanState {
   idle,
   scanning,
   found,
+
+  /// A native scan ran to its end and saw no Forma device (never set on web,
+  /// where closing the browser's picker is not a failed scan).
+  noResults,
+
+  /// The scan could not start because the OS denied a permission.
+  permissionDenied,
   error,
 }

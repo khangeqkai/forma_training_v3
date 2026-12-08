@@ -64,7 +64,7 @@ void main() {
           );
         });
         final navButton = tester.getRect(find.ancestor(
-          of: find.byIcon(Icons.add),
+          of: find.byIcon(Icons.home),
           matching: find.byType(CircularIconButton),
         ));
 

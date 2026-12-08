@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import '../../../../core/constants/app_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/device_connection_state.dart';
@@ -69,6 +72,14 @@ class DeviceController extends _$DeviceController {
       return;
     }
 
+    // Show the scan as running at once: the permission prompts below can take
+    // a while and the dialog must not fall back to its idle or result view.
+    state = state.copyWith(
+      isScanning: true,
+      scanState: BleScanState.scanning,
+      error: null,
+    );
+
     try {
       await _operationExecutor.executeWithTimeout(
         () => _performScan(timeout),
@@ -87,14 +98,15 @@ class DeviceController extends _$DeviceController {
 
   Future<void> _performScan(Duration? timeout) async {
     // Check and request permissions first
-    final permissionsReady = await _permissionManager.ensurePermissions();
-    if (!permissionsReady) {
+    final missing = await _permissionManager.ensurePermissions();
+    if (missing != null) {
       state = state.copyWith(
         isLoading: false,
         isScanning: false,
-        scanState: BleScanState.error,
-        error:
-            'Required permissions not granted. Please enable Bluetooth and location permissions.',
+        scanState: missing == MissingBlePermission.bluetoothOff
+            ? BleScanState.error
+            : BleScanState.permissionDenied,
+        error: _missingPermissionMessage(missing),
       );
       return;
     }
@@ -124,13 +136,38 @@ class DeviceController extends _$DeviceController {
           isScanning: false,
           scanState: state.discoveredDevices.isNotEmpty
               ? BleScanState.found
-              : BleScanState.idle,
+              : (kIsWeb ? BleScanState.idle : BleScanState.noResults),
         );
       },
       updateState: (newState) {
         state = newState;
       },
     );
+  }
+
+  String _missingPermissionMessage(MissingBlePermission missing) {
+    switch (missing) {
+      case MissingBlePermission.bluetoothOff:
+        return AppStrings.bluetoothTurnedOff;
+      case MissingBlePermission.bluetooth:
+        return Platform.isIOS
+            ? AppStrings.bluetoothPermissionMissingIos
+            : AppStrings.bluetoothPermissionMissingAndroid;
+      case MissingBlePermission.location:
+        return AppStrings.locationPermissionMissing;
+    }
+  }
+
+  /// Native only: whether the next scan will raise OS permission prompts.
+  Future<bool> needsOsPermissionPrompt() =>
+      _permissionManager.needsOsPermissionPrompt();
+
+  Future<void> openPermissionSettings() async {
+    try {
+      await _permissionManager.openSystemSettings();
+    } catch (error) {
+      state = state.copyWith(error: BleErrorHandler.getErrorMessage(error));
+    }
   }
 
   Future<void> stopScan() async {
@@ -142,7 +179,9 @@ class DeviceController extends _$DeviceController {
         isScanning: false,
         scanState: state.discoveredDevices.isNotEmpty
             ? BleScanState.found
-            : BleScanState.idle,
+            : (state.scanState == BleScanState.noResults
+                ? BleScanState.noResults // timeout already reported "nothing found"
+                : BleScanState.idle),
       );
     } catch (error) {
       state = state.copyWith(

@@ -10,6 +10,10 @@ import '../../../../core/widgets/glass_panel.dart';
 class HelpSupportPage extends ConsumerWidget {
   const HelpSupportPage({super.key});
 
+  /// Opens the "Connecting to Devices" guide directly, without the page.
+  static void showDeviceConnectionGuide(BuildContext context) =>
+      const HelpSupportPage()._handleFAQ(context, 'device_connection');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(

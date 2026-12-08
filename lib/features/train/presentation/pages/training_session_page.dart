@@ -12,6 +12,7 @@ import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../widgets/centralized_real_time_force_chart.dart';
 import '../widgets/training_title_overlay_widget.dart';
+import '../widgets/training_start_error_view.dart';
 import '../widgets/max_pull_hand_indicators_widget.dart';
 import '../widgets/max_pull_value_display_widget.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
@@ -46,6 +47,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _hasReachedThreshold = false; // For both max_pull and playground
   bool _isInitializing = true; // Prevent display flicker during initialization
   bool _hasCheckedForUnsavedSession = false; // Prevent multiple checks
+  bool _startFailed = false; // Start failed; show error instead of chart
   bool _isBackgrounded = false; // Set between going to background and resuming
 
   @override
@@ -280,6 +282,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   }
 
   Future<void> _startTrainingMode() async {
+    _startFailed = true; // cleared only once the start succeeds
     final deviceState = ref.read(deviceControllerProvider);
     final connectedDevice = deviceState.connectedDevices.isNotEmpty
         ? deviceState.connectedDevices.first
@@ -292,10 +295,21 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
         await trainingController.initializeWithDevice(connectedDevice.id);
         await trainingController.startTrainingMode(connectedDevice.id, trainingType: widget.trainingType);
         _trainingStarted = true;
+        _startFailed = false;
       } catch (e) {
-        // Handle error silently
+        debugPrint('Failed to start ${widget.trainingType}: $e');
       }
+    } else {
+      debugPrint('Cannot start ${widget.trainingType}: no connected device');
     }
+  }
+
+  void _retryStart() {
+    setState(() {
+      _startFailed = false;
+      _isInitializing = true;
+    });
+    _startTrainingImmediately();
   }
 
   Future<void> _stopTrainingMode() async {
@@ -308,7 +322,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       await trainingController.stopTrainingMode(force: true);
       _trainingStarted = false;
     } catch (e) {
-      // Handle error silently
+      // The user is leaving; nothing to act on, but keep the trace.
+      debugPrint('Failed to stop training: $e');
     }
   }
 
@@ -321,6 +336,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   }
 
   Future<void> _handleBackNavigation() async {
+    // Nothing was started, so there is no session to end or save.
+    if (_startFailed && !_isInitializing) {
+      Navigator.of(context).pop();
+      return;
+    }
     // For max_pull training, show confirmation dialog first
     if (widget.trainingType == 'max_pull') {
       if (mounted) {
@@ -407,7 +427,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             Navigator.of(context).popUntil((route) => route.isFirst);
-            ref.read(navigationControllerProvider.notifier).changeTab(AppTab.add);
+            ref.read(navigationControllerProvider.notifier).changeTab(AppTab.train);
           }
         });
       }
@@ -515,6 +535,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   /// The page is only opened for playground and max pull sessions.
   Widget _buildModeContent() {
     if (_isInitializing) return _buildInitializingContent();
+    if (_startFailed) {
+      return TrainingStartErrorView(
+        message: 'Check the device is on and in range, then try again.',
+        onRetry: _retryStart,
+        onBack: _handleBackNavigation,
+      );
+    }
     return switch (widget.trainingType) {
       'playground' => _buildPlaygroundContent(),
       'max_pull' => _buildMaxPullContent(),
@@ -629,4 +656,4 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     );
   }
 
-}
+}

@@ -26,6 +26,8 @@ import '../widgets/training_title_overlay_widget.dart';
 import '../widgets/structured_training_display_widget.dart';
 import '../widgets/structured_training_hand_indicators.dart';
 import '../widgets/resume_countdown_dialog.dart';
+import '../widgets/end_structured_workout_dialog.dart';
+import '../utils/structured_session_skip.dart';
 import '../services/training_animation_service.dart';
 import '../utils/training_session_utils.dart';
 import 'training_session_save_page.dart';
@@ -69,6 +71,8 @@ class _StructuredTrainingSessionPageState
 
   // Session data collection
   late String _sessionTempId; // Temporary ID for grouping reps before save
+  late final StructuredSkipUndo _skipUndo;
+  bool _endDialogOpen = false; // "End workout?" dialog is on screen
 
   @override
   void initState() {
@@ -78,6 +82,12 @@ class _StructuredTrainingSessionPageState
     // Generate temporary session ID for grouping reps
     _sessionTempId = const Uuid().v4();
     debugPrint('🆔 [StructuredTraining] Session temp ID: $_sessionTempId');
+    _skipUndo = StructuredSkipUndo(
+      ref: ref,
+      profileId: widget.profile.id,
+      sessionTempId: _sessionTempId,
+      onRestore: _restoreSkippedStep,
+    );
 
     // Training is already initialized from training_page
     // Just start the session
@@ -378,7 +388,7 @@ class _StructuredTrainingSessionPageState
     }
 
     // ✅ CRITICAL: Calculate set/rep indices BEFORE incrementing currentRepIndex
-    final (setIndex, repIndex) = _calculateSetAndRepIndices(
+    final (setIndex, repIndex) = StructuredSessionRows.setAndRepIndices(
       sessionState.currentRepIndex,
       widget.profile,
     );
@@ -639,6 +649,9 @@ class _StructuredTrainingSessionPageState
 
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
+    final skippedAt = DateTime.now();
+    final skippedIndex = sessionState.currentRepIndex;
+    final skippedWasRest = sessionState.isInRestPhase;
 
     if (sessionState.isInRestPhase) {
       // ✅ Skip rest - save rest breakdown record with 'skipped' status
@@ -659,7 +672,7 @@ class _StructuredTrainingSessionPageState
       if (maxForce >= 2.0) {
         // Rep started (user pulled >= 2kg) - save as failed
         debugPrint('⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as failed');
-        _handleRepComplete(isFailed: true);
+        await _handleRepComplete(isFailed: true);
       } else {
         // Rep never started (maxForce < 2kg, sensor noise) - save as skipped with 0.0 metrics
         debugPrint('⏭️ [Skip] Rep never started (maxForce=$maxForce kg < 2kg) - saving as skipped');
@@ -670,10 +683,71 @@ class _StructuredTrainingSessionPageState
         _moveToNextRep();
       }
     }
+
+    _offerSkipUndo(skippedIndex, skippedWasRest, skippedAt);
+  }
+
+  /// Shows "Rep N skipped / Undo" once a skip has moved the session on.
+  void _offerSkipUndo(int skippedIndex, bool wasRest, DateTime skippedAt) {
+    final after =
+        ref.read(trainingSessionControllerProvider(widget.profile.id));
+    // Nothing to undo when the skip did not advance, or ended the workout.
+    if (!mounted || after.isCompleted || after.currentRepIndex == skippedIndex) {
+      return;
+    }
+    final (setIndex, repIndex) =
+        StructuredSessionRows.setAndRepIndices(skippedIndex, widget.profile);
+    final workRepNumber = after.repetitions
+        .take(skippedIndex + 1)
+        .where((rep) => rep.type != RepetitionType.rest)
+        .length;
+    _skipUndo.show(
+      context,
+      SkippedStep(
+        repIndex: skippedIndex,
+        wasRest: wasRest,
+        setIndexDB: setIndex + 1,
+        repIndexDB: repIndex + 1,
+        workRepNumber: workRepNumber,
+        skippedAt: skippedAt,
+      ),
+    );
+  }
+
+  /// Undo: put the session back on the skipped rep or rest, as if untouched.
+  void _restoreSkippedStep(int repIndex) {
+    if (!mounted) return;
+    _animationService.cancelAllTimers();
+    _isInGracePeriod = false;
+    _isProcessingRepComplete = false;
+    setState(() {
+      _hasReachedThreshold = false;
+      _holdTimerStarted = false;
+    });
+
+    final session = ref
+        .read(trainingSessionControllerProvider(widget.profile.id).notifier);
+    session.stopRestPhase();
+    session.hideDownState();
+    ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
+    ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+
+    final trainingController =
+        ref.read(trainingModeControllerProvider.notifier);
+    trainingController.resetForNextRep();
+    trainingController.clearStaleData();
+
+    session.revertToRepIndex(repIndex);
+    final restored =
+        ref.read(trainingSessionControllerProvider(widget.profile.id));
+    if (restored.currentRepetition?.type == RepetitionType.rest) {
+      _startRestPhase();
+    }
   }
 
   Future<void> _handleTrainingComplete() async {
     if (!mounted) return;
+    if (_endDialogOpen) Navigator.of(context).pop(); // close "End workout?"
 
     // Stop training mode before navigating to save page
     await _stopTrainingMode();
@@ -701,6 +775,7 @@ class _StructuredTrainingSessionPageState
     if (_pausedRepIndex == null) {
       // Only save rep index on first pause
       debugPrint('📱 [StructuredTraining] App going to background - cancelling timers');
+      _skipUndo.dismiss();
 
       // Cancel animation service timers (the REAL timers being used)
       _animationService.cancelAllTimers();
@@ -1112,7 +1187,24 @@ class _StructuredTrainingSessionPageState
     }
   }
 
+  /// Back and system back ask first; only "End and review" ends the workout.
+  Future<void> _confirmEndWorkout() async {
+    if (_endDialogOpen) return;
+    final performed =
+        await StructuredSessionRows.countPerformedWorkReps(_sessionTempId);
+    if (!mounted) return;
+    _endDialogOpen = true;
+    final endWorkout = await EndStructuredWorkoutDialog.show(
+      context,
+      completedReps: performed,
+      totalReps: widget.profile.workRepCount,
+    );
+    _endDialogOpen = false;
+    if (endWorkout && mounted) await _handleBackPress();
+  }
+
   Future<void> _handleBackPress() async {
+    _skipUndo.dismiss();
     // Save abandoned rep if one was in progress
     await _saveAbandonedRepIfNeeded();
 
@@ -1158,7 +1250,7 @@ class _StructuredTrainingSessionPageState
     debugPrint('💾 [BackPress] Saving abandoned rep');
 
     // Calculate set/rep indices
-    final (setIndex, repIndex) = _calculateSetAndRepIndices(
+    final (setIndex, repIndex) = StructuredSessionRows.setAndRepIndices(
       sessionState.currentRepIndex,
       widget.profile,
     );
@@ -1250,67 +1342,12 @@ class _StructuredTrainingSessionPageState
   }
 
   Future<void> _saveRestBreakdownRecord() async {
-    final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
-    final currentRep = sessionState.currentRepetition;
-
-    // Verify we're actually in a rest phase
-    if (currentRep == null || currentRep.type != RepetitionType.rest) {
-      debugPrint('⚠️ [RestBreakdown] Not in rest phase - skipping save');
-      return;
-    }
-
-    // Calculate set/rep indices
-    final (setIndex, repIndex) = _calculateSetAndRepIndices(
-      sessionState.currentRepIndex,
-      widget.profile,
-    );
-
-    // Convert to 1-based indexing for database
-    final setIndexDB = setIndex + 1;
-    final repIndexDB = repIndex + 1;
-
-    // Calculate actual rest duration with 1 decimal precision
-    final plannedDuration = currentRep.durationSeconds;
-    final actualDuration = sessionState.repStartTime != null
-        ? double.parse((DateTime.now().difference(sessionState.repStartTime!).inMilliseconds / 1000).toStringAsFixed(1))
-        : plannedDuration.toDouble(); // If no start time, assume full duration
-
-    // Determine if rest was completed or skipped
-    // Rest is "completed" if actual duration >= planned duration (with 1s tolerance)
-    final restCompleted = actualDuration >= (plannedDuration - 1);
-    final repOutcome = restCompleted ? 'completed' : 'skipped';
-
-    debugPrint('💤 [RestBreakdown] Saving rest record: set=$setIndexDB, rep=$repIndexDB, planned=${plannedDuration}s, actual=${actualDuration}s, outcome=$repOutcome');
-
     try {
-      final breakdownId = const Uuid().v4();
-      final now = DateTime.now().toIso8601String();
-      final startTime = sessionState.repStartTime?.toIso8601String() ?? now;
-
-      await db.execute('''
-        INSERT INTO $trainingBreakdownLocalTable
-        (id, session_temp_id, set_index, rep_index, rep_type, actual_duration_seconds,
-         actual_max_force, actual_avg_force, time_above_target_seconds,
-         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ''', [
-        breakdownId,
-        _sessionTempId,
-        setIndexDB,
-        repIndexDB,
-        'rest', // rep_type
-        actualDuration,
-        null, // actual_max_force (NULL for rest)
-        null, // actual_avg_force (NULL for rest)
-        0, // time_above_target_seconds (0 for rest)
-        repOutcome,
-        '', // temporal_blob_data (empty for rest)
-        startTime,
-        now,
-        now,
-      ]);
-
-      debugPrint('✅ [RestBreakdown] Rest record saved successfully');
+      await StructuredSessionRows.saveCurrentRest(
+        sessionTempId: _sessionTempId,
+        profile: widget.profile,
+        state: ref.read(trainingSessionControllerProvider(widget.profile.id)),
+      );
     } catch (e) {
       debugPrint('❌ [RestBreakdown] Failed to save rest record: $e');
     }
@@ -1319,53 +1356,16 @@ class _StructuredTrainingSessionPageState
   Future<void> _saveSkippedWorkRep() async {
     final sessionState = ref.read(trainingSessionControllerProvider(widget.profile.id));
     final currentRep = sessionState.currentRepetition;
+    if (currentRep == null || currentRep.type == RepetitionType.rest) return;
 
-    // Verify we have a work rep
-    if (currentRep == null || currentRep.type == RepetitionType.rest) {
-      debugPrint('⚠️ [SkippedWorkRep] Not a work rep - skipping save');
-      return;
-    }
-
-    // Calculate set/rep indices
-    final (setIndex, repIndex) = _calculateSetAndRepIndices(
-      sessionState.currentRepIndex,
-      widget.profile,
-    );
-
-    // Convert to 1-based indexing for database
-    final setIndexDB = setIndex + 1;
-    final repIndexDB = repIndex + 1;
-
-    debugPrint('⏭️ [SkippedWorkRep] Saving skipped work rep: set=$setIndexDB, rep=$repIndexDB');
-
+    final (setIndex, repIndex) = StructuredSessionRows.setAndRepIndices(
+        sessionState.currentRepIndex, widget.profile);
     try {
-      final breakdownId = const Uuid().v4();
-      final now = DateTime.now().toIso8601String();
-
-      await db.execute('''
-        INSERT INTO $trainingBreakdownLocalTable
-        (id, session_temp_id, set_index, rep_index, rep_type, actual_duration_seconds,
-         actual_max_force, actual_avg_force, time_above_target_seconds,
-         rep_outcome, temporal_blob_data, started_at, completed_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ''', [
-        breakdownId,
-        _sessionTempId,
-        setIndexDB,
-        repIndexDB,
-        'work', // rep_type
-        0, // actual_duration_seconds (0 - never started)
-        0.0, // actual_max_force (0.0 for skipped work rep)
-        0.0, // actual_avg_force (0.0 for skipped work rep)
-        0, // time_above_target_seconds (0 for skipped)
-        'skipped', // rep_outcome
-        '', // temporal_blob_data (empty - no force data)
-        now, // started_at (when skip was pressed)
-        now, // completed_at (when skip was pressed)
-        now,
-      ]);
-
-      debugPrint('✅ [SkippedWorkRep] Skipped work rep saved successfully');
+      await StructuredSessionRows.saveSkippedWorkRep(
+        sessionTempId: _sessionTempId,
+        setIndexDB: setIndex + 1,
+        repIndexDB: repIndex + 1,
+      );
     } catch (e) {
       debugPrint('❌ [SkippedWorkRep] Failed to save skipped work rep: $e');
     }
@@ -1394,29 +1394,12 @@ class _StructuredTrainingSessionPageState
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _backgroundTimer?.cancel();
+    _skipUndo.dismiss();
     _animationService.dispose();
 
     // Don't stop training mode in dispose - it causes "ref after dispose" error
     // Training mode is already stopped by navigation handlers (_handleBackPress, _handleTrainingComplete)
     super.dispose();
-  }
-
-  /// Helper: Map flat currentRepIndex to (set_index, rep_index)
-  /// Returns (set_index, rep_index_within_set) where rep_index counts ALL reps (including rest)
-  (int, int) _calculateSetAndRepIndices(int flatIndex, TrainingProfileEntity profile) {
-    int remaining = flatIndex;
-
-    for (var setIdx = 0; setIdx < profile.sets.length; setIdx++) {
-      final set = profile.sets[setIdx];
-      if (remaining < set.repetitions.length) {
-        // Found the set - rep_index is the position within the set (0-based)
-        // This counts ALL reps (work + rest)
-        return (setIdx, remaining);  // Return set index and position within set
-      }
-      remaining -= set.repetitions.length;
-    }
-
-    throw StateError('Invalid rep index: $flatIndex exceeds total reps');
   }
 
   @override
@@ -1425,7 +1408,7 @@ class _StructuredTrainingSessionPageState
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (!didPop) {
-          await _handleBackPress();
+          await _confirmEndWorkout();
         }
       },
       child: Scaffold(
@@ -1472,8 +1455,14 @@ class _StructuredTrainingSessionPageState
                   ),
                   // Unified bottom bar with back and skip buttons
                   UnifiedBottomBar.backAndSkip(
-                    onBack: _handleBackPress,
+                    onBack: _confirmEndWorkout,
                     onSkip: _handleSkipPress,
+                    skipLabel: ref
+                            .watch(trainingSessionControllerProvider(
+                                widget.profile.id))
+                            .isInRestPhase
+                        ? 'Skip rest'
+                        : 'Skip rep',
                   ),
                 ],
               ),

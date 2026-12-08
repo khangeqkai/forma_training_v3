@@ -33,7 +33,7 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
 
   Widget _getCurrentScreen(AppTab currentTab) {
     switch (currentTab) {
-      case AppTab.add:
+      case AppTab.train:
         return const AddPage();
       case AppTab.home:
         return const HomePage();

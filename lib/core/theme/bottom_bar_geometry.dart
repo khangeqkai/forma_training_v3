@@ -46,6 +46,9 @@ class BottomBarGeometry {
       ? AppSpacing.navigationButtonSpacing
       : AppSpacing.buttonSpace;
 
+  /// Width of the centre "Train" pill.
+  static const double trainPillWidth = 168;
+
   /// Offset of the buttons from the top of the bar, centering them.
   double get buttonTop => (height - buttonSize) / 2;
 

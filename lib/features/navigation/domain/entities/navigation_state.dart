@@ -3,9 +3,11 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'navigation_state.freezed.dart';
 
 enum AppTab {
-  add('Add'),
   home('Home'),
+  train('Train'),
   analytics('Analytics'),
+
+  /// Reached from the avatar on the Home header; no bar item represents it.
   profile('Profile');
 
   const AppTab(this.label);
