@@ -92,15 +92,23 @@ class _MaxPullSessionSavePageState
       await Future.delayed(const Duration(milliseconds: 100));
       final deviceState = ref.read(trainingDeviceControllerProvider);
 
+      if (deviceState.customDevicesError != null && mounted) {
+        SnackBarService.showWarning(
+          context,
+          "Couldn't load your custom devices. Only the standard device is available.",
+        );
+      }
+
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
         TrainingDeviceEntity? targetDevice;
 
-        // First priority: Use preferredDeviceId if provided (from structured training profile)
+        // First priority: Use preferredDeviceId if provided (from structured
+        // training profile). If that device isn't available, leave the choice
+        // to the user rather than recording the session on another device.
         if (widget.preferredDeviceId != null) {
-          targetDevice = deviceState.devices.firstWhere(
-            (device) => device.id == widget.preferredDeviceId,
-            orElse: () => deviceState.devices.first,
-          );
+          targetDevice = deviceState.devices
+              .where((device) => device.id == widget.preferredDeviceId)
+              .firstOrNull;
         } else {
           // Fallback: Auto-select "Due True Edge" if available
           targetDevice = deviceState.devices.firstWhere(

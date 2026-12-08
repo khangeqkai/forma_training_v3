@@ -74,6 +74,15 @@ extension UserProfileModelX on UserProfileModel {
       }
     }
 
+    // Timestamps are never substituted with "now": a missing one is an error.
+    String requiredText(String key) {
+      final value = safeGet<String>(key);
+      if (value == null) {
+        throw FormatException('Profile row has no "$key" value');
+      }
+      return value;
+    }
+
     return UserProfileModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
@@ -83,10 +92,8 @@ extension UserProfileModelX on UserProfileModel {
       dateOfBirth: DateTime.parse(
           safeGet<String>('date_of_birth') ?? DateTime.now().toIso8601String()),
       onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,
-      createdAt: DateTime.parse(
-          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(
-          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      createdAt: DateTime.parse(requiredText('created_at')),
+      updatedAt: DateTime.parse(requiredText('updated_at')),
     );
   }
 }

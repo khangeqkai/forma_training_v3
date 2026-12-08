@@ -17,10 +17,7 @@ class NavigationController extends _$NavigationController {
     if (previousTab != tab) {
     } else {}
 
-    state = state.copyWith(
-      currentTab: tab,
-      currentIndex: tab.index,
-    );
+    state = state.copyWith(currentTab: tab);
   }
 
   void changeTabByIndex(int index) {

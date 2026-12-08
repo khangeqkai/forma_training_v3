@@ -96,6 +96,13 @@ class _TrainingSessionSavePageState
       await Future.delayed(const Duration(milliseconds: 100));
       final deviceState = ref.read(trainingDeviceControllerProvider);
 
+      if (deviceState.customDevicesError != null && mounted) {
+        SnackBarService.showWarning(
+          context,
+          "Couldn't load your custom devices. Only the standard device is available.",
+        );
+      }
+
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
         // Get the training profile to find its associated device
         final profileAsync =
@@ -103,11 +110,12 @@ class _TrainingSessionSavePageState
         await profileAsync.when(
           data: (profile) async {
             if (profile?.deviceId != null) {
-              // Auto-select the device associated with the training profile
-              final targetDevice = deviceState.devices.firstWhere(
-                (device) => device.id == profile!.deviceId,
-                orElse: () => deviceState.devices.first,
-              );
+              // Auto-select the device associated with the training profile.
+              // If it isn't available, leave the choice to the user rather
+              // than recording the session on another device.
+              final targetDevice = deviceState.devices
+                  .where((device) => device.id == profile!.deviceId)
+                  .firstOrNull;
               setState(() {
                 _selectedDevice = targetDevice;
               });

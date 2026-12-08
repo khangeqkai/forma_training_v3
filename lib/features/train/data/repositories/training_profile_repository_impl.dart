@@ -60,9 +60,10 @@ class TrainingProfileRepositoryImpl implements TrainingProfileRepository {
         }
 
         return Right(remoteResult.map((model) => model.toEntity()).toList());
-      } catch (e) {
-        // If remote also fails, return empty list (user might not have profiles)
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        // Nothing stored locally and the server can't be reached: whether the
+        // user has profiles is unknown, so report it, never "none".
+        return Left(remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);

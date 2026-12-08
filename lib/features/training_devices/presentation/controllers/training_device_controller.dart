@@ -13,6 +13,10 @@ class TrainingDeviceState with _$TrainingDeviceState {
     @Default(false) bool isLoading,
     @Default([]) List<TrainingDeviceEntity> devices,
     String? error,
+
+    /// Set when the user's custom devices could not be loaded. [devices] then
+    /// holds only the built-in standard device, which needs no network.
+    String? customDevicesError,
   }) = _TrainingDeviceState;
 }
 
@@ -24,7 +28,8 @@ class TrainingDeviceController extends _$TrainingDeviceController {
   }
 
   Future<void> getUserDevices(String userId) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(
+        isLoading: true, error: null, customDevicesError: null);
 
     try {
       final usecase = ref.read(getUserTrainingDevicesUsecaseProvider);
@@ -32,9 +37,12 @@ class TrainingDeviceController extends _$TrainingDeviceController {
 
       result.fold(
         (failure) {
+          // The standard device is built in, so training stays possible; the
+          // custom devices are reported as not loaded rather than absent.
           state = state.copyWith(
             isLoading: false,
-            error: failure.message,
+            devices: [TrainingDeviceEntity.standardDevice],
+            customDevicesError: failure.message,
           );
         },
         (devices) {

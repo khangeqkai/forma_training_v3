@@ -2,7 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/icon_sizes.dart';
+import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/config/app_strings.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
 import '../controllers/profile_controller.dart';
@@ -18,6 +21,7 @@ class OnboardingWrapper extends ConsumerStatefulWidget {
 class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   bool? _needsOnboarding;
   bool _isLoading = true;
+  String? _statusError;
 
   @override
   void initState() {
@@ -33,6 +37,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
     setState(() {
       _isLoading = true;
+      _statusError = null;
     });
 
     // Get user from auth state only - no direct Supabase access
@@ -57,6 +62,20 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       // Only load profile if onboarding is complete
       if (isComplete) {
         await ref.read(profileControllerProvider.notifier).getProfile(user.id);
+
+        // Onboarded, but the profile itself didn't load: don't open the app
+        // without it. Show the failure with a retry instead.
+        final profileState = ref.read(profileControllerProvider);
+        if (profileState.profile == null) {
+          if (mounted) {
+            setState(() {
+              _statusError = profileState.error ??
+                  "Couldn't load your profile. Please try again.";
+              _isLoading = false;
+            });
+          }
+          return;
+        }
       } else {
         // Clear any error state for new users
         ref.read(profileControllerProvider.notifier).clearError();
@@ -69,9 +88,13 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         });
       }
     } catch (e) {
+      // The status is unknown: never guess. Sending an existing user through
+      // onboarding again would fail on "profile already exists".
       if (mounted) {
         setState(() {
-          _needsOnboarding = true; // Default to showing onboarding on error
+          _statusError = e is Failure
+              ? e.message
+              : "Couldn't check your profile. Please try again.";
           _isLoading = false;
         });
       }
@@ -108,8 +131,16 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       return _buildLoadingScreen(context);
     }
 
+    if (_isLoading) {
+      return _buildLoadingScreen(context);
+    }
+
+    if (_statusError != null) {
+      return _buildStatusErrorScreen(context, _statusError!);
+    }
+
     // Always show loading screen if we're still checking
-    if (_isLoading || _needsOnboarding == null) {
+    if (_needsOnboarding == null) {
       return _buildLoadingScreen(context);
     }
 
@@ -119,6 +150,48 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     }
 
     return const MainNavigationPage();
+  }
+
+  Widget _buildStatusErrorScreen(BuildContext context, String message) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: colorScheme.surface,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtils.responsiveSpacing(
+                  context, AppSpacing.pageContent),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.cloud_off,
+                  color: colorScheme.onSurfaceVariant,
+                  size: ResponsiveUtils.responsiveIconSize(
+                      context, AppIconSizes.massive),
+                ),
+                AppSizedBox.heightMd,
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                AppSizedBox.heightLg,
+                FilledButton.icon(
+                  onPressed: _checkOnboardingStatus,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text(AppStrings.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildLoadingScreen(BuildContext context) {

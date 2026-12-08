@@ -92,12 +92,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure {
-        // Return empty list if network fails but local is empty
-        return const Right([]);
-      } catch (e) {
-        // Return empty list if remote fails but local is empty
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        return _emptyIfStoredLocally(userId, remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);
@@ -127,12 +123,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure {
-        // Return empty list if network fails but local is empty
-        return const Right([]);
-      } catch (e) {
-        // Return empty list if remote fails but local is empty
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        return _emptyIfStoredLocally(userId, remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);
@@ -162,12 +154,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure {
-        // Return empty list if network fails but local is empty
-        return const Right([]);
-      } catch (e) {
-        // Return empty list if remote fails but local is empty
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        return _emptyIfStoredLocally(userId, remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);
@@ -235,12 +223,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure {
-        // Return empty list if network fails but local is empty
-        return const Right([]);
-      } catch (e) {
-        // Return empty list if remote fails but local is empty
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        return _emptyIfStoredLocally(userId, remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);
@@ -277,12 +261,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure {
-        // Return empty list if network fails but local is empty
-        return const Right([]);
-      } catch (e) {
-        // Return empty list if remote fails but local is empty
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        return _emptyIfStoredLocally(userId, remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);
@@ -314,12 +294,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
           await _upsertMaxPullSessionLocally(session);
         }
         return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on NetworkFailure {
-        // Return empty list if network fails but local is empty
-        return const Right([]);
-      } catch (e) {
-        // Return empty list if remote fails but local is empty
-        return const Right([]);
+      } on Failure catch (remoteFailure) {
+        return _emptyIfStoredLocally(userId, remoteFailure);
       }
     } on Failure catch (failure) {
       return Left(failure);
@@ -365,6 +341,17 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
         'get_filtered_max_pull_sessions_failed',
       ));
     }
+  }
+
+  /// The server could not be reached for a query that found nothing locally.
+  /// If this user's sessions are already stored locally, the local copy is
+  /// synced and "no sessions" is the true answer (e.g. an empty date range).
+  /// If nothing is stored yet (fresh install or browser before the first
+  /// sync), the answer is unknown: report the failure, never claim "no data".
+  Future<Either<Failure, List<MaxPullSessionEntity>>> _emptyIfStoredLocally(
+      String userId, Failure remoteFailure) async {
+    final stored = await localDataSource.getRecentMaxPullSessions(userId, 1);
+    return stored.isEmpty ? Left(remoteFailure) : const Right([]);
   }
 
   /// Upsert max pull session locally to avoid conflicts when syncing from remote

@@ -54,6 +54,11 @@ class BleTrainingModeService {
 
   /// Disable notifications for training data stream
   Future<void> disableTrainingDataNotifications() async {
+    // Stop listening first: after a disconnect the checks below throw, and the
+    // listener on the dead connection must not outlive the session.
+    await _dataStreamSubscription?.cancel();
+    _dataStreamSubscription = null;
+
     if (!_connectionService.isConnected) {
       throw Exception('No device connected');
     }
@@ -65,10 +70,6 @@ class BleTrainingModeService {
     }
 
     try {
-      // CRITICAL FIX: Cancel the subscription first
-      await _dataStreamSubscription?.cancel();
-      _dataStreamSubscription = null;
-      
       await characteristic.setNotifyValue(false);
     } catch (e) {
       rethrow;

@@ -17,7 +17,6 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$NavigationState {
   AppTab get currentTab => throw _privateConstructorUsedError;
-  int get currentIndex => throw _privateConstructorUsedError;
 
   /// Create a copy of NavigationState
   /// with the given fields replaced by the non-null parameter values.
@@ -32,7 +31,7 @@ abstract class $NavigationStateCopyWith<$Res> {
           NavigationState value, $Res Function(NavigationState) then) =
       _$NavigationStateCopyWithImpl<$Res, NavigationState>;
   @useResult
-  $Res call({AppTab currentTab, int currentIndex});
+  $Res call({AppTab currentTab});
 }
 
 /// @nodoc
@@ -51,17 +50,12 @@ class _$NavigationStateCopyWithImpl<$Res, $Val extends NavigationState>
   @override
   $Res call({
     Object? currentTab = null,
-    Object? currentIndex = null,
   }) {
     return _then(_value.copyWith(
       currentTab: null == currentTab
           ? _value.currentTab
           : currentTab // ignore: cast_nullable_to_non_nullable
               as AppTab,
-      currentIndex: null == currentIndex
-          ? _value.currentIndex
-          : currentIndex // ignore: cast_nullable_to_non_nullable
-              as int,
     ) as $Val);
   }
 }
@@ -74,7 +68,7 @@ abstract class _$$NavigationStateImplCopyWith<$Res>
       __$$NavigationStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({AppTab currentTab, int currentIndex});
+  $Res call({AppTab currentTab});
 }
 
 /// @nodoc
@@ -91,17 +85,12 @@ class __$$NavigationStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? currentTab = null,
-    Object? currentIndex = null,
   }) {
     return _then(_$NavigationStateImpl(
       currentTab: null == currentTab
           ? _value.currentTab
           : currentTab // ignore: cast_nullable_to_non_nullable
               as AppTab,
-      currentIndex: null == currentIndex
-          ? _value.currentIndex
-          : currentIndex // ignore: cast_nullable_to_non_nullable
-              as int,
     ));
   }
 }
@@ -109,19 +98,15 @@ class __$$NavigationStateImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$NavigationStateImpl implements _NavigationState {
-  const _$NavigationStateImpl(
-      {this.currentTab = AppTab.home, this.currentIndex = 0});
+  const _$NavigationStateImpl({this.currentTab = AppTab.home});
 
   @override
   @JsonKey()
   final AppTab currentTab;
-  @override
-  @JsonKey()
-  final int currentIndex;
 
   @override
   String toString() {
-    return 'NavigationState(currentTab: $currentTab, currentIndex: $currentIndex)';
+    return 'NavigationState(currentTab: $currentTab)';
   }
 
   @override
@@ -130,13 +115,11 @@ class _$NavigationStateImpl implements _NavigationState {
         (other.runtimeType == runtimeType &&
             other is _$NavigationStateImpl &&
             (identical(other.currentTab, currentTab) ||
-                other.currentTab == currentTab) &&
-            (identical(other.currentIndex, currentIndex) ||
-                other.currentIndex == currentIndex));
+                other.currentTab == currentTab));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, currentTab, currentIndex);
+  int get hashCode => Object.hash(runtimeType, currentTab);
 
   /// Create a copy of NavigationState
   /// with the given fields replaced by the non-null parameter values.
@@ -149,14 +132,11 @@ class _$NavigationStateImpl implements _NavigationState {
 }
 
 abstract class _NavigationState implements NavigationState {
-  const factory _NavigationState(
-      {final AppTab currentTab,
-      final int currentIndex}) = _$NavigationStateImpl;
+  const factory _NavigationState({final AppTab currentTab}) =
+      _$NavigationStateImpl;
 
   @override
   AppTab get currentTab;
-  @override
-  int get currentIndex;
 
   /// Create a copy of NavigationState
   /// with the given fields replaced by the non-null parameter values.

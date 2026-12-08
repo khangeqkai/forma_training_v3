@@ -149,7 +149,9 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (deviceState.error != null) _buildErrorBanner(deviceState.error!),
+          if (deviceState.customDevicesError != null)
+            _buildErrorBanner(
+                "Couldn't load your custom devices: ${deviceState.customDevicesError}"),
           ...(_getSortedDevices(deviceState.devices)).asMap().entries.map((entry) {
             final index = entry.key;
             final device = entry.value;

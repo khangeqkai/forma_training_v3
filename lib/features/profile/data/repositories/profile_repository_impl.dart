@@ -25,11 +25,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
       UserProfileEntity profile) async {
     try {
       final model = UserProfileModelX.fromEntity(profile);
-      
+
       // Use local data source for offline-first approach
       // PowerSync will handle syncing to remote automatically
       final result = await localDataSource.createProfile(model);
-      
+
       return Right(result.toEntity());
     } on Failure catch (failure) {
       return Left(failure);
@@ -46,15 +46,15 @@ class ProfileRepositoryImpl implements ProfileRepository {
       UserProfileEntity profile) async {
     try {
       final model = UserProfileModelX.fromEntity(profile);
-      
+
       // Use remote data source for direct Supabase insertion during onboarding
       // This ensures immediate consistency with username availability checking
       // PowerSync will sync the data down afterwards
       final result = await remoteDataSource.createProfile(model);
-      
+
       // Cache locally using upsert to avoid conflicts when PowerSync syncs
       await _upsertProfileLocally(result);
-      
+
       return Right(result.toEntity());
     } on Failure catch (failure) {
       return Left(failure);
@@ -82,19 +82,17 @@ class ProfileRepositoryImpl implements ProfileRepository {
         await _upsertProfileLocally(remoteResult);
         return Right(remoteResult.toEntity());
       } on NetworkFailure catch (networkFailure) {
+        // Only a confirmed "no row" means the profile does not exist. Any
+        // other failure (offline, timeout, server error) is reported as is,
+        // so an outage is never mistaken for a missing profile.
         if (networkFailure.code == 'profile_not_found') {
-          // Continue to return profile not found
-        } else {
-          // Continue to return profile not found instead of throwing
+          return const Left(NetworkFailure(
+            'Profile not found. Please complete onboarding first.',
+            'profile_not_found',
+          ));
         }
-      } catch (e) {
-        // Continue to return profile not found instead of throwing
+        return Left(networkFailure);
       }
-
-      return const Left(NetworkFailure(
-        'Profile not found. Please complete onboarding first.',
-        'profile_not_found',
-      ));
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
@@ -140,16 +138,13 @@ class ProfileRepositoryImpl implements ProfileRepository {
         await _upsertProfileLocally(remoteResult);
         return Right(remoteResult.onboardComplete);
       } on NetworkFailure catch (networkFailure) {
+        // Only a confirmed "no row" means the user has not onboarded. Any
+        // other failure must not send an existing user back to onboarding.
         if (networkFailure.code == 'profile_not_found') {
-          // Continue to return false
-        } else {
-          // Continue to return false instead of throwing
+          return const Right(false);
         }
-      } catch (e) {
-        // Continue to return false instead of throwing
+        return Left(networkFailure);
       }
-
-      return const Right(false);
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
@@ -161,11 +156,13 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> checkUsernameAvailability(String username) async {
+  Future<Either<Failure, bool>> checkUsernameAvailability(
+      String username) async {
     try {
       // Use remote data source to check username availability
       // This must be real-time checked against the server
-      final isAvailable = await remoteDataSource.checkUsernameAvailability(username);
+      final isAvailable =
+          await remoteDataSource.checkUsernameAvailability(username);
       return Right(isAvailable);
     } on Failure catch (failure) {
       return Left(failure);
@@ -186,12 +183,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
       // Get current profile to get existing image URL
       final profileResult = await getProfile(userId);
       UserProfileEntity? currentProfile;
-      
+
       profileResult.fold(
         (failure) => null,
         (profile) => currentProfile = profile,
       );
-      
+
       if (currentProfile == null) {
         return const Left(ProfileFailure(
           'Profile not found. Please complete onboarding first.',
@@ -202,7 +199,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
       // Clear old profile picture from cache before uploading new one
       if (currentProfile!.profilePictureUrl != null) {
         try {
-          await CachedNetworkImage.evictFromCache(currentProfile!.profilePictureUrl!);
+          await CachedNetworkImage.evictFromCache(
+              currentProfile!.profilePictureUrl!);
         } catch (e) {
           // Continue even if cache clearing fails - not critical
         }
@@ -213,7 +211,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
         userId: userId,
         imageFile: imageFile,
       );
-      
+
       // No need to delete old image anymore - it's automatically overwritten
       // since we use a fixed filename per user
 
@@ -245,12 +243,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
       // Get current profile
       final profileResult = await getProfile(userId);
       UserProfileEntity? currentProfile;
-      
+
       profileResult.fold(
         (failure) => null,
         (profile) => currentProfile = profile,
       );
-      
+
       if (currentProfile == null) {
         return const Left(ProfileFailure(
           'Profile not found. Please complete onboarding first.',
@@ -265,7 +263,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
         } catch (e) {
           // Continue even if cache clearing fails - not critical
         }
-        
+
         // Delete profile picture from storage
         await storageDataSource.deleteProfilePicture(currentImageUrl);
       }

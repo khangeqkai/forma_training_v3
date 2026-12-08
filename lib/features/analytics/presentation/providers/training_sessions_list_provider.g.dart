@@ -7,7 +7,7 @@ part of 'training_sessions_list_provider.dart';
 // **************************************************************************
 
 String _$trainingSessionsListHash() =>
-    r'0520b553b1c7e0105e6b2958136ac5874edda4fc';
+    r'763c9870a2fe3f88365666a0273395e48b32dcd2';
 
 /// Provider to fetch training sessions for list display
 ///

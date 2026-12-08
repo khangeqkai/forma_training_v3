@@ -154,7 +154,8 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
 
       return isComplete;
     } catch (e) {
-      return false;
+      throw const DatabaseFailure(
+          'Failed to check onboarding status', 'check_onboarding_failed');
     }
   }
 

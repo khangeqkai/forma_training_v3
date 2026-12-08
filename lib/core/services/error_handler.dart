@@ -1,7 +1,4 @@
-import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import '../errors/failures.dart';
 import 'snackbar_service.dart';
 
@@ -126,71 +123,6 @@ class ErrorHandler {
   /// Show success message via SnackBar
   static void showSuccessMessage(BuildContext context, String message) {
     SnackBarService.showSuccess(context, message);
-  }
-
-  /// Handle async operations with comprehensive error handling
-  static Future<T> handleAsync<T>(
-    Future<T> operation, {
-    String? operationName,
-    Function(String errorCode, String message)? onError,
-  }) async {
-    try {
-      final result = await operation;
-      return result;
-    } on SocketException catch (_) {
-      const errorCode = 'network_error';
-      final message = getUserFriendlyMessage(errorCode);
-      onError?.call(errorCode, message);
-      rethrow;
-    } on TimeoutException catch (_) {
-      const errorCode = 'timeout';
-      final message = getUserFriendlyMessage(errorCode);
-      onError?.call(errorCode, message);
-      rethrow;
-    } on AuthException catch (e) {
-      final errorCode = _mapSupabaseAuthError(e);
-      final message = getUserFriendlyMessage(errorCode, e.message);
-      onError?.call(errorCode, message);
-      rethrow;
-    } catch (e) {
-      const errorCode = 'unknown';
-      final message = getUserFriendlyMessage(errorCode, e.toString());
-      onError?.call(errorCode, message);
-      rethrow;
-    }
-  }
-
-  /// Map Supabase AuthException to error codes
-  static String _mapSupabaseAuthError(AuthException e) {
-    final message = e.message.toLowerCase();
-
-    if (message.contains('invalid email') ||
-        message.contains('email not valid')) {
-      return 'email_address_invalid';
-    }
-    if (message.contains('invalid otp') || message.contains('invalid token')) {
-      return 'invalid_otp';
-    }
-    if (message.contains('expired') && message.contains('token')) {
-      return 'otp_expired';
-    }
-    if (message.contains('too many requests') ||
-        message.contains('rate limit')) {
-      return 'too_many_requests';
-    }
-    if (message.contains('email not confirmed')) {
-      return 'email_not_confirmed';
-    }
-    if (message.contains('user disabled') ||
-        message.contains('account disabled')) {
-      return 'account_locked';
-    }
-    if (message.contains('session expired') ||
-        message.contains('invalid session')) {
-      return 'session_expired';
-    }
-
-    return 'unknown';
   }
 
   /// Check if an error is recoverable (user can retry)

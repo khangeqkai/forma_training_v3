@@ -9,7 +9,7 @@ enum AppTab {
   profile('Profile');
 
   const AppTab(this.label);
-  
+
   final String label;
 }
 
@@ -17,6 +17,5 @@ enum AppTab {
 class NavigationState with _$NavigationState {
   const factory NavigationState({
     @Default(AppTab.home) AppTab currentTab,
-    @Default(0) int currentIndex,
   }) = _NavigationState;
 }

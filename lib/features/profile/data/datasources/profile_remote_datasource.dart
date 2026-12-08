@@ -21,7 +21,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       // Create a map without the id field for insertion
       final insertData = profile.toJson();
       insertData.remove('id'); // Remove id so database can auto-generate it
-      
+      // The columns are timestamptz: send UTC instants, not local wall-clock
+      // text the server would read as UTC.
+      insertData['created_at'] = profile.createdAt.toUtc().toIso8601String();
+      insertData['updated_at'] = profile.updatedAt.toUtc().toIso8601String();
+
       final response = await _supabaseClient
           .from('user_profiles')
           .insert(insertData)
@@ -64,7 +68,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final response = await _supabaseClient
           .from('user_profiles')
-          .update(profile.toJson())
+          .update(_updatePayload(profile))
           .eq('user_id', profile.userId)
           .select()
           .single();
@@ -109,9 +113,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<bool> checkUsernameAvailability(String username) async {
     try {
       // Use the RPC function we created in the migration
-      final response = await _supabaseClient
-          .rpc('check_username_availability', params: {'input_username': username});
-      
+      final response = await _supabaseClient.rpc('check_username_availability',
+          params: {'input_username': username});
+
       return response as bool;
     } on PostgrestException catch (e) {
       throw _mapPostgrestException(e);
@@ -121,6 +125,16 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         'check_username_failed',
       );
     }
+  }
+
+  /// Update payload: never rewrite the row's creation time, and stamp the
+  /// update as a UTC instant.
+  Map<String, dynamic> _updatePayload(UserProfileModel profile) {
+    final data = profile.toJson()
+      ..remove('id')
+      ..remove('created_at');
+    data['updated_at'] = DateTime.now().toUtc().toIso8601String();
+    return data;
   }
 
   Failure _mapPostgrestException(PostgrestException e) {

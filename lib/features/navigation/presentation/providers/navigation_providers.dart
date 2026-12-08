@@ -9,8 +9,3 @@ part 'navigation_providers.g.dart';
 AppTab currentTab(Ref ref) {
   return ref.watch(navigationControllerProvider).currentTab;
 }
-
-@riverpod
-int currentTabIndex(Ref ref) {
-  return ref.watch(navigationControllerProvider).currentIndex;
-}

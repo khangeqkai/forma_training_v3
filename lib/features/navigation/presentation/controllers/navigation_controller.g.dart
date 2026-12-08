@@ -7,7 +7,7 @@ part of 'navigation_controller.dart';
 // **************************************************************************
 
 String _$navigationControllerHash() =>
-    r'1905ca299ec430ed6bcc2630d93e9f9d3651832b';
+    r'9b0dd1c03b3474be1e2959a0adea9bc4e334b110';
 
 /// See also [NavigationController].
 @ProviderFor(NavigationController)

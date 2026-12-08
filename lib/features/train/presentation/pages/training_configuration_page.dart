@@ -69,13 +69,22 @@ class _TrainingConfigurationPageState
 
       final deviceState = ref.read(trainingDeviceControllerProvider);
 
-      // If editing, select the profile's device
+      if (deviceState.customDevicesError != null && mounted) {
+        SnackBarService.showWarning(
+          context,
+          "Couldn't load your custom devices. Only the standard device is available.",
+        );
+      }
+
+      // If editing, select the profile's device. If it isn't available,
+      // leave it unselected so saving asks the user to pick one, rather than
+      // silently moving the profile to another device.
       if (widget.profile != null) {
         final profileDevice = deviceState.devices
             .where((d) => d.id == widget.profile!.deviceId)
             .firstOrNull;
         setState(() {
-          _selectedDevice = profileDevice ?? deviceState.devices.firstOrNull;
+          _selectedDevice = profileDevice;
         });
       } else {
         // Auto-select first device if creating new profile

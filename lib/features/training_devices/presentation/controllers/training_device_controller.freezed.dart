@@ -20,6 +20,10 @@ mixin _$TrainingDeviceState {
   List<TrainingDeviceEntity> get devices => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
 
+  /// Set when the user's custom devices could not be loaded. [devices] then
+  /// holds only the built-in standard device, which needs no network.
+  String? get customDevicesError => throw _privateConstructorUsedError;
+
   /// Create a copy of TrainingDeviceState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,7 +38,10 @@ abstract class $TrainingDeviceStateCopyWith<$Res> {
       _$TrainingDeviceStateCopyWithImpl<$Res, TrainingDeviceState>;
   @useResult
   $Res call(
-      {bool isLoading, List<TrainingDeviceEntity> devices, String? error});
+      {bool isLoading,
+      List<TrainingDeviceEntity> devices,
+      String? error,
+      String? customDevicesError});
 }
 
 /// @nodoc
@@ -55,6 +62,7 @@ class _$TrainingDeviceStateCopyWithImpl<$Res, $Val extends TrainingDeviceState>
     Object? isLoading = null,
     Object? devices = null,
     Object? error = freezed,
+    Object? customDevicesError = freezed,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -69,6 +77,10 @@ class _$TrainingDeviceStateCopyWithImpl<$Res, $Val extends TrainingDeviceState>
           ? _value.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
+      customDevicesError: freezed == customDevicesError
+          ? _value.customDevicesError
+          : customDevicesError // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -82,7 +94,10 @@ abstract class _$$TrainingDeviceStateImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {bool isLoading, List<TrainingDeviceEntity> devices, String? error});
+      {bool isLoading,
+      List<TrainingDeviceEntity> devices,
+      String? error,
+      String? customDevicesError});
 }
 
 /// @nodoc
@@ -101,6 +116,7 @@ class __$$TrainingDeviceStateImplCopyWithImpl<$Res>
     Object? isLoading = null,
     Object? devices = null,
     Object? error = freezed,
+    Object? customDevicesError = freezed,
   }) {
     return _then(_$TrainingDeviceStateImpl(
       isLoading: null == isLoading
@@ -115,6 +131,10 @@ class __$$TrainingDeviceStateImplCopyWithImpl<$Res>
           ? _value.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
+      customDevicesError: freezed == customDevicesError
+          ? _value.customDevicesError
+          : customDevicesError // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -125,7 +145,8 @@ class _$TrainingDeviceStateImpl implements _TrainingDeviceState {
   const _$TrainingDeviceStateImpl(
       {this.isLoading = false,
       final List<TrainingDeviceEntity> devices = const [],
-      this.error})
+      this.error,
+      this.customDevicesError})
       : _devices = devices;
 
   @override
@@ -143,9 +164,14 @@ class _$TrainingDeviceStateImpl implements _TrainingDeviceState {
   @override
   final String? error;
 
+  /// Set when the user's custom devices could not be loaded. [devices] then
+  /// holds only the built-in standard device, which needs no network.
+  @override
+  final String? customDevicesError;
+
   @override
   String toString() {
-    return 'TrainingDeviceState(isLoading: $isLoading, devices: $devices, error: $error)';
+    return 'TrainingDeviceState(isLoading: $isLoading, devices: $devices, error: $error, customDevicesError: $customDevicesError)';
   }
 
   @override
@@ -156,12 +182,14 @@ class _$TrainingDeviceStateImpl implements _TrainingDeviceState {
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
             const DeepCollectionEquality().equals(other._devices, _devices) &&
-            (identical(other.error, error) || other.error == error));
+            (identical(other.error, error) || other.error == error) &&
+            (identical(other.customDevicesError, customDevicesError) ||
+                other.customDevicesError == customDevicesError));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, isLoading,
-      const DeepCollectionEquality().hash(_devices), error);
+      const DeepCollectionEquality().hash(_devices), error, customDevicesError);
 
   /// Create a copy of TrainingDeviceState
   /// with the given fields replaced by the non-null parameter values.
@@ -177,7 +205,8 @@ abstract class _TrainingDeviceState implements TrainingDeviceState {
   const factory _TrainingDeviceState(
       {final bool isLoading,
       final List<TrainingDeviceEntity> devices,
-      final String? error}) = _$TrainingDeviceStateImpl;
+      final String? error,
+      final String? customDevicesError}) = _$TrainingDeviceStateImpl;
 
   @override
   bool get isLoading;
@@ -185,6 +214,11 @@ abstract class _TrainingDeviceState implements TrainingDeviceState {
   List<TrainingDeviceEntity> get devices;
   @override
   String? get error;
+
+  /// Set when the user's custom devices could not be loaded. [devices] then
+  /// holds only the built-in standard device, which needs no network.
+  @override
+  String? get customDevicesError;
 
   /// Create a copy of TrainingDeviceState
   /// with the given fields replaced by the non-null parameter values.

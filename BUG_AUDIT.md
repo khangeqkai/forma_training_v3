@@ -94,15 +94,17 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** The early `getCurrentStatus()` throw on `currentStatus.isError` (323-327) is inside a `try` whose untyped `catch (e)` (328) swallows it. A pre-existing device error is ignored and the call blocks until timeout instead of failing fast.
 - **Fix:** Re-throw `OtaBleException` (or check error status outside the catch).
 
-### [ ] M7 — `PostgrestException` not mapped in central error handler ✅ CONFIRMED
+### [x] M7 — `PostgrestException` not mapped in central error handler ✅ CONFIRMED — FIXED (removed)
 - **File:** `lib/core/services/error_handler.dart:140-160`
 - **Bug:** `handleAsync` catches `SocketException`/`TimeoutException`/`AuthException` + generic, but not `PostgrestException`. Any Supabase DB error routed through it collapses to "An unexpected error occurred." (Only bites paths that don't map it themselves.)
 - **Fix:** Add an `on PostgrestException` clause preserving code/message.
+- **Fix applied (2026-12-08):** `handleAsync` had zero callers, so it was deleted (with `_mapSupabaseAuthError` and the `dart:io`/`dart:async`/supabase imports only it used) rather than patched.
 
-### [ ] M8 — Client clobbers DB-managed timestamps ✅ CONFIRMED
+### [x] M8 — Client clobbers DB-managed timestamps ✅ CONFIRMED — FIXED
 - **File:** `lib/features/profile/data/datasources/profile_remote_datasource.dart:22,67`
 - **Bug:** `profile.toJson()` emits `created_at`/`updated_at` (required model fields) and sends them on both INSERT and UPDATE, overwriting DB-managed values with client-computed (possibly skewed/local) timestamps that `ORDER BY` relies on.
 - **Fix:** Strip `created_at`/`updated_at` from the remote payload; let the DB own them.
+- **Fix applied (2026-12-08):** Column defaults/triggers aren't in the repo, so stripping on INSERT could break onboarding. Instead the INSERT sends both as UTC instants (local `toIso8601String()` had no `Z` and was read as UTC), and the UPDATE drops `created_at` and stamps `updated_at` in UTC. Client-only; old builds unaffected.
 
 ### [x] M9 — Calibration status stream has no `onError` ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/device/data/services/ble_calibration_service.dart:103-109`
@@ -155,15 +157,17 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** `floor`(feet) + `round`(inches) with no carry: `inches = ((height % 30.48) / 2.54).round()` can round to 12 (e.g. 182 cm → 11.65" → 12), displaying `5' 12"` instead of `6' 0"`.
 - **Fix applied:** Round **total inches first, then split** (carry-safe): `total = (height/2.54).round(); feet = total ~/ 12; inches = total % 12;`. Applied to the live `getHeightWeightDisplay` and to the shared `unit_conversion_service.cmToFeetAndInches` (single source of truth, kept correct). Deleted the dead, bug-carrying imperial getters from `climbing_metrics_entity.dart` (`weightLbs`/`heightFt`/`heightFtWhole`/`heightInches`/`heightImperialDisplay`). `flutter analyze` clean; no codegen/schema change.
 
-### [ ] L3 — OTP backspace can delete two digits ✅ (from hunt)
+### [x] L3 — OTP backspace can delete two digits ✅ (from hunt) — OBSOLETE
 - **File:** `lib/features/auth/presentation/widgets/otp_field.dart:145-162`
 - **Bug:** Two uncoordinated backspace paths (key-event `onBackspace` + `onChanged` clear) both fire; one backspace on a non-first filled field wipes current + previous digit.
 - **Fix:** Coordinate the two paths so a single backspace deletes one digit.
+- **Status (2026-12-08):** `otp_field.dart` is gone; the code screen is now one `TextField` in `otp_input_widget.dart` (dc7f71d), so there is a single input path.
 
-### [ ] L4 — Navigation default state mismatch ⚠️ CONFIRMED but cosmetic
+### [x] L4 — Navigation default state mismatch ⚠️ CONFIRMED but cosmetic — FIXED
 - **File:** `lib/features/navigation/domain/entities/navigation_state.dart:18-21`
 - **Bug:** `currentTab` defaults to `AppTab.home` (index 1) but `currentIndex` defaults to `0` (Add). No current consumer of `currentTabIndex`, so dormant — but would land an index-driven `PageView` on the wrong tab.
 - **Fix:** `@Default(0)` → `AppTab.home.index`, or remove the redundant `currentIndex`.
+- **Fix applied (2026-12-08):** Removed `currentIndex` and the unused `currentTabIndex` provider; `currentTab` is the single source.
 
 ### [x] L5 — Grade-picker modal crashes on empty map / empty grade list ✅ CONFIRMED `(verdict corrected 2nd pass)` — FIXED
 - **File:** `lib/features/profile/presentation/widgets/modals/climbing_grade_picker_modal.dart:43,45,56`
@@ -188,10 +192,11 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 - **Bug:** `_otaService!.statusStream.listen(...)` is not stored to a field (the class has none for it), so `dispose()` (`:143`) cancels nothing. Each `initializeOtaService` call disposes the old service/controller but leaves the prior forwarding subscription dangling — one leak per re-init. (Goes dormant since the source is disposed, but still a resource leak.)
 - **Fix:** Store the subscription and cancel it in `dispose()` / before re-listening.
 
-### [ ] L8 — Max-pull save silently drops device snapshot on lookup failure ✅ CONFIRMED `(2nd pass)`
+### [x] L8 — Max-pull save silently drops device snapshot on lookup failure ✅ CONFIRMED `(2nd pass)` — FIXED
 - **File:** `lib/features/train/presentation/controllers/max_pull_session_controller.dart:71-88`
 - **Bug:** Three empty branches — `fold` left (fetch failure, `:71-74`), inner `catch` (device not found, `:81-83`), outer `catch` (`:86-88`) — all "continue without snapshot," saving the session with `deviceId` set but `deviceName`/`deviceSizeMm`/`deviceColorHex` null and no error to the user. (Verifier notes this is arguably a fail-fast/NO-FALLBACK violation, not merely Low. Pairs with M2, which loses the same fields on the cache path.)
 - **Fix:** Surface the lookup failure instead of saving a session with a missing device snapshot.
+- **Status (2026-12-08):** Already fixed in code: `saveMaxPullSession` sets `error` and returns without saving when the device can't be loaded or found.
 
 ### [ ] L9 — Training-profile load substitutes default profiles on error ⚠️ DOWNGRADED `(2nd pass)`
 - **File:** `lib/features/add/presentation/controllers/training_profile_controller.dart:42-48`
@@ -203,19 +208,22 @@ Each item below was **verified by re-reading the code**. Verdicts: ✅ CONFIRMED
 ## 🧹 Systemic — NO-FALLBACK policy violations (cluster)
 Repositories returning default/empty data on remote errors, making "network failed" indistinguishable from "no data." Fix by propagating `Left(Failure)`.
 
-### [ ] S1 — Profile repo re-routes onboarded users on transient error
+### [x] S1 — Profile repo re-routes onboarded users on transient error — FIXED
 - **File:** `lib/features/profile/data/repositories/profile_repository_impl.dart:84-97, 142-152` (+ `profile_local_datasource.dart:156-158`)
 - `getProfile` returns `profile_not_found` and `checkOnboardingComplete` returns `false` on swallowed errors → can push an existing user back through onboarding.
 - **`(2nd pass)` same pattern:** `lib/features/climbing_metrics/data/repositories/climbing_metrics_repository_impl.dart:53-66` — any non-`climbing_metrics_not_found` remote error (incl. transient network) is swallowed and returned as `climbing_metrics_not_found`, masquerading an outage as "no data" and risking a re-run of profile setup / duplicate inserts.
+- **Fix applied (2026-12-08):** Only `profile_not_found` / `climbing_metrics_not_found` (PGRST116) now mean "no data"; every other remote failure is returned as `Left`. The local onboarding check throws instead of returning `false`; `ProfileController.checkOnboardingComplete` throws the failure; `OnboardingWrapper` shows the message with a Retry button and no longer defaults to onboarding.
 
-### [ ] S2 — Session/profile/device repos return empty list on remote error
+### [x] S2 — Session/profile/device repos return empty list on remote error — FIXED (home widget/add tile order left as is, see L9)
 - **Files:** `max_pull_session_repository_impl.dart` (~95,130,165,238,280,317); `training_profile_repository_impl.dart:63-66`; `training_device_repository_impl.dart:63-66`; `home_widget_repository_impl.dart:25-28`; `add/.../training_profile_repository_impl.dart:25-28`
 - Remote failure → `Right([])` / default lists, reporting errors as "no data."
+- **Fix applied (2026-12-08):** Max pull queries return the failure unless the user already has sessions stored locally (then the local copy is synced and "none in this range" is true). Training profiles and devices return the failure. The device controller keeps the built-in standard device and sets `customDevicesError`, shown as a warning on the save/setup pages and a banner on the device page. Save/setup pages no longer swap a profile's missing device for the first one; the choice is left to the user. Home-widget and Add-tile order stay on defaults: they are fixed layout, not user data.
 
-### [ ] S3 — Timezone / mixed-format timestamp comparison in charts ⚠️ PARTIAL
+### [x] S3 — Timezone / mixed-format timestamp comparison in charts ⚠️ PARTIAL — FIXED
 - **Files:** `device_usage_chart_remote_datasource.dart:23-24`, `session_rating_chart_remote_datasource.dart:25-26`
 - Local `DateTime.now().toIso8601String()` (no `Z`) compared as strings against stored `created_at`. **Bonus bug found:** the two local insert paths store timestamps in different string formats (`datetime()` space-separated vs `toIso8601String()` with `T`), making string comparison unsound. (`max_pull_chart` takes dates as params, not `now()`; `session_rating` is range-only with no `DATE()` bucketing.)
 - **Fix:** Normalize to UTC on write and query; unify insert timestamp format.
+- **Status (2026-12-08):** Already fixed in code: both datasources filter with `StoredTime.formatUtcInstant`, and the local query compares via `datetime(created_at)` (see CLAUDE.md, Stored Times).
 
 ---
 
@@ -230,4 +238,4 @@ Repositories returning default/empty data on remote errors, making "network fail
 ## ⚠️ Downgraded (verify impact before investing)
 
 - **Grace-period timer not self-cancelled** (`training_animation_service.dart:146`) — PARTIAL. Real asymmetry vs other timers, but every reset path calls `cancelAllTimers()`/`cancelGracePeriod()` and re-entry is flag-guarded, so no orphan can fire after recovery. Defensive cleanup only.
-- **BLE training subscription leak** (`ble_training_mode_service.dart`) — CONFIRMED but bounded. `dispose()` has zero callers and disconnect never cancels the subscription, but the re-enable path self-cancels one prior subscription → *one* persistent leak, not unbounded growth. Still worth wiring `dispose()`/cancel into `cleanup()`.
+- **BLE training subscription leak** (`ble_training_mode_service.dart`) — CONFIRMED but bounded. **FIXED 2026-12-08:** `disableTrainingDataNotifications` now cancels the listener before its connection checks, which threw first after a disconnect. `dispose()` has zero callers and disconnect never cancels the subscription, but the re-enable path self-cancels one prior subscription → *one* persistent leak, not unbounded growth. Still worth wiring `dispose()`/cancel into `cleanup()`.

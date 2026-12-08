@@ -51,19 +51,16 @@ class ClimbingMetricsRepositoryImpl implements ClimbingMetricsRepository {
         await _upsertClimbingMetricsLocally(remoteResult);
         return Right(remoteResult.toEntity());
       } on NetworkFailure catch (networkFailure) {
+        // Only a confirmed "no row" means the metrics do not exist; an outage
+        // is reported as the failure it is.
         if (networkFailure.code == 'climbing_metrics_not_found') {
-          // Continue to return metrics not found
-        } else {
-          // Continue to return metrics not found instead of throwing
+          return const Left(NetworkFailure(
+            'Climbing metrics not found. Please complete profile setup first.',
+            'climbing_metrics_not_found',
+          ));
         }
-      } catch (e) {
-        // Continue to return metrics not found instead of throwing
+        return Left(networkFailure);
       }
-
-      return const Left(NetworkFailure(
-        'Climbing metrics not found. Please complete profile setup first.',
-        'climbing_metrics_not_found',
-      ));
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
