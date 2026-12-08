@@ -4,6 +4,7 @@ import '../../core/theme/responsive_helpers.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/theme/border_radius.dart';
 import '../../core/theme/typography.dart';
+import '../../core/theme/component_heights.dart';
 import '../../core/constants/app_strings.dart' as constants;
 import '../../core/theme/strings.dart' as strings;
 import '../../features/device/presentation/controllers/device_controller.dart';
@@ -54,10 +55,13 @@ class PairDeviceButton extends ConsumerWidget {
                 }
               },
         child: Container(
+          // Same height as the Home avatar and the two-line greeting, so
+          // the header lines up whether or not the battery line shows.
+          height: AppComponentHeights.buttonMedium,
+          alignment: Alignment.center,
           padding: EdgeInsets.symmetric(
             horizontal:
                 ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
           ),
           decoration: BoxDecoration(
             color: isConnecting

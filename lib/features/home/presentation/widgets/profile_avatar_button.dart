@@ -1,27 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/component_heights.dart';
 import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/typography.dart';
 import '../../../navigation/domain/entities/navigation_state.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
-import '../../../profile/presentation/controllers/profile_controller.dart';
 
-/// Round avatar in the Home header that opens the Profile tab. Shows the
-/// initial of the profile username, or a person icon when there is none.
+/// Round Profile button in the Home header. It matches the connection pill
+/// next to it: same height and the same see-through fill and outline.
 class ProfileAvatarButton extends ConsumerWidget {
   const ProfileAvatarButton({super.key});
-
-  static const double _size = 40;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
-    final username = ref.watch(
-      profileControllerProvider.select((state) => state.profile?.username),
-    );
-    final hasName = username != null && username.trim().isNotEmpty;
+    const size = AppComponentHeights.buttonMedium;
 
     return Semantics(
       button: true,
@@ -31,13 +24,15 @@ class ProfileAvatarButton extends ConsumerWidget {
         message: 'Profile',
         excludeFromSemantics: true,
         child: SizedBox(
-          width: _size,
-          height: _size,
+          width: size,
+          height: size,
           child: Material(
-            color: colorScheme.surface,
-            shape: const CircleBorder(),
-            elevation: AppSpacing.xs,
-            shadowColor: colorScheme.shadow.withValues(alpha: 0.2),
+            color: colorScheme.primary.withValues(alpha: 0.1),
+            shape: CircleBorder(
+              side: BorderSide(
+                color: colorScheme.primary.withValues(alpha: 0.5),
+              ),
+            ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () {
@@ -46,23 +41,10 @@ class ProfileAvatarButton extends ConsumerWidget {
                     .read(navigationControllerProvider.notifier)
                     .changeTab(AppTab.profile);
               },
-              child: Center(
-                child: hasName
-                    ? Text(
-                        username.trim().characters.first.toUpperCase(),
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                              fontSize: GridTypography.size16 *
-                                  ResponsiveUtils.responsiveFontScale(context),
-                              height: GridTypography.height16,
-                            ),
-                      )
-                    : Icon(
-                        Icons.person,
-                        size: ResponsiveUtils.responsiveIconSize(context, 24),
-                        color: colorScheme.onSurface,
-                      ),
+              child: Icon(
+                Icons.person,
+                size: ResponsiveUtils.responsiveIconSize(context, 24),
+                color: colorScheme.primary,
               ),
             ),
           ),
