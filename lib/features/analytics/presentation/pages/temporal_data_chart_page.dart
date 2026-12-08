@@ -9,6 +9,7 @@ import '../widgets/statistics_content_widget.dart';
 import '../widgets/session_selector_widget.dart';
 import '../widgets/common_ui_builders.dart';
 import '../widgets/pull_analysis_content_widget.dart';
+import '../widgets/session_export_button.dart';
 
 class TemporalDataChartPage extends ConsumerStatefulWidget {
   final String? sessionId;
@@ -255,6 +256,13 @@ class __MaxPullAnalyticsTabState extends ConsumerState<_MaxPullAnalyticsTab> {
 
     return sessionsAsync.when(
       data: (sessions) {
+        // `selectedSession` is a copy taken when it was picked; edits (such as
+        // a new note) reload the list, so export the current version of it.
+        // Null once the session no longer exists.
+        final currentSession = selectedSession == null
+            ? null
+            : sessions.where((s) => s.id == selectedSession!.id).firstOrNull;
+
         // Select session when data loads
         if (selectedSession == null && sessions.isNotEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -275,18 +283,26 @@ class __MaxPullAnalyticsTabState extends ConsumerState<_MaxPullAnalyticsTab> {
                   padding: EdgeInsets.only(
                       bottom:
                           ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                  child: Text(
-                    CommonUIBuilders.formatSessionDateTime(
-                        selectedSession!.createdAt),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.8),
-                          fontSize:
-                              16 * ResponsiveUtils.responsiveFontScale(context),
-                          fontWeight: FontWeight.w400,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          CommonUIBuilders.formatSessionDateTime(
+                              selectedSession!.createdAt),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.8),
+                                fontSize: 16 *
+                                    ResponsiveUtils.responsiveFontScale(context),
+                                fontWeight: FontWeight.w400,
+                              ),
                         ),
+                      ),
+                      if (currentSession != null)
+                        SessionExportButton.maxPull(session: currentSession),
+                    ],
                   ),
                 ),
 

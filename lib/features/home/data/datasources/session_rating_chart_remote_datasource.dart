@@ -1,3 +1,4 @@
+import '../../../../core/utils/stored_time.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/session_rating_chart_data_entity.dart';
@@ -30,8 +31,8 @@ class SessionRatingChartRemoteDataSourceImpl
           .from('maxpull_sessions')
           .select('session_rating')
           .eq('user_id', userId)
-          .gte('created_at', startDate.toIso8601String())
-          .lte('created_at', endDate.toIso8601String()) as List<dynamic>;
+          .gte('created_at', StoredTime.formatUtcInstant(startDate))
+          .lte('created_at', StoredTime.formatUtcInstant(endDate)) as List<dynamic>;
 
       // Count distribution
       final Map<String, int> ratingCounts = {

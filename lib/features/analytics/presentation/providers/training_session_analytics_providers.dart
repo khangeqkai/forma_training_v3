@@ -1,3 +1,4 @@
+import '../../../../core/utils/stored_time.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -223,18 +224,26 @@ TrainingSessionAnalyticsEntity _parseTrainingSession(Map<String, dynamic> row) {
     completionMap: completionMap,
     actualDurationSeconds: (row['actual_duration_seconds'] as num).toDouble(),
     allRepsCompleted: (row['all_reps_completed'] as int) == 1,
-    startedAt: DateTime.parse(row['started_at'] as String),
-    completedAt: DateTime.parse(row['completed_at'] as String),
-    createdAt: DateTime.parse(row['created_at'] as String),
+    startedAt: StoredTime.parseWallClock(row['started_at'] as String),
+    completedAt: StoredTime.parseWallClock(row['completed_at'] as String),
+    createdAt: StoredTime.parseWallClock(row['created_at'] as String),
   );
 }
 
 /// Helper function to parse training breakdown from database row
 TrainingBreakdownAnalyticsEntity _parseTrainingBreakdown(Map<String, dynamic> row) {
   // Parse temporal blob data (base64 encoded)
+  // A rep with damaged stored text must not take the whole session page
+  // down with it: it is flagged instead, and the export reports it.
   Uint8List? temporalBlobData;
-  if (row['temporal_blob_data'] != null && (row['temporal_blob_data'] as String).isNotEmpty) {
-    temporalBlobData = base64Decode(row['temporal_blob_data'] as String);
+  var temporalBlobUnreadable = false;
+  final storedBlob = row['temporal_blob_data'] as String?;
+  if (storedBlob != null && storedBlob.isNotEmpty) {
+    try {
+      temporalBlobData = base64Decode(storedBlob);
+    } on FormatException {
+      temporalBlobUnreadable = true;
+    }
   }
 
   return TrainingBreakdownAnalyticsEntity(
@@ -254,8 +263,9 @@ TrainingBreakdownAnalyticsEntity _parseTrainingBreakdown(Map<String, dynamic> ro
     timeAboveTargetSeconds: (row['time_above_target_seconds'] as num).toDouble(),
     repOutcome: row['rep_outcome'] as String,
     temporalBlobData: temporalBlobData,
-    startedAt: DateTime.parse(row['started_at'] as String),
-    completedAt: DateTime.parse(row['completed_at'] as String),
-    createdAt: DateTime.parse(row['created_at'] as String),
+    temporalBlobUnreadable: temporalBlobUnreadable,
+    startedAt: StoredTime.parseWallClock(row['started_at'] as String),
+    completedAt: StoredTime.parseWallClock(row['completed_at'] as String),
+    createdAt: StoredTime.parseWallClock(row['created_at'] as String),
   );
 }

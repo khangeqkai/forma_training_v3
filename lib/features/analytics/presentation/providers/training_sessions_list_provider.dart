@@ -1,3 +1,4 @@
+import '../../../../core/utils/stored_time.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -153,7 +154,7 @@ Future<List<TrainingSessionListItem>> trainingSessionsList(Ref ref) async {
 
       return TrainingSessionListItem(
         id: row['id'] as String,
-        completedAt: DateTime.parse(row['completed_at'] as String),
+        completedAt: StoredTime.parseWallClock(row['completed_at'] as String),
         profileName: profileName,
         sessionRating: row['session_rating'] as String,
         actualDurationSeconds: (row['actual_duration_seconds'] as num).toDouble(),

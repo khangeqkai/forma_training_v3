@@ -78,7 +78,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
                     // Force-over-time chart (moved below metrics)
-                    if (breakdown.temporalBlobData != null)
+                    if (breakdown.temporalBlobData != null ||
+                        breakdown.temporalBlobUnreadable)
                       _buildForceChart(context),
                   ],
                 ),

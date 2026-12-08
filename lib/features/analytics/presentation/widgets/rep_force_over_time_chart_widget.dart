@@ -38,6 +38,13 @@ class _RepForceOverTimeChartWidgetState
   }
 
   Future<void> _loadTemporalData() async {
+    if (widget.breakdown.temporalBlobUnreadable) {
+      setState(() {
+        _error = 'This rep\'s force recording is damaged';
+        _isLoading = false;
+      });
+      return;
+    }
     if (widget.breakdown.temporalBlobData == null) {
       setState(() {
         _error = 'No temporal data available';

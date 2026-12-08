@@ -9,6 +9,7 @@ import '../widgets/training_session_overview_widget.dart';
 import '../widgets/unified_session_analytics_card_widget.dart';
 import '../widgets/delete_training_session_dialog.dart';
 import '../widgets/edit_training_session_note_dialog.dart';
+import '../widgets/session_export_button.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
   final String sessionId;
@@ -58,12 +59,22 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Training Session Analytics',
-                                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary,
-                                        fontWeight: FontWeight.w600,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Training Session Analytics',
+                                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                              color: Theme.of(context).colorScheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                       ),
+                                    ),
+                                    SessionExportButton.training(
+                                      session: session,
+                                      reps: breakdownRecords,
+                                    ),
+                                  ],
                                 ),
                                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                                 // Note with edit button

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
+import '../../../../core/utils/stored_time.dart';
 import '../../domain/entities/max_pull_session_entity.dart';
 
 part 'max_pull_session_model.freezed.dart';
@@ -29,6 +30,9 @@ class MaxPullSessionModel with _$MaxPullSessionModel {
     @JsonKey(name: 'workload_left') required double workloadLeft,
     @JsonKey(name: 'workload_right') required double workloadRight,
     @JsonKey(name: 'temporal_data_blob', includeFromJson: false, includeToJson: false) Uint8List? temporalDataBlob,
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    @Default(false)
+    bool temporalDataUnreadable,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _MaxPullSessionModel;
@@ -57,8 +61,10 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         workloadLeft: workloadLeft,
         workloadRight: workloadRight,
         temporalDataBlob: temporalDataBlob,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
+        temporalDataUnreadable: temporalDataUnreadable,
+        // Rows from Supabase arrive as UTC; the app shows local time.
+        createdAt: createdAt.toLocal(),
+        updatedAt: updatedAt.toLocal(),
       );
 
   static MaxPullSessionModel fromEntity(MaxPullSessionEntity entity) =>
@@ -85,6 +91,7 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         workloadLeft: double.parse(entity.workloadLeft.toStringAsFixed(1)),
         workloadRight: double.parse(entity.workloadRight.toStringAsFixed(1)),
         temporalDataBlob: entity.temporalDataBlob,
+        temporalDataUnreadable: entity.temporalDataUnreadable,
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
       );
@@ -99,6 +106,9 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
             'Missing or invalid column "$key" in maxpull_sessions row. Available columns: ${row.keys.toList()}');
       }
     }
+
+    final storedBlob = safeGet<String>('temporal_data_blob');
+    final temporalDataBlob = _decodeTemporalDataBlob(storedBlob);
 
     return MaxPullSessionModel(
       id: safeGet<String>('id') ?? '',
@@ -122,11 +132,14 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       maxPullRight: double.parse((safeGet<num>('max_pull_right') ?? 0.0).toDouble().toStringAsFixed(1)),
       workloadLeft: double.parse((safeGet<num>('workload_left') ?? 0.0).toDouble().toStringAsFixed(1)),
       workloadRight: double.parse((safeGet<num>('workload_right') ?? 0.0).toDouble().toStringAsFixed(1)),
-      temporalDataBlob: _decodeTemporalDataBlob(safeGet<String>('temporal_data_blob')),
-      createdAt: DateTime.parse(
-          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(
-          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      temporalDataBlob: temporalDataBlob,
+      temporalDataUnreadable:
+          storedBlob != null && storedBlob.isNotEmpty && temporalDataBlob == null,
+      // Stored as UTC (see StoredTime); entities carry local time.
+      createdAt: StoredTime.parseUtcInstant(safeGet<String>('created_at') ??
+          StoredTime.formatUtcInstant(DateTime.now())),
+      updatedAt: StoredTime.parseUtcInstant(safeGet<String>('updated_at') ??
+          StoredTime.formatUtcInstant(DateTime.now())),
     );
   }
 

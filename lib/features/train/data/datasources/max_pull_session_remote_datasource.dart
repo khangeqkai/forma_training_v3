@@ -1,3 +1,4 @@
+import '../../../../core/utils/stored_time.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/errors/failures.dart';
 import '../models/max_pull_session_model.dart';
@@ -172,8 +173,8 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
           .from('maxpull_sessions')
           .select()
           .eq('user_id', userId)
-          .gte('created_at', startDate.toIso8601String())
-          .lte('created_at', endDate.toIso8601String())
+          .gte('created_at', StoredTime.formatUtcInstant(startDate))
+          .lte('created_at', StoredTime.formatUtcInstant(endDate))
           .order('created_at', ascending: false);
 
       return (response as List)
@@ -267,8 +268,8 @@ class MaxPullSessionRemoteDataSourceImpl implements MaxPullSessionRemoteDataSour
           .select()
           .eq('user_id', userId)
           .eq('device_id', deviceId)
-          .gte('created_at', startDate.toIso8601String())
-          .lte('created_at', endDate.toIso8601String())
+          .gte('created_at', StoredTime.formatUtcInstant(startDate))
+          .lte('created_at', StoredTime.formatUtcInstant(endDate))
           .order('created_at', ascending: false);
 
       return (response as List)

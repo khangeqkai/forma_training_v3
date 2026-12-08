@@ -52,6 +52,12 @@ mixin _$MaxPullSessionEntity {
   @JsonKey(
       name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
   Uint8List? get temporalDataBlob => throw _privateConstructorUsedError;
+
+  /// True when the row holds a force recording that could not be read
+  /// (its stored text is not valid Base64). [temporalDataBlob] is then null,
+  /// but the session did record force data.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  bool get temporalDataUnreadable => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
@@ -93,6 +99,8 @@ abstract class $MaxPullSessionEntityCopyWith<$Res> {
           includeFromJson: false,
           includeToJson: false)
       Uint8List? temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      bool temporalDataUnreadable,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -131,6 +139,7 @@ class _$MaxPullSessionEntityCopyWithImpl<$Res,
     Object? workloadLeft = null,
     Object? workloadRight = null,
     Object? temporalDataBlob = freezed,
+    Object? temporalDataUnreadable = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -207,6 +216,10 @@ class _$MaxPullSessionEntityCopyWithImpl<$Res,
           ? _value.temporalDataBlob
           : temporalDataBlob // ignore: cast_nullable_to_non_nullable
               as Uint8List?,
+      temporalDataUnreadable: null == temporalDataUnreadable
+          ? _value.temporalDataUnreadable
+          : temporalDataUnreadable // ignore: cast_nullable_to_non_nullable
+              as bool,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -250,6 +263,8 @@ abstract class _$$MaxPullSessionEntityImplCopyWith<$Res>
           includeFromJson: false,
           includeToJson: false)
       Uint8List? temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      bool temporalDataUnreadable,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -285,6 +300,7 @@ class __$$MaxPullSessionEntityImplCopyWithImpl<$Res>
     Object? workloadLeft = null,
     Object? workloadRight = null,
     Object? temporalDataBlob = freezed,
+    Object? temporalDataUnreadable = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -361,6 +377,10 @@ class __$$MaxPullSessionEntityImplCopyWithImpl<$Res>
           ? _value.temporalDataBlob
           : temporalDataBlob // ignore: cast_nullable_to_non_nullable
               as Uint8List?,
+      temporalDataUnreadable: null == temporalDataUnreadable
+          ? _value.temporalDataUnreadable
+          : temporalDataUnreadable // ignore: cast_nullable_to_non_nullable
+              as bool,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -399,6 +419,8 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
           includeFromJson: false,
           includeToJson: false)
       this.temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      this.temporalDataUnreadable = false,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
 
@@ -456,6 +478,13 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
   @JsonKey(
       name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
   final Uint8List? temporalDataBlob;
+
+  /// True when the row holds a force recording that could not be read
+  /// (its stored text is not valid Base64). [temporalDataBlob] is then null,
+  /// but the session did record force data.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final bool temporalDataUnreadable;
   @override
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
@@ -465,7 +494,7 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
 
   @override
   String toString() {
-    return 'MaxPullSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName, deviceSizeMm: $deviceSizeMm, deviceColorHex: $deviceColorHex, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'MaxPullSessionEntity(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName, deviceSizeMm: $deviceSizeMm, deviceColorHex: $deviceColorHex, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, temporalDataUnreadable: $temporalDataUnreadable, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -506,6 +535,8 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
                 other.workloadRight == workloadRight) &&
             const DeepCollectionEquality()
                 .equals(other.temporalDataBlob, temporalDataBlob) &&
+            (identical(other.temporalDataUnreadable, temporalDataUnreadable) ||
+                other.temporalDataUnreadable == temporalDataUnreadable) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -533,6 +564,7 @@ class _$MaxPullSessionEntityImpl implements _MaxPullSessionEntity {
         workloadLeft,
         workloadRight,
         const DeepCollectionEquality().hash(temporalDataBlob),
+        temporalDataUnreadable,
         createdAt,
         updatedAt
       ]);
@@ -572,6 +604,8 @@ abstract class _MaxPullSessionEntity implements MaxPullSessionEntity {
           includeFromJson: false,
           includeToJson: false)
       final Uint8List? temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      final bool temporalDataUnreadable,
       @JsonKey(name: 'created_at') required final DateTime createdAt,
       @JsonKey(name: 'updated_at')
       required final DateTime updatedAt}) = _$MaxPullSessionEntityImpl;
@@ -629,6 +663,13 @@ abstract class _MaxPullSessionEntity implements MaxPullSessionEntity {
   @JsonKey(
       name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
   Uint8List? get temporalDataBlob;
+
+  /// True when the row holds a force recording that could not be read
+  /// (its stored text is not valid Base64). [temporalDataBlob] is then null,
+  /// but the session did record force data.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  bool get temporalDataUnreadable;
   @override
   @JsonKey(name: 'created_at')
   DateTime get createdAt;

@@ -326,6 +326,18 @@ TrainingDisplayWidget() + CentralizedRealTimeForceChart()
 
 **Future Training Modes**: Just create `TrainingDisplayConfigEntity.newMode()` - all display logic inherited automatically.
 
+## Stored Times
+
+Times are text in the local database, in two conventions that builds already in use keep writing. Read them through `StoredTime` (`lib/core/utils/stored_time.dart`), never bare `DateTime.parse`.
+
+- **Max pull** (`maxpull_sessions`): UTC instants. Read with `StoredTime.parseUtcInstant`, write filters with `StoredTime.formatUtcInstant`, compare in SQL with `datetime(created_at)` (stored forms differ, so text comparison is wrong).
+- **Structured training** (`training_session`, `training_breakdown`): device wall-clock time; the server adds a false `Z`. Read with `StoredTime.parseWallClock`. Do not switch saving to UTC while old builds are still in use: the two kinds of rows could not be told apart.
+- Group by local day in Dart, not SQL `DATE()`/`'localtime'` (UTC in the browser build).
+
+## Session Export
+
+`SessionExportButton` (analytics) exports a max pull or training session as CSV. Delivery goes through `lib/core/platform/file_export.dart`: share sheet on Android/iOS (`share_plus`, a native plugin, so ship it in a full release, not a Shorebird patch), Web Share on touch browsers, a download otherwise.
+
 ## System UI Configuration
 
 **CRITICAL**: App uses immersive sticky mode (configured in main.dart). Android navigation bar auto-hides.

@@ -1,3 +1,4 @@
+import '../../../../core/utils/stored_time.dart';
 import 'package:flutter/material.dart';
 import '../../../../powersync.dart';
 import '../../domain/entities/device_usage_chart_data_entity.dart';
@@ -32,8 +33,8 @@ class DeviceUsageChartRemoteDataSourceImpl
           COUNT(*) as session_count
         FROM maxpull_sessions
         WHERE user_id = ?
-          AND created_at >= ?
-          AND created_at <= ?
+          AND datetime(created_at) >= datetime(?)
+          AND datetime(created_at) <= datetime(?)
           AND device_id IS NOT NULL
         GROUP BY device_id, device_name, device_color_hex
         ORDER BY session_count DESC
@@ -41,8 +42,8 @@ class DeviceUsageChartRemoteDataSourceImpl
 
       final params = [
         userId,
-        startDate.toIso8601String(),
-        endDate.toIso8601String(),
+        StoredTime.formatUtcInstant(startDate),
+        StoredTime.formatUtcInstant(endDate),
       ];
 
       final results = await db.execute(query, params);

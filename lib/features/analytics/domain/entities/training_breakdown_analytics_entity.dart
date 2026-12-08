@@ -22,6 +22,10 @@ class TrainingBreakdownAnalyticsEntity with _$TrainingBreakdownAnalyticsEntity {
     required double timeAboveTargetSeconds,
     required String repOutcome, // work: 'success'/'failed_low_force'/'skipped', rest: 'completed'/'skipped'
     Uint8List? temporalBlobData, // empty/null for rest reps
+    /// True when the rep holds a force recording that could not be read
+    /// (its stored text is not valid Base64). [temporalBlobData] is then
+    /// null, but the rep did record force data.
+    @Default(false) bool temporalBlobUnreadable,
     required DateTime startedAt,
     required DateTime completedAt,
     required DateTime createdAt,

@@ -1,3 +1,4 @@
+import '../../../../core/utils/stored_time.dart';
 import 'dart:typed_data';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/services/temporal_blob_storage_service.dart';
@@ -118,8 +119,8 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
         double.parse(session.workloadLeft.toStringAsFixed(1)),
         double.parse(session.workloadRight.toStringAsFixed(1)),
         await _encodeTemporalDataBlob(session.temporalDataBlob),
-        session.createdAt.toIso8601String(),
-        session.updatedAt.toIso8601String(),
+        StoredTime.formatUtcInstant(session.createdAt),
+        StoredTime.formatUtcInstant(session.updatedAt),
       ]);
 
       if (results.isEmpty) {
@@ -158,7 +159,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
   Future<List<MaxPullSessionModel>> getMaxPullSessions(String userId) async {
     try {
       final results = await db.execute(
-          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC',
+          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC',
           [userId]);
 
       return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
@@ -173,7 +174,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       String userId, int limit) async {
     try {
       final results = await db.execute(
-          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
+          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC LIMIT ?',
           [userId, limit]);
 
       return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
@@ -188,7 +189,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       String userId, int limit, int offset) async {
     try {
       final results = await db.execute(
-          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?',
+          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC LIMIT ? OFFSET ?',
           [userId, limit, offset]);
 
       return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
@@ -207,9 +208,9 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
     try {
       final results = await db.execute('''
         SELECT * FROM $maxPullSessionsTable 
-        WHERE user_id = ? AND created_at >= ? AND created_at <= ? 
-        ORDER BY created_at DESC
-      ''', [userId, startDate.toIso8601String(), endDate.toIso8601String()]);
+        WHERE user_id = ? AND datetime(created_at) >= datetime(?) AND datetime(created_at) <= datetime(?) 
+        ORDER BY datetime(created_at) DESC
+      ''', [userId, StoredTime.formatUtcInstant(startDate), StoredTime.formatUtcInstant(endDate)]);
 
       return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
     } catch (e) {
@@ -274,7 +275,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
   Stream<List<MaxPullSessionModel>> watchMaxPullSessions(String userId) {
     return db
         .watch(
-            'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY created_at DESC',
+            'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC',
             parameters: [userId])
         .map((results) {
       try {
@@ -291,7 +292,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       final results = await db.getAll('''
         SELECT * FROM $maxPullSessionsTable 
         WHERE user_id = ? AND device_id = ? 
-        ORDER BY created_at DESC
+        ORDER BY datetime(created_at) DESC
       ''', [userId, deviceId]);
 
       return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
@@ -308,13 +309,13 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       final results = await db.getAll('''
         SELECT * FROM $maxPullSessionsTable 
         WHERE user_id = ? AND device_id = ? 
-        AND created_at >= ? AND created_at <= ?
-        ORDER BY created_at DESC
+        AND datetime(created_at) >= datetime(?) AND datetime(created_at) <= datetime(?)
+        ORDER BY datetime(created_at) DESC
       ''', [
         userId,
         deviceId,
-        startDate.toIso8601String(),
-        endDate.toIso8601String(),
+        StoredTime.formatUtcInstant(startDate),
+        StoredTime.formatUtcInstant(endDate),
       ]);
 
       return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
@@ -355,12 +356,12 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
 
       // Add date range filter
       if (startDate != null) {
-        query += ' AND created_at >= ?';
-        parameters.add(startDate.toIso8601String());
+        query += ' AND datetime(created_at) >= datetime(?)';
+        parameters.add(StoredTime.formatUtcInstant(startDate));
       }
       if (endDate != null) {
-        query += ' AND created_at <= ?';
-        parameters.add(endDate.toIso8601String());
+        query += ' AND datetime(created_at) <= datetime(?)';
+        parameters.add(StoredTime.formatUtcInstant(endDate));
       }
 
       // Add session rating filter
@@ -376,7 +377,7 @@ class MaxPullSessionLocalDataSourceImpl implements MaxPullSessionLocalDataSource
       }
 
       // Add ordering, limit and offset
-      query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
+      query += ' ORDER BY datetime(created_at) DESC LIMIT ? OFFSET ?';
       parameters.addAll([limit, offset]);
 
       final results = await db.execute(query, parameters);

@@ -25,6 +25,12 @@ class MaxPullSessionEntity with _$MaxPullSessionEntity {
     @JsonKey(name: 'workload_left') required double workloadLeft,
     @JsonKey(name: 'workload_right') required double workloadRight,
     @JsonKey(name: 'temporal_data_blob', includeFromJson: false, includeToJson: false) Uint8List? temporalDataBlob,
+    /// True when the row holds a force recording that could not be read
+    /// (its stored text is not valid Base64). [temporalDataBlob] is then null,
+    /// but the session did record force data.
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    @Default(false)
+    bool temporalDataUnreadable,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _MaxPullSessionEntity;

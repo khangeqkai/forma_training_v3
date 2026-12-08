@@ -32,6 +32,10 @@ mixin _$TrainingBreakdownAnalyticsEntity {
       throw _privateConstructorUsedError; // work: 'success'/'failed_low_force'/'skipped', rest: 'completed'/'skipped'
   Uint8List? get temporalBlobData =>
       throw _privateConstructorUsedError; // empty/null for rest reps
+  /// True when the rep holds a force recording that could not be read
+  /// (its stored text is not valid Base64). [temporalBlobData] is then
+  /// null, but the rep did record force data.
+  bool get temporalBlobUnreadable => throw _privateConstructorUsedError;
   DateTime get startedAt => throw _privateConstructorUsedError;
   DateTime get completedAt => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -64,6 +68,7 @@ abstract class $TrainingBreakdownAnalyticsEntityCopyWith<$Res> {
       double timeAboveTargetSeconds,
       String repOutcome,
       Uint8List? temporalBlobData,
+      bool temporalBlobUnreadable,
       DateTime startedAt,
       DateTime completedAt,
       DateTime createdAt});
@@ -97,6 +102,7 @@ class _$TrainingBreakdownAnalyticsEntityCopyWithImpl<$Res,
     Object? timeAboveTargetSeconds = null,
     Object? repOutcome = null,
     Object? temporalBlobData = freezed,
+    Object? temporalBlobUnreadable = null,
     Object? startedAt = null,
     Object? completedAt = null,
     Object? createdAt = null,
@@ -150,6 +156,10 @@ class _$TrainingBreakdownAnalyticsEntityCopyWithImpl<$Res,
           ? _value.temporalBlobData
           : temporalBlobData // ignore: cast_nullable_to_non_nullable
               as Uint8List?,
+      temporalBlobUnreadable: null == temporalBlobUnreadable
+          ? _value.temporalBlobUnreadable
+          : temporalBlobUnreadable // ignore: cast_nullable_to_non_nullable
+              as bool,
       startedAt: null == startedAt
           ? _value.startedAt
           : startedAt // ignore: cast_nullable_to_non_nullable
@@ -188,6 +198,7 @@ abstract class _$$TrainingBreakdownAnalyticsEntityImplCopyWith<$Res>
       double timeAboveTargetSeconds,
       String repOutcome,
       Uint8List? temporalBlobData,
+      bool temporalBlobUnreadable,
       DateTime startedAt,
       DateTime completedAt,
       DateTime createdAt});
@@ -220,6 +231,7 @@ class __$$TrainingBreakdownAnalyticsEntityImplCopyWithImpl<$Res>
     Object? timeAboveTargetSeconds = null,
     Object? repOutcome = null,
     Object? temporalBlobData = freezed,
+    Object? temporalBlobUnreadable = null,
     Object? startedAt = null,
     Object? completedAt = null,
     Object? createdAt = null,
@@ -273,6 +285,10 @@ class __$$TrainingBreakdownAnalyticsEntityImplCopyWithImpl<$Res>
           ? _value.temporalBlobData
           : temporalBlobData // ignore: cast_nullable_to_non_nullable
               as Uint8List?,
+      temporalBlobUnreadable: null == temporalBlobUnreadable
+          ? _value.temporalBlobUnreadable
+          : temporalBlobUnreadable // ignore: cast_nullable_to_non_nullable
+              as bool,
       startedAt: null == startedAt
           ? _value.startedAt
           : startedAt // ignore: cast_nullable_to_non_nullable
@@ -306,6 +322,7 @@ class _$TrainingBreakdownAnalyticsEntityImpl
       required this.timeAboveTargetSeconds,
       required this.repOutcome,
       this.temporalBlobData,
+      this.temporalBlobUnreadable = false,
       required this.startedAt,
       required this.completedAt,
       required this.createdAt})
@@ -340,6 +357,12 @@ class _$TrainingBreakdownAnalyticsEntityImpl
   @override
   final Uint8List? temporalBlobData;
 // empty/null for rest reps
+  /// True when the rep holds a force recording that could not be read
+  /// (its stored text is not valid Base64). [temporalBlobData] is then
+  /// null, but the rep did record force data.
+  @override
+  @JsonKey()
+  final bool temporalBlobUnreadable;
   @override
   final DateTime startedAt;
   @override
@@ -349,7 +372,7 @@ class _$TrainingBreakdownAnalyticsEntityImpl
 
   @override
   String toString() {
-    return 'TrainingBreakdownAnalyticsEntity(id: $id, userId: $userId, sessionId: $sessionId, setIndex: $setIndex, repIndex: $repIndex, repType: $repType, actualDurationSeconds: $actualDurationSeconds, actualMaxForce: $actualMaxForce, actualAvgForce: $actualAvgForce, timeAboveTargetSeconds: $timeAboveTargetSeconds, repOutcome: $repOutcome, temporalBlobData: $temporalBlobData, startedAt: $startedAt, completedAt: $completedAt, createdAt: $createdAt)';
+    return 'TrainingBreakdownAnalyticsEntity(id: $id, userId: $userId, sessionId: $sessionId, setIndex: $setIndex, repIndex: $repIndex, repType: $repType, actualDurationSeconds: $actualDurationSeconds, actualMaxForce: $actualMaxForce, actualAvgForce: $actualAvgForce, timeAboveTargetSeconds: $timeAboveTargetSeconds, repOutcome: $repOutcome, temporalBlobData: $temporalBlobData, temporalBlobUnreadable: $temporalBlobUnreadable, startedAt: $startedAt, completedAt: $completedAt, createdAt: $createdAt)';
   }
 
   @override
@@ -378,6 +401,8 @@ class _$TrainingBreakdownAnalyticsEntityImpl
                 other.repOutcome == repOutcome) &&
             const DeepCollectionEquality()
                 .equals(other.temporalBlobData, temporalBlobData) &&
+            (identical(other.temporalBlobUnreadable, temporalBlobUnreadable) ||
+                other.temporalBlobUnreadable == temporalBlobUnreadable) &&
             (identical(other.startedAt, startedAt) ||
                 other.startedAt == startedAt) &&
             (identical(other.completedAt, completedAt) ||
@@ -401,6 +426,7 @@ class _$TrainingBreakdownAnalyticsEntityImpl
       timeAboveTargetSeconds,
       repOutcome,
       const DeepCollectionEquality().hash(temporalBlobData),
+      temporalBlobUnreadable,
       startedAt,
       completedAt,
       createdAt);
@@ -431,6 +457,7 @@ abstract class _TrainingBreakdownAnalyticsEntity
           required final double timeAboveTargetSeconds,
           required final String repOutcome,
           final Uint8List? temporalBlobData,
+          final bool temporalBlobUnreadable,
           required final DateTime startedAt,
           required final DateTime completedAt,
           required final DateTime createdAt}) =
@@ -462,6 +489,11 @@ abstract class _TrainingBreakdownAnalyticsEntity
       get repOutcome; // work: 'success'/'failed_low_force'/'skipped', rest: 'completed'/'skipped'
   @override
   Uint8List? get temporalBlobData; // empty/null for rest reps
+  /// True when the rep holds a force recording that could not be read
+  /// (its stored text is not valid Base64). [temporalBlobData] is then
+  /// null, but the rep did record force data.
+  @override
+  bool get temporalBlobUnreadable;
   @override
   DateTime get startedAt;
   @override

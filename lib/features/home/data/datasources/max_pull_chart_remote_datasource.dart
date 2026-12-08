@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/stored_time.dart';
 import '../../../../powersync.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
@@ -22,35 +23,31 @@ class MaxPullChartRemoteDatasource {
     }
 
     // Build device IDs placeholder
-    final deviceIdsPlaceholder = List.generate(deviceIds.length, (index) => '?').join(', ');
+    final deviceIdsPlaceholder =
+        List.generate(deviceIds.length, (index) => '?').join(', ');
 
-    // Query to get max pull data grouped by date and device
-    // For each device on each date, get the max values for both left and right hands
+    // Sessions in range for the chosen devices. They are grouped by day in
+    // Dart, not with SQL DATE(): created_at is UTC (see StoredTime), and the
+    // chart's days are the user's local days, which SQLite cannot work out
+    // reliably (its 'localtime' is UTC in the browser build).
     final query = '''
-      SELECT
-        DATE(created_at) as session_date,
-        device_id,
-        device_name,
-        device_color_hex,
-        MAX(max_pull_left) as max_pull_left,
-        MAX(max_pull_right) as max_pull_right
+      SELECT created_at, device_id, device_name, device_color_hex,
+             max_pull_left, max_pull_right
       FROM maxpull_sessions
       WHERE user_id = ?
-        AND created_at >= ?
-        AND created_at <= ?
+        AND datetime(created_at) >= datetime(?)
+        AND datetime(created_at) <= datetime(?)
         AND device_id IN ($deviceIdsPlaceholder)
-      GROUP BY DATE(created_at), device_id, device_name, device_color_hex
-      ORDER BY session_date ASC, device_id ASC
     ''';
 
     final params = [
       userId,
-      startDate.toIso8601String(),
-      endDate.toIso8601String(),
+      StoredTime.formatUtcInstant(startDate),
+      StoredTime.formatUtcInstant(endDate),
       ...deviceIds,
     ];
 
-    final results = await db.execute(query, params);
+    final results = _bestPerLocalDayAndDevice(await db.execute(query, params));
 
     // Process results into chart data points
     final dataPoints = <MaxPullChartPointEntity>[];
@@ -58,7 +55,7 @@ class MaxPullChartRemoteDatasource {
     final deviceInfoMap = <String, Map<String, dynamic>>{};
 
     for (final row in results) {
-      final sessionDate = DateTime.parse(row['session_date'] as String);
+      final sessionDate = row['session_date'] as DateTime;
       final deviceId = row['device_id'] as String?;
       if (deviceId == null) continue;
 
@@ -118,8 +115,54 @@ class MaxPullChartRemoteDatasource {
     );
   }
 
-  Future<List<TrainingDeviceEntity>> getUserTrainingDevices(String userId) async {
+  /// For each device on each local day, the highest left and right max pull,
+  /// ordered by day then device (what the chart plots).
+  static List<Map<String, Object?>> _bestPerLocalDayAndDevice(
+      Iterable<Map<String, Object?>> rows) {
+    final best = <(DateTime, String), Map<String, Object?>>{};
+    for (final row in rows) {
+      final deviceId = row['device_id'] as String?;
+      if (deviceId == null) continue;
+      final at = StoredTime.parseUtcInstant(row['created_at'] as String);
+      final day = DateTime(at.year, at.month, at.day);
+      final left = (row['max_pull_left'] as num?)?.toDouble();
+      final right = (row['max_pull_right'] as num?)?.toDouble();
+      final current = best[(day, deviceId)];
+      if (current == null) {
+        best[(day, deviceId)] = {
+          'session_date': day,
+          'device_id': deviceId,
+          'device_name': row['device_name'],
+          'device_color_hex': row['device_color_hex'],
+          'max_pull_left': left,
+          'max_pull_right': right,
+        };
+      } else {
+        current['max_pull_left'] =
+            _max(current['max_pull_left'] as double?, left);
+        current['max_pull_right'] =
+            _max(current['max_pull_right'] as double?, right);
+      }
+    }
+    return best.values.toList()
+      ..sort((a, b) {
+        final byDay = (a['session_date'] as DateTime)
+            .compareTo(b['session_date'] as DateTime);
+        return byDay != 0
+            ? byDay
+            : (a['device_id'] as String).compareTo(b['device_id'] as String);
+      });
+  }
 
+  /// SQL MAX semantics: nulls are ignored.
+  static double? _max(double? a, double? b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return a > b ? a : b;
+  }
+
+  Future<List<TrainingDeviceEntity>> getUserTrainingDevices(
+      String userId) async {
     // Get all user devices
     const query = '''
       SELECT * FROM training_devices
@@ -137,7 +180,8 @@ class MaxPullChartRemoteDatasource {
         final userId = row['user_id'] as String;
         final sizeMm = (row['size_mm'] as num).toDouble();
         final nickname = row['nickname'] as String;
-        final colorHex = row['color_hex'] as String?; // Fixed: column name is color_hex
+        final colorHex =
+            row['color_hex'] as String?; // Fixed: column name is color_hex
         final createdAt = DateTime.parse(row['created_at'] as String);
         final updatedAt = DateTime.parse(row['updated_at'] as String);
 

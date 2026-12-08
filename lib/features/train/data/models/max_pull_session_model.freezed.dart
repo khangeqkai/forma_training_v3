@@ -56,6 +56,8 @@ mixin _$MaxPullSessionModel {
   @JsonKey(
       name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
   Uint8List? get temporalDataBlob => throw _privateConstructorUsedError;
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  bool get temporalDataUnreadable => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
@@ -100,6 +102,8 @@ abstract class $MaxPullSessionModelCopyWith<$Res> {
           includeFromJson: false,
           includeToJson: false)
       Uint8List? temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      bool temporalDataUnreadable,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -137,6 +141,7 @@ class _$MaxPullSessionModelCopyWithImpl<$Res, $Val extends MaxPullSessionModel>
     Object? workloadLeft = null,
     Object? workloadRight = null,
     Object? temporalDataBlob = freezed,
+    Object? temporalDataUnreadable = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -213,6 +218,10 @@ class _$MaxPullSessionModelCopyWithImpl<$Res, $Val extends MaxPullSessionModel>
           ? _value.temporalDataBlob
           : temporalDataBlob // ignore: cast_nullable_to_non_nullable
               as Uint8List?,
+      temporalDataUnreadable: null == temporalDataUnreadable
+          ? _value.temporalDataUnreadable
+          : temporalDataUnreadable // ignore: cast_nullable_to_non_nullable
+              as bool,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -256,6 +265,8 @@ abstract class _$$MaxPullSessionModelImplCopyWith<$Res>
           includeFromJson: false,
           includeToJson: false)
       Uint8List? temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      bool temporalDataUnreadable,
       @JsonKey(name: 'created_at') DateTime createdAt,
       @JsonKey(name: 'updated_at') DateTime updatedAt});
 }
@@ -291,6 +302,7 @@ class __$$MaxPullSessionModelImplCopyWithImpl<$Res>
     Object? workloadLeft = null,
     Object? workloadRight = null,
     Object? temporalDataBlob = freezed,
+    Object? temporalDataUnreadable = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -367,6 +379,10 @@ class __$$MaxPullSessionModelImplCopyWithImpl<$Res>
           ? _value.temporalDataBlob
           : temporalDataBlob // ignore: cast_nullable_to_non_nullable
               as Uint8List?,
+      temporalDataUnreadable: null == temporalDataUnreadable
+          ? _value.temporalDataUnreadable
+          : temporalDataUnreadable // ignore: cast_nullable_to_non_nullable
+              as bool,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -405,6 +421,8 @@ class _$MaxPullSessionModelImpl implements _MaxPullSessionModel {
           includeFromJson: false,
           includeToJson: false)
       this.temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      this.temporalDataUnreadable = false,
       @JsonKey(name: 'created_at') required this.createdAt,
       @JsonKey(name: 'updated_at') required this.updatedAt});
 
@@ -466,6 +484,9 @@ class _$MaxPullSessionModelImpl implements _MaxPullSessionModel {
       name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
   final Uint8List? temporalDataBlob;
   @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final bool temporalDataUnreadable;
+  @override
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
   @override
@@ -474,7 +495,7 @@ class _$MaxPullSessionModelImpl implements _MaxPullSessionModel {
 
   @override
   String toString() {
-    return 'MaxPullSessionModel(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName, deviceSizeMm: $deviceSizeMm, deviceColorHex: $deviceColorHex, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'MaxPullSessionModel(id: $id, userId: $userId, sessionRating: $sessionRating, deviceId: $deviceId, deviceName: $deviceName, deviceSizeMm: $deviceSizeMm, deviceColorHex: $deviceColorHex, notes: $notes, currentWeight: $currentWeight, boulderingScale: $boulderingScale, boulderingGrade: $boulderingGrade, sportClimbingScale: $sportClimbingScale, sportClimbingGrade: $sportClimbingGrade, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, workloadLeft: $workloadLeft, workloadRight: $workloadRight, temporalDataBlob: $temporalDataBlob, temporalDataUnreadable: $temporalDataUnreadable, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -515,6 +536,8 @@ class _$MaxPullSessionModelImpl implements _MaxPullSessionModel {
                 other.workloadRight == workloadRight) &&
             const DeepCollectionEquality()
                 .equals(other.temporalDataBlob, temporalDataBlob) &&
+            (identical(other.temporalDataUnreadable, temporalDataUnreadable) ||
+                other.temporalDataUnreadable == temporalDataUnreadable) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -543,6 +566,7 @@ class _$MaxPullSessionModelImpl implements _MaxPullSessionModel {
         workloadLeft,
         workloadRight,
         const DeepCollectionEquality().hash(temporalDataBlob),
+        temporalDataUnreadable,
         createdAt,
         updatedAt
       ]);
@@ -588,6 +612,8 @@ abstract class _MaxPullSessionModel implements MaxPullSessionModel {
           includeFromJson: false,
           includeToJson: false)
       final Uint8List? temporalDataBlob,
+      @JsonKey(includeFromJson: false, includeToJson: false)
+      final bool temporalDataUnreadable,
       @JsonKey(name: 'created_at') required final DateTime createdAt,
       @JsonKey(name: 'updated_at')
       required final DateTime updatedAt}) = _$MaxPullSessionModelImpl;
@@ -648,6 +674,9 @@ abstract class _MaxPullSessionModel implements MaxPullSessionModel {
   @JsonKey(
       name: 'temporal_data_blob', includeFromJson: false, includeToJson: false)
   Uint8List? get temporalDataBlob;
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  bool get temporalDataUnreadable;
   @override
   @JsonKey(name: 'created_at')
   DateTime get createdAt;
