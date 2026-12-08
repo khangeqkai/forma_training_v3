@@ -77,6 +77,12 @@ npx wrangler deploy
 - **Database rules**: row-level security, storage policies and RPCs live in `supabase/migrations/`; apply with `npx supabase db push --remote` (CLI linked to the project).
 - **Browser-only behaviour** stays behind `kIsWeb` or in `web/` so the Android/iOS apps are unaffected.
 
+## Releases
+
+- **Android/iOS**: ship as normal store builds (Play Store / App Store, or an APK). There is **no code push**: Shorebird was tried and removed (Dec 2026). Users get a change only when they install a new build, so a native plugin needs nothing special.
+- **Web**: see Web Build above; a deploy is live on the next page load.
+- Old installs keep running against the same Supabase data, so stored formats and server changes must stay readable by them (see Stored Times).
+
 ## Knowledge Graph (graphify)
 
 A graphify knowledge graph of the codebase lives in `graphify-out/`. **Consult it before answering architecture/"how does X connect" questions, and refresh it after structural code changes.**
@@ -336,7 +342,7 @@ Times are text in the local database, in two conventions that builds already in 
 
 ## Session Export
 
-`SessionExportButton` (analytics) exports a max pull or training session as CSV. Delivery goes through `lib/core/platform/file_export.dart`: share sheet on Android/iOS (`share_plus`, a native plugin, so ship it in a full release, not a Shorebird patch), Web Share on touch browsers, a download otherwise.
+`SessionExportButton` (analytics) exports a max pull or training session as CSV. Delivery goes through `lib/core/platform/file_export.dart`: share sheet on Android/iOS (`share_plus`), Web Share on touch browsers, a download otherwise.
 
 ## System UI Configuration
 

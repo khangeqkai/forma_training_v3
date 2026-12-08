@@ -43,7 +43,6 @@ dependencies:
   cached_network_image: ^3.4.1
   zstandard: ^1.3.27
   intl: ^0.20.0
-  shorebird_code_push: ^2.0.4
   audioplayers: ^6.1.0
   share_plus: ^11.1.0
 
@@ -68,7 +67,6 @@ flutter:
     - assets/analytics_background.png
     - assets/App Icon/
     - assets/Sounds/
-    - shorebird.yaml
   
   fonts:
     - family: Montserrat
