@@ -2,26 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../entities/training_session_entity.dart';
 import 'training_ble_manager.dart';
-import 'training_session_controller.dart';
-import 'training_ui_manager.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
 
-/// Service for managing complete training lifecycle operations
+/// Starts and stops training on the device and owns the session's
+/// creation and completion.
 class TrainingLifecycleService {
   final TrainingBleManager _bleManager;
-  final TrainingSessionController _sessionController;
-  final TrainingUiManager _uiManager;
   final HighFrequencyDataCollectionService _hfDataService;
 
   TrainingLifecycleService({
     required TrainingBleManager bleManager,
-    required TrainingSessionController sessionController,
-    required TrainingUiManager uiManager,
     required HighFrequencyDataCollectionService hfDataService,
   }) : _bleManager = bleManager,
-       _sessionController = sessionController,
-       _uiManager = uiManager,
        _hfDataService = hfDataService;
 
   /// Start training mode with lazy session creation
@@ -43,7 +36,7 @@ class TrainingLifecycleService {
     // Send start command but DON'T create session yet for max_pull and playground
     await _bleManager.sendStartCommand();
     final correlationId = DateTime.now().millisecondsSinceEpoch.toString();
-    
+
     TrainingSessionEntity? session;
     var selectedHand = HandSelection.none;
 
@@ -52,8 +45,8 @@ class TrainingLifecycleService {
       selectedHand = HandSelection.right;  // Set default hand
       session = null; // Session will be created when user first pulls above threshold
     } else {
-      // For other training types, create session immediately (legacy behavior)
-      session = _sessionController.createSession(deviceId, correlationId);
+      // For other training types, create session immediately
+      session = createSession(deviceId);
     }
 
     // Enable notifications
@@ -85,44 +78,112 @@ class TrainingLifecycleService {
     );
   }
 
-  /// Create session lazily when user first starts training (for max_pull and playground)
-  TrainingSessionEntity createLazySession(String deviceId, String correlationId) {
-    return _sessionController.createSession(deviceId, correlationId);
+  /// Create a new session on [deviceId]. max_pull and playground create it
+  /// lazily, when the user first pulls above the threshold.
+  TrainingSessionEntity createSession(String deviceId) {
+    return TrainingSessionEntity(
+      sessionId: DateTime.now().millisecondsSinceEpoch.toString(),
+      deviceId: deviceId,
+      startTime: DateTime.now(),
+      status: TrainingSessionStatus.starting,
+    );
   }
 
-  /// Stop training mode with cleanup
-  Future<TrainingSessionEntity?> stopTrainingMode({
-    TrainingSessionEntity? currentSession,
-    bool force = false,
+  /// Stop training mode and complete session
+  Future<TrainingLifecycleResult> stopTrainingMode({
+    required TrainingModeState state,
     required Ref ref,
+    bool force = false,
   }) async {
-    if (!force) {
+    debugPrint('🛑 [TrainingLifecycleService] stopTrainingMode() called - force: $force, isTrainingActive: ${state.isTrainingActive}, isStopping: ${state.isStopping}, isBackgroundPaused: ${state.isBackgroundPaused}');
+
+    if (!force && (!state.isTrainingActive || state.isStopping)) {
       // Even if state says not active, try to send stop command as a safety measure
       try {
         await _bleManager.sendStopCommand();
       } catch (e) {
         // Handle error silently
       }
+      return TrainingLifecycleResult(
+        updatedState: state,
+        shouldReturn: true,
+      );
     }
 
-    // Disable notifications and send stop command
-    await _bleManager.disableDataStreamNotifications();
-    await _bleManager.sendStopCommand();
+    try {
+      TrainingModeState updatedState = state.copyWith(isStopping: true, errorMessage: null);
 
-    // Complete current session
-    TrainingSessionEntity? completedSession;
-    if (currentSession != null) {
-      completedSession = _sessionController.completeSession(currentSession);
+      // Disable notifications and send stop command
+      await _bleManager.disableDataStreamNotifications();
+      await _bleManager.sendStopCommand();
+
+      // Complete current session and preserve it for save/discard decision
+      final currentSession = state.currentSession;
+      TrainingSessionEntity? completedSession;
+      if (currentSession != null) {
+        // Get temporal data blob BEFORE resetting HF service (for max pull)
+        Uint8List? temporalDataBlob;
+        if (state.trainingType == 'max_pull') {
+          debugPrint('🗜️ [TrainingLifecycleService] Getting temporal data for trainingType: ${state.trainingType}');
+          final stats = _hfDataService.getStatistics();
+          debugPrint('📈 [TrainingLifecycleService] HF Data stats before compression - dataPoints: ${stats['totalSamplesCollected']}, events: ${stats['totalEventsGenerated']}');
+
+          temporalDataBlob = await _hfDataService.getFinalCompressedData();
+
+          if (temporalDataBlob != null && temporalDataBlob.isNotEmpty) {
+            debugPrint('✅ [TrainingLifecycleService] Temporal data blob created successfully - ${temporalDataBlob.length} bytes');
+          } else {
+            debugPrint('❌ [TrainingLifecycleService] Temporal data blob is null or empty!');
+          }
+        } else {
+          debugPrint('ℹ️ [TrainingLifecycleService] No temporal data collection for trainingType: ${state.trainingType}');
+        }
+
+        completedSession = currentSession.copyWith(
+          endTime: DateTime.now(),
+          status: TrainingSessionStatus.completed,
+        );
+
+        // Add temporal data to completed session (for max pull)
+        if (temporalDataBlob != null) {
+          debugPrint('📎 [TrainingLifecycleService] Attaching temporal data blob to completed session (${temporalDataBlob.length} bytes)');
+          completedSession = completedSession.copyWith(temporalDataBlob: temporalDataBlob);
+        } else {
+          debugPrint('⚠️ [TrainingLifecycleService] No temporal data blob to attach to session');
+        }
+      }
+
+      // Reset high-frequency data collection service to clear temporal data for next session
+      _hfDataService.reset();
+      debugPrint('🧹 [TrainingLifecycleService] HFDataService reset - temporal data cleared for next session');
+
+      updatedState = updatedState.copyWith(
+        isStopping: false,
+        isTrainingActive: false,
+        recentDataBuffer: [],
+        currentSession: null, // Clear active session
+        unsavedSession: completedSession, // Preserve completed session for save/discard
+      );
+
+      // Notify lifecycle manager that training stopped
+      final lifecycleManager = ref.read(appLifecycleManagerProvider);
+      await lifecycleManager.onTrainingStopped();
+
+      return TrainingLifecycleResult(
+        updatedState: updatedState,
+        shouldReturn: false,
+      );
+    } catch (e) {
+      final errorState = state.copyWith(
+        isStopping: false,
+        errorMessage: 'Failed to stop training: $e',
+      );
+
+      return TrainingLifecycleResult(
+        updatedState: errorState,
+        shouldReturn: false,
+      );
     }
-
-    // Stop timers and cleanup
-    _uiManager.stopUiUpdateTimer();
-
-    // Notify lifecycle manager that training stopped
-    final lifecycleManager = ref.read(appLifecycleManagerProvider);
-    await lifecycleManager.onTrainingStopped();
-
-    return completedSession;
   }
 
   /// Ensure device is ready for training
@@ -136,4 +197,14 @@ class TrainingLifecycleService {
       }
     }
   }
+}
+
+class TrainingLifecycleResult {
+  final TrainingModeState updatedState;
+  final bool shouldReturn;
+
+  TrainingLifecycleResult({
+    required this.updatedState,
+    required this.shouldReturn,
+  });
 }

@@ -2,172 +2,155 @@ import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import 'training_data_handler.dart';
-import 'training_session_controller.dart';
-/// Current training state for processing
-class TrainingStateData {
-  final TrainingSessionEntity? currentSession;
-  final bool isTrainingActive;
-  final int lastGestureState;
-  final HandSelection selectedHand;
-  final String trainingType;
-  final List<DateTime> recentGestureEvents;
-  final double? currentLeftVoltage;
-  final double? currentRightVoltage;
-  final bool hallTriggered;
-  final bool isAutoSwitchingEnabled;
-  final List<double> recentDataBuffer;
-  final bool ignoreForceData;
+import 'training_lifecycle_service.dart';
 
-  const TrainingStateData({
-    required this.currentSession,
-    required this.isTrainingActive,
-    required this.lastGestureState,
-    required this.selectedHand,
-    required this.trainingType,
-    required this.recentGestureEvents,
-    required this.currentLeftVoltage,
-    required this.currentRightVoltage,
-    required this.hallTriggered,
-    required this.isAutoSwitchingEnabled,
-    required this.recentDataBuffer,
-    required this.ignoreForceData,
-  });
-}
-
-/// Service for managing training state updates and data processing
+/// Turns each packet from the device into the next [TrainingModeState]:
+/// creates the session lazily, updates it, records high-frequency samples
+/// and asks for automatic hand switches.
 class TrainingStateManager {
+  /// Force a max_pull or playground session must pass before it is created.
+  static const double lazySessionThresholdKg = 5.0;
+
+  /// Gesture events kept for the UI.
+  static const int recentGestureEventLimit = 20;
+
   final TrainingDataHandler _dataHandler;
-  final TrainingSessionController _sessionController;
+  final TrainingLifecycleService _lifecycleService;
   final HighFrequencyDataCollectionService _hfDataService;
-  final List<DateTime> _bleDataTimes = []; // ULTRA DEBUG: Track BLE input frequency
-  
+
   TrainingStateManager({
     required TrainingDataHandler dataHandler,
-    required TrainingSessionController sessionController,
+    required TrainingLifecycleService lifecycleService,
     required HighFrequencyDataCollectionService hfDataService,
   }) : _dataHandler = dataHandler,
-       _sessionController = sessionController,
+       _lifecycleService = lifecycleService,
        _hfDataService = hfDataService;
 
-  /// Process incoming training data and return updated state components
-  ({
-    TrainingSessionEntity? currentSession,
-    int currentHallSensorState,
-    List<DateTime> recentGestureEvents,
-    List<double> recentDataBuffer,
-    DateTime lastDataReceived,
-    double? currentLeftVoltage,
-    double? currentRightVoltage,
-    bool hallTriggered,
-    bool shouldSwitchHand,
-  })? handleTrainingData({
+  /// Process one packet. Calls [onPerformAutomaticHandSwitch] when a gesture
+  /// asks max_pull to switch hands.
+  TrainingModeState processTrainingData({
     required List<int> data,
-    required TrainingStateData currentState,
+    required TrainingModeState state,
+    required void Function() onPerformAutomaticHandSwitch,
   }) {
-    // ULTRA DEBUG: Track raw BLE data frequency at the source
-    _bleDataTimes.add(DateTime.now());
-    while (_bleDataTimes.length > 60) {
-      _bleDataTimes.removeAt(0);
-    }
-    
+    var updatedState = _createLazySessionIfNeeded(data, state);
+    final previousSession = updatedState.currentSession;
+
     final result = _dataHandler.processTrainingData(
       data,
-      currentState.currentSession,
-      currentState.isTrainingActive,
-      currentState.lastGestureState,
-      currentState.selectedHand,
-      ignoreForceData: currentState.ignoreForceData,
-      trainingType: currentState.trainingType,
+      previousSession,
+      updatedState.isTrainingActive,
+      // The previous packet's gesture, for edge detection
+      updatedState.currentGestureState,
+      updatedState.selectedHand,
+      trainingType: updatedState.trainingType,
     );
 
-    if (result == null) return null;
+    if (result == null) return updatedState;
 
-    final (updatedSession, hallSensorState) = result;
-    bool shouldSwitchHand = false;
-    
-    if (updatedSession != null) {
-      // Add to high-frequency data collection with event detection (only when training is active)
-      if (currentState.isTrainingActive &&
-          (currentState.trainingType == 'max_pull' || currentState.trainingType == 'structured_training')) {
+    final (processedSession, hallSensorState) = result;
+    final now = DateTime.now();
 
-        // ULTRA DEBUG: Track BLE data input rate
-        _bleDataTimes.add(DateTime.now());
-        while (_bleDataTimes.length > 60) {
-          _bleDataTimes.removeAt(0);
-        }
-
-        final eventsGenerated = _hfDataService.addDataPoint(
-          updatedSession.currentValue,
-          currentState.selectedHand,
-        );
-
-
-        // Log event generation for debugging
-        if (eventsGenerated > 0) {
-          debugPrint('🎯 [TrainingStateManager] Generated $eventsGenerated events for sample');
-        }
-      } else if (!currentState.isTrainingActive && (currentState.trainingType == 'max_pull' || currentState.trainingType == 'structured_training')) {
-        // Debug: Log when we skip data collection due to inactive training
-        debugPrint('🚫 [TrainingStateManager] Skipping HF data collection - training inactive (${updatedSession.currentValue.toStringAsFixed(1)}kg, trainingType: ${currentState.trainingType})');
-      }
-      
-      // Check if gesture events were added to the session
-      final gestureEventsAdded = updatedSession.gestureEventTimes.length > 
-          (currentState.currentSession?.gestureEventTimes.length ?? 0);
-          
-      final recentGestureEvents = _sessionController.updateRecentGestureEvents(
-        currentState.recentGestureEvents,
-        gestureEventsAdded,
-        DateTime.now(),
-      );
-
-      // Handle automatic hand switching for max pull training
-      if (gestureEventsAdded &&
-          currentState.isAutoSwitchingEnabled &&
-          currentState.trainingType == 'max_pull') {
-        shouldSwitchHand = true;
-      }
-
-      // Update L/R max values based on selected hand
-      final finalSession = updateHandMaxValues(updatedSession, currentState.selectedHand);
-
-      // Update chart buffer immediately with latest data
-      final recentData = _dataHandler.getRecentDataBuffer();
-      
-      return (
-        currentSession: finalSession,
+    if (processedSession == null) {
+      // No session update, still update hall sensor state
+      return updatedState.copyWith(
         currentHallSensorState: hallSensorState,
-        recentGestureEvents: recentGestureEvents,
-        recentDataBuffer: recentData,
-        lastDataReceived: DateTime.now(),
-        currentLeftVoltage: finalSession.currentLeftVoltage,
-        currentRightVoltage: finalSession.currentRightVoltage,
-        hallTriggered: finalSession.hallTriggered,
-        shouldSwitchHand: shouldSwitchHand,
-      );
-    } else {
-      // Even if no session update, still update hall sensor state
-      return (
-        currentSession: null,
-        currentHallSensorState: hallSensorState,
-        recentGestureEvents: currentState.recentGestureEvents,
-        recentDataBuffer: currentState.recentDataBuffer,
-        lastDataReceived: DateTime.now(),
-        currentLeftVoltage: currentState.currentLeftVoltage,
-        currentRightVoltage: currentState.currentRightVoltage,
-        hallTriggered: currentState.hallTriggered,
-        shouldSwitchHand: false,
+        lastDataReceived: now,
       );
     }
+
+    _recordHighFrequencySample(processedSession, updatedState);
+
+    final gestureEventsAdded = processedSession.gestureEventTimes.length >
+        (previousSession?.gestureEventTimes.length ?? 0);
+
+    // Handle automatic hand switching for max pull training
+    if (gestureEventsAdded &&
+        updatedState.isAutoSwitchingEnabled &&
+        updatedState.trainingType == 'max_pull') {
+      onPerformAutomaticHandSwitch();
+    }
+
+    final session = updateHandMaxValues(processedSession, updatedState.selectedHand);
+
+    return updatedState.copyWith(
+      currentSession: session,
+      lastGestureState: updatedState.currentGestureState,
+      currentGestureState: session.currentGestureState,
+      currentHallSensorState: hallSensorState,
+      recentGestureEvents: gestureEventsAdded
+          ? _withGestureEvent(updatedState.recentGestureEvents, now)
+          : updatedState.recentGestureEvents,
+      recentDataBuffer: _dataHandler.getRecentDataBuffer(),
+      lastDataReceived: now,
+      currentLeftVoltage: session.currentLeftVoltage,
+      currentRightVoltage: session.currentRightVoltage,
+      hallTriggered: session.hallTriggered,
+    );
+  }
+
+  /// max_pull and playground start without a session; create it when the
+  /// user first pulls above [lazySessionThresholdKg].
+  TrainingModeState _createLazySessionIfNeeded(List<int> data, TrainingModeState state) {
+    final deviceId = state.lazySessionDeviceId;
+    if (state.currentSession != null ||
+        deviceId == null ||
+        state.lazySessionCorrelationId == null ||
+        (state.trainingType != 'max_pull' && state.trainingType != 'playground')) {
+      return state;
+    }
+
+    // New sessions have no tare, so the raw force is the reading
+    final force = _dataHandler.extractForceValue(data);
+    if (force == null || force <= lazySessionThresholdKg) return state;
+
+    debugPrint('🚀 [TrainingStateManager] Creating lazy session - user started training with ${force.toStringAsFixed(2)}kg force');
+    final session = _lifecycleService.createSession(deviceId);
+    debugPrint('✅ [TrainingStateManager] Lazy session created successfully: ${session.sessionId}');
+
+    return state.copyWith(
+      currentSession: session,
+      lazySessionDeviceId: null,
+      lazySessionCorrelationId: null,
+    );
+  }
+
+  /// Add the sample to high-frequency collection (max pull and structured
+  /// training, only while training is active).
+  void _recordHighFrequencySample(TrainingSessionEntity session, TrainingModeState state) {
+    if (state.trainingType != 'max_pull' && state.trainingType != 'structured_training') {
+      return;
+    }
+
+    if (!state.isTrainingActive) {
+      debugPrint('🚫 [TrainingStateManager] Skipping HF data collection - training inactive (${session.currentValue.toStringAsFixed(1)}kg, trainingType: ${state.trainingType})');
+      return;
+    }
+
+    final eventsGenerated = _hfDataService.addDataPoint(
+      session.currentValue,
+      state.selectedHand,
+    );
+    if (eventsGenerated > 0) {
+      debugPrint('🎯 [TrainingStateManager] Generated $eventsGenerated events for sample');
+    }
+  }
+
+  List<DateTime> _withGestureEvent(List<DateTime> events, DateTime timestamp) {
+    final updated = [...events, timestamp];
+    if (updated.length > recentGestureEventLimit) {
+      updated.removeAt(0);
+    }
+    return updated;
   }
 
   /// Update L/R max values based on selected hand and current value
   TrainingSessionEntity updateHandMaxValues(
-    TrainingSessionEntity session, 
+    TrainingSessionEntity session,
     HandSelection selectedHand,
   ) {
     final currentValue = session.currentValue;
-    
+
     // Only update max values if a hand is selected
     if (selectedHand == HandSelection.left) {
       if (currentValue > session.leftMaxValue) {
@@ -178,7 +161,7 @@ class TrainingStateManager {
         return session.copyWith(rightMaxValue: currentValue);
       }
     }
-    
+
     return session;
   }
 

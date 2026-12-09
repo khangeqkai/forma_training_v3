@@ -163,21 +163,6 @@ class TrainingTareService {
       );
     }
   }
-
-  /// Get current force reading for display in taring dialog
-  double getCurrentForceReading(TrainingModeState state) {
-    return state.currentSession?.currentValue ?? 0.0;
-  }
-
-  /// Get the current tare offset
-  double getCurrentTareOffset(TrainingModeState state) {
-    return state.currentSession?.tareOffset ?? 0.0;
-  }
-
-  /// Check if currently in taring mode
-  bool isInTaringMode(TrainingModeState state) {
-    return state.trainingType == 'taring' && state.isTrainingActive;
-  }
 }
 
 class TrainingTareResult {

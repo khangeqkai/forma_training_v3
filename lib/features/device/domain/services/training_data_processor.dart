@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import '../../core/ble_constants.dart';
 
 class TrainingDataProcessor {
   // Voltage state tracking for alternating channels
@@ -91,44 +90,5 @@ class TrainingDataProcessor {
   /// Detect gesture changes
   bool isGestureChanged(int currentGesture, int previousGesture) {
     return currentGesture != previousGesture;
-  }
-
-  /// Get gesture name from state
-  String getGestureName(int gestureState) {
-    switch (gestureState) {
-      case BleConstants.gestureNone:
-        return 'None';
-      case 1: // gesturePinch
-        return 'Pinch';
-      case 2: // gestureGrip
-        return 'Grip';
-      case 3: // gestureSpread
-        return 'Spread';
-      default:
-        return 'Unknown ($gestureState)';
-    }
-  }
-
-  /// Calculate data statistics
-  Map<String, dynamic> calculateDataStats(List<double> buffer) {
-    if (buffer.isEmpty) {
-      return {
-        'count': 0,
-        'min': 0.0,
-        'max': 0.0,
-        'average': 0.0,
-      };
-    }
-
-    final min = buffer.reduce((a, b) => a < b ? a : b);
-    final max = buffer.reduce((a, b) => a > b ? a : b);
-    final average = buffer.reduce((a, b) => a + b) / buffer.length;
-
-    return {
-      'count': buffer.length,
-      'min': min,
-      'max': max,
-      'average': average,
-    };
   }
 }

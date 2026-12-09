@@ -4,14 +4,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../../domain/services/training_ble_manager.dart';
 import '../../domain/services/training_data_handler.dart';
-import '../../domain/services/training_session_controller.dart';
-import '../../domain/services/training_ui_manager.dart';
 import '../../domain/services/training_state_manager.dart';
 import '../../domain/services/training_lifecycle_service.dart';
 import '../../domain/services/training_tare_service.dart';
 import '../../domain/services/training_pause_resume_service.dart';
-import '../../domain/services/training_data_processor_service.dart';
-import '../../domain/services/training_lifecycle_manager_service.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import 'device_controller.dart';
 
@@ -21,30 +17,23 @@ part 'training_mode_controller.g.dart';
 class TrainingModeController extends _$TrainingModeController {
   late final TrainingBleManager _bleManager;
   late final TrainingDataHandler _dataHandler;
-  late final TrainingSessionController _sessionController;
-  final TrainingUiManager _uiManager = TrainingUiManager();
   final HighFrequencyDataCollectionService _hfDataService = HighFrequencyDataCollectionService();
   late final TrainingStateManager _stateManager;
   late final TrainingLifecycleService _lifecycleService;
   late final TrainingTareService _tareService;
   late final TrainingPauseResumeService _pauseResumeService;
-  late final TrainingDataProcessorService _dataProcessorService;
-  late final TrainingLifecycleManagerService _lifecycleManagerService;
 
   @override
   TrainingModeState build() {
     _bleManager = TrainingBleManager(ref);
     _dataHandler = TrainingDataHandler();
-    _sessionController = TrainingSessionController();
-    _stateManager = TrainingStateManager(
-      dataHandler: _dataHandler,
-      sessionController: _sessionController,
-      hfDataService: _hfDataService,
-    );
     _lifecycleService = TrainingLifecycleService(
       bleManager: _bleManager,
-      sessionController: _sessionController,
-      uiManager: _uiManager,
+      hfDataService: _hfDataService,
+    );
+    _stateManager = TrainingStateManager(
+      dataHandler: _dataHandler,
+      lifecycleService: _lifecycleService,
       hfDataService: _hfDataService,
     );
     _tareService = TrainingTareService(
@@ -52,17 +41,6 @@ class TrainingModeController extends _$TrainingModeController {
     );
     _pauseResumeService = TrainingPauseResumeService(
       bleManager: _bleManager,
-      hfDataService: _hfDataService,
-    );
-    _dataProcessorService = TrainingDataProcessorService(
-      dataHandler: _dataHandler,
-      stateManager: _stateManager,
-      lifecycleService: _lifecycleService,
-    );
-    _lifecycleManagerService = TrainingLifecycleManagerService(
-      bleManager: _bleManager,
-      sessionController: _sessionController,
-      uiManager: _uiManager,
       hfDataService: _hfDataService,
     );
 
@@ -182,22 +160,9 @@ class TrainingModeController extends _$TrainingModeController {
     );
   }
 
-  /// Get current force reading for display in taring dialog
-  double getCurrentForceReading() {
-    return _tareService.getCurrentForceReading(state);
-  }
-
-  /// Get the current tare offset
-  double getCurrentTareOffset() {
-    return _tareService.getCurrentTareOffset(state);
-  }
-
-  /// Check if currently in taring mode
-  bool get isInTaringMode => _tareService.isInTaringMode(state);
-
   /// Stop training mode
   Future<void> stopTrainingMode({bool force = false}) async {
-    final result = await _lifecycleManagerService.stopTrainingMode(
+    final result = await _lifecycleService.stopTrainingMode(
       state: state,
       ref: ref,
       force: force,
@@ -290,17 +255,16 @@ class TrainingModeController extends _$TrainingModeController {
   void _handleTrainingData(List<int> data) {
     final currentSelectedHand = state.selectedHand; // Preserve current hand selection
 
-    final result = _dataProcessorService.processTrainingData(
+    final updatedState = _stateManager.processTrainingData(
       data: data,
       state: state,
-      ref: ref,
       onPerformAutomaticHandSwitch: _performAutomaticHandSwitch,
     );
 
     // Preserve hand selection if it was changed during processing
-    final finalSelectedHand = state.selectedHand != currentSelectedHand ? state.selectedHand : result.updatedState.selectedHand;
+    final finalSelectedHand = state.selectedHand != currentSelectedHand ? state.selectedHand : updatedState.selectedHand;
 
-    state = result.updatedState.copyWith(selectedHand: finalSelectedHand);
+    state = updatedState.copyWith(selectedHand: finalSelectedHand);
   }
 
 
@@ -334,7 +298,6 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Cleanup resources
   void _cleanup() {
-    _uiManager.dispose();
     _dataHandler.clearDataBuffer();
 
     // Clear all state data
@@ -367,11 +330,6 @@ class TrainingModeController extends _$TrainingModeController {
     return state.unsavedSession;
   }
 
-  /// Get training session statistics
-  TrainingSessionStats? getSessionStats() {
-    return _sessionController.getSessionStats(state.currentSession);
-  }
-
   /// Select which hand for max pull tracking
   void selectHand(HandSelection hand) {
     // For max pull mode, check if force is above 5kg before allowing switch
@@ -391,44 +349,4 @@ class TrainingModeController extends _$TrainingModeController {
     // Hand switch events are no longer needed - max_pull uses only force data
     debugPrint('🤲 [TrainingModeController] Manual hand switch to ${hand.name}');
   }
-
-  /// Update max values for specific hand
-  void updateHandMaxValue(HandSelection hand, double value) {
-    final currentSession = state.currentSession;
-    if (currentSession == null) return;
-
-    final updatedSession = hand == HandSelection.left
-        ? currentSession.copyWith(leftMaxValue: value)
-        : hand == HandSelection.right
-        ? currentSession.copyWith(rightMaxValue: value)
-        : currentSession;
-
-    state = state.copyWith(currentSession: updatedSession);
-  }
-
-  /// Get max value for specific hand
-  double getHandMaxValue(HandSelection hand) {
-    final currentSession = state.currentSession;
-    if (currentSession == null) return 0.0;
-
-    return hand == HandSelection.left
-        ? currentSession.leftMaxValue
-        : hand == HandSelection.right
-        ? currentSession.rightMaxValue
-        : 0.0;
-  }
-
-
-  /// Get compressed temporal data for training sessions
-  Future<Uint8List?> getTemporalDataBlob() async {
-    // Collect temporal data for max_pull sessions
-    if (state.trainingType != 'max_pull') {
-      return null;
-    }
-
-    return await _hfDataService.getFinalCompressedData();
-  }
-
-  /// Get high frequency data collection service for sample counting
-  HighFrequencyDataCollectionService get hfDataCollectionService => _hfDataService;
 }
