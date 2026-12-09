@@ -3,6 +3,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../training_session_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 /// Blocks the session when the training device drops. "Exit Session" closes
 /// the dialog and calls [onExitSession]; "Connect Device" opens device pairing
@@ -20,11 +21,8 @@ void showStructuredDeviceDisconnectedDialog({
     barrierDismissible: false,
     builder: (context) => GlassmorphicDialogWidget(
       barrierDismissible: false,
-      icon: GlassmorphicDialogWidget.createIconContainer(
-        context,
-        Icons.bluetooth_disabled,
-        isError: true,
-      ),
+      icon: const DialogIconBadge(Icons.bluetooth_disabled,
+          tone: NotificationTone.warning),
       title: TrainingSessionStrings.deviceDisconnectedTitle,
       message: TrainingSessionStrings.deviceDisconnectedMessage,
       actions: [
@@ -82,11 +80,8 @@ void showStructuredSessionTimeoutDialog({
     barrierDismissible: false,
     builder: (context) => GlassmorphicDialogWidget(
       barrierDismissible: false,
-      icon: GlassmorphicDialogWidget.createIconContainer(
-        context,
-        Icons.timer_off,
-        isError: true,
-      ),
+      icon: const DialogIconBadge(Icons.timer_off,
+          tone: NotificationTone.warning),
       title: TrainingSessionStrings.sessionTimedOutTitle,
       message: TrainingSessionStrings.sessionTimedOutMessage,
       actions: [

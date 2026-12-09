@@ -57,8 +57,11 @@ class AppColors {
   /// In range, completed, success.
   static const Color success = Color(0xFF78F16D);
 
-  /// Out of range, timers running out, warnings.
+  /// Out of range, timers running out.
   static const Color danger = Color(0xFFF95A5A);
+
+  /// Needs attention, nothing failed (warning snackbars and dialogs).
+  static const Color warning = Color(0xFFFFC145);
 
   /// Rest between sets.
   static const Color rest = Color(0xFF007AFF);

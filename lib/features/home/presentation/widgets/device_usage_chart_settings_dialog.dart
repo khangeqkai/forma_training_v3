@@ -6,6 +6,7 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../home_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class DeviceUsageChartSettingsDialog extends ConsumerStatefulWidget {
   const DeviceUsageChartSettingsDialog({super.key});
@@ -48,31 +49,10 @@ class _DeviceUsageChartSettingsDialogState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md),
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                        AppColors.accent
-                            .withValues(alpha: AppOpacity.x20),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-                  ),
-                  child: Icon(
-                    Icons.settings,
-                    color: colorScheme.primary,
-                    size:
-                        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-                  ),
-                ),
+                DialogIconBadge(Icons.settings),
               ],
             ),
 

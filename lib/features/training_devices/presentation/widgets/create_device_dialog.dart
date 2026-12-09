@@ -8,6 +8,7 @@ import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../training_devices_strings.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class CreateDeviceDialog extends ConsumerStatefulWidget {
   final VoidCallback onUpdate;
@@ -61,23 +62,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Device Icon
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.add_circle_outline,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.add_circle_outline),
             
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
             

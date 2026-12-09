@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 /// Native (Android/iOS) only: tells the user why the OS is about to ask for
 /// Bluetooth access, before the first OS prompt. Never shown in a browser,
@@ -23,10 +24,7 @@ class BluetoothPermissionExplainerDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassmorphicDialogWidget(
-      icon: GlassmorphicDialogWidget.createIconContainer(
-        context,
-        Icons.bluetooth_searching,
-      ),
+      icon: const DialogIconBadge(Icons.bluetooth_searching),
       title: AppStrings.permissionExplainerTitle,
       message: Platform.isIOS
           ? AppStrings.permissionExplainerBodyIos

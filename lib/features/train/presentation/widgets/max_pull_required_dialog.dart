@@ -3,6 +3,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../train/domain/entities/repetition_entity.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../train_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class MaxPullRequiredDialog extends StatelessWidget {
   final String deviceName;
@@ -37,25 +38,7 @@ class MaxPullRequiredDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.fitness_center,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.fitness_center),
             SizedBox(
                 height: ResponsiveUtils.responsiveSpacing(
                     context, AppSpacing.lg)),

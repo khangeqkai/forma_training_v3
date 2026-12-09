@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class SessionNotesWidget extends ConsumerStatefulWidget {
   final MaxPullSessionEntity session;
@@ -225,12 +226,8 @@ child: Column(
       result.fold(
         (failure) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(AnalyticsStrings.failedToSaveNotes(failure.message)),
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-            );
+            SnackBarService.showError(
+                context, AnalyticsStrings.failedToSaveNotes(failure.message));
           }
         },
         (success) {
@@ -243,24 +240,15 @@ child: Column(
             // Refresh the sessions list to show updated notes in other parts of app
             ref.invalidate(maxPullSessionsProvider);
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(AnalyticsStrings.notesSavedSuccessfully),
-                backgroundColor: AppColors.metricSustained,
-                duration: Duration(seconds: 2),
-              ),
-            );
+            SnackBarService.showSuccess(
+                context, AnalyticsStrings.notesSavedSuccessfully);
           }
         },
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(AnalyticsStrings.anErrorOccurredWhileSavingNotes),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        SnackBarService.showError(
+            context, AnalyticsStrings.anErrorOccurredWhileSavingNotes);
       }
     } finally {
       if (mounted) {

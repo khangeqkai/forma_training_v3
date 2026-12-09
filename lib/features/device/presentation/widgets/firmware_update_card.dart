@@ -9,6 +9,7 @@ import '../providers/device_providers.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../device_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class FirmwareUpdateCard extends ConsumerStatefulWidget {
   final BluetoothDevice? connectedDevice;
@@ -413,11 +414,8 @@ child: Column(
       result.fold(
         (failure) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(DeviceStrings.failedToGetConnectedDevices(failure.message)),
-              ),
-            );
+            SnackBarService.showError(context,
+                DeviceStrings.failedToGetConnectedDevices(failure.message));
           }
           return;
         },
@@ -434,11 +432,7 @@ child: Column(
       await controller.startOtaUpdate(device!);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(DeviceStrings.noConnectedDeviceFound),
-          ),
-        );
+        SnackBarService.showWarning(context, DeviceStrings.noConnectedDeviceFound);
       }
     }
     } catch (e) {

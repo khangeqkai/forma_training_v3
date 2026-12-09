@@ -3,6 +3,7 @@ import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../train_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 /// Asks whether to leave a structured workout for the review screen.
 ///
@@ -37,10 +38,7 @@ class EndStructuredWorkoutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassmorphicDialogWidget(
-      icon: GlassmorphicDialogWidget.createIconContainer(
-        context,
-        Icons.flag_outlined,
-      ),
+      icon: const DialogIconBadge(Icons.flag_outlined),
       title: 'End workout?',
       message: "You've done $completedReps of $totalReps reps. Ending now "
           'opens the review screen, where you can still save them.',

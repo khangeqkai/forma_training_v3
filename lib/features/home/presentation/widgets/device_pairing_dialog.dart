@@ -10,6 +10,7 @@ import '../../../profile/presentation/pages/help_support_page.dart';
 import 'no_device_found_panel.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class DevicePairingDialog extends ConsumerStatefulWidget {
   const DevicePairingDialog({super.key});
@@ -195,23 +196,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                        AppColors.accent.withValues(alpha: AppOpacity.x20),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-                  ),
-                  child: Icon(
-                    Icons.bluetooth,
-                    color: colorScheme.primary,
-                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-                  ),
-                ),
+                const DialogIconBadge(Icons.bluetooth),
                 if (_isScanning) ...[
                   SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   SizedBox(

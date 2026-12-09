@@ -8,6 +8,7 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../device_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
   final DiscoveredCharacteristicEntity characteristic;
@@ -390,11 +391,7 @@ child: TextField(
 
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(DeviceStrings.uuidCopiedToClipboard),
-        duration: Duration(seconds: 1),
-      ),
-    );
+    SnackBarService.showSuccess(context, DeviceStrings.uuidCopiedToClipboard,
+        duration: const Duration(seconds: 1));
   }
 }

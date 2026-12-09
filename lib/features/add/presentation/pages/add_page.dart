@@ -14,6 +14,7 @@ import '../add_strings.dart';
 import '../providers/training_profile_providers.dart';
 import 'benchmarks_page.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class AddPage extends ConsumerWidget {
   const AddPage({super.key});
@@ -125,12 +126,7 @@ class AddPage extends ConsumerWidget {
         } else {
           // Show error message if reordering failed
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(AddStrings.saveOrderFailed),
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-            );
+            SnackBarService.showError(context, AddStrings.saveOrderFailed);
           }
         }
       },

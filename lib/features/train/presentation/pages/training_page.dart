@@ -28,6 +28,7 @@ import '../widgets/train_error_dialog.dart';
 import '../../../../core/errors/failures.dart';
 import 'training_configuration_page.dart';
 import 'structured_training_session_page.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
@@ -112,27 +113,10 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         if (mounted) {
           final profileState = ref.read(trainingProfileControllerProvider);
           if (profileState.errorMessage == null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  TrainingSessionStrings.profileCreated(result.trim()),
-                  style:
-                      TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                ),
-                backgroundColor: Theme.of(context).colorScheme.surface,
-              ),
-            );
+            SnackBarService.showSuccess(
+                context, TrainingSessionStrings.profileCreated(result.trim()));
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  profileState.errorMessage!,
-                  style: TextStyle(
-                      color: Theme.of(context).colorScheme.onErrorContainer),
-                ),
-                backgroundColor: Theme.of(context).colorScheme.errorContainer,
-              ),
-            );
+            SnackBarService.showError(context, profileState.errorMessage!);
           }
         }
       }
@@ -153,27 +137,10 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       if (mounted) {
         final profileState = ref.read(trainingProfileControllerProvider);
         if (profileState.errorMessage == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                TrainingSessionStrings.profileDeleted(profile.name),
-                style:
-                    TextStyle(color: Theme.of(context).colorScheme.onSurface),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.surface,
-            ),
-          );
+          SnackBarService.showSuccess(
+              context, TrainingSessionStrings.profileDeleted(profile.name));
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                profileState.errorMessage!,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.onErrorContainer),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.errorContainer,
-            ),
-          );
+          SnackBarService.showError(context, profileState.errorMessage!);
         }
       }
     }
@@ -343,12 +310,8 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
 
     if (connectedDevice == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(TrainingSessionStrings.noDeviceConnected),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        SnackBarService.showWarning(
+            context, TrainingSessionStrings.noDeviceConnected);
       }
       return;
     }
@@ -370,15 +333,12 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     } catch (e) {
       debugPrint('Failed to start training: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(TrainingSessionStrings.startTrainingFailed),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            action: SnackBarAction(
-              label: 'Try again',
-              textColor: Theme.of(context).colorScheme.onError,
-              onPressed: () => _initializeTrainingAndShowTare(profile),
-            ),
+        SnackBarService.showError(
+          context,
+          TrainingSessionStrings.startTrainingFailed,
+          action: SnackBarAction(
+            label: 'Try again',
+            onPressed: () => _initializeTrainingAndShowTare(profile),
           ),
         );
       }
@@ -438,12 +398,8 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
             profileState.profiles, oldIndex, newIndex, authState.user!.id);
 
     if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(TrainingSessionStrings.saveProfileOrderFailed),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+      SnackBarService.showError(
+          context, TrainingSessionStrings.saveProfileOrderFailed);
     }
   }
 

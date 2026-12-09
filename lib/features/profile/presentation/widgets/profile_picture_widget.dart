@@ -9,6 +9,7 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../profile_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class ProfilePictureWidget extends ConsumerWidget {
   final String? profilePictureUrl;
@@ -158,23 +159,7 @@ class _ProfilePictureModal extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Profile Picture Icon
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.person,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.person),
             
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
             

@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:gradient_borders/gradient_borders.dart';
 
 import '../theme/border_radius.dart';
 import '../theme/colors.dart';
@@ -10,17 +9,19 @@ import '../theme/opacity.dart';
 
 /// Which frosted-glass look a [GlassPanel] uses.
 enum GlassPanelStyle {
-  /// Centered dialogs: brand gradient with a soft gradient border.
+  /// Centered dialogs: brand background gradient.
   dialog,
 
-  /// Picker sheets: light surface tint with a full-strength gradient border.
+  /// Picker sheets: light surface tint.
   sheet,
 }
 
 /// The frosted-glass panel behind every dialog and picker sheet.
 ///
 /// Radius, blur, gradients and border live here only, so dialogs cannot drift
-/// apart. Wrap a centered dialog in [GlassDialog]; use the panel directly for
+/// apart. The border is a neutral white hairline: pop-ups carry no brand
+/// orange, so their colour never reads as a warning. A dialog's meaning is
+/// shown by its icon badge (`DialogIconBadge`). Wrap a centered dialog in [GlassDialog]; use the panel directly for
 /// sheets, which keep their own outer layout (height, bottom padding).
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
@@ -55,16 +56,6 @@ class GlassPanel extends StatelessWidget {
           colorScheme.surfaceContainerHighest.withValues(alpha: AppOpacity.x50),
         ],
     };
-    final borderColors = switch (style) {
-      GlassPanelStyle.dialog => [
-          colorScheme.primary.withValues(alpha: AppOpacity.x50),
-          AppColors.accent.withValues(alpha: AppOpacity.x50),
-        ],
-      GlassPanelStyle.sheet => [
-          colorScheme.primary,
-          AppColors.accent,
-        ],
-    };
 
     return ClipRRect(
       borderRadius: borderRadius,
@@ -80,13 +71,9 @@ class GlassPanel extends StatelessWidget {
               colors: fillColors,
             ),
             borderRadius: borderRadius,
-            border: GradientBoxBorder(
-              gradient: LinearGradient(
-                colors: borderColors,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              width: AppBorderWidth.thick,
+            border: Border.all(
+              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x20),
+              width: AppBorderWidth.hairline,
             ),
           ),
           child: child,

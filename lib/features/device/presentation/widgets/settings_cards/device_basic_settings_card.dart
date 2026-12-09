@@ -12,6 +12,7 @@ import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/widgets/glass_card.dart';
 import '../../../../../core/constants/app_strings.dart';
 import '../../device_strings.dart';
+import '../../../../../core/services/snackbar_service.dart';
 
 class DeviceBasicSettingsCard extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -257,25 +258,13 @@ child: Column(
   }
   void _showSuccessMessage(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.backgroundTop,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      SnackBarService.showSuccess(context, message);
     }
   }
 
   void _showErrorMessage(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.errorContainer,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      SnackBarService.showError(context, message);
     }
   }
 

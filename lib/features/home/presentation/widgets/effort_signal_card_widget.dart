@@ -10,6 +10,7 @@ import '../../domain/entities/effort_signal_entity.dart';
 import '../providers/training_insight_providers.dart';
 import 'unreadable_sessions_note.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 /// Home card: when a workout's last runs all felt easy and went well (or
 /// felt hard and fell short), suggests the user looks at its load.
@@ -117,18 +118,17 @@ class _SignalContent extends ConsumerWidget {
   }
 
   Future<void> _openWorkout(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final result = await ref
         .read(trainingProfileRepositoryProvider)
         .getTrainingProfile(signal.profileId);
+    if (!context.mounted) return;
     result.fold(
-      (failure) =>
-          messenger.showSnackBar(SnackBar(content: Text(failure.message))),
+      (failure) => SnackBarService.showError(context, failure.message),
       (profile) {
         if (profile == null) {
-          messenger.showSnackBar(const SnackBar(
-              content: Text(TrendInsightStrings.effortWorkoutGone)));
+          SnackBarService.showWarning(
+              context, TrendInsightStrings.effortWorkoutGone);
           return;
         }
         navigator.push(MaterialPageRoute(

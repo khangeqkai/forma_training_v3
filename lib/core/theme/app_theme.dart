@@ -16,6 +16,7 @@ export 'device_palette.dart';
 export 'durations.dart';
 export 'effects.dart';
 export 'icon_sizes.dart';
+export 'notification_tone.dart';
 export 'opacity.dart';
 export 'responsive_helpers.dart';
 export 'spacing.dart';

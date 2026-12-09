@@ -3,6 +3,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../train_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class RepetitionTypeDialog extends StatelessWidget {
   const RepetitionTypeDialog({super.key});
@@ -20,25 +21,7 @@ class RepetitionTypeDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Header with Add Icon
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent
-                        .withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.add_circle_outline,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.add_circle_outline),
 
             SizedBox(
                 height: ResponsiveUtils.responsiveSpacing(
@@ -169,24 +152,7 @@ class _RepetitionTypeButton extends StatelessWidget {
           child: Row(
             children: [
               // Icon
-              Container(
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.sm)),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                      AppColors.accent.withValues(alpha: AppOpacity.x20),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
-                ),
-                child: Icon(
-                  icon,
-                  color: colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-                ),
-              ),
+              DialogIconBadge(icon, compact: true),
 
               SizedBox(
                   width: ResponsiveUtils.responsiveSpacing(

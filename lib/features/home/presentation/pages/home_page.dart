@@ -21,6 +21,7 @@ import '../widgets/effort_signal_card_widget.dart';
 import '../widgets/hand_gap_card_widget.dart';
 import '../widgets/training_load_card_widget.dart';
 import '../home_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -144,12 +145,7 @@ class _HomePageState extends ConsumerState<HomePage>
             ref.invalidate(homeWidgetsProvider);
           } else {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text(HomeStrings.failedToSaveWidgetOrder),
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                ),
-              );
+              SnackBarService.showError(context, HomeStrings.failedToSaveWidgetOrder);
             }
           }
         },

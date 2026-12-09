@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../train_strings.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class CopyProfileDialog extends ConsumerStatefulWidget {
   final String originalProfileName;
@@ -82,23 +83,7 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
             // Header with Copy Icon
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.content_copy,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.content_copy),
 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 

@@ -8,6 +8,7 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 class SessionFilterDialog extends ConsumerStatefulWidget {
   const SessionFilterDialog({super.key});
@@ -59,23 +60,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Filter Icon
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.filter_list,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.filter_list),
             
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
             

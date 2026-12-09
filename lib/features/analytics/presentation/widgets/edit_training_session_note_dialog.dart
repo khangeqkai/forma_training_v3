@@ -6,6 +6,7 @@ import '../../../../core/services/snackbar_service.dart';
 import '../providers/training_session_update_note_provider.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
 
 /// Dialog to edit training session note
 class EditTrainingSessionNoteDialog extends ConsumerStatefulWidget {
@@ -87,25 +88,7 @@ class _EditTrainingSessionNoteDialogState
           mainAxisSize: MainAxisSize.min,
           children: [
             // Icon
-            Container(
-              padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-              ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    AppColors.accent.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.edit_note,
-                color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
+            const DialogIconBadge(Icons.edit_note),
 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 

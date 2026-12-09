@@ -329,15 +329,10 @@ class _TrainingConfigurationPageState
       // Show confirmation message
       if (mounted) {
         final totalReps = _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${template.name} template loaded: ${_sets.length} sets, $totalReps repetitions',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            duration: const Duration(seconds: 2),
-          ),
+        SnackBarService.showSuccess(
+          context,
+          '${template.name} template loaded: ${_sets.length} sets, $totalReps repetitions',
+          duration: const Duration(seconds: 2),
         );
       }
     }

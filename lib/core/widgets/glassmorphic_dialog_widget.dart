@@ -66,40 +66,6 @@ class GlassmorphicDialogWidget extends StatelessWidget {
     );
   }
 
-  static Widget createIconContainer(
-    BuildContext context,
-    IconData iconData, {
-    Color? backgroundColor,
-    Color? iconColor,
-    bool isError = false,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isError
-              ? [
-                  colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
-                  colorScheme.error.withValues(alpha: AppOpacity.x20),
-                ]
-              : [
-                  colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                  AppColors.accent.withValues(alpha: AppOpacity.x20),
-                ],
-        ),
-        borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-      ),
-      child: Icon(
-        iconData,
-        color: isError ? colorScheme.error : colorScheme.primary,
-        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-      ),
-    );
-  }
-
   static Widget createActionRow(BuildContext context, List<Widget> buttons) {
     return Row(
       children: [

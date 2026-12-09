@@ -149,7 +149,7 @@ The app has one dark theme, `AppTheme.build()` (`lib/core/theme/app_theme.dart`)
 
 ### Colours
 - **Material roles mean what Material says**: `primary` white (text, icons, primary buttons), `onPrimary` black, `secondary` accent orange, `secondaryContainer` dark brown, `tertiary` gold (active state), `surface` the grey of controls on the gradient, `onSurface` white, `error`/`errorContainer`.
-- **Brand and data colours** with no Material role are in `AppColors` (`colors.dart`): background gradient (`backgroundTop`, `backgroundBottom`, `backgroundGradient`), `cardSurface`, `glassOverlay`, `accent`, gold ramp `gold300…gold700`, status `success`/`danger`/`rest`, chart hands, analytics metrics (`metricRising`, `metricSustained`, `metricNearPeak`, `metricContact`, `metricNeutral`), session ratings, gesture profiles. Device colours a user can pick: `DevicePalette`.
+- **Brand and data colours** with no Material role are in `AppColors` (`colors.dart`): background gradient (`backgroundTop`, `backgroundBottom`, `backgroundGradient`), `cardSurface`, `glassOverlay`, `accent`, gold ramp `gold300…gold700`, status `success`/`danger`/`warning`/`rest`, chart hands, analytics metrics (`metricRising`, `metricSustained`, `metricNearPeak`, `metricContact`, `metricNeutral`), session ratings, gesture profiles. Device colours a user can pick: `DevicePalette`.
 - **Opacity**: `color.withValues(alpha: AppOpacity.x30)`, steps `x05`…`x90`. Never type an alpha.
 - Data and domain layers may hold `Color` values (stored device colours); UI code may not.
 
@@ -173,10 +173,11 @@ Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
 
 ### Shared Surfaces
 - **Glass cards**: `GlassCard` (`lib/core/widgets/glass_card.dart`), style `frosted` (list, profile and session cards) or `tinted` (control panels). Never build a `BackdropFilter` card by hand.
-- **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon + title + message + actions. No `AlertDialog` or bare `Dialog`.
+- **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon (`DialogIconBadge`) + title + message + actions. No `AlertDialog` or bare `Dialog`.
 - **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) draws every field's box at 56px; the theme's input decoration removes borders and pads text with `AppEdgeInsets.formField`, so fields only add hint/label/suffix.
 - **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme`; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`.
-- **Snackbars**: `SnackBarService`; the theme gives them the card surface.
+- **Snackbars**: `SnackBarService` only (`showSuccess`/`showWarning`/`showError`/`showInfo`); the theme gives them the card surface. Never set a snackbar `backgroundColor`.
+- **Feedback colour**: `NotificationTone` (`lib/core/theme/notification_tone.dart`) is the only status colour in pop-ups: info white, success green, warning amber, error red. Snackbar icons and `DialogIconBadge` (`lib/core/widgets/dialog_icon_badge.dart`, the icon at the top of a dialog) take a tone. Dialog and sheet frames are a neutral hairline. Brand orange (`accent`) never marks status: users read it as a warning.
 
 ### Copy
 Shared copy is in `AppStrings` (`lib/core/constants/app_strings.dart`) and `training_strings.dart` beside it. Feature copy is in `lib/features/<feature>/presentation/<feature>_strings.dart`. No `Text('Words')` literals.

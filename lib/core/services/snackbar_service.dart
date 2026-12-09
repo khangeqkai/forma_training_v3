@@ -2,32 +2,41 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Centralized service for showing consistent snackbars across the app.
+/// Shows every snackbar in the app.
 ///
-/// Colours and text style come from the theme's snackbar theme.
+/// All snackbars sit on the theme's card surface; the icon's colour says what
+/// happened ([NotificationTone]): green success, amber warning, red error,
+/// white info. Never colour a whole snackbar.
 class SnackBarService {
-  /// Show success message
-  static void showSuccess(BuildContext context, String message) {
-    _showWithIcon(context, Icons.check_circle_outline, message,
-        const Duration(seconds: 3));
+  static const Duration _short = Duration(seconds: 3);
+  static const Duration _long = Duration(seconds: 4);
+
+  /// Something finished or was saved.
+  static void showSuccess(BuildContext context, String message,
+      {Duration duration = _short}) {
+    _showTone(context, NotificationTone.success, message, duration);
   }
 
-  /// Show error message
-  static void showError(BuildContext context, String message) {
-    _showWithIcon(
-        context, Icons.error_outline, message, const Duration(seconds: 4));
+  /// Something failed. [action] offers a way out, such as "Try again".
+  static void showError(BuildContext context, String message,
+      {SnackBarAction? action}) {
+    _showTone(context, NotificationTone.error, message, _long, action: action);
   }
 
-  /// Show info message
+  /// Something needs attention but nothing failed.
+  static void showWarning(BuildContext context, String message) {
+    _showTone(context, NotificationTone.warning, message, _short);
+  }
+
+  /// Neutral news.
   static void showInfo(BuildContext context, String message,
-      {Duration? duration}) {
-    _showWithIcon(context, Icons.info_outline, message,
-        duration ?? const Duration(seconds: 3));
+      {Duration duration = _short}) {
+    _showTone(context, NotificationTone.info, message, duration);
   }
 
-  /// Show loading message
+  /// Work in progress, with a spinner.
   static void showLoading(BuildContext context, String message,
-      {Duration? duration}) {
+      {Duration duration = _short}) {
     _show(
       context,
       SnackBar(
@@ -39,53 +48,38 @@ class SnackBarService {
           ),
           message,
         ),
-        duration: duration ?? const Duration(seconds: 3),
+        duration: duration,
       ),
     );
   }
 
-  /// Show warning message
-  static void showWarning(BuildContext context, String message) {
-    _showWithIcon(context, Icons.warning_outlined, message,
-        const Duration(seconds: 3));
-  }
-
-  /// Hide currently displayed snackbar
+  /// Hide the snackbar on screen.
   static void hide(BuildContext context) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
   }
 
-  /// Show simple message without icon
-  static void showMessage(BuildContext context, String message,
-      {Duration? duration}) {
-    _show(
-      context,
-      SnackBar(
-        content: Text(message),
-        duration: duration ?? const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  static void _showWithIcon(
+  static void _showTone(
     BuildContext context,
-    IconData icon,
+    NotificationTone tone,
     String message,
-    Duration duration,
-  ) {
+    Duration duration, {
+    SnackBarAction? action,
+  }) {
+    if (!context.mounted) return;
     _show(
       context,
       SnackBar(
         content: _row(
           Icon(
-            icon,
-            color: Theme.of(context).colorScheme.onSurface,
+            tone.icon,
+            color: tone.color(Theme.of(context).colorScheme),
             size: AppIconSizes.md,
           ),
           message,
         ),
         duration: duration,
+        action: action,
       ),
     );
   }

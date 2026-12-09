@@ -5,6 +5,7 @@ import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../device_strings.dart';
+import '../../../../../core/services/snackbar_service.dart';
 
 /// Hall sensor configuration section widget
 /// Extracted from device_basic_settings_card.dart to comply with file size limits
@@ -264,25 +265,13 @@ class _HallSensorSettingsSectionState
 
   void _showSuccessMessage(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.backgroundTop,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      SnackBarService.showSuccess(context, message);
     }
   }
 
   void _showErrorMessage(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.errorContainer,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      SnackBarService.showError(context, message);
     }
   }
 
