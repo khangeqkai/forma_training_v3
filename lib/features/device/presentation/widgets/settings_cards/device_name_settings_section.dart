@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../core/theme/spacing.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
 import '../../../../../core/services/snackbar_service.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
 import '../../../domain/entities/ble_device_entity.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/constants/app_strings.dart';
+import '../../device_strings.dart';
 
 /// Device name configuration section widget
 /// Extracted from device_basic_settings_card.dart to comply with file size limits
@@ -69,12 +70,10 @@ class _DeviceNameSettingsSectionState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Device Name',
+          DeviceStrings.deviceName,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: Theme.of(context).colorScheme.onSurface,
-            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                     ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -86,7 +85,7 @@ class _DeviceNameSettingsSectionState
                 enabled: widget.hasConnectedDevice && !widget.isOperating && _isEditingName,
                 inputFormatters: _isEditingName ? [_FormaNameInputFormatter()] : null,
                 decoration: InputDecoration(
-                  hintText: 'Enter device name (must start with $_requiredPrefix)',
+                  hintText: DeviceStrings.enterDeviceName(_requiredPrefix),
                   border: _isEditingName ? const OutlineInputBorder() : InputBorder.none,
                   contentPadding: EdgeInsets.all(
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -96,13 +95,9 @@ class _DeviceNameSettingsSectionState
                   helperText: _isEditingName ? 'Cannot delete "$_requiredPrefix"' : null,
                   helperStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
-                             ResponsiveUtils.responsiveFontScale(context),
                   ),
                 ),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                           ResponsiveUtils.responsiveFontScale(context),
                 ),
               ),
             ),
@@ -113,12 +108,12 @@ class _DeviceNameSettingsSectionState
                     ? _saveDeviceName 
                     : null,
                 icon: const Icon(Icons.check),
-                tooltip: 'Save',
+                tooltip: AppStrings.save,
               ),
               IconButton(
                 onPressed: _cancelNameEdit,
                 icon: const Icon(Icons.close),
-                tooltip: 'Cancel',
+                tooltip: AppStrings.cancel,
               ),
             ] else
               IconButton(
@@ -126,7 +121,7 @@ class _DeviceNameSettingsSectionState
                     ? _startNameEdit
                     : null,
                 icon: const Icon(Icons.edit),
-                tooltip: 'Edit name',
+                tooltip: DeviceStrings.editName,
               ),
           ],
         ),

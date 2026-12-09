@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../device_strings.dart';
 
 class HallSensorConfigWidget extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -63,7 +65,7 @@ class _HallSensorConfigWidgetState extends ConsumerState<HallSensorConfigWidget>
       children: [
         // Hall sensor enabled toggle
         SwitchListTile(
-          title: const Text('Hall Sensor Detection Enabled'),
+          title: const Text(DeviceStrings.hallSensorDetectionEnabled),
           value: _hallEnabled,
           onChanged: (!widget.hasConnectedDevice || widget.isOperating)
               ? null
@@ -73,46 +75,46 @@ class _HallSensorConfigWidgetState extends ConsumerState<HallSensorConfigWidget>
                   });
                 },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         
         // Left threshold
-        const Text('Left Threshold (0.1V - 3.9V, step: 0.005V)'),
-        const SizedBox(height: 4),
+        const Text(DeviceStrings.leftThresholdRange),
+        const SizedBox(height: AppSpacing.xs),
         TextField(
           controller: _hallThresholdLeftController,
           enabled: widget.hasConnectedDevice && !widget.isOperating,
           decoration: const InputDecoration(
-            labelText: 'Left Threshold (V)',
+            labelText: DeviceStrings.leftThresholdVolts,
             hintText: '2.050',
             suffixText: 'V',
             border: OutlineInputBorder(),
-            helperText: 'Range: 0.1V - 3.9V (0.005V resolution)',
+            helperText: DeviceStrings.thresholdRangeResolution,
           ),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (value) => _validateHallThreshold(value, true),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         
         // Right threshold
-        const Text('Right Threshold (0.1V - 3.9V, step: 0.005V)'),
-        const SizedBox(height: 4),
+        const Text(DeviceStrings.rightThresholdRange),
+        const SizedBox(height: AppSpacing.xs),
         TextField(
           controller: _hallThresholdRightController,
           enabled: widget.hasConnectedDevice && !widget.isOperating,
           decoration: const InputDecoration(
-            labelText: 'Right Threshold (V)',
+            labelText: DeviceStrings.rightThresholdVolts,
             hintText: '2.050',
             suffixText: 'V',
             border: OutlineInputBorder(),
-            helperText: 'Range: 0.1V - 3.9V (0.005V resolution)',
+            helperText: DeviceStrings.thresholdRangeResolution,
           ),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (value) => _validateHallThreshold(value, false),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         
         // Debounce time
-        Text('Debounce Time: ${_hallDebounceTime.round()} ms'),
+        Text(DeviceStrings.debounceTime(_hallDebounceTime.round())),
         Slider(
           value: _hallDebounceTime,
           min: 10.0,
@@ -127,7 +129,7 @@ class _HallSensorConfigWidgetState extends ConsumerState<HallSensorConfigWidget>
         
         // Trigger direction
         SwitchListTile(
-          title: const Text('Trigger Direction'),
+          title: const Text(DeviceStrings.triggerDirection),
           subtitle: Text(_hallTriggerDirection 
               ? 'Trigger when voltage < threshold'
               : 'Trigger when voltage > threshold'),
@@ -145,25 +147,25 @@ class _HallSensorConfigWidgetState extends ConsumerState<HallSensorConfigWidget>
           children: [
             Expanded(
               flex: 3,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _writeHallSensorConfig(context),
-                icon: const Icon(Icons.sensors, size: 16),
-                label: const Text('Update Config'),
+                icon: const Icon(Icons.sensors, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.updateConfig),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               flex: 2,
               child: OutlinedButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _resetHallSensorConfigToDefault(),
-                icon: const Icon(Icons.restore, size: 16),
-                label: const Text('Reset'),
+                icon: const Icon(Icons.restore, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.reset),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.secondary,
+                  foregroundColor: AppColors.backgroundBottom,
                 ),
               ),
             ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/repetition_format_service.dart';
+import '../train_strings.dart';
 
 class TrainingFormFieldsWidget extends StatelessWidget {
   final TextEditingController nameController;
@@ -45,24 +46,24 @@ class TrainingFormFieldsWidget extends StatelessWidget {
           decoration: InputDecoration(
             hintText: 'Enter program name',
             hintStyle: TextStyle(
-              color: colorScheme.primary.withValues(alpha: 0.4),
+              color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
             ),
             filled: true,
-            fillColor: colorScheme.surface.withValues(alpha: 0.3),
+            fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x30),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppBorderRadius.md),
               borderSide: BorderSide(
-                color: colorScheme.primary.withValues(alpha: 0.3),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppBorderRadius.md),
               borderSide: BorderSide(
-                color: colorScheme.primary.withValues(alpha: 0.3),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppBorderRadius.md),
               borderSide: BorderSide(
                 color: colorScheme.primary,
                 width: 2,
@@ -106,14 +107,14 @@ class TrainingFormFieldsWidget extends StatelessWidget {
                       ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                 ),
                 decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                 ),
                 child: Text(
                   '$repetitionCount reps • ${RepetitionFormatService.formatTotalDuration(totalDurationSeconds)}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
               ),
@@ -130,7 +131,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
       label,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700,
           ),
     );
   }
@@ -138,10 +139,10 @@ class TrainingFormFieldsWidget extends StatelessWidget {
   Widget _buildDeviceDropdown(BuildContext context, ColorScheme colorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
-          color: colorScheme.primary.withValues(alpha: 0.3),
+          color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -153,9 +154,9 @@ class TrainingFormFieldsWidget extends StatelessWidget {
                 horizontal:
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             child: Text(
-              'Select a device',
+              TrainStrings.selectADevice,
               style: TextStyle(
-                color: colorScheme.primary.withValues(alpha: 0.4),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
               ),
             ),
           ),
@@ -190,10 +191,10 @@ class TrainingFormFieldsWidget extends StatelessWidget {
       BuildContext context, ColorScheme colorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
-          color: colorScheme.primary.withValues(alpha: 0.3),
+          color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
         ),
       ),
       child: DropdownButtonHideUnderline(

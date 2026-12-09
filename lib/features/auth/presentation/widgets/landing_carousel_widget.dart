@@ -1,13 +1,13 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import '../../../../core/utils/form_validators.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
-import '../../../../core/theme/durations.dart';
-import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../auth_strings.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class LandingCarouselWidget extends ConsumerStatefulWidget {
   const LandingCarouselWidget({super.key});
@@ -18,6 +18,13 @@ class LandingCarouselWidget extends ConsumerStatefulWidget {
 }
 
 class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
+  // Layout from the landing design, on the 8px grid.
+  static const double _logoWidth = 184;
+  static const double _logoHeight = 32;
+  static const double _taglineWidth = 344;
+  static const double _formGap = 72;
+  static const double _formInset = 40;
+  static const double _emailFieldWidth = 344;
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final _pageController = PageController();
@@ -95,11 +102,11 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             child: Column(
               children: [
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 50)),
+                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl)),
                 // Forma Logo
                 Container(
-                  width: ResponsiveUtils.responsiveSpacing(context, 185),
-                  height: ResponsiveUtils.responsiveSpacing(context, 29),
+                  width: ResponsiveUtils.responsiveSpacing(context, _logoWidth),
+                  height: ResponsiveUtils.responsiveSpacing(context, _logoHeight),
                   decoration: const BoxDecoration(
                     image: DecorationImage(
                       image: AssetImage('assets/forma_banner.png'),
@@ -117,25 +124,25 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                         duration: const Duration(milliseconds: 300),
                         margin: EdgeInsets.only(
                             right: index < 1
-                                ? ResponsiveUtils.responsiveSpacing(context, 14)
+                                ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
                                 : 0),
-                        width: ResponsiveUtils.responsiveSpacing(context, 50),
-                        height: ResponsiveUtils.responsiveSpacing(context, 10),
+                        width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
+                        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                         decoration: BoxDecoration(
                           color: _currentPage == index
-                              ? Theme.of(context).colorScheme.secondaryContainer
-                              : Theme.of(context).colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(40),
+                              ? AppColors.accent
+                              : AppColors.disabled,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.full),
                         ),
                       );
                     }),
                   ),
                 ),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 27)),
+                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
                 // Dynamic text based on current page
                 SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(context, 343),
+                  width: ResponsiveUtils.responsiveSpacing(context, _taglineWidth),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
                     child: Text(
@@ -146,98 +153,73 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                           .textTheme
                           .headlineSmall
                           ?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                             color: Theme.of(context).colorScheme.primary,
-                            height: 1.2,
-                            fontSize: (Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.fontSize ??
-                                    20) *
-                                ResponsiveUtils.responsiveFontScale(context),
                           ),
                     ),
                   ),
                 ),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 74)),
+                    height: ResponsiveUtils.responsiveSpacing(context, _formGap)),
                 // Email validation error display
                 if (_emailError != null)
                   Padding(
                     padding: EdgeInsets.symmetric(
                         horizontal:
-                            ResponsiveUtils.responsiveSpacing(context, 43)),
+                            ResponsiveUtils.responsiveSpacing(context, _formInset)),
                     child: Container(
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(
                         horizontal:
-                            ResponsiveUtils.responsiveSpacing(context, 20),
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                         vertical:
-                            ResponsiveUtils.responsiveSpacing(context, 12),
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .secondaryContainer
-                            .withValues(alpha: 0.1),
+                        color: AppColors.accent
+                            .withValues(alpha: AppOpacity.x10),
                         borderRadius: BorderRadius.circular(
                             ResponsiveUtils.responsiveBorderRadius(
-                                context, 12)),
+                                context, AppBorderRadius.sm)),
                         border: Border.all(
                           color:
-                              Theme.of(context).colorScheme.secondaryContainer,
+                              AppColors.accent,
                           width: 1,
                         ),
                       ),
                       child: Text(
                         _emailError!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondaryContainer,
+                              color: AppColors.accent,
                               fontWeight: FontWeight.w500,
-                              fontSize: (Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.fontSize ??
-                                      16) *
-                                  ResponsiveUtils.responsiveFontScale(context),
                             ),
                       ),
                     ),
                   ),
                 if (_emailError != null)
                   SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(context, 16)),
+                      height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 // Email input section
                 Padding(
                   padding: EdgeInsets.symmetric(
                       horizontal:
-                          ResponsiveUtils.responsiveSpacing(context, 43)),
+                          ResponsiveUtils.responsiveSpacing(context, _formInset)),
                   child: Form(
                     key: _formKey,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 7.5, sigmaY: 7.5),
-                        child: Container(
-                          height:
-                              ResponsiveUtils.responsiveButtonHeight(context),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primaryContainer
-                                .withValues(alpha: 0.1),
+                    child: GlassCard(
+                      style: GlassCardStyle.tinted,
+                      borderRadius: AppBorderRadius.lg,
+                      height: ResponsiveUtils.responsiveButtonHeight(context),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(
                                 ResponsiveUtils.responsiveBorderRadius(
-                                    context, 20)),
+                                    context, AppBorderRadius.lg)),
                             border: GradientBoxBorder(
                               gradient: LinearGradient(
                                 colors: [
                                   Theme.of(context).colorScheme.primary,
-                                  Theme.of(context)
-                                      .colorScheme
-                                      .secondaryContainer,
+                                  AppColors.accent,
                                 ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
@@ -250,7 +232,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                               // Email input
                               Expanded(
                                 child: Container(
-                                  padding: const EdgeInsets.only(left: 20),
+                                  padding: const EdgeInsets.only(left: AppSpacing.md),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
@@ -258,7 +240,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                                       child: SizedBox(
                                         width:
                                             ResponsiveUtils.responsiveSpacing(
-                                                context, 340),
+                                                context, _emailFieldWidth),
                                         child: TextFormField(
                                           controller: _emailController,
                                           keyboardType:
@@ -275,17 +257,9 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                                                 color: Theme.of(context)
                                                     .colorScheme
                                                     .primary,
-                                                fontSize: (Theme.of(context)
-                                                            .textTheme
-                                                            .headlineSmall
-                                                            ?.fontSize ??
-                                                        26) *
-                                                    ResponsiveUtils
-                                                        .responsiveFontScale(
-                                                            context),
                                               ),
                                           decoration: InputDecoration(
-                                            hintText: 'email',
+                                            hintText: AuthStrings.email,
                                             hintStyle: Theme.of(context)
                                                 .textTheme
                                                 .headlineSmall
@@ -294,15 +268,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                                                   color: Theme.of(context)
                                                       .colorScheme
                                                       .primary
-                                                      .withValues(alpha: 0.7),
-                                                  fontSize: (Theme.of(context)
-                                                              .textTheme
-                                                              .headlineSmall
-                                                              ?.fontSize ??
-                                                          26) *
-                                                      ResponsiveUtils
-                                                          .responsiveFontScale(
-                                                              context),
+                                                      .withValues(alpha: AppOpacity.x70),
                                                 ),
                                             border: InputBorder.none,
                                             contentPadding: EdgeInsets.zero,
@@ -332,54 +298,41 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                                   padding: EdgeInsets.symmetric(
                                       horizontal:
                                           ResponsiveUtils.responsiveSpacing(
-                                              context, 12)),
+                                              context, AppSpacing.sm)),
                                   child: authState.isLoading
                                       ? SizedBox(
                                           width: ResponsiveUtils
-                                              .responsiveIconSize(context, 18),
+                                              .responsiveIconSize(context, AppIconSizes.md),
                                           height: ResponsiveUtils
-                                              .responsiveIconSize(context, 18),
-                                          child: CircularProgressIndicator(
+                                              .responsiveIconSize(context, AppIconSizes.md),
+                                          child: const CircularProgressIndicator(
                                             strokeWidth: 2,
                                             valueColor:
                                                 AlwaysStoppedAnimation<Color>(
-                                              Theme.of(context)
-                                                  .colorScheme
-                                                  .secondaryContainer,
+                                              AppColors.accent,
                                             ),
                                           ),
                                         )
                                       : Text(
-                                          'lets go!',
+                                          AuthStrings.letsGo,
                                           style: Theme.of(context)
                                               .textTheme
                                               .labelLarge
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w500,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .secondaryContainer,
-                                                fontSize: (Theme.of(context)
-                                                            .textTheme
-                                                            .labelLarge
-                                                            ?.fontSize ??
-                                                        16) *
-                                                    ResponsiveUtils
-                                                        .responsiveFontScale(
-                                                            context),
+                                                color: AppColors.accent,
                                               ),
                                         ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
+),
+),
                   ),
                 ),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 26.761)),
+                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
               ],
             ),
           ),
@@ -406,11 +359,9 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             colors: [
               Colors.transparent,
               Colors.transparent,
-              Theme.of(context)
-                  .colorScheme
-                  .primaryContainer
-                  .withValues(alpha: 0.655),
-              Theme.of(context).colorScheme.primaryContainer,
+              AppColors.backgroundTop
+                  .withValues(alpha: AppOpacity.x70),
+              AppColors.backgroundTop,
             ],
             stops: const [0.0, 0.657, 0.816, 1.0],
           ),
@@ -424,19 +375,17 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Theme.of(context)
-                .colorScheme
-                .primaryContainer, // Purple-blue equivalent
-            Theme.of(context).colorScheme.secondary, // Purple equivalent
-            Theme.of(context).colorScheme.secondaryContainer, // Pink equivalent
-            Theme.of(context).colorScheme.primaryContainer, // Dark at bottom
+            AppColors.backgroundTop, // Purple-blue equivalent
+            AppColors.backgroundBottom, // Purple equivalent
+            AppColors.accent, // Pink equivalent
+            AppColors.backgroundTop, // Dark at bottom
           ],
-          stops: const [0.0, 0.3, 0.7, 1.0],
+          stops: [0.0, 0.3, 0.7, 1.0],
         ),
       ),
       child: Container(
@@ -447,7 +396,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
             colors: [
               Colors.transparent,
               Colors.transparent,
-              Theme.of(context).colorScheme.scrim.withValues(alpha: 0.3),
+              Theme.of(context).colorScheme.scrim.withValues(alpha: AppOpacity.x30),
             ],
             stops: const [0.0, 0.6, 1.0],
           ),

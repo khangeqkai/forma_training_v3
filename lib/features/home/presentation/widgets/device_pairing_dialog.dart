@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -10,6 +8,8 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../device/presentation/widgets/bluetooth_permission_explainer_dialog.dart';
 import '../../../profile/presentation/pages/help_support_page.dart';
 import 'no_device_found_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../home_strings.dart';
 
 class DevicePairingDialog extends ConsumerStatefulWidget {
   const DevicePairingDialog({super.key});
@@ -20,6 +20,8 @@ class DevicePairingDialog extends ConsumerStatefulWidget {
 }
 
 class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
+  static const double _deviceListMaxHeight = 200;
+  
   bool _isScanning = false;
   List<BleDeviceEntity> _foundDevices = [];
   String? _error;
@@ -198,23 +200,23 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        colorScheme.primary.withValues(alpha: 0.2),
-                        colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                        colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                        AppColors.accent.withValues(alpha: AppOpacity.x20),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                   ),
                   child: Icon(
                     Icons.bluetooth,
                     color: colorScheme.primary,
-                    size: ResponsiveUtils.responsiveIconSize(context, 32),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
                   ),
                 ),
                 if (_isScanning) ...[
                   SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   SizedBox(
-                    width: 24,
-                    height: 24,
+                    width: AppSpacing.lg,
+                    height: AppSpacing.lg,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
@@ -228,12 +230,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
             
             // Title
             Text(
-              'Pair Device',
+              AppStrings.pairDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -242,11 +242,9 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
             
             // Description
             Text(
-              'Discover and connect to your Forma training device.',
+              HomeStrings.discoverAndConnectToYour,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -274,7 +272,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         onPressed: _isScanning ? _stopScan : _startScan,
                         icon: Icon(
                           _isScanning ? Icons.stop : Icons.search,
-                          size: ResponsiveUtils.responsiveIconSize(context, 20),
+                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                         ),
                         label: Text(_isScanning
                             ? AppStrings.stopScanning
@@ -300,10 +298,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         width: double.infinity,
                         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                         decoration: BoxDecoration(
-                          color: colorScheme.errorContainer.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(12),
+                          color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
+                          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                           border: Border.all(
-                            color: colorScheme.error.withValues(alpha: 0.5),
+                            color: colorScheme.error.withValues(alpha: AppOpacity.x50),
                             width: 1,
                           ),
                         ),
@@ -312,7 +310,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                             Icon(
                               Icons.error_outline,
                               color: colorScheme.error,
-                              size: 20,
+                              size: AppIconSizes.md,
                             ),
                             SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                             Expanded(
@@ -342,10 +340,13 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                               icon: Icon(
                                 Icons.close,
                                 color: colorScheme.onErrorContainer,
-                                size: 20,
+                                size: AppIconSizes.md,
                               ),
                               padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                              constraints: const BoxConstraints(
+                                minWidth: AppIconSizes.md,
+                                minHeight: AppIconSizes.md,
+                              ),
                             ),
                           ],
                         ),
@@ -361,7 +362,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                           Icon(
                             Icons.bluetooth_searching,
                             color: colorScheme.primary,
-                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                           ),
                           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                           Text(
@@ -382,14 +383,12 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         '${_foundDevices.length} ${_foundDevices.length == 1 ? AppStrings.deviceFoundSingle : AppStrings.devicesFoundMultiple}',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                              ResponsiveUtils.responsiveFontScale(context),
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 200),
+                        constraints: const BoxConstraints(maxHeight: _deviceListMaxHeight),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _foundDevices.length,
@@ -409,13 +408,13 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    colorScheme.primary.withValues(alpha: 0.05),
-                                    colorScheme.secondary.withValues(alpha: 0.05),
+                                    colorScheme.primary.withValues(alpha: AppOpacity.x05),
+                                    AppColors.backgroundBottom.withValues(alpha: AppOpacity.x05),
                                   ],
                                 ),
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(AppBorderRadius.md),
                                 border: Border.all(
-                                  color: colorScheme.primary.withValues(alpha: 0.2),
+                                  color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
                                   width: 1,
                                 ),
                               ),
@@ -428,8 +427,6 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                       fontWeight: FontWeight.w600,
                                       color: colorScheme.onSurface,
-                                      fontSize: (Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16) *
-                                          ResponsiveUtils.responsiveFontScale(context),
                                     ),
                                     textAlign: TextAlign.center,
                                   ),
@@ -450,8 +447,8 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                       ),
                                       child: isConnecting
                                           ? SizedBox(
-                                              width: 20,
-                                              height: 20,
+                                              width: AppSpacing.md,
+                                              height: AppSpacing.md,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
                                                 valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),

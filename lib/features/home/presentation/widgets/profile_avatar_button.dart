@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/component_heights.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../navigation/domain/entities/navigation_state.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Round Profile button in the Home header. It matches the connection pill
 /// next to it: same height and the same see-through fill and outline.
@@ -27,10 +26,10 @@ class ProfileAvatarButton extends ConsumerWidget {
           width: size,
           height: size,
           child: Material(
-            color: colorScheme.primary.withValues(alpha: 0.1),
+            color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
             shape: CircleBorder(
               side: BorderSide(
-                color: colorScheme.primary.withValues(alpha: 0.5),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
               ),
             ),
             child: InkWell(
@@ -43,7 +42,8 @@ class ProfileAvatarButton extends ConsumerWidget {
               },
               child: Icon(
                 Icons.person,
-                size: ResponsiveUtils.responsiveIconSize(context, 24),
+                size: ResponsiveUtils.responsiveIconSize(
+                    context, AppIconSizes.md),
                 color: colorScheme.primary,
               ),
             ),

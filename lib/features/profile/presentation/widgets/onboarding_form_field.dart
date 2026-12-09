@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class OnboardingFormField extends StatelessWidget {
   final String hint;
@@ -35,9 +34,7 @@ class OnboardingFormField extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: hasValue
                   ? colorScheme.primary
-                  : colorScheme.primary.withValues(alpha: 0.6),
-              fontSize: GridTypography.size16,
-              height: GridTypography.height16,
+                  : colorScheme.primary.withValues(alpha: AppOpacity.x60),
             ),
       ),
     );
@@ -72,15 +69,11 @@ class OnboardingTextFormField extends StatelessWidget {
         textCapitalization: textCapitalization,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.primary,
-              fontSize: GridTypography.size16,
-              height: GridTypography.height16,
             ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: GridTypography.size16,
-                height: GridTypography.height16,
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
               ),
           border: InputBorder.none,
           contentPadding: AppEdgeInsets.formField,

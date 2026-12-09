@@ -1,12 +1,10 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Widget to display a single pull with detailed chart and metadata
 class SinglePullChartWidget extends ConsumerWidget {
@@ -46,8 +44,8 @@ class SinglePullChartWidget extends ConsumerWidget {
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,12 +55,10 @@ class SinglePullChartWidget extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Pull #${pull.pullNumber}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                AnalyticsStrings.pullNumber(pull.pullNumber),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w600,
-                      fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height18,
                     ),
               ),
               Container(
@@ -72,9 +68,9 @@ class SinglePullChartWidget extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: pull.hand == HandSelection.left
-                      ? AppColors.chartLeftHand.withValues(alpha: 0.2)
-                      : AppColors.chartRightHand.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(4),
+                      ? AppColors.chartLeftHand.withValues(alpha: AppOpacity.x20)
+                      : AppColors.chartRightHand.withValues(alpha: AppOpacity.x20),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                 ),
                 child: Text(
                   pull.handLabel,
@@ -123,9 +119,7 @@ class SinglePullChartWidget extends ConsumerWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height12,
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
               ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -134,8 +128,6 @@ class SinglePullChartWidget extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w600,
-                fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height14,
               ),
         ),
       ],
@@ -154,18 +146,16 @@ class SinglePullChartWidget extends ConsumerWidget {
             spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
             runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
             children: [
-              _buildLegendItem(context, Colors.purple, 'Contact (0-100ms)'),
-              _buildLegendItem(context, Colors.orange, 'Rising (70-100%)'),
-              _buildLegendItem(context, Colors.blue, 'Hold (>90%)'),
+              _buildLegendItem(context, AppColors.metricContact, 'Contact (0-100ms)'),
+              _buildLegendItem(context, AppColors.metricRising, 'Rising (70-100%)'),
+              _buildLegendItem(context, AppColors.metricNearPeak, 'Hold (>90%)'),
             ],
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
-            'Note: Overlapping colors show simultaneous phases (e.g., green = rising + holding)',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height9,
+            AnalyticsStrings.noteOverlappingColorsShowSimultaneousPhases,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   fontStyle: FontStyle.italic,
                 ),
           ),
@@ -179,21 +169,19 @@ class SinglePullChartWidget extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 16,
-          height: 16,
+          width: AppIconSizes.sm,
+          height: AppIconSizes.sm,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.3),
+            color: color.withValues(alpha: AppOpacity.x30),
             border: Border.all(color: color, width: 1),
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(AppBorderRadius.xs),
           ),
         ),
         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height10,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80),
               ),
         ),
       ],
@@ -202,7 +190,7 @@ class SinglePullChartWidget extends ConsumerWidget {
 
   Widget _buildChart(BuildContext context) {
     if (pull.dataPoints.isEmpty) {
-      return const Center(child: Text('No data to display'));
+      return const Center(child: Text(AnalyticsStrings.noDataToDisplay));
     }
 
     // Create spots from data points
@@ -245,7 +233,7 @@ class SinglePullChartWidget extends ConsumerWidget {
             drawVerticalLine: false,
             horizontalInterval: maxForce > 20 ? 10 : 5,
             getDrawingHorizontalLine: (value) => FlLine(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x10),
               strokeWidth: 1,
             ),
           ),
@@ -258,8 +246,6 @@ class SinglePullChartWidget extends ConsumerWidget {
                 getTitlesWidget: (value, meta) => Text(
                   '${value.toInt()}kg',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height12,
                       ),
                 ),
               ),
@@ -272,8 +258,6 @@ class SinglePullChartWidget extends ConsumerWidget {
                 getTitlesWidget: (value, meta) => Text(
                   _formatTimeLabel(value),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height12,
                       ),
                 ),
               ),
@@ -283,9 +267,9 @@ class SinglePullChartWidget extends ConsumerWidget {
           ),
           borderData: FlBorderData(
             show: true,
-            border: const Border(
-              left: BorderSide(color: Colors.white, width: 1),
-              bottom: BorderSide(color: Colors.white, width: 1),
+            border: Border(
+              left: BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 1),
+              bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 1),
               top: BorderSide.none,
               right: BorderSide.none,
             ),
@@ -301,7 +285,7 @@ class SinglePullChartWidget extends ConsumerWidget {
                 show: spots.length <= 20, // Only show dots for short pulls
                 getDotPainter: (spot, percent, barData, index) {
                   return FlDotCirclePainter(
-                    radius: 3,
+                    radius: AppSpacing.xs,
                     color: chartColor,
                     strokeWidth: 0,
                   );
@@ -313,7 +297,7 @@ class SinglePullChartWidget extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    chartColor.withValues(alpha: 0.3),
+                    chartColor.withValues(alpha: AppOpacity.x30),
                     chartColor.withValues(alpha: 0.0),
                   ],
                 ),
@@ -326,16 +310,14 @@ class SinglePullChartWidget extends ConsumerWidget {
           maxY: (maxForce * 1.1).clamp(maxForce + 5, double.infinity),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (touchedSpot) => Colors.black.withValues(alpha: 0.8),
+              getTooltipColor: (touchedSpot) => Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x80),
               getTooltipItems: (touchedSpots) {
                 return touchedSpots.map((spot) {
                   return LineTooltipItem(
                     '${spot.y.toStringAsFixed(1)} kg\n${_formatTimeLabel(spot.x)}',
-                    TextStyle(
-                      color: Colors.white,
+                    Theme.of(context).textTheme.bodySmall!.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
-                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height12,
                     ),
                   );
                 }).toList();
@@ -396,7 +378,7 @@ class SinglePullChartWidget extends ConsumerWidget {
         VerticalRangeAnnotation(
           x1: contactStartTime,
           x2: contact100msTime,
-          color: Colors.purple.withValues(alpha: 0.15),
+          color: AppColors.metricContact.withValues(alpha: AppOpacity.x15),
         ),
       );
     }
@@ -432,7 +414,7 @@ class SinglePullChartWidget extends ConsumerWidget {
         VerticalRangeAnnotation(
           x1: risingStartTime,
           x2: risingPeakTime,
-          color: Colors.orange.withValues(alpha: 0.15),
+          color: AppColors.metricRising.withValues(alpha: AppOpacity.x15),
         ),
       );
     }
@@ -449,7 +431,7 @@ class SinglePullChartWidget extends ConsumerWidget {
         VerticalRangeAnnotation(
           x1: sustainStartTime,
           x2: sustainEndTime,
-          color: Colors.blue.withValues(alpha: 0.15),
+          color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x15),
         ),
       );
     }

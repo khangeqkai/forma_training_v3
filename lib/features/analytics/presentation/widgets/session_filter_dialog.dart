@@ -1,14 +1,13 @@
+import '../analytics_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../controllers/session_filter_controller.dart';
 import '../controllers/paginated_sessions_controller.dart';
 import '../../../train/domain/entities/session_rating_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class SessionFilterDialog extends ConsumerStatefulWidget {
   const SessionFilterDialog({super.key});
@@ -18,6 +17,9 @@ class SessionFilterDialog extends ConsumerStatefulWidget {
 }
 
 class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
+  static const double _dialogMaxWidth = 416;
+  static const double _dialogMinHeight = 304;
+
   late DateTime? _startDate;
   late DateTime? _endDate;
   late String? _sessionRating;
@@ -48,8 +50,8 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      maxWidth: 420,
-      minHeight: 300,
+      maxWidth: _dialogMaxWidth,
+      minHeight: _dialogMinHeight,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -62,16 +64,16 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.2),
-                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                    AppColors.accent.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.filter_list,
                 color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -79,12 +81,10 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
             
             // Title
             Text(
-              'Filter Sessions',
+              AnalyticsStrings.filterSessions,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -125,7 +125,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: _clearAllFilters,
-                            child: const Text('Clear All'),
+                            child: const Text(AnalyticsStrings.clearAll),
                           ),
                         ),
                         
@@ -135,7 +135,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                         Expanded(
                           child: FilledButton(
                             onPressed: _applyFilters,
-                            child: const Text('Apply'),
+                            child: const Text(AnalyticsStrings.apply),
                           ),
                         ),
                       ],
@@ -157,8 +157,6 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w600,
         color: colorScheme.onSurface,
-        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-            ResponsiveUtils.responsiveFontScale(context),
       ),
     );
   }
@@ -206,20 +204,20 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
         Text(
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
           ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         GestureDetector(
           onTap: onTap,
           child: Container(
-            height: 48,
+            height: AppComponentHeights.buttonMedium,
             decoration: BoxDecoration(
               border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
               ),
               borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
               ),
             ),
             child: Row(
@@ -234,7 +232,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: value != null
                             ? Theme.of(context).colorScheme.onSurface
-                            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                            : Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x50),
                       ),
                     ),
                   ),
@@ -244,8 +242,8 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                     onPressed: onClear,
                     icon: Icon(
                       Icons.clear,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      size: AppIconSizes.md,
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                     ),
                   )
                 else
@@ -255,8 +253,8 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                     ),
                     child: Icon(
                       Icons.calendar_today,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      size: AppIconSizes.md,
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                     ),
                   ),
               ],
@@ -279,7 +277,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
       decoration: InputDecoration(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
           ),
         ),
         contentPadding: EdgeInsets.symmetric(
@@ -287,7 +285,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
           vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
         ),
       ),
-      hint: const Text('Select session rating'),
+      hint: const Text(AnalyticsStrings.selectSessionRating),
       items: ratingOptions.entries.map((entry) {
         return DropdownMenuItem<String?>(
           value: entry.value,
@@ -307,13 +305,13 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     
     if (deviceState.isLoading && deviceState.devices.isEmpty) {
       return Container(
-        height: 56,
+        height: AppComponentHeights.inputField,
         decoration: BoxDecoration(
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
           ),
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
           ),
         ),
         child: const Center(
@@ -324,18 +322,18 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     
     if (deviceState.error != null && deviceState.devices.isEmpty) {
       return Container(
-        height: 56,
+        height: AppComponentHeights.inputField,
         decoration: BoxDecoration(
           border: Border.all(
-            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x30),
           ),
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
           ),
         ),
         child: Center(
           child: Text(
-            'Error loading devices',
+            AnalyticsStrings.errorLoadingDevices,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.error,
             ),
@@ -358,7 +356,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
         decoration: InputDecoration(
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
             ),
           ),
           contentPadding: EdgeInsets.symmetric(
@@ -366,7 +364,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
             vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
           ),
         ),
-        hint: const Text('Select device'),
+        hint: const Text(AnalyticsStrings.selectDevice),
         items: deviceOptions.entries.map((entry) {
         if (entry.value == null) {
           // "Any" option
@@ -383,13 +381,13 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 12,
-                  height: 12,
+                  width: AppSpacing.sm,
+                  height: AppSpacing.sm,
                   decoration: BoxDecoration(
                     color: device.color,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                      color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
                       width: 1,
                     ),
                   ),

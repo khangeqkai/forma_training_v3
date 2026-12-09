@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/component_heights.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// One display-only box of the verification code.
 ///
@@ -33,23 +31,23 @@ class OtpDigitBox extends StatelessWidget {
     final Color borderColor;
     final double borderWidth;
     if (isLoading) {
-      borderColor = colorScheme.primary.withValues(alpha: 0.2);
+      borderColor = colorScheme.primary.withValues(alpha: AppOpacity.x20);
       borderWidth = 1;
     } else if (isActive || hasValue) {
       borderColor = colorScheme.primary;
       borderWidth = 2;
     } else {
-      borderColor = colorScheme.primary.withValues(alpha: 0.3);
+      borderColor = colorScheme.primary.withValues(alpha: AppOpacity.x30);
       borderWidth = 1;
     }
 
     final double fillAlpha;
     if (isLoading) {
-      fillAlpha = 0.3;
+      fillAlpha = AppOpacity.x30;
     } else if (isActive || hasValue) {
-      fillAlpha = 0.4;
+      fillAlpha = AppOpacity.x40;
     } else {
-      fillAlpha = 0.25;
+      fillAlpha = AppOpacity.x20;
     }
 
     return Expanded(
@@ -58,16 +56,16 @@ class OtpDigitBox extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colorScheme.tertiary.withValues(alpha: fillAlpha),
-          borderRadius: AppBorderRadii.medium,
+          color: colorScheme.shadow.withValues(alpha: fillAlpha),
+          borderRadius: AppBorderRadii.sm,
           border: Border.all(color: borderColor, width: borderWidth),
         ),
         child: Text(
           digit,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
                 color: isLoading
-                    ? colorScheme.primary.withValues(alpha: 0.5)
+                    ? colorScheme.primary.withValues(alpha: AppOpacity.x50)
                     : colorScheme.primary,
               ),
         ),

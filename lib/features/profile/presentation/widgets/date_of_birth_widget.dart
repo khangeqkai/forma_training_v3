@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/border_radius.dart';
-import '../../../../core/config/app_strings.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/config/defaults.dart';
 import '../../domain/services/age_calculator.dart';
 
@@ -50,7 +50,7 @@ class _DateOfBirthWidgetState extends State<DateOfBirthWidget> {
           labelText: AppStrings.dateOfBirth,
           hintText: AppStrings.selectDateOfBirth,
           border: const OutlineInputBorder(
-            borderRadius: AppBorderRadii.large,
+            borderRadius: AppBorderRadii.md,
           ),
           prefixIcon: const Icon(Icons.calendar_today_outlined),
           suffixIcon: IconButton(

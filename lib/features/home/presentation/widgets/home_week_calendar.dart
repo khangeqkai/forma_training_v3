@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/calendar_session_entity.dart';
 import '../providers/calendar_sessions_providers.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../home_strings.dart';
 
 /// Week calendar at the top of the home page. Days with a saved session carry
 /// a dot.
@@ -15,7 +17,6 @@ class HomeWeekCalendar extends ConsumerStatefulWidget {
 }
 
 class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
-  static const double _dayFontSize = 12;
 
   DateTime _selectedDay = DateTime.now();
   DateTime _focusedDay = DateTime.now();
@@ -61,16 +62,15 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
   /// Shown only when the sessions can't be read, so missing dots are never
   /// mistaken for "no training".
   Widget _buildLoadError(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.only(
         top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
       ),
       child: Text(
-        "Couldn't load your training days",
+        HomeStrings.calendarLoadFailed,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: _dayTextStyle(context, colorScheme.secondaryContainer),
+        style: _dayTextStyle(context, AppColors.accent),
       ),
     );
   }
@@ -82,22 +82,22 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
       children: [
         Icon(
           Icons.calendar_today,
-          size: AppIconSizes.xxLarge,
-          color: colorScheme.primary.withValues(alpha: 0.5),
+          size: AppIconSizes.xl,
+          color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'Calendar temporarily unavailable',
+          HomeStrings.calendarTemporarilyUnavailable,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.primary.withValues(alpha: 0.7),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
               ),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextButton(
           onPressed: _resetCalendar,
           child: Text(
-            'Retry',
-            style: TextStyle(color: colorScheme.secondaryContainer),
+            AppStrings.retry,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.accent),
           ),
         ),
       ],
@@ -105,11 +105,10 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
   }
 
   TextStyle _dayTextStyle(BuildContext context, Color color) {
-    return (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+    return Theme.of(context).textTheme.bodyMedium!
         .copyWith(
       color: color,
       fontWeight: FontWeight.w500,
-      fontSize: _dayFontSize,
     );
   }
 
@@ -142,7 +141,7 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
         defaultTextStyle: dayStyle,
         todayTextStyle: dayStyle,
         selectedTextStyle:
-            _dayTextStyle(context, colorScheme.secondaryContainer),
+            _dayTextStyle(context, AppColors.accent),
         selectedDecoration: noDecoration,
         todayDecoration: noDecoration,
         defaultDecoration: noDecoration,
@@ -163,19 +162,18 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
         leftChevronIcon: Icon(
           Icons.chevron_left,
           color: colorScheme.primary,
-          size: AppIconSizes.medium,
+          size: AppIconSizes.md,
         ),
         rightChevronIcon: Icon(
           Icons.chevron_right,
           color: colorScheme.primary,
-          size: AppIconSizes.medium,
+          size: AppIconSizes.md,
         ),
         titleTextStyle:
-            (Theme.of(context).textTheme.titleMedium ?? const TextStyle())
+            Theme.of(context).textTheme.titleMedium!
                 .copyWith(
           color: colorScheme.primary,
           fontWeight: FontWeight.w500,
-          fontSize: AppFontSizes.profileSubtitle,
         ),
       ),
       daysOfWeekStyle: DaysOfWeekStyle(

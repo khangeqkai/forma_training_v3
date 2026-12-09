@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/color_hex.dart';
 
 part 'training_device_entity.freezed.dart';
 
@@ -39,13 +40,7 @@ class TrainingDeviceEntity with _$TrainingDeviceEntity {
   bool get isNicknameValid => nickname.trim().isNotEmpty && nickname.length <= 32;
 
   /// Gets a hex string representation of the color
-  String get colorHex {
-    final a = ((color.a * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
-    final r = ((color.r * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
-    final g = ((color.g * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
-    final b = ((color.b * 255.0).round() & 0xff).toRadixString(16).padLeft(2, '0');
-    return '#$a$r$g$b'.toUpperCase();
-  }
+  String get colorHex => ColorHex.format(color);
 
   /// Creates a display string for the device
   String get displayString => '$nickname (${sizeMm.toInt()}mm)';

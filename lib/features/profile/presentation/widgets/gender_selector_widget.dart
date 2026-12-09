@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class GenderSelectorWidget extends StatelessWidget {
   final Gender selectedGender;
@@ -21,14 +22,14 @@ class GenderSelectorWidget extends StatelessWidget {
           icon: Icons.male,
           label: 'Male',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.sm),
         _buildGenderOption(
           context,
           gender: const Gender.female(),
           icon: Icons.female,
           label: 'Female',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.sm),
         _buildGenderOption(
           context,
           gender: const Gender.other(),
@@ -52,16 +53,16 @@ class GenderSelectorWidget extends StatelessWidget {
       onTap: () => onGenderChanged(gender),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: isSelected
-              ? colorScheme.primaryContainer
-              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(12),
+              ? AppColors.backgroundTop
+              : colorScheme.surfaceContainerHighest.withValues(alpha: AppOpacity.x30),
+          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
             color: isSelected
                 ? colorScheme.primary
-                : colorScheme.outline.withValues(alpha: 0.5),
+                : colorScheme.outline.withValues(alpha: AppOpacity.x50),
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -72,9 +73,9 @@ class GenderSelectorWidget extends StatelessWidget {
               color: isSelected
                   ? colorScheme.onPrimaryContainer
                   : colorScheme.onSurfaceVariant,
-              size: 24,
+              size: AppIconSizes.md,
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.md),
             Text(
               label,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -82,7 +83,7 @@ class GenderSelectorWidget extends StatelessWidget {
                         ? colorScheme.onPrimaryContainer
                         : colorScheme.onSurfaceVariant,
                     fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                        isSelected ? FontWeight.w600 : FontWeight.w400,
                   ),
             ),
             const Spacer(),
@@ -90,7 +91,7 @@ class GenderSelectorWidget extends StatelessWidget {
               Icon(
                 Icons.check_circle,
                 color: colorScheme.primary,
-                size: 20,
+                size: AppIconSizes.md,
               ),
           ],
         ),

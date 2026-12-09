@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/training_common_enums.dart';
+import '../train_strings.dart';
 
 class TargetHandsSelector extends StatelessWidget {
   final TargetHands selectedTargetHands;
@@ -16,10 +17,10 @@ class TargetHandsSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(
-              context, AppBorderRadius.medium),
+              context, AppBorderRadius.sm),
         ),
       ),
       padding: EdgeInsets.all(
@@ -35,22 +36,19 @@ class TargetHandsSelector extends StatelessWidget {
                 color: Theme.of(context)
                     .colorScheme
                     .primary
-                    .withValues(alpha: 0.7),
-                size: ResponsiveUtils.responsiveIconSize(context, 20),
+                    .withValues(alpha: AppOpacity.x70),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
               ),
               SizedBox(
                   width: ResponsiveUtils.responsiveSpacing(
                       context, AppSpacing.sm)),
               Text(
-                'Target Hands',
+                TrainStrings.targetHands,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.6),
-                      fontSize:
-                          GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height14,
+                          .withValues(alpha: AppOpacity.x60),
                     ),
               ),
             ],
@@ -73,33 +71,31 @@ class TargetHandsSelector extends StatelessWidget {
                       onTap: () => onTargetHandsChanged(targetHand),
                       borderRadius: BorderRadius.circular(
                         ResponsiveUtils.responsiveBorderRadius(
-                            context, AppBorderRadius.medium),
+                            context, AppBorderRadius.sm),
                       ),
                       child: Container(
                         padding: EdgeInsets.symmetric(
                           vertical: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.smMd),
+                              context, AppSpacing.md),
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Theme.of(context).colorScheme.secondaryContainer
+                              ? AppColors.accent
                               : Theme.of(context)
                                   .colorScheme
                                   .primary
-                                  .withValues(alpha: 0.05),
+                                  .withValues(alpha: AppOpacity.x05),
                           borderRadius: BorderRadius.circular(
                             ResponsiveUtils.responsiveBorderRadius(
-                                context, AppBorderRadius.medium),
+                                context, AppBorderRadius.sm),
                           ),
                           border: Border.all(
                             color: isSelected
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .secondaryContainer
+                                ? AppColors.accent
                                 : Theme.of(context)
                                     .colorScheme
                                     .primary
-                                    .withValues(alpha: 0.2),
+                                    .withValues(alpha: AppOpacity.x20),
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -115,11 +111,7 @@ class TargetHandsSelector extends StatelessWidget {
                                       : Theme.of(context)
                                           .colorScheme
                                           .primary
-                                          .withValues(alpha: 0.8),
-                                  fontSize: GridTypography.size14 *
-                                      ResponsiveUtils.responsiveFontScale(
-                                          context),
-                                  height: GridTypography.height14,
+                                          .withValues(alpha: AppOpacity.x80),
                                   fontWeight: isSelected
                                       ? FontWeight.w600
                                       : FontWeight.w400,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/theme/opacity.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../train_strings.dart';
 
 class MaxPullValueDisplayWidget extends ConsumerWidget {
   final bool hasReachedThreshold;
@@ -40,21 +40,20 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
               top: (MediaQuery.of(context).size.height - 
                   MediaQuery.of(context).padding.top - 
                   MediaQuery.of(context).padding.bottom) / 3 - 
-                  35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+                  35 + // KG container vertical offset
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) - // KG container top padding
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // L-R container height (to get to top of containers)
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // L-R container height (to get to top of containers)
                   AppSpacing.md - // Gap between containers
                   AppSpacing.sm + // Move up by small spacing (same as container)
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Add container height to get to bottom
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // Add container height to get to bottom
                   AppSpacing.xl - // Position 32px above the bottom of L-R containers
                   AppSpacing.xl + // Subtract another 32px to move text up from bottom
                   AppSpacing.sm, // Move down by 8px
               left: AppSpacing.md, // Left padding to match container
               child: Text(
-                'max: ${displayValue.toStringAsFixed(1)} $unitLabel',
+                TrainStrings.maxValue(displayValue.toStringAsFixed(1), unitLabel),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
-                  fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: isLeftSelected ? 1.0 : AppOpacity.disabled),
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -78,21 +77,20 @@ class MaxPullValueDisplayWidget extends ConsumerWidget {
               top: (MediaQuery.of(context).size.height - 
                   MediaQuery.of(context).padding.top - 
                   MediaQuery.of(context).padding.bottom) / 3 - 
-                  35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+                  35 + // KG container vertical offset
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) - // KG container top padding
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // L-R container height (to get to top of containers)
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // L-R container height (to get to top of containers)
                   AppSpacing.md - // Gap between containers
                   AppSpacing.sm + // Move up by small spacing (same as container)
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Add container height to get to bottom
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // Add container height to get to bottom
                   AppSpacing.xl - // Position 32px above the bottom of L-R containers
                   AppSpacing.xl + // Subtract another 32px to move text up from bottom
                   AppSpacing.sm, // Move down by 8px
               right: AppSpacing.md, // Right padding to match container
               child: Text(
-                'max: ${displayValue.toStringAsFixed(1)} $unitLabel',
+                TrainStrings.maxValue(displayValue.toStringAsFixed(1), unitLabel),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
-                  fontSize: AppFontSizes.md * ResponsiveUtils.responsiveFontScale(context),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: isRightSelected ? 1.0 : AppOpacity.disabled),
                   fontWeight: FontWeight.w400,
                 ),
               ),

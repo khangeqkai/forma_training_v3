@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 /// Reusable glass card widget for calibration UI components
 class CalibrationGlassCard extends StatelessWidget {
@@ -17,21 +15,11 @@ class CalibrationGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppBorderRadius.large),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(AppBorderRadius.large),
-          ),
-          child: Padding(
-            padding: padding ?? AppEdgeInsets.md,
-            child: child,
-          ),
-        ),
-      ),
-    );
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.md,
+padding: padding ?? AppEdgeInsets.md,
+child: child,
+);
   }
 }

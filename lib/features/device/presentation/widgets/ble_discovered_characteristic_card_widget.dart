@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../controllers/ble_testing_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/widgets/form_field_surface.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../device_strings.dart';
 
 class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
   final DiscoveredCharacteristicEntity characteristic;
@@ -26,9 +30,9 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x20),
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Padding(
         padding: AppEdgeInsets.sm,
@@ -52,11 +56,11 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                       Container(
                         padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                          color: AppColors.backgroundTop,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'R',
+                          DeviceStrings.readFlag,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
@@ -66,36 +70,36 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                         ),
                       ),
                     if (characteristic.canRead && characteristic.canWrite)
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xs),
                     if (characteristic.canWrite)
                       Container(
                         padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                              AppColors.accent,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'W',
+                          DeviceStrings.writeFlag,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
-                                        .onSecondaryContainer,
+                                        .onSurface,
                                   ),
                         ),
                       ),
                     if (characteristic.canNotify)
                       Container(
-                        margin: const EdgeInsets.only(left: 4),
+                        margin: const EdgeInsets.only(left: AppSpacing.xs),
                         padding: AppEdgeInsets.badge,
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                              AppColors.disabled,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'N',
+                          DeviceStrings.notifyFlag,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
@@ -108,16 +112,16 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               characteristic.displayDescription,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             _buildUuidRow(context, 'UUID', characteristic.uuid),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
 
             // Action Buttons and Value Display
             Column(
@@ -125,68 +129,62 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
               children: [
                 // Buttons Row
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
                   children: [
                     if (characteristic.canRead)
-                      ElevatedButton.icon(
+                      FilledButton.icon(
                         onPressed: (!hasConnectedDevice || isReading)
                             ? null
                             : () => _readCharacteristic(ref),
                         icon: isReading
                             ? const SizedBox(
-                                width: 16,
-                                height: 16,
+                                width: AppSpacing.md,
+                                height: AppSpacing.md,
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.download, size: 16),
+                            : const Icon(Icons.download, size: AppIconSizes.sm),
                         label: Text(isReading ? 'Reading...' : 'Read'),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(80, 32),
-                        ),
                       ),
                     if (characteristic.canWrite)
-                      ElevatedButton.icon(
+                      FilledButton.icon(
                         onPressed: (!hasConnectedDevice || isWriting)
                             ? null
                             : () => _showWriteDialog(context, ref),
                         icon: isWriting
                             ? const SizedBox(
-                                width: 16,
-                                height: 16,
+                                width: AppSpacing.md,
+                                height: AppSpacing.md,
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.upload, size: 16),
+                            : const Icon(Icons.upload, size: AppIconSizes.sm),
                         label: Text(isWriting ? 'Writing...' : 'Write'),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(80, 32),
-                        ),
                       ),
                   ],
                 ),
 
                 // Value Display
                 if (currentValue != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color:
                           Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       border: Border.all(
                         color: Theme.of(context)
                             .colorScheme
                             .outline
-                            .withValues(alpha: 0.2),
+                            .withValues(alpha: AppOpacity.x20),
                       ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Value:',
+                          DeviceStrings.value,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
@@ -213,22 +211,22 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
 
                 // Error Display
                 if (operationError != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.error_outline,
-                          size: 16,
+                          size: AppIconSizes.sm,
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             operationError,
@@ -249,7 +247,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                           },
                           icon: Icon(
                             Icons.close,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color:
                                 Theme.of(context).colorScheme.onErrorContainer,
                           ),
@@ -270,19 +268,19 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
     return GestureDetector(
       onTap: () => _copyToClipboard(context, uuid),
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
         ),
         child: Row(
           children: [
             Icon(
               Icons.copy,
-              size: 16,
+              size: AppIconSizes.sm,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               '$label: ',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -313,34 +311,43 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
 
   void _showWriteDialog(BuildContext context, WidgetRef ref) {
     String inputValue = '';
-    String hintText = 'Enter value to write';
-    String helperText = 'Format depends on characteristic type';
+    String hintText = DeviceStrings.enterValueToWrite;
+    String helperText = DeviceStrings.writeFormatHelper;
 
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text('Write to ${characteristic.displayName}'),
-          content: Column(
+        return GlassDialog(
+          child: Padding(
+            padding: AppEdgeInsets.lg,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(DeviceStrings.writeTo(characteristic.displayName), style: Theme.of(context).textTheme.titleLarge),
+                AppSizedBox.heightMd,
+                Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              FormFieldSurface(
+fixedHeight: false,
+child: TextField(
                 decoration: InputDecoration(
-                  labelText: 'Value to write',
+                  labelText: DeviceStrings.valueToWrite,
                   hintText: hintText,
                   helperText: helperText,
                   helperMaxLines: 2,
-                  border: const OutlineInputBorder(),
-                ),
+                                  ),
                 maxLines: null,
                 onChanged: (value) {
                   inputValue = value;
                 },
               ),
-              const SizedBox(height: 8),
+),
+              const SizedBox(height: AppSpacing.sm),
               Text(
-                'UUID: ${characteristic.uuid}',
+                DeviceStrings.uuid(characteristic.uuid),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontFamily: 'monospace',
                       color: Theme.of(context).colorScheme.primary,
@@ -348,14 +355,18 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
               ),
             ],
           ),
-          actions: [
-            TextButton(
+                AppSizedBox.heightLg,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text(AppStrings.cancel),
             ),
-            ElevatedButton(
+            AppSizedBox.widthSm,
+            FilledButton(
               onPressed: () {
                 if (inputValue.trim().isNotEmpty) {
                   Navigator.of(dialogContext).pop();
@@ -365,9 +376,13 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                           characteristic.displayName, inputValue.trim());
                 }
               },
-              child: const Text('Write'),
+              child: const Text(DeviceStrings.write),
             ),
-          ],
+                  ],
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
@@ -377,7 +392,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('UUID copied to clipboard'),
+        content: Text(DeviceStrings.uuidCopiedToClipboard),
         duration: Duration(seconds: 1),
       ),
     );

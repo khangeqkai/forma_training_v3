@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class ProfileTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -22,10 +22,10 @@ class ProfileTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(
-              context, AppBorderRadius.medium),
+              context, AppBorderRadius.sm),
         ),
       ),
       child: TextField(
@@ -34,8 +34,6 @@ class ProfileTextField extends StatelessWidget {
         inputFormatters: inputFormatters,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-              height: GridTypography.height16,
             ),
         decoration: InputDecoration(
           labelText: label,
@@ -43,19 +41,17 @@ class ProfileTextField extends StatelessWidget {
                 color: Theme.of(context)
                     .colorScheme
                     .primary
-                    .withValues(alpha: 0.6),
-                fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height14,
+                    .withValues(alpha: AppOpacity.x60),
               ),
           prefixIcon: Icon(
             icon,
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-            size: ResponsiveUtils.responsiveIconSize(context, 20),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.medium),
+                  context, AppBorderRadius.sm),
             ),
             borderSide: BorderSide.none,
           ),

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/training_display_constants.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/training_display_config_entity.dart';
 import '../services/training_display_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 /// Central widget for displaying training states with unified unit support
 class TrainingDisplayWidget extends ConsumerWidget {
@@ -96,11 +96,11 @@ class TrainingDisplayWidget extends ConsumerWidget {
       style: style,
       child: Center(
         child: Text(
-          'PULL',
+          TrainStrings.pull,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
+            fontWeight: FontWeight.w700,
+            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -113,11 +113,11 @@ class TrainingDisplayWidget extends ConsumerWidget {
       style: style,
       child: Center(
         child: Text(
-          'TARING...',
+          TrainStrings.taring,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
+            fontWeight: FontWeight.w700,
+            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -149,7 +149,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
       unitText: unitLabel,
       isMetric: isMetric,
       baseFontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
-      spacing: ResponsiveUtils.responsiveSpacing(context, 16.0),
+      spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
     );
     
     final stackChild = Stack(
@@ -162,8 +162,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
             valueString,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.bold,
-              fontSize: positioning.fontSize * ResponsiveUtils.responsiveFontScale(context),
+              fontWeight: FontWeight.w700,
+              fontSize: positioning.fontSize,
             ),
           ),
         ),
@@ -175,8 +175,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
               unitLabel,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: positioning.fontSize * ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
+                fontSize: positioning.fontSize,
               ),
             ),
           ),
@@ -224,8 +224,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
             color: style.backgroundColor == null 
               ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
+            fontWeight: FontWeight.w700,
+            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -238,11 +238,11 @@ class TrainingDisplayWidget extends ConsumerWidget {
       style: style,
       child: Center(
         child: Text(
-          'Complete',
+          TrainStrings.complete,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: (customFontSize ?? TrainingDisplayConstants.baseFontSize) * ResponsiveUtils.responsiveFontScale(context),
+            fontWeight: FontWeight.w700,
+            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -259,7 +259,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
       left: 0,
       right: 0,
       child: Transform.translate(
-        offset: Offset(0, -35 * ResponsiveUtils.responsiveFontScale(context)),
+        offset: const Offset(0, -35),
         child: AnimatedOpacity(
           duration: style.animationDuration,
           curve: style.animationCurve,
@@ -267,12 +267,12 @@ class TrainingDisplayWidget extends ConsumerWidget {
           child: Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, 24.0),
-              vertical: ResponsiveUtils.responsiveSpacing(context, 16.0),
+              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+              vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
             ),
             decoration: BoxDecoration(
               color: style.backgroundColor,
-              borderRadius: AppBorderRadii.card,
+              borderRadius: AppBorderRadii.lg,
               border: _getBorder(context, style),
             ),
             child: child,
@@ -305,8 +305,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
     return GradientBoxBorder(
       gradient: LinearGradient(
         colors: [
-          Theme.of(context).colorScheme.primary.withValues(alpha: 0.33),
-          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.33),
+          Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
+          AppColors.accent.withValues(alpha: AppOpacity.x30),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,

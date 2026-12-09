@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
 import '../controllers/device_controller.dart';
 import '../controllers/training_mode_controller.dart';
 import 'training_connection_header_widget.dart';
@@ -9,6 +8,7 @@ import 'training_status_widget.dart';
 import 'gesture_visualization_widget.dart';
 import 'voltage_monitoring_widget.dart';
 import 'no_device_warning_widget.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class TrainingTestWidget extends ConsumerWidget {
   const TrainingTestWidget({super.key});
@@ -56,7 +56,7 @@ class TrainingTestWidget extends ConsumerWidget {
               connectedDevices: connectedDevices,
               trainingState: trainingState,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // No Device Warning
             if (!hasConnectedDevice) const NoDeviceWarningWidget(),
@@ -67,25 +67,25 @@ class TrainingTestWidget extends ConsumerWidget {
                 trainingState: trainingState,
                 deviceId: connectedDevices.first.id,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
             ],
 
             // Training Status Section
             if (trainingState.currentSession != null) ...[
               TrainingStatusWidget(trainingState: trainingState),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
             ],
 
             // Hall Sensors with Voltage Monitoring (3-Byte Format)
             if (trainingState.isTrainingActive) ...[
               VoltageMonitoringWidget(trainingState: trainingState),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
             ],
 
             // Gesture Detection Visualization
             if (trainingState.isTrainingActive) ...[
               GestureVisualizationWidget(trainingState: trainingState),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
             ],
           ],
         ),

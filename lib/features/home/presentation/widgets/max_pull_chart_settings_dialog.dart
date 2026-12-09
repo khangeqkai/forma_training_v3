@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';
 import '../controllers/max_pull_chart_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../home_strings.dart';
 
 class MaxPullChartSettingsDialog extends ConsumerStatefulWidget {
   const MaxPullChartSettingsDialog({super.key});
@@ -57,18 +58,18 @@ class _MaxPullChartSettingsDialogState
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        colorScheme.primary.withValues(alpha: 0.2),
-                        colorScheme.secondaryContainer
-                            .withValues(alpha: 0.2),
+                        colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                        AppColors.accent
+                            .withValues(alpha: AppOpacity.x20),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                   ),
                   child: Icon(
                     Icons.settings,
                     color: colorScheme.primary,
                     size:
-                        ResponsiveUtils.responsiveIconSize(context, 32),
+                        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
                   ),
                 ),
               ],
@@ -82,16 +83,10 @@ class _MaxPullChartSettingsDialogState
             // Title
             Center(
               child: Text(
-                'Chart Settings',
+                HomeStrings.chartSettings,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.fontSize ??
-                              20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -103,16 +98,10 @@ class _MaxPullChartSettingsDialogState
 
             // Date Range Section
             Text(
-              'Date Range',
+              HomeStrings.dateRange,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
-                    fontSize: (Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.fontSize ??
-                            16) *
-                        ResponsiveUtils.responsiveFontScale(context),
                   ),
             ),
 
@@ -135,7 +124,7 @@ class _MaxPullChartSettingsDialogState
                       _selectedDateRange = dateRange;
                     });
                   },
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   child: Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: ResponsiveUtils.responsiveSpacing(
@@ -145,13 +134,13 @@ class _MaxPullChartSettingsDialogState
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? colorScheme.primary.withValues(alpha: 0.2)
+                          ? colorScheme.primary.withValues(alpha: AppOpacity.x20)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                       border: Border.all(
                         color: isSelected
                             ? colorScheme.primary
-                            : colorScheme.outline.withValues(alpha: 0.3),
+                            : colorScheme.outline.withValues(alpha: AppOpacity.x30),
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -164,9 +153,9 @@ class _MaxPullChartSettingsDialogState
                           color: isSelected
                               ? colorScheme.primary
                               : colorScheme.onSurface
-                                  .withValues(alpha: 0.6),
+                                  .withValues(alpha: AppOpacity.x60),
                           size: ResponsiveUtils.responsiveIconSize(
-                              context, 20),
+                              context, AppIconSizes.md),
                         ),
                         SizedBox(
                           width: ResponsiveUtils.responsiveSpacing(
@@ -181,14 +170,7 @@ class _MaxPullChartSettingsDialogState
                                 color: colorScheme.onSurface,
                                 fontWeight: isSelected
                                     ? FontWeight.w600
-                                    : FontWeight.normal,
-                                fontSize: (Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.fontSize ??
-                                        14) *
-                                    ResponsiveUtils.responsiveFontScale(
-                                        context),
+                                    : FontWeight.w400,
                               ),
                         ),
                       ],
@@ -215,7 +197,7 @@ class _MaxPullChartSettingsDialogState
                             context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
                 SizedBox(
@@ -231,7 +213,7 @@ class _MaxPullChartSettingsDialogState
                             context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Apply'),
+                    child: const Text(HomeStrings.apply),
                   ),
                 ),
               ],

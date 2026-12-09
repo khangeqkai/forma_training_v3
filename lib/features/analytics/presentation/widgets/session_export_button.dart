@@ -1,11 +1,10 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/platform/file_export.dart';
 import '../../../../core/services/snackbar_service.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/session_export_file.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
@@ -207,7 +206,7 @@ class _SessionExportButtonState extends ConsumerState<SessionExportButton> {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     final iconSize =
-        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium);
+        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
 
     return IconButton(
       tooltip: 'Export session data',

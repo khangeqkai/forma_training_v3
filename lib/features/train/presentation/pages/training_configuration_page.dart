@@ -19,6 +19,7 @@ import '../widgets/training_template_dialog.dart';
 import '../../domain/entities/training_template_entity.dart';
 import '../../domain/entities/set_entity.dart';
 import '../controllers/training_profile_controller.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
   final TrainingProfileEntity? profile; // For editing existing profile
@@ -466,7 +467,6 @@ class _TrainingConfigurationPageState
   @override
   Widget build(BuildContext context) {
     final deviceState = ref.watch(trainingDeviceControllerProvider);
-    final colorScheme = Theme.of(context).colorScheme;
 
     return PopScope(
       canPop: false,
@@ -479,17 +479,17 @@ class _TrainingConfigurationPageState
         }
       },
       child: Scaffold(
-        backgroundColor: colorScheme.secondary,
+        backgroundColor: AppColors.backgroundBottom,
       body: Container(
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              colorScheme.primaryContainer,
-              colorScheme.secondary,
+              AppColors.backgroundTop,
+              AppColors.backgroundBottom,
             ],
           ),
         ),

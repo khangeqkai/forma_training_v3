@@ -1,7 +1,7 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../providers/pull_providers.dart';
 import 'pulls_tab_view_widget.dart';
 
@@ -36,21 +36,21 @@ class PullAnalysisContentWidget extends ConsumerWidget {
                 children: [
                   Icon(
                     Icons.info_outline,
-                    size: ResponsiveUtils.responsiveIconSize(context, 48),
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                   ),
                   SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   Text(
-                    'No pulls detected in this session',
+                    AnalyticsStrings.noPullsDetectedInThisSession,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         ),
                   ),
                   SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                   Text(
-                    'Pulls are detected when force exceeds 5kg',
+                    AnalyticsStrings.pullsAreDetectedWhenForceExceeds,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                         ),
                   ),
                 ],
@@ -73,12 +73,12 @@ class PullAnalysisContentWidget extends ConsumerWidget {
             children: [
               Icon(
                 Icons.error_outline,
-                size: ResponsiveUtils.responsiveIconSize(context, 48),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
                 color: Theme.of(context).colorScheme.error,
               ),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               Text(
-                'Failed to detect pulls',
+                AnalyticsStrings.failedToDetectPulls,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -87,7 +87,7 @@ class PullAnalysisContentWidget extends ConsumerWidget {
               Text(
                 error.toString(),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x70),
                     ),
                 textAlign: TextAlign.center,
               ),

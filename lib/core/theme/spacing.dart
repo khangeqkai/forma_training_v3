@@ -9,9 +9,6 @@ class AppSpacing {
   /// Small spacing (8.0)
   static const double sm = 8.0;
 
-  /// Small-medium spacing (16.0) - for tight groupings like icon + text
-  static const double smMd = 16.0;
-
   /// Medium spacing (16.0)
   static const double md = 16.0;
 
@@ -27,47 +24,11 @@ class AppSpacing {
   /// Triple extra large spacing (64.0)
   static const double xxxl = 64.0;
 
-  // Custom spacing values found in source of truth pages
-  /// Page content spacing (16.0) - used for consistent page padding
+  /// Page padding and the gap under a page title (16.0).
   static const double pageContent = 16.0;
   
-  /// Center-slot inset of the bottom bar on standard screens
-  static const double buttonSpace = 56.0;
-  
-  /// Center-slot inset of the bottom bar on small screens (see [buttonSpace])
-  static const double navigationButtonSpacing = 48.0;
-  
-  /// Chart baseline adjustment (40.0) - spacing for chart alignment
+  /// Spacer after the last item of a scrolling page (40.0).
   static const double chartBaseline = 40.0;
-  
-  /// Navigation center button width for small screens
-  static const double navCenterWidthSmall = 168.0;
-  
-  /// Navigation center button width for standard screens  
-  static const double navCenterWidthStandard = 184.0;
-  
-  /// Navigation button height for small screens
-  static const double navButtonHeightSmall = 48.0;
-  
-  /// Navigation button height for standard screens
-  static const double navButtonHeightStandard = 48.0;
-
-  // Profile specific dimensions
-  /// Profile image size (88.0) - standard profile image diameter
-  static const double profileImageSize = 88.0;
-  
-  /// Profile icon size (56.0) - icon size within profile image container
-  static const double profileIconSize = 56.0;
-  
-  /// Profile edit icon size (24.0) - edit button icon size
-  static const double profileEditIconSize = 24.0;
-  
-  // Training specific dimensions
-  /// Hand selection container height (176.0) - L/R container height in max pull mode
-  static const double containerHeight = 176.0;
-  
-  /// Backdrop filter blur radius (16.0) - blur effect for hand selection containers
-  static const double blurRadius = 16.0;
 
   // Private constructor to prevent instantiation
   const AppSpacing._();

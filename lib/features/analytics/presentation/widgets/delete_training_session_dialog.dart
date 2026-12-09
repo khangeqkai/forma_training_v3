@@ -1,7 +1,8 @@
+import '../analytics_strings.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../providers/training_session_delete_provider.dart';
@@ -23,7 +24,7 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassDialog(
-      minHeight: 200,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(
@@ -38,16 +39,16 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.errorContainer.withValues(alpha: 0.3),
-                    colorScheme.error.withValues(alpha: 0.2),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
+                    colorScheme.error.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.delete_outline,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
 
@@ -57,14 +58,10 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
 
             // Title
             Text(
-              'Delete Training Session',
+              AnalyticsStrings.deleteTrainingSession,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize:
-                        (Theme.of(context).textTheme.headlineSmall?.fontSize ??
-                                20) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -75,13 +72,9 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
 
             // Content
             Text(
-              'Are you sure you want to delete this training session?',
+              AnalyticsStrings.areYouSureYouWantTo2,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.8),
-                    fontSize:
-                        (Theme.of(context).textTheme.bodyMedium?.fontSize ??
-                                14) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                   ),
               textAlign: TextAlign.center,
             ),
@@ -99,13 +92,13 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    colorScheme.error.withValues(alpha: 0.05),
-                    colorScheme.errorContainer.withValues(alpha: 0.05),
+                    colorScheme.error.withValues(alpha: AppOpacity.x05),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x05),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppBorderRadius.md),
                 border: Border.all(
-                  color: colorScheme.error.withValues(alpha: 0.2),
+                  color: colorScheme.error.withValues(alpha: AppOpacity.x20),
                   width: 1,
                 ),
               ),
@@ -115,44 +108,26 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                   Text(
                     session.trainingProfileSnapshot.name,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: colorScheme.error,
-                          fontSize: (Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.fontSize ??
-                                  14) *
-                              ResponsiveUtils.responsiveFontScale(context),
                         ),
                   ),
                   SizedBox(
                       height: ResponsiveUtils.responsiveSpacing(
                           context, AppSpacing.xs)),
                   Text(
-                    'Completed: ${_formatDate(session.completedAt)}',
+                    AnalyticsStrings.completedOn(_formatDate(session.completedAt)),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.error.withValues(alpha: 0.8),
-                          fontSize: (Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.fontSize ??
-                                  12) *
-                              ResponsiveUtils.responsiveFontScale(context),
+                          color: colorScheme.error.withValues(alpha: AppOpacity.x80),
                         ),
                   ),
                   SizedBox(
                       height: ResponsiveUtils.responsiveSpacing(
                           context, AppSpacing.xs)),
                   Text(
-                    'Duration: ${session.formattedDuration}',
+                    AnalyticsStrings.durationLabel(session.formattedDuration),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.error.withValues(alpha: 0.8),
-                          fontSize: (Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.fontSize ??
-                                  12) *
-                              ResponsiveUtils.responsiveFontScale(context),
+                          color: colorScheme.error.withValues(alpha: AppOpacity.x80),
                         ),
                   ),
                 ],
@@ -165,14 +140,10 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
 
             // Warning text
             Text(
-              'This action cannot be undone.',
+              AnalyticsStrings.thisActionCannotBeUndone,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.error,
                     fontWeight: FontWeight.w600,
-                    fontSize:
-                        (Theme.of(context).textTheme.bodySmall?.fontSize ??
-                                12) *
-                            ResponsiveUtils.responsiveFontScale(context),
                   ),
               textAlign: TextAlign.center,
             ),
@@ -188,7 +159,7 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
 
@@ -204,7 +175,7 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                       backgroundColor: colorScheme.error,
                       foregroundColor: colorScheme.onError,
                     ),
-                    child: const Text('Delete'),
+                    child: const Text(AppStrings.delete),
                   ),
                 ),
               ],

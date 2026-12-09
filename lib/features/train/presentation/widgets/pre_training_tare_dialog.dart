@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 class PreTrainingTareDialog extends ConsumerStatefulWidget {
   final VoidCallback onContinue;
@@ -31,10 +32,9 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
     return PopScope(
       canPop: !_isTaring,
       child: GlassDialog(
-        maxWidth: 450,
         maxHeight: MediaQuery.of(context).size.height * 0.8,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: AppEdgeInsets.lg,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -44,16 +44,14 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                   Icon(
                     Icons.balance_outlined,
                     color: colorScheme.primary,
-                    size: 28,
+                    size: AppIconSizes.lg,
                   ),
-                  const SizedBox(width: 12),
+                  AppSizedBox.widthSm,
                   Expanded(
                     child: Text(
-                      'Tare Calibration',
+                      TrainStrings.tareCalibration,
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: colorScheme.primary,
-                        fontSize: GridTypography.size22,
-                        height: GridTypography.height22,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -61,46 +59,42 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                 ],
               ),
               
-              const SizedBox(height: 20),
+              AppSizedBox.heightMd,
               
               // Instructions
               Text(
-                'Current force reading from your device. Tap "Tare" to zero the current reading, then "Continue" to start training.',
+                TrainStrings.tareInstructions,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.8),
-                  fontSize: GridTypography.size14,
-                  height: 1.4,
+                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                 ),
                 textAlign: TextAlign.center,
               ),
               
-              const SizedBox(height: 24),
+              AppSizedBox.heightLg,
               
               // Current reading display
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: AppEdgeInsets.md,
                 decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(16),
+                  color: colorScheme.primary.withValues(alpha: AppOpacity.x05),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                   border: Border.all(
-                    color: colorScheme.primary.withValues(alpha: 0.2),
+                    color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
                     width: 1,
                   ),
                 ),
                 child: Column(
                   children: [
                     Text(
-                      'Current Reading',
+                      TrainStrings.currentReading,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.6),
-                        fontSize: GridTypography.size12,
-                        height: GridTypography.height12,
+                        color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSizedBox.heightSm,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -110,18 +104,14 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                           currentValue.toStringAsFixed(1),
                           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                             color: colorScheme.primary,
-                            fontSize: GridTypography.size48,
                             fontWeight: FontWeight.w700,
-                            height: 1.0,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSizedBox.widthSm,
                         Text(
-                          'kg',
+                          TrainStrings.unitKg,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: colorScheme.primary.withValues(alpha: 0.8),
-                            fontSize: GridTypography.size18,
-                            height: GridTypography.height18,
+                            color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -138,10 +128,10 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
             width: double.infinity,
             padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             decoration: BoxDecoration(
-              color: colorScheme.errorContainer.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(12),
+              color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
+              borderRadius: BorderRadius.circular(AppBorderRadius.md),
               border: Border.all(
-                color: colorScheme.error.withValues(alpha: 0.5),
+                color: colorScheme.error.withValues(alpha: AppOpacity.x50),
                 width: 1,
               ),
             ),
@@ -150,7 +140,7 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                 Icon(
                   Icons.error_outline,
                   color: colorScheme.error,
-                  size: 20,
+                  size: AppIconSizes.md,
                 ),
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 Expanded(
@@ -196,7 +186,7 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                 vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
               ),
             ),
-            child: const Text('Cancel Training'),
+            child: const Text(TrainStrings.cancelTraining),
           ),
         ),
       ],
@@ -214,8 +204,8 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
         onPressed: _isTaring ? null : _handleTare,
         icon: _isTaring
             ? SizedBox(
-                width: 20,
-                height: 20,
+                width: AppIconSizes.md,
+                height: AppIconSizes.md,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
@@ -223,12 +213,12 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
               )
             : Icon(
                 Icons.balance_outlined,
-                size: ResponsiveUtils.responsiveIconSize(context, 20),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
               ),
         label: Text(_isTaring ? 'Taring...' : 'Tare'),
         style: FilledButton.styleFrom(
-          backgroundColor: colorScheme.secondary,
-          foregroundColor: colorScheme.onSecondary,
+          backgroundColor: AppColors.backgroundBottom,
+          foregroundColor: colorScheme.onSurface,
           padding: EdgeInsets.symmetric(
             vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
@@ -246,9 +236,9 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
         onPressed: _isTaring ? null : widget.onContinue,
         icon: Icon(
           Icons.play_arrow_rounded,
-          size: ResponsiveUtils.responsiveIconSize(context, 20),
+          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
         ),
-        label: const Text('Continue'),
+        label: const Text(TrainStrings.continueLabel),
         style: FilledButton.styleFrom(
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,

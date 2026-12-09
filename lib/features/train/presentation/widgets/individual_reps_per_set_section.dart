@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 class IndividualRepsPerSetSection extends StatelessWidget {
   final int sets;
@@ -52,11 +53,9 @@ class IndividualRepsPerSetSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Reps Management',
+          TrainStrings.repsManagement,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -67,7 +66,7 @@ class IndividualRepsPerSetSection extends StatelessWidget {
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.medium),
+                  context, AppBorderRadius.sm),
             ),
           ),
           padding: EdgeInsets.all(
@@ -97,11 +96,9 @@ class IndividualRepsPerSetSection extends StatelessWidget {
         Expanded(
           flex: 1,
           child: Text(
-            'Set $setNumber',
+            TrainStrings.setNumber(setNumber),
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height16,
                   fontWeight: FontWeight.w500,
                 ),
           ),
@@ -129,7 +126,7 @@ class IndividualRepsPerSetSection extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.small),
+                  context, AppBorderRadius.sm),
             ),
             child: Container(
               padding: EdgeInsets.all(
@@ -142,8 +139,8 @@ class IndividualRepsPerSetSection extends StatelessWidget {
                   color: Theme.of(context)
                       .colorScheme
                       .primary
-                      .withValues(alpha: 0.5),
-                  size: ResponsiveUtils.responsiveIconSize(context, 18),
+                      .withValues(alpha: AppOpacity.x50),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
             ),
@@ -151,15 +148,13 @@ class IndividualRepsPerSetSection extends StatelessWidget {
         ),
         // Reps value display
         SizedBox(
-          width: ResponsiveUtils.responsiveSpacing(context, 60),
+          width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
           child: Center(
             child: Text(
               reps.toString(),
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: GridTypography.size36 * ResponsiveUtils.responsiveFontScale(context),
                     fontWeight: FontWeight.w500,
-                    height: 1.0,
                   ),
             ),
           ),
@@ -174,7 +169,7 @@ class IndividualRepsPerSetSection extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.small),
+                  context, AppBorderRadius.sm),
             ),
             child: Container(
               padding: EdgeInsets.all(
@@ -187,8 +182,8 @@ class IndividualRepsPerSetSection extends StatelessWidget {
                   color: Theme.of(context)
                       .colorScheme
                       .primary
-                      .withValues(alpha: 0.5),
-                  size: ResponsiveUtils.responsiveIconSize(context, 18),
+                      .withValues(alpha: AppOpacity.x50),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
             ),

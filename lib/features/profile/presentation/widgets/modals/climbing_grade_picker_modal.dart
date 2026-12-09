@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../domain/entities/climbing_grade_entity.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/widgets/glass_panel.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../profile_strings.dart';
 
 class ClimbingGradePickerModal extends StatefulWidget {
   final ClimbingType climbingType;
@@ -93,7 +93,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
           children: [
             // Header
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.only(
                 top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
@@ -101,12 +101,10 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
               ),
               child: Center(
                 child: Text(
-                  'Select ${widget.climbingType.displayName.toLowerCase()} level',
+                  ProfileStrings.selectClimbingLevel(widget.climbingType.displayName.toLowerCase()),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                        fontWeight: FontWeight.w700,
                       ),
                   textAlign: TextAlign.center,
                 ),
@@ -148,7 +146,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                       children: widget.availableGrades.keys
                           .map((scale) => Center(
                                 child: Text(scale,
-                                    style: TextStyle(
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                         color: colorScheme.onSurface)),
                               ))
                           .toList(),
@@ -178,15 +176,15 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                                 widget.availableGrades[_selectedScale!]!
                                     .map((grade) => Center(
                                           child: Text(grade,
-                                              style: TextStyle(
+                                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                                   color: colorScheme.onSurface)),
                                         ))
                                     .toList(),
                           )
                         : Center(
                             child: Text(
-                              'Select scale first',
-                              style: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.7)),
+                              ProfileStrings.selectScaleFirst,
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70)),
                             ),
                           ),
                   ),
@@ -195,7 +193,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -207,17 +205,15 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                     ),
                   ),
                   child: Text(
-                    'continue',
+                    ProfileStrings.continueButton,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                  ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

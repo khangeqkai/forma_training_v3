@@ -8,12 +8,11 @@ import '../controllers/training_session_controller.dart';
 import '../services/training_animation_service.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/training_display_constants.dart';
 import '../utils/training_display_widget_utils.dart';
 import 'training_display_widget.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 /// Display widget for structured training showing appropriate state
 class StructuredTrainingDisplayWidget extends ConsumerStatefulWidget {
@@ -131,7 +130,7 @@ class _StructuredTrainingDisplayWidgetState
   Widget _buildDownState() {
     final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
-    const backgroundColor = AppColors.enduranceSuccess;
+    const backgroundColor = AppColors.success;
 
     // Show success gradient background when showing DOWN
     Future(() {
@@ -151,11 +150,11 @@ class _StructuredTrainingDisplayWidgetState
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              borderRadius: AppBorderRadii.card,
+              borderRadius: AppBorderRadii.lg,
               border: TrainingDisplayWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.card -
+              borderRadius: BorderRadius.circular(AppBorderRadius.lg -
                   TrainingDisplayConstants.borderRadiusOffset),
               child: Container(
                 width: double.infinity,
@@ -165,15 +164,14 @@ class _StructuredTrainingDisplayWidgetState
                 ),
                 child: Center(
                   child: Text(
-                    'DOWN',
+                    TrainStrings.down,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: TrainingDisplayConstants.enduranceFontSize *
-                              ResponsiveUtils.responsiveFontScale(context),
+                          fontWeight: FontWeight.w700,
+                          fontSize: TrainingDisplayConstants.enduranceFontSize,
                         ),
                   ),
                 ),
@@ -188,7 +186,7 @@ class _StructuredTrainingDisplayWidgetState
   Widget _buildRestState(TrainingSessionStateEntity sessionState) {
     final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
-    const barColor = AppColors.enduranceRestBlue;
+    const barColor = AppColors.rest;
 
     // Show rest gradient background when in rest phase
     Future(() {
@@ -212,11 +210,11 @@ class _StructuredTrainingDisplayWidgetState
             width: double.infinity,
             decoration: BoxDecoration(
               color: style.backgroundColor,
-              borderRadius: AppBorderRadii.card,
+              borderRadius: AppBorderRadii.lg,
               border: TrainingDisplayWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.card -
+              borderRadius: BorderRadius.circular(AppBorderRadius.lg -
                   TrainingDisplayConstants.borderRadiusOffset),
               child: Stack(
                 alignment: Alignment.center,
@@ -247,24 +245,21 @@ class _StructuredTrainingDisplayWidgetState
                   Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal:
-                          ResponsiveUtils.responsiveSpacing(context, 24.0),
+                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                       vertical:
-                          ResponsiveUtils.responsiveSpacing(context, 16.0),
+                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                     ),
                     child: Center(
                       child: Text(
-                        'Rest ${sessionState.remainingRestTime}',
+                        TrainStrings.restCountdown(sessionState.remainingRestTime),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style:
                             Theme.of(context).textTheme.headlineLarge?.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: TrainingDisplayConstants
-                                          .enduranceFontSize *
-                                      ResponsiveUtils.responsiveFontScale(
-                                          context),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: TrainingDisplayConstants.enduranceFontSize,
                                 ),
                       ),
                     ),
@@ -296,11 +291,11 @@ class _StructuredTrainingDisplayWidgetState
             width: double.infinity,
             decoration: BoxDecoration(
               color: style.backgroundColor,
-              borderRadius: AppBorderRadii.card,
+              borderRadius: AppBorderRadii.lg,
               border: TrainingDisplayWidgetUtils.getBorder(context, style),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.card -
+              borderRadius: BorderRadius.circular(AppBorderRadius.lg -
                   TrainingDisplayConstants.borderRadiusOffset),
               child: Stack(
                 alignment: Alignment.center,
@@ -319,7 +314,7 @@ class _StructuredTrainingDisplayWidgetState
                             widthFactor: progress,
                             child: Container(
                               decoration: const BoxDecoration(
-                                color: AppColors.enduranceWarning,
+                                color: AppColors.danger,
                               ),
                             ),
                           ),
@@ -331,9 +326,9 @@ class _StructuredTrainingDisplayWidgetState
                   Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal:
-                          ResponsiveUtils.responsiveSpacing(context, 24.0),
+                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                       vertical:
-                          ResponsiveUtils.responsiveSpacing(context, 16.0),
+                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                     ),
                     child: (_animationService.isAnimationPaused || _animationService.isInGracePeriod)
                         ? AnimatedBuilder(
@@ -342,30 +337,28 @@ class _StructuredTrainingDisplayWidgetState
                             builder: (context, child) {
                               final opacity = _animationService.pulseAnimation?.value ?? 1.0;
                               return Text(
-                                'HOLD ${sessionState.remainingHoldTime}',
+                                TrainStrings.holdCount(sessionState.remainingHoldTime),
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                                   color: Color.lerp(
-                                    AppColors.enduranceWarning,
+                                    AppColors.danger,
                                     Theme.of(context).colorScheme.onSurface,
                                     opacity,
                                   ),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: TrainingDisplayConstants.enduranceFontSize *
-                                      ResponsiveUtils.responsiveFontScale(context),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: TrainingDisplayConstants.enduranceFontSize,
                                 ),
                               );
                             },
                           )
                         : Center(
                             child: Text(
-                              'HOLD ${sessionState.remainingHoldTime}',
+                              TrainStrings.holdCount(sessionState.remainingHoldTime),
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: TrainingDisplayConstants.enduranceFontSize *
-                                    ResponsiveUtils.responsiveFontScale(context),
+                                fontWeight: FontWeight.w700,
+                                fontSize: TrainingDisplayConstants.enduranceFontSize,
                               ),
                             ),
                           ),

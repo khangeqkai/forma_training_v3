@@ -1,9 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class VoltageMonitoringWidget extends StatelessWidget {
   final TrainingModeState trainingState;
@@ -20,18 +19,11 @@ class VoltageMonitoringWidget extends StatelessWidget {
     final isHallTriggered = trainingState.hallTriggered;
     final hallSensorState = trainingState.currentHallSensorState;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 20)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 20)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: ResponsiveUtils.responsiveBorderRadius(context, 20),
+padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header
@@ -39,28 +31,26 @@ class VoltageMonitoringWidget extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.sensors,
-                      color: Theme.of(context).colorScheme.secondary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 24),
+                      color: AppColors.backgroundBottom,
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                     Text(
-                      'Hall Sensors',
+                      DeviceStrings.hallSensors,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * 
-                                 ResponsiveUtils.responsiveFontScale(context),
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const Spacer(),
                     // Hall sensor state indicator
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveUtils.responsiveSpacing(context, 8), 
-                        vertical: ResponsiveUtils.responsiveSpacing(context, 4)
+                        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm), 
+                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)
                       ),
                       decoration: BoxDecoration(
                         color: isHallTriggered
-                            ? Theme.of(context).colorScheme.primaryContainer
+                            ? AppColors.backgroundTop
                             : Theme.of(context).colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 4)),
                       ),
@@ -68,25 +58,23 @@ class VoltageMonitoringWidget extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: ResponsiveUtils.responsiveSpacing(context, 8),
-                            height: ResponsiveUtils.responsiveSpacing(context, 8),
+                            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                             decoration: BoxDecoration(
                               color: isHallTriggered
                                   ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                                  : Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
                               shape: BoxShape.circle,
                             ),
                           ),
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                           Text(
                             isHallTriggered ? 'ACTIVE' : 'IDLE',
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: isHallTriggered
                                   ? Theme.of(context).colorScheme.onPrimaryContainer
                                   : Theme.of(context).colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.bold,
-                              fontSize: Theme.of(context).textTheme.labelSmall!.fontSize! * 
-                                       ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -109,12 +97,12 @@ class VoltageMonitoringWidget extends StatelessWidget {
                           // Device indicator
                           Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: ResponsiveUtils.responsiveSpacing(context, 8),
-                              vertical: ResponsiveUtils.responsiveSpacing(context, 4)
+                              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                              vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)
                             ),
                             decoration: BoxDecoration(
                               color: isHallTriggered
-                                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
+                                  ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20)
                                   : Theme.of(context).colorScheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 6)),
                               border: isHallTriggered 
@@ -125,16 +113,16 @@ class VoltageMonitoringWidget extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(Icons.developer_board, 
-                                     size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                     size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                      color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
-                                Text('FormaDue L↔R',
+                                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                                Text(DeviceStrings.formaDueLeftRight,
                                      style: Theme.of(context).textTheme.labelSmall),
                                 if (isHallTriggered) ...[
-                                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                                   Container(
-                                    width: ResponsiveUtils.responsiveSpacing(context, 6),
-                                    height: ResponsiveUtils.responsiveSpacing(context, 6),
+                                    width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                                     decoration: BoxDecoration(
                                       color: Theme.of(context).colorScheme.primary,
                                       shape: BoxShape.circle,
@@ -192,13 +180,13 @@ class VoltageMonitoringWidget extends StatelessWidget {
                           
                           // Device representation with alternating indicator
                           Container(
-                            width: ResponsiveUtils.responsiveSpacing(context, 50),
-                            height: ResponsiveUtils.responsiveSpacing(context, 60),
+                            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
+                            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 8)),
                               border: Border.all(
-                                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                                color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
                               ),
                             ),
                             child: Column(
@@ -206,29 +194,27 @@ class VoltageMonitoringWidget extends StatelessWidget {
                               children: [
                                 Icon(
                                   Icons.developer_board,
-                                  size: ResponsiveUtils.responsiveIconSize(context, 20),
+                                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
                                 Text(
-                                  'Forma',
+                                  DeviceStrings.forma,
                                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    fontSize: (Theme.of(context).textTheme.labelSmall!.fontSize! * 0.85) * 
-                                             ResponsiveUtils.responsiveFontScale(context),
                                   ),
                                 ),
                                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 1)),
                                 // Channel indicator with hall state
                                 Container(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: ResponsiveUtils.responsiveSpacing(context, 3),
+                                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                                     vertical: ResponsiveUtils.responsiveSpacing(context, 1)
                                   ),
                                   decoration: BoxDecoration(
                                     color: isHallTriggered
-                                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)
-                                        : Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                                        ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x40)
+                                        : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
                                     borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 2)),
                                     border: isHallTriggered 
                                         ? Border.all(color: Theme.of(context).colorScheme.primary, width: 1)
@@ -238,19 +224,17 @@ class VoltageMonitoringWidget extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'L↔R',
+                                        DeviceStrings.leftRight,
                                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                           color: Theme.of(context).colorScheme.primary,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: (Theme.of(context).textTheme.labelSmall!.fontSize! * 0.7) * 
-                                                   ResponsiveUtils.responsiveFontScale(context),
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                       if (isHallTriggered) ...[
                                         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 2)),
                                         Container(
-                                          width: ResponsiveUtils.responsiveSpacing(context, 4),
-                                          height: ResponsiveUtils.responsiveSpacing(context, 4),
+                                          width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                                          height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                                           decoration: BoxDecoration(
                                             color: Theme.of(context).colorScheme.primary,
                                             shape: BoxShape.circle,
@@ -284,10 +268,7 @@ class VoltageMonitoringWidget extends StatelessWidget {
 
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 
   Widget _buildVoltageReading(
@@ -303,7 +284,7 @@ class VoltageMonitoringWidget extends StatelessWidget {
     final isInNormalRange = voltage >= 1.55 && voltage <= 1.85;
     
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, 6)),
+      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 6)),
@@ -320,8 +301,6 @@ class VoltageMonitoringWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
-              fontSize: (Theme.of(context).textTheme.labelSmall!.fontSize! * 0.85) * 
-                       ResponsiveUtils.responsiveFontScale(context),
             ),
             textAlign: TextAlign.center,
           ),
@@ -334,21 +313,19 @@ class VoltageMonitoringWidget extends StatelessWidget {
               color: isInNormalRange
                   ? Theme.of(context).colorScheme.onSurface
                   : Theme.of(context).colorScheme.error,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
               fontFamily: 'monospace',
-              fontSize: (Theme.of(context).textTheme.titleSmall!.fontSize! * 0.9) * 
-                       ResponsiveUtils.responsiveFontScale(context),
             ),
             textAlign: TextAlign.center,
           ),
           
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 3)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           
           // Compact voltage bar indicator
           Container(
-            height: ResponsiveUtils.responsiveSpacing(context, 3),
+            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+              color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x20),
               borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 2)),
             ),
             child: FractionallySizedBox(

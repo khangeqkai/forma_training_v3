@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import 'ble_characteristic_card_widget.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class CharacteristicInfo {
   final String uuid;
@@ -39,43 +39,36 @@ class BleServiceSectionWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Service Header
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.memory,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: AppColors.backgroundBottom,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                   decoration: BoxDecoration(
                     color:
                         Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                   ),
                   child: Text(
                     '${characteristics.length} characteristics',
@@ -86,32 +79,32 @@ class BleServiceSectionWidget extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               description,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Service UUID
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppBorderRadius.xs),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.api,
-                    size: 16,
+                    size: AppIconSizes.sm,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
-                    'Service UUID: ',
+                    DeviceStrings.serviceUuid,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -129,13 +122,13 @@ class BleServiceSectionWidget extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Characteristics
             Column(
               children: characteristics
                   .map((characteristic) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: BleCharacteristicCardWidget(
                           uuid: characteristic.uuid,
                           name: characteristic.name,
@@ -149,9 +142,6 @@ class BleServiceSectionWidget extends ConsumerWidget {
             ),
           ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 }

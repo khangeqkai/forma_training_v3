@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gradient_borders/gradient_borders.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
+import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../training_devices_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class CreateDeviceDialog extends ConsumerStatefulWidget {
   final VoidCallback onUpdate;
@@ -24,7 +24,14 @@ class CreateDeviceDialog extends ConsumerStatefulWidget {
 class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
   late TextEditingController _nameController;
   double _currentSize = 20.0; // Default size
-  Color _selectedColor = const Color(0xFFE53E3E); // Default to first color (Bright Red)
+
+  // Dialog measurements (on the 8-point grid).
+  static const double _maxWidth = 416;
+  static const double _minHeight = 304;
+  static const double _pickerMaxWidth = 352;
+  static const double _pickerMaxHeight = 504;
+  static const double _colorDisplayHeight = 64;
+  Color _selectedColor = DevicePalette.initial;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -45,8 +52,8 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      maxWidth: 420,
-      minHeight: 300,
+      maxWidth: _maxWidth,
+      minHeight: _minHeight,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -59,16 +66,16 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.2),
-                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                    AppColors.accent.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.add_circle_outline,
                 color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -76,12 +83,10 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
             
             // Title
             Text(
-              'Create New Device',
+              TrainingDevicesStrings.createNewDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -96,33 +101,31 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                   children: [
                     // Name field
                     Text(
-                      'Device Name',
+                      TrainingDevicesStrings.deviceName,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
-                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                            ResponsiveUtils.responsiveFontScale(context),
                       ),
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                    TextField(
-                      controller: _nameController,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter device name',
-                        border: OutlineInputBorder(),
+                    FormFieldSurface(
+                      fixedHeight: false,
+                      child: TextField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          hintText: TrainingDevicesStrings.enterDeviceName,
+                        ),
+                        maxLength: 32,
                       ),
-                      maxLength: 32,
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                     
                     // Size field
                     Text(
-                      'Size: ${_currentSize.toInt()}mm',
+                      TrainingDevicesStrings.sizeLabel(_currentSize.toInt()),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
-                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                            ResponsiveUtils.responsiveFontScale(context),
                       ),
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -141,12 +144,10 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                     
                     // Color picker
                     Text(
-                      'Color',
+                      TrainingDevicesStrings.color,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
-                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                            ResponsiveUtils.responsiveFontScale(context),
                       ),
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -154,12 +155,12 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                     // Selected Color Display
                     Container(
                       width: double.infinity,
-                      height: 60,
+                      height: _colorDisplayHeight,
                       decoration: BoxDecoration(
                         color: _selectedColor,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.md),
                         border: Border.all(
-                          color: colorScheme.outline.withValues(alpha: 0.3),
+                          color: colorScheme.outline.withValues(alpha: AppOpacity.x30),
                           width: 1,
                         ),
                       ),
@@ -167,7 +168,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: _showColorPicker,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppBorderRadius.md),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -175,18 +176,18 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                             child: Row(
                               children: [
                                 Container(
-                                  width: 32,
-                                  height: 32,
+                                  width: AppIconSizes.lg,
+                                  height: AppIconSizes.lg,
                                   decoration: BoxDecoration(
                                     color: _selectedColor,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
+                                      color: colorScheme.primary,
+                                      width: AppBorderWidth.thick,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.2),
+                                        color: colorScheme.shadow.withValues(alpha: AppOpacity.x20),
                                         blurRadius: 4,
                                         offset: const Offset(0, 2),
                                       ),
@@ -196,17 +197,17 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                                 Expanded(
                                   child: Text(
-                                    'Tap to choose color',
+                                    TrainingDevicesStrings.tapToChooseColor,
                                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                      color: _getContrastingTextColor(_selectedColor),
+                                      color: _getContrastingTextColor(colorScheme, _selectedColor),
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
                                 Icon(
                                   Icons.palette_outlined,
-                                  color: _getContrastingTextColor(_selectedColor),
-                                  size: 24,
+                                  color: _getContrastingTextColor(colorScheme, _selectedColor),
+                                  size: AppIconSizes.md,
                                 ),
                               ],
                             ),
@@ -228,10 +229,10 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                 padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 margin: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 decoration: BoxDecoration(
-                  color: colorScheme.errorContainer.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(8),
+                  color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   border: Border.all(
-                    color: colorScheme.error.withValues(alpha: 0.5),
+                    color: colorScheme.error.withValues(alpha: AppOpacity.x50),
                     width: 1,
                   ),
                 ),
@@ -240,7 +241,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                     Icon(
                       Icons.error_outline,
                       color: colorScheme.error,
-                      size: 20,
+                      size: AppIconSizes.md,
                     ),
                     SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                     Expanded(
@@ -263,7 +264,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
                 
@@ -275,11 +276,11 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                     onPressed: _isLoading ? null : _createDevice,
                     child: _isLoading
                         ? const SizedBox(
-                            width: 16,
-                            height: 16,
+                            width: AppIconSizes.sm,
+                            height: AppIconSizes.sm,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Create'),
+                        : const Text(TrainingDevicesStrings.create),
                   ),
                 ),
               ],
@@ -294,7 +295,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() {
-        _errorMessage = 'Device name cannot be empty';
+        _errorMessage = TrainingDevicesStrings.deviceNameEmpty;
       });
       return;
     }
@@ -308,7 +309,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
       final currentUser = ref.read(currentUserProvider);
       if (currentUser == null) {
         setState(() {
-          _errorMessage = 'User not authenticated';
+          _errorMessage = TrainingDevicesStrings.userNotAuthenticated;
           _isLoading = false;
         });
         return;
@@ -327,11 +328,11 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
         if (success) {
           Navigator.of(context).pop();
           widget.onUpdate();
-          SnackBarService.showSuccess(context, 'Device created successfully');
+          SnackBarService.showSuccess(context, TrainingDevicesStrings.deviceCreated);
         } else {
           final error = ref.read(trainingDeviceControllerProvider).error;
           setState(() {
-            _errorMessage = error ?? 'Failed to create device';
+            _errorMessage = error ?? TrainingDevicesStrings.createFailed;
             _isLoading = false;
           });
         }
@@ -339,7 +340,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Failed to create device: ${e.toString()}';
+          _errorMessage = TrainingDevicesStrings.createFailedWith(e);
           _isLoading = false;
         });
       }
@@ -353,83 +354,52 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
   }
 
   void _showColorPicker() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    maxWidth: 350,
-                    maxHeight: 500,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.9),
-                        Theme.of(context).colorScheme.secondary.withValues(alpha: 0.9),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: GradientBoxBorder(
-                      gradient: LinearGradient(
-                        colors: [
-                          Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.5),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      width: 2,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Header
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Choose Color',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              icon: Icon(
-                                Icons.close,
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                              ),
-                            ),
-                          ],
-                        ),
-                        
-                        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-                        
-                        // Color Grid
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: _buildColorGrid(context),
+        final colorScheme = Theme.of(context).colorScheme;
+        return GlassDialog(
+          maxWidth: _pickerMaxWidth,
+          maxHeight: _pickerMaxHeight,
+          child: Padding(
+            padding: EdgeInsets.all(
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      TrainingDevicesStrings.chooseColor,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ),
-                      ],
                     ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(
+                        Icons.close,
+                        color: colorScheme.onSurface
+                            .withValues(alpha: AppOpacity.x60),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(
+                    height: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
+
+                // Color Grid
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: _buildColorGrid(context),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         );
@@ -438,56 +408,15 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
   }
 
   Widget _buildColorGrid(BuildContext context) {
-    // Create a comprehensive color palette
-    final colors = [
-      // Reds
-      const Color(0xFFFF6B6B), const Color(0xFFE53E3E), const Color(0xFFDC2626), const Color(0xFF991B1B),
-      const Color(0xFFFC8181), const Color(0xFFFF4757), const Color(0xFFFF3838), const Color(0xFFE74C3C),
-      
-      // Oranges
-      const Color(0xFFFF9F43), const Color(0xFFDD6B20), const Color(0xFFEA580C), const Color(0xFFC2410C),
-      const Color(0xFFFFB347), const Color(0xFFFF8C42), const Color(0xFFFF7849), const Color(0xFFD97706),
-      
-      // Yellows  
-      const Color(0xFFFFD93D), const Color(0xFFD69E2E), const Color(0xFFEAB308), const Color(0xFFA16207),
-      const Color(0xFFFFE066), const Color(0xFFFFCC02), const Color(0xFFFACC15), const Color(0xFFCA8A04),
-      
-      // Greens
-      const Color(0xFF6BCF7F), const Color(0xFF38A169), const Color(0xFF059669), const Color(0xFF047857),
-      const Color(0xFF68D391), const Color(0xFF48BB78), const Color(0xFF22C55E), const Color(0xFF16A34A),
-      
-      // Teals
-      const Color(0xFF4ECDC4), const Color(0xFF319795), const Color(0xFF0D9488), const Color(0xFF0F766E),
-      const Color(0xFF81E6D9), const Color(0xFF4FD1C7), const Color(0xFF14B8A6), const Color(0xFF0891B2),
-      
-      // Blues
-      const Color(0xFF74B9FF), const Color(0xFF3182CE), const Color(0xFF2563EB), const Color(0xFF1D4ED8),
-      const Color(0xFF63B3ED), const Color(0xFF4299E1), const Color(0xFF3B82F6), const Color(0xFF1E40AF),
-      
-      // Purples
-      const Color(0xFFA29BFE), const Color(0xFF805AD5), const Color(0xFF7C3AED), const Color(0xFF5B21B6),
-      const Color(0xFF9F7AEA), const Color(0xFF8B5CF6), const Color(0xFF7C2D12), const Color(0xFF6D28D9),
-      
-      // Pinks
-      const Color(0xFFFF7675), const Color(0xFFD53F8C), const Color(0xFFEC4899), const Color(0xFFBE185D),
-      const Color(0xFFFBB6CE), const Color(0xFFF472B6), const Color(0xFFE879F9), const Color(0xFFC026D3),
-      
-      // Grays
-      const Color(0xFF8395A7), const Color(0xFF57606F), const Color(0xFF2F3542), const Color(0xFF1E293B),
-      const Color(0xFFA0AEC0), const Color(0xFF718096), const Color(0xFF4A5568), const Color(0xFF2D3748),
-      
-      // Browns
-      const Color(0xFFD2B48C), const Color(0xFF8B4513), const Color(0xFF92400E), const Color(0xFF78350F),
-      const Color(0xFFDEB887), const Color(0xFFCD853F), const Color(0xFFA0522D), const Color(0xFF744210),
-    ];
+    const colors = DevicePalette.colors;
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        crossAxisSpacing: AppSpacing.sm,
+        mainAxisSpacing: AppSpacing.sm,
         childAspectRatio: 1,
       ),
       itemCount: colors.length,
@@ -506,29 +435,29 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
           child: Container(
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppBorderRadius.md),
               border: isSelected
                   ? Border.all(
                       color: Theme.of(context).colorScheme.primary,
-                      width: 3,
+                      width: AppBorderWidth.thick,
                     )
                   : Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
                       width: 1,
                     ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x10),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: isSelected
-                ? const Icon(
+                ? Icon(
                     Icons.check,
-                    color: Colors.white,
-                    size: 20,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    size: AppIconSizes.md,
                   )
                 : null,
           ),
@@ -537,10 +466,10 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
     );
   }
 
-  Color _getContrastingTextColor(Color backgroundColor) {
+  Color _getContrastingTextColor(
+      ColorScheme colorScheme, Color backgroundColor) {
     // Calculate luminance to determine if we should use light or dark text
     final luminance = backgroundColor.computeLuminance();
-    return luminance > 0.5 ? Colors.black87 : Colors.white;
+    return luminance > 0.5 ? colorScheme.onPrimary : colorScheme.primary;
   }
-
 }

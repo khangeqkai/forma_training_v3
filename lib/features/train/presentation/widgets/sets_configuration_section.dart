@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/training_common_enums.dart';
 import 'numeric_input_field.dart';
+import '../train_strings.dart';
 
 class SetsConfigurationSection extends StatelessWidget {
   final List<SetConfig> setsConfig;
@@ -50,11 +51,9 @@ class SetsConfigurationSection extends StatelessWidget {
         Row(
           children: [
             Text(
-              'Set Management',
+              TrainStrings.setManagement,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height18,
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -67,7 +66,7 @@ class SetsConfigurationSection extends StatelessWidget {
                   child: InkWell(
                     onTap: _removeSet,
                     borderRadius: BorderRadius.circular(
-                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                     ),
                     child: Container(
                       padding: EdgeInsets.all(
@@ -75,8 +74,8 @@ class SetsConfigurationSection extends StatelessWidget {
                       ),
                       child: Icon(
                         Icons.remove,
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        size: ResponsiveUtils.responsiveIconSize(context, 24),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                       ),
                     ),
                   ),
@@ -89,8 +88,6 @@ class SetsConfigurationSection extends StatelessWidget {
                     '${setsConfig.length} Sets',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                          height: GridTypography.height16,
                           fontWeight: FontWeight.w500,
                         ),
                   ),
@@ -100,7 +97,7 @@ class SetsConfigurationSection extends StatelessWidget {
                   child: InkWell(
                     onTap: _addSet,
                     borderRadius: BorderRadius.circular(
-                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                     ),
                     child: Container(
                       padding: EdgeInsets.all(
@@ -108,8 +105,8 @@ class SetsConfigurationSection extends StatelessWidget {
                       ),
                       child: Icon(
                         Icons.add,
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        size: ResponsiveUtils.responsiveIconSize(context, 24),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                       ),
                     ),
                   ),
@@ -123,9 +120,9 @@ class SetsConfigurationSection extends StatelessWidget {
         // Sets configuration list
         Container(
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.medium),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
             ),
           ),
           padding: EdgeInsets.all(
@@ -156,11 +153,9 @@ class SetsConfigurationSection extends StatelessWidget {
           flex: 1,
           child: Center(
             child: Text(
-              'Set',
+              TrainStrings.setLabel,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height13,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -172,11 +167,9 @@ class SetsConfigurationSection extends StatelessWidget {
           flex: 2,
           child: Center(
             child: Text(
-              'Reps',
+              TrainStrings.reps,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height13,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -190,9 +183,7 @@ class SetsConfigurationSection extends StatelessWidget {
             child: Text(
               powerMode == PowerMode.manual ? 'Power (kg)' : 'Power (%)',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height13,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w600,
                   ),
             ),
@@ -204,7 +195,7 @@ class SetsConfigurationSection extends StatelessWidget {
 
   Widget _buildSetRow(BuildContext context, int setNumber, SetConfig config) {
     return SizedBox(
-      height: ResponsiveUtils.responsiveSpacing(context, 60), // Reduced height for tighter layout
+      height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl), // Reduced height for tighter layout
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -216,8 +207,6 @@ class SetsConfigurationSection extends StatelessWidget {
                 '$setNumber',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height18,
                       fontWeight: FontWeight.w600,
                     ),
               ),

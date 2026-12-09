@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/session_rating_entity.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class SessionRatingFormField extends StatelessWidget {
   final String hint;
@@ -27,9 +27,7 @@ class SessionRatingFormField extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: hasValue
                   ? colorScheme.primary
-                  : colorScheme.primary.withValues(alpha: 0.6),
-              fontSize: GridTypography.size16,
-              height: GridTypography.height16,
+                  : colorScheme.primary.withValues(alpha: AppOpacity.x60),
             ),
       ),
     );

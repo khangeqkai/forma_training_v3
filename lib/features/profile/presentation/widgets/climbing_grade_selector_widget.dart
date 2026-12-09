@@ -2,11 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/config/app_strings.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../providers/profile_providers.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class ClimbingGradeSelectorWidget extends ConsumerStatefulWidget {
   final ClimbingType? initialClimbingType;
@@ -35,6 +34,10 @@ class ClimbingGradeSelectorWidget extends ConsumerStatefulWidget {
 
 class _ClimbingGradeSelectorWidgetState
     extends ConsumerState<ClimbingGradeSelectorWidget> {
+  static const double _statusHeight = 248;
+  static const double _pickerMinHeight = 200;
+  static const double _pickerMaxHeight = 296;
+  static const double _dividerHeight = 152;
   Map<ClimbingType, Map<String, List<String>>> _climbingGrades = {};
 
   // Picker controllers
@@ -227,10 +230,10 @@ class _ClimbingGradeSelectorWidgetState
 
     if (_isLoading) {
       return Container(
-        height: 250,
+        height: _statusHeight,
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHighest,
-          borderRadius: AppBorderRadii.large,
+          borderRadius: AppBorderRadii.md,
         ),
         child: const Center(child: CircularProgressIndicator()),
       );
@@ -238,10 +241,10 @@ class _ClimbingGradeSelectorWidgetState
 
     if (_errorMessage != null) {
       return Container(
-        height: 250,
+        height: _statusHeight,
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHighest,
-          borderRadius: AppBorderRadii.large,
+          borderRadius: AppBorderRadii.md,
         ),
         child: Center(
           child: Column(
@@ -250,20 +253,18 @@ class _ClimbingGradeSelectorWidgetState
               Icon(
                 Icons.error_outline,
                 color: colorScheme.error,
-                size: 48,
+                size: AppIconSizes.xl,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 _errorMessage!,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: colorScheme.error,
-                  fontSize: GridTypography.size16,
-                  height: GridTypography.height16,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(
+              const SizedBox(height: AppSpacing.md),
+              FilledButton(
                 onPressed: () {
                   setState(() {
                     _isLoading = true;
@@ -281,12 +282,12 @@ class _ClimbingGradeSelectorWidgetState
 
     return Container(
       constraints: const BoxConstraints(
-        minHeight: 200,
-        maxHeight: 300,
+        minHeight: _pickerMinHeight,
+        maxHeight: _pickerMaxHeight,
       ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppBorderRadii.large,
+        borderRadius: AppBorderRadii.md,
       ),
       child: Row(
         children: [
@@ -301,10 +302,8 @@ class _ClimbingGradeSelectorWidgetState
                 return Center(
                   child: Text(
                     type!.displayName,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontSize: GridTypography.size16,
-                      height: GridTypography.height16,
                     ),
                   ),
                 );
@@ -315,8 +314,8 @@ class _ClimbingGradeSelectorWidgetState
           // Divider
           Container(
             width: 1,
-            height: 150,
-            color: colorScheme.outline.withValues(alpha: 0.3),
+            height: _dividerHeight,
+            color: colorScheme.outline.withValues(alpha: AppOpacity.x30),
           ),
 
           // Scale Column
@@ -326,10 +325,8 @@ class _ClimbingGradeSelectorWidgetState
                 ? Center(
                     child: Text(
                       AppStrings.selectType,
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: GridTypography.size14,
-                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -343,10 +340,8 @@ class _ClimbingGradeSelectorWidgetState
                       return Center(
                         child: Text(
                           scale,
-                          style: TextStyle(
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: colorScheme.onSurface,
-                            fontSize: GridTypography.size16,
-                            height: GridTypography.height16,
                           ),
                         ),
                       );
@@ -357,8 +352,8 @@ class _ClimbingGradeSelectorWidgetState
           // Divider
           Container(
             width: 1,
-            height: 150,
-            color: colorScheme.outline.withValues(alpha: 0.3),
+            height: _dividerHeight,
+            color: colorScheme.outline.withValues(alpha: AppOpacity.x30),
           ),
 
           // Grade Column
@@ -368,10 +363,8 @@ class _ClimbingGradeSelectorWidgetState
                 ? Center(
                     child: Text(
                       AppStrings.selectScale,
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: GridTypography.size14,
-                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -385,10 +378,8 @@ class _ClimbingGradeSelectorWidgetState
                       return Center(
                         child: Text(
                           grade,
-                          style: TextStyle(
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: colorScheme.onSurface,
-                            fontSize: GridTypography.size16,
-                            height: GridTypography.height16,
                           ),
                         ),
                       );

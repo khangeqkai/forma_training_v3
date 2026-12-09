@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import '../../../../core/utils/color_hex.dart';
 import '../../../../core/utils/stored_time.dart';
 import '../../../../powersync.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';
 import '../../domain/services/max_pull_chart_day_merge_service.dart';
+import '../../../training_devices/data/models/training_device_model.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 
 class MaxPullChartRemoteDatasource {
@@ -33,14 +34,19 @@ class MaxPullChartRemoteDatasource {
     // Dart, not with SQL DATE(): created_at is UTC (see StoredTime), and the
     // chart's days are the user's local days, which SQLite cannot work out
     // reliably (its 'localtime' is UTC in the browser build).
+    // A session keeps a snapshot of its device's name and colour; sessions
+    // saved before snapshots existed take them from the device itself.
     final query = '''
-      SELECT id, created_at, device_id, device_name, device_color_hex,
-             max_pull_left, max_pull_right, current_weight, notes
-      FROM maxpull_sessions
-      WHERE user_id = ?
-        AND datetime(created_at) >= datetime(?)
-        AND datetime(created_at) <= datetime(?)
-        AND device_id IN ($deviceIdsPlaceholder)
+      SELECT s.id, s.created_at, s.device_id,
+             COALESCE(s.device_name, d.nickname) AS device_name,
+             COALESCE(s.device_color_hex, d.color_hex) AS device_color_hex,
+             s.max_pull_left, s.max_pull_right, s.current_weight, s.notes
+      FROM maxpull_sessions s
+      LEFT JOIN training_devices d ON d.id = s.device_id
+      WHERE s.user_id = ?
+        AND datetime(s.created_at) >= datetime(?)
+        AND datetime(s.created_at) <= datetime(?)
+        AND s.device_id IN ($deviceIdsPlaceholder)
     ''';
 
     final params = [
@@ -58,8 +64,8 @@ class MaxPullChartRemoteDatasource {
             sessionId: row['id'] as String,
             takenAt: StoredTime.parseUtcInstant(row['created_at'] as String),
             deviceId: row['device_id'] as String,
-            deviceName: row['device_name'] as String? ?? 'Unknown Device',
-            deviceColor: _parseColorFromHex(row['device_color_hex'] as String?),
+            deviceName: _snapshot(row, 'device_name'),
+            deviceColor: ColorHex.parse(_snapshot(row, 'device_color_hex')),
             maxPullLeft: (row['max_pull_left'] as num?)?.toDouble(),
             maxPullRight: (row['max_pull_right'] as num?)?.toDouble(),
             bodyWeightKg: (row['current_weight'] as num?)?.toDouble(),
@@ -102,63 +108,19 @@ class MaxPullChartRemoteDatasource {
 
     final results = await db.execute(query, [userId]);
 
-    final devices = <TrainingDeviceEntity>[];
-    for (final row in results) {
-      try {
-        // Parse device data from row
-        final id = row['id'] as String;
-        final userId = row['user_id'] as String;
-        final sizeMm = (row['size_mm'] as num).toDouble();
-        final nickname = row['nickname'] as String;
-        final colorHex =
-            row['color_hex'] as String?; // Fixed: column name is color_hex
-        final createdAt = DateTime.parse(row['created_at'] as String);
-        final updatedAt = DateTime.parse(row['updated_at'] as String);
-
-        final parsedColor = _parseColorFromHex(colorHex);
-
-        final device = TrainingDeviceEntity(
-          id: id,
-          userId: userId,
-          sizeMm: sizeMm,
-          nickname: nickname,
-          color: parsedColor,
-          createdAt: createdAt,
-          updatedAt: updatedAt,
-        );
-        devices.add(device);
-      } catch (e) {
-        // Skip invalid devices
-        continue;
-      }
-    }
-
-    return devices;
+    return [
+      for (final row in results) TrainingDeviceModelX.fromRow(row).toEntity(),
+    ];
   }
 
-  Color _parseColorFromHex(String? hex) {
-    if (hex == null || hex.isEmpty) {
-      return const Color(0xFF4CAF50); // Default green
+  /// A device name or colour saved with a session (or taken from its device).
+  static String _snapshot(Map<String, Object?> row, String column) {
+    final value = row[column];
+    if (value is! String) {
+      throw StateError(
+          'Max pull session ${row['id']} has no $column, and its device '
+          '${row['device_id']} no longer exists');
     }
-    try {
-      // Remove # and any whitespace, convert to uppercase
-      String cleanHex = hex.replaceFirst('#', '').trim().toUpperCase();
-
-      // Handle different hex formats
-      if (cleanHex.length == 6) {
-        // RGB format - add full opacity
-        cleanHex = 'FF$cleanHex';
-      } else if (cleanHex.length == 8) {
-        // ARGB format - already complete
-        // Do nothing
-      } else {
-        // Invalid format - return default
-        return const Color(0xFF4CAF50);
-      }
-
-      return Color(int.parse(cleanHex, radix: 16));
-    } catch (e) {
-      return const Color(0xFF4CAF50); // Default green on error
-    }
+    return value;
   }
 }

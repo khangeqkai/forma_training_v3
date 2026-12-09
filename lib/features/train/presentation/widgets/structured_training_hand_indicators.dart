@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../controllers/training_session_controller.dart';
 import 'structured_training_hand_box.dart';
@@ -30,10 +30,10 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
                       MediaQuery.of(context).padding.top -
                       MediaQuery.of(context).padding.bottom) /
                   3 -
-                  35 * ResponsiveUtils.responsiveFontScale(context) +
+                  35 +
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) -
                   ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.containerHeight) -
+                      context, AppComponentSizes.handContainer) -
                   AppSpacing.md -
                   AppSpacing.sm,
               left: 0,
@@ -62,15 +62,15 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
                       MediaQuery.of(context).padding.top -
                       MediaQuery.of(context).padding.bottom) /
                   3 -
-                  35 * ResponsiveUtils.responsiveFontScale(context) +
+                  35 +
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) -
                   ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.containerHeight) -
+                      context, AppComponentSizes.handContainer) -
                   AppSpacing.md +
                   ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.containerHeight) -
+                      context, AppComponentSizes.handContainer) -
                   ResponsiveUtils.responsiveIconSize(
-                      context, AppIconSizes.polygonIndicator),
+                      context, AppIconSizes.sm),
               left: 0,
               right: 0,
               child: Row(
@@ -96,9 +96,9 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
                                 'assets/Icons/Polygon_3.svg',
                                 key: const ValueKey('left_polygon'),
                                 width: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.polygonIndicator),
+                                    context, AppIconSizes.sm),
                                 height: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.polygonIndicator),
+                                    context, AppIconSizes.sm),
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -125,9 +125,9 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
                                 'assets/Icons/Polygon_3.svg',
                                 key: const ValueKey('right_polygon'),
                                 width: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.polygonIndicator),
+                                    context, AppIconSizes.sm),
                                 height: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.polygonIndicator),
+                                    context, AppIconSizes.sm),
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -178,7 +178,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
         builder: (context, constraints) {
           final containerWidth = constraints.maxWidth / 2;
           final containerHeight = ResponsiveUtils.responsiveSpacing(
-              context, AppSpacing.containerHeight);
+              context, AppComponentSizes.handContainer);
 
           Widget box(RepetitionType hand, String name) {
             return StructuredTrainingHandBox(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../widgets/profile_menu_item_widget.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class HelpSupportPage extends ConsumerWidget {
   const HelpSupportPage({super.key});
@@ -29,16 +31,10 @@ class HelpSupportPage extends ConsumerWidget {
                   padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
                       context, AppSpacing.md)),
                   child: Text(
-                    'Help & Support',
+                    ProfileStrings.helpSupport,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: (Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.fontSize ??
-                                  28) *
-                              ResponsiveUtils.responsiveFontScale(context),
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),
@@ -204,13 +200,12 @@ class HelpSupportPage extends ConsumerWidget {
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
         ),
         AppSizedBox.heightSm,
-        Card(
-          margin: EdgeInsets.zero,
+        GlassCard(
           child: Column(
             children: children,
           ),
@@ -224,7 +219,7 @@ class HelpSupportPage extends ConsumerWidget {
       padding: AppEdgeInsets.horizontalMd,
       child: Divider(
         height: 1,
-        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+        color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x20),
       ),
     );
   }
@@ -234,10 +229,10 @@ class HelpSupportPage extends ConsumerWidget {
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color:
-            Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+            Theme.of(context).colorScheme.errorContainer.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
-          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.2),
+          color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x20),
         ),
       ),
       child: Row(
@@ -245,12 +240,12 @@ class HelpSupportPage extends ConsumerWidget {
           Icon(
             Icons.warning_outlined,
             color: Theme.of(context).colorScheme.error,
-            size: 20,
+            size: AppIconSizes.md,
           ),
           AppSizedBox.widthSm,
           Expanded(
             child: Text(
-              'For training-related injuries or emergencies, please contact your healthcare provider or emergency services immediately.',
+              ProfileStrings.emergencyDisclaimer,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -281,16 +276,16 @@ class HelpSupportPage extends ConsumerWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        colorScheme.primary.withValues(alpha: 0.2),
-                        colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                        colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                        AppColors.accent.withValues(alpha: AppOpacity.x20),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                   ),
                   child: Icon(
                     Icons.help_outline,
                     color: colorScheme.primary,
-                    size: ResponsiveUtils.responsiveIconSize(context, 32),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
                   ),
                 ),
                 
@@ -301,9 +296,7 @@ class HelpSupportPage extends ConsumerWidget {
                   content['title'] ?? 'Help Topic',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                        ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -316,9 +309,7 @@ class HelpSupportPage extends ConsumerWidget {
                     child: Text(
                       content['content'] ?? 'Content not available',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.8),
-                        fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                        color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                       ),
                     ),
                   ),
@@ -331,7 +322,7 @@ class HelpSupportPage extends ConsumerWidget {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Close'),
+                    child: const Text(AppStrings.close),
                   ),
                 ),
               ],

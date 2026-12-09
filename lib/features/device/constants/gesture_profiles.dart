@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/colors.dart';
 
 /// Gesture sensitivity profiles for user-friendly device configuration
 /// Provides three preset configurations: Sensitive, Normal, and Hard
@@ -50,7 +51,7 @@ class GestureProfiles {
     description: 'Quick response, detects light movements',
     useCase: 'Ideal for precise, gentle movements',
     icon: Icons.touch_app,
-    color: Colors.green,
+    color: AppColors.gestureGentle,
     thresholdHigh: 1200000.0, // 1.2M deg/sec
     thresholdLow: 1000000.0,  // 1.0M deg/sec
     minDuration: 25.0,        // Same timing as Normal
@@ -64,7 +65,7 @@ class GestureProfiles {
     description: 'Balanced sensitivity for everyday use',
     useCase: 'Recommended for most users',
     icon: Icons.gesture,
-    color: Colors.orange,
+    color: AppColors.gestureStandard,
     thresholdHigh: 1800000.0, // 1.8M deg/sec (current default)
     thresholdLow: 1500000.0,  // 1.5M deg/sec (current default)
     minDuration: 25.0,        // 25ms (current default)
@@ -78,7 +79,7 @@ class GestureProfiles {
     description: 'Requires firm, deliberate movements',
     useCase: 'Reduces accidental triggers',
     icon: Icons.fitness_center,
-    color: Colors.red,
+    color: AppColors.gestureFirm,
     thresholdHigh: 2400000.0, // 2.4M deg/sec
     thresholdLow: 2000000.0,  // 2.0M deg/sec
     minDuration: 25.0,        // Same timing as Normal

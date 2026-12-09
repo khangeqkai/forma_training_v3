@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/calibration_entity.dart';
 import '../../domain/services/calibration_ui_service.dart';
@@ -87,14 +86,14 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
               calibrationState: calibrationState,
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Calibration Instructions
             CalibrationInstructionsCard(
               calibrationState: calibrationState,
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Weight Input (for calibration phase)
             if (calibrationState.phase == CalibrationPhase.none ||
@@ -105,7 +104,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
                 onWeightChanged: _onWeightChanged,
               ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Progress Indicator (during processing)
             if (calibrationState.isProcessing)
@@ -113,7 +112,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
                 calibrationState: calibrationState,
               ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Calibration Results (when completed)
             if (calibrationState.isCompleted &&
@@ -128,7 +127,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
                 calibrationState: calibrationState,
               ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xl),
 
             // Action Button
             CalibrationActionButton(
@@ -154,7 +153,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
               },
             ),
 
-            const SizedBox(height: 16), // Bottom padding for scroll
+            const SizedBox(height: AppSpacing.md), // Bottom padding for scroll
           ],
         ),
       ),

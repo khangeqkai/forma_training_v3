@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/training_display_constants.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
@@ -19,6 +17,8 @@ import '../providers/rest_gradient_provider.dart';
 import 'training_display_widget.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 /// Real-time force chart using the centralized training display system
 class CentralizedRealTimeForceChart extends ConsumerStatefulWidget {
@@ -163,12 +163,12 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     final kgDisplayTop = availableHeight / 3;
     
     // Account for TrainingDisplayWidget's transform offset
-    final kgDisplayTransformOffset = TrainingDisplayConstants.displayVerticalOffset * ResponsiveUtils.responsiveFontScale(context);
+    const kgDisplayTransformOffset = TrainingDisplayConstants.displayVerticalOffset;
     final actualKgDisplayTop = kgDisplayTop + kgDisplayTransformOffset;
     
     // Account for container padding and font size
     final kgDisplayVerticalPadding = ResponsiveUtils.responsiveSpacing(context, TrainingDisplayConstants.verticalPadding) * 2;
-    final kgDisplayFontSize = TrainingDisplayConstants.baseFontSize * ResponsiveUtils.responsiveFontScale(context);
+    const kgDisplayFontSize = TrainingDisplayConstants.baseFontSize;
     
     // Calculate total height of KG display area
     final kgDisplayTotalHeight = kgDisplayVerticalPadding + kgDisplayFontSize;
@@ -195,7 +195,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                     )
                 : Center(
                     child: Text(
-                      'Start training to see live data',
+                      TrainStrings.startTrainingForLiveData,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context)
                                 .colorScheme
@@ -432,15 +432,15 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     Color zoneColor;
     if (showSuccessGradient) {
       // Force green during DOWN state
-      zoneColor = AppColors.enduranceTargetZoneInRange;
+      zoneColor = AppColors.success.withValues(alpha: AppOpacity.x50);
     } else if (showRestGradient) {
       // Force blue during rest between sets (same as gradient color)
-      zoneColor = AppColors.enduranceRestBlueAlpha; // Same blue as rest gradient with alpha
+      zoneColor = AppColors.rest.withValues(alpha: AppOpacity.x50); // Same blue as rest gradient with alpha
     } else {
       // Normal logic based on whether user is in target zone (but use neutral detection during rest)
       zoneColor = isInTargetZoneForDisplay 
-          ? AppColors.enduranceTargetZoneInRange    // Green when in zone
-          : AppColors.enduranceTargetZoneOutOfRange; // Red when out of zone
+          ? AppColors.success.withValues(alpha: AppOpacity.x50)    // Green when in zone
+          : AppColors.danger.withValues(alpha: AppOpacity.x50); // Red when out of zone
     }
     
     return [
@@ -471,7 +471,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             FlSpot(59.0, clampedUpperBound),
           ],
           isCurved: false,
-          color: Theme.of(context).colorScheme.onInverseSurface,
+          color: Theme.of(context).colorScheme.onSurface,
           barWidth: 2.0,
           dotData: const FlDotData(show: false),
           // No dashArray = solid line
@@ -484,7 +484,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
             FlSpot(59.0, clampedLowerBound),
           ],
           isCurved: false,
-          color: Theme.of(context).colorScheme.onInverseSurface,
+          color: Theme.of(context).colorScheme.onSurface,
           barWidth: 2.0,
           dotData: const FlDotData(show: false),
           // No dashArray = solid line

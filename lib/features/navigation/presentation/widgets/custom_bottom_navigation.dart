@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../../core/widgets/circular_icon_button.dart';
 import '../../domain/entities/navigation_state.dart';
 import 'train_pill_button.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Floating three-part bar: Home, the Train pill, Analytics.
 class CustomBottomNavigation extends StatelessWidget {
@@ -87,7 +87,7 @@ class CustomBottomNavigation extends StatelessWidget {
           onPressed: () => onTabSelected(tab),
           isSelected: isSelected,
           iconColor:
-              isSelected ? colorScheme.secondaryContainer : colorScheme.onSurface,
+              isSelected ? AppColors.accent : colorScheme.onSurface,
           backgroundColor: colorScheme.surface,
         ),
       ),

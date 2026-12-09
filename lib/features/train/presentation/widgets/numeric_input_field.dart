@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class NumericInputField extends StatefulWidget {
   final int value;
@@ -8,7 +8,6 @@ class NumericInputField extends StatefulWidget {
   final int maxValue;
   final String? label;
   final Function(int) onChanged;
-  final double fontSize;
   final bool showLabel;
 
   const NumericInputField({
@@ -18,7 +17,6 @@ class NumericInputField extends StatefulWidget {
     required this.maxValue,
     required this.onChanged,
     this.label,
-    this.fontSize = 40,
     this.showLabel = true,
   });
 
@@ -113,18 +111,18 @@ class _NumericInputFieldState extends State<NumericInputField> {
             ),
             decoration: BoxDecoration(
               color: _isEditing
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(
                 ResponsiveUtils.responsiveBorderRadius(
-                    context, AppBorderRadius.small),
+                    context, AppBorderRadius.sm),
               ),
               border: _isEditing
                   ? Border.all(
                       color: Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.5),
+                          .withValues(alpha: AppOpacity.x50),
                       width: 1,
                     )
                   : null,
@@ -136,12 +134,9 @@ class _NumericInputFieldState extends State<NumericInputField> {
                       focusNode: _focusNode,
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontSize: widget.fontSize *
-                                ResponsiveUtils.responsiveFontScale(context),
                             fontWeight: FontWeight.w500,
-                            height: 1.0,
                           ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -158,12 +153,9 @@ class _NumericInputFieldState extends State<NumericInputField> {
                   )
                 : Text(
                     widget.value.toString(),
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontSize: widget.fontSize *
-                              ResponsiveUtils.responsiveFontScale(context),
                           fontWeight: FontWeight.w500,
-                          height: 1.0,
                         ),
                   ),
           ),
@@ -174,9 +166,7 @@ class _NumericInputFieldState extends State<NumericInputField> {
                     color: Theme.of(context)
                         .colorScheme
                         .primary
-                        .withValues(alpha: 0.6),
-                    fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height10,
+                        .withValues(alpha: AppOpacity.x60),
                   ),
             ),
         ],
@@ -280,32 +270,32 @@ class _CompactNumericInputFieldState extends State<CompactNumericInputField> {
       key: _fieldKey,
       onTap: _startEditing,
       child: Container(
-        width: ResponsiveUtils.responsiveSpacing(context, 48),
-        height: ResponsiveUtils.responsiveSpacing(context, 48),
+        width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
+        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
         padding: EdgeInsets.all(
           ResponsiveUtils.responsiveSpacing(context, 4),
         ),
         decoration: BoxDecoration(
           color: _isEditing
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(
             ResponsiveUtils.responsiveBorderRadius(
-                context, AppBorderRadius.small),
+                context, AppBorderRadius.sm),
           ),
           border: _isEditing
               ? Border.all(
                   color: Theme.of(context)
                       .colorScheme
                       .primary
-                      .withValues(alpha: 0.5),
+                      .withValues(alpha: AppOpacity.x50),
                   width: 1,
                 )
               : Border.all(
                   color: Theme.of(context)
                       .colorScheme
                       .primary
-                      .withValues(alpha: 0.2),
+                      .withValues(alpha: AppOpacity.x20),
                   width: 1,
                 ),
         ),
@@ -318,9 +308,6 @@ class _CompactNumericInputFieldState extends State<CompactNumericInputField> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize:
-                          GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height16,
                       fontWeight: FontWeight.w600,
                     ),
                 decoration: const InputDecoration(
@@ -339,9 +326,6 @@ class _CompactNumericInputFieldState extends State<CompactNumericInputField> {
                 widget.value.toString(),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize:
-                          GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height16,
                       fontWeight: FontWeight.w600,
                     ),
               ),

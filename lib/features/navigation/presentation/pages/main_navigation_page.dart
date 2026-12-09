@@ -7,8 +7,8 @@ import '../../../home/presentation/pages/home_page.dart';
 import '../../../add/presentation/pages/add_page.dart';
 import '../../../analytics/presentation/pages/analytics_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class MainNavigationPage extends ConsumerStatefulWidget {
   const MainNavigationPage({super.key});
@@ -66,17 +66,8 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
       resizeToAvoidBottomInset:
           false, // Prevent keyboard from resizing the body
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context)
-                  .colorScheme
-                  .primaryContainer, // Auth gradient start
-              Theme.of(context).colorScheme.secondary, // Auth gradient end
-            ],
-          ),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
         child: Stack(
           children: [

@@ -3,33 +3,50 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Stops new hand-typed layout numbers from creeping into the UI.
+/// Keeps the UI on the design system.
 ///
-/// Two kinds of literal are counted in every hand-written file under `lib/`:
-/// - off-grid: a spacing, size or radius number that is not a multiple of 4
-///   (`EdgeInsets`, `SizedBox`, `width:`, `circular(` ...);
-/// - raw font size: `fontSize: <number>` instead of a theme text style.
-///
-/// Existing code is grandfathered in `design_token_baseline.json`. A file may
-/// never go above its baseline; when you remove literals, lower the baseline
-/// by regenerating it (the test tells you when):
+/// Every hand-written file under `lib/` (outside the token definitions in
+/// `lib/core/theme/`) is scanned for the rules below. Existing code is
+/// grandfathered per file in `design_token_baseline.json`; a file may never go
+/// above its baseline. When you remove violations, lower the baseline by
+/// regenerating it (the test tells you when):
 ///
 ///   cmd.exe /c "set UPDATE_DESIGN_TOKEN_BASELINE=1&& flutter test test/design_system"
 ///
-/// Use the tokens instead: `AppSpacing`, `AppEdgeInsets`, `AppBorderRadius`,
-/// `AppComponentHeights`, `BottomBarGeometry`, and
-/// for text, `GridTypography` size and line-height pairs.
+/// Rules, and what to use instead:
+/// - layoutNumber: a number above 2 in a spacing, size, position or radius
+///   argument. Use `AppSpacing`, `AppEdgeInsets`, `AppComponentHeights`,
+///   `AppComponentSizes`, `AppIconSizes`, `BottomBarGeometry`, or a named
+///   constant for a one-off measurement.
+/// - radius: `circular(<number>)`. Use `AppBorderRadius` / `AppBorderRadii`.
+/// - fontSize: any `fontSize:`. Use a `textTheme` role; screen scaling is
+///   applied to the whole theme (`ResponsiveTextTheme`).
+/// - alpha: a typed opacity (`withValues(alpha: 0.3)`, `withOpacity`,
+///   `withAlpha`, `opacity: 0.5`). Use `AppOpacity`.
+/// - color: `Color(0x..)`, `Color.fromRGBO/ARGB` or `Colors.*` other than
+///   `Colors.transparent`. Use `colorScheme` roles or `AppColors`. Data and
+///   domain layers are exempt (stored device colours).
+/// - surface: a hand-built `BackdropFilter`, `Dialog` or `AlertDialog`
+///   outside `lib/core/widgets/`. Use `GlassCard`, `GlassPanel`,
+///   `GlassDialog` or `GlassmorphicDialogWidget`.
+/// - elevatedButton: use `FilledButton` (themed in `AppTheme`).
+/// - textLiteral: `Text('Words')`. Put copy in a strings class.
+/// - fileLength: more than 600 lines.
 void main() {
   const baselinePath = 'test/design_system/design_token_baseline.json';
 
-  test('no new off-grid or raw font-size literals in lib/', () {
+  test('UI code stays on the design system', () {
     final found = _scanLib();
     final baselineFile = File(baselinePath);
 
     if (Platform.environment['UPDATE_DESIGN_TOKEN_BASELINE'] == '1') {
       final json = {
         for (final entry in found.entries)
-          if (!entry.value.isEmpty) entry.key: entry.value.toJson(),
+          if (entry.value.hasViolations)
+            entry.key: {
+              for (final rule in entry.value.entries)
+                if (rule.value.isNotEmpty) rule.key: rule.value.length,
+            },
       };
       baselineFile.writeAsStringSync(
         '${const JsonEncoder.withIndent('  ').convert(json)}\n',
@@ -39,64 +56,87 @@ void main() {
 
     final raw =
         jsonDecode(baselineFile.readAsStringSync()) as Map<String, dynamic>;
-    final baseline = raw.map((file, value) =>
-        MapEntry(file, _Allowed.fromJson(value as Map<String, dynamic>)));
 
     final grown = <String>[];
     final shrunk = <String>[];
-    for (final file in {...found.keys, ...baseline.keys}) {
-      final now = found[file] ?? _Found();
-      final allowed = baseline[file] ?? const _Allowed(0, 0);
-      final moreOffGrid = now.offGrid.length > allowed.offGrid;
-      final moreFontSize = now.rawFontSize.length > allowed.rawFontSize;
-      if (moreOffGrid || moreFontSize) {
-        grown.add([
-          '$file: off-grid ${now.offGrid.length} (allowed '
-              '${allowed.offGrid}), raw fontSize '
-              '${now.rawFontSize.length} (allowed ${allowed.rawFontSize})',
-          if (moreOffGrid) ...now.offGrid.map((line) => '    off-grid  $line'),
-          if (moreFontSize)
-            ...now.rawFontSize.map((line) => '    fontSize  $line'),
-        ].join('\n'));
-      } else if (now.offGrid.length < allowed.offGrid ||
-          now.rawFontSize.length < allowed.rawFontSize) {
-        shrunk.add(file);
+    for (final file in {...found.keys, ...raw.keys}) {
+      final now = found[file] ?? const <String, List<String>>{};
+      final allowed = (raw[file] as Map<String, dynamic>?) ?? const {};
+      for (final rule in _rules) {
+        final count = now[rule]?.length ?? 0;
+        final limit = allowed[rule] as int? ?? 0;
+        if (count > limit) {
+          grown.add([
+            '$file: $rule $count (allowed $limit)',
+            ...now[rule]!.map((line) => '    $line'),
+          ].join('\n'));
+        } else if (count < limit) {
+          shrunk.add('$file: $rule $count (baseline $limit)');
+        }
       }
     }
 
     expect(
       grown,
       isEmpty,
-      reason: 'New hand-typed layout numbers. Use design tokens instead '
-          '(see this test file for the list):\n${grown.join('\n')}',
+      reason: 'UI code off the design system (see the rules at the top of '
+          'this test):\n${grown.join('\n')}',
     );
     expect(
       shrunk,
       isEmpty,
-      reason: 'These files now have fewer literals than the baseline. Lock '
+      reason: 'These files now have fewer violations than the baseline. Lock '
           'the improvement in by regenerating the baseline (see the comment '
           'at the top of this test):\n${shrunk.join('\n')}',
     );
   });
 }
 
+const _rules = [
+  'layoutNumber',
+  'radius',
+  'fontSize',
+  'alpha',
+  'color',
+  'surface',
+  'elevatedButton',
+  'textLiteral',
+  'fileLength',
+];
+
+const _maxFileLines = 600;
+
 final _layoutArgument = RegExp(
-  r'(EdgeInsets\.\w+\(|SizedBox\(|\bheight:|\bwidth:|circular\(|\btop:|'
-  r'\bbottom:|\bleft:|\bright:|horizontal:|vertical:|\bspacing:|runSpacing:)',
+  r'(EdgeInsets\.\w+\(|SizedBox\(|\bheight:|\bwidth:|\btop:|\bbottom:|'
+  r'\bleft:|\bright:|horizontal:|vertical:|\bspacing:|runSpacing:|\bsize:|'
+  r'Size\(|Size\.\w+\(|\bradius:|\bmaxWidth:|\bminWidth:|\bmaxHeight:|'
+  r'\bminHeight:|\bstart:|\bend:)',
 );
 
-/// Lines whose numbers are not layout: colours, timing, opacity, scale...
+/// Lines whose numbers are not layout: colours, timing, opacity, maths...
 final _notLayout = RegExp(
   r'opacity|alpha|Duration|milliseconds|seconds|flex|fontSize|letterSpacing|'
   r'strokeWidth|elevation|blurRadius|spreadRadius|withValues|\.\d+\s*\*|'
-  r'\*\s*0\.|maxLines|fontWeight|scale|Offset\(|Color\(|0x',
+  r'\*\s*0\.|maxLines|fontWeight|scale|Offset\(|Color\(|0x|clamp\(|'
+  r'\bmin\(|\bmax\(|sigma|\[\d|\bstops:',
 );
 
 final _number = RegExp(r'(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])');
-final _rawFontSize = RegExp(r'fontSize:\s*\d');
+final _radius = RegExp(r'circular\(\s*\d');
+final _fontSize = RegExp(r'\bfontSize:');
+final _alpha = RegExp(
+  r'withValues\(\s*alpha:\s*(?!0(?:\.0)?\s*\)|1(?:\.0)?\s*\))\d|'
+  r'\.withOpacity\(|\.withAlpha\(|\bopacity:\s*0?\.\d',
+);
+final _color = RegExp(
+  r'\bColor\(\s*0x|\bColor\.from(RGBO|ARGB)\(|\bColors\.(?!transparent\b)\w',
+);
+final _surface = RegExp(r'\bBackdropFilter\(|\bAlertDialog\(|(?<![\w.])Dialog\(');
+final _elevated = RegExp(r'\bElevatedButton\b');
+final _textLiteral = RegExp(r'''\bText\(\s*(?:const\s+)?['"][A-Za-z]''');
 
-Map<String, _Found> _scanLib() {
-  final found = <String, _Found>{};
+Map<String, Map<String, List<String>>> _scanLib() {
+  final found = <String, Map<String, List<String>>>{};
   final files = Directory('lib')
       .listSync(recursive: true)
       .whereType<File>()
@@ -104,31 +144,55 @@ Map<String, _Found> _scanLib() {
 
   for (final file in files) {
     final path = file.path.replaceAll(r'\', '/');
-    final fileFound = _Found();
+    final rules = {for (final rule in _rules) rule: <String>[]};
     final lines = file.readAsLinesSync();
-    final code = [for (final line in lines) line.split('//').first];
+    final code = [for (final line in lines) _stripComment(line)];
+    final colorRule = !path.contains('/data/') && !path.contains('/domain/');
+    final surfaceRule = !path.startsWith('lib/core/widgets/');
 
-    // Whole-file match: a font size may sit on the line after `fontSize:`.
+    // Whole-file matches: an argument may sit on the line after its name.
     final joined = code.join('\n');
-    for (final match in _rawFontSize.allMatches(joined)) {
-      final i = '\n'.allMatches(joined.substring(0, match.start)).length;
-      fileFound.rawFontSize.add('${i + 1}: ${lines[i].trim()}');
+    void wholeFile(String rule, RegExp pattern) {
+      for (final match in pattern.allMatches(joined)) {
+        final i = '\n'.allMatches(joined.substring(0, match.start)).length;
+        rules[rule]!.add('${i + 1}: ${lines[i].trim()}');
+      }
     }
+
+    wholeFile('fontSize', _fontSize);
+    wholeFile('alpha', _alpha);
+    wholeFile('textLiteral', _textLiteral);
 
     for (var i = 0; i < lines.length; i++) {
+      final line = code[i];
       final location = '${i + 1}: ${lines[i].trim()}';
-      if (!_layoutArgument.hasMatch(code[i]) || _notLayout.hasMatch(code[i])) {
-        continue;
+      if (_radius.hasMatch(line)) rules['radius']!.add(location);
+      if (colorRule && _color.hasMatch(line)) rules['color']!.add(location);
+      if (surfaceRule && _surface.hasMatch(line)) {
+        rules['surface']!.add(location);
       }
-      final offGrid = _number.allMatches(code[i]).any((match) {
-        final value = double.parse(match.group(1)!);
-        return value > 2 && value % 4 != 0;
-      });
-      if (offGrid) fileFound.offGrid.add(location);
+      if (_elevated.hasMatch(line)) rules['elevatedButton']!.add(location);
+      if (_layoutArgument.hasMatch(line) &&
+          !_notLayout.hasMatch(line) &&
+          !_radius.hasMatch(line) &&
+          _number
+              .allMatches(line)
+              .any((match) => double.parse(match.group(1)!) > 2)) {
+        rules['layoutNumber']!.add(location);
+      }
     }
-    found[path] = fileFound;
+    if (lines.length > _maxFileLines) {
+      rules['fileLength']!.add('${lines.length} lines');
+    }
+    found[path] = rules;
   }
   return found;
+}
+
+/// The line without a trailing `//` comment (URLs inside strings aside).
+String _stripComment(String line) {
+  final index = line.indexOf(RegExp(r'(?<![:"' "'" r'])//'));
+  return index < 0 ? line : line.substring(0, index);
 }
 
 /// Hand-written Dart outside the token definitions in `lib/core/theme/`.
@@ -136,29 +200,9 @@ bool _isHandWrittenUi(String path) =>
     path.endsWith('.dart') &&
     !path.endsWith('.g.dart') &&
     !path.endsWith('.freezed.dart') &&
-    !path.startsWith('lib/core/theme/');
+    !path.startsWith('lib/core/theme/') &&
+    !path.startsWith('lib/models/');
 
-/// Literals found in one file, with their lines for the failure message.
-class _Found {
-  final offGrid = <String>[];
-  final rawFontSize = <String>[];
-
-  bool get isEmpty => offGrid.isEmpty && rawFontSize.isEmpty;
-
-  Map<String, int> toJson() => {
-        if (offGrid.isNotEmpty) 'offGrid': offGrid.length,
-        if (rawFontSize.isNotEmpty) 'rawFontSize': rawFontSize.length,
-      };
-}
-
-/// How many literals of each kind a file may still hold.
-class _Allowed {
-  const _Allowed(this.offGrid, this.rawFontSize);
-
-  _Allowed.fromJson(Map<String, dynamic> json)
-      : offGrid = json['offGrid'] as int? ?? 0,
-        rawFontSize = json['rawFontSize'] as int? ?? 0;
-
-  final int offGrid;
-  final int rawFontSize;
+extension on Map<String, List<String>> {
+  bool get hasViolations => values.any((lines) => lines.isNotEmpty);
 }

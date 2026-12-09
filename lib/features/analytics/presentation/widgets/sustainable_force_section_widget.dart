@@ -1,16 +1,17 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/services/sustainable_force_calculator_service.dart';
 import '../controllers/analysis_window_controller.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Sustainable Force section showing best N-second average force
 /// This is the ONLY section where Analysis Window matters
 class SustainableForceSectionWidget extends ConsumerWidget {
+  static const double _chartHeight = 200;
+
   final PullEntity pull;
 
   const SustainableForceSectionWidget({
@@ -41,10 +42,10 @@ class SustainableForceSectionWidget extends ConsumerWidget {
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.metricSustained.withValues(alpha: AppOpacity.x05),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
-          color: Colors.green.withValues(alpha: 0.3),
+          color: AppColors.metricSustained.withValues(alpha: AppOpacity.x30),
           width: 1.5,
         ),
       ),
@@ -56,8 +57,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             children: [
               Icon(
                 Icons.fitness_center,
-                color: Colors.green,
-                size: ResponsiveUtils.responsiveIconSize(context, 24),
+                color: AppColors.metricSustained,
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
               ),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
               Expanded(
@@ -65,20 +66,16 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sustainable Force',
+                      AnalyticsStrings.sustainableForce,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Colors.green,
+                            color: AppColors.metricSustained,
                             fontWeight: FontWeight.w700,
-                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height16,
                           ),
                     ),
                     Text(
-                      'Best average force in selected time window',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height11,
+                      AnalyticsStrings.bestAverageForceInSelectedTime,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -94,10 +91,10 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           Container(
             padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.metricSustained.withValues(alpha: AppOpacity.x10),
+              borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               border: Border.all(
-                color: Colors.green.withValues(alpha: 0.3),
+                color: AppColors.metricSustained.withValues(alpha: AppOpacity.x30),
                 width: 1,
               ),
             ),
@@ -107,11 +104,9 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                 Row(
                   children: [
                     Text(
-                      'Analysis Window',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.green.withValues(alpha: 0.9),
-                            fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height13,
+                      AnalyticsStrings.analysisWindow,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.metricSustained.withValues(alpha: AppOpacity.x90),
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -122,8 +117,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                           horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(8),
+                          color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x20),
+                          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<double>(
@@ -132,12 +127,10 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                             dropdownColor: Theme.of(context).colorScheme.surface,
                             icon: const Icon(
                               Icons.arrow_drop_down,
-                              color: Colors.green,
+                              color: AppColors.metricSustained,
                             ),
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Colors.green,
-                                  fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                                  height: GridTypography.height13,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: AppColors.metricSustained,
                                   fontWeight: FontWeight.w600,
                                 ),
                             items: availableWindows.map((window) {
@@ -156,16 +149,16 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                                       label,
                                       style: TextStyle(
                                         color: isValid
-                                            ? Colors.green
-                                            : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                                            ? AppColors.metricSustained
+                                            : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     if (!isValid)
                                       Icon(
                                         Icons.block,
-                                        size: 14,
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                                        size: AppIconSizes.sm,
+                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
                                       ),
                                   ],
                                 ),
@@ -187,13 +180,11 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                 Text(
-                  'Pull duration: ${(pullDurationMs / 1000).toStringAsFixed(1)}s • Longer windows measure endurance, shorter windows measure explosive sustainability',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height9,
+                  AnalyticsStrings.pullDurationNote((pullDurationMs / 1000).toStringAsFixed(1)),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                         fontStyle: FontStyle.italic,
                       ),
                 ),
@@ -206,7 +197,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           if (sustainableResult != null) ...[
             // Chart showing best sustainable window
             SizedBox(
-              height: 200,
+              height: _chartHeight,
               child: _buildSustainableForceChart(context, sustainableResult),
             ),
 
@@ -241,24 +232,22 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             Container(
               padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(8),
+                color: AppColors.metricSustained.withValues(alpha: AppOpacity.x05),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Text(
-                'Shows the highest average force you maintained during the selected time window. Higher values indicate better strength endurance.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height10,
+                AnalyticsStrings.showsTheHighestAverageForceYou,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     ),
               ),
             ),
           ] else
             Center(
               child: Text(
-                'Insufficient data for sustainable force analysis',
+                AnalyticsStrings.insufficientDataForSustainableForceAnalysis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                     ),
               ),
             ),
@@ -283,7 +272,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
     }).toList();
 
     if (allSpots.isEmpty) {
-      return const Center(child: Text('No data available'));
+      return const Center(child: Text(AnalyticsStrings.noDataAvailable));
     }
 
     // Get window region timestamps
@@ -298,7 +287,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           horizontalInterval: pull.maxForce / 4,
           getDrawingHorizontalLine: (value) {
             return FlLine(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
               strokeWidth: 1,
             );
           },
@@ -311,10 +300,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${value.toInt()}kg',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: GridTypography.size10,
-                    height: GridTypography.height10,
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
               },
@@ -327,10 +314,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${value.toStringAsFixed(1)}s',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: GridTypography.size10,
-                    height: GridTypography.height10,
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
               },
@@ -342,19 +327,19 @@ class SustainableForceSectionWidget extends ConsumerWidget {
         borderData: FlBorderData(
           show: true,
           border: Border.all(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
           ),
         ),
         lineBarsData: [
           LineChartBarData(
             spots: allSpots,
             isCurved: true,
-            color: Colors.green,
+            color: AppColors.metricSustained,
             barWidth: 2,
             dotData: const FlDotData(show: false),
             belowBarData: BarAreaData(
               show: true,
-              color: Colors.green.withValues(alpha: 0.1),
+              color: AppColors.metricSustained.withValues(alpha: AppOpacity.x10),
             ),
           ),
         ],
@@ -363,13 +348,13 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           verticalLines: [
             VerticalLine(
               x: windowStart / 1000.0,
-              color: Colors.green.withValues(alpha: 0.6),
+              color: AppColors.metricSustained.withValues(alpha: AppOpacity.x60),
               strokeWidth: 2,
               dashArray: const [5, 5],
             ),
             VerticalLine(
               x: windowEnd / 1000.0,
-              color: Colors.green.withValues(alpha: 0.6),
+              color: AppColors.metricSustained.withValues(alpha: AppOpacity.x60),
               strokeWidth: 2,
               dashArray: const [5, 5],
             ),
@@ -377,17 +362,15 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           horizontalLines: [
             HorizontalLine(
               y: sustainableResult.averageForce,
-              color: Colors.green.withValues(alpha: 0.4),
+              color: AppColors.metricSustained.withValues(alpha: AppOpacity.x40),
               strokeWidth: 2,
               dashArray: const [5, 5],
               label: HorizontalLineLabel(
                 show: true,
                 alignment: Alignment.topRight,
-                style: const TextStyle(
-                  color: Colors.green,
-                  fontSize: GridTypography.size10,
-                  height: GridTypography.height10,
-                  fontWeight: FontWeight.bold,
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  color: AppColors.metricSustained,
+                  fontWeight: FontWeight.w700,
                 ),
                 labelResolver: (line) => 'Avg: ${sustainableResult.averageForce.toStringAsFixed(1)}kg',
               ),
@@ -402,37 +385,31 @@ class SustainableForceSectionWidget extends ConsumerWidget {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.metricSustained.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.green.withValues(alpha: 0.8),
-                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height10,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.metricSustained.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.green,
+                  color: AppColors.metricSustained,
                   fontWeight: FontWeight.w700,
-                  fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height18,
                 ),
           ),
           Text(
             subtitle,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height9,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                 ),
           ),
         ],

@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../../domain/entities/ble_testing_state.dart';
@@ -11,6 +8,9 @@ import 'config_sections/device_name_config_widget.dart';
 import 'config_sections/sleep_time_config_widget.dart';
 import 'config_sections/gesture_config_widget.dart';
 import 'config_sections/hall_sensor_config_widget.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 /// Main widget for BLE device configuration controls
 /// Refactored into smaller components to comply with 550-line limit
@@ -61,72 +61,65 @@ class _BleConfigurationControlsWidgetState
       }
     });
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.tune,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: AppColors.backgroundBottom,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Device Configuration Controls',
+                    DeviceStrings.deviceConfigurationControls,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                   ),
                   child: Text(
-                    'Adjustable Settings',
+                    DeviceStrings.adjustableSettings,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 // Refresh button to re-read configuration from device
                 IconButton(
                   onPressed: (!widget.hasConnectedDevice || isOperating) 
                       ? null 
                       : _readDeviceConfiguration,
-                  icon: const Icon(Icons.refresh, size: 20),
-                  tooltip: 'Read current configuration from device',
+                  icon: const Icon(Icons.refresh, size: AppIconSizes.md),
+                  tooltip: DeviceStrings.readConfigurationFromDevice,
                   style: IconButton.styleFrom(
-                    minimumSize: const Size(32, 32),
-                    backgroundColor: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+                    minimumSize: const Size(AppSpacing.xl, AppSpacing.xl),
+                    backgroundColor: AppColors.backgroundTop.withValues(alpha: AppOpacity.x30),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
-              'Configure device parameters with proper data formatting and validation. Values shown are defaults - use refresh button to read actual device settings.',
+              DeviceStrings.configureDeviceParameters,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Device Name Configuration
             _buildConfigSection(
@@ -139,7 +132,7 @@ class _BleConfigurationControlsWidgetState
                 isOperating: isOperating,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Sleep Time Configuration  
             _buildConfigSection(
@@ -153,7 +146,7 @@ class _BleConfigurationControlsWidgetState
                 isOperating: isOperating,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Gesture Configuration
             _buildConfigSection(
@@ -167,7 +160,7 @@ class _BleConfigurationControlsWidgetState
                 isOperating: isOperating,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Hall Sensor Configuration
             _buildConfigSection(
@@ -183,10 +176,7 @@ class _BleConfigurationControlsWidgetState
             ),
           ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 
   Widget _buildConfigSection({
@@ -199,9 +189,9 @@ class _BleConfigurationControlsWidgetState
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x20),
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Padding(
         padding: AppEdgeInsets.sm,
@@ -215,31 +205,31 @@ class _BleConfigurationControlsWidgetState
                     fontWeight: FontWeight.w600,
                   ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               description,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             // UUID display
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppBorderRadius.xs),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.api,
-                    size: 16,
+                    size: AppIconSizes.sm,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
-                    'UUID: ',
+                    DeviceStrings.uuidLabel,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -257,7 +247,7 @@ class _BleConfigurationControlsWidgetState
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
             content,
           ],
         ),

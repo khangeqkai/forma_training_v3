@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 class RepetitionTypeDialog extends StatelessWidget {
   const RepetitionTypeDialog({super.key});
@@ -11,7 +12,6 @@ class RepetitionTypeDialog extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassDialog(
-      maxWidth: 450,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(
@@ -26,17 +26,17 @@ class RepetitionTypeDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.2),
-                    colorScheme.secondaryContainer
-                        .withValues(alpha: 0.2),
+                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                    AppColors.accent
+                        .withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.add_circle_outline,
                 color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
 
@@ -46,18 +46,11 @@ class RepetitionTypeDialog extends StatelessWidget {
 
             // Title
             Text(
-              'Add Repetition',
+              TrainStrings.addRepetition,
               style:
-                  Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.fontSize ??
-                                20) *
-                            ResponsiveUtils.responsiveFontScale(
-                                context),
+                        fontWeight: FontWeight.w700,
                       ),
               textAlign: TextAlign.center,
             ),
@@ -68,15 +61,9 @@ class RepetitionTypeDialog extends StatelessWidget {
 
             // Description
             Text(
-              'Select the type of repetition',
+              TrainStrings.selectRepetitionType,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.8),
-                    fontSize: (Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.fontSize ??
-                            14) *
-                        ResponsiveUtils.responsiveFontScale(context),
+                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                   ),
               textAlign: TextAlign.center,
             ),
@@ -135,7 +122,7 @@ class RepetitionTypeDialog extends StatelessWidget {
                         context, AppSpacing.md),
                   ),
                 ),
-                child: const Text('Cancel'),
+                child: const Text(TrainStrings.cancel),
               ),
             ),
           ],
@@ -166,16 +153,16 @@ class _RepetitionTypeButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         child: Container(
           width: double.infinity,
           padding: EdgeInsets.all(
               ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(16),
+            color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+            borderRadius: BorderRadius.circular(AppBorderRadius.md),
             border: Border.all(
-              color: colorScheme.primary.withValues(alpha: 0.3),
+              color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
               width: 1,
             ),
           ),
@@ -188,16 +175,16 @@ class _RepetitionTypeButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      colorScheme.primary.withValues(alpha: 0.2),
-                      colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                      colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                      AppColors.accent.withValues(alpha: AppOpacity.x20),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                 ),
                 child: Icon(
                   icon,
                   color: colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 24),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
 
@@ -214,7 +201,7 @@ class _RepetitionTypeButton extends StatelessWidget {
                       title,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     SizedBox(
@@ -223,7 +210,7 @@ class _RepetitionTypeButton extends StatelessWidget {
                     Text(
                       description,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                           ),
                     ),
                   ],
@@ -233,8 +220,8 @@ class _RepetitionTypeButton extends StatelessWidget {
               // Arrow icon
               Icon(
                 Icons.arrow_forward_ios,
-                color: colorScheme.primary.withValues(alpha: 0.5),
-                size: ResponsiveUtils.responsiveIconSize(context, 16),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
               ),
             ],
           ),

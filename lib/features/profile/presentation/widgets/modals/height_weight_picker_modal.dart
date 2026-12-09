@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/widgets/glass_panel.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../profile_strings.dart';
 
 /// Height/weight wheel picker.
 ///
@@ -102,7 +102,7 @@ class _HeightWeightPickerModalState
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.only(
                 top: ResponsiveUtils.responsiveSpacing(
                     context, AppSpacing.lg),
@@ -112,16 +112,10 @@ class _HeightWeightPickerModalState
                     context, AppSpacing.lg),
               ),
               child: Text(
-                'Select height & weight',
+                ProfileStrings.selectHeightWeight,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.fontSize ??
-                              20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -148,7 +142,7 @@ class _HeightWeightPickerModalState
                             child: Text(
                               '${100 + index} cm',
                               style:
-                                  TextStyle(color: colorScheme.onSurface),
+                                  Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
                             ),
                           );
                         },
@@ -174,7 +168,7 @@ class _HeightWeightPickerModalState
                             child: Text(
                               '${30 + index} kg',
                               style:
-                                  TextStyle(color: colorScheme.onSurface),
+                                  Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
                             ),
                           );
                         },
@@ -186,7 +180,7 @@ class _HeightWeightPickerModalState
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(
                     context, AppSpacing.lg),
@@ -207,7 +201,7 @@ class _HeightWeightPickerModalState
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                     ),
                   ),
                   child: Text(
@@ -219,14 +213,8 @@ class _HeightWeightPickerModalState
                           color: canConfirm
                               ? colorScheme.onSurface
                               : colorScheme.onSurface
-                                  .withValues(alpha: 0.4),
-                          fontWeight: FontWeight.bold,
-                          fontSize: (Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.fontSize ??
-                                  15) *
-                              ResponsiveUtils.responsiveFontScale(context),
+                                  .withValues(alpha: AppOpacity.x40),
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),

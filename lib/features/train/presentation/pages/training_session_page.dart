@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/utils/app_background.dart';
 import '../../../../core/widgets/browser_leave_guard.dart';
@@ -10,11 +10,8 @@ import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
-import '../widgets/centralized_real_time_force_chart.dart';
-import '../widgets/training_title_overlay_widget.dart';
-import '../widgets/training_start_error_view.dart';
-import '../widgets/max_pull_hand_indicators_widget.dart';
-import '../widgets/max_pull_value_display_widget.dart';
+import '../training_session_strings.dart';
+import '../widgets/training_session_mode_content.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
@@ -390,6 +387,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
 
   @override
   Widget build(BuildContext context) {
+    final chartBottomPadding =
+        MobileAlignmentUtils.chartBottomPaddingForBaseline(context);
+
     // Listen for device connection changes to handle paused max pull training resume
     ref.listen<DeviceConnectionState>(deviceControllerProvider, (previous, current) {
       // Check if we're in max pull paused state and a device just connected
@@ -478,7 +478,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                       child: Container(
                         width: double.infinity,
                         height: double.infinity,
-                        color: Theme.of(context).colorScheme.inverseSurface, // FF5449 overlay
+                        color: AppColors.playgroundEnd, // FF5449 overlay
                       ),
                     ),
                   // Main content
@@ -488,7 +488,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                         horizontal: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.lg),
                       ),
-                      child: _buildModeContent(),
+                      child: TrainingSessionModeContent(
+                        trainingType: widget.trainingType,
+                        isInitializing: _isInitializing,
+                        startFailed: _startFailed,
+                        hasReachedThreshold: _hasReachedThreshold,
+                        chartBottomPadding: chartBottomPadding,
+                        onTare: _handleTareCalibration,
+                        onRetry: _retryStart,
+                        onBack: _handleBackNavigation,
+                      ),
                     ),
                   ),
                   // Loading overlay when training is starting
@@ -496,23 +505,28 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                     Container(
                       width: double.infinity,
                       height: double.infinity,
-                      color: Colors.black.withValues(alpha: 0.7),
-                      child: const Center(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .scrim
+                          .withValues(alpha: AppOpacity.x70),
+                      child: Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             CircularProgressIndicator(
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
-                            SizedBox(height: 16),
+                            AppSizedBox.heightMd,
                             Text(
-                              'Initializing training...',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: GridTypography.size16,
-                                height: GridTypography.height16,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              TrainingSessionStrings.initializingTraining,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.onSurface,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                             ),
                           ],
                         ),
@@ -531,129 +545,4 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       ),
     );
   }
-
-  /// The page is only opened for playground and max pull sessions.
-  Widget _buildModeContent() {
-    if (_isInitializing) return _buildInitializingContent();
-    if (_startFailed) {
-      return TrainingStartErrorView(
-        message: 'Check the device is on and in range, then try again.',
-        onRetry: _retryStart,
-        onBack: _handleBackNavigation,
-      );
-    }
-    return switch (widget.trainingType) {
-      'playground' => _buildPlaygroundContent(),
-      'max_pull' => _buildMaxPullContent(),
-      _ => throw StateError(
-          'TrainingSessionPage has no layout for "${widget.trainingType}"; '
-          'it supports playground and max_pull only.',
-        ),
-    };
-  }
-
-  Widget _buildPlaygroundContent() {
-    final adjustedPadding =
-        MobileAlignmentUtils.chartBottomPaddingForBaseline(context);
-
-    return Stack(
-      children: [
-        // Chart takes full available space
-        Padding(
-          padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: CentralizedRealTimeForceChart(
-            onTap: _handleTareCalibration,
-          ),
-        ),
-        // Title overlay
-        const TrainingTitleOverlayWidget(
-          title: 'Playground', // AppStrings.playgroundOverlay
-          icon: Icons.accessibility_new,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMaxPullContent() {
-    final adjustedPadding =
-        MobileAlignmentUtils.chartBottomPaddingForBaseline(context);
-
-    return Stack(
-      children: [
-        // Chart takes full available space (same as playground mode)
-        Padding(
-          padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: CentralizedRealTimeForceChart(
-            onTap: _handleTareCalibration,
-          ),
-        ),
-        // Title overlay
-        const TrainingTitleOverlayWidget(
-          title: 'Max Pull', // AppStrings.maxPull
-          icon: Icons.timeline,
-        ),
-        // Hand indicators (L-R containers and polygons)
-        MaxPullHandIndicatorsWidget(hasReachedThreshold: _hasReachedThreshold),
-        // Max value displays
-        MaxPullValueDisplayWidget(hasReachedThreshold: _hasReachedThreshold),
-      ],
-    );
-  }
-
-  Widget _buildInitializingContent() {
-    final adjustedPadding =
-        MobileAlignmentUtils.chartBottomPaddingForBaseline(context);
-
-    return Stack(
-      children: [
-        // Chart takes full available space but shows loading state
-        Padding(
-          padding: EdgeInsets.only(bottom: adjustedPadding),
-          child: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16.0), // AppBorderRadius.lg
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-                width: 1.0,
-              ),
-            ),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    color: Theme.of(context).colorScheme.primary,
-                    strokeWidth: 3,
-                  ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 16.0)), // AppSpacing.md
-                  Text(
-                    'Initializing training...',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height16, // AppFontSizes.md
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Title overlay
-        TrainingTitleOverlayWidget(
-          title: widget.trainingType == 'playground'
-              ? 'Playground'
-              : 'Max Pull', // AppStrings constants
-          icon: widget.trainingType == 'playground'
-              ? Icons.accessibility_new
-              : Icons.timeline,
-        ),
-      ],
-    );
-  }
-
-}
+}

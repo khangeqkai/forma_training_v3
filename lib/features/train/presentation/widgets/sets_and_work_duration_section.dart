@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 class SetsAndWorkDurationSection extends StatelessWidget {
+  /// Width of the big number readout, so +/- buttons do not shift.
+  static const double _valueWidth = 80;
+
   final int sets;
   final int workDurationSeconds;
   final Function(int) onSetsChanged;
@@ -35,11 +39,9 @@ class SetsAndWorkDurationSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sets & Hold Duration',
+          TrainStrings.setsHoldDuration,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -50,7 +52,7 @@ class SetsAndWorkDurationSection extends StatelessWidget {
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.medium),
+                  context, AppBorderRadius.sm),
             ),
           ),
           padding: EdgeInsets.all(
@@ -97,10 +99,8 @@ class SetsAndWorkDurationSection extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height16,
                 fontWeight: FontWeight.w400,
               ),
         ),
@@ -119,7 +119,7 @@ class SetsAndWorkDurationSection extends StatelessWidget {
                 },
                 borderRadius: BorderRadius.circular(
                   ResponsiveUtils.responsiveBorderRadius(
-                      context, AppBorderRadius.small),
+                      context, AppBorderRadius.sm),
                 ),
                 child: Container(
                   padding: EdgeInsets.all(
@@ -132,8 +132,8 @@ class SetsAndWorkDurationSection extends StatelessWidget {
                       color: Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.5),
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                          .withValues(alpha: AppOpacity.x50),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
                   ),
                 ),
@@ -141,16 +141,13 @@ class SetsAndWorkDurationSection extends StatelessWidget {
             ),
             // Fixed width container for number to handle 300 with responsive scaling
             SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, 80),
+              width: ResponsiveUtils.responsiveSpacing(context, _valueWidth),
               child: Center(
                 child: Text(
                   value.toString(),
                   style: Theme.of(context).textTheme.displayLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize:
-                            GridTypography.size60 * ResponsiveUtils.responsiveFontScale(context),
                         fontWeight: FontWeight.w500,
-                        height: 1.0,
                       ),
                 ),
               ),
@@ -165,7 +162,7 @@ class SetsAndWorkDurationSection extends StatelessWidget {
                 },
                 borderRadius: BorderRadius.circular(
                   ResponsiveUtils.responsiveBorderRadius(
-                      context, AppBorderRadius.small),
+                      context, AppBorderRadius.sm),
                 ),
                 child: Container(
                   padding: EdgeInsets.all(
@@ -178,8 +175,8 @@ class SetsAndWorkDurationSection extends StatelessWidget {
                       color: Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.5),
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                          .withValues(alpha: AppOpacity.x50),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
                   ),
                 ),

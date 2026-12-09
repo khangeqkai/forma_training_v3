@@ -1,17 +1,18 @@
-import 'dart:ui';
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Unified Session Analytics Card
 /// Combines session completion and target performance metrics
 class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
+  static const double _barWidth = 24;
+  static const double _chartHeight = 168;
+
   final TrainingSessionAnalyticsEntity session;
   final List<TrainingBreakdownAnalyticsEntity> breakdownRecords;
 
@@ -24,32 +25,17 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          padding: EdgeInsets.all(
+    return GlassCard(
+borderRadius: AppBorderRadius.lg,
+padding: EdgeInsets.all(
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
-          child: Column(
+child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header - Title only
               Text(
-                'Session Summary',
+                AnalyticsStrings.sessionSummary,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w600,
@@ -64,10 +50,10 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                   // Session Rating
                   Icon(
                     Icons.star,
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    size: 16,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                    size: AppIconSizes.sm,
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                   Text(
                     session.sessionRating,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -79,10 +65,10 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                   // Duration
                   Icon(
                     Icons.access_time,
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                    size: 16,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                    size: AppIconSizes.sm,
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                   Text(
                     session.formattedDuration,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -99,9 +85,7 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
               _buildCompletionBarChart(context, breakdownRecords),
             ],
           ),
-        ),
-      ),
-    );
+);
   }
 
   /// Get target duration for a specific rep from profile snapshot
@@ -157,7 +141,7 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
         if (rep.isSkipped) {
           // Skipped reps = 0%
           barHeight = 0.0;
-          color = Theme.of(context).colorScheme.primary.withValues(alpha: 0.3);
+          color = Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30);
         } else if (targetDuration != null && targetDuration > 0) {
           // Show actual_duration / target_duration as percentage
           barHeight = (rep.actualDurationSeconds / targetDuration * 100).clamp(0.0, 150.0);
@@ -165,19 +149,19 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
           // Color based on completion ratio
           if (rep.isRestRep) {
             // Rest reps: blue if completed
-            color = Colors.blue.withValues(alpha: 0.6);
+            color = AppColors.metricNearPeak.withValues(alpha: AppOpacity.x60);
           } else {
             // Work reps: green if success, orange if failed
-            color = rep.isSuccess ? Colors.green : Colors.orange;
+            color = rep.isSuccess ? AppColors.metricSustained : AppColors.metricRising;
           }
         } else {
           // No target duration available - show as 100% if success
           barHeight = rep.isSuccess ? 100.0 : 0.0;
           color = rep.isRestRep
-              ? Colors.blue.withValues(alpha: 0.6)
+              ? AppColors.metricNearPeak.withValues(alpha: AppOpacity.x60)
               : rep.isSuccess
-                ? Colors.green
-                : Colors.orange;
+                ? AppColors.metricSustained
+                : AppColors.metricRising;
         }
 
         barGroups.add(
@@ -187,10 +171,10 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
               BarChartRodData(
                 toY: barHeight,
                 color: color,
-                width: 20,
+                width: _barWidth,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(4),
-                  topRight: Radius.circular(4),
+                  topLeft: Radius.circular(AppBorderRadius.xs),
+                  topRight: Radius.circular(AppBorderRadius.xs),
                 ),
               ),
             ],
@@ -210,7 +194,7 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
       children: [
         // Bar chart with horizontal scroll
         SizedBox(
-          height: 170,
+          height: _chartHeight,
           child: shouldScroll
               ? SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -228,7 +212,7 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                     horizontalInterval: 50,
                     getDrawingHorizontalLine: (value) {
                       return FlLine(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
                         strokeWidth: 1,
                       );
                     },
@@ -242,10 +226,8 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                         getTitlesWidget: (value, meta) {
                           return Text(
                             '${value.toInt()}%',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                                  height: GridTypography.height10,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                                 ),
                           );
                         },
@@ -272,24 +254,20 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
 
                           // Show rep number within its set
                           return Padding(
-                            padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, 4)),
+                            padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'R${rep.repIndex}',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                        fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                                        height: GridTypography.height10,
+                                  AnalyticsStrings.repLabel(rep.repIndex),
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                       ),
                                 ),
                                 Text(
-                                  'S${rep.setIndex}',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                                        fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                                        height: GridTypography.height9,
+                                  AnalyticsStrings.setLabel(rep.setIndex),
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                                       ),
                                 ),
                               ],
@@ -317,7 +295,7 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                       horizontalInterval: 50,
                       getDrawingHorizontalLine: (value) {
                         return FlLine(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
                           strokeWidth: 1,
                         );
                       },
@@ -331,10 +309,8 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
                           getTitlesWidget: (value, meta) {
                             return Text(
                               '${value.toInt()}%',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                                    fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                                    height: GridTypography.height10,
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                                   ),
                             );
                           },
@@ -361,24 +337,20 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
 
                             // Show rep number within its set
                             return Padding(
-                              padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, 4)),
+                              padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'R${rep.repIndex}',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                          fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                                          height: GridTypography.height10,
+                                    AnalyticsStrings.repLabel(rep.repIndex),
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                         ),
                                   ),
                                   Text(
-                                    'S${rep.setIndex}',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                                          fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                                          height: GridTypography.height9,
+                                    AnalyticsStrings.setLabel(rep.setIndex),
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                                         ),
                                   ),
                                 ],
@@ -404,10 +376,10 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
             spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
             runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             children: [
-              _buildLegendItem(context, Colors.green, 'Work Complete'),
-              _buildLegendItem(context, Colors.orange, 'Work Failed'),
-              _buildLegendItem(context, Colors.blue.withValues(alpha: 0.6), 'Rest Complete'),
-              _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: 0.3), 'Skipped'),
+              _buildLegendItem(context, AppColors.metricSustained, 'Work Complete'),
+              _buildLegendItem(context, AppColors.metricRising, 'Work Failed'),
+              _buildLegendItem(context, AppColors.metricNearPeak.withValues(alpha: AppOpacity.x60), 'Rest Complete'),
+              _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30), 'Skipped'),
             ],
           ),
         ),
@@ -420,20 +392,18 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: AppSpacing.sm,
+          height: AppSpacing.sm,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(AppBorderRadius.xs),
           ),
         ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height11,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
               ),
         ),
       ],

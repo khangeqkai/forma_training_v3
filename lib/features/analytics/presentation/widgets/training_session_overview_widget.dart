@@ -1,14 +1,12 @@
-import 'dart:ui';
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../providers/training_session_analytics_providers.dart';
 import 'individual_rep_detail_modal.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Training Session Overview Widget
 /// Shows completion stats, target comparison, and set-by-set breakdown
@@ -48,13 +46,13 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
           children: [
             Icon(
               Icons.error_outline,
-              size: ResponsiveUtils.responsiveIconSize(context, 48),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
               color: Theme.of(context).colorScheme.error,
             ),
             SizedBox(
                 height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             Text(
-              'Failed to load session data',
+              AnalyticsStrings.failedToLoadSessionData,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -112,16 +110,16 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                 Icons.chevron_left,
                 color: _currentSetIndex > 0
                     ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
               ),
-              iconSize: ResponsiveUtils.responsiveIconSize(context, 32),
+              iconSize: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             ),
 
             // Set indicator
             Expanded(
               child: Center(
                 child: Text(
-                  'Set ${_currentSetIndex + 1}/$totalSets',
+                  AnalyticsStrings.setOfTotal(_currentSetIndex + 1, totalSets),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -143,9 +141,9 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                 Icons.chevron_right,
                 color: _currentSetIndex < totalSets - 1
                     ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
               ),
-              iconSize: ResponsiveUtils.responsiveIconSize(context, 32),
+              iconSize: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             ),
           ],
         ),
@@ -171,24 +169,9 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
     final completedWorkReps = workReps.where((r) => r.isSuccess).length;
     final totalWorkReps = workReps.length;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          child: Column(
+    return GlassCard(
+borderRadius: AppBorderRadius.lg,
+child: Column(
             children: [
               // Set header
               Container(
@@ -199,13 +182,13 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                   children: [
                     // Set number
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: AppComponentHeights.buttonSmall,
+                      height: AppComponentHeights.buttonSmall,
                       decoration: BoxDecoration(
                         color: completedWorkReps == totalWorkReps
-                            ? Colors.green.withValues(alpha: 0.2)
-                            : Colors.orange.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
+                            ? AppColors.metricSustained.withValues(alpha: AppOpacity.x20)
+                            : AppColors.metricRising.withValues(alpha: AppOpacity.x20),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                       ),
                       child: Center(
                         child: Text(
@@ -238,9 +221,7 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
               ...allReps.map((rep) => _buildRepRow(context, rep)),
             ],
           ),
-        ),
-      ),
-    );
+);
   }
 
   /// Get rest time display showing actual vs target
@@ -290,16 +271,16 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
 
     if (rep.isRestRep) {
       statusText = 'Rest';
-      statusColor = Colors.blue;
+      statusColor = AppColors.metricNearPeak;
     } else if (rep.isSkipped) {
       statusText = 'Skipped';
-      statusColor = Theme.of(context).colorScheme.primary.withValues(alpha: 0.5);
+      statusColor = Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50);
     } else if (rep.isSuccess) {
       statusText = 'Success';
-      statusColor = Colors.green;
+      statusColor = AppColors.metricSustained;
     } else {
       statusText = 'Failed';
-      statusColor = Colors.orange;
+      statusColor = AppColors.metricRising;
     }
 
     // Build the content widget
@@ -311,7 +292,7 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
             width: 0.5,
           ),
         ),
@@ -320,8 +301,8 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
         children: [
           // Rep outcome indicator
           Container(
-            width: 8,
-            height: 8,
+            width: AppSpacing.sm,
+            height: AppSpacing.sm,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: statusColor,
@@ -346,11 +327,9 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                     SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                     Text(
                       statusText,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
                             color: statusColor,
                                 fontWeight: FontWeight.w600,
-                                fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                                height: GridTypography.height11,
                               ),
                         ),
                       ],
@@ -360,10 +339,8 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                       rep.isRestRep
                           ? _getRestTimeDisplay(rep)
                           : _getWorkRepDisplay(rep),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height11,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                           ),
                     ),
                   ],
@@ -375,8 +352,8 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                 Icon(
                   Icons.chevron_right,
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-                  size: ResponsiveUtils.responsiveIconSize(context, 20),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ],
             ],

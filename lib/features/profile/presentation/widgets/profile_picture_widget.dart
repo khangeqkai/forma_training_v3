@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
 
 class ProfilePictureWidget extends ConsumerWidget {
   final String? profilePictureUrl;
@@ -38,9 +39,9 @@ class ProfilePictureWidget extends ConsumerWidget {
             height: responsiveSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: theme.colorScheme.primary.withValues(alpha: 0.1),
+              color: theme.colorScheme.primary.withValues(alpha: AppOpacity.x10),
               border: Border.all(
-                color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                color: theme.colorScheme.primary.withValues(alpha: AppOpacity.x20),
                 width: 2,
               ),
             ),
@@ -62,7 +63,7 @@ class ProfilePictureWidget extends ConsumerWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: theme.colorScheme.surface.withValues(alpha: 0.8),
+                  color: theme.colorScheme.surface.withValues(alpha: AppOpacity.x80),
                 ),
                 child: Center(
                   child: SizedBox(
@@ -84,7 +85,7 @@ class ProfilePictureWidget extends ConsumerWidget {
               bottom: 0,
               right: 0,
               child: Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: theme.colorScheme.primary,
@@ -95,7 +96,7 @@ class ProfilePictureWidget extends ConsumerWidget {
                 ),
                 child: Icon(
                   Icons.camera_alt,
-                  size: ResponsiveUtils.responsiveIconSize(context, 16),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                   color: theme.colorScheme.onPrimary,
                 ),
               ),
@@ -130,6 +131,8 @@ class ProfilePictureWidget extends ConsumerWidget {
 }
 
 class _ProfilePictureModal extends ConsumerWidget {
+  /// Longest side, in pixels, of a picked photo.
+  static const double _maxPickedImageSize = 800;
   final String userId;
   final bool hasCurrentImage;
   final BuildContext parentContext;
@@ -147,8 +150,7 @@ class _ProfilePictureModal extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      maxWidth: 420,
-      minHeight: 200,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -161,16 +163,16 @@ class _ProfilePictureModal extends ConsumerWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.2),
-                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                    AppColors.accent.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.person,
                 color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -178,12 +180,10 @@ class _ProfilePictureModal extends ConsumerWidget {
             
             // Title
             Text(
-              'Profile Picture',
+              ProfileStrings.profilePicture,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -192,11 +192,9 @@ class _ProfilePictureModal extends ConsumerWidget {
             
             // Content
             Text(
-              'Choose how you\'d like to update your profile picture.',
+              ProfileStrings.chooseHowYouDLike,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -213,9 +211,9 @@ class _ProfilePictureModal extends ConsumerWidget {
                     onPressed: () => _pickImage(context, ImageSource.camera),
                     icon: Icon(
                       Icons.photo_camera,
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
-                    label: const Text('Take Photo'),
+                    label: const Text(ProfileStrings.takePhoto),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
@@ -235,9 +233,9 @@ class _ProfilePictureModal extends ConsumerWidget {
                     onPressed: () => _pickImage(context, ImageSource.gallery),
                     icon: Icon(
                       Icons.photo_library,
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
-                    label: const Text('Choose from Gallery'),
+                    label: const Text(ProfileStrings.chooseFromGallery),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
@@ -257,9 +255,9 @@ class _ProfilePictureModal extends ConsumerWidget {
                       onPressed: () => _deleteImage(context),
                       icon: Icon(
                         Icons.delete_outline,
-                        size: ResponsiveUtils.responsiveIconSize(context, 20),
+                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                       ),
-                      label: const Text('Remove Photo'),
+                      label: const Text(ProfileStrings.removePhoto),
                       style: FilledButton.styleFrom(
                         backgroundColor: colorScheme.error,
                         foregroundColor: colorScheme.onError,
@@ -283,7 +281,7 @@ class _ProfilePictureModal extends ConsumerWidget {
                         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
               ],
@@ -300,8 +298,8 @@ class _ProfilePictureModal extends ConsumerWidget {
     final picker = ImagePicker();
     final XFile? image = await picker.pickImage(
       source: source,
-      maxWidth: 800,
-      maxHeight: 800,
+      maxWidth: _maxPickedImageSize,
+      maxHeight: _maxPickedImageSize,
       imageQuality: 85,
     );
 

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../domain/entities/calibration_entity.dart';
 import 'calibration_glass_card.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../device_strings.dart';
 
 class CalibrationConnectionStatusCard extends StatelessWidget {
   final dynamic deviceState;
@@ -33,7 +31,7 @@ class CalibrationConnectionStatusCard extends StatelessWidget {
             color: isConnected
                 ? Theme.of(context).colorScheme.primary
                 : Theme.of(context).colorScheme.error,
-            size: AppIconSizes.medium,
+            size: AppIconSizes.md,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -64,15 +62,13 @@ class CalibrationConnectionStatusCard extends StatelessWidget {
                 color: Theme.of(context)
                     .colorScheme
                     .primary
-                    .withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppBorderRadius.small),
+                    .withValues(alpha: AppOpacity.x10),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Text(
-                'Ready',
+                DeviceStrings.ready,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: GridTypography.size16,
-                  height: GridTypography.height16,
                   fontWeight: FontWeight.w500,
                 ),
               ),

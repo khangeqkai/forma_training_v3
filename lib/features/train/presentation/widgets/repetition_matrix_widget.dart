@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/set_entity.dart';
 import 'set_widget.dart';
+import '../train_strings.dart';
 
 class RepetitionMatrixWidget extends StatelessWidget {
   final List<SetEntity> sets;
@@ -63,10 +64,10 @@ class RepetitionMatrixWidget extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
-          color: colorScheme.primary.withValues(alpha: 0.3),
+          color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
         ),
       ),
       child: Column(
@@ -91,14 +92,13 @@ class RepetitionMatrixWidget extends StatelessWidget {
                                   context, AppSpacing.sm),
                             ),
                             side: BorderSide(
-                              color: colorScheme.primary.withValues(alpha: 0.5),
+                              color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
                             ),
                           ),
                           child: Text(
-                            'Select All',
-                            style: TextStyle(
+                            TrainStrings.selectAll,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: colorScheme.primary,
-                              fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                             ),
                           ),
                         ),
@@ -118,16 +118,15 @@ class RepetitionMatrixWidget extends StatelessWidget {
                                   context, AppSpacing.sm),
                             ),
                             side: BorderSide(
-                              color: colorScheme.primary.withValues(alpha: 0.5),
+                              color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
                             ),
                           ),
                           child: Text(
-                            'Deselect All',
-                            style: TextStyle(
+                            TrainStrings.deselectAll,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: _hasSelection
                                   ? colorScheme.primary
-                                  : colorScheme.primary.withValues(alpha: 0.3),
-                              fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
+                                  : colorScheme.primary.withValues(alpha: AppOpacity.x30),
                             ),
                           ),
                         ),
@@ -159,13 +158,12 @@ class RepetitionMatrixWidget extends StatelessWidget {
                               children: [
                                 Icon(
                                   Icons.delete_outline,
-                                  size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                 ),
-                                const SizedBox(width: 4),
+                                AppSizedBox.widthXs,
                                 Text(
-                                  'Delete',
-                                  style: TextStyle(
-                                    fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
+                                  TrainStrings.delete,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   ),
                                 ),
                               ],
@@ -194,13 +192,12 @@ class RepetitionMatrixWidget extends StatelessWidget {
                               children: [
                                 Icon(
                                   Icons.content_copy,
-                                  size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                 ),
-                                const SizedBox(width: 4),
+                                AppSizedBox.widthXs,
                                 Text(
-                                  'Copy',
-                                  style: TextStyle(
-                                    fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
+                                  TrainStrings.copy,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   ),
                                 ),
                               ],
@@ -229,7 +226,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                     '${sets.length} sets • $_totalRepCount reps',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ],
@@ -293,15 +290,15 @@ class RepetitionMatrixWidget extends StatelessWidget {
   Widget _buildAddSetButton(BuildContext context, ColorScheme colorScheme) {
     return InkWell(
       onTap: onAddSet,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       child: Container(
         padding: EdgeInsets.all(
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         decoration: BoxDecoration(
-          color: colorScheme.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
+          color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
+          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
-            color: colorScheme.primary.withValues(alpha: 0.3),
+            color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
             style: BorderStyle.solid,
           ),
         ),
@@ -311,13 +308,13 @@ class RepetitionMatrixWidget extends StatelessWidget {
             Icon(
               Icons.add,
               color: colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 20),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
             ),
             SizedBox(
                 width:
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             Text(
-              'Add Set',
+              TrainStrings.addSet,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.w500,
@@ -332,22 +329,22 @@ class RepetitionMatrixWidget extends StatelessWidget {
   Widget _buildTemplateButton(BuildContext context, ColorScheme colorScheme) {
     return InkWell(
       onTap: onLoadTemplate,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       child: Container(
         padding: EdgeInsets.all(
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         decoration: BoxDecoration(
-          color: colorScheme.secondaryContainer.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.accent.withValues(alpha: AppOpacity.x30),
+          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
-            color: colorScheme.primary.withValues(alpha: 0.3),
+            color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
             style: BorderStyle.solid,
           ),
         ),
         child: Icon(
           Icons.list_alt_rounded,
           color: colorScheme.primary,
-          size: ResponsiveUtils.responsiveIconSize(context, 20),
+          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
         ),
       ),
     );

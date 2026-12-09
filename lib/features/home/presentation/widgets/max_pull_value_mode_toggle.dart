@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// "kg | % body wt" switch for the Max Pull chart header.
 class MaxPullValueModeToggle extends StatelessWidget {
@@ -28,8 +25,8 @@ class MaxPullValueModeToggle extends StatelessWidget {
       label: MaxPullInsightStrings.valueModeGroupLabel,
       child: Container(
         decoration: BoxDecoration(
-          border: Border.all(color: primary.withValues(alpha: 0.3)),
-          borderRadius: BorderRadius.circular(AppBorderRadius.large),
+          border: Border.all(color: primary.withValues(alpha: AppOpacity.x30)),
+          borderRadius: BorderRadius.circular(AppBorderRadius.md),
         ),
         clipBehavior: Clip.antiAlias,
         child: Row(
@@ -59,7 +56,7 @@ class MaxPullValueModeToggle extends StatelessWidget {
       child: InkWell(
         onTap: () => onChanged(value),
         child: Container(
-          color: selected ? AppColors.handActiveEnd : null,
+          color: selected ? AppColors.gold700 : null,
           padding: EdgeInsets.symmetric(
             horizontal:
                 ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),

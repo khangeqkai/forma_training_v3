@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
+import '../train_strings.dart';
 
 /// Asks whether to leave a structured workout for the review screen.
 ///
@@ -54,7 +55,7 @@ class EndStructuredWorkoutDialog extends StatelessWidget {
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
               ),
             ),
-            child: const Text('Keep going'),
+            child: const Text(TrainStrings.keepGoing),
           ),
         ),
         SizedBox(
@@ -69,7 +70,7 @@ class EndStructuredWorkoutDialog extends StatelessWidget {
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
               ),
             ),
-            child: const Text('End and review'),
+            child: const Text(TrainStrings.endAndReview),
           ),
         ),
       ],

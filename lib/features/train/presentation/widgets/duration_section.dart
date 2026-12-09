@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'numeric_input_field.dart';
 
 class DurationSection extends StatelessWidget {
@@ -28,8 +28,6 @@ class DurationSection extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -37,10 +35,10 @@ class DurationSection extends StatelessWidget {
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         Container(
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.medium),
+                  context, AppBorderRadius.sm),
             ),
           ),
           padding: EdgeInsets.all(

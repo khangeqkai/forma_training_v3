@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../controllers/onboarding_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../profile_strings.dart';
 
 /// Continue button for onboarding step one. Positioned to match the main
 /// navigation bar exactly, and enabled only once the form is valid.
@@ -17,18 +17,12 @@ class OnboardingContinueButton extends ConsumerWidget {
     final isValid = ref.watch(onboardingControllerProvider).isFormValid;
 
     // Use responsive design system
-    final isSmallScreen = ResponsiveUtils.isSmallMobile(context);
-    final centerHeight = isSmallScreen
-        ? AppSpacing.navButtonHeightSmall
-        : AppSpacing.navButtonHeightStandard;
-    final preferredWidth = isSmallScreen
-        ? AppSpacing.navCenterWidthSmall
-        : AppSpacing.navCenterWidthStandard;
+    final geometry = BottomBarGeometry.of(context);
+    final centerHeight = geometry.buttonSize;
+    final preferredWidth = geometry.centerWidth;
     final sideSpacing =
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd);
-    final buttonSpacing = isSmallScreen
-        ? AppSpacing.navigationButtonSpacing
-        : AppSpacing.buttonSpace;
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    final buttonSpacing = geometry.centerInset;
 
     // Match main navigation positioning exactly
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
@@ -56,14 +50,14 @@ class OnboardingContinueButton extends ConsumerWidget {
                 decoration: ShapeDecoration(
                   color: isValid
                       ? colorScheme.surface
-                      : colorScheme.surface.withValues(alpha: 0.3),
+                      : colorScheme.surface.withValues(alpha: AppOpacity.x30),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(35),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.full),
                   ),
                   shadows: isValid
                       ? [
                           BoxShadow(
-                            color: colorScheme.shadow.withValues(alpha: 0.1),
+                            color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                             spreadRadius: 0,
@@ -75,16 +69,16 @@ class OnboardingContinueButton extends ConsumerWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: isValid ? () => onContinue?.call() : null,
-                    borderRadius: BorderRadius.circular(35),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.full),
                     child: Center(
                       child: Text(
-                        'continue',
+                        ProfileStrings.continueButton,
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(
                                   color: isValid
                                       ? colorScheme.onSurface
                                       : colorScheme.onSurface
-                                          .withValues(alpha: 0.5),
+                                          .withValues(alpha: AppOpacity.x50),
                                   fontWeight: FontWeight.w600,
                                 ),
                       ),

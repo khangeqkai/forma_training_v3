@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/constants/training_icon_constants.dart';
+import '../train_strings.dart';
 
 class TrainingIconSelectorWidget extends StatelessWidget {
   final String selectedIconName;
@@ -23,8 +24,6 @@ class TrainingIconSelectorWidget extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-            height: GridTypography.height16,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -35,30 +34,30 @@ class TrainingIconSelectorWidget extends StatelessWidget {
           width: double.infinity,
           padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x05),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.medium),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
             ),
             border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
               width: 1,
             ),
           ),
           child: Row(
             children: [
               Container(
-                width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-                height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
                   borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                   ),
                 ),
                 child: Icon(
                   TrainingIcons.getIcon(selectedIconName),
                   color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -67,11 +66,9 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Current Selection',
+                      TrainStrings.currentSelection,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height12,
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -79,8 +76,6 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                       selectedIconName.replaceAll('_', ' ').toUpperCase(),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -96,19 +91,10 @@ class TrainingIconSelectorWidget extends StatelessWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
+            child: OutlinedButton.icon(
               onPressed: () => onIconSelected(''),
               icon: const Icon(Icons.clear),
-              label: const Text('Remove Icon'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-                foregroundColor: Theme.of(context).colorScheme.primary,
-                elevation: 0,
-                side: BorderSide(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-                  width: 1,
-                ),
-              ),
+              label: const Text(TrainStrings.removeIcon),
             ),
           ),
         ],
@@ -138,8 +124,6 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                 category.key,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -175,20 +159,20 @@ class TrainingIconSelectorWidget extends StatelessWidget {
           child: InkWell(
             onTap: () => onIconSelected(iconName),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
             ),
             child: Container(
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)
-                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
+                    ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x15)
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x05),
                 borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                 ),
                 border: Border.all(
                   color: isSelected
-                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)
-                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                      ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x40)
+                      : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
                   width: isSelected ? 2 : 1,
                 ),
               ),
@@ -196,7 +180,7 @@ class TrainingIconSelectorWidget extends StatelessWidget {
                 child: Icon(
                   TrainingIcons.getIcon(iconName),
                   color: Theme.of(context).colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
             ),
@@ -227,6 +211,9 @@ class TrainingIconSelectorWidget extends StatelessWidget {
 
 /// Modal bottom sheet version for compact selection
 class TrainingIconSelectorBottomSheet extends StatelessWidget {
+  /// Width of the drag handle at the top of the sheet.
+  static const double _handleWidth = 40;
+
   final String selectedIconName;
   final Function(String) onIconSelected;
   final String title;
@@ -261,30 +248,30 @@ class TrainingIconSelectorBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.7,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Theme.of(context).colorScheme.primaryContainer,
-            Theme.of(context).colorScheme.secondary,
+            AppColors.backgroundTop,
+            AppColors.backgroundBottom,
           ],
         ),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(AppBorderRadius.lg),
+          topRight: Radius.circular(AppBorderRadius.lg),
         ),
       ),
       child: Column(
         children: [
           // Handle
           Container(
-            margin: const EdgeInsets.only(top: 12),
-            width: 40,
-            height: 4,
+            margin: const EdgeInsets.only(top: AppSpacing.sm),
+            width: _handleWidth,
+            height: AppSpacing.xs,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
+              borderRadius: BorderRadius.circular(AppBorderRadius.xs),
             ),
           ),
           
@@ -296,10 +283,8 @@ class TrainingIconSelectorBottomSheet extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: GridTypography.size20 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height20,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

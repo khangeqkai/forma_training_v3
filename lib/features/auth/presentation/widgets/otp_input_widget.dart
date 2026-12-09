@@ -4,13 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/component_heights.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/durations.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
 import 'otp_digit_box.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../auth_strings.dart';
 
 class OtpInputWidget extends ConsumerStatefulWidget {
   const OtpInputWidget({super.key});
@@ -93,11 +91,9 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'We\'ve sent a 6 digit code to',
+          AuthStrings.codeSentTo,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                    ResponsiveUtils.responsiveFontScale(context),
               ),
         ),
         SizedBox(
@@ -109,9 +105,6 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
               authState.email ?? '',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize:
-                        Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                            ResponsiveUtils.responsiveFontScale(context),
                   ),
             ),
             // Show countdown, loading, or resend button in the same location
@@ -120,8 +113,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: 16,
-                    height: 16,
+                    width: AppSpacing.md,
+                    height: AppSpacing.md,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(
@@ -133,53 +126,42 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                       width: ResponsiveUtils.responsiveSpacing(
                           context, AppSpacing.xs)),
                   Text(
-                    'Sending...',
+                    AppStrings.sending,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
                               .primary
-                              .withValues(alpha: 0.7),
-                          fontSize: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium!
-                                  .fontSize! *
-                              ResponsiveUtils.responsiveFontScale(context),
+                              .withValues(alpha: AppOpacity.x70),
                         ),
                   ),
                 ],
               )
             else if (!ref.watch(authControllerProvider).canResendOtp)
               Text(
-                'resend code (${ref.watch(authControllerProvider).otpCountdown}s)',
+                AuthStrings.resendCodeIn(ref.watch(authControllerProvider).otpCountdown),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.7),
-                      fontSize:
-                          Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                              ResponsiveUtils.responsiveFontScale(context),
+                          .withValues(alpha: AppOpacity.x70),
                     ),
               )
             else
               GestureDetector(
                 onTap: _isResending ? null : _handleResendOtp,
                 child: Text(
-                  'Resend code',
+                  AuthStrings.resendCode,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: _isResending
                             ? Theme.of(context)
                                 .colorScheme
                                 .primary
-                                .withValues(alpha: 0.5)
+                                .withValues(alpha: AppOpacity.x50)
                             : Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
                         decoration: _isResending
                             ? TextDecoration.none
                             : TextDecoration.underline,
-                        fontSize:
-                            Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                                ResponsiveUtils.responsiveFontScale(context),
                       ),
                 ),
               ),
@@ -232,9 +214,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                   enableInteractiveSelection: false,
                   // Line height equal to the box height makes the field's
                   // tap area as tall as the boxes.
-                  style: const TextStyle(
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: Colors.transparent,
-                    fontSize: _inputFontSize,
                     height: boxHeight / _inputFontSize,
                   ),
                   decoration: const InputDecoration(
@@ -267,12 +248,10 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
 
     return Center(
       child: Text(
-        'Tap any field to enter your code',
+        AuthStrings.tapFieldToEnterCode,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-              fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! *
-                  ResponsiveUtils.responsiveFontScale(context),
+                  Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
             ),
       ),
     );
@@ -281,14 +260,10 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
   Widget _buildErrorMessage(BuildContext context, String error) {
     return Center(
       child: Text(
-        'Incorrect, please try again.',
+        AuthStrings.incorrectCode,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .secondaryContainer, // Auth error orange
+              color: AppColors.accent, // Auth error orange
               fontWeight: FontWeight.w500,
-              fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                  ResponsiveUtils.responsiveFontScale(context),
             ),
       ),
     );
@@ -299,19 +274,15 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Didn\'t receive your code?',
+          AuthStrings.didntReceiveCode,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                    ResponsiveUtils.responsiveFontScale(context),
               ),
         ),
         Text(
-          'Check your spam folder or try resending.',
+          AuthStrings.checkSpamFolder,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! *
-                    ResponsiveUtils.responsiveFontScale(context),
               ),
         ),
       ],

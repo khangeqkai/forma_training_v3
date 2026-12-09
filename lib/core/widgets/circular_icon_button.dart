@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/bottom_bar_geometry.dart';
+import '../theme/app_theme.dart';
 
 class CircularIconButton extends StatelessWidget {
   final IconData icon;
@@ -40,7 +40,7 @@ class CircularIconButton extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.1),
+            color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
             blurRadius: 8,
             offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
             spreadRadius: 0,
@@ -65,7 +65,7 @@ class CircularIconButton extends StatelessWidget {
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
               color: isSelected
-                  ? colorScheme.onSurface.withValues(alpha: 0.2)
+                  ? colorScheme.onSurface.withValues(alpha: AppOpacity.x20)
                   : Colors.transparent,
               shape: BoxShape.circle,
             ),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../controllers/best_max_pull_controller.dart';
+import '../home_strings.dart';
 
 class MaxPullUnifiedWidget extends ConsumerWidget {
   final double leftMaxPullValue;
@@ -36,10 +37,10 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF3B3E46),
-        borderRadius: BorderRadius.circular(AppBorderRadius.large),
+        color: AppColors.cardSurface,
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
           width: 1,
         ),
       ),
@@ -57,10 +58,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
               children: [
                 // "Max" label
                 Text(
-                  'Max',
-                  style: TextStyle(
-                    fontSize: GridTypography.size14,
-                    height: GridTypography.height14,
+                  HomeStrings.max,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontFamily: 'Montserrat',
                     fontWeight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.primary,
@@ -78,10 +77,10 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                         vertical: ResponsiveUtils.responsiveSpacing(context, 2),
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(8),
+                        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x30),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
                           width: 1,
                         ),
                       ),
@@ -90,15 +89,14 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                           value: selectedDeviceId,
                           isDense: true,
                           isExpanded: true,
-                          dropdownColor: const Color(0xFF3B3E46),
+                          dropdownColor: AppColors.cardSurface,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
-                                fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
                               ),
                           icon: Icon(
                             Icons.arrow_drop_down,
                             color: Theme.of(context).colorScheme.primary,
-                            size: ResponsiveUtils.responsiveIconSize(context, 20),
+                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                           ),
                           items: availableDevices.map((device) {
                             return DropdownMenuItem<String>(
@@ -107,8 +105,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    width: 8,
-                                    height: 8,
+                                    width: AppSpacing.sm,
+                                    height: AppSpacing.sm,
                                     decoration: BoxDecoration(
                                       color: device.color,
                                       shape: BoxShape.circle,
@@ -123,9 +121,6 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                                       device.displayString,
                                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                             color: Theme.of(context).colorScheme.onSurface,
-                                            fontSize:
-                                                ResponsiveUtils.responsiveFontScale(context) *
-                                                    12,
                                           ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -171,7 +166,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                         margin: EdgeInsets.symmetric(
                           vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                         ),
-                        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                        color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
                       ),
 
                       // Right hand section
@@ -198,8 +193,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
   Widget _buildLoadingState(BuildContext context) {
     return Center(
       child: SizedBox(
-        width: ResponsiveUtils.responsiveIconSize(context, 24),
-        height: ResponsiveUtils.responsiveIconSize(context, 24),
+        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(
@@ -234,10 +229,9 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
           Text(
             handLabel,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
               fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
-              fontSize: ResponsiveUtils.responsiveFontScale(context) * 10,
             ),
           ),
 
@@ -251,18 +245,16 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                 children: [
                   TextSpan(
                     text: displayValue.toStringAsFixed(1),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w400,
-                      fontSize: ResponsiveUtils.responsiveFontScale(context) * 30,
                     ),
                   ),
                   TextSpan(
                     text: ' $unit',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                       fontWeight: FontWeight.w500,
-                      fontSize: ResponsiveUtils.responsiveFontScale(context) * 14,
                     ),
                   ),
                 ],
@@ -275,9 +267,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
               Text(
                 DateFormat('MMM dd, yyyy').format(maxPullDate),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                   fontWeight: FontWeight.w400,
-                  fontSize: ResponsiveUtils.responsiveFontScale(context) * 12,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -286,18 +277,16 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
             Text(
               '--',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
                 fontWeight: FontWeight.w700,
-                fontSize: ResponsiveUtils.responsiveFontScale(context) * 20,
               ),
               textAlign: TextAlign.center,
             ),
             Text(
-              'No data',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+              HomeStrings.noData,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
                 fontWeight: FontWeight.w500,
-                fontSize: ResponsiveUtils.responsiveFontScale(context) * 10,
               ),
             ),
           ],

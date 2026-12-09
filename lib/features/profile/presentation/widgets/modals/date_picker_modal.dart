@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/widgets/glass_panel.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../profile_strings.dart';
 
 class DatePickerModal extends StatefulWidget {
   final DateTime? initialDate;
@@ -52,19 +52,17 @@ class _DatePickerModalState extends State<DatePickerModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.only(
                 top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
               ),
               child: Text(
-                'Select your birthdate',
+                ProfileStrings.selectYourBirthdate,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -87,7 +85,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -99,17 +97,15 @@ class _DatePickerModalState extends State<DatePickerModal> {
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                     ),
                   ),
                   child: Text(
-                    'continue',
+                    ProfileStrings.continueButton,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                  ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

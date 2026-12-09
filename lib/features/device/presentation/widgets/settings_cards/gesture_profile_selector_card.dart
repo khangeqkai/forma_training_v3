@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
 import 'dart:typed_data';
-import '../../../../../core/theme/spacing.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
 import '../../../constants/gesture_profiles.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
 import '../../../domain/services/ble_config_parser_service.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/widgets/glass_card.dart';
+import '../../device_strings.dart';
 
 class GestureProfileSelectorCard extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -62,24 +62,13 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
       _updateValuesFromDevice(next);
     });
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, 16),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, 16),
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            ),
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.md,
+padding: EdgeInsets.all(
+ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+),
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header with gesture toggle
@@ -99,10 +88,7 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
                   _buildDisabledMessage(context),
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 
   Widget _buildHeader(BuildContext context) {
@@ -111,17 +97,15 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
         Icon(
           Icons.gesture,
           color: Theme.of(context).colorScheme.primary,
-          size: ResponsiveUtils.responsiveIconSize(context, 24),
+          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
         ),
         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         Expanded(
           child: Text(
-            'Gesture Sensitivity',
+            DeviceStrings.gestureSensitivity,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-              fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! * 
-                       ResponsiveUtils.responsiveFontScale(context),
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -140,12 +124,10 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sensitivity Level',
+          DeviceStrings.sensitivityLevel,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: Theme.of(context).colorScheme.onSurface,
-            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                     ResponsiveUtils.responsiveFontScale(context),
           ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -166,8 +148,6 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
               child: Text(
                 profile.name,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                           ResponsiveUtils.responsiveFontScale(context),
                 ),
               ),
             );
@@ -183,7 +163,7 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
     
     return SizedBox(
       width: double.infinity,
-      height: ResponsiveUtils.responsiveSpacing(context, 48),
+      height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -192,7 +172,7 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
           ),
           boxShadow: [
             BoxShadow(
-              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x10),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -211,16 +191,14 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
                 children: [
                   Icon(
                     Icons.gesture,
-                    size: ResponsiveUtils.responsiveIconSize(context, 16),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                   Text(
-                    'Apply ${_selectedProfile.name} Profile',
+                    DeviceStrings.applyProfile(_selectedProfile.name),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                               ResponsiveUtils.responsiveFontScale(context),
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -249,16 +227,14 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
           Icon(
             Icons.info_outline,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            size: ResponsiveUtils.responsiveIconSize(context, 20),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Expanded(
             child: Text(
-              'Gesture detection is disabled. Enable it above to configure sensitivity.',
+              DeviceStrings.gestureDetectionDisabled,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                         ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
           ),
@@ -314,7 +290,7 @@ class _GestureProfileSelectorCardState extends ConsumerState<GestureProfileSelec
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          backgroundColor: AppColors.backgroundTop,
           duration: const Duration(seconds: 2),
         ),
       );

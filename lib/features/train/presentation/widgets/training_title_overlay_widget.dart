@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/typography.dart';
-import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Title shown over the chart on every training page.
 ///
@@ -32,24 +29,20 @@ class TrainingTitleOverlayWidget extends StatelessWidget {
             if (icon != null) ...[
               Icon(
                 icon,
-                color: Theme.of(context).colorScheme.onInverseSurface,
+                color: Theme.of(context).colorScheme.onSurface,
                 size: ResponsiveUtils.responsiveIconSize(
-                    context, AppIconSizes.titleOverlay),
+                    context, AppIconSizes.lg),
               ),
               SizedBox(
                   width: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.smMd)),
+                      context, AppSpacing.md)),
             ],
             Flexible(
               child: Text(
               title,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize:
-                        (ResponsiveUtils.isSmallMobile(context) ? AppFontSizes.titleOverlaySmall : AppFontSizes.titleOverlayStandard) *
-                            ResponsiveUtils.responsiveFontScale(context),
-                    height: AppLineHeights.normal,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
                   ),
               ),
             ),

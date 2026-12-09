@@ -11,7 +11,7 @@ import 'package:forma_training/features/auth/presentation/controllers/auth_contr
 import 'package:forma_training/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
 import 'package:forma_training/features/profile/presentation/widgets/onboarding_wrapper.dart';
-import 'package:forma_training/core/theme/theme_provider.dart';
+import 'package:forma_training/core/theme/app_theme.dart';
 import 'package:forma_training/features/train/domain/services/training_sound_service.dart';
 import 'package:forma_training/core/widgets/keyboard_visibility_scope.dart';
 import 'package:forma_training/core/widgets/web_phone_frame.dart';
@@ -104,6 +104,8 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
+  static final ThemeData _theme = AppTheme.build();
+
   @override
   void initState() {
     super.initState();
@@ -203,15 +205,16 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(isAuthenticatedProvider);
-    final currentDarkTheme = ref.watch(currentDarkThemeProvider);
 
     return MaterialApp(
       title: 'Forma Training',
       debugShowCheckedModeBanner: false,
-      theme: currentDarkTheme,
+      theme: _theme,
       themeMode: ThemeMode.dark,
       builder: (context, child) => WebPhoneFrame(
-        child: KeyboardVisibilityScope(child: child!),
+        child: ResponsiveTextTheme(
+          child: KeyboardVisibilityScope(child: child!),
+        ),
       ),
       home: isAuthenticated ? const OnboardingWrapper() : const AuthPage(),
     );

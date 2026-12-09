@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 /// Asks before a training profile is deleted; pops true to delete.
 class DeleteProfileDialog extends StatelessWidget {
@@ -13,7 +14,6 @@ class DeleteProfileDialog extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassDialog(
-      maxWidth: 450,
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -25,36 +25,32 @@ class DeleteProfileDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.error.withValues(alpha: 0.2),
-                    colorScheme.errorContainer.withValues(alpha: 0.2),
+                    colorScheme.error.withValues(alpha: AppOpacity.x20),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.warning_amber_rounded,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
             Text(
-              'Delete Profile',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              TrainStrings.deleteProfile,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             Text(
-              'Are you sure you want to delete "$profileName"? This action cannot be undone.',
+              TrainStrings.deleteProfileMessage(profileName),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -69,11 +65,11 @@ class DeleteProfileDialog extends StatelessWidget {
                         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                       ),
                       side: BorderSide(
-                        color: colorScheme.primary.withValues(alpha: 0.5),
+                        color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
                       ),
                     ),
                     child: Text(
-                      'Cancel',
+                      TrainStrings.cancel,
                       style: TextStyle(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w500,
@@ -93,7 +89,7 @@ class DeleteProfileDialog extends StatelessWidget {
                       ),
                     ),
                     child: const Text(
-                      'Delete',
+                      TrainStrings.delete,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                       ),

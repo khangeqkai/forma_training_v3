@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/calibration_entity.dart';
 import '../../domain/services/calibration_ui_service.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class CalibrationActionButton extends StatelessWidget {
   final CalibrationEntity calibrationState;
@@ -23,7 +23,7 @@ class CalibrationActionButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: ResponsiveUtils.responsiveSpacing(context, 48),
+      height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -32,7 +32,7 @@ class CalibrationActionButton extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x10),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -53,8 +53,8 @@ class CalibrationActionButton extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SizedBox(
-                          width: ResponsiveUtils.responsiveIconSize(context, 16),
-                          height: ResponsiveUtils.responsiveIconSize(context, 16),
+                          width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                          height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
@@ -62,13 +62,11 @@ class CalibrationActionButton extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                         Text(
                           buttonText,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                                     ResponsiveUtils.responsiveFontScale(context),
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
@@ -78,8 +76,6 @@ class CalibrationActionButton extends StatelessWidget {
                       buttonText,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                                 ResponsiveUtils.responsiveFontScale(context),
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),

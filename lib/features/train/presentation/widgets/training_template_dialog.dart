@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/training_template_entity.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 class TrainingTemplateDialog extends StatelessWidget {
   const TrainingTemplateDialog({super.key});
@@ -12,7 +13,6 @@ class TrainingTemplateDialog extends StatelessWidget {
     final templates = TrainingTemplateEntity.getAllTemplates();
 
     return GlassDialog(
-      maxWidth: 450,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -25,17 +25,15 @@ class TrainingTemplateDialog extends StatelessWidget {
                 Icon(
                   Icons.list_alt_rounded,
                   color: colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 Expanded(
                   child: Text(
-                    'Training Templates',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    TrainStrings.trainingTemplates,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -51,11 +49,9 @@ class TrainingTemplateDialog extends StatelessWidget {
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
             Text(
-              'Choose a pre-configured training program',
+              TrainStrings.chooseTemplate,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.7),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
               ),
             ),
 
@@ -104,17 +100,17 @@ class _TemplateCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
         ),
         child: Container(
           padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           decoration: BoxDecoration(
-            color: colorScheme.primary.withValues(alpha: 0.05),
+            color: colorScheme.primary.withValues(alpha: AppOpacity.x05),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
             ),
             border: Border.all(
-              color: colorScheme.primary.withValues(alpha: 0.2),
+              color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
               width: 1,
             ),
           ),
@@ -129,16 +125,14 @@ class _TemplateCard extends StatelessWidget {
                       template.name,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   Icon(
                     Icons.arrow_forward_ios,
-                    color: colorScheme.primary.withValues(alpha: 0.5),
-                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.small),
+                    color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                   ),
                 ],
               ),
@@ -164,9 +158,7 @@ class _TemplateCard extends StatelessWidget {
               Text(
                 template.tip,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
-                      ResponsiveUtils.responsiveFontScale(context),
+                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -185,9 +177,9 @@ class _TemplateCard extends StatelessWidget {
         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
       ),
       decoration: BoxDecoration(
-        color: colorScheme.primary.withValues(alpha: 0.08),
+        color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
         ),
       ),
       child: Row(
@@ -196,9 +188,7 @@ class _TemplateCard extends StatelessWidget {
           Text(
             '$label: ',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.6),
-              fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 11) *
-                  ResponsiveUtils.responsiveFontScale(context),
+              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
             ),
           ),
           Text(
@@ -206,8 +196,6 @@ class _TemplateCard extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colorScheme.primary,
               fontWeight: FontWeight.w600,
-              fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 11) *
-                  ResponsiveUtils.responsiveFontScale(context),
             ),
           ),
         ],

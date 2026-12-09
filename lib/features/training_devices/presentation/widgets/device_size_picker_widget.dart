@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:ui';
-import 'package:gradient_borders/gradient_borders.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../training_devices_strings.dart';
 
 class DeviceSizePickerWidget extends StatelessWidget {
   final double selectedSize;
   final Function(double) onSizeChanged;
+
+  // Sheet layout measurements (on the 8-point grid).
+  static const double _modalBaseHeight = 352;
+  static const double _modalMinHeight = 296;
+  static const double _barHeight = 64;
 
   const DeviceSizePickerWidget({
     super.key,
@@ -28,8 +30,6 @@ class DeviceSizePickerWidget extends StatelessWidget {
         '${selectedSize.toInt()}mm',
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.primary,
-              fontSize: GridTypography.size16,
-              height: GridTypography.height16,
             ),
       ),
     );
@@ -51,56 +51,29 @@ class DeviceSizePickerWidget extends StatelessWidget {
         final topPadding = mediaQuery.padding.top;
 
         // Calculate modal height dynamically
-        final maxModalHeight = screenHeight - topPadding - bottomPadding - 40;
-        final modalHeight = (350 + bottomPadding).clamp(300.0, maxModalHeight);
+        final maxModalHeight = screenHeight - topPadding - bottomPadding - AppSpacing.xl;
+        final modalHeight = (_modalBaseHeight + bottomPadding).clamp(_modalMinHeight, maxModalHeight);
 
         return Padding(
           padding: EdgeInsets.only(bottom: bottomPadding),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppBorderRadius.button),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-              child: Container(
-                height: modalHeight,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      colorScheme.surface.withValues(alpha: 0.5),
-                      colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(AppBorderRadius.button),
-                  border: GradientBoxBorder(
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary,
-                        colorScheme.secondaryContainer,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    width: 2,
-                  ),
-                ),
-                child: Column(
+          child: GlassPanel(
+            style: GlassPanelStyle.sheet,
+            height: modalHeight,
+            child: Column(
                   children: [
                     // Header with title
                     Container(
-                      height: ResponsiveUtils.responsiveSpacing(context, 60),
+                      height: ResponsiveUtils.responsiveSpacing(context, _barHeight),
                       padding: EdgeInsets.only(
                         top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                         left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                         right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                       ),
                       child: Text(
-                        'Select size',
+                        TrainingDevicesStrings.selectSize,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                                  ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                       ),
                     ),
@@ -110,7 +83,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
                         scrollController: FixedExtentScrollController(
                           initialItem: currentIndex,
                         ),
-                        itemExtent: 44,
+                        itemExtent: AppComponentHeights.buttonMedium,
                         onSelectedItemChanged: (index) {
                           final size = (minSize + index).toDouble();
                           onSizeChanged(size);
@@ -122,7 +95,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
                             return Center(
                               child: Text(
                                 '${size}mm',
-                                style: TextStyle(color: colorScheme.onSurface),
+                                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
                               ),
                             );
                           },
@@ -131,7 +104,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
                     ),
                     // Continue button
                     Container(
-                      height: ResponsiveUtils.responsiveSpacing(context, 60),
+                      height: ResponsiveUtils.responsiveSpacing(context, _barHeight),
                       padding: EdgeInsets.symmetric(
                         horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -143,16 +116,14 @@ class DeviceSizePickerWidget extends StatelessWidget {
                           style: TextButton.styleFrom(
                             backgroundColor: Colors.transparent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppBorderRadius.card),
+                              borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                             ),
                           ),
                           child: Text(
-                            'continue',
+                            TrainingDevicesStrings.continueLabel,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                      ResponsiveUtils.responsiveFontScale(context),
+                                  fontWeight: FontWeight.w700,
                                 ),
                           ),
                         ),
@@ -160,11 +131,9 @@ class DeviceSizePickerWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
           ),
         );
       },
     );
   }
-}
+}

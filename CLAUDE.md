@@ -136,7 +136,6 @@ Always run after modifying:
 - Riverpod providers (`@riverpod` annotations)
 - Freezed entities (`@freezed` annotations) 
 - JSON serialization (`@JsonSerializable` annotations)
-- Theme providers (when adding new theme-related providers)
 
 ```bash
 # Regenerate all generated files
@@ -146,20 +145,44 @@ Always run after modifying:
 
 ## Theme System Rules
 
-### Theme Usage Patterns
+The app has one dark theme, `AppTheme.build()` (`lib/core/theme/app_theme.dart`). Import `app_theme.dart` to get every token.
+
+### Colours
+- **Material roles mean what Material says**: `primary` white (text, icons, primary buttons), `onPrimary` black, `secondary` accent orange, `secondaryContainer` dark brown, `tertiary` gold (active state), `surface` the grey of controls on the gradient, `onSurface` white, `error`/`errorContainer`.
+- **Brand and data colours** with no Material role are in `AppColors` (`colors.dart`): background gradient (`backgroundTop`, `backgroundBottom`, `backgroundGradient`), `cardSurface`, `glassOverlay`, `accent`, gold ramp `gold300…gold700`, status `success`/`danger`/`rest`, chart hands, analytics metrics (`metricRising`, `metricSustained`, `metricNearPeak`, `metricContact`, `metricNeutral`), session ratings, gesture profiles. Device colours a user can pick: `DevicePalette`.
+- **Opacity**: `color.withValues(alpha: AppOpacity.x30)`, steps `x05`…`x90`. Never type an alpha.
+- Data and domain layers may hold `Color` values (stored device colours); UI code may not.
+
+### Typography
+Every text style is a `textTheme` role from `AppTextTheme` (`typography.dart`); each pairs a size with a line height that is a multiple of 8. At a call site change only weight or colour:
 ```dart
-// ✅ Use semantic theme colors (not hardcoded)
-color: Theme.of(context).colorScheme.primary          // Auth white text
-color: Theme.of(context).colorScheme.primaryContainer // Auth gradient start
-color: Theme.of(context).colorScheme.secondary        // Auth gradient end
-color: Theme.of(context).colorScheme.secondaryContainer // Auth error orange
-
-// ✅ Use theme typography (not GoogleFonts directly)
-style: Theme.of(context).textTheme.headlineMedium
-
-// ✅ Use responsive utilities for authentication UI
-ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
 ```
+- Never set `fontSize` or `height` on text. Screen-size scaling is applied once to the whole theme by `ResponsiveTextTheme` (in `MaterialApp.builder`), so never multiply by `responsiveFontScale`.
+- Scale: displayLarge 64/64 (big readouts), displayMedium 48/56, displaySmall 36/40, headlineLarge 32/40, headlineMedium 28/32, headlineSmall 24/32, titleLarge 20/24, titleMedium 16/24, titleSmall 14/16, bodyLarge 16/24, bodyMedium 14/16, bodySmall 12/16, labelLarge 14/16, labelMedium 12/16, labelSmall 10/16.
+- The live training readout keeps `TrainingDisplayConstants.baseFontSize`.
+
+### 8-Point Grid
+Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
+- **Spacing** (`AppSpacing`, `AppEdgeInsets`, `AppSizedBox`): xs 4, sm 8, md 16, lg 24, xl 32, xxl 48, xxxl 64; `pageContent`, `chartBaseline`.
+- **Radius** (`AppBorderRadius`, `AppBorderRadii`): none 0, xs 4, sm 8, md 16, lg 24, xl 32, full (pills/circles). Border widths: `AppBorderWidth`.
+- **Icons** (`AppIconSizes`): sm 16, md 24, lg 32, xl 48, xxl 64, xxxl 96.
+- **Components**: `AppComponentHeights` (buttons, inputs, list tiles…), `AppComponentSizes`, `BottomBarGeometry`; blur strengths `AppBlur`.
+- A one-off measurement with no token is a named `static const` on its widget (still on the grid), never a bare number in an argument.
+- Each scale has one name per size. Add a step only when no existing one fits.
+
+### Shared Surfaces
+- **Glass cards**: `GlassCard` (`lib/core/widgets/glass_card.dart`), style `frosted` (list, profile and session cards) or `tinted` (control panels). Never build a `BackdropFilter` card by hand.
+- **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon + title + message + actions. No `AlertDialog` or bare `Dialog`.
+- **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) draws every field's box at 56px; the theme's input decoration removes borders and pads text with `AppEdgeInsets.formField`, so fields only add hint/label/suffix.
+- **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme`; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`.
+- **Snackbars**: `SnackBarService`; the theme gives them the card surface.
+
+### Copy
+Shared copy is in `AppStrings` (`lib/core/constants/app_strings.dart`) and `training_strings.dart` beside it. Feature copy is in `lib/features/<feature>/presentation/<feature>_strings.dart`. No `Text('Words')` literals.
+
+### Guard
+`test/design_system/design_token_guard_test.dart` fails when UI code leaves the system: typed layout numbers, typed radii, `fontSize`, typed alphas, hard-coded colours, hand-built `BackdropFilter`/`Dialog`/`AlertDialog` outside `lib/core/widgets/`, `ElevatedButton`, `Text('literal')`, files over 600 lines. The rules and their fixes are listed at the top of the test. The live training readout (font size measured at runtime) and the max pull hand-selection blur are the only grandfathered findings. Any grandfathered findings are counted per file in `design_token_baseline.json`; after removing some, regenerate the baseline (command at the top of the test).
 
 ### Drag and Drop
 
@@ -176,42 +199,14 @@ ReorderableListWrapper<MyEntity>(
 )
 ```
 
-### 8-Point Grid System
-**CRITICAL**: All design constants must be divisible by 8 for consistent spacing and alignment.
-
-**Spacing Constants** (`AppSpacing`): 4, 8, 16, 24, 32, 48, 64, etc.
-**Icon Sizes** (`AppIconSizes`): 16, 24, 32, 48, 64, 96, etc.
-**Component Heights** (`AppComponentHeights`): 40, 48, 56, 64, 72, 96, 104, etc.
-**Border Radius** (`AppBorderRadius`): 8, 16, 24, 32, etc.
-
-**Typography Grid Alignment**: set every font size with its grid line height from `GridTypography` (`lib/core/theme/typography.dart`), so each line is a multiple of 8px:
-```dart
-style: textTheme.bodySmall?.copyWith(
-  fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-  height: GridTypography.height12, // 12px text on a 16px line
-)
-```
-A big numeric readout that needs a tight line keeps its own `height:`. A new size gets a new pair in `GridTypography`.
-
-**Grid Benefits**: Consistent visual rhythm, predictable responsive scaling, clean component alignment
-
-**Guard**: `test/design_system/design_token_guard_test.dart` fails on new off-grid layout numbers or raw `fontSize` literals. Existing off-grid numbers are grandfathered per file in `design_token_baseline.json`; after removing some, regenerate the baseline (command at the top of the test).
-
-### Shared Surfaces
-
-- **Dialogs and picker sheets**: build on `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon + title + message + actions.
-- **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) gives every field the same box and 56px height; text inputs pad with `AppEdgeInsets.formField`.
-
 ## Mobile Responsiveness Rules
 
-**Required Usage**:
 ```dart
-// ✅ Always use responsive utilities
-ResponsiveUtils.responsiveSpacing(context, baseValue)    // All spacing
-ResponsiveUtils.responsiveFontScale(context)             // All fonts  
-ResponsiveUtils.responsiveIconSize(context, baseSize)    // All icons
+ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)   // Spacing that adapts to screen width
+ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md) // Icons that adapt to screen width
 MobileAlignmentUtils.chartBottomPaddingForBaseline(context) // Chart zero line level with bottom bar buttons
 ```
+Text scales by itself (see Typography).
 
 ## Development Guidelines
 
@@ -258,11 +253,10 @@ MobileAlignmentUtils.chartBottomPaddingForBaseline(context) // Chart zero line l
 - **ALWAYS use `copyWith()`** for state mutations on Freezed entities
 
 ### Theme System Compliance
-- **NO hardcoded colors** - use `Theme.of(context).colorScheme.*` semantic colors
-- **NO hardcoded fonts** - use `Theme.of(context).textTheme.*` or Montserrat via theme
-- **NO direct GoogleFonts calls** - rely on theme typography system
-- **USE ResponsiveUtils** for adaptive sizing instead of hardcoded dimensions
-- **AUTHENTICATION FLOW** automatically uses auth themes, main app uses user themes
+- **NO hardcoded colors** - use `colorScheme` roles or `AppColors` (see Theme System Rules)
+- **NO hardcoded fonts or sizes** - use `Theme.of(context).textTheme.*` roles
+- **NO direct GoogleFonts calls** - Montserrat comes from the theme
+- **NO typed layout numbers** - use the grid tokens
 
 ### Architectural Audit Strategy
 - **Systematic scanning**: Find ONE violation at a time before moving to next
@@ -281,6 +275,7 @@ MobileAlignmentUtils.chartBottomPaddingForBaseline(context) // Chart zero line l
 - `MainNavigationPage` provides global gradient background
 - Custom page backgrounds cause colored areas behind bottom navigation bar
 - Always follow home page pattern: `Scaffold(backgroundColor: Colors.transparent, body: SafeArea(...))`
+- Pages pushed on top of `MainNavigationPage` (training setup, save pages, device list, analytics detail pages) have nothing behind them, so they paint `AppColors.backgroundGradient` themselves.
 
 ### Unified Bottom Bar System
 **CRITICAL**: All bottom buttons use `UnifiedBottomBar` for consistent positioning.
@@ -354,7 +349,7 @@ Cards that compare sessions (session overview, Home, Analytics trends) share the
 - **Maths**: `SessionPerformanceCalculator` turns a session and its reps into per-hand and per-set results. `RepHandResolver` maps a recorded rep to its planned rep and hand (`rep_index` is 1-based and counts rests) and throws on a mismatch.
 - **Same workout**: match on `TrainingProfileSnapshot.profileId` plus the saved device, never on the workout name.
 - **Look**: `lib/core/widgets/insight_widgets.dart` (`InsightCard`, `InsightHandBoxes` where the left box is the left hand, `InsightSparkline`, `InsightMiniBars`, `InsightText`).
-- **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `strings.dart`.
+- **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `lib/core/constants/training_strings.dart`.
 
 ## System UI Configuration
 

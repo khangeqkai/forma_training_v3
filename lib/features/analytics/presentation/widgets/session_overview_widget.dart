@@ -1,8 +1,7 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/session_overview_entity.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Session Overview Widget showing left vs right hand comparison
 class SessionOverviewWidget extends StatelessWidget {
@@ -26,12 +25,10 @@ class SessionOverviewWidget extends StatelessWidget {
         children: [
           // Header
           Text(
-            'Session Performance Summary',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            AnalyticsStrings.sessionPerformanceSummary,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
-                  fontSize: GridTypography.size20 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height20,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -39,11 +36,9 @@ class SessionOverviewWidget extends StatelessWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
           Text(
-            'Total Pulls: ${overview.totalPulls}',
+            AnalyticsStrings.totalPulls(overview.totalPulls),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height14,
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                 ),
             textAlign: TextAlign.center,
           ),
@@ -60,7 +55,7 @@ class SessionOverviewWidget extends StatelessWidget {
                   context,
                   'LEFT HAND',
                   overview.leftHand,
-                  Colors.blue,
+                  AppColors.metricNearPeak,
                 ),
               ),
 
@@ -72,7 +67,7 @@ class SessionOverviewWidget extends StatelessWidget {
                   context,
                   'RIGHT HAND',
                   overview.rightHand,
-                  Colors.red,
+                  Theme.of(context).colorScheme.error,
                 ),
               ),
             ],
@@ -97,10 +92,10 @@ class SessionOverviewWidget extends StatelessWidget {
       return Container(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
+          color: accentColor.withValues(alpha: AppOpacity.x05),
+          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
-            color: accentColor.withValues(alpha: 0.3),
+            color: accentColor.withValues(alpha: AppOpacity.x30),
             width: 2,
           ),
         ),
@@ -108,18 +103,16 @@ class SessionOverviewWidget extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: accentColor,
                     fontWeight: FontWeight.w700,
-                    fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height14,
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             Text(
-              'No pulls',
+              AnalyticsStrings.noPulls,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                   ),
             ),
           ],
@@ -130,10 +123,10 @@ class SessionOverviewWidget extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        color: accentColor.withValues(alpha: AppOpacity.x05),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
-          color: accentColor.withValues(alpha: 0.3),
+          color: accentColor.withValues(alpha: AppOpacity.x30),
           width: 2,
         ),
       ),
@@ -143,40 +136,34 @@ class SessionOverviewWidget extends StatelessWidget {
           // Title
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: accentColor,
                   fontWeight: FontWeight.w700,
-                  fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height14,
                 ),
             textAlign: TextAlign.center,
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
 
           Text(
-            'Total Pulls: ${metrics.totalPulls}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                  fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height11,
+            AnalyticsStrings.totalPulls(metrics.totalPulls),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                 ),
             textAlign: TextAlign.center,
           ),
 
           Divider(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            color: accentColor.withValues(alpha: 0.3),
+            color: accentColor.withValues(alpha: AppOpacity.x30),
           ),
 
           // Best Metrics
           Text(
-            '🏆 Best Metrics',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            AnalyticsStrings.bestMetrics,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: accentColor,
                   fontWeight: FontWeight.w600,
-                  fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height12,
                 ),
           ),
 
@@ -267,32 +254,26 @@ class SessionOverviewWidget extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height10,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: accentColor,
                   fontWeight: FontWeight.w700,
-                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height16,
                 ),
           ),
           GestureDetector(
             onTap: onTap,
             child: Text(
               pullLabel,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: accentColor.withValues(alpha: onTap != null ? 0.8 : 0.5),
-                    fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height10,
                     decoration: onTap != null ? TextDecoration.underline : null,
-                    decorationColor: accentColor.withValues(alpha: 0.8),
+                    decorationColor: accentColor.withValues(alpha: AppOpacity.x80),
                   ),
             ),
           ),
@@ -305,22 +286,20 @@ class SessionOverviewWidget extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x05),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
           width: 1,
         ),
       ),
       child: Column(
         children: [
           Text(
-            '📊 Session Averages',
+            AnalyticsStrings.sessionAverages,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
-                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height16,
                 ),
           ),
 
@@ -334,21 +313,17 @@ class SessionOverviewWidget extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      'Left',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.blue,
-                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height11,
+                      AnalyticsStrings.left,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: AppColors.metricNearPeak,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     Text(
                       '${overview.leftHand.averageForce.toStringAsFixed(1)} kg',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.blue,
+                            color: AppColors.metricNearPeak,
                             fontWeight: FontWeight.w700,
-                            fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height18,
                           ),
                     ),
                   ],
@@ -359,21 +334,17 @@ class SessionOverviewWidget extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      'Right',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.red,
-                            fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height11,
+                      AnalyticsStrings.right,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.error,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     Text(
                       '${overview.rightHand.averageForce.toStringAsFixed(1)} kg',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.red,
+                            color: Theme.of(context).colorScheme.error,
                             fontWeight: FontWeight.w700,
-                            fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height18,
                           ),
                     ),
                   ],

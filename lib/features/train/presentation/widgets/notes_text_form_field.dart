@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class NotesTextFormField extends StatelessWidget {
   final String hint;
@@ -34,15 +33,11 @@ class NotesTextFormField extends StatelessWidget {
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: colorScheme.primary,
-                  fontSize: GridTypography.size16,
-                  height: GridTypography.height16,
                 ),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: GridTypography.size16,
-                    height: GridTypography.height16,
+                    color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
               border: InputBorder.none,
               contentPadding: AppEdgeInsets.formField,
@@ -57,9 +52,7 @@ class NotesTextFormField extends StatelessWidget {
             child: Text(
               '${controller.text.length}/$maxLength',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.primary.withValues(alpha: 0.4),
-                    fontSize: GridTypography.size12,
-                    height: GridTypography.height12,
+                    color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
                   ),
             ),
           ),

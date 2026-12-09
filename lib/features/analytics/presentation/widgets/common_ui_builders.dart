@@ -1,6 +1,6 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 
 class CommonUIBuilders {
   static Widget buildEmptyState(BuildContext context) {
@@ -10,32 +10,32 @@ class CommonUIBuilders {
         children: [
           Icon(
             Icons.timeline,
-            size: ResponsiveUtils.responsiveIconSize(context, 64),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
             color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
           ),
           SizedBox(
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           Text(
-            'No Temporal Data Available',
+            AnalyticsStrings.noTemporalDataAvailable2,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.7),
+                      .withValues(alpha: AppOpacity.x70),
                 ),
           ),
           SizedBox(
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Text(
-            'Complete a training session with high-frequency\ndata collection to view detailed force curves',
+            AnalyticsStrings.completeATrainingSessionWithHigh,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.5),
+                      .withValues(alpha: AppOpacity.x50),
                 ),
             textAlign: TextAlign.center,
           ),
@@ -51,14 +51,14 @@ class CommonUIBuilders {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, 64),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
             color: Theme.of(context).colorScheme.error,
           ),
           SizedBox(
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           Text(
-            'Error Loading Data',
+            AnalyticsStrings.errorLoadingData,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.error,
                 ),
@@ -72,7 +72,7 @@ class CommonUIBuilders {
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.7),
+                      .withValues(alpha: AppOpacity.x70),
                 ),
             textAlign: TextAlign.center,
           ),

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../controllers/training_mode_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class TrainingControlWidget extends ConsumerWidget {
   final TrainingModeState trainingState;
@@ -19,36 +18,29 @@ class TrainingControlWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.play_circle,
-                      color: Theme.of(context).colorScheme.secondary,
+                      color: AppColors.backgroundBottom,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
-                      'Training Control',
+                      DeviceStrings.trainingControl,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
 
                 // Control Buttons
                 Row(
@@ -56,7 +48,7 @@ class TrainingControlWidget extends ConsumerWidget {
                     // Start Training Button
                     Expanded(
                       child: SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(context, 48),
+                        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
                         child: Container(
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.surface,
@@ -65,7 +57,7 @@ class TrainingControlWidget extends ConsumerWidget {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+                                color: Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x10),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -90,8 +82,8 @@ class TrainingControlWidget extends ConsumerWidget {
                                   children: [
                                     trainingState.isStarting
                                         ? SizedBox(
-                                            width: ResponsiveUtils.responsiveIconSize(context, 16),
-                                            height: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                                            height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
                                               valueColor: AlwaysStoppedAnimation<Color>(
@@ -101,16 +93,14 @@ class TrainingControlWidget extends ConsumerWidget {
                                           )
                                         : Icon(
                                             Icons.play_arrow,
-                                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                             color: Theme.of(context).colorScheme.onSurface,
                                           ),
-                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                                     Text(
                                       trainingState.isStarting ? 'Starting...' : 'Start Training',
                                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                         fontWeight: FontWeight.w600,
-                                        fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                                                 ResponsiveUtils.responsiveFontScale(context),
                                         color: Theme.of(context).colorScheme.onSurface,
                                       ),
                                     ),
@@ -123,12 +113,12 @@ class TrainingControlWidget extends ConsumerWidget {
                       ),
                     ),
                     
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
+                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                     
                     // Stop Training Button
                     Expanded(
                       child: SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(context, 48),
+                        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
                         child: Container(
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.surface,
@@ -137,7 +127,7 @@ class TrainingControlWidget extends ConsumerWidget {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
+                                color: Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x10),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -161,8 +151,8 @@ class TrainingControlWidget extends ConsumerWidget {
                                   children: [
                                     trainingState.isStopping
                                         ? SizedBox(
-                                            width: ResponsiveUtils.responsiveIconSize(context, 16),
-                                            height: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                                            height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
                                               valueColor: AlwaysStoppedAnimation<Color>(
@@ -172,16 +162,14 @@ class TrainingControlWidget extends ConsumerWidget {
                                           )
                                         : Icon(
                                             Icons.stop,
-                                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                                             color: Theme.of(context).colorScheme.onSurface,
                                           ),
-                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 8)),
+                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                                     Text(
                                       trainingState.isStopping ? 'Stopping...' : 'Stop Training',
                                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                         fontWeight: FontWeight.w600,
-                                        fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                                                 ResponsiveUtils.responsiveFontScale(context),
                                         color: Theme.of(context).colorScheme.onSurface,
                                       ),
                                     ),
@@ -197,17 +185,15 @@ class TrainingControlWidget extends ConsumerWidget {
                 ),
 
                 // Training Status
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: trainingState.isTrainingActive
-                        ? Theme.of(context)
-                            .colorScheme
-                            .primaryContainer
-                            .withValues(alpha: 0.3)
+                        ? AppColors.backgroundTop
+                            .withValues(alpha: AppOpacity.x30)
                         : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   ),
                   child: Row(
                     children: [
@@ -219,7 +205,7 @@ class TrainingControlWidget extends ConsumerWidget {
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         trainingState.isTrainingActive
                             ? 'Training Active'
@@ -239,21 +225,21 @@ class TrainingControlWidget extends ConsumerWidget {
 
                 // Error Display
                 if (trainingState.errorMessage != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.sm),
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.error_outline,
-                          size: 16,
+                          size: AppIconSizes.sm,
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             trainingState.errorMessage!,
@@ -271,7 +257,7 @@ class TrainingControlWidget extends ConsumerWidget {
                               .clearError(),
                           icon: Icon(
                             Icons.close,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color:
                                 Theme.of(context).colorScheme.onErrorContainer,
                           ),
@@ -282,9 +268,6 @@ class TrainingControlWidget extends ConsumerWidget {
                 ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 }

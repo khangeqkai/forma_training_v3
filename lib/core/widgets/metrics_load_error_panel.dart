@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/theme_provider.dart';
+import '../constants/app_strings.dart';
+import '../theme/app_theme.dart';
 
 /// Blocking panel shown on the session-save screens when the user's climbing
 /// metrics (bodyweight) genuinely failed to load. We never render the save form
@@ -12,7 +13,7 @@ class MetricsLoadErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onBackground = Theme.of(context).colorScheme.onInverseSurface;
+    final onBackground = Theme.of(context).colorScheme.onSurface;
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal:
@@ -25,28 +26,27 @@ class MetricsLoadErrorPanel extends StatelessWidget {
             Icons.error_outline,
             color: onBackground,
             size: ResponsiveUtils.responsiveIconSize(
-                context, AppIconSizes.massive),
+                context, AppIconSizes.xxxl),
           ),
           SizedBox(
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           Text(
-            "Couldn't load your bodyweight",
+            AppStrings.bodyweightLoadFailedTitle,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: onBackground,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
           SizedBox(
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Text(
-            'Your profile is needed to record this session accurately. '
-            'Check your connection and try again.',
+            AppStrings.bodyweightLoadFailedMessage,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: onBackground.withValues(alpha: 0.7),
+                  color: onBackground.withValues(alpha: AppOpacity.x70),
                 ),
           ),
           SizedBox(
@@ -55,7 +55,7 @@ class MetricsLoadErrorPanel extends StatelessWidget {
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: const Text(AppStrings.retry),
           ),
         ],
       ),

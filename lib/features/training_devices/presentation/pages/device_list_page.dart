@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/training_device_controller.dart';
+import '../training_devices_strings.dart';
 import '../widgets/device_list_item_widget.dart';
 import '../widgets/create_device_dialog.dart';
 import '../../domain/entities/training_device_entity.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class DeviceListPage extends ConsumerStatefulWidget {
   const DeviceListPage({super.key});
@@ -41,15 +42,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer,
-              Theme.of(context).colorScheme.secondary,
-            ],
-          ),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
         child: Stack(
           children: [
@@ -71,17 +65,14 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                           // Title - give it more space
                           Expanded(
                             child: Text(
-                              'Device Tags',
+                              TrainingDevicesStrings.deviceTagsTitle,
                               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
-                                fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                                    ResponsiveUtils.responsiveFontScale(context),
-                                height: 1.0,
                               ),
                             ),
                           ),
 
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                           // Pair Device button
                           const PairDeviceButton(),
                         ],
@@ -123,7 +114,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
         physics: AlwaysScrollableScrollPhysics(),
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(64.0),
+            padding: EdgeInsets.all(AppSpacing.xxxl),
             child: CircularProgressIndicator(),
           ),
         ),
@@ -141,8 +132,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.only(
-        left: ResponsiveUtils.responsiveSpacing(context, 16),
-        right: ResponsiveUtils.responsiveSpacing(context, 16),
+        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
         top: 0,
         bottom: 0, // Navigation spacing handled by main navigation
       ),
@@ -151,7 +142,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
         children: [
           if (deviceState.customDevicesError != null)
             _buildErrorBanner(
-                "Couldn't load your custom devices: ${deviceState.customDevicesError}"),
+                TrainingDevicesStrings.customDevicesLoadFailed(
+                    deviceState.customDevicesError!)),
           ...(_getSortedDevices(deviceState.devices)).asMap().entries.map((entry) {
             final index = entry.key;
             final device = entry.value;
@@ -166,7 +158,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             );
           }),
           // Add bottom spacing for floating button
-          SizedBox(height: (MediaQuery.of(context).size.width < 360 ? AppSpacing.navButtonHeightSmall : AppSpacing.navButtonHeightStandard) + 
+          SizedBox(height: BottomBarGeometry.of(context).buttonSize + 
                            MediaQuery.of(context).viewPadding.bottom),
         ],
       ),
@@ -182,8 +174,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
           color: Theme.of(context).colorScheme.error,
           width: 1,
@@ -194,7 +186,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
           Icon(
             Icons.error_outline,
             color: Theme.of(context).colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, 20),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Expanded(
@@ -212,7 +204,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             icon: Icon(
               Icons.close,
               color: Theme.of(context).colorScheme.error,
-              size: ResponsiveUtils.responsiveIconSize(context, 18),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
             ),
           ),
         ],
@@ -236,19 +228,19 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
           children: [
             Icon(
               Icons.devices_outlined,
-              size: ResponsiveUtils.responsiveIconSize(context, 64),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
             Text(
-              'No devices yet',
+              TrainingDevicesStrings.noDevicesYet,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             Text(
-              'Add your first training device to get started',
+              TrainingDevicesStrings.addFirstDevice,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -274,12 +266,12 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                 SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Icon(
                   Icons.error_outline,
-                  size: ResponsiveUtils.responsiveIconSize(context, 64),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
                   color: Theme.of(context).colorScheme.error,
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
                 Text(
-                  'Error loading devices',
+                  TrainingDevicesStrings.errorLoadingDevices,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -293,9 +285,9 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-                ElevatedButton(
+                FilledButton(
                   onPressed: _loadDevices,
-                  child: const Text('Retry'),
+                  child: const Text(AppStrings.retry),
                 ),
               ],
             ),
@@ -318,17 +310,17 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                 SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Icon(
                   Icons.login_outlined,
-                  size: ResponsiveUtils.responsiveIconSize(context, 64),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
                 Text(
-                  'Sign In Required',
+                  TrainingDevicesStrings.signInRequired,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 Text(
-                  'Please sign in to manage your devices',
+                  TrainingDevicesStrings.signInToManageDevices,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

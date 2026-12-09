@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../providers/training_insight_providers.dart';
 

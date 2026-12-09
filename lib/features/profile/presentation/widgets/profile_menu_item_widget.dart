@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class ProfileMenuItemWidget extends StatelessWidget {
   final IconData icon;
@@ -29,7 +29,7 @@ class ProfileMenuItemWidget extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         child: Padding(
           padding: AppEdgeInsets.md,
           child: Row(
@@ -38,13 +38,13 @@ class ProfileMenuItemWidget extends StatelessWidget {
                 padding: AppEdgeInsets.sm,
                 decoration: BoxDecoration(
                   color: (iconColor ?? theme.colorScheme.primary)
-                      .withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                      .withValues(alpha: AppOpacity.x10),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                 ),
                 child: Icon(
                   icon,
                   color: iconColor ?? theme.colorScheme.primary,
-                  size: 20,
+                  size: AppIconSizes.md,
                 ),
               ),
               AppSizedBox.widthMd,
@@ -65,7 +65,7 @@ class ProfileMenuItemWidget extends StatelessWidget {
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.6),
+                              .withValues(alpha: AppOpacity.x60),
                         ),
                       ),
                     ],
@@ -77,8 +77,8 @@ class ProfileMenuItemWidget extends StatelessWidget {
               else if (showTrailingIcon)
                 Icon(
                   Icons.chevron_right,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                  size: 20,
+                  color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
+                  size: AppIconSizes.md,
                 ),
             ],
           ),

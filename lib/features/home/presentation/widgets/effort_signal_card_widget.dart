@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/component_heights.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../train/presentation/pages/training_configuration_page.dart';
 import '../../../train/presentation/providers/training_profile_providers.dart';
 import '../../domain/entities/effort_signal_entity.dart';
 import '../providers/training_insight_providers.dart';
 import 'unreadable_sessions_note.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Home card: when a workout's last runs all felt easy and went well (or
 /// felt hard and fell short), suggests the user looks at its load.
@@ -56,7 +54,7 @@ class _SignalContent extends ConsumerWidget {
     final easy = signal.kind == EffortSignalKind.readyForMore;
     final dateFormat = DateFormat('d MMM');
     final divider =
-        Theme.of(context).colorScheme.primary.withValues(alpha: 0.12);
+        Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

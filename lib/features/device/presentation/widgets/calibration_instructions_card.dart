@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../core/ble_constants.dart';
 import '../../domain/entities/calibration_entity.dart';
 import 'calibration_glass_card.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../device_strings.dart';
 
 class CalibrationInstructionsCard extends StatelessWidget {
   final CalibrationEntity calibrationState;
@@ -26,14 +27,14 @@ class CalibrationInstructionsCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                'Calibration Instructions',
+                DeviceStrings.calibrationInstructions,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                     ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.smMd),
+          const SizedBox(height: AppSpacing.md),
           Text(
             calibrationState.currentInstruction,
             style: Theme.of(context).textTheme.bodyMedium,
@@ -41,13 +42,13 @@ class CalibrationInstructionsCard extends StatelessWidget {
           if (calibrationState.phase == CalibrationPhase.none) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              '• Calibration requires a precisely known weight (${BleConstants.calibrationRecommendedMin}-${BleConstants.calibrationRecommendedMax}kg recommended)',
+              DeviceStrings.calibrationRequiresKnownWeight(BleConstants.calibrationRecommendedMin, BleConstants.calibrationRecommendedMax),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
             Text(
-              '• Process takes approximately 25-30 seconds total',
+              DeviceStrings.calibrationProcessDuration,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

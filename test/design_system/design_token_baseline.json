@@ -1,80 +1,17 @@
 {
-  "lib/features/analytics/presentation/widgets/contact_strength_section_widget.dart": {
-    "offGrid": 1
+  "lib/features/train/domain/services/training_display_calculation_service.dart": {
+    "fontSize": 2
   },
-  "lib/features/analytics/presentation/widgets/filter_button_widget.dart": {
-    "offGrid": 2
+  "lib/features/train/presentation/utils/training_display_widget_utils.dart": {
+    "fontSize": 1
   },
-  "lib/features/analytics/presentation/widgets/pull_metrics_card_widget.dart": {
-    "offGrid": 1
+  "lib/features/train/presentation/widgets/hand_selection_widget.dart": {
+    "surface": 1
   },
-  "lib/features/analytics/presentation/widgets/pull_overview_card_widget.dart": {
-    "offGrid": 1
+  "lib/features/train/presentation/widgets/structured_training_display_widget.dart": {
+    "fontSize": 4
   },
-  "lib/features/analytics/presentation/widgets/sessions_list_widget.dart": {
-    "offGrid": 2
-  },
-  "lib/features/analytics/presentation/widgets/session_card_widget.dart": {
-    "offGrid": 2
-  },
-  "lib/features/analytics/presentation/widgets/session_selector_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/analytics/presentation/widgets/single_pull_chart_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/analytics/presentation/widgets/statistics_content_widget.dart": {
-    "offGrid": 6
-  },
-  "lib/features/analytics/presentation/widgets/unified_session_analytics_card_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/auth/presentation/widgets/landing_carousel_widget.dart": {
-    "offGrid": 9
-  },
-  "lib/features/auth/presentation/widgets/landing_signin_widget.dart": {
-    "offGrid": 13
-  },
-  "lib/features/device/presentation/widgets/gesture_visualization_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/device/presentation/widgets/settings_cards/hall_sensor_settings_section.dart": {
-    "offGrid": 1
-  },
-  "lib/features/device/presentation/widgets/training_data_display_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/device/presentation/widgets/training_statistics_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/device/presentation/widgets/training_status_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/device/presentation/widgets/voltage_monitoring_widget.dart": {
-    "offGrid": 9
-  },
-  "lib/features/profile/presentation/widgets/climbing_grade_selector_widget.dart": {
-    "offGrid": 4
-  },
-  "lib/features/profile/presentation/widgets/onboarding_continue_button.dart": {
-    "offGrid": 2
-  },
-  "lib/features/profile/presentation/widgets/onboarding_step_one_widget.dart": {
-    "offGrid": 1
-  },
-  "lib/features/train/presentation/widgets/device_form_field.dart": {
-    "offGrid": 2
-  },
-  "lib/features/train/presentation/widgets/device_selector_widget.dart": {
-    "offGrid": 4
-  },
-  "lib/features/train/presentation/widgets/modals/device_picker_modal.dart": {
-    "offGrid": 2
-  },
-  "lib/features/train/presentation/widgets/training_profile_card.dart": {
-    "offGrid": 1
-  },
-  "lib/features/training_devices/presentation/widgets/create_device_dialog.dart": {
-    "offGrid": 1
+  "lib/features/train/presentation/widgets/training_display_widget.dart": {
+    "fontSize": 6
   }
 }

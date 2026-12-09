@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/spacing.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class SettingsSectionWidget extends StatelessWidget {
   final String title;
@@ -22,13 +23,12 @@ class SettingsSectionWidget extends StatelessWidget {
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
         ),
         AppSizedBox.heightSm,
-        Card(
-          margin: EdgeInsets.zero,
+        GlassCard(
           child: Column(
             children: children,
           ),

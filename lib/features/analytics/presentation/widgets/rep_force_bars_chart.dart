@@ -1,10 +1,8 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/session_performance_entity.dart';
 
@@ -43,7 +41,7 @@ class RepForceBarsChart extends StatelessWidget {
             borderData: FlBorderData(
               show: true,
               border: Border(
-                bottom: BorderSide(color: primary.withValues(alpha: 0.3)),
+                bottom: BorderSide(color: primary.withValues(alpha: AppOpacity.x30)),
               ),
             ),
             barTouchData: BarTouchData(enabled: false),
@@ -88,7 +86,7 @@ class RepForceBarsChart extends StatelessWidget {
         toY: value,
         width: width,
         color: Colors.transparent,
-        borderSide: const BorderSide(color: AppColors.enduranceWarning),
+        borderSide: const BorderSide(color: AppColors.danger),
         borderRadius: BorderRadius.circular(AppSpacing.xs),
       );
     }

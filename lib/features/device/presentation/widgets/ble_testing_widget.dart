@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
 import 'ble_testing_header_widget.dart';
 import 'ble_service_section_widget.dart';
 import 'ble_configuration_controls_widget.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class BleTestingWidget extends ConsumerWidget {
   const BleTestingWidget({super.key});
@@ -63,7 +63,7 @@ class BleTestingWidget extends ConsumerWidget {
               hasTestingDevice: hasTestingDevice,
               connectedDevices: connectedDevices,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Show static characteristics only when no discovery has happened
             if (testingState.discoveredCharacteristics.isEmpty &&
@@ -93,7 +93,7 @@ class BleTestingWidget extends ConsumerWidget {
                 ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
 
               // Custom Management Service Section
               BleServiceSectionWidget(
@@ -121,7 +121,7 @@ class BleTestingWidget extends ConsumerWidget {
               ),
             ],
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Configuration Controls Section
             BleConfigurationControlsWidget(

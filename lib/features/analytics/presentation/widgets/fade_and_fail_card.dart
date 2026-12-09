@@ -1,11 +1,8 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/session_performance_entity.dart';
 import '../../domain/services/fade_analysis_service.dart';
@@ -165,9 +162,9 @@ class _Advice extends StatelessWidget {
       padding: EdgeInsets.all(
           ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppBorderRadius.large),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border:
-            Border.all(color: AppColors.insightAccent.withValues(alpha: 0.5)),
+            Border.all(color: AppColors.gold300.withValues(alpha: AppOpacity.x50)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

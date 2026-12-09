@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/opacity.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 /// Which rep and set one hand box shows.
 class HandBoxProgress {
@@ -42,8 +42,8 @@ class StructuredTrainingHandBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = progress;
     final scheme = Theme.of(context).colorScheme;
-    final onBox = scheme.onInverseSurface;
-    final radius = BorderRadius.circular(AppBorderRadius.card);
+    final onBox = scheme.onSurface;
+    final radius = BorderRadius.circular(AppBorderRadius.lg);
     final contentOpacity = isActive ? 1.0 : AppOpacity.handInactiveContent;
 
     return Semantics(
@@ -65,7 +65,7 @@ class StructuredTrainingHandBox extends StatelessWidget {
                   // 160 degrees: mostly downward, leaning slightly left.
                   begin: Alignment(-0.34, -0.94),
                   end: Alignment(0.34, 0.94),
-                  colors: [AppColors.handActiveStart, AppColors.handActiveEnd],
+                  colors: [AppColors.gold600, AppColors.gold700],
                 )
               : null,
           color: isActive
@@ -81,7 +81,7 @@ class StructuredTrainingHandBox extends StatelessWidget {
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: AppColors.handActiveEnd
+                    color: AppColors.gold700
                         .withValues(alpha: AppOpacity.handShadow),
                     blurRadius: AppSpacing.lg,
                     offset: const Offset(0, AppSpacing.sm),
@@ -125,7 +125,6 @@ class _RepReadout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final scale = ResponsiveUtils.responsiveFontScale(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -134,19 +133,15 @@ class _RepReadout extends StatelessWidget {
           '${progress.rep}',
           style: textTheme.displayLarge?.copyWith(
             color: color,
-            fontSize: GridTypography.size64 * scale,
-            height: GridTypography.height64,
             fontWeight: FontWeight.w700,
             letterSpacing: -2,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         Text(
-          'of ${progress.totalReps}',
+          TrainStrings.ofTotal(progress.totalReps),
           style: textTheme.titleMedium?.copyWith(
             color: color,
-            fontSize: GridTypography.size18 * scale,
-            height: GridTypography.height18,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -173,12 +168,9 @@ class _SetIndicator extends StatelessWidget {
         child: Opacity(
           opacity: isActive ? 1.0 : AppOpacity.handInactiveContent,
           child: Text(
-            'Set ${progress.set}/${progress.totalSets}',
+            TrainStrings.setProgress(progress.set, progress.totalSets),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: color,
-                  fontSize: GridTypography.size12 *
-                      ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height12,
                   fontWeight: FontWeight.w600,
                 ),
           ),

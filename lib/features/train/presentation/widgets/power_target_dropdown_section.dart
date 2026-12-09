@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/training_common_enums.dart';
+import '../train_strings.dart';
 
 class PowerTargetDropdownSection extends StatelessWidget {
   final PowerMode powerMode;
@@ -17,9 +18,9 @@ class PowerTargetDropdownSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.medium),
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
         ),
       ),
       padding: EdgeInsets.all(
@@ -31,11 +32,9 @@ class PowerTargetDropdownSection extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Power Target',
+                TrainStrings.powerTarget,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height18,
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -53,10 +52,10 @@ class PowerTargetDropdownSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
         ),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
           width: 1,
         ),
       ),
@@ -66,14 +65,12 @@ class PowerTargetDropdownSection extends StatelessWidget {
           isExpanded: true,
           icon: Icon(
             Icons.keyboard_arrow_down,
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-            size: ResponsiveUtils.responsiveIconSize(context, 24),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           dropdownColor: Theme.of(context).colorScheme.surface,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height14,
               ),
           padding: EdgeInsets.symmetric(
             horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -92,8 +89,6 @@ class PowerTargetDropdownSection extends StatelessWidget {
                 mode.displayName,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height14,
                     ),
                 overflow: TextOverflow.ellipsis,
               ),

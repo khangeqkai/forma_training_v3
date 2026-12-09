@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 class DeleteRepetitionsDialog extends StatelessWidget {
   final int count;
@@ -12,7 +13,6 @@ class DeleteRepetitionsDialog extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassDialog(
-      maxWidth: 450,
       child: Padding(
         padding: EdgeInsets.all(
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -26,16 +26,16 @@ class DeleteRepetitionsDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.error.withValues(alpha: 0.2),
-                    colorScheme.errorContainer.withValues(alpha: 0.2),
+                    colorScheme.error.withValues(alpha: AppOpacity.x20),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.delete_outline,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
 
@@ -45,18 +45,11 @@ class DeleteRepetitionsDialog extends StatelessWidget {
 
             // Title
             Text(
-              'Delete $count Repetitions?',
+              TrainStrings.deleteRepetitions(count),
               style:
-                  Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: (Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.fontSize ??
-                                20) *
-                            ResponsiveUtils.responsiveFontScale(
-                                context),
+                        fontWeight: FontWeight.w700,
                       ),
               textAlign: TextAlign.center,
             ),
@@ -67,15 +60,9 @@ class DeleteRepetitionsDialog extends StatelessWidget {
 
             // Description
             Text(
-              'Are you sure you want to delete the selected repetitions? This action cannot be undone.',
+              TrainStrings.deleteRepetitionsMessage,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.8),
-                    fontSize: (Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.fontSize ??
-                            14) *
-                        ResponsiveUtils.responsiveFontScale(context),
+                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                   ),
               textAlign: TextAlign.center,
             ),
@@ -97,7 +84,7 @@ class DeleteRepetitionsDialog extends StatelessWidget {
                             context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: const Text(TrainStrings.cancel),
                   ),
                 ),
 
@@ -117,7 +104,7 @@ class DeleteRepetitionsDialog extends StatelessWidget {
                             context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Delete'),
+                    child: const Text(TrainStrings.delete),
                   ),
                 ),
               ],

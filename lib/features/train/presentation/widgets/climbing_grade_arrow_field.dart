@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class ClimbingGradeArrowField extends StatelessWidget {
   final String hint;
@@ -30,16 +30,16 @@ class ClimbingGradeArrowField extends StatelessWidget {
           GestureDetector(
             onTap: onDecrease,
             child: Container(
-              width: 32, // Match weight field exactly
-              height: 32, // Match weight field exactly
+              width: AppIconSizes.lg, // Match weight field exactly
+              height: AppIconSizes.lg, // Match weight field exactly
               decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Icon(
                 Icons.keyboard_arrow_left,
                 color: colorScheme.primary,
-                size: 20, // Match weight field exactly
+                size: AppIconSizes.md, // Match weight field exactly
               ),
             ),
           ),
@@ -54,8 +54,6 @@ class ClimbingGradeArrowField extends StatelessWidget {
                         '${hint.split(' ')[0]}:$grade', // "Bouldering:V4" or "Sport:16"
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: colorScheme.primary,
-                          fontSize: GridTypography.size16,
-                          height: GridTypography.height16, // Match weight field exactly
                           fontWeight: FontWeight.w500,
                         ),
                         textAlign: TextAlign.center,
@@ -64,10 +62,8 @@ class ClimbingGradeArrowField extends StatelessWidget {
                       Text(
                         scale!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.primary.withValues(alpha: 0.6),
-                          fontSize: GridTypography.size12,
-                          height: GridTypography.height12, // Fixed size for scale text
-                          fontWeight: FontWeight.normal,
+                          color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                          fontWeight: FontWeight.w400,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -76,10 +72,8 @@ class ClimbingGradeArrowField extends StatelessWidget {
                 : Text(
                     hint,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.primary.withValues(alpha: 0.6),
-                      fontSize: GridTypography.size16,
-                      height: GridTypography.height16, // Match weight field exactly
-                      fontWeight: FontWeight.normal,
+                      color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                      fontWeight: FontWeight.w400,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -89,16 +83,16 @@ class ClimbingGradeArrowField extends StatelessWidget {
           GestureDetector(
             onTap: onIncrease,
             child: Container(
-              width: 32, // Match weight field exactly
-              height: 32, // Match weight field exactly
+              width: AppIconSizes.lg, // Match weight field exactly
+              height: AppIconSizes.lg, // Match weight field exactly
               decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Icon(
                 Icons.keyboard_arrow_right,
                 color: colorScheme.primary,
-                size: 20, // Match weight field exactly
+                size: AppIconSizes.md, // Match weight field exactly
               ),
             ),
           ),

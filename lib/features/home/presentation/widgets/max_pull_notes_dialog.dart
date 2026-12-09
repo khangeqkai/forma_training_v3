@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';

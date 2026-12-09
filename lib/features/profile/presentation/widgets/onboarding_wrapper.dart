@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/config/app_strings.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
@@ -170,7 +170,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
                   Icons.cloud_off,
                   color: colorScheme.onSurfaceVariant,
                   size: ResponsiveUtils.responsiveIconSize(
-                      context, AppIconSizes.massive),
+                      context, AppIconSizes.xxxl),
                 ),
                 AppSizedBox.heightMd,
                 Text(

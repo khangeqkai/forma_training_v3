@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class WeightArrowField extends ConsumerWidget {
   final String hint;
@@ -34,16 +34,16 @@ class WeightArrowField extends ConsumerWidget {
           GestureDetector(
             onTap: onDecrease, // Always allow tapping, handle logic in parent
             child: Container(
-              width: 32,
-              height: 32,
+              width: AppIconSizes.lg,
+              height: AppIconSizes.lg,
               decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Icon(
                 Icons.keyboard_arrow_left,
                 color: colorScheme.primary,
-                size: 20,
+                size: AppIconSizes.md,
               ),
             ),
           ),
@@ -57,10 +57,8 @@ class WeightArrowField extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: hasValue
                           ? colorScheme.primary
-                          : colorScheme.primary.withValues(alpha: 0.6),
-                      fontSize: GridTypography.size16,
-                      height: GridTypography.height16,
-                      fontWeight: hasValue ? FontWeight.w500 : FontWeight.normal,
+                          : colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                      fontWeight: hasValue ? FontWeight.w500 : FontWeight.w400,
                     ),
               ),
             ),
@@ -69,16 +67,16 @@ class WeightArrowField extends ConsumerWidget {
           GestureDetector(
             onTap: onIncrease, // Always allow tapping, handle logic in parent
             child: Container(
-              width: 32,
-              height: 32,
+              width: AppIconSizes.lg,
+              height: AppIconSizes.lg,
               decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Icon(
                 Icons.keyboard_arrow_right,
                 color: colorScheme.primary,
-                size: 20,
+                size: AppIconSizes.md,
               ),
             ),
           ),

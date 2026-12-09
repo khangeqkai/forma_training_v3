@@ -1,11 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 import '../controllers/ble_testing_controller.dart';
 import 'ble_discovered_characteristic_card_widget.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
   final bool hasConnectedDevice;
@@ -27,84 +27,74 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
       serviceGroups.putIfAbsent(serviceName, () => []).add(char);
     }
 
-    return ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.glassOverlay,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Padding(
-              padding: AppEdgeInsets.md,
-              child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Header
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.auto_fix_high,
-                        color: Theme.of(context).colorScheme.secondary,
-                        size: 20,
+                        color: AppColors.backgroundBottom,
+                        size: AppIconSizes.md,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          'Discovered Characteristics',
+                          DeviceStrings.discoveredCharacteristics,
                           style:
                               Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w700,
                                   ),
                         ),
                       ),
                       if (testingState.isDiscovering)
                         const SizedBox(
-                          width: 16,
-                          height: 16,
+                          width: AppSpacing.md,
+                          height: AppSpacing.md,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                      const SizedBox(width: 8),
-                      ElevatedButton.icon(
+                      const SizedBox(width: AppSpacing.sm),
+                      FilledButton.icon(
                         onPressed: hasConnectedDevice
                             ? () => ref
                                 .read(bleTestingControllerProvider.notifier)
                                 .discoverCharacteristics()
                             : null,
-                        icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Refresh'),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(80, 32),
-                        ),
+                        icon: const Icon(Icons.refresh, size: AppIconSizes.sm),
+                        label: const Text(DeviceStrings.refresh),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'All characteristics discovered from the connected device',
+                    DeviceStrings.allCharacteristicsDiscovered,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                   ),
 
                   if (testingState.discoveryError != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.sm),
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(AppSpacing.sm),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.error_outline,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color:
                                 Theme.of(context).colorScheme.onErrorContainer,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               testingState.discoveryError!,
@@ -123,7 +113,7 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
                     ),
                   ],
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
 
                   // Display characteristics grouped by service
                   if (serviceGroups.isNotEmpty)
@@ -138,22 +128,20 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
-                                vertical: 8, horizontal: 12),
+                                vertical: AppSpacing.sm, horizontal: AppSpacing.sm),
                             decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer
-                                  .withValues(alpha: 0.3),
-                              borderRadius: BorderRadius.circular(4),
+                              color: AppColors.backgroundTop
+                                  .withValues(alpha: AppOpacity.x30),
+                              borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                             ),
                             child: Row(
                               children: [
                                 Icon(
                                   Icons.folder_open,
-                                  size: 16,
+                                  size: AppIconSizes.sm,
                                   color: Theme.of(context).colorScheme.primary,
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     serviceName,
@@ -170,11 +158,11 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
+                                      horizontal: AppSpacing.sm, vertical: 2),
                                   decoration: BoxDecoration(
                                     color:
                                         Theme.of(context).colorScheme.primary,
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                                   ),
                                   child: Text(
                                     '${characteristics.length}',
@@ -185,48 +173,48 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
                                           color: Theme.of(context)
                                               .colorScheme
                                               .onPrimary,
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
 
                           // Characteristics in this service
                           ...characteristics.map((characteristic) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                                 child: BleDiscoveredCharacteristicCardWidget(
                                   characteristic: characteristic,
                                   hasConnectedDevice: hasConnectedDevice,
                                 ),
                               )),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
                         ],
                       );
                     })
                   else
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
                       decoration: BoxDecoration(
                         color: Theme.of(context)
                             .colorScheme
                             .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                       ),
                       child: Column(
                         children: [
                           Icon(
                             Icons.search_off,
-                            size: 32,
+                            size: AppIconSizes.lg,
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
                           Text(
-                            'No characteristics discovered',
+                            DeviceStrings.noCharacteristicsDiscovered,
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
@@ -236,9 +224,9 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
                                       .onSurfaceVariant,
                                 ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Click Refresh to discover device characteristics',
+                            DeviceStrings.clickRefreshToDiscoverHint,
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
                                       color: Theme.of(context)
@@ -252,8 +240,6 @@ class BleDiscoveredCharacteristicsWidget extends ConsumerWidget {
                     ),
                 ],
               ),
-            ),
-          ),
-        ));
+);
   }
 }

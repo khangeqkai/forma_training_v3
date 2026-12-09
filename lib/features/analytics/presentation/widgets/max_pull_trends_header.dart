@@ -1,10 +1,9 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/unit_conversion_service.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/entities/max_pull_trend_entity.dart';
@@ -150,7 +149,7 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
     final pad = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
     final change = picker.change(values);
     final divider =
-        Theme.of(context).colorScheme.primary.withValues(alpha: 0.12);
+        Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10);
     return Container(
       padding: EdgeInsets.symmetric(vertical: pad),
       decoration:

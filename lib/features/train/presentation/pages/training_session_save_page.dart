@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../training_session_strings.dart';
 import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/widgets/metrics_load_error_panel.dart';
@@ -19,7 +20,6 @@ import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
 import '../widgets/discard_confirmation_dialog.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../analytics/presentation/pages/training_session_overview_page.dart';
 
 /// Page shown after completing a training session
@@ -189,25 +189,26 @@ class _TrainingSessionSavePageState
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Theme.of(context).colorScheme.primaryContainer,
-                Theme.of(context).colorScheme.secondary,
+                AppColors.backgroundTop,
+                AppColors.backgroundBottom,
               ],
             ),
           ),
           child: profileAsync.when(
             data: (profile) {
               if (profile == null) {
-                return const Center(child: Text('Profile not found'));
+                return const Center(child: Text(TrainingSessionStrings.profileNotFound));
               }
               return _buildContent(context, profile);
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(child: Text('Error: $error')),
+            error: (error, stack) =>
+                Center(child: Text(TrainingSessionStrings.loadError('$error'))),
           ),
         ),
       ),
@@ -306,22 +307,17 @@ class _TrainingSessionSavePageState
       children: [
         Icon(
           Icons.save_outlined,
-          color: Theme.of(context).colorScheme.onInverseSurface,
+          color: Theme.of(context).colorScheme.onSurface,
           size: ResponsiveUtils.responsiveIconSize(
-              context, AppIconSizes.titleOverlay),
+              context, AppIconSizes.lg),
         ),
         SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         Text(
-          'Training Save',
+          TrainingSessionStrings.trainingSave,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (ResponsiveUtils.isSmallMobile(context)
-                        ? AppFontSizes.titleOverlaySmall
-                        : AppFontSizes.titleOverlayStandard) *
-                    ResponsiveUtils.responsiveFontScale(context),
-                height: AppLineHeights.normal,
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
               ),
         ),
       ],

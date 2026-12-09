@@ -1,12 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../train/presentation/pages/training_session_page.dart';
+import '../../../../core/constants/app_strings.dart';
 
 class BenchmarksPage extends ConsumerStatefulWidget {
   final bool highlightMaxPull;
@@ -66,15 +67,8 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer, // Auth gradient start
-              Theme.of(context).colorScheme.secondary, // Auth gradient end
-            ],
-          ),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
         child: Stack(
           children: [
@@ -98,9 +92,9 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                           // Benchmarks icon
                           Container(
                             width: ResponsiveUtils.responsiveIconSize(
-                                context, AppIconSizes.extraLarge),
+                                context, AppIconSizes.lg),
                             height: ResponsiveUtils.responsiveIconSize(
-                                context, AppIconSizes.extraLarge),
+                                context, AppIconSizes.lg),
                             decoration: const BoxDecoration(
                               color: Colors.transparent,
                             ),
@@ -108,13 +102,13 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                               Icons.speed,
                               color: Theme.of(context).colorScheme.primary,
                               size: ResponsiveUtils.responsiveIconSize(
-                                  context, AppIconSizes.large),
+                                  context, AppIconSizes.md),
                             ),
                           ),
                           // Small spacing between icon and title
                           SizedBox(
                               width: ResponsiveUtils.responsiveSpacing(
-                                  context, AppSpacing.smMd)),
+                                  context, AppSpacing.md)),
                           // Benchmarks title - give it more space
                           Expanded(
                             child: Text(
@@ -125,20 +119,13 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                                   ?.copyWith(
                                     color:
                                         Theme.of(context).colorScheme.primary,
-                                    fontSize: Theme.of(context)
-                                            .textTheme
-                                            .headlineSmall!
-                                            .fontSize! *
-                                        ResponsiveUtils.responsiveFontScale(
-                                            context),
-                                    height: 1.0,
                                   ),
                             ),
                           ),
 
                           SizedBox(
                               width: ResponsiveUtils.responsiveSpacing(
-                                  context, AppSpacing.smMd)),
+                                  context, AppSpacing.md)),
                           // Pair Device button
                           const PairDeviceButton(),
                         ],
@@ -163,14 +150,14 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                                               ResponsiveUtils
                                                   .responsiveBorderRadius(
                                                       context,
-                                                      AppBorderRadius.card)),
+                                                      AppBorderRadius.lg)),
                                           boxShadow: [
                                             BoxShadow(
                                               color: Theme.of(context)
                                                   .colorScheme
                                                   .primary
                                                   .withValues(
-                                                      alpha: 0.4 *
+                                                      alpha: AppOpacity.x40 *
                                                           _glowAnimation.value),
                                               blurRadius:
                                                   20 * _glowAnimation.value,
@@ -221,193 +208,109 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
     required VoidCallback onTap,
     bool isComingSoon = false,
   }) {
-    return SizedBox(
+    final textTheme = Theme.of(context).textTheme;
+    final primary = Theme.of(context).colorScheme.primary;
+    final contentAlpha = isComingSoon ? AppOpacity.x30 : 1.0;
+    return GlassCard(
       height: ResponsiveUtils.isSmallMobile(context)
           ? AppComponentHeights.trainingCardSmall
           : AppComponentHeights.trainingCardStandard,
       width: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(
-                context, AppBorderRadius.card)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withValues(alpha: isComingSoon ? 0.05 : 0.1),
-              borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(
-                      context, AppBorderRadius.card)),
-              border: Border.all(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: isComingSoon ? 0.05 : 0.1),
-                width: 0.5,
-              ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: isComingSoon ? null : onTap,
-                borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(
-                        context, AppBorderRadius.card)),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.isMobile(context)
-                        ? AppSpacing.lg
-                        : AppSpacing.xl,
-                    vertical: ResponsiveUtils.isMobile(context)
-                        ? AppSpacing.md
-                        : AppSpacing.lg,
-                  ),
-                  child: Row(
-                    children: [
-                      // Icon
-                      SizedBox(
-                        width: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-                        height:
-                            ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-                        child: Icon(
-                          icon,
-                          color:
-                              Theme.of(context).colorScheme.primary.withValues(
-                                    alpha: isComingSoon ? 0.3 : 1.0,
-                                  ),
-                          size:
-                              ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-                        ),
-                      ),
-
-                      SizedBox(
-                          width: ResponsiveUtils.isMobile(context)
-                              ? AppSpacing.md
-                              : AppSpacing.lg),
-
-                      // Text content
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  title,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.copyWith(
-                                        fontSize: (ResponsiveUtils
-                                                    .isSmallMobile(context)
-                                                ? 22
-                                                : 25) *
-                                            ResponsiveUtils.responsiveFontScale(
-                                                context),
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary
-                                            .withValues(
-                                              alpha: isComingSoon ? 0.3 : 1.0,
-                                            ),
-                                        height: 1.0,
-                                      ),
-                                ),
-                                if (isComingSoon) ...[
-                                  SizedBox(
-                                      width: ResponsiveUtils.responsiveSpacing(
-                                          context, AppSpacing.sm)),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal:
-                                          ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.sm),
-                                      vertical:
-                                          ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.xs),
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary
-                                          .withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(
-                                        ResponsiveUtils.responsiveBorderRadius(
-                                            context, AppBorderRadius.small),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      AppStrings.comingSoon,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            fontSize: GridTypography.size10 *
-                                                ResponsiveUtils
-                                                    .responsiveFontScale(
-                                                        context),
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                                .withValues(alpha: 0.5),
-                                            height: 1.0,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              description,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    fontSize:
-                                        (ResponsiveUtils.isSmallMobile(context)
-                                                ? 11
-                                                : 12) *
-                                            ResponsiveUtils.responsiveFontScale(
-                                                context),
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(
-                                          alpha: isComingSoon ? 0.3 : 1.0,
-                                        ),
-                                    height: 1.2,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Info icon
-                      if (!isComingSoon)
-                        SizedBox(
-                          width:
-                              ResponsiveUtils.responsiveIconSize(context, 24),
-                          height:
-                              ResponsiveUtils.responsiveIconSize(context, 24),
-                          child: Icon(
-                            Icons.info_outline,
-                            color: Theme.of(context).colorScheme.primary,
-                            size:
-                                ResponsiveUtils.responsiveIconSize(context, 20),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+      borderRadius:
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+      onTap: isComingSoon ? null : onTap,
+      padding: EdgeInsets.symmetric(
+        horizontal:
+            ResponsiveUtils.isMobile(context) ? AppSpacing.lg : AppSpacing.xl,
+        vertical:
+            ResponsiveUtils.isMobile(context) ? AppSpacing.md : AppSpacing.lg,
+      ),
+      child: Row(
+        children: [
+          // Icon
+          SizedBox(
+            width: AppIconSizes.lg,
+            height: AppIconSizes.lg,
+            child: Icon(
+              icon,
+              color: primary.withValues(alpha: contentAlpha),
+              size: AppIconSizes.md,
             ),
           ),
-        ),
+
+          SizedBox(
+              width: ResponsiveUtils.isMobile(context)
+                  ? AppSpacing.md
+                  : AppSpacing.lg),
+
+          // Text content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: primary.withValues(alpha: contentAlpha),
+                      ),
+                    ),
+                    if (isComingSoon) ...[
+                      SizedBox(
+                          width: ResponsiveUtils.responsiveSpacing(
+                              context, AppSpacing.sm)),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ResponsiveUtils.responsiveSpacing(
+                              context, AppSpacing.sm),
+                          vertical: ResponsiveUtils.responsiveSpacing(
+                              context, AppSpacing.xs),
+                        ),
+                        decoration: BoxDecoration(
+                          color: primary.withValues(alpha: AppOpacity.x10),
+                          borderRadius: BorderRadius.circular(
+                            ResponsiveUtils.responsiveBorderRadius(
+                                context, AppBorderRadius.sm),
+                          ),
+                        ),
+                        child: Text(
+                          AppStrings.comingSoon,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: primary.withValues(alpha: AppOpacity.x50),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  description,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: primary.withValues(alpha: contentAlpha),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Info icon
+          if (!isComingSoon)
+            SizedBox(
+              width:
+                  ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+              height:
+                  ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+              child: Icon(
+                Icons.info_outline,
+                color: primary,
+                size: ResponsiveUtils.responsiveIconSize(
+                    context, AppIconSizes.md),
+              ),
+            ),
+        ],
       ),
     );
   }

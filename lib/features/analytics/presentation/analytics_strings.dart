@@ -1,0 +1,127 @@
+/// Copy for the analytics feature.
+abstract final class AnalyticsStrings {
+  static const String analytics = 'Analytics';
+  static const String sessionAnalytics = 'Session Analytics';
+  static const String sessionNotFound = 'This session no longer exists.';
+  static const String generalStatistics = 'General Statistics';
+  static const String chart = 'Chart';
+  static const String trainingSessionAnalytics = 'Training Session Analytics';
+  static const String analysisWindow = 'Analysis Window';
+  static const String timeWindowForCalculatingSustainableForce =
+      'Time window for calculating "Sustainable Force" metric. Longer windows measure endurance capacity, shorter windows measure explosive power sustainability.';
+  static const String noTemporalDataAvailable2 = 'No Temporal Data Available';
+  static const String completeATrainingSessionWithHigh =
+      'Complete a training session with high-frequency\ndata collection to view detailed force curves';
+  static const String errorLoadingData = 'Error Loading Data';
+  static const String contactStrength = 'Contact Strength';
+  static const String earlyExplosiveForceGeneration0200ms =
+      'Early explosive force generation (0-200ms)';
+  static const String measuresHowQuicklyYouGenerateForce =
+      'Measures how quickly you generate force from initial contact. Higher RFD indicates more explosive power.';
+  static const String insufficientDataForContactStrengthAnalysis =
+      'Insufficient data for contact strength analysis';
+  static const String noDataAvailable = 'No data available';
+  static const String deleteSession = 'Delete Session';
+  static const String areYouSureYouWantTo =
+      'Are you sure you want to delete this session?';
+  static const String thisActionCannotBeUndone =
+      'This action cannot be undone.';
+  static const String deleteTrainingSession = 'Delete Training Session';
+  static const String areYouSureYouWantTo2 =
+      'Are you sure you want to delete this training session?';
+  static const String editNote = 'Edit Note';
+  static const String repMetrics = 'Rep Metrics';
+  static const String outcome = 'Outcome: ';
+  static const String noPullsDetectedInThisSession =
+      'No pulls detected in this session';
+  static const String pullsAreDetectedWhenForceExceeds =
+      'Pulls are detected when force exceeds 5kg';
+  static const String failedToDetectPulls = 'Failed to detect pulls';
+  static const String peakForce = 'Peak Force';
+  static const String kgS100ms = 'kg/s @100ms';
+  static const String kgS200ms = 'kg/s @200ms';
+  static const String nA = 'N/A';
+  static const String risingPhase = 'Rising Phase';
+  static const String kgS70100 = 'kg/s (70-100%)';
+  static const String timeNearPeak = 'Time Near Peak';
+  static const String seconds = 'seconds';
+  static const String overview = 'Overview';
+  static const String forceDevelopmentFrom70To100 =
+      'Force development from 70% to 100% of peak';
+  static const String measuresHowQuicklyYouDevelopForce =
+      'Measures how quickly you develop force in the final push to peak. Higher RFD indicates better explosive strength.';
+  static const String insufficientDataForRisingPhaseAnalysis =
+      'Insufficient data for rising phase analysis';
+  static const String filterSessions = 'Filter Sessions';
+  static const String clearAll = 'Clear All';
+  static const String apply = 'Apply';
+  static const String selectSessionRating = 'Select session rating';
+  static const String errorLoadingDevices = 'Error loading devices';
+  static const String selectDevice = 'Select device';
+  static const String sessionNotes = 'Session Notes';
+  static const String noNotesAddedYetTapThe =
+      'No notes added yet. Tap the edit button to add notes.';
+  static const String notesSavedSuccessfully = 'Notes saved successfully';
+  static const String anErrorOccurredWhileSavingNotes =
+      'An error occurred while saving notes';
+  static const String sessionPerformanceSummary = 'Session Performance Summary';
+  static const String noPulls = 'No pulls';
+  static const String bestMetrics = '🏆 Best Metrics';
+  static const String sessionAverages = '📊 Session Averages';
+  static const String left = 'Left';
+  static const String right = 'Right';
+  static const String youVeReachedTheEndOf =
+      'You\'ve reached the end of your sessions';
+  static const String errorLoadingSessions = 'Error loading sessions';
+  static const String noSessionsYet = 'No Sessions Yet';
+  static const String completeAMaxPullSessionTo =
+      'Complete a max pull session to see your analytics';
+  static const String noTrainingSessionsYet = 'No Training Sessions Yet';
+  static const String completeATrainingSessionToSee =
+      'Complete a training session to see your analytics';
+  static const String noteOverlappingColorsShowSimultaneousPhases =
+      'Note: Overlapping colors show simultaneous phases (e.g., green = rising + holding)';
+  static const String noDataToDisplay = 'No data to display';
+  static const String sustainableForce = 'Sustainable Force';
+  static const String bestAverageForceInSelectedTime =
+      'Best average force in selected time window';
+  static const String showsTheHighestAverageForceYou =
+      'Shows the highest average force you maintained during the selected time window. Higher values indicate better strength endurance.';
+  static const String insufficientDataForSustainableForceAnalysis =
+      'Insufficient data for sustainable force analysis';
+  static const String failedToDecodeTemporalData =
+      'Failed to decode temporal data';
+  static const String timeRange = 'Time Range:';
+  static const String durationAbove90OfPeakForce =
+      'Duration above 90% of peak force';
+  static const String measuresHowLongYouMaintainNear =
+      'Measures how long you maintain near-maximum force. Longer durations indicate better strength endurance.';
+  static const String insufficientDataForTimeNearPeak =
+      'Insufficient data for time near peak analysis';
+  static const String failedToLoadSessionData = 'Failed to load session data';
+  static const String sessionSummary = 'Session Summary';
+
+  static String maxPullOn(String date) => 'Max Pull - $date';
+  static String deviceLabel(String name) => 'Device: $name';
+  static String completedOn(String date) => 'Completed: $date';
+  static String durationLabel(String duration) => 'Duration: $duration';
+  static String setAndRep(int set, int rep) => 'Set $set, Rep $rep';
+  static String pullNumber(int n) => 'Pull #$n';
+  static String abovePercentOfPeak(int percent) => 'Above $percent% of peak';
+  static String leftRightKg(String left, String right) =>
+      'Left: ${left}kg \u2022 Right: ${right}kg';
+  static String failedToSaveNotes(String message) =>
+      'Failed to save notes: $message';
+  static String totalPulls(int n) => 'Total Pulls: $n';
+  static String pullDurationNote(String seconds) =>
+      'Pull duration: ${seconds}s \u2022 Longer windows measure endurance, '
+      'shorter windows measure explosive sustainability';
+  static String setOfTotal(int set, int total) => 'Set $set/$total';
+  static String repLabel(int n) => 'R$n';
+  static String setLabel(int n) => 'S$n';
+  static const String leftHand = 'Left Hand';
+  static const String rightHand = 'Right Hand';
+  static const String expectedStrengthLegend =
+      'Power for your climbing grades based on your bodyweight';
+  static const String noDataToAnalyze = 'No data to analyze';
+}

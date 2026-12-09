@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../controllers/account_deletion_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
 
 class AccountDeletionFinalDialog extends ConsumerWidget {
   const AccountDeletionFinalDialog({super.key});
@@ -14,8 +15,7 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      maxWidth: 400,
-      minHeight: 200,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -28,16 +28,16 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.errorContainer.withValues(alpha: 0.4),
-                    colorScheme.error.withValues(alpha: 0.3),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x40),
+                    colorScheme.error.withValues(alpha: AppOpacity.x30),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.delete_forever_outlined,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 36),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -45,12 +45,10 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
             
             // Final Confirmation Title
             Text(
-              'Are You Sure?',
+              ProfileStrings.areYouSure,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.error,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -59,11 +57,9 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
             
             // Final Warning
             Text(
-              'This is your last chance to cancel.\n\nYour account will be permanently deleted and cannot be recovered.',
+              ProfileStrings.thisIsYourLastChance,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                 fontWeight: FontWeight.w500,
               ),
               textAlign: TextAlign.center,
@@ -76,10 +72,10 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
                 width: double.infinity,
                 padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 decoration: BoxDecoration(
-                  color: colorScheme.errorContainer.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   border: Border.all(
-                    color: colorScheme.error.withValues(alpha: 0.5),
+                    color: colorScheme.error.withValues(alpha: AppOpacity.x50),
                     width: 1,
                   ),
                 ),
@@ -106,7 +102,7 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
                       ref.read(accountDeletionControllerProvider.notifier).hideDialogs();
                       Navigator.of(context).pop();
                     },
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
                 
@@ -133,14 +129,14 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
                     ),
                     child: deletionState.isLoading
                         ? SizedBox(
-                            width: 20,
-                            height: 20,
+                            width: AppSpacing.md,
+                            height: AppSpacing.md,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onError),
                             ),
                           )
-                        : const Text('Yes, Delete Forever'),
+                        : const Text(ProfileStrings.yesDeleteForever),
                   ),
                 ),
               ],

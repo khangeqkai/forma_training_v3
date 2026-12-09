@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../domain/entities/user_profile_entity.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/widgets/glass_panel.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/constants/app_strings.dart';
+import '../../profile_strings.dart';
 
 class GenderPickerModal extends StatefulWidget {
   final Gender? initialGender;
@@ -76,19 +77,17 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.only(
                 top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
               ),
               child: Text(
-                'Select your gender',
+                AppStrings.selectGender,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -110,20 +109,20 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
                 },
                 children: [
                   Center(
-                      child: Text('Male',
-                          style: TextStyle(color: colorScheme.onSurface))),
+                      child: Text(AppStrings.male,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface))),
                   Center(
-                      child: Text('Female',
-                          style: TextStyle(color: colorScheme.onSurface))),
+                      child: Text(AppStrings.female,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface))),
                   Center(
-                      child: Text('Other',
-                          style: TextStyle(color: colorScheme.onSurface))),
+                      child: Text(AppStrings.other,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface))),
                 ],
               ),
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -135,17 +134,15 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                     ),
                   ),
                   child: Text(
-                    'continue',
+                    ProfileStrings.continueButton,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                  ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

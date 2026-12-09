@@ -1,7 +1,8 @@
+import '../analytics_strings.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/domain/usecases/delete_max_pull_session_usecase.dart';
@@ -24,7 +25,7 @@ class DeleteSessionDialog extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      minHeight: 200,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -37,16 +38,16 @@ class DeleteSessionDialog extends ConsumerWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.errorContainer.withValues(alpha: 0.3),
-                    colorScheme.error.withValues(alpha: 0.2),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
+                    colorScheme.error.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.delete_outline,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -54,12 +55,10 @@ class DeleteSessionDialog extends ConsumerWidget {
             
             // Title
             Text(
-              'Delete Session',
+              AnalyticsStrings.deleteSession,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -68,11 +67,9 @@ class DeleteSessionDialog extends ConsumerWidget {
             
             // Content
             Text(
-              'Are you sure you want to delete this session?',
+              AnalyticsStrings.areYouSureYouWantTo,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -87,13 +84,13 @@ class DeleteSessionDialog extends ConsumerWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    colorScheme.error.withValues(alpha: 0.05),
-                    colorScheme.errorContainer.withValues(alpha: 0.05),
+                    colorScheme.error.withValues(alpha: AppOpacity.x05),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x05),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppBorderRadius.md),
                 border: Border.all(
-                  color: colorScheme.error.withValues(alpha: 0.2),
+                  color: colorScheme.error.withValues(alpha: AppOpacity.x20),
                   width: 1,
                 ),
               ),
@@ -101,22 +98,18 @@ class DeleteSessionDialog extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Max Pull - ${sessionDisplayService.formatDate(session.createdAt)}',
+                    AnalyticsStrings.maxPullOn(sessionDisplayService.formatDate(session.createdAt)),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: colorScheme.error,
-                      fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                          ResponsiveUtils.responsiveFontScale(context),
                     ),
                   ),
                   if (session.deviceName != null) ...[ 
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                     Text(
-                      'Device: ${session.deviceName}',
+                      AnalyticsStrings.deviceLabel(session.deviceName!),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.error.withValues(alpha: 0.8),
-                        fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                        color: colorScheme.error.withValues(alpha: AppOpacity.x80),
                       ),
                     ),
                   ],
@@ -128,12 +121,10 @@ class DeleteSessionDialog extends ConsumerWidget {
             
             // Warning text
             Text(
-              'This action cannot be undone.',
+              AnalyticsStrings.thisActionCannotBeUndone,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.error,
                 fontWeight: FontWeight.w600,
-                fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
-                    ResponsiveUtils.responsiveFontScale(context),
               ),
               textAlign: TextAlign.center,
             ),
@@ -147,7 +138,7 @@ class DeleteSessionDialog extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('No'),
+                    child: const Text(AppStrings.no),
                   ),
                 ),
                 
@@ -161,7 +152,7 @@ class DeleteSessionDialog extends ConsumerWidget {
                       backgroundColor: colorScheme.error,
                       foregroundColor: colorScheme.onError,
                     ),
-                    child: const Text('Delete'),
+                    child: const Text(AppStrings.delete),
                   ),
                 ),
               ],

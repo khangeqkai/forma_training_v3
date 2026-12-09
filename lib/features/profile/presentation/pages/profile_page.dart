@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_info_card.dart';
 import '../widgets/profile_menu_list_widget.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -57,17 +58,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       // Title - give it more space
                       Expanded(
                         child: Text(
-                          'Profile',
+                          AppStrings.profile,
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                                ResponsiveUtils.responsiveFontScale(context),
-                            height: 1.0,
                           ),
                         ),
                       ),
 
-                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       // Pair Device button
                       const PairDeviceButton(),
                     ],
@@ -86,8 +84,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.only(
-                    left: ResponsiveUtils.responsiveSpacing(context, 16),
-                    right: ResponsiveUtils.responsiveSpacing(context, 16),
+                    left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                     top: 0,
                     bottom: BottomBarGeometry.of(context).contentClearance,
                   ),
@@ -126,20 +124,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Widget _buildErrorWidget(String error) {
-    return Card(
-      margin: AppEdgeInsets.md,
-      child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return Padding(
+padding: AppEdgeInsets.md,
+child: GlassCard(
+padding: AppEdgeInsets.md,
+child: Column(
           children: [
             Icon(
               Icons.error_outline,
-              size: 48,
+              size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.error,
             ),
             AppSizedBox.heightMd,
             Text(
-              'Error loading profile',
+              ProfileStrings.errorLoadingProfile,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -151,97 +149,97 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withValues(alpha: 0.7),
+                        .withValues(alpha: AppOpacity.x70),
                   ),
               textAlign: TextAlign.center,
             ),
             AppSizedBox.heightMd,
-            ElevatedButton(
+            FilledButton(
               onPressed: _loadProfile,
-              child: const Text('Retry'),
+              child: const Text(AppStrings.retry),
             ),
           ],
         ),
-      ),
-    );
+),
+);
   }
 
   Widget _buildNoProfileWidget() {
-    return Card(
-      margin: AppEdgeInsets.md,
-      child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return Padding(
+padding: AppEdgeInsets.md,
+child: GlassCard(
+padding: AppEdgeInsets.md,
+child: Column(
           children: [
             Icon(
               Icons.person_add_outlined,
-              size: 48,
+              size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.primary,
             ),
             AppSizedBox.heightMd,
             Text(
-              'Complete Your Profile',
+              ProfileStrings.completeYourProfile,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             AppSizedBox.heightSm,
             Text(
-              'Set up your profile to track your climbing progress',
+              ProfileStrings.setUpYourProfileTo,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withValues(alpha: 0.7),
+                        .withValues(alpha: AppOpacity.x70),
                   ),
               textAlign: TextAlign.center,
             ),
             AppSizedBox.heightMd,
             Text(
-              'Profile setup is currently disabled',
+              ProfileStrings.profileSetupIsCurrentlyDisabled,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface
-                    .withValues(alpha: 0.5),
+                    .withValues(alpha: AppOpacity.x50),
               ),
             ),
           ],
         ),
-      ),
-    );
+),
+);
   }
 
   Widget _buildNotSignedInWidget() {
-    return Card(
-      margin: AppEdgeInsets.md,
-      child: Padding(
-        padding: AppEdgeInsets.md,
-        child: Column(
+    return Padding(
+padding: AppEdgeInsets.md,
+child: GlassCard(
+padding: AppEdgeInsets.md,
+child: Column(
           children: [
             Icon(
               Icons.login_outlined,
-              size: 48,
+              size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.primary,
             ),
             AppSizedBox.heightMd,
             Text(
-              'Sign In Required',
+              ProfileStrings.signInRequired,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             AppSizedBox.heightSm,
             Text(
-              'Please sign in to access your profile',
+              ProfileStrings.pleaseSignInToAccess,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withValues(alpha: 0.7),
+                        .withValues(alpha: AppOpacity.x70),
                   ),
               textAlign: TextAlign.center,
             ),
           ],
         ),
-      ),
-    );
+),
+);
   }
 
 }

@@ -1,9 +1,6 @@
-import 'dart:ui';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/border_radius.dart';
 
 class HandDifferenceBarWidget extends StatelessWidget {
   final double maxLeft;
@@ -49,37 +46,17 @@ class HandDifferenceBarWidget extends StatelessWidget {
       // Equal strength
       leftStronger = true;
       percentage = 0.0;
-      strongerHandColor = Colors.grey;
+      strongerHandColor = AppColors.metricNeutral;
       strongerHandLabel = 'Equal strength';
     }
 
     return SizedBox(
-      height: 112,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(
-                context, AppBorderRadius.card)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            decoration: BoxDecoration(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(
-                      context, AppBorderRadius.card)),
-              border: Border.all(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.1),
-                width: 0.5,
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(
+      height: AppComponentHeights.trainingCardSmall,
+      child: GlassCard(
+borderRadius: AppBorderRadius.lg,
+padding: EdgeInsets.all(
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              child: Column(
+child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
@@ -96,10 +73,10 @@ class HandDifferenceBarWidget extends StatelessWidget {
 
                   // Horizontal difference bar
                   Container(
-                    height: 16,
+                    height: AppSpacing.md,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: Colors.grey.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
+                      color: AppColors.metricNeutral.withValues(alpha: AppOpacity.x20),
                     ),
                     child: Stack(
                       children: [
@@ -108,7 +85,7 @@ class HandDifferenceBarWidget extends StatelessWidget {
                           child: Center(
                             child: Container(
                               width: 1,
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x50),
                             ),
                           ),
                         ),
@@ -131,8 +108,8 @@ class HandDifferenceBarWidget extends StatelessWidget {
                                                 width: barWidth,
                                                 decoration: BoxDecoration(
                                                   borderRadius: const BorderRadius.only(
-                                                    topLeft: Radius.circular(8),
-                                                    bottomLeft: Radius.circular(8),
+                                                    topLeft: Radius.circular(AppBorderRadius.sm),
+                                                    bottomLeft: Radius.circular(AppBorderRadius.sm),
                                                   ),
                                                   color: strongerHandColor,
                                                 ),
@@ -151,8 +128,8 @@ class HandDifferenceBarWidget extends StatelessWidget {
                                                 width: barWidth,
                                                 decoration: BoxDecoration(
                                                   borderRadius: const BorderRadius.only(
-                                                    topRight: Radius.circular(8),
-                                                    bottomRight: Radius.circular(8),
+                                                    topRight: Radius.circular(AppBorderRadius.sm),
+                                                    bottomRight: Radius.circular(AppBorderRadius.sm),
                                                   ),
                                                   color: strongerHandColor,
                                                 ),
@@ -176,15 +153,12 @@ class HandDifferenceBarWidget extends StatelessWidget {
                   Text(
                     '${percentage.toStringAsFixed(1)}% difference',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                         ),
                   ),
                 ],
               ),
-            ),
-          ),
-        ),
-      ),
+),
     );
   }
 }

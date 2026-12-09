@@ -1,5 +1,5 @@
+import '../../../../core/utils/color_hex.dart';
 import '../../../../core/utils/stored_time.dart';
-import 'package:flutter/material.dart';
 import '../../../../powersync.dart';
 import '../../domain/entities/device_usage_chart_data_entity.dart';
 
@@ -24,19 +24,22 @@ class DeviceUsageChartRemoteDataSourceImpl
       final endDate = DateTime.now();
       final startDate = endDate.subtract(Duration(days: dateRange.days));
 
-      // Query max pull sessions grouped by device
+      // Max pull sessions grouped by device. A session keeps a snapshot of
+      // its device's name and colour; sessions saved before snapshots
+      // existed take them from the device itself.
       const query = '''
         SELECT
-          device_id,
-          device_name,
-          device_color_hex,
+          s.device_id,
+          COALESCE(s.device_name, d.nickname) AS device_name,
+          COALESCE(s.device_color_hex, d.color_hex) AS device_color_hex,
           COUNT(*) as session_count
-        FROM maxpull_sessions
-        WHERE user_id = ?
-          AND datetime(created_at) >= datetime(?)
-          AND datetime(created_at) <= datetime(?)
-          AND device_id IS NOT NULL
-        GROUP BY device_id, device_name, device_color_hex
+        FROM maxpull_sessions s
+        LEFT JOIN training_devices d ON d.id = s.device_id
+        WHERE s.user_id = ?
+          AND datetime(s.created_at) >= datetime(?)
+          AND datetime(s.created_at) <= datetime(?)
+          AND s.device_id IS NOT NULL
+        GROUP BY 1, 2, 3
         ORDER BY session_count DESC
       ''';
 
@@ -56,13 +59,18 @@ class DeviceUsageChartRemoteDataSourceImpl
         final deviceId = row['device_id'] as String?;
         if (deviceId == null) continue;
 
-        final deviceName = row['device_name'] as String? ?? 'Unknown Device';
+        final deviceName = row['device_name'] as String?;
         final deviceColorHex = row['device_color_hex'] as String?;
+        if (deviceName == null || deviceColorHex == null) {
+          throw StateError(
+              'Max pull sessions on device $deviceId have no saved device '
+              'name or colour, and the device no longer exists');
+        }
         final sessionCount = (row['session_count'] as num).toInt();
 
         totalSessions += sessionCount;
 
-        final deviceColor = _parseColorFromHex(deviceColorHex);
+        final deviceColor = ColorHex.parse(deviceColorHex);
 
         distribution.add(DeviceUsageDistribution(
           deviceId: deviceId,
@@ -81,25 +89,6 @@ class DeviceUsageChartRemoteDataSourceImpl
       );
     } catch (e) {
       throw Exception('Failed to get device usage distribution: $e');
-    }
-  }
-
-  Color _parseColorFromHex(String? hex) {
-    if (hex == null || hex.isEmpty) {
-      return const Color(0xFF4CAF50); // Default green
-    }
-    try {
-      String cleanHex = hex.replaceFirst('#', '').trim().toUpperCase();
-
-      if (cleanHex.length == 6) {
-        cleanHex = 'FF$cleanHex';
-      } else if (cleanHex.length != 8) {
-        return const Color(0xFF4CAF50);
-      }
-
-      return Color(int.parse(cleanHex, radix: 16));
-    } catch (e) {
-      return const Color(0xFF4CAF50);
     }
   }
 }

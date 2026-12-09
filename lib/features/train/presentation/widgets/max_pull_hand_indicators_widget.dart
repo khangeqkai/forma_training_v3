@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../widgets/hand_selection_widget.dart';
@@ -29,9 +29,9 @@ class MaxPullHandIndicatorsWidget extends ConsumerWidget {
               top: (MediaQuery.of(context).size.height - 
                   MediaQuery.of(context).padding.top - 
                   MediaQuery.of(context).padding.bottom) / 3 - 
-                  35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+                  35 + // KG container vertical offset
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) - // KG container top padding
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // L-R container height
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // L-R container height
                   AppSpacing.md - // Gap between containers
                   AppSpacing.sm, // Move up by small spacing (8px) for proper gap above polygon
               left: 0,
@@ -55,18 +55,18 @@ class MaxPullHandIndicatorsWidget extends ConsumerWidget {
               top: (MediaQuery.of(context).size.height - 
                   MediaQuery.of(context).padding.top - 
                   MediaQuery.of(context).padding.bottom) / 3 - 
-                  35 * ResponsiveUtils.responsiveFontScale(context) + // KG container vertical offset
+                  35 + // KG container vertical offset
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) - // KG container top padding
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // L-R container height
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // L-R container height
                   AppSpacing.md + // Gap between containers
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight) - // Position at bottom of L/R container
-                  ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator), // Move up by polygon height to align bottom edge
+                  ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer) - // Position at bottom of L/R container
+                  ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm), // Move up by polygon height to align bottom edge
               left: 0,
               right: 0,
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final containerWidth = constraints.maxWidth / 2; // Same calculation as L container
-                  final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.polygonIndicator);
+                  final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm);
                   
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 300),

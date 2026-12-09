@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 /// Overlay widget shown when device needs to be reconnected during training resume
 class DeviceReconnectionOverlay extends StatelessWidget {
@@ -13,7 +14,7 @@ class DeviceReconnectionOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black.withValues(alpha: 0.8),
+      color: Theme.of(context).colorScheme.scrim.withValues(alpha: AppOpacity.x80),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -28,7 +29,7 @@ class DeviceReconnectionOverlay extends StatelessWidget {
                   scale: scale,
                   child: Icon(
                     Icons.bluetooth_searching,
-                    size: 80,
+                    size: AppIconSizes.xxl,
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 );
@@ -39,20 +40,20 @@ class DeviceReconnectionOverlay extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Device Disconnected',
+              TrainStrings.deviceDisconnected,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               deviceName != null
-                  ? 'Reconnect $deviceName to continue'
-                  : 'Reconnect your device to continue',
+                  ? TrainStrings.reconnectDevice(deviceName!)
+                  : TrainStrings.reconnectYourDevice,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.white70,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                   ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -73,6 +74,9 @@ class _AnimatedDots extends StatefulWidget {
 class _AnimatedDotsState extends State<_AnimatedDots>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  /// Highest number of extra dots shown after the text before it loops.
+  static const int _maxDots = 3;
+
   late Animation<int> _dotCount;
 
   @override
@@ -83,7 +87,7 @@ class _AnimatedDotsState extends State<_AnimatedDots>
       duration: const Duration(milliseconds: 1500),
     )..repeat();
 
-    _dotCount = StepTween(begin: 0, end: 3).animate(_controller);
+    _dotCount = StepTween(begin: 0, end: _maxDots).animate(_controller);
   }
 
   @override
@@ -99,9 +103,9 @@ class _AnimatedDotsState extends State<_AnimatedDots>
       builder: (context, child) {
         final dots = '.' * (_dotCount.value + 1);
         return Text(
-          'Waiting for connection$dots',
+          TrainStrings.waitingForConnection(dots),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white60,
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
               ),
         );
       },

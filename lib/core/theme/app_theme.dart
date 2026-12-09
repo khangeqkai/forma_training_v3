@@ -1,0 +1,128 @@
+import 'package:flex_color_scheme/flex_color_scheme.dart';
+import 'package:flutter/material.dart';
+
+import 'border_radius.dart';
+import 'colors.dart';
+import 'opacity.dart';
+import 'spacing.dart';
+import 'typography.dart';
+
+// Export all design tokens for easy access
+export 'border_radius.dart';
+export 'bottom_bar_geometry.dart';
+export 'colors.dart';
+export 'component_heights.dart';
+export 'device_palette.dart';
+export 'durations.dart';
+export 'effects.dart';
+export 'icon_sizes.dart';
+export 'opacity.dart';
+export 'responsive_helpers.dart';
+export 'spacing.dart';
+export 'typography.dart';
+
+/// The app's only theme (dark).
+///
+/// Material roles keep their Material meaning: [ColorScheme.primary] is the
+/// white used for text, icons and primary buttons; [ColorScheme.secondary] is
+/// the orange accent; [ColorScheme.tertiary] is the gold active state;
+/// [ColorScheme.surface] is the grey of controls that sit on the background
+/// gradient. Brand colours with no Material role are in [AppColors].
+abstract final class AppTheme {
+  static const ColorScheme colorScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFFFFFFFF),
+    onPrimary: Color(0xFF000000),
+    primaryContainer: AppColors.backgroundTop,
+    onPrimaryContainer: Color(0xFFFFFFFF),
+    secondary: AppColors.accent,
+    onSecondary: Color(0xFFFFFFFF),
+    secondaryContainer: AppColors.backgroundBottom,
+    onSecondaryContainer: Color(0xFFFFFFFF),
+    tertiary: AppColors.gold300,
+    onTertiary: Color(0xFF000000),
+    tertiaryContainer: AppColors.gold700,
+    onTertiaryContainer: Color(0xFFFFFFFF),
+    error: Color(0xFFCF6679),
+    onError: Color(0xFF000000),
+    errorContainer: Color(0xFFB1384E),
+    onErrorContainer: Color(0xFFFFFFFF),
+    surface: Color(0xFF7D7D7D),
+    onSurface: Color(0xFFFFFFFF),
+    onSurfaceVariant: Color(0xFFCACACA),
+    surfaceDim: Color(0xFF060606),
+    surfaceBright: Color(0xFF2C2C2C),
+    surfaceContainerLowest: Color(0xFF010101),
+    surfaceContainerLow: Color(0xFF0E0E0E),
+    surfaceContainer: Color(0xFF151515),
+    surfaceContainerHigh: Color(0xFF1D1D1D),
+    surfaceContainerHighest: Color(0xFF282828),
+    outline: Color(0xFF777777),
+    outlineVariant: Color(0xFF414141),
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+    inverseSurface: Color(0xFFE6E6E6),
+    onInverseSurface: Color(0xFF1D1D1D),
+    inversePrimary: AppColors.backgroundTop,
+    surfaceTint: Color(0xFFFFFFFF),
+  );
+
+  static ThemeData build() {
+    final base = FlexThemeData.dark(
+      colorScheme: colorScheme,
+      useMaterial3: true,
+      fontFamily: AppTextTheme.fontFamily,
+      textTheme: AppTextTheme.textTheme,
+    );
+
+    return base.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          textStyle: AppTextTheme.textTheme.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colorScheme.primary,
+          side: BorderSide(
+            color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
+          ),
+          textStyle: AppTextTheme.textTheme.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: colorScheme.primary,
+          textStyle: AppTextTheme.textTheme.labelLarge,
+        ),
+      ),
+      // Text inputs sit in a FormFieldSurface, which draws the box; the
+      // field itself only pads its text.
+      inputDecorationTheme: InputDecorationTheme(
+        filled: false,
+        contentPadding: AppEdgeInsets.formField,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        hintStyle: AppTextTheme.textTheme.bodyLarge?.copyWith(
+          color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.cardSurface,
+        contentTextStyle: AppTextTheme.textTheme.bodyMedium?.copyWith(
+          color: colorScheme.onSurface,
+        ),
+        actionTextColor: AppColors.gold300,
+      ),
+      cardTheme: const CardThemeData(
+        color: AppColors.cardSurface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: AppBorderRadii.lg),
+      ),
+    );
+  }
+}

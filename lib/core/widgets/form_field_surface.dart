@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/border_radius.dart';
-import '../theme/component_heights.dart';
-import '../theme/spacing.dart';
+import '../theme/app_theme.dart';
 
 /// The tinted, rounded box behind every form field.
 ///
@@ -35,8 +33,11 @@ class FormFieldSurface extends StatelessWidget {
       padding: fixedHeight ? AppEdgeInsets.formFieldHorizontal : null,
       alignment: fixedHeight ? Alignment.centerLeft : null,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppBorderRadius.large),
+        color: Theme.of(context)
+            .colorScheme
+            .surface
+            .withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
       ),
       child: child,
     );

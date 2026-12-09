@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
-import 'package:flutter/material.dart';
+import '../../../../core/utils/color_hex.dart';
 import '../../domain/entities/training_device_entity.dart';
 
 part 'training_device_model.freezed.dart';
@@ -28,7 +28,7 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
         userId: userId,
         sizeMm: sizeMm,
         nickname: nickname,
-        color: _colorFromHex(colorHex),
+        color: ColorHex.parse(colorHex),
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
@@ -45,38 +45,24 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
       );
 
   static TrainingDeviceModel fromRow(sqlite.Row row) {
-    // Helper function to safely get values from row
-    T? safeGet<T>(String key) {
-      try {
-        return row[key] as T?;
-      } catch (e) {
-        throw Exception(
-            'Missing or invalid column "$key" in training_devices row. Available columns: ${row.keys.toList()}');
+    T column<T>(String key) {
+      final value = row[key];
+      if (value is! T) {
+        throw FormatException(
+            'training_devices row ${row['id']}: column "$key" is $value, '
+            'expected $T');
       }
+      return value;
     }
 
     return TrainingDeviceModel(
-      id: safeGet<String>('id') ?? '',
-      userId: safeGet<String>('user_id') ?? '',
-      sizeMm: (safeGet<num>('size_mm') ?? 10.0).toDouble(),
-      nickname: safeGet<String>('nickname') ?? '',
-      colorHex: safeGet<String>('color_hex') ?? '#FF2196F3',
-      createdAt: DateTime.parse(
-          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(
-          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      id: column<String>('id'),
+      userId: column<String>('user_id'),
+      sizeMm: column<num>('size_mm').toDouble(),
+      nickname: column<String>('nickname'),
+      colorHex: column<String>('color_hex'),
+      createdAt: DateTime.parse(column<String>('created_at')),
+      updatedAt: DateTime.parse(column<String>('updated_at')),
     );
   }
-}
-
-/// Helper function to convert hex string to Color
-Color _colorFromHex(String hex) {
-  hex = hex.replaceAll('#', ''); // Remove # if present
-  if (hex.length == 6) {
-    hex = 'FF$hex'; // Add alpha if missing (fully opaque)
-  } else if (hex.length != 8) {
-    // Invalid hex, return default color
-    return const Color(0xFF2196F3);
-  }
-  return Color(int.parse(hex, radix: 16));
 }

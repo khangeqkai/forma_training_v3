@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../controllers/ble_testing_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class BleTestingHeaderWidget extends ConsumerWidget {
+  /// Widest the connected device name may grow before it truncates.
+  static const double _deviceNameMaxWidth = 152;
+
   final bool hasConnectedDevice;
   final bool hasTestingDevice;
   final List<dynamic> connectedDevices;
@@ -19,18 +22,11 @@ class BleTestingHeaderWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -39,10 +35,10 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                       Icons.developer_mode,
                       color: Theme.of(context).colorScheme.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'BLE Testing Interface',
+                        DeviceStrings.bleTestingInterface,
                         style: Theme.of(context).textTheme.headlineSmall,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -50,12 +46,12 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                     // Connection Status Indicator
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                          horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: hasConnectedDevice
-                            ? Theme.of(context).colorScheme.primaryContainer
+                            ? AppColors.backgroundTop
                             : Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -64,7 +60,7 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                             hasConnectedDevice
                                 ? Icons.bluetooth_connected
                                 : Icons.bluetooth_disabled,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color: hasConnectedDevice
                                 ? Theme.of(context)
                                     .colorScheme
@@ -73,7 +69,7 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                                     .colorScheme
                                     .onErrorContainer,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             hasConnectedDevice ? 'Connected' : 'No Device',
                             style: Theme.of(context)
@@ -94,27 +90,27 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Test all BLE characteristics for Forma devices. This interface allows you to read and write individual characteristics for debugging and development.',
+                  DeviceStrings.bleTestingDescription,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                          horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       ),
                       child: Text(
-                        'Development Only',
+                        DeviceStrings.developmentOnly,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
@@ -125,23 +121,23 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                     if (hasConnectedDevice)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                              AppColors.accent,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 150),
+                          constraints: const BoxConstraints(maxWidth: _deviceNameMaxWidth),
                           child: Text(
-                            'Device: ${connectedDevices.first.name}',
+                            DeviceStrings.deviceNamed(connectedDevices.first.name),
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
-                                      .onSecondaryContainer,
+                                      .onSurface,
                                 ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -150,14 +146,14 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                     if (connectedDevices.isNotEmpty && !hasTestingDevice)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                              AppColors.disabled,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'Initializing...',
+                          DeviceStrings.initializing,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
@@ -178,22 +174,20 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                              horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                           decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .secondaryContainer,
-                            borderRadius: BorderRadius.circular(4),
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                           ),
                           child: Text(
-                            'Retry Init',
+                            DeviceStrings.retryInit,
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
-                                      .onSecondaryContainer,
+                                      .onSurface,
                                 ),
                           ),
                         ),
@@ -203,20 +197,20 @@ class BleTestingHeaderWidget extends ConsumerWidget {
 
                 // No Device Warning
                 if (connectedDevices.isEmpty) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: Theme.of(context)
                           .colorScheme
                           .errorContainer
-                          .withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(8),
+                          .withValues(alpha: AppOpacity.x30),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                       border: Border.all(
                         color: Theme.of(context)
                             .colorScheme
                             .error
-                            .withValues(alpha: 0.5),
+                            .withValues(alpha: AppOpacity.x50),
                       ),
                     ),
                     child: Row(
@@ -225,25 +219,25 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                           Icons.warning,
                           color: Theme.of(context).colorScheme.error,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'No Device Connected',
+                                DeviceStrings.noDeviceConnected,
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleSmall
                                     ?.copyWith(
                                       color:
                                           Theme.of(context).colorScheme.error,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                     ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
-                                'Connect to a Forma device in the Production tab to begin BLE testing.',
+                                DeviceStrings.connectDeviceForBleTesting,
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -262,9 +256,6 @@ class BleTestingHeaderWidget extends ConsumerWidget {
                 ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 }

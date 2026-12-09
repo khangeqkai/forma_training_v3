@@ -1,14 +1,12 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
 import '../../../../core/services/zstd_compression_service.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Chart showing force-over-time for a single rep
 class RepForceOverTimeChartWidget extends ConsumerStatefulWidget {
@@ -118,15 +116,15 @@ class _RepForceOverTimeChartWidgetState
             children: [
               Icon(
                 Icons.show_chart,
-                size: ResponsiveUtils.responsiveIconSize(context, 48),
-                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.3),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x30),
               ),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
               Text(
                 _error ?? 'No force data available',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.5),
+                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x50),
                     ),
               ),
             ],
@@ -171,13 +169,13 @@ class _RepForceOverTimeChartWidgetState
             drawVerticalLine: true,
             getDrawingHorizontalLine: (value) {
               return FlLine(
-                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x10),
                 strokeWidth: 1,
               );
             },
             getDrawingVerticalLine: (value) {
               return FlLine(
-                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x10),
                 strokeWidth: 1,
               );
             },
@@ -190,10 +188,8 @@ class _RepForceOverTimeChartWidgetState
                 getTitlesWidget: (value, meta) {
                   return Text(
                     '${value.toInt()}kg',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
-                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height10,
+                    style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                     ),
                   );
                 },
@@ -205,10 +201,8 @@ class _RepForceOverTimeChartWidgetState
                 getTitlesWidget: (value, meta) {
                   return Text(
                     '${value.toInt()}s',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
-                      fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height10,
+                    style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                     ),
                   );
                 },
@@ -220,7 +214,7 @@ class _RepForceOverTimeChartWidgetState
           borderData: FlBorderData(
             show: true,
             border: Border.all(
-              color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.2),
+              color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x20),
             ),
           ),
           minX: 0,
@@ -236,7 +230,7 @@ class _RepForceOverTimeChartWidgetState
                   FlSpot(widget.breakdown.actualDurationSeconds, targetForce),
                 ],
                 isCurved: false,
-                color: Colors.white.withValues(alpha: 0.5),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x50),
                 barWidth: 2,
                 isStrokeCapRound: false,
                 dotData: const FlDotData(show: false),
@@ -250,7 +244,7 @@ class _RepForceOverTimeChartWidgetState
                   FlSpot(widget.breakdown.actualDurationSeconds, lowerBound),
                 ],
                 isCurved: false,
-                color: Colors.orange.withValues(alpha: 0.5),
+                color: AppColors.metricRising.withValues(alpha: AppOpacity.x50),
                 barWidth: 1,
                 isStrokeCapRound: false,
                 dotData: const FlDotData(show: false),
@@ -264,7 +258,7 @@ class _RepForceOverTimeChartWidgetState
                   FlSpot(widget.breakdown.actualDurationSeconds, upperBound),
                 ],
                 isCurved: false,
-                color: Colors.orange.withValues(alpha: 0.5),
+                color: AppColors.metricRising.withValues(alpha: AppOpacity.x50),
                 barWidth: 1,
                 isStrokeCapRound: false,
                 dotData: const FlDotData(show: false),
@@ -280,7 +274,7 @@ class _RepForceOverTimeChartWidgetState
               dotData: const FlDotData(show: false),
               belowBarData: BarAreaData(
                 show: true,
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
               ),
             ),
           ],
@@ -292,10 +286,8 @@ class _RepForceOverTimeChartWidgetState
                 return touchedSpots.map((spot) {
                   return LineTooltipItem(
                     '${spot.y.toStringAsFixed(1)}kg\n${spot.x.toStringAsFixed(1)}s',
-                    TextStyle(
-                      color: Colors.white,
-                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height12,
+                    Theme.of(context).textTheme.bodySmall!.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
                     ),
                   );

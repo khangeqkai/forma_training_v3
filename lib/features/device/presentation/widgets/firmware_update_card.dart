@@ -1,12 +1,14 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/firmware_entity.dart';
 import '../controllers/ota_controller.dart';
 import '../providers/device_providers.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../device_strings.dart';
 
 class FirmwareUpdateCard extends ConsumerStatefulWidget {
   final BluetoothDevice? connectedDevice;
@@ -43,18 +45,11 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
     final otaState = ref.watch(otaControllerProvider);
     final theme = Theme.of(context);
     
-    return ClipRRect(
-      borderRadius: AppBorderRadii.card,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: AppBorderRadii.card,
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.lg,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.lg,
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header
@@ -72,10 +67,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
                   _buildFirmwareList(theme, otaState),
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 
   Widget _buildHeader(ThemeData theme) {
@@ -83,7 +75,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
       children: [
         Icon(
           Icons.system_update,
-          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
+          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           color: theme.colorScheme.primary,
         ),
         AppSizedBox.widthMd,
@@ -92,7 +84,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Firmware Updates',
+                DeviceStrings.firmwareUpdates,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
@@ -100,9 +92,9 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
               ),
               if (widget.currentFirmwareVersion != null)
                 Text(
-                  'Current: ${widget.currentFirmwareVersion}',
+                  DeviceStrings.currentFirmware(widget.currentFirmwareVersion),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                   ),
                 ),
             ],
@@ -111,7 +103,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
         IconButton(
           icon: Icon(
             Icons.refresh,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           onPressed: () => _refreshFirmware(),
         ),
@@ -128,9 +120,9 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
           ),
           AppSizedBox.heightMd,
           Text(
-            'Loading firmware updates...',
+            DeviceStrings.loadingFirmwareUpdates,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
             ),
           ),
         ],
@@ -143,14 +135,14 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: theme.colorScheme.errorContainer,
-        borderRadius: AppBorderRadii.small,
+        borderRadius: AppBorderRadii.sm,
       ),
       child: Row(
         children: [
           Icon(
             Icons.error_outline,
             color: theme.colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.medium),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           AppSizedBox.widthSm,
           Expanded(
@@ -172,21 +164,21 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
         children: [
           Icon(
             Icons.check_circle_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxLarge),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
             color: theme.colorScheme.primary,
           ),
           AppSizedBox.heightMd,
           Text(
-            'Your firmware is up to date',
+            DeviceStrings.firmwareUpToDate,
             style: theme.textTheme.titleSmall?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
           ),
           AppSizedBox.heightSm,
           Text(
-            'No updates available for your device.',
+            DeviceStrings.noUpdatesAvailable,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
             ),
             textAlign: TextAlign.center,
           ),
@@ -214,17 +206,17 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
     final canUpdate = !state.isOtaInProgress;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8.0),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
         color: isSelected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.3)
-            : theme.colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: AppBorderRadii.small,
+            ? AppColors.backgroundTop.withValues(alpha: AppOpacity.x30)
+            : theme.colorScheme.surface.withValues(alpha: AppOpacity.x10),
+        borderRadius: AppBorderRadii.sm,
         border: Border.all(
           color: isSelected
               ? theme.colorScheme.primary
-              : theme.colorScheme.outline.withValues(alpha: 0.2),
+              : theme.colorScheme.outline.withValues(alpha: AppOpacity.x20),
           width: isSelected ? 2.0 : 1.0,
         ),
       ),
@@ -238,7 +230,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Version ${firmware.version}',
+                      DeviceStrings.version(firmware.version),
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: theme.colorScheme.onSurface,
@@ -248,7 +240,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
                     Text(
                       firmware.description,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                        color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                       ),
                     ),
                   ],
@@ -268,19 +260,19 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
 
   Widget _buildFirmwareTypeBadge(ThemeData theme, FirmwareEntity firmware) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: firmware.isStable
-            ? theme.colorScheme.primary.withValues(alpha: 0.1)
-            : theme.colorScheme.secondary.withValues(alpha: 0.1),
-        borderRadius: AppBorderRadii.small,
+            ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x10)
+            : AppColors.backgroundBottom.withValues(alpha: AppOpacity.x10),
+        borderRadius: AppBorderRadii.sm,
       ),
       child: Text(
         firmware.firmwareType,
         style: theme.textTheme.labelSmall?.copyWith(
           color: firmware.isStable
               ? theme.colorScheme.primary
-              : theme.colorScheme.secondary,
+              : AppColors.backgroundBottom,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -302,7 +294,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
         if (firmware.isRecent) ...[
           AppSizedBox.widthSm,
           _buildInfoChip(theme, Icons.new_releases, 'New', 
-              color: theme.colorScheme.secondary),
+              color: AppColors.backgroundBottom),
         ],
       ],
     );
@@ -312,22 +304,22 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
     return Container(
       padding: AppEdgeInsets.badge,
       decoration: BoxDecoration(
-        color: (color ?? theme.colorScheme.outline).withValues(alpha: 0.1),
-        borderRadius: AppBorderRadii.small,
+        color: (color ?? theme.colorScheme.outline).withValues(alpha: AppOpacity.x10),
+        borderRadius: AppBorderRadii.sm,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             icon,
-            size: 12.0,
-            color: color ?? theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            size: AppIconSizes.sm,
+            color: color ?? theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
           ),
-          const SizedBox(width: 4.0),
+          const SizedBox(width: AppSpacing.xs),
           Text(
             text,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: color ?? theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              color: color ?? theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
             ),
           ),
         ],
@@ -351,7 +343,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
           Expanded(
             child: OutlinedButton(
               onPressed: canUpdate ? () => _selectFirmware(firmware) : null,
-              child: const Text('Select'),
+              child: const Text(DeviceStrings.select),
             ),
           )
         else if (!hasDownloaded)
@@ -360,11 +352,11 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
               onPressed: isDownloading ? null : () => _downloadFirmware(),
               child: isDownloading
                   ? const SizedBox(
-                      width: 16,
-                      height: 16,
+                      width: AppSpacing.md,
+                      height: AppSpacing.md,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Download'),
+                  : const Text(DeviceStrings.download),
             ),
           )
         else
@@ -375,14 +367,14 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
                 Expanded(
                   child: FilledButton(
                     onPressed: state.canStartOta ? () => _startUpdate() : null,
-                    child: const Text('Update Device'),
+                    child: const Text(DeviceStrings.updateDevice),
                   ),
                 ),
                 AppSizedBox.widthSm,
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _deselectFirmware(),
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
               ],
@@ -423,7 +415,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to get connected devices: ${failure.message}'),
+                content: Text(DeviceStrings.failedToGetConnectedDevices(failure.message)),
               ),
             );
           }
@@ -444,7 +436,7 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('No connected device found. Please connect your device first.'),
+            content: Text(DeviceStrings.noConnectedDeviceFound),
           ),
         );
       }

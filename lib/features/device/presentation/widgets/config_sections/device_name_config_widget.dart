@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../device_strings.dart';
 
 /// Input formatter that enforces Forma# prefix and prevents deletion
 class FormaDeviceNameFormatter extends TextInputFormatter {
@@ -82,11 +84,11 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
           controller: _deviceNameController,
           enabled: widget.hasConnectedDevice && !widget.isOperating,
           decoration: InputDecoration(
-            labelText: 'Device Name',
-            hintText: 'Forma#MyDevice',
+            labelText: DeviceStrings.deviceName,
+            hintText: DeviceStrings.deviceNameHint,
             errorText: _deviceNameError.isEmpty ? null : _deviceNameError,
             border: const OutlineInputBorder(),
-            helperText: 'Must start with Forma# and have at least 1 character after',
+            helperText: DeviceStrings.deviceNameHelper,
           ),
           maxLength: 32,
           inputFormatters: [
@@ -95,30 +97,30 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
           ],
           onChanged: _validateDeviceName,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
               flex: 3,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating || _deviceNameError.isNotEmpty)
                     ? null
                     : () => _writeDeviceName(context),
-                icon: const Icon(Icons.edit, size: 16),
-                label: const Text('Update Name'),
+                icon: const Icon(Icons.edit, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.updateName),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               flex: 2,
               child: OutlinedButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _resetDeviceNameToDefault(),
-                icon: const Icon(Icons.restore, size: 16),
-                label: const Text('Reset'),
+                icon: const Icon(Icons.restore, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.reset),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.secondary,
+                  foregroundColor: AppColors.backgroundBottom,
                 ),
               ),
             ),

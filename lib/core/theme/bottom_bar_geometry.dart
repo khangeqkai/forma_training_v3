@@ -37,14 +37,13 @@ class BottomBarGeometry {
   double get sideInset => isSmallScreen ? AppSpacing.sm : AppSpacing.md;
 
   /// Diameter of the circular buttons and height of the center content.
-  double get buttonSize => isSmallScreen
-      ? AppSpacing.navButtonHeightSmall
-      : AppSpacing.navButtonHeightStandard;
+  double get buttonSize => 48;
 
   /// Inset of the center slot from each edge of the bar.
-  double get centerInset => isSmallScreen
-      ? AppSpacing.navigationButtonSpacing
-      : AppSpacing.buttonSpace;
+  double get centerInset => isSmallScreen ? 48 : 56;
+
+  /// Width of a center button (Save, Continue...).
+  double get centerWidth => isSmallScreen ? 168 : 184;
 
   /// Width of the centre "Train" pill.
   static const double trainPillWidth = 168;

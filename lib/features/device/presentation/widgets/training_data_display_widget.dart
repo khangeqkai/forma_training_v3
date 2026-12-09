@@ -1,10 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class TrainingDataDisplayWidget extends StatelessWidget {
+  /// Height of the scrolling raw-data list.
+  static const double _dataListHeight = 144;
+
   final TrainingModeState trainingState;
 
   const TrainingDataDisplayWidget({
@@ -14,66 +17,59 @@ class TrainingDataDisplayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.show_chart,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: AppColors.backgroundBottom,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
-                  'Data Stream',
+                  DeviceStrings.dataStream,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(4),
+                    color: AppColors.backgroundTop,
+                    borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                   ),
                   child: Text(
-                    '60Hz',
+                    DeviceStrings.sixtyHz,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color:
                               Theme.of(context).colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Data visualization placeholder
             Container(
-              height: 140,
+              height: _dataListHeight,
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                 border: Border.all(
                   color: Theme.of(context)
                       .colorScheme
                       .outline
-                      .withValues(alpha: 0.2),
+                      .withValues(alpha: AppOpacity.x20),
                 ),
               ),
               child: Column(
@@ -82,21 +78,21 @@ class TrainingDataDisplayWidget extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.graphic_eq,
-                    size: 40,
+                    size: AppIconSizes.xl,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Optimized 3-Byte Format',
+                    DeviceStrings.optimizedFormat,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Weight + Gesture + Hall + Voltage',
+                    DeviceStrings.dataStreamContents,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -104,7 +100,7 @@ class TrainingDataDisplayWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Buffer: ${trainingState.recentDataBuffer.length} points • 50% bandwidth savings',
+                    DeviceStrings.bufferPoints(trainingState.recentDataBuffer.length),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -116,9 +112,9 @@ class TrainingDataDisplayWidget extends StatelessWidget {
 
             // Last data received
             if (trainingState.lastDataReceived != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.sm),
               Text(
-                'Last data: ${_formatTime(trainingState.lastDataReceived!)}',
+                DeviceStrings.lastData(_formatTime(trainingState.lastDataReceived!)),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -126,9 +122,7 @@ class TrainingDataDisplayWidget extends StatelessWidget {
             ],
             ],
           ),
-        ),
-      ),
-    ));
+);
   }
 
   String _formatTime(DateTime dateTime) {

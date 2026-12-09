@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/training_common_enums.dart';
+import '../train_strings.dart';
 
 class PowerTargetManagementSection extends StatelessWidget {
+  /// Width of the big number readout, so +/- buttons do not shift.
+  static const double _valueWidth = 80;
+
   final int sets;
   final List<int> powerPercentagePerSet;
   final PowerMode powerMode;
@@ -55,11 +59,9 @@ class PowerTargetManagementSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Power Target Management',
+          TrainStrings.powerTargetManagement,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -70,7 +72,7 @@ class PowerTargetManagementSection extends StatelessWidget {
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.medium),
+                  context, AppBorderRadius.sm),
             ),
           ),
           padding: EdgeInsets.all(
@@ -100,11 +102,9 @@ class PowerTargetManagementSection extends StatelessWidget {
         Expanded(
           flex: 1,
           child: Text(
-            'Set $setNumber',
+            TrainStrings.setNumber(setNumber),
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height16,
                   fontWeight: FontWeight.w500,
                 ),
           ),
@@ -146,7 +146,7 @@ class PowerTargetManagementSection extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.small),
+                  context, AppBorderRadius.sm),
             ),
             child: Container(
               padding: EdgeInsets.all(
@@ -159,8 +159,8 @@ class PowerTargetManagementSection extends StatelessWidget {
                   color: Theme.of(context)
                       .colorScheme
                       .primary
-                      .withValues(alpha: 0.5),
-                  size: ResponsiveUtils.responsiveIconSize(context, 18),
+                      .withValues(alpha: AppOpacity.x50),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
             ),
@@ -168,26 +168,22 @@ class PowerTargetManagementSection extends StatelessWidget {
         ),
         // Power value display
         SizedBox(
-          width: ResponsiveUtils.responsiveSpacing(context, 80),
+          width: ResponsiveUtils.responsiveSpacing(context, _valueWidth),
           child: Center(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   displayValue,
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: GridTypography.size32 * ResponsiveUtils.responsiveFontScale(context),
                         fontWeight: FontWeight.w500,
-                        height: 1.0,
                       ),
                 ),
                 Text(
                   unitSuffix,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                        fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height16,
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                         fontWeight: FontWeight.w400,
                       ),
                 ),
@@ -205,7 +201,7 @@ class PowerTargetManagementSection extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.small),
+                  context, AppBorderRadius.sm),
             ),
             child: Container(
               padding: EdgeInsets.all(
@@ -218,8 +214,8 @@ class PowerTargetManagementSection extends StatelessWidget {
                   color: Theme.of(context)
                       .colorScheme
                       .primary
-                      .withValues(alpha: 0.5),
-                  size: ResponsiveUtils.responsiveIconSize(context, 18),
+                      .withValues(alpha: AppOpacity.x50),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                 ),
               ),
             ),

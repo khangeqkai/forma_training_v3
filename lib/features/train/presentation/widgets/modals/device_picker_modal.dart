@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../training_devices/domain/entities/training_device_entity.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/widgets/glass_panel.dart';
-import '../../../../../core/theme/typography.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../train_strings.dart';
 
 class DevicePickerModal extends StatefulWidget {
   final TrainingDeviceEntity? initialDevice;
@@ -77,19 +76,17 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.only(
                 top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
               ),
               child: Text(
-                'Select your device',
+                TrainStrings.selectYourDevice,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -104,11 +101,9 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                   : widget.devices.isEmpty
                       ? Center(
                           child: Text(
-                            'No devices available',
-                            style: TextStyle(
-                              color: colorScheme.onSurface.withValues(alpha: 0.6),
-                              fontSize: GridTypography.size16,
-                              height: GridTypography.height16,
+                            TrainStrings.noDevicesAvailable,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                             ),
                           ),
                         )
@@ -124,20 +119,18 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Container(
-                                width: 10,
-                                height: 10,
+                                width: AppSpacing.sm,
+                                height: AppSpacing.sm,
                                 decoration: BoxDecoration(
                                   color: device.color,
                                   shape: BoxShape.circle,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              AppSizedBox.widthSm,
                               Text(
                                 device.displayString,
-                                style: TextStyle(
+                                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                   color: colorScheme.onSurface,
-                                  fontSize: GridTypography.size16,
-                                  height: GridTypography.height16,
                                 ),
                               ),
                             ],
@@ -148,7 +141,7 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -160,17 +153,15 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                     ),
                   ),
                   child: Text(
-                    'continue',
+                    TrainStrings.continueLowercase,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                  ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

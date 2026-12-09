@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/utils/form_validators.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../profile_strings.dart';
 
 class NameInputWidget extends StatefulWidget {
   final GlobalKey<FormState> formKey;
@@ -42,10 +44,10 @@ class _NameInputWidgetState extends State<NameInputWidget> {
         controller: _nameController,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
-          labelText: 'Full Name',
-          hintText: 'Enter your full name',
+          labelText: ProfileStrings.fullName,
+          hintText: ProfileStrings.enterYourFullName,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           ),
           prefixIcon: const Icon(Icons.person_outline),
         ),

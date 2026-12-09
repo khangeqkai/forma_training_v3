@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 /// Replaces the chart when a playground or max pull session could not start.
 class TrainingStartErrorView extends StatelessWidget {
@@ -26,28 +27,22 @@ class TrainingStartErrorView extends StatelessWidget {
           Icon(
             Icons.error_outline,
             color: colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, 48),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
           ),
           SizedBox(height: gap),
           Text(
-            'Couldn\'t start',
-            style: TextStyle(
+            TrainStrings.couldntStart,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-              fontSize: GridTypography.size20 *
-                  ResponsiveUtils.responsiveFontScale(context),
-              height: GridTypography.height20,
+              fontWeight: FontWeight.w700,
             ),
           ),
           SizedBox(height: gap),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colorScheme.onSurface.withValues(alpha: 0.8),
-              fontSize: GridTypography.size14 *
-                  ResponsiveUtils.responsiveFontScale(context),
-              height: GridTypography.height14,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
             ),
           ),
           SizedBox(
@@ -56,10 +51,10 @@ class TrainingStartErrorView extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              OutlinedButton(onPressed: onBack, child: const Text('Back')),
+              OutlinedButton(onPressed: onBack, child: const Text(TrainStrings.back)),
               SizedBox(width: gap),
               FilledButton(
-                  onPressed: onRetry, child: const Text('Try again')),
+                  onPressed: onRetry, child: const Text(TrainStrings.tryAgain)),
             ],
           ),
         ],

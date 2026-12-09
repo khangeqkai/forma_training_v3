@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui'; // For ImageFilter
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/services/snackbar_service.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/opacity.dart';
-import '../../../../core/theme/typography.dart';
 import '../../../../core/theme/gradients.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class HandSelectionWidget extends ConsumerWidget {
   const HandSelectionWidget({super.key});
@@ -28,7 +23,7 @@ class HandSelectionWidget extends ConsumerWidget {
         builder: (context, constraints) {
           // Calculate half width of the available space (matching KG container)
           final containerWidth = constraints.maxWidth / 2;
-          final containerHeight = ResponsiveUtils.responsiveSpacing(context, AppSpacing.containerHeight);
+          final containerHeight = ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer);
           
           return Row(
             children: [
@@ -100,26 +95,26 @@ class HandSelectionWidget extends ConsumerWidget {
           1.0,
         ),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppBorderRadius.card),
+          borderRadius: BorderRadius.circular(AppBorderRadius.lg),
           gradient: isSelected ? LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppColors.maxPullGradient.withValues(alpha: AppOpacity.transparent),
-              AppColors.maxPullGradient.withValues(alpha: AppOpacity.light),
-              AppColors.maxPullGradient.withValues(alpha: AppOpacity.medium),
+              AppColors.gold500.withValues(alpha: 0.0),
+              AppColors.gold500.withValues(alpha: AppOpacity.x15),
+              AppColors.gold500.withValues(alpha: AppOpacity.x30),
             ],
             stops: AppGradients.handSelectionStops,
           ) : null,
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppBorderRadius.card),
+          borderRadius: BorderRadius.circular(AppBorderRadius.lg),
           child: isSelected ? BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: AppSpacing.blurRadius, sigmaY: AppSpacing.blurRadius),
+            filter: ImageFilter.blur(sigmaX: AppBlur.handSelection, sigmaY: AppBlur.handSelection),
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.circular(AppBorderRadius.card),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               padding: padding,
               alignment: alignment,
@@ -127,8 +122,7 @@ class HandSelectionWidget extends ConsumerWidget {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onInverseSurface,
-                  fontSize: AppFontSizes.handSelectionLabel * ResponsiveUtils.responsiveFontScale(context),
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ) ?? const TextStyle(),
                 child: Text(label),
@@ -137,7 +131,7 @@ class HandSelectionWidget extends ConsumerWidget {
           ) : Container(
             decoration: BoxDecoration(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(AppBorderRadius.card),
+              borderRadius: BorderRadius.circular(AppBorderRadius.lg),
             ),
             padding: padding,
             alignment: alignment,
@@ -145,8 +139,7 @@ class HandSelectionWidget extends ConsumerWidget {
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface.withValues(alpha: isSelected ? 1.0 : AppOpacity.disabled),
-                fontSize: AppFontSizes.handSelectionLabel * ResponsiveUtils.responsiveFontScale(context),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: isSelected ? 1.0 : AppOpacity.disabled),
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
               ) ?? const TextStyle(),
               child: Text(label),

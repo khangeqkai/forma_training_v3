@@ -1,7 +1,6 @@
+import '../analytics_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../providers/training_session_analytics_providers.dart';
@@ -12,6 +11,7 @@ import '../widgets/unified_session_analytics_card_widget.dart';
 import '../widgets/delete_training_session_dialog.dart';
 import '../widgets/edit_training_session_note_dialog.dart';
 import '../widgets/session_export_button.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
   final String sessionId;
@@ -30,15 +30,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer,
-              Theme.of(context).colorScheme.secondary,
-            ],
-          ),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
         child: SafeArea(
           child: Stack(
@@ -68,7 +61,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        'Training Session Analytics',
+                                        AnalyticsStrings.trainingSessionAnalytics,
                                         style: Theme.of(context)
                                             .textTheme
                                             .headlineMedium
@@ -128,7 +121,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                     InkWell(
                                       onTap: () =>
                                           _showEditNoteDialog(context, session),
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                                       child: Padding(
                                         padding: EdgeInsets.all(
                                           ResponsiveUtils.responsiveSpacing(
@@ -137,11 +130,11 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                         child: Icon(
                                           Icons.edit,
                                           size: ResponsiveUtils
-                                              .responsiveIconSize(context, 16),
+                                              .responsiveIconSize(context, AppIconSizes.sm),
                                           color: Theme.of(context)
                                               .colorScheme
                                               .primary
-                                              .withValues(alpha: 0.7),
+                                              .withValues(alpha: AppOpacity.x70),
                                         ),
                                       ),
                                     ),
@@ -270,7 +263,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, 64),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
             color: Theme.of(context).colorScheme.error,
           ),
           SizedBox(

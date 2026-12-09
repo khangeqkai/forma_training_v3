@@ -1,10 +1,8 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/entities/session_performance_entity.dart';
@@ -198,14 +196,14 @@ class _PreviousPct extends StatelessWidget {
             vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
           ),
           decoration: BoxDecoration(
-            color: delta > 0 ? AppColors.handActiveEnd : null,
+            color: delta > 0 ? AppColors.gold700 : null,
             border: delta > 0
                 ? null
                 : Border.all(
                     color: Theme.of(context)
                         .colorScheme
                         .primary
-                        .withValues(alpha: 0.4)),
+                        .withValues(alpha: AppOpacity.x40)),
             borderRadius: BorderRadius.circular(AppSpacing.md),
           ),
           child: Text('$sign${delta.abs()}', style: InsightText.title(context)),

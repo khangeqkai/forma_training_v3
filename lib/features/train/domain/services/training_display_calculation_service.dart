@@ -16,7 +16,7 @@ class TrainingDisplayCalculationService {
       text: TextSpan(
         text: text,
         style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
           fontSize: fontSize,
         ),
       ),

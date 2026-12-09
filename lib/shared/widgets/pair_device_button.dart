@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/theme/responsive_helpers.dart';
-import '../../core/theme/spacing.dart';
-import '../../core/theme/border_radius.dart';
-import '../../core/theme/typography.dart';
-import '../../core/theme/component_heights.dart';
 import '../../core/constants/app_strings.dart' as constants;
-import '../../core/theme/strings.dart' as strings;
+import '../../core/constants/app_strings.dart' as strings;
 import '../../features/device/presentation/controllers/device_controller.dart';
 import '../../features/device/domain/entities/ble_device_entity.dart';
 import '../../features/home/presentation/widgets/device_pairing_dialog.dart';
 import 'device_disconnect_dialog.dart';
+import '../../core/theme/app_theme.dart';
 
 class PairDeviceButton extends ConsumerWidget {
   const PairDeviceButton({super.key});
@@ -65,32 +61,32 @@ class PairDeviceButton extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             color: isConnecting
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10)
                 : isConnected
                     ? Theme.of(context)
                         .colorScheme
                         .primary
-                        .withValues(alpha: 0.1)
+                        .withValues(alpha: AppOpacity.x10)
                     : Theme.of(context)
                         .colorScheme
                         .surface
-                        .withValues(alpha: 0.3),
+                        .withValues(alpha: AppOpacity.x30),
             borderRadius: BorderRadius.circular(
               ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.button),
+                  context, AppBorderRadius.xl),
             ),
             border: Border.all(
               color: isConnecting
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50)
                   : isConnected
                       ? Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.5)
+                          .withValues(alpha: AppOpacity.x50)
                       : Theme.of(context)
                           .colorScheme
                           .primary
-                          .withValues(alpha: 0.3),
+                          .withValues(alpha: AppOpacity.x30),
               width: 1,
             ),
           ),
@@ -120,8 +116,7 @@ class PairDeviceButton extends ConsumerWidget {
     bool showLabels,
   ) {
     final colorScheme = Theme.of(context).colorScheme;
-    final fontScale = ResponsiveUtils.responsiveFontScale(context);
-    final iconSize = ResponsiveUtils.responsiveIconSize(context, 16);
+    final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm);
     final gap = SizedBox(
       width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
     );
@@ -129,10 +124,8 @@ class PairDeviceButton extends ConsumerWidget {
         connectedDevice?.hasBatteryLevel == true ? connectedDevice : null;
 
     TextStyle? textStyle(Color color, FontWeight weight) =>
-        Theme.of(context).textTheme.bodyMedium?.copyWith(
+        Theme.of(context).textTheme.bodySmall?.copyWith(
               color: color,
-              fontSize: GridTypography.size12 * fontScale,
-              height: GridTypography.height12,
               fontWeight: weight,
             );
 
@@ -150,8 +143,8 @@ class PairDeviceButton extends ConsumerWidget {
           ),
           if (showLabels) ...[
             gap,
-            Text('Connecting...',
-                style: textStyle(colorScheme.primary, FontWeight.normal)),
+            Text(constants.AppStrings.connecting,
+                style: textStyle(colorScheme.primary, FontWeight.w400)),
           ],
         ],
       );
@@ -167,17 +160,17 @@ class PairDeviceButton extends ConsumerWidget {
               width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
             ),
             Text(constants.AppStrings.connected,
-                style: textStyle(colorScheme.primary, FontWeight.bold)),
+                style: textStyle(colorScheme.primary, FontWeight.w700)),
           ],
           if (battery != null) ...[
             gap,
             Icon(
               Icons.battery_std,
-              color: colorScheme.primary.withValues(alpha: 0.7),
+              color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
               size: iconSize,
             ),
             Text(battery.batteryLevelText,
-                style: textStyle(colorScheme.primary, FontWeight.normal)),
+                style: textStyle(colorScheme.primary, FontWeight.w400)),
           ],
         ],
       );
@@ -187,13 +180,13 @@ class PairDeviceButton extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.bluetooth,
-            color: colorScheme.secondaryContainer, size: iconSize),
+            color: AppColors.accent, size: iconSize),
         gap,
         Text(
           showLabels
               ? strings.AppStrings.pairDevice
               : constants.AppStrings.pairShort,
-          style: textStyle(colorScheme.secondaryContainer, FontWeight.normal),
+          style: textStyle(AppColors.accent, FontWeight.w400),
         ),
       ],
     );

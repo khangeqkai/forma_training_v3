@@ -1,8 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class GestureVisualizationWidget extends StatelessWidget {
   final TrainingModeState trainingState;
@@ -22,56 +22,49 @@ class GestureVisualizationWidget extends StatelessWidget {
     final gestureRate = session.currentGestureRate;
     final totalGestures = session.totalGestureEvents;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.gesture,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: AppColors.backgroundBottom,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
-                  'Gesture Detection',
+                  DeviceStrings.gestureDetection,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
                 const Spacer(),
                 // Live gesture indicator
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                   decoration: BoxDecoration(
                     color: isGestureActive
                         ? Theme.of(context).colorScheme.error
                         : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         isGestureActive ? Icons.sensors : Icons.sensors_off,
-                        size: 16,
+                        size: AppIconSizes.sm,
                         color: isGestureActive
                             ? Theme.of(context).colorScheme.onError
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xs),
                       Text(
                         isGestureActive ? 'ACTIVE' : 'IDLE',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -80,7 +73,7 @@ class GestureVisualizationWidget extends StatelessWidget {
                                   : Theme.of(context)
                                       .colorScheme
                                       .onSurfaceVariant,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w700,
                             ),
                       ),
                     ],
@@ -88,7 +81,7 @@ class GestureVisualizationWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Gesture Statistics
             Row(
@@ -111,7 +104,7 @@ class GestureVisualizationWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
 
             // Last gesture time
             if (lastGestureTime != null) ...[
@@ -140,27 +133,25 @@ class GestureVisualizationWidget extends StatelessWidget {
 
             ],
           ),
-        ),
-      ),
-    ));
+);
   }
 
   Widget _buildGestureStatItem(
       BuildContext context, String label, String value, IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         children: [
           Icon(
             icon,
-            size: 16,
+            size: AppIconSizes.sm,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -171,7 +162,7 @@ class GestureVisualizationWidget extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                   fontFamily: 'monospace',
                 ),
           ),

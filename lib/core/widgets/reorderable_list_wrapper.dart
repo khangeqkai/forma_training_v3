@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../theme/theme_provider.dart';
+import '../theme/app_theme.dart';
 
 /// Reusable wrapper for ReorderableListView with custom drag feedback
 ///
@@ -140,16 +140,16 @@ class ReorderableListWrapper<T> extends StatelessWidget {
             elevation: elevationTween.evaluate(animation),
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
             ),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
@@ -157,7 +157,7 @@ class ReorderableListWrapper<T> extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
+                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
                 ),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),

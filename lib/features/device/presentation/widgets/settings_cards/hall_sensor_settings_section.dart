@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:typed_data';
-import '../../../../../core/theme/spacing.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../device_strings.dart';
 
 /// Hall sensor configuration section widget
 /// Extracted from device_basic_settings_card.dart to comply with file size limits
@@ -59,17 +59,15 @@ class _HallSensorSettingsSectionState
             Icon(
               Icons.sensors,
               color: Theme.of(context).colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 20),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
             ),
             SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             Expanded(
               child: Text(
-                'Hall Sensor Detection',
+                DeviceStrings.hallSensorDetection,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                           ResponsiveUtils.responsiveFontScale(context),
                 ),
               ),
             ),
@@ -86,11 +84,9 @@ class _HallSensorSettingsSectionState
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           
           Text(
-            'Configure magnetic sensor thresholds for precise detection.',
+            DeviceStrings.configureHallThresholds,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
-                       ResponsiveUtils.responsiveFontScale(context),
             ),
           ),
           
@@ -104,11 +100,11 @@ class _HallSensorSettingsSectionState
                   controller: _leftThresholdController,
                   enabled: widget.hasConnectedDevice && !widget.isOperating,
                   decoration: const InputDecoration(
-                    labelText: 'Left Threshold',
+                    labelText: DeviceStrings.leftThreshold,
                     suffixText: 'V',
                     hintText: '1.800',
                     border: OutlineInputBorder(),
-                    helperText: 'Range: 0.1V - 3.9V',
+                    helperText: DeviceStrings.thresholdRange,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: _validateLeftThreshold,
@@ -120,11 +116,11 @@ class _HallSensorSettingsSectionState
                   controller: _rightThresholdController,
                   enabled: widget.hasConnectedDevice && !widget.isOperating,
                   decoration: const InputDecoration(
-                    labelText: 'Right Threshold',
+                    labelText: DeviceStrings.rightThreshold,
                     suffixText: 'V',
                     hintText: '1.800',
                     border: OutlineInputBorder(),
-                    helperText: 'Range: 0.1V - 3.9V',
+                    helperText: DeviceStrings.thresholdRange,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: _validateRightThreshold,
@@ -137,10 +133,8 @@ class _HallSensorSettingsSectionState
 
           // Debounce time slider
           Text(
-            'Debounce Time: ${_hallDebounceTime.round()} ms',
+            DeviceStrings.debounceTime(_hallDebounceTime.round()),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                       ResponsiveUtils.responsiveFontScale(context),
             ),
           ),
           Slider(
@@ -173,12 +167,12 @@ class _HallSensorSettingsSectionState
                   ),
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                      vertical: ResponsiveUtils.responsiveSpacing(context, 14),
+                      vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                     ),
                     decoration: BoxDecoration(
                       color: (widget.hasConnectedDevice && !widget.isOperating)
                           ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12),
+                          : Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x10),
                       borderRadius: BorderRadius.circular(
                         ResponsiveUtils.responsiveBorderRadius(context, 12),
                       ),
@@ -190,19 +184,17 @@ class _HallSensorSettingsSectionState
                           Icons.check_circle_outline,
                           color: (widget.hasConnectedDevice && !widget.isOperating)
                               ? Theme.of(context).colorScheme.onPrimary
-                              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.38),
-                          size: ResponsiveUtils.responsiveIconSize(context, 20),
+                              : Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
+                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                         ),
                         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                         Text(
-                          'Apply Hall Sensor Config',
+                          DeviceStrings.applyHallSensorConfig,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize! * 
-                                     ResponsiveUtils.responsiveFontScale(context),
                             color: (widget.hasConnectedDevice && !widget.isOperating)
                                 ? Theme.of(context).colorScheme.onPrimary
-                                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.38),
+                                : Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
                           ),
                         ),
                       ],
@@ -275,7 +267,7 @@ class _HallSensorSettingsSectionState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          backgroundColor: AppColors.backgroundTop,
           duration: const Duration(seconds: 2),
         ),
       );

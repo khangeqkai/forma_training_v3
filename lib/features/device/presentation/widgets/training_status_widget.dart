@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class TrainingStatusWidget extends StatelessWidget {
   final TrainingModeState trainingState;
@@ -15,36 +16,29 @@ class TrainingStatusWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = trainingState.currentSession!;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-        child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.timeline,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: AppColors.backgroundBottom,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
-                  'Training Session',
+                  DeviceStrings.trainingSession,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Session Info
             Row(
@@ -67,7 +61,7 @@ class TrainingStatusWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(
@@ -91,33 +85,31 @@ class TrainingStatusWidget extends StatelessWidget {
 
             // Current Value (if active)
             if (trainingState.isTrainingActive) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer
-                      .withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.backgroundTop
+                      .withValues(alpha: AppOpacity.x30),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                 ),
                 child: Column(
                   children: [
                     Text(
-                      'Current Value',
+                      DeviceStrings.currentValue,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       session.currentValue.toStringAsFixed(2),
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                                 fontFamily: 'monospace',
                               ),
                     ),
@@ -127,9 +119,7 @@ class TrainingStatusWidget extends StatelessWidget {
             ],
           ],
           ),
-        ),
-      ),
-    ));
+);
   }
 
   Widget _buildInfoItem(
@@ -138,16 +128,16 @@ class TrainingStatusWidget extends StatelessWidget {
       padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         children: [
           Icon(
             icon,
-            size: 16,
+            size: AppIconSizes.sm,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -158,7 +148,7 @@ class TrainingStatusWidget extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
         ],

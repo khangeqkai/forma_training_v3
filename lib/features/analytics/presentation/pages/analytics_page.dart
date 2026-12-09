@@ -1,7 +1,7 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../domain/entities/session_filter_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
@@ -67,17 +67,14 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                   // Title - give it more space
                   Expanded(
                     child: Text(
-                      'Analytics',
+                      AnalyticsStrings.analytics,
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                            ResponsiveUtils.responsiveFontScale(context),
-                        height: 1.0,
                       ),
                     ),
                   ),
 
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   // Filter button
                   const FilterButtonWidget(),
                   SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -127,20 +124,20 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                   ref.read(sessionFilterControllerProvider.notifier).updateSessionType(type);
                 }
               },
-              backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-              selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+              backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
+              selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
               labelStyle: TextStyle(
                 color: isSelected
                     ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                 side: BorderSide(
                   color: isSelected
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                      : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
                   width: isSelected ? 1.5 : 1,
                 ),
               ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../controllers/account_deletion_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
 
 class AccountDeletionConfirmationDialog extends ConsumerStatefulWidget {
   const AccountDeletionConfirmationDialog({super.key});
@@ -41,8 +42,7 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      maxWidth: 420,
-      minHeight: 300,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.75,
       child: SingleChildScrollView(
         child: Padding(
@@ -56,16 +56,16 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.errorContainer.withValues(alpha: 0.3),
-                    colorScheme.error.withValues(alpha: 0.2),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
+                    colorScheme.error.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.warning_outlined,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -73,12 +73,10 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
             
             // Title
             Text(
-              'Delete Account',
+              ProfileStrings.deleteAccount,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.error,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -87,11 +85,9 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
             
             // Warning Text
             Text(
-              'This action cannot be reversed. All your data will be permanently deleted including:\n\n• Profile information\n• Training sessions\n• Device settings\n• All personal data',
+              ProfileStrings.thisActionCannotBeReversed,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -100,12 +96,10 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
             
             // Confirmation Text Input
             Text(
-              'Type "delete me" to confirm:',
+              ProfileStrings.typeDeleteMeToConfirm,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
-                fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 16) *
-                    ResponsiveUtils.responsiveFontScale(context),
               ),
             ),
             
@@ -115,21 +109,21 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
               controller: _textController,
               onChanged: _updateValidation,
               decoration: InputDecoration(
-                hintText: 'delete me',
+                hintText: ProfileStrings.deleteMe,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   borderSide: BorderSide(color: colorScheme.outline),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   borderSide: BorderSide(color: colorScheme.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   borderSide: BorderSide(color: colorScheme.error, width: 2),
                 ),
                 filled: true,
-                fillColor: colorScheme.surface.withValues(alpha: 0.8),
+                fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x80),
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                   vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -144,10 +138,10 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                 width: double.infinity,
                 padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 decoration: BoxDecoration(
-                  color: colorScheme.errorContainer.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   border: Border.all(
-                    color: colorScheme.error.withValues(alpha: 0.5),
+                    color: colorScheme.error.withValues(alpha: AppOpacity.x50),
                     width: 1,
                   ),
                 ),
@@ -174,7 +168,7 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                       ref.read(accountDeletionControllerProvider.notifier).hideDialogs();
                       Navigator.of(context).pop();
                     },
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
                 
@@ -192,9 +186,9 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.error,
                       foregroundColor: colorScheme.onError,
-                      disabledBackgroundColor: colorScheme.outline.withValues(alpha: 0.3),
+                      disabledBackgroundColor: colorScheme.outline.withValues(alpha: AppOpacity.x30),
                     ),
-                    child: const Text('Confirm'),
+                    child: const Text(AppStrings.confirm),
                   ),
                 ),
               ],

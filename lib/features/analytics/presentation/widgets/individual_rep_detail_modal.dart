@@ -1,17 +1,17 @@
-import 'dart:ui';
+import '../analytics_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../widgets/rep_force_over_time_chart_widget.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 /// Full-screen modal showing detailed rep analytics with force-over-time chart
 class IndividualRepDetailModal extends ConsumerWidget {
+  static const double _chartHeight = 304;
+
   final TrainingBreakdownAnalyticsEntity breakdown;
   final TrainingSessionAnalyticsEntity session;
 
@@ -32,15 +32,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primaryContainer,
-              Theme.of(context).colorScheme.secondary,
-            ],
-          ),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
         ),
         child: SafeArea(
           child: Stack(
@@ -58,17 +51,17 @@ class IndividualRepDetailModal extends ConsumerWidget {
                   children: [
                     // Title
                     Text(
-                      'Set ${breakdown.setIndex}, Rep ${breakdown.repIndex}',
+                      AnalyticsStrings.setAndRep(breakdown.setIndex, breakdown.repIndex),
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                     Text(
                       _getHandDisplayText(),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                           ),
                     ),
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
@@ -98,31 +91,14 @@ class IndividualRepDetailModal extends ConsumerWidget {
   }
 
   Widget _buildForceChart(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          height: 300,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          child: RepForceOverTimeChartWidget(
+    return GlassCard(
+borderRadius: AppBorderRadius.lg,
+height: _chartHeight,
+child: RepForceOverTimeChartWidget(
             breakdown: breakdown,
             session: session,
           ),
-        ),
-      ),
-    );
+);
   }
 
   Widget _buildRepMetricsCard(BuildContext context, double? targetForce, double forceStability) {
@@ -136,13 +112,13 @@ class IndividualRepDetailModal extends ConsumerWidget {
               Icon(
                 Icons.assessment_outlined,
                 color: Theme.of(context).colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 20),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
               ),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
               Text(
-                'Rep Metrics',
+                AnalyticsStrings.repMetrics,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
               ),
@@ -201,16 +177,14 @@ class IndividualRepDetailModal extends ConsumerWidget {
           Row(
             children: [
               Text(
-                'Outcome: ',
+                AnalyticsStrings.outcome,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                     ),
               ),
               Text(
                 breakdown.outcomeIcon,
-                style: TextStyle(
-                  fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height16,
+                style: Theme.of(context).textTheme.titleMedium!.copyWith(
                 ),
               ),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
@@ -218,10 +192,10 @@ class IndividualRepDetailModal extends ConsumerWidget {
                 breakdown.outcomeText,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: breakdown.isSuccess
-                          ? Colors.green
+                          ? AppColors.metricSustained
                           : breakdown.isFailed
-                              ? Colors.red
-                              : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
+                              ? Theme.of(context).colorScheme.error
+                              : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -233,28 +207,11 @@ class IndividualRepDetailModal extends ConsumerWidget {
   }
 
   Widget _buildGlassmorphicCard(BuildContext context, {required Widget child}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          child: child,
-        ),
-      ),
-    );
+    return GlassCard(
+borderRadius: AppBorderRadius.lg,
+padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+child: child,
+);
   }
 
   Widget _buildMetricRow(
@@ -274,7 +231,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
             child: Text(
               '$label:',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                   ),
             ),
           ),
@@ -290,8 +247,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
                         padding: EdgeInsets.only(right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                         child: Icon(
                           Icons.check_circle,
-                          size: ResponsiveUtils.responsiveIconSize(context, 16),
-                          color: Colors.green,
+                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                          color: AppColors.metricSustained,
                         ),
                       ),
                     Text(
@@ -307,10 +264,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.5),
-                          fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                          height: GridTypography.height11,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x50),
                         ),
                   ),
                 ],

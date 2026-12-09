@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/set_entity.dart';
 import 'training_form_fields_widget.dart';
 import 'repetition_matrix_widget.dart';
+import '../train_strings.dart';
 
 /// Scrollable body of the training configuration page: the title, the form
 /// fields (name / device / target power) and the set & repetition matrix.
@@ -13,6 +14,9 @@ import 'repetition_matrix_widget.dart';
 /// Pure presentation — all state arrives via constructor params and every
 /// mutation is surfaced through callbacks handled by the page.
 class TrainingConfigurationFormBody extends StatelessWidget {
+  /// Space under the form so the bottom save button never covers content.
+  static const double _saveButtonClearance = 120;
+
   final TextEditingController nameController;
   final TrainingDeviceEntity? selectedDevice;
   final List<TrainingDeviceEntity> availableDevices;
@@ -88,14 +92,9 @@ class TrainingConfigurationFormBody extends StatelessWidget {
 
               // Title
               Text(
-                'Training Configuration',
+                TrainStrings.trainingConfiguration,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: colorScheme.primary,
-                      fontSize: Theme.of(context)
-                              .textTheme
-                              .headlineMedium!
-                              .fontSize! *
-                          ResponsiveUtils.responsiveFontScale(context),
                     ),
               ),
 
@@ -141,7 +140,7 @@ class TrainingConfigurationFormBody extends StatelessWidget {
               ),
 
               // Bottom spacing to account for the save button
-              const SizedBox(height: 120),
+              const SizedBox(height: _saveButtonClearance),
             ],
           ),
         ),

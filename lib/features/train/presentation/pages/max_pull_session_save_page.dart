@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../training_session_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -17,7 +18,6 @@ import '../../domain/services/climbing_grade_session_service.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../controllers/max_pull_session_controller.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   final bool returnToTrainings;
@@ -175,15 +175,13 @@ class _MaxPullSessionSavePageState
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: false, // Prevent automatic resizing
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context)
-                  .colorScheme
-                  .primaryContainer, // Auth gradient start
-              Theme.of(context).colorScheme.secondary, // Auth gradient end
+              AppColors.backgroundTop, // Auth gradient start
+              AppColors.backgroundBottom, // Auth gradient end
             ],
           ),
         ),
@@ -280,22 +278,17 @@ class _MaxPullSessionSavePageState
       children: [
         Icon(
           Icons.save_outlined,
-          color: Theme.of(context).colorScheme.onInverseSurface,
+          color: Theme.of(context).colorScheme.onSurface,
           size: ResponsiveUtils.responsiveIconSize(
-              context, AppIconSizes.titleOverlay),
+              context, AppIconSizes.lg),
         ),
         SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         Text(
-          'Max Pull Save',
+          TrainingSessionStrings.maxPullSave,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (ResponsiveUtils.isSmallMobile(context)
-                        ? AppFontSizes.titleOverlaySmall
-                        : AppFontSizes.titleOverlayStandard) *
-                    ResponsiveUtils.responsiveFontScale(context),
-                height: AppLineHeights.normal,
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
               ),
         ),
       ],

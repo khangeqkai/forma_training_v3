@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_panel.dart';
 
 /// Glass dialog for a failure the user must know about.
@@ -24,11 +24,9 @@ class TrainErrorDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final fontScale = ResponsiveUtils.responsiveFontScale(context);
     final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
 
     return GlassDialog(
-      maxWidth: 450,
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
         padding: EdgeInsets.all(
@@ -39,16 +37,14 @@ class TrainErrorDialog extends StatelessWidget {
             Icon(
               Icons.error_outline,
               color: colorScheme.error,
-              size: ResponsiveUtils.responsiveIconSize(context, 32),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             ),
             SizedBox(height: gap),
             Text(
               title,
-              style: textTheme.headlineSmall?.copyWith(
+              style: textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: GridTypography.size20 * fontScale,
-                height: GridTypography.height20,
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -56,9 +52,7 @@ class TrainErrorDialog extends StatelessWidget {
             Text(
               message,
               style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: GridTypography.size14 * fontScale,
-                height: GridTypography.height14,
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),

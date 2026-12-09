@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/calibration_entity.dart';
 import 'calibration_glass_card.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../device_strings.dart';
 
 class CalibrationProgressCard extends StatelessWidget {
   final CalibrationEntity calibrationState;
@@ -37,7 +38,7 @@ class CalibrationProgressCard extends StatelessWidget {
                 '${calibrationState.remainingSeconds}s',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ],
@@ -53,7 +54,7 @@ class CalibrationProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Progress: ${calibrationState.progressText}',
+            DeviceStrings.progressOf(calibrationState.progressText),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

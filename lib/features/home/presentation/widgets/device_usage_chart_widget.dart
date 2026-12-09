@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../controllers/device_usage_chart_controller.dart';
 import 'device_usage_chart_settings_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../home_strings.dart';
 
 class DeviceUsageChartWidget extends ConsumerWidget {
   const DeviceUsageChartWidget({super.key});
@@ -33,10 +32,10 @@ class DeviceUsageChartWidget extends ConsumerWidget {
     return Container(
       height: calculatedHeight,
       decoration: BoxDecoration(
-        color: const Color(0xFF3B3E46),
-        borderRadius: BorderRadius.circular(AppBorderRadius.large),
+        color: AppColors.cardSurface,
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
           width: 1,
         ),
       ),
@@ -51,19 +50,17 @@ class DeviceUsageChartWidget extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Device Usage',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  HomeStrings.deviceUsage,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w700,
-                        fontSize:
-                            ResponsiveUtils.responsiveFontScale(context) * 16,
                       ),
                 ),
                 IconButton(
                   icon: Icon(
                     Icons.settings,
                     color: Theme.of(context).colorScheme.primary,
-                    size: ResponsiveUtils.responsiveIconSize(context, 20),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                   ),
                   onPressed: () {
                     showDialog(
@@ -95,8 +92,8 @@ class DeviceUsageChartWidget extends ConsumerWidget {
   Widget _buildLoadingState(BuildContext context) {
     return Center(
       child: SizedBox(
-        width: ResponsiveUtils.responsiveIconSize(context, 24),
-        height: ResponsiveUtils.responsiveIconSize(context, 24),
+        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(
@@ -114,17 +111,15 @@ class DeviceUsageChartWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, 32),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             color: Theme.of(context).colorScheme.error,
           ),
           SizedBox(
               height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
-            'Error loading chart',
+            HomeStrings.errorLoadingChart,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.error,
-                  fontSize:
-                      ResponsiveUtils.responsiveFontScale(context) * 12,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -140,21 +135,19 @@ class DeviceUsageChartWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.devices,
-            size: ResponsiveUtils.responsiveIconSize(context, 32),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
           ),
           SizedBox(
               height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
-            'No device data',
+            HomeStrings.noDeviceData,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.6),
-                  fontSize:
-                      ResponsiveUtils.responsiveFontScale(context) * 12,
+                      .withValues(alpha: AppOpacity.x60),
                 ),
           ),
         ],
@@ -175,13 +168,11 @@ class DeviceUsageChartWidget extends ConsumerWidget {
           ),
           child: Text(
             '${chartData.totalSessions} total sessions',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.7),
-                  fontSize:
-                      ResponsiveUtils.responsiveFontScale(context) * 12,
+                      .withValues(alpha: AppOpacity.x70),
                 ),
           ),
         ),
@@ -214,8 +205,8 @@ class DeviceUsageChartWidget extends ConsumerWidget {
                           child: Row(
                             children: [
                               Container(
-                                width: 12,
-                                height: 12,
+                                width: AppSpacing.sm,
+                                height: AppSpacing.sm,
                                 decoration: BoxDecoration(
                                   color: device.deviceColor,
                                   shape: BoxShape.circle,
@@ -230,15 +221,12 @@ class DeviceUsageChartWidget extends ConsumerWidget {
                                   device.deviceName,
                                   style: Theme.of(context)
                                       .textTheme
-                                      .bodySmall
+                                      .labelSmall
                                       ?.copyWith(
                                         color: Theme.of(context)
                                             .colorScheme
                                             .onSurface
-                                            .withValues(alpha: 0.8),
-                                        fontSize: ResponsiveUtils
-                                                .responsiveFontScale(context) *
-                                            11,
+                                            .withValues(alpha: AppOpacity.x80),
                                       ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -253,14 +241,11 @@ class DeviceUsageChartWidget extends ConsumerWidget {
                         Text(
                           '${device.sessionCount} (${percentage.toStringAsFixed(0)}%)',
                           style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface
-                                        .withValues(alpha: 0.6),
-                                    fontSize: ResponsiveUtils
-                                            .responsiveFontScale(context) *
-                                        11,
+                                        .withValues(alpha: AppOpacity.x60),
                                   ),
                         ),
                       ],
@@ -273,9 +258,9 @@ class DeviceUsageChartWidget extends ConsumerWidget {
 
                     // Horizontal bar
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       child: SizedBox(
-                        height: 16,
+                        height: AppSpacing.md,
                         child: Stack(
                           children: [
                             // Background
@@ -283,7 +268,7 @@ class DeviceUsageChartWidget extends ConsumerWidget {
                               color: Theme.of(context)
                                   .colorScheme
                                   .surface
-                                  .withValues(alpha: 0.2),
+                                  .withValues(alpha: AppOpacity.x20),
                             ),
                             // Bar
                             FractionallySizedBox(

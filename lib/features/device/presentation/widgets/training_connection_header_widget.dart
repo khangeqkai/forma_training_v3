@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
 import '../controllers/training_mode_controller.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class TrainingConnectionHeaderWidget extends ConsumerWidget {
   final bool hasConnectedDevice;
@@ -21,18 +20,11 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -41,22 +33,22 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                       Icons.fitness_center,
                       color: Theme.of(context).colorScheme.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'Training Test Mode',
+                        DeviceStrings.trainingTestMode,
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                     ),
                     // Connection Status
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                          horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: hasConnectedDevice && trainingState.isConnected
-                            ? Theme.of(context).colorScheme.primaryContainer
+                            ? AppColors.backgroundTop
                             : Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -65,7 +57,7 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                             hasConnectedDevice && trainingState.isConnected
                                 ? Icons.bluetooth_connected
                                 : Icons.bluetooth_disabled,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color:
                                 hasConnectedDevice && trainingState.isConnected
                                     ? Theme.of(context)
@@ -75,7 +67,7 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                                         .colorScheme
                                         .onErrorContainer,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             hasConnectedDevice && trainingState.isConnected
                                 ? 'Ready'
@@ -99,29 +91,27 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Test the training mode functionality with real-time data streaming at 60Hz. '
-                  'This mode sends weight data, gesture detection, and hall sensor position data. '
-                  'Updated to 6-byte format: weight (4) + gesture (1) + hall sensor (1).',
+                  DeviceStrings.trainingTestDescription,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                          horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       ),
                       child: Text(
-                        'Debug Mode Only',
+                        DeviceStrings.debugModeOnly,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
@@ -132,33 +122,33 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                     if (hasConnectedDevice)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                              AppColors.accent,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'Device: ${connectedDevices.first.name}',
+                          DeviceStrings.deviceNamed(connectedDevices.first.name),
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
-                                        .onSecondaryContainer,
+                                        .onSurface,
                                   ),
                         ),
                       ),
                     if (trainingState.hasCharacteristics)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(4),
+                              AppColors.disabled,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'Training Ready',
+                          DeviceStrings.trainingReady,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
@@ -171,22 +161,20 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                     Consumer(
                       builder: (context, ref, child) => Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                         decoration: BoxDecoration(
                           color: Theme.of(context)
                               .colorScheme
                               .surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                         ),
                         child: Text(
-                          'Debug: Connected:${trainingState.isConnected} Chars:${trainingState.hasCharacteristics}',
+                          DeviceStrings.debugConnection(trainingState.isConnected, trainingState.hasCharacteristics),
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant,
-                                    fontSize: GridTypography.size10,
-                                    height: GridTypography.height10,
                                   ),
                         ),
                       ),
@@ -205,14 +193,14 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                             : null,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                              horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                           decoration: BoxDecoration(
                             color:
-                                Theme.of(context).colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(4),
+                                AppColors.backgroundTop,
+                            borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                           ),
                           child: Text(
-                            'Retry Init',
+                            DeviceStrings.retryInit,
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
@@ -229,9 +217,6 @@ class TrainingConnectionHeaderWidget extends ConsumerWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 }

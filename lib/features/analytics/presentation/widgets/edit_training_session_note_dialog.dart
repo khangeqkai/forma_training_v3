@@ -1,10 +1,11 @@
+import '../analytics_strings.dart';
+import '../../../../core/constants/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../providers/training_session_update_note_provider.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Dialog to edit training session note
 class EditTrainingSessionNoteDialog extends ConsumerStatefulWidget {
@@ -24,6 +25,8 @@ class EditTrainingSessionNoteDialog extends ConsumerStatefulWidget {
 
 class _EditTrainingSessionNoteDialogState
     extends ConsumerState<EditTrainingSessionNoteDialog> {
+  static const double _dialogMaxWidth = 416;
+
   late TextEditingController _noteController;
   bool _isSaving = false;
 
@@ -74,7 +77,7 @@ class _EditTrainingSessionNoteDialogState
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassDialog(
-      maxWidth: 420,
+      maxWidth: _dialogMaxWidth,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(
@@ -91,16 +94,16 @@ class _EditTrainingSessionNoteDialogState
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.2),
-                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                    AppColors.accent.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.edit_note,
                 color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
 
@@ -108,12 +111,10 @@ class _EditTrainingSessionNoteDialogState
 
             // Title
             Text(
-              'Edit Note',
+              AnalyticsStrings.editNote,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                        ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -130,7 +131,7 @@ class _EditTrainingSessionNoteDialogState
                 hintText: 'Add a note about this training session...',
                 border: const OutlineInputBorder(),
                 filled: true,
-                fillColor: colorScheme.surface.withValues(alpha: 0.5),
+                fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x50),
               ),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
@@ -146,7 +147,7 @@ class _EditTrainingSessionNoteDialogState
                 Expanded(
                   child: OutlinedButton(
                     onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
-                    child: const Text('Cancel'),
+                    child: const Text(AppStrings.cancel),
                   ),
                 ),
 
@@ -158,11 +159,11 @@ class _EditTrainingSessionNoteDialogState
                     onPressed: _isSaving ? null : _handleSave,
                     child: _isSaving
                         ? const SizedBox(
-                            width: 16,
-                            height: 16,
+                            width: AppIconSizes.sm,
+                            height: AppIconSizes.sm,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Save'),
+                        : const Text(AppStrings.save),
                   ),
                 ),
               ],

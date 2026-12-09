@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 /// Dialog that shows a countdown (3, 2, 1) before resuming training
 class ResumeCountdownDialog extends StatefulWidget {
@@ -19,6 +20,9 @@ class ResumeCountdownDialog extends StatefulWidget {
 }
 
 class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
+  /// Diameter of the circle holding the countdown number.
+  static const double _countdownDiameter = 120;
+
   late int _currentCount;
   Timer? _timer;
 
@@ -56,25 +60,16 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false, // Prevent dismissal
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
+      child: GlassDialog(
+        child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-              width: 2,
-            ),
-          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Resuming Training',
+                TrainStrings.resumingTraining,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
               ),
@@ -89,8 +84,8 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
                   return Transform.scale(
                     scale: scale,
                     child: Container(
-                      width: 120,
-                      height: 120,
+                      width: _countdownDiameter,
+                      height: _countdownDiameter,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
@@ -98,12 +93,12 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
                           end: Alignment.bottomRight,
                           colors: [
                             Theme.of(context).colorScheme.primary,
-                            Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
+                            Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                           ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x40),
                             blurRadius: 20,
                             spreadRadius: 2,
                           ),
@@ -113,10 +108,8 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
                         child: Text(
                           '$_currentCount',
                           style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: GridTypography.size72,
-                                height: GridTypography.height72,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                                fontWeight: FontWeight.w700,
                               ),
                         ),
                       ),
@@ -126,9 +119,9 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Get ready...',
+                TrainStrings.getReady,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                     ),
               ),
             ],

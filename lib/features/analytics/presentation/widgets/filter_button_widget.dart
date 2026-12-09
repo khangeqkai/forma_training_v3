@@ -1,11 +1,8 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../controllers/session_filter_controller.dart';
 import 'session_filter_dialog.dart';
-import '../../../../core/theme/typography.dart';
 
 class FilterButtonWidget extends ConsumerWidget {
   const FilterButtonWidget({super.key});
@@ -22,15 +19,15 @@ class FilterButtonWidget extends ConsumerWidget {
         Container(
           decoration: BoxDecoration(
             color: hasActiveFilters 
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
             ),
             border: Border.all(
               color: hasActiveFilters 
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
-                  : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30)
+                  : Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
               width: 1,
             ),
           ),
@@ -39,7 +36,7 @@ class FilterButtonWidget extends ConsumerWidget {
             child: InkWell(
               onTap: () => _showFilterDialog(context),
               borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
               ),
               child: Padding(
                 padding: EdgeInsets.all(
@@ -47,10 +44,10 @@ class FilterButtonWidget extends ConsumerWidget {
                 ),
                 child: Icon(
                   Icons.filter_list,
-                  size: ResponsiveUtils.responsiveIconSize(context, 24),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                   color: hasActiveFilters 
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      : Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                 ),
               ),
             ),
@@ -60,11 +57,11 @@ class FilterButtonWidget extends ConsumerWidget {
         // Active filter count badge
         if (hasActiveFilters && activeFilterCount > 0)
           Positioned(
-            right: -4,
-            top: -4,
+            right: -AppSpacing.xs,
+            top: -AppSpacing.xs,
             child: Container(
-              width: 18,
-              height: 18,
+              width: AppIconSizes.sm,
+              height: AppIconSizes.sm,
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primary,
                 shape: BoxShape.circle,
@@ -76,11 +73,9 @@ class FilterButtonWidget extends ConsumerWidget {
               child: Center(
                 child: Text(
                   activeFilterCount.toString(),
-                  style: TextStyle(
-                    fontSize: GridTypography.size10,
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onPrimary,
-                    height: 1.0,
                   ),
                 ),
               ),

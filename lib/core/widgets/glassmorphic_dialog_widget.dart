@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/spacing.dart';
-import '../theme/responsive_helpers.dart';
 import 'glass_panel.dart';
+import '../theme/app_theme.dart';
 
 class GlassmorphicDialogWidget extends StatelessWidget {
   final Widget icon;
@@ -27,7 +26,7 @@ class GlassmorphicDialogWidget extends StatelessWidget {
 
     return GlassDialog(
       maxWidth: maxWidth,
-      minHeight: 200,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(
@@ -43,11 +42,7 @@ class GlassmorphicDialogWidget extends StatelessWidget {
               title,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize:
-                        (Theme.of(context).textTheme.headlineSmall?.fontSize ??
-                                20) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -57,11 +52,7 @@ class GlassmorphicDialogWidget extends StatelessWidget {
             Text(
               message,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.8),
-                    fontSize:
-                        (Theme.of(context).textTheme.bodyMedium?.fontSize ??
-                                14) *
-                            ResponsiveUtils.responsiveFontScale(context),
+                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                   ),
               textAlign: TextAlign.center,
             ),
@@ -91,20 +82,20 @@ class GlassmorphicDialogWidget extends StatelessWidget {
         gradient: LinearGradient(
           colors: isError
               ? [
-                  colorScheme.errorContainer.withValues(alpha: 0.3),
-                  colorScheme.error.withValues(alpha: 0.2),
+                  colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
+                  colorScheme.error.withValues(alpha: AppOpacity.x20),
                 ]
               : [
-                  colorScheme.primary.withValues(alpha: 0.2),
-                  colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                  colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                  AppColors.accent.withValues(alpha: AppOpacity.x20),
                 ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppBorderRadius.lg),
       ),
       child: Icon(
         iconData,
         color: isError ? colorScheme.error : colorScheme.primary,
-        size: ResponsiveUtils.responsiveIconSize(context, 32),
+        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
       ),
     );
   }

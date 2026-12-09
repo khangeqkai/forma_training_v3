@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../training_session_strings.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -114,7 +115,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'Profile "${result.trim()}" created',
+                  TrainingSessionStrings.profileCreated(result.trim()),
                   style:
                       TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 ),
@@ -155,7 +156,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Profile "${profile.name}" deleted',
+                TrainingSessionStrings.profileDeleted(profile.name),
                 style:
                     TextStyle(color: Theme.of(context).colorScheme.onSurface),
               ),
@@ -344,7 +345,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('No device connected'),
+            content: const Text(TrainingSessionStrings.noDeviceConnected),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -371,8 +372,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-                'Couldn\'t start training. Check the device is on and in range.'),
+            content: const Text(TrainingSessionStrings.startTrainingFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
             action: SnackBarAction(
               label: 'Try again',
@@ -440,7 +440,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     if (!success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Failed to save profile order'),
+          content: const Text(TrainingSessionStrings.saveProfileOrderFailed),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -456,13 +456,13 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).colorScheme.primaryContainer,
-              Theme.of(context).colorScheme.secondary,
+              AppColors.backgroundTop,
+              AppColors.backgroundBottom,
             ],
           ),
         ),
@@ -487,9 +487,9 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                       children: [
                         Container(
                           width: ResponsiveUtils.responsiveIconSize(
-                              context, AppIconSizes.extraLarge),
+                              context, AppIconSizes.lg),
                           height: ResponsiveUtils.responsiveIconSize(
-                              context, AppIconSizes.extraLarge),
+                              context, AppIconSizes.lg),
                           decoration: const BoxDecoration(
                             color: Colors.transparent,
                           ),
@@ -497,33 +497,26 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                             Icons.fitness_center,
                             color: Theme.of(context).colorScheme.primary,
                             size: ResponsiveUtils.responsiveIconSize(
-                                context, AppIconSizes.large),
+                                context, AppIconSizes.md),
                           ),
                         ),
                         SizedBox(
                             width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.smMd)),
+                                context, AppSpacing.md)),
                         Expanded(
                           child: Text(
-                            'Training',
+                            TrainingSessionStrings.trainingTitle,
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineSmall
                                 ?.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
-                                  fontSize: Theme.of(context)
-                                          .textTheme
-                                          .headlineSmall!
-                                          .fontSize! *
-                                      ResponsiveUtils.responsiveFontScale(
-                                          context),
-                                  height: 1.0,
                                 ),
                           ),
                         ),
                         SizedBox(
                             width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.smMd)),
+                                context, AppSpacing.md)),
                         const PairDeviceButton(),
                       ],
                     ),

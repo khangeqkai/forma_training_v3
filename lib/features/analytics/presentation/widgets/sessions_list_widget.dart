@@ -1,10 +1,8 @@
-import 'dart:ui';
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/component_heights.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/session_filter_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
@@ -18,7 +16,6 @@ import 'session_card_widget.dart';
 import 'delete_session_dialog.dart';
 import 'delete_training_session_dialog.dart';
 import 'max_pull_trends_header.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class SessionsListWidget extends ConsumerWidget {
   final ScrollController scrollController;
@@ -91,9 +88,9 @@ class SessionsListWidget extends ConsumerWidget {
           if (!state.hasMoreData && state.sessions.isNotEmpty) ...[ 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             Text(
-              'You\'ve reached the end of your sessions',
+              AnalyticsStrings.youVeReachedTheEndOf,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
               ),
               textAlign: TextAlign.center,
             ),
@@ -120,12 +117,12 @@ class SessionsListWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, 48),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
             color: Theme.of(context).colorScheme.error,
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           Text(
-            'Error loading sessions',
+            AnalyticsStrings.errorLoadingSessions,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.error,
             ),
@@ -134,7 +131,7 @@ class SessionsListWidget extends ConsumerWidget {
           Text(
             error,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
             ),
             textAlign: TextAlign.center,
           ),
@@ -150,12 +147,12 @@ class SessionsListWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.fitness_center_outlined,
-            size: ResponsiveUtils.responsiveIconSize(context, 64),
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           Text(
-            'No Sessions Yet',
+            AnalyticsStrings.noSessionsYet,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w600,
@@ -163,9 +160,9 @@ class SessionsListWidget extends ConsumerWidget {
           ),
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Text(
-            'Complete a max pull session to see your analytics',
+            AnalyticsStrings.completeAMaxPullSessionTo,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
             ),
             textAlign: TextAlign.center,
           ),
@@ -249,12 +246,12 @@ class SessionsListWidget extends ConsumerWidget {
               children: [
                 Icon(
                   Icons.fitness_center_outlined,
-                  size: ResponsiveUtils.responsiveIconSize(context, 64),
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 Text(
-                  'No Training Sessions Yet',
+                  AnalyticsStrings.noTrainingSessionsYet,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w600,
@@ -262,9 +259,9 @@ class SessionsListWidget extends ConsumerWidget {
                 ),
                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 Text(
-                  'Complete a training session to see your analytics',
+                  AnalyticsStrings.completeATrainingSessionToSee,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -301,25 +298,17 @@ class SessionsListWidget extends ConsumerWidget {
           ? AppComponentHeights.trainingCardSmall
           : AppComponentHeights.trainingCardStandard,
       width: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                width: 0.5,
-              ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
+      child: GlassCard(
+borderRadius: AppBorderRadius.lg,
+padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.isMobile(context)
+                        ? AppSpacing.lg
+                        : AppSpacing.xl,
+                    vertical: ResponsiveUtils.isMobile(context)
+                        ? AppSpacing.md
+                        : AppSpacing.lg,
+                  ),
+onTap: () {
                   // Navigate to training session overview
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -329,18 +318,7 @@ class SessionsListWidget extends ConsumerWidget {
                     ),
                   );
                 },
-                borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.isMobile(context)
-                        ? AppSpacing.lg
-                        : AppSpacing.xl,
-                    vertical: ResponsiveUtils.isMobile(context)
-                        ? AppSpacing.md
-                        : AppSpacing.lg,
-                  ),
-                  child: Row(
+child: Row(
                     children: [
                       // Session details
                       Expanded(
@@ -353,14 +331,9 @@ class SessionsListWidget extends ConsumerWidget {
                         '${session.profileName} - ${sessionDisplayService.formatDate(session.completedAt)}',
                         style: Theme.of(context)
                             .textTheme
-                            .headlineSmall
+                            .titleMedium
                             ?.copyWith(
-                              fontSize: _getAdaptiveTitleFontSize(
-                                context,
-                                session.profileName,
-                              ),
                               color: Theme.of(context).colorScheme.primary,
-                              height: 1.0,
                               fontWeight: FontWeight.w600,
                             ),
                         maxLines: 1,
@@ -374,16 +347,9 @@ class SessionsListWidget extends ConsumerWidget {
                         '${session.completedReps}/${session.totalReps} reps • ${(session.actualDurationSeconds ~/ 60)}:${(session.actualDurationSeconds % 60).toInt().toString().padLeft(2, '0')}',
                         style: Theme.of(context)
                             .textTheme
-                            .bodyMedium
+                            .bodySmall
                             ?.copyWith(
-                              fontSize:
-                                  (ResponsiveUtils.isSmallMobile(context)
-                                          ? 11
-                                          : 12) *
-                                      ResponsiveUtils.responsiveFontScale(
-                                          context),
                               color: Theme.of(context).colorScheme.primary,
-                              height: 1.2,
                               fontWeight: FontWeight.w500,
                             ),
                       ),
@@ -397,8 +363,8 @@ class SessionsListWidget extends ConsumerWidget {
                             // Device color dot
                             if (session.deviceColorHex != null) ...[
                               Container(
-                                width: ResponsiveUtils.isSmallMobile(context) ? 6 : 8,
-                                height: ResponsiveUtils.isSmallMobile(context) ? 6 : 8,
+                                width: ResponsiveUtils.isSmallMobile(context) ? AppSpacing.xs : AppSpacing.sm,
+                                height: ResponsiveUtils.isSmallMobile(context) ? AppSpacing.xs : AppSpacing.sm,
                                 decoration: BoxDecoration(
                                   color: sessionDisplayService.parseDeviceColor(
                                     session.deviceColorHex!,
@@ -406,12 +372,12 @@ class SessionsListWidget extends ConsumerWidget {
                                   ),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x20),
                                     width: 0.5,
                                   ),
                                 ),
                               ),
-                              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 4)),
+                              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                             ],
                             // Device name and size
                             Expanded(
@@ -419,16 +385,9 @@ class SessionsListWidget extends ConsumerWidget {
                                 '${session.deviceName}${session.deviceSize != null ? " • ${session.deviceSize}mm" : ""}',
                                 style: Theme.of(context)
                                     .textTheme
-                                    .bodySmall
+                                    .labelSmall
                                     ?.copyWith(
-                                      fontSize:
-                                          (ResponsiveUtils.isSmallMobile(context)
-                                                  ? 10
-                                                  : 11) *
-                                              ResponsiveUtils.responsiveFontScale(
-                                                  context),
-                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                      height: 1.2,
+                                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                     ),
                               ),
                             ),
@@ -442,16 +401,9 @@ class SessionsListWidget extends ConsumerWidget {
                           sessionDisplayService.getSessionRatingDisplayName(session.sessionRating),
                           style: Theme.of(context)
                               .textTheme
-                              .bodySmall
+                              .labelSmall
                               ?.copyWith(
-                                fontSize:
-                                    (ResponsiveUtils.isSmallMobile(context)
-                                            ? 10
-                                            : 11) *
-                                        ResponsiveUtils.responsiveFontScale(
-                                            context),
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-                                height: 1.2,
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80),
                               ),
                         ),
                       ],
@@ -463,16 +415,9 @@ class SessionsListWidget extends ConsumerWidget {
                           session.notes!,
                           style: Theme.of(context)
                               .textTheme
-                              .bodySmall
+                              .labelSmall
                               ?.copyWith(
-                                fontSize:
-                                    (ResponsiveUtils.isSmallMobile(context)
-                                            ? 10
-                                            : 11) *
-                                        ResponsiveUtils.responsiveFontScale(
-                                            context),
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                                height: 1.2,
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -486,31 +431,26 @@ class SessionsListWidget extends ConsumerWidget {
                       GestureDetector(
                         onTap: () => _showDeleteTrainingSessionConfirmation(context, session),
                         child: Container(
-                          width: ResponsiveUtils.responsiveIconSize(context, 40),
-                          height: ResponsiveUtils.responsiveIconSize(context, 40),
+                          width: ResponsiveUtils.responsiveIconSize(context, AppComponentHeights.buttonSmall),
+                          height: ResponsiveUtils.responsiveIconSize(context, AppComponentHeights.buttonSmall),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+                            color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x10),
                             borderRadius: BorderRadius.circular(ResponsiveUtils.responsiveBorderRadius(context, 8)),
                             border: Border.all(
-                              color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+                              color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x30),
                               width: 1,
                             ),
                           ),
                           child: Icon(
                             Icons.delete_outline,
                             color: Theme.of(context).colorScheme.error,
-                            size: ResponsiveUtils.responsiveIconSize(context, 24),
+                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+),
     );
   }
 
@@ -559,34 +499,5 @@ class SessionsListWidget extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  /// Calculate adaptive font size for training session title based on profile name length
-  /// Long names get smaller font to prevent wrapping and bottom overflow
-  double _getAdaptiveTitleFontSize(BuildContext context, String profileName) {
-    // Title format: "{profileName} - {date}"
-    // Date adds ~13 characters (e.g., "Nov 11, 2025")
-    // With separator " - ", total overhead is ~16 characters
-
-    final totalLength = profileName.length + 16;
-
-    // Thresholds based on average character width and card width
-    // - Short names (< 25 total chars): Normal size (18/16)
-    // - Medium names (25-35 chars): Reduced size (15/14)
-    // - Long names (> 35 chars): Small size (13/12)
-
-    final double baseFontSize;
-    if (totalLength > 35) {
-      // Long name - use small font
-      baseFontSize = ResponsiveUtils.isSmallMobile(context) ? 12 : 13;
-    } else if (totalLength > 25) {
-      // Medium name - use medium font
-      baseFontSize = ResponsiveUtils.isSmallMobile(context) ? 14 : 15;
-    } else {
-      // Short name - use normal font
-      baseFontSize = ResponsiveUtils.isSmallMobile(context) ? 16 : 18;
-    }
-
-    return baseFontSize * ResponsiveUtils.responsiveFontScale(context);
   }
 }

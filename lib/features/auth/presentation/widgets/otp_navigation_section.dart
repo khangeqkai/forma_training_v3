@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/auth_controller.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class OtpNavigationSection extends ConsumerWidget {
   const OtpNavigationSection({
@@ -30,11 +29,11 @@ class OtpNavigationSection extends ConsumerWidget {
             onPressed: _handleClearOtp,
             icon: Icon(
               Icons.clear_all,
-              size: AppIconSizes.small,
+              size: AppIconSizes.sm,
               color: Theme.of(context)
                   .colorScheme
                   .onSurface
-                  .withValues(alpha: 0.6),
+                  .withValues(alpha: AppOpacity.x60),
             ),
             label: Text(
               AppStrings.clear,
@@ -42,7 +41,7 @@ class OtpNavigationSection extends ConsumerWidget {
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withValues(alpha: 0.6),
+                        .withValues(alpha: AppOpacity.x60),
                   ),
             ),
             style: TextButton.styleFrom(
@@ -62,14 +61,14 @@ class OtpNavigationSection extends ConsumerWidget {
           onPressed: authState.isLoading ? null : _handleBackToEmail,
           style: TextButton.styleFrom(
             foregroundColor:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
                 Icons.arrow_back,
-                size: AppIconSizes.small,
+                size: AppIconSizes.sm,
               ),
               AppSizedBox.widthXs,
               Text(

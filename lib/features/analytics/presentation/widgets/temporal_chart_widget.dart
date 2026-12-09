@@ -1,9 +1,8 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/enums/chart_time_interval.dart';
@@ -41,14 +40,14 @@ class TemporalChartWidget extends ConsumerWidget {
           children: [
             Icon(
               Icons.error_outline,
-              size: ResponsiveUtils.responsiveIconSize(context, 48),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
               color: Theme.of(context).colorScheme.error,
             ),
             SizedBox(
                 height:
                     ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
             Text(
-              'Failed to decode temporal data',
+              AnalyticsStrings.failedToDecodeTemporalData,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -61,7 +60,7 @@ class TemporalChartWidget extends ConsumerWidget {
 
   Widget _buildChart(BuildContext context, List<TemporalForceData> data, ChartTimeInterval selectedInterval) {
     if (data.isEmpty) {
-      return const Center(child: Text('No data to display'));
+      return const Center(child: Text(AnalyticsStrings.noDataToDisplay));
     }
 
     // Use all data for segments (don't filter the actual data)
@@ -88,11 +87,11 @@ class TemporalChartWidget extends ConsumerWidget {
               end: Alignment.bottomCenter,
               colors: segment.isLeft
                   ? [
-                      AppColors.chartLeftHand.withValues(alpha: 0.3),
+                      AppColors.chartLeftHand.withValues(alpha: AppOpacity.x30),
                       AppColors.chartLeftHand.withValues(alpha: 0.0)
                     ]
                   : [
-                      AppColors.chartRightHand.withValues(alpha: 0.3),
+                      AppColors.chartRightHand.withValues(alpha: AppOpacity.x30),
                       AppColors.chartRightHand.withValues(alpha: 0.0)
                     ],
             ),
@@ -175,9 +174,9 @@ class TemporalChartWidget extends ConsumerWidget {
               ),
               borderData: FlBorderData(
                 show: true,
-                border: const Border(
-                  left: BorderSide(color: Colors.white, width: 1),
-                  bottom: BorderSide(color: Colors.white, width: 1),
+                border: Border(
+                  left: BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 1),
+                  bottom: BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 1),
                   top: BorderSide.none,
                   right: BorderSide.none,
                 ),

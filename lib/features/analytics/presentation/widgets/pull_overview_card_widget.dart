@@ -1,11 +1,9 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Overview card showing the most important pull metrics at a glance
 class PullOverviewCardWidget extends ConsumerWidget {
@@ -23,10 +21,10 @@ class PullOverviewCardWidget extends ConsumerWidget {
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x15),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
           width: 2,
         ),
       ),
@@ -38,25 +36,23 @@ class PullOverviewCardWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Pull #${pull.pullNumber}',
+                AnalyticsStrings.pullNumber(pull.pullNumber),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w700,
-                      fontSize: GridTypography.size20 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height20,
                     ),
               ),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  vertical: ResponsiveUtils.responsiveSpacing(context, 4),
+                  vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                 ),
                 decoration: BoxDecoration(
                   color: pull.hand == HandSelection.left
-                      ? AppColors.chartLeftHand.withValues(alpha: 0.2)
-                      : AppColors.chartRightHand.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6),
+                      ? AppColors.chartLeftHand.withValues(alpha: AppOpacity.x20)
+                      : AppColors.chartRightHand.withValues(alpha: AppOpacity.x20),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                 ),
                 child: Text(
                   pull.handLabel,
@@ -65,8 +61,6 @@ class PullOverviewCardWidget extends ConsumerWidget {
                             ? AppColors.chartLeftHand
                             : AppColors.chartRightHand,
                         fontWeight: FontWeight.w600,
-                        fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height12,
                       ),
                 ),
               ),
@@ -78,29 +72,23 @@ class PullOverviewCardWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                'Peak Force',
+                AnalyticsStrings.peakForce,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height12,
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                     ),
               ),
               Text(
                 '${pull.maxForce.toStringAsFixed(1)} kg',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w800,
-                      fontSize: GridTypography.size32 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height32,
                     ),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
               Text(
-                'Duration: ${pull.formattedDuration}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                      fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height11,
+                AnalyticsStrings.durationLabel(pull.formattedDuration),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     ),
               ),
             ],

@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
@@ -14,7 +11,10 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import 'account_deletion_confirmation_dialog.dart';
 import 'account_deletion_final_dialog.dart';
 import '../../../../core/widgets/glass_panel.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
@@ -110,40 +110,20 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }) {
     final theme = Theme.of(context);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: theme.colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: isDisabled ? null : onTap,
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-                child: Row(
+    return GlassCard(
+      onTap: isDisabled ? null : onTap,
+      padding: AppEdgeInsets.md,
+      child: Row(
                   children: [
                     // Left icon
                     Icon(
                       icon,
                       color: isDisabled 
-                          ? (iconColor ?? theme.colorScheme.primary).withValues(alpha: 0.4)
+                          ? (iconColor ?? theme.colorScheme.primary).withValues(alpha: AppOpacity.x40)
                           : (iconColor ?? theme.colorScheme.primary),
-                      size: 20,
+                      size: AppIconSizes.md,
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AppSpacing.md),
                     // Title and subtitle
                     Expanded(
                       child: Column(
@@ -151,25 +131,21 @@ class ProfileMenuListWidget extends ConsumerWidget {
                         children: [
                           Text(
                             title,
-                            style: theme.textTheme.titleMedium?.copyWith(
+                            style: theme.textTheme.titleLarge?.copyWith(
                               color: isDisabled 
-                                  ? theme.colorScheme.primary.withValues(alpha: 0.4)
+                                  ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x40)
                                   : theme.colorScheme.primary,
                               fontWeight: FontWeight.w400,
-                              fontSize: GridTypography.size20,
-                              height: GridTypography.height20,
                             ),
                           ),
                           if (subtitle != null) ...[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Text(
                               subtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: isDisabled 
-                                    ? theme.colorScheme.primary.withValues(alpha: 0.3)
-                                    : theme.colorScheme.primary.withValues(alpha: 0.7),
-                                fontSize: GridTypography.size14,
-                                height: GridTypography.height14,
+                                    ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x30)
+                                    : theme.colorScheme.primary.withValues(alpha: AppOpacity.x70),
                               ),
                             ),
                           ],
@@ -185,18 +161,13 @@ class ProfileMenuListWidget extends ConsumerWidget {
                         child: Icon(
                           Icons.keyboard_arrow_right,
                           color: isDisabled 
-                              ? theme.colorScheme.primary.withValues(alpha: 0.2)
-                              : theme.colorScheme.primary.withValues(alpha: 0.6),
-                          size: 24,
+                              ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x20)
+                              : theme.colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                          size: AppIconSizes.md,
                         ),
                       ),
                   ],
                 ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -235,8 +206,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
         final colorScheme = Theme.of(context).colorScheme;
         
         return GlassDialog(
-          maxWidth: 420,
-          minHeight: 200,
+          minHeight: AppComponentHeights.dialogMinimum,
           maxHeight: MediaQuery.of(context).size.height * 0.8,
           child: Padding(
             padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -249,16 +219,16 @@ class ProfileMenuListWidget extends ConsumerWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        colorScheme.errorContainer.withValues(alpha: 0.3),
-                        colorScheme.error.withValues(alpha: 0.2),
+                        colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
+                        colorScheme.error.withValues(alpha: AppOpacity.x20),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                   ),
                   child: Icon(
                     Icons.logout_outlined,
                     color: colorScheme.error,
-                    size: ResponsiveUtils.responsiveIconSize(context, 32),
+                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
                   ),
                 ),
                 
@@ -266,12 +236,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
                 
                 // Title
                 Text(
-                  'Sign Out',
+                  AppStrings.signOut,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                        ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -280,11 +248,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
                 
                 // Content
                 Text(
-                  'Are you sure you want to sign out?',
+                  ProfileStrings.areYouSureYouWant,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.8),
-                    fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                        ResponsiveUtils.responsiveFontScale(context),
+                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -298,7 +264,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: const Text(AppStrings.cancel),
                       ),
                     ),
                     
@@ -315,7 +281,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                           backgroundColor: colorScheme.error,
                           foregroundColor: colorScheme.onError,
                         ),
-                        child: const Text('Sign Out'),
+                        child: const Text(AppStrings.signOut),
                       ),
                     ),
                   ],

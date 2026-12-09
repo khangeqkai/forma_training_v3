@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../device_strings.dart';
 
 class SleepTimeConfigWidget extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -34,7 +36,7 @@ class _SleepTimeConfigWidgetState extends ConsumerState<SleepTimeConfigWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sleep Time: ${_sleepTimeMinutes.round()} minutes',
+          DeviceStrings.sleepTime(_sleepTimeMinutes.round()),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         Slider(
@@ -52,25 +54,25 @@ class _SleepTimeConfigWidgetState extends ConsumerState<SleepTimeConfigWidget> {
           children: [
             Expanded(
               flex: 3,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _writeSleepTime(context),
-                icon: const Icon(Icons.schedule, size: 16),
-                label: const Text('Set Sleep Time'),
+                icon: const Icon(Icons.schedule, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.setSleepTime),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               flex: 2,
               child: OutlinedButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _resetSleepTimeToDefault(),
-                icon: const Icon(Icons.restore, size: 16),
-                label: const Text('Reset'),
+                icon: const Icon(Icons.restore, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.reset),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.secondary,
+                  foregroundColor: AppColors.backgroundBottom,
                 ),
               ),
             ),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/calibration_entity.dart';
 import 'calibration_glass_card.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
 
 class CalibrationErrorCard extends StatelessWidget {
   final CalibrationEntity calibrationState;
@@ -28,7 +29,7 @@ class CalibrationErrorCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Error',
+                  AppStrings.error,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),

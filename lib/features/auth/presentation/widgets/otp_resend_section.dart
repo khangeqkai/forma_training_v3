@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/icon_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/auth_controller.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class OtpResendSection extends ConsumerWidget {
   const OtpResendSection({
@@ -27,10 +25,10 @@ class OtpResendSection extends ConsumerWidget {
             : Theme.of(context)
                 .colorScheme
                 .surfaceContainer
-                .withValues(alpha: 0.5),
-        borderRadius: AppBorderRadii.medium,
+                .withValues(alpha: AppOpacity.x50),
+        borderRadius: AppBorderRadii.sm,
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
         ),
       ),
       child: Row(
@@ -38,13 +36,13 @@ class OtpResendSection extends ConsumerWidget {
         children: [
           Icon(
             authState.canResendOtp ? Icons.refresh : Icons.timer,
-            size: AppIconSizes.small,
+            size: AppIconSizes.sm,
             color: authState.canResendOtp
                 ? Theme.of(context).colorScheme.primary
                 : Theme.of(context)
                     .colorScheme
                     .onSurface
-                    .withValues(alpha: 0.6),
+                    .withValues(alpha: AppOpacity.x60),
           ),
           AppSizedBox.widthSm,
           TextButton(
@@ -65,7 +63,7 @@ class OtpResendSection extends ConsumerWidget {
                         : Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withValues(alpha: 0.6),
+                            .withValues(alpha: AppOpacity.x60),
                   ),
             ),
           ),

@@ -1,7 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -10,9 +10,10 @@ import '../../../train/presentation/pages/training_session_page.dart';
 import '../../../train/presentation/pages/training_page.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../controllers/training_profile_controller.dart';
+import '../add_strings.dart';
 import '../providers/training_profile_providers.dart';
 import 'benchmarks_page.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
+import '../../../../core/constants/app_strings.dart';
 
 class AddPage extends ConsumerWidget {
   const AddPage({super.key});
@@ -40,21 +41,21 @@ class AddPage extends ConsumerWidget {
                 children: [
                   // Back/Add icon
                   Container(
-                    width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
-                    height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.extraLarge),
+                    width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                    height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
                     decoration: const BoxDecoration(
                       color: Colors.transparent,
                     ),
                     child: Icon(
                       Icons.add,
                       color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.large),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
                   ),
                   // Small spacing between icon and title
                   SizedBox(
                       width: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.smMd)),
+                          context, AppSpacing.md)),
                   // Time to train title - give it more space
                   Expanded(
                     child: Text(
@@ -64,15 +65,12 @@ class AddPage extends ConsumerWidget {
                           .headlineSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                                ResponsiveUtils.responsiveFontScale(context),
-                            height: 1.0,
                           ),
                     ),
                   ),
 
                   SizedBox(
-                      width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                      width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                   // Pair Device button
                   const PairDeviceButton(),
                 ],
@@ -89,14 +87,15 @@ class AddPage extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Error: $error',
-                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                          AddStrings.loadError('$error'),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.error),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        ElevatedButton(
+                        FilledButton(
                           onPressed: () => ref.invalidate(trainingProfilesProvider),
-                          child: const Text('Retry'),
+                          child: const Text(AppStrings.retry),
                         ),
                       ],
                     ),
@@ -128,7 +127,7 @@ class AddPage extends ConsumerWidget {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text('Failed to save profile order'),
+                content: const Text(AddStrings.saveOrderFailed),
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
             );
@@ -181,129 +180,80 @@ class AddPage extends ConsumerWidget {
     bool showDragHandle = false,
     int? dragIndex,
   }) {
-    return SizedBox(
+    final textTheme = Theme.of(context).textTheme;
+    final primary = Theme.of(context).colorScheme.primary;
+    return GlassCard(
       key: key,
-      height: ResponsiveUtils.isSmallMobile(context) ? AppComponentHeights.trainingCardSmall : AppComponentHeights.trainingCardStandard,
+      height: ResponsiveUtils.isSmallMobile(context)
+          ? AppComponentHeights.trainingCardSmall
+          : AppComponentHeights.trainingCardStandard,
       width: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                width: 0.5,
-              ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(
-                    ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card)),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.isMobile(context)
-                        ? AppSpacing.lg
-                        : AppSpacing.xl,
-                    vertical: ResponsiveUtils.isMobile(context)
-                        ? AppSpacing.md
-                        : AppSpacing.lg,
-                  ),
-                  child: Row(
-                    children: [
-                      // Icon
-                      SizedBox(
-                        width: ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-                        height:
-                            ResponsiveUtils.isSmallMobile(context) ? 28 : 32,
-                        child: Icon(
-                          icon,
-                          color: Theme.of(context).colorScheme.primary,
-                          size:
-                              ResponsiveUtils.isSmallMobile(context) ? 20 : 24,
-                        ),
-                      ),
+      borderRadius:
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+      onTap: onTap,
+      padding: EdgeInsets.symmetric(
+        horizontal:
+            ResponsiveUtils.isMobile(context) ? AppSpacing.lg : AppSpacing.xl,
+        vertical:
+            ResponsiveUtils.isMobile(context) ? AppSpacing.md : AppSpacing.lg,
+      ),
+      child: Row(
+        children: [
+          // Icon
+          SizedBox(
+            width: AppIconSizes.lg,
+            height: AppIconSizes.lg,
+            child: Icon(icon, color: primary, size: AppIconSizes.md),
+          ),
 
-                      SizedBox(
-                          width: ResponsiveUtils.isMobile(context)
-                              ? AppSpacing.md
-                              : AppSpacing.lg),
+          SizedBox(
+              width: ResponsiveUtils.isMobile(context)
+                  ? AppSpacing.md
+                  : AppSpacing.lg),
 
-                      // Text content
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.copyWith(
-                                    fontSize:
-                                        (ResponsiveUtils.isSmallMobile(context)
-                                                ? 22
-                                                : 25) *
-                                            ResponsiveUtils.responsiveFontScale(
-                                                context),
-                                    color: Theme.of(context).colorScheme.primary,
-                                    height: 1.0,
-                                  ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              description,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    fontSize:
-                                        (ResponsiveUtils.isSmallMobile(context)
-                                                ? 11
-                                                : 12) *
-                                            ResponsiveUtils.responsiveFontScale(
-                                                context),
-                                    color: Theme.of(context).colorScheme.primary,
-                                    height: 1.2,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Info icon or drag handle
-                      SizedBox(
-                        width: ResponsiveUtils.responsiveIconSize(context, 24),
-                        height: ResponsiveUtils.responsiveIconSize(context, 24),
-                        child: showDragHandle
-                            ? ReorderableDragStartListener(
-                                index: dragIndex!,
-                                child: Icon(
-                                  Icons.drag_handle,
-                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                                  size: ResponsiveUtils.responsiveIconSize(context, 20),
-                                ),
-                              )
-                            : Icon(
-                                Icons.info_outline,
-                                color: Theme.of(context).colorScheme.primary,
-                                size: ResponsiveUtils.responsiveIconSize(context, 20),
-                              ),
-                      ),
-                    ],
-                  ),
+          // Text content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.headlineSmall?.copyWith(color: primary),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  description,
+                  style: textTheme.bodySmall?.copyWith(color: primary),
+                ),
+              ],
             ),
           ),
-        ),
+
+          // Info icon or drag handle
+          SizedBox(
+            width: ResponsiveUtils.responsiveIconSize(
+                context, AppIconSizes.md),
+            height: ResponsiveUtils.responsiveIconSize(
+                context, AppIconSizes.md),
+            child: showDragHandle
+                ? ReorderableDragStartListener(
+                    index: dragIndex!,
+                    child: Icon(
+                      Icons.drag_handle,
+                      color: primary.withValues(alpha: AppOpacity.x60),
+                      size: ResponsiveUtils.responsiveIconSize(
+                          context, AppIconSizes.md),
+                    ),
+                  )
+                : Icon(
+                    Icons.info_outline,
+                    color: primary,
+                    size: ResponsiveUtils.responsiveIconSize(
+                        context, AppIconSizes.md),
+                  ),
+          ),
+        ],
       ),
     );
   }

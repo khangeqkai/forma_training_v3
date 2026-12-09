@@ -14,25 +14,25 @@ class TrainingSessionUtils {
   }) {
     switch (trainingType) {
       case 'playground':
-        return BoxDecoration(
+        return const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).colorScheme.inversePrimary, // Playground gradient start
-              Theme.of(context).colorScheme.inverseSurface, // Playground gradient end
+              AppColors.backgroundTop, // Playground gradient start
+              AppColors.playgroundEnd, // Playground gradient end
             ],
           ),
         );
       case 'max_pull':
         // Always show gradient background for max_pull (overlay handles red fade)
-        return BoxDecoration(
+        return const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).colorScheme.inversePrimary, // Gradient start
-              Theme.of(context).colorScheme.inverseSurface, // Gradient end
+              AppColors.backgroundTop, // Gradient start
+              AppColors.playgroundEnd, // Gradient end
             ],
           ),
         );
@@ -45,20 +45,20 @@ class TrainingSessionUtils {
         if (showSuccessGradient) {
           // Success gradient (green) for DOWN state
           gradientColors = [
-            Theme.of(context).colorScheme.inversePrimary, // Dark blue-gray start
-            AppColors.enduranceSuccess, // Success green end
+            AppColors.backgroundTop, // Dark blue-gray start
+            AppColors.success, // Success green end
           ];
         } else if (showRestGradient) {
           // Rest gradient (blue) for rest between sets
           gradientColors = [
-            Theme.of(context).colorScheme.inversePrimary, // Dark blue-gray start
-            AppColors.enduranceRestBlue, // Rest blue end
+            AppColors.backgroundTop, // Dark blue-gray start
+            AppColors.rest, // Rest blue end
           ];
         } else {
           // Normal gradient
           gradientColors = [
-            Theme.of(context).colorScheme.inversePrimary, // Normal gradient start
-            Theme.of(context).colorScheme.inverseSurface, // Normal gradient end
+            AppColors.backgroundTop, // Normal gradient start
+            AppColors.playgroundEnd, // Normal gradient end
           ];
         }
 
@@ -77,7 +77,7 @@ class TrainingSessionUtils {
   /// Get back button icon color for different training types
   static Color getBackButtonIconColor(BuildContext context, String trainingType) {
     if (trainingType == 'playground' || trainingType == 'max_pull' || trainingType == 'structured_training') {
-      return Theme.of(context).colorScheme.onInverseSurface;
+      return Theme.of(context).colorScheme.onSurface;
     }
     return Theme.of(context).colorScheme.primary;
   }

@@ -1,12 +1,16 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/ota_session_entity.dart';
 import '../controllers/ota_controller.dart';
+import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../device_strings.dart';
 
 class OtaProgressDialog extends ConsumerWidget {
+  static const double _dialogMaxWidth = 400;
+
   final VoidCallback? onCancel;
 
   const OtaProgressDialog({
@@ -19,25 +23,11 @@ class OtaProgressDialog extends ConsumerWidget {
     final otaState = ref.watch(otaControllerProvider);
     final theme = Theme.of(context);
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: ClipRRect(
-        borderRadius: AppBorderRadii.large,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-          child: Container(
-            width: ResponsiveUtils.responsiveSpacing(context, 400),
-            decoration: BoxDecoration(
-              color: AppColors.glassOverlay,
-              borderRadius: AppBorderRadii.large,
-              border: Border.all(
-                color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                width: 1.0,
-              ),
-            ),
-            child: Padding(
-              padding: AppEdgeInsets.xl,
-              child: Column(
+    return GlassDialog(
+      maxWidth: _dialogMaxWidth,
+      child: Padding(
+        padding: AppEdgeInsets.xl,
+        child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildHeader(theme, otaState),
@@ -54,9 +44,6 @@ class OtaProgressDialog extends ConsumerWidget {
                   _buildActionButtons(context, ref, theme, otaState),
                 ],
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -76,7 +63,7 @@ class OtaProgressDialog extends ConsumerWidget {
       title = 'Update Failed';
     } else if (state.currentSession?.isAborted == true) {
       icon = Icons.cancel;
-      iconColor = theme.colorScheme.secondary;
+      iconColor = AppColors.backgroundBottom;
       title = 'Update Cancelled';
     } else {
       icon = Icons.system_update;
@@ -88,7 +75,7 @@ class OtaProgressDialog extends ConsumerWidget {
       children: [
         Icon(
           icon,
-          size: 48,
+          size: AppIconSizes.xl,
           color: iconColor,
         ),
         AppSizedBox.heightMd,
@@ -103,9 +90,9 @@ class OtaProgressDialog extends ConsumerWidget {
         if (state.selectedFirmware != null) ...[
           AppSizedBox.heightSm,
           Text(
-            'Version ${state.selectedFirmware!.version}',
+            DeviceStrings.version(state.selectedFirmware!.version),
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
             ),
           ),
         ],
@@ -120,13 +107,13 @@ class OtaProgressDialog extends ConsumerWidget {
     return Column(
       children: [
         Container(
-          height: 8.0,
+          height: AppSpacing.sm,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4.0),
-            color: theme.colorScheme.surface.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(AppBorderRadius.xs),
+            color: theme.colorScheme.surface.withValues(alpha: AppOpacity.x30),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4.0),
+            borderRadius: BorderRadius.circular(AppBorderRadius.xs),
             child: isIndeterminate
                 ? LinearProgressIndicator(
                     backgroundColor: Colors.transparent,
@@ -174,8 +161,8 @@ class OtaProgressDialog extends ConsumerWidget {
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: AppBorderRadii.small,
+        color: theme.colorScheme.surface.withValues(alpha: AppOpacity.x10),
+        borderRadius: AppBorderRadii.sm,
       ),
       child: Row(
         children: [
@@ -183,12 +170,12 @@ class OtaProgressDialog extends ConsumerWidget {
             Icon(
               Icons.error_outline,
               color: theme.colorScheme.error,
-              size: AppIconSizes.small,
+              size: AppIconSizes.sm,
             )
           else if (state.isOtaInProgress)
             SizedBox(
-              width: AppIconSizes.small,
-              height: AppIconSizes.small,
+              width: AppIconSizes.sm,
+              height: AppIconSizes.sm,
               child: CircularProgressIndicator(
                 strokeWidth: 2.0,
                 valueColor: AlwaysStoppedAnimation<Color>(
@@ -200,7 +187,7 @@ class OtaProgressDialog extends ConsumerWidget {
             Icon(
               Icons.info_outline,
               color: theme.colorScheme.primary,
-              size: AppIconSizes.small,
+              size: AppIconSizes.sm,
             ),
           AppSizedBox.widthSm,
           Expanded(
@@ -249,21 +236,21 @@ class OtaProgressDialog extends ConsumerWidget {
     return Container(
       padding: AppEdgeInsets.sm,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withValues(alpha: 0.05),
-        borderRadius: AppBorderRadii.small,
+        color: theme.colorScheme.surface.withValues(alpha: AppOpacity.x05),
+        borderRadius: AppBorderRadii.sm,
       ),
       child: Column(
         children: [
           Icon(
             icon,
-            size: AppIconSizes.small,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            size: AppIconSizes.sm,
+            color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
           ),
           AppSizedBox.heightXs,
           Text(
             label,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
             ),
           ),
           AppSizedBox.heightXs,
@@ -300,7 +287,7 @@ class OtaProgressDialog extends ConsumerWidget {
             Expanded(
               child: OutlinedButton(
                 onPressed: () => _retryUpdate(ref),
-                child: const Text('Retry'),
+                child: const Text(AppStrings.retry),
               ),
             ),
           if (hasFailed) AppSizedBox.widthSm,

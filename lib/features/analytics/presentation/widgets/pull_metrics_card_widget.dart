@@ -1,11 +1,9 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Widget displaying comprehensive pull metrics with neutral, research-based presentation
 /// Shows Contact Strength + Rising Phase + Hold metrics separately
@@ -24,10 +22,10 @@ class PullMetricsCardWidget extends ConsumerWidget {
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
           width: 1,
         ),
       ),
@@ -68,25 +66,23 @@ class PullMetricsCardWidget extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pull #${pull.pullNumber}',
+              AnalyticsStrings.pullNumber(pull.pullNumber),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w700,
-                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height18,
                   ),
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
             Container(
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                vertical: ResponsiveUtils.responsiveSpacing(context, 4),
+                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
               ),
               decoration: BoxDecoration(
                 color: pull.hand == HandSelection.left
-                    ? AppColors.chartLeftHand.withValues(alpha: 0.2)
-                    : AppColors.chartRightHand.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(6),
+                    ? AppColors.chartLeftHand.withValues(alpha: AppOpacity.x20)
+                    : AppColors.chartRightHand.withValues(alpha: AppOpacity.x20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
               child: Text(
                 pull.handLabel,
@@ -95,8 +91,6 @@ class PullMetricsCardWidget extends ConsumerWidget {
                           ? AppColors.chartLeftHand
                           : AppColors.chartRightHand,
                       fontWeight: FontWeight.w600,
-                      fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height12,
                     ),
               ),
             ),
@@ -108,11 +102,9 @@ class PullMetricsCardWidget extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              'Peak Force',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height11,
+              AnalyticsStrings.peakForce,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
             ),
             Text(
@@ -120,8 +112,6 @@ class PullMetricsCardWidget extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w800,
-                    fontSize: GridTypography.size28 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height28,
                   ),
             ),
           ],
@@ -136,22 +126,20 @@ class PullMetricsCardWidget extends ConsumerWidget {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
       decoration: BoxDecoration(
-        color: Colors.purple.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.metricContact.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Contact Strength',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.purple.withValues(alpha: 0.8),
-                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height10,
+            AnalyticsStrings.contactStrength,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.metricContact.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           if (contactResult != null) ...[
             // Show both 100ms and 200ms RFD values
             Row(
@@ -162,19 +150,15 @@ class PullMetricsCardWidget extends ConsumerWidget {
                     children: [
                       Text(
                         contactResult.rfdAt100ms.toStringAsFixed(0),
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: Colors.purple,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.metricContact,
                               fontWeight: FontWeight.w700,
-                              fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                              height: GridTypography.height16,
                             ),
                       ),
                       Text(
-                        'kg/s @100ms',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                              fontSize: GridTypography.size8 * ResponsiveUtils.responsiveFontScale(context),
-                              height: GridTypography.height8,
+                        AnalyticsStrings.kgS100ms,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             ),
                       ),
                     ],
@@ -187,19 +171,15 @@ class PullMetricsCardWidget extends ConsumerWidget {
                     children: [
                       Text(
                         contactResult.rfdAt200ms.toStringAsFixed(0),
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: Colors.purple.withValues(alpha: 0.8),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.metricContact.withValues(alpha: AppOpacity.x80),
                               fontWeight: FontWeight.w700,
-                              fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                              height: GridTypography.height16,
                             ),
                       ),
                       Text(
-                        'kg/s @200ms',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                              fontSize: GridTypography.size8 * ResponsiveUtils.responsiveFontScale(context),
-                              height: GridTypography.height8,
+                        AnalyticsStrings.kgS200ms,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             ),
                       ),
                     ],
@@ -209,9 +189,9 @@ class PullMetricsCardWidget extends ConsumerWidget {
             ),
           ] else
             Text(
-              'N/A',
+              AnalyticsStrings.nA,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey,
+                    color: AppColors.metricNeutral,
                   ),
             ),
         ],
@@ -225,55 +205,47 @@ class PullMetricsCardWidget extends ConsumerWidget {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.metricRising.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Rising Phase',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.orange.withValues(alpha: 0.8),
-                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height10,
+            AnalyticsStrings.risingPhase,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.metricRising.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           if (rfdResult != null) ...[
             Text(
               rfdResult.rfdSlope.toStringAsFixed(0),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Colors.orange,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.metricRising,
                     fontWeight: FontWeight.w700,
-                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height18,
                   ),
             ),
             Text(
-              'kg/s (70-100%)',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height9,
+              AnalyticsStrings.kgS70100,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
             Text(
               '${rfdResult.windowDuration.toStringAsFixed(2)}s window',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.orange.withValues(alpha: 0.7),
-                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height9,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.metricRising.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w500,
                   ),
             ),
           ] else
             Text(
-              'N/A',
+              AnalyticsStrings.nA,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey,
+                    color: AppColors.metricNeutral,
                   ),
             ),
         ],
@@ -287,55 +259,47 @@ class PullMetricsCardWidget extends ConsumerWidget {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
       decoration: BoxDecoration(
-        color: Colors.blue.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Time Near Peak',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.blue.withValues(alpha: 0.8),
-                  fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height10,
+            AnalyticsStrings.timeNearPeak,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           if (sustainResult != null) ...[
             Text(
               sustainResult.durationSeconds.toStringAsFixed(2),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Colors.blue,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.metricNearPeak,
                     fontWeight: FontWeight.w700,
-                    fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height18,
                   ),
             ),
             Text(
-              'seconds',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height9,
+              AnalyticsStrings.seconds,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
+            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
             Text(
-              'Above ${(sustainResult.thresholdPercent * 100).toInt()}% of peak',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.blue.withValues(alpha: 0.7),
-                    fontSize: GridTypography.size9 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height9,
+              AnalyticsStrings.abovePercentOfPeak((sustainResult.thresholdPercent * 100).toInt()),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w500,
                   ),
             ),
           ] else
             Text(
-              'N/A',
+              AnalyticsStrings.nA,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey,
+                    color: AppColors.metricNeutral,
                   ),
             ),
         ],
@@ -369,20 +333,16 @@ class PullMetricsCardWidget extends ConsumerWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: GridTypography.size10 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height10,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
               ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
+        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Text(
           value,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w600,
-                fontSize: GridTypography.size12 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height12,
               ),
         ),
       ],

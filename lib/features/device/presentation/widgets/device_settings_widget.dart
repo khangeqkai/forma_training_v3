@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../constants/gesture_profiles.dart';
 import '../../core/ble_constants.dart';
 import '../controllers/ble_testing_controller.dart';
@@ -11,6 +9,8 @@ import 'settings_cards/device_basic_settings_card.dart';
 // import 'settings_cards/gesture_profile_selector_card.dart'; // Hidden - preserved for future use
 import 'firmware_update_card.dart';
 import 'ota_progress_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../device_strings.dart';
 
 /// Intuitive device settings interface replacing the technical BLE testing widget
 /// Provides user-friendly controls for device configuration with preset profiles
@@ -141,12 +141,12 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
           ResponsiveUtils.responsiveBorderRadius(context, 12),
         ),
         border: Border.all(
-          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x30),
           width: 1,
         ),
       ),
@@ -155,7 +155,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
           Icon(
             Icons.info_outline,
             color: Theme.of(context).colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, 24),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           Expanded(
@@ -163,21 +163,17 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'No Device Connected',
+                  DeviceStrings.noDeviceConnected,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.bold,
-                    fontSize: Theme.of(context).textTheme.titleSmall!.fontSize! * 
-                             ResponsiveUtils.responsiveFontScale(context),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 4)),
+                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                 Text(
-                  'Use the Pair Device button above to connect your Forma device and configure its settings.',
+                  DeviceStrings.pairDeviceToConfigure,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onErrorContainer,
-                    fontSize: Theme.of(context).textTheme.bodySmall!.fontSize! * 
-                             ResponsiveUtils.responsiveFontScale(context),
                   ),
                 ),
               ],

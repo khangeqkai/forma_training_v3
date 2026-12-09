@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/repetition_format_service.dart';
 
@@ -35,9 +35,9 @@ class RepetitionRowWidget extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isSelected
-            ? colorScheme.primary.withValues(alpha: 0.3)
-            : colorScheme.primary.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+            ? colorScheme.primary.withValues(alpha: AppOpacity.x30)
+            : colorScheme.primary.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: isSelected
             ? Border.all(
                 color: colorScheme.primary,
@@ -51,20 +51,20 @@ class RepetitionRowWidget extends StatelessWidget {
           children: [
             // Index number - full height rectangle
             Container(
-              width: ResponsiveUtils.responsiveIconSize(context, 32),
+              width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.2),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  bottomLeft: Radius.circular(8),
+                  topLeft: Radius.circular(AppBorderRadius.sm),
+                  bottomLeft: Radius.circular(AppBorderRadius.sm),
                 ),
               ),
               child: Text(
                 '$index',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -88,13 +88,13 @@ class RepetitionRowWidget extends StatelessWidget {
                         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                       ),
                       child: Container(
-                        width: ResponsiveUtils.responsiveIconSize(context, 20),
-                        height: ResponsiveUtils.responsiveIconSize(context, 20),
+                        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? colorScheme.primary
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                           border: Border.all(
                             color: colorScheme.primary,
                             width: 2,
@@ -104,7 +104,7 @@ class RepetitionRowWidget extends StatelessWidget {
                             ? Icon(
                                 Icons.check,
                                 color: colorScheme.onPrimary,
-                                size: ResponsiveUtils.responsiveIconSize(context, 14),
+                                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                               )
                             : null,
                       ),
@@ -137,8 +137,8 @@ class RepetitionRowWidget extends StatelessWidget {
                           // Duration with timer icon
                           Icon(
                             Icons.timer,
-                            color: colorScheme.primary.withValues(alpha: 0.7),
-                            size: ResponsiveUtils.responsiveIconSize(context, 16),
+                            color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                           ),
                           SizedBox(
                               width: ResponsiveUtils.responsiveSpacing(
@@ -157,8 +157,8 @@ class RepetitionRowWidget extends StatelessWidget {
                                     context, AppSpacing.sm)),
                             Icon(
                               Icons.bolt,
-                              color: colorScheme.primary.withValues(alpha: 0.7),
-                              size: ResponsiveUtils.responsiveIconSize(context, 16),
+                              color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                             ),
                             SizedBox(
                                 width: ResponsiveUtils.responsiveSpacing(
@@ -182,10 +182,10 @@ class RepetitionRowWidget extends StatelessWidget {
                     icon: Icon(
                       Icons.close,
                       color: colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 18),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
                     onPressed: onDelete,
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, 4)),
+                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                     constraints: const BoxConstraints(),
                   ),
                 ],

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/onboarding_controller.dart';
@@ -11,7 +10,8 @@ import 'modals/date_picker_modal.dart';
 import 'modals/gender_picker_modal.dart';
 import 'modals/height_weight_picker_modal.dart';
 import 'modals/climbing_grade_picker_modal.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../profile_strings.dart';
 
 class OnboardingStepOneWidget extends ConsumerStatefulWidget {
   final VoidCallback? onContinue;
@@ -66,15 +66,15 @@ class _OnboardingStepOneWidgetState
 
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            colorScheme.primaryContainer, // Auth gradient start
-            colorScheme.secondary, // Auth gradient end
+            AppColors.backgroundTop, // Auth gradient start
+            AppColors.backgroundBottom, // Auth gradient end
           ],
         ),
-        borderRadius: BorderRadius.circular(35),
+        borderRadius: BorderRadius.circular(AppBorderRadius.xl),
       ),
       child: SafeArea(
         bottom:
@@ -95,11 +95,11 @@ class _OnboardingStepOneWidgetState
                   children: [
                     // Title
                     Text(
-                      'Tell us about yourself!',
+                      ProfileStrings.tellUsAboutYourself,
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                               ),
                     ),
                     AppSizedBox.heightXl,
@@ -134,7 +134,7 @@ class _OnboardingStepOneWidgetState
                         // Loading/validation indicator
                         if (onboardingState.username.isNotEmpty)
                           Positioned(
-                            right: 16,
+                            right: AppSpacing.md,
                             top: 0,
                             bottom: 0,
                             child: Center(
@@ -178,10 +178,8 @@ class _OnboardingStepOneWidgetState
                                                 !onboardingState
                                                     .isCheckingUsername
                                             ? colorScheme.primary
-                                                .withValues(alpha: 0.6)
-                                            : colorScheme.secondaryContainer,
-                                        fontSize: GridTypography.size12,
-                                        height: GridTypography.height12,
+                                                .withValues(alpha: AppOpacity.x60)
+                                            : AppColors.accent,
                                       ),
                                 ),
                               )
@@ -250,30 +248,30 @@ class _OnboardingStepOneWidgetState
 
     if (onboardingState.isCheckingUsername) {
       return SizedBox(
-        width: 16,
-        height: 16,
+        width: AppSpacing.md,
+        height: AppSpacing.md,
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(
-            colorScheme.primary.withValues(alpha: 0.6),
+            colorScheme.primary.withValues(alpha: AppOpacity.x60),
           ),
         ),
       );
     }
 
     if (onboardingState.usernameError != null) {
-      return Icon(
+      return const Icon(
         Icons.error_outline,
-        size: 20,
-        color: colorScheme.secondaryContainer,
+        size: AppIconSizes.md,
+        color: AppColors.accent,
       );
     }
 
     if (onboardingState.isUsernameAvailable) {
       return Icon(
         Icons.check_circle_outline,
-        size: 20,
-        color: colorScheme.primary.withValues(alpha: 0.6),
+        size: AppIconSizes.md,
+        color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
       );
     }
 

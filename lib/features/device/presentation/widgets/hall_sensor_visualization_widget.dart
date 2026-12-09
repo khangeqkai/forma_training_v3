@@ -1,8 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/colors.dart';
 import '../../domain/entities/training_session_entity.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../device_strings.dart';
 
 class HallSensorVisualizationWidget extends StatelessWidget {
   final TrainingModeState trainingState;
@@ -19,61 +19,54 @@ class HallSensorVisualizationWidget extends StatelessWidget {
     final currentHallState = trainingState.currentHallSensorState;
     final isBothReleased = currentHallState == 0x00;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.glassOverlay,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: AppEdgeInsets.md,
-            child: Column(
+    return GlassCard(
+style: GlassCardStyle.tinted,
+borderRadius: AppBorderRadius.lg,
+padding: AppEdgeInsets.md,
+child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.sensors,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: AppColors.backgroundBottom,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
-                  'Hall Effect Sensors',
+                  DeviceStrings.hallEffectSensors,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
                 const Spacer(),
                 // Current state indicator
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                   decoration: BoxDecoration(
                     color: isBothReleased
                         ? Theme.of(context).colorScheme.surfaceContainerHighest
-                        : Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(4),
+                        : AppColors.backgroundTop,
+                    borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                   ),
                   child: Text(
-                    'State: 0x${currentHallState.toRadixString(16).toUpperCase().padLeft(2, '0')}',
+                    DeviceStrings.hallState(currentHallState.toRadixString(16).toUpperCase().padLeft(2, '0')),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: isBothReleased
                               ? Theme.of(context).colorScheme.onSurfaceVariant
                               : Theme.of(context)
                                   .colorScheme
                                   .onPrimaryContainer,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           fontFamily: 'monospace',
                         ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
             // Simplified single trigger state
             Row(
@@ -81,53 +74,51 @@ class HallSensorVisualizationWidget extends StatelessWidget {
               children: [
                 Icon(
                   Icons.developer_board,
-                  size: 32,
+                  size: AppIconSizes.lg,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
-                  'FormaDue',
+                  DeviceStrings.formadue,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.sm),
                 Container(
-                  width: 16,
-                  height: 16,
+                  width: AppSpacing.md,
+                  height: AppSpacing.md,
                   decoration: BoxDecoration(
                     color: isBothReleased
-                        ? Theme.of(context).colorScheme.outline.withValues(alpha: 0.3)
+                        ? Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30)
                         : Theme.of(context).colorScheme.primary,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                       width: 2,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   isBothReleased ? 'RELEASED' : 'TRIGGERED',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: isBothReleased
                         ? Theme.of(context).colorScheme.onSurfaceVariant
                         : Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
 
 
             ],
           ),
-        ),
-      ),
-    ));
+);
   }
 
 

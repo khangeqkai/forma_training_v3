@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -20,7 +20,7 @@ import '../widgets/device_usage_chart_widget.dart';
 import '../widgets/effort_signal_card_widget.dart';
 import '../widgets/hand_gap_card_widget.dart';
 import '../widgets/training_load_card_widget.dart';
-import '../../../../core/theme/bottom_bar_geometry.dart';
+import '../home_strings.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -146,7 +146,7 @@ class _HomePageState extends ConsumerState<HomePage>
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Failed to save widget order'),
+                  content: const Text(HomeStrings.failedToSaveWidgetOrder),
                   backgroundColor: Theme.of(context).colorScheme.error,
                 ),
               );
@@ -261,7 +261,7 @@ class _HomePageState extends ConsumerState<HomePage>
             child: _buildWelcomeMessage(context, profileState, currentUser),
           ),
 
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, 12)),
+          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
           // Pair Device button - fixed width
           const PairDeviceButton(),
@@ -278,19 +278,15 @@ class _HomePageState extends ConsumerState<HomePage>
         children: [
           Expanded(
             child: Text(
-              'Welcome back',
+              HomeStrings.welcomeBack,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize:
-                        Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                            ResponsiveUtils.responsiveFontScale(context),
-                    height: 1.0,
                   ),
             ),
           ),
           SizedBox(
               width:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           const PairDeviceButton(),
           SizedBox(
               width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -320,12 +316,9 @@ class _HomePageState extends ConsumerState<HomePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Welcome back',
+          HomeStrings.welcomeBack,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                    ResponsiveUtils.responsiveFontScale(context),
-                height: 1.0,
               ),
         ),
         if (userName.isNotEmpty)
@@ -333,10 +326,6 @@ class _HomePageState extends ConsumerState<HomePage>
             userName,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize:
-                      Theme.of(context).textTheme.headlineSmall!.fontSize! *
-                          ResponsiveUtils.responsiveFontScale(context),
-                  height: 1.0,
                 ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

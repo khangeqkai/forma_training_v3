@@ -14,9 +14,9 @@ class TrainingDisplayWidgetUtils {
 
   /// Get the standard vertical offset for training display widgets
   static Offset getVerticalOffset(BuildContext context) {
-    return Offset(
+    return const Offset(
       0,
-      TrainingDisplayConstants.displayVerticalOffset * ResponsiveUtils.responsiveFontScale(context)
+      TrainingDisplayConstants.displayVerticalOffset
     );
   }
 
@@ -48,9 +48,8 @@ class TrainingDisplayWidgetUtils {
   static TextStyle? getStandardTextStyle(BuildContext context, {double? customFontSize}) {
     return Theme.of(context).textTheme.headlineLarge?.copyWith(
       color: Theme.of(context).colorScheme.primary,
-      fontWeight: FontWeight.bold,
-      fontSize: (customFontSize ?? TrainingDisplayConstants.enduranceFontSize) *
-                 ResponsiveUtils.responsiveFontScale(context),
+      fontWeight: FontWeight.w700,
+      fontSize: customFontSize ?? TrainingDisplayConstants.enduranceFontSize,
     );
   }
 
@@ -58,7 +57,7 @@ class TrainingDisplayWidgetUtils {
   static BoxDecoration getStandardContainerDecoration(BuildContext context, dynamic style) {
     return BoxDecoration(
       color: style.backgroundColor,
-      borderRadius: AppBorderRadii.card,
+      borderRadius: AppBorderRadii.lg,
       border: getBorder(context, style),
     );
   }

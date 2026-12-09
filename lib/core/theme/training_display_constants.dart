@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gradient_borders/gradient_borders.dart';
+import 'app_theme.dart';
 
 /// Constants for training display components following 8-point grid system
 class TrainingDisplayConstants {
@@ -28,16 +29,11 @@ class TrainingDisplayConstants {
   static const double chartLineWidth = 3.0;
   
   // Animation durations (8-point grid aligned in milliseconds)
-  static const Duration defaultAnimationDuration = Duration(milliseconds: 1000);
   static const Duration chartTransitionDuration = Duration(milliseconds: 96); // Changed from 100 to 96 (divisible by 8)
   
   // Update intervals
   static const Duration chartUpdateInterval = Duration(milliseconds: 16); // 60Hz
   
-  // Chart scaling
-  static const double chartMinBuffer = 2.0;
-  static const double chartScaleIncrement = 20.0;
-  static const double chartMinScale = 20.0;
 }
 
 /// Utility class for calculating training display positions
@@ -56,7 +52,7 @@ class TrainingDisplayPositioning {
       gradient: LinearGradient(
         colors: customColors ?? [
           Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.primaryAlpha),
-          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: TrainingDisplayConstants.primaryAlpha),
+          AppColors.accent.withValues(alpha: TrainingDisplayConstants.primaryAlpha),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,

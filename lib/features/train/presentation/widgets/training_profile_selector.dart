@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../controllers/training_profile_controller.dart';
 import 'training_profile_card.dart';
+import '../train_strings.dart';
 
 class TrainingProfileSelector extends ConsumerWidget {
   final Function(TrainingProfileEntity)? onEdit;
@@ -36,10 +37,13 @@ class TrainingProfileSelector extends ConsumerWidget {
     if (profiles.isEmpty) {
       return Center(
         child: Text(
-          'No training programs yet',
+          TrainStrings.noTrainingProgramsYet,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-          ),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: AppOpacity.x60),
+              ),
         ),
       );
     }

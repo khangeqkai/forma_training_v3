@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
 import '../../controllers/ble_testing_controller.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../device_strings.dart';
 
 class GestureConfigWidget extends ConsumerStatefulWidget {
   final bool hasConnectedDevice;
@@ -45,7 +47,7 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
       children: [
         // Gesture enabled toggle
         SwitchListTile(
-          title: const Text('Gesture Detection Enabled'),
+          title: const Text(DeviceStrings.gestureDetectionEnabled),
           value: _gestureEnabled,
           onChanged: (!widget.hasConnectedDevice || widget.isOperating)
               ? null
@@ -55,10 +57,10 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
                   });
                 },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         
         // Threshold High
-        Text('High Threshold: ${(_gestureThresholdHigh / 1000000).toStringAsFixed(1)}M deg/sec'),
+        Text(DeviceStrings.highThreshold((_gestureThresholdHigh / 1000000).toStringAsFixed(1))),
         Slider(
           value: _gestureThresholdHigh,
           min: 1500000.0,
@@ -72,7 +74,7 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
         ),
         
         // Threshold Low
-        Text('Low Threshold: ${(_gestureThresholdLow / 1000000).toStringAsFixed(1)}M deg/sec'),
+        Text(DeviceStrings.lowThreshold((_gestureThresholdLow / 1000000).toStringAsFixed(1))),
         Slider(
           value: _gestureThresholdLow,
           min: 1000000.0,
@@ -86,7 +88,7 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
         ),
         
         // Min Duration
-        Text('Min Duration: ${_gestureMinDuration.round()} ms'),
+        Text(DeviceStrings.minDuration(_gestureMinDuration.round())),
         Slider(
           value: _gestureMinDuration,
           min: 10.0,
@@ -100,7 +102,7 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
         ),
         
         // Debounce Time
-        Text('Debounce Time: ${_gestureDebounceTime.round()} ms'),
+        Text(DeviceStrings.gestureDebounceTime(_gestureDebounceTime.round())),
         Slider(
           value: _gestureDebounceTime,
           min: 100.0,
@@ -114,7 +116,7 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
         ),
         
         // Timeout
-        Text('Timeout: ${_gestureTimeout.round()} ms'),
+        Text(DeviceStrings.timeout(_gestureTimeout.round())),
         Slider(
           value: _gestureTimeout,
           min: 200.0,
@@ -131,25 +133,25 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
           children: [
             Expanded(
               flex: 3,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _writeGestureConfig(context),
-                icon: const Icon(Icons.gesture, size: 16),
-                label: const Text('Update Config'),
+                icon: const Icon(Icons.gesture, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.updateConfig),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               flex: 2,
               child: OutlinedButton.icon(
                 onPressed: (!widget.hasConnectedDevice || widget.isOperating)
                     ? null
                     : () => _resetGestureConfigToDefault(),
-                icon: const Icon(Icons.restore, size: 16),
-                label: const Text('Reset'),
+                icon: const Icon(Icons.restore, size: AppIconSizes.sm),
+                label: const Text(DeviceStrings.reset),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.secondary,
+                  foregroundColor: AppColors.backgroundBottom,
                 ),
               ),
             ),

@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/services/unit_conversion_service.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/component_heights.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/services/max_pull_freshness_service.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// What the athlete chose in [MaxPullFreshnessDialog]. Dismissing the dialog
 /// (null) cancels the start.
@@ -63,7 +59,6 @@ class MaxPullFreshnessDialog extends StatelessWidget {
     final average = freshness.recentAverageKg;
 
     return GlassDialog(
-      maxWidth: 450,
       maxHeight: MediaQuery.of(context).size.height * 0.9,
       child: SingleChildScrollView(
         padding: EdgeInsets.all(
@@ -87,14 +82,14 @@ class MaxPullFreshnessDialog extends StatelessWidget {
               right: _handBox(context, freshness.bestRight.kg, load),
             ),
             SizedBox(height: gap),
-            Divider(color: colors.primary.withValues(alpha: 0.15)),
+            Divider(color: colors.primary.withValues(alpha: AppOpacity.x15)),
             SizedBox(height: gap),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text('${freshness.daysSinceBest}',
                     style: InsightText.value(context)
-                        .copyWith(color: AppColors.insightAccent)),
+                        .copyWith(color: AppColors.gold300)),
                 SizedBox(
                     width: ResponsiveUtils.responsiveSpacing(
                         context, AppSpacing.sm)),
@@ -191,7 +186,7 @@ class MaxPullFreshnessDialog extends StatelessWidget {
   }) {
     final colors = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppBorderRadius.button));
+        borderRadius: BorderRadius.circular(AppBorderRadius.xl));
     const size = Size.fromHeight(AppComponentHeights.buttonLarge);
     return SizedBox(
       width: double.infinity,
@@ -199,7 +194,7 @@ class MaxPullFreshnessDialog extends StatelessWidget {
           ? FilledButton(
               onPressed: onPressed,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.handActiveEnd,
+                backgroundColor: AppColors.gold700,
                 foregroundColor: colors.primary,
                 minimumSize: size,
                 shape: shape,
@@ -213,7 +208,7 @@ class MaxPullFreshnessDialog extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: size,
                 shape: shape,
-                side: BorderSide(color: colors.primary.withValues(alpha: 0.5)),
+                side: BorderSide(color: colors.primary.withValues(alpha: AppOpacity.x50)),
               ),
               child: Text(label, style: InsightText.body(context)),
             ),

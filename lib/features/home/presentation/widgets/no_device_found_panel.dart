@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Shown in the pairing dialog when a scan ran to its end and saw no Forma
 /// device: what to check, a way to scan again, and a link to the help guide.
@@ -27,7 +25,6 @@ class NoDeviceFoundPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final fontScale = ResponsiveUtils.responsiveFontScale(context);
     final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
 
     return Column(
@@ -37,11 +34,9 @@ class NoDeviceFoundPanel extends StatelessWidget {
           header: true,
           child: Text(
             AppStrings.noFormaDeviceTitle,
-            style: theme.textTheme.titleMedium?.copyWith(
+            style: theme.textTheme.bodyLarge?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-              fontSize: GridTypography.size16 * fontScale,
-              height: GridTypography.height16,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -49,9 +44,7 @@ class NoDeviceFoundPanel extends StatelessWidget {
         Text(
           AppStrings.noFormaDeviceIntro,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: 0.8),
-            fontSize: GridTypography.size14 * fontScale,
-            height: GridTypography.height14,
+            color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
           ),
         ),
         SizedBox(height: gap),
@@ -64,7 +57,7 @@ class NoDeviceFoundPanel extends StatelessWidget {
                 Icon(
                   Icons.check_circle_outline,
                   color: colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, 16),
+                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
                 ),
                 SizedBox(width: gap),
                 Expanded(
@@ -72,8 +65,6 @@ class NoDeviceFoundPanel extends StatelessWidget {
                     check,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface,
-                      fontSize: GridTypography.size14 * fontScale,
-                      height: GridTypography.height14,
                     ),
                   ),
                 ),
@@ -87,7 +78,7 @@ class NoDeviceFoundPanel extends StatelessWidget {
             onPressed: onScanAgain,
             icon: Icon(
               Icons.search,
-              size: ResponsiveUtils.responsiveIconSize(context, 24),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
             ),
             label: const Text(AppStrings.scanAgain),
             style: FilledButton.styleFrom(

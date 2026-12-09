@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
@@ -11,6 +8,8 @@ import '../controllers/auth_controller.dart';
 import '../widgets/email_input_widget.dart';
 import '../widgets/otp_input_widget.dart';
 import '../widgets/landing_carousel_widget.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../auth_strings.dart';
 
 class AuthPage extends ConsumerWidget {
   const AuthPage({super.key});
@@ -60,17 +59,13 @@ class AuthPage extends ConsumerWidget {
       BuildContext context, WidgetRef ref, AuthState authState) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context)
-                  .colorScheme
-                  .primaryContainer, // Auth gradient start (#282b32)
-              Theme.of(context)
-                  .colorScheme
-                  .secondary, // Auth gradient end (#443e3b)
+              AppColors.backgroundTop, // Auth gradient start (#282b32)
+              AppColors.backgroundBottom, // Auth gradient end (#443e3b)
             ],
           ),
         ),
@@ -115,13 +110,10 @@ class AuthPage extends ConsumerWidget {
         SizedBox(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
         Text(
-          'Enter verification code',
+          AuthStrings.enterVerificationCode,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                fontSize:
-                    Theme.of(context).textTheme.headlineMedium!.fontSize! *
-                        ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
         ),
         SizedBox(
@@ -150,12 +142,10 @@ class AuthPage extends ConsumerWidget {
         SizedBox(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
         Text(
-          'Enter verification code',
+          AuthStrings.enterVerificationCode,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: Theme.of(context).textTheme.headlineLarge!.fontSize! *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
         ),
         SizedBox(
@@ -181,7 +171,7 @@ class AuthPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(_getTitle(authState.currentStep)),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: AppColors.backgroundTop,
         automaticallyImplyLeading: false,
       ),
       body: Padding(
@@ -193,7 +183,7 @@ class AuthPage extends ConsumerWidget {
               children: [
                 Icon(
                   _getIcon(authState.currentStep),
-                  size: AppIconSizes.massive,
+                  size: AppIconSizes.xxxl,
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 AppSizedBox.heightXl,
@@ -203,7 +193,7 @@ class AuthPage extends ConsumerWidget {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withValues(alpha: 0.8),
+                            .withValues(alpha: AppOpacity.x80),
                       ),
                   textAlign: TextAlign.center,
                 ),
@@ -231,13 +221,13 @@ class AuthPage extends ConsumerWidget {
               Icon(
                 Icons.check_circle,
                 color: Theme.of(context).colorScheme.primary,
-                size: AppIconSizes.huge,
+                size: AppIconSizes.xxl,
               ),
               AppSizedBox.heightMd,
               Text(
                 AppStrings.authenticationSuccessful,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.primary,
                     ),
                 textAlign: TextAlign.center,

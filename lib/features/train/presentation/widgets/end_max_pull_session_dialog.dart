@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 
 class EndMaxPullSessionDialog extends StatelessWidget {
   const EndMaxPullSessionDialog({super.key});
@@ -11,8 +11,7 @@ class EndMaxPullSessionDialog extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     
     return GlassDialog(
-      maxWidth: 420,
-      minHeight: 200,
+      minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -25,16 +24,16 @@ class EndMaxPullSessionDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.errorContainer.withValues(alpha: 0.3),
-                    colorScheme.error.withValues(alpha: 0.2),
+                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x30),
+                    colorScheme.error.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.stop_circle_outlined,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
             
@@ -42,12 +41,10 @@ class EndMaxPullSessionDialog extends StatelessWidget {
             
             // Title
             Text(
-              'End Session',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              TrainStrings.endSession,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -56,11 +53,9 @@ class EndMaxPullSessionDialog extends StatelessWidget {
             
             // Content
             Text(
-              'Are you sure you want to end your max pull session?',
+              TrainStrings.endMaxPullMessage,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -74,7 +69,7 @@ class EndMaxPullSessionDialog extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('No'),
+                    child: const Text(TrainStrings.no),
                   ),
                 ),
                 
@@ -88,7 +83,7 @@ class EndMaxPullSessionDialog extends StatelessWidget {
                       backgroundColor: colorScheme.error,
                       foregroundColor: colorScheme.onError,
                     ),
-                    child: const Text('End'),
+                    child: const Text(TrainStrings.end),
                   ),
                 ),
               ],

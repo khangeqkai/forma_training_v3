@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 
 import '../theme/border_radius.dart';
+import '../theme/colors.dart';
+import '../theme/effects.dart';
+import '../theme/opacity.dart';
 
 /// Which frosted-glass look a [GlassPanel] uses.
 enum GlassPanelStyle {
@@ -29,10 +32,8 @@ class GlassPanel extends StatelessWidget {
   });
 
   /// Corner radius shared by every glass surface.
-  static const double radius = AppBorderRadius.card;
+  static const double radius = AppBorderRadius.lg;
 
-  static const double _blurSigma = 17.5;
-  static const double _borderWidth = 2;
 
   final Widget child;
   final GlassPanelStyle style;
@@ -46,29 +47,29 @@ class GlassPanel extends StatelessWidget {
 
     final fillColors = switch (style) {
       GlassPanelStyle.dialog => [
-          colorScheme.primaryContainer.withValues(alpha: 0.9),
-          colorScheme.secondary.withValues(alpha: 0.9),
+          AppColors.backgroundTop.withValues(alpha: AppOpacity.x90),
+          AppColors.backgroundBottom.withValues(alpha: AppOpacity.x90),
         ],
       GlassPanelStyle.sheet => [
-          colorScheme.surface.withValues(alpha: 0.5),
-          colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          colorScheme.surface.withValues(alpha: AppOpacity.x50),
+          colorScheme.surfaceContainerHighest.withValues(alpha: AppOpacity.x50),
         ],
     };
     final borderColors = switch (style) {
       GlassPanelStyle.dialog => [
-          colorScheme.primary.withValues(alpha: 0.5),
-          colorScheme.secondaryContainer.withValues(alpha: 0.5),
+          colorScheme.primary.withValues(alpha: AppOpacity.x50),
+          AppColors.accent.withValues(alpha: AppOpacity.x50),
         ],
       GlassPanelStyle.sheet => [
           colorScheme.primary,
-          colorScheme.secondaryContainer,
+          AppColors.accent,
         ],
     };
 
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+        filter: ImageFilter.blur(sigmaX: AppBlur.glass, sigmaY: AppBlur.glass),
         child: Container(
           height: height,
           constraints: constraints,
@@ -85,7 +86,7 @@ class GlassPanel extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              width: _borderWidth,
+              width: AppBorderWidth.thick,
             ),
           ),
           child: child,
@@ -108,8 +109,6 @@ class GlassDialog extends StatelessWidget {
     super.key,
   });
 
-  static const double _backdropBlurSigma = 10;
-
   final Widget child;
   final double maxWidth;
   final double minHeight;
@@ -119,8 +118,8 @@ class GlassDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return BackdropFilter(
       filter: ImageFilter.blur(
-        sigmaX: _backdropBlurSigma,
-        sigmaY: _backdropBlurSigma,
+        sigmaX: AppBlur.backdrop,
+        sigmaY: AppBlur.backdrop,
       ),
       child: Dialog(
         backgroundColor: Colors.transparent,

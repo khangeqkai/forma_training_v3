@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/form_validators.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
-import '../../../../core/theme/durations.dart';
-import '../../../../core/theme/responsive_helpers.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../auth_strings.dart';
 
 class LandingSigninWidget extends ConsumerStatefulWidget {
   const LandingSigninWidget({super.key});
@@ -16,6 +16,12 @@ class LandingSigninWidget extends ConsumerStatefulWidget {
 }
 
 class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
+  // Layout from the landing design, on the 8px grid.
+  static const double _logoWidth = 184;
+  static const double _logoHeight = 32;
+  static const double _taglineWidth = 264;
+  static const double _formGap = 72;
+  static const double _formInset = 40;
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isDisposed = false;
@@ -50,11 +56,9 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
               colors: [
                 Colors.transparent,
                 Colors.transparent,
-                Theme.of(context)
-                    .colorScheme
-                    .primaryContainer
-                    .withValues(alpha: 0.655),
-                Theme.of(context).colorScheme.primaryContainer,
+                AppColors.backgroundTop
+                    .withValues(alpha: AppOpacity.x70),
+                AppColors.backgroundTop,
               ],
               stops: const [0.0, 0.657, 0.816, 1.0],
             ),
@@ -63,11 +67,11 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
             child: Column(
               children: [
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 50)),
+                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl)),
                 // Forma Logo
                 Container(
-                  width: ResponsiveUtils.responsiveSpacing(context, 185),
-                  height: ResponsiveUtils.responsiveSpacing(context, 29),
+                  width: ResponsiveUtils.responsiveSpacing(context, _logoWidth),
+                  height: ResponsiveUtils.responsiveSpacing(context, _logoHeight),
                   decoration: const BoxDecoration(
                     image: DecorationImage(
                       image: AssetImage('assets/forma_banner.png'),
@@ -83,131 +87,112 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                     children: [
                       // Active progress dot
                       Container(
-                        width: ResponsiveUtils.responsiveSpacing(context, 50),
-                        height: ResponsiveUtils.responsiveSpacing(context, 10),
+                        width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
+                        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(40),
+                              AppColors.accent,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.full),
                         ),
                       ),
                       SizedBox(
                           width:
-                              ResponsiveUtils.responsiveSpacing(context, 14)),
+                              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       // Inactive progress dot 1
                       Container(
-                        width: ResponsiveUtils.responsiveSpacing(context, 50),
-                        height: ResponsiveUtils.responsiveSpacing(context, 10),
+                        width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
+                        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(40),
+                              AppColors.disabled,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.full),
                         ),
                       ),
                       SizedBox(
                           width:
-                              ResponsiveUtils.responsiveSpacing(context, 14)),
+                              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                       // Inactive progress dot 2
                       Container(
-                        width: ResponsiveUtils.responsiveSpacing(context, 50),
-                        height: ResponsiveUtils.responsiveSpacing(context, 10),
+                        width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
+                        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                         decoration: BoxDecoration(
                           color:
-                              Theme.of(context).colorScheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(40),
+                              AppColors.disabled,
+                          borderRadius: BorderRadius.circular(AppBorderRadius.full),
                         ),
                       ),
                     ],
                   ),
                 ),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 27)),
+                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
                 // Main text
                 SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(context, 266),
+                  width: ResponsiveUtils.responsiveSpacing(context, _taglineWidth),
                   child: Text(
-                    'Track your training.\nAnywhere, anytime.',
+                    AuthStrings.tagline,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: Theme.of(context).colorScheme.primary,
-                          height: 1.2,
-                          fontSize: (Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.fontSize ??
-                                  20) *
-                              ResponsiveUtils.responsiveFontScale(context),
                         ),
                   ),
                 ),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 74)),
+                    height: ResponsiveUtils.responsiveSpacing(context, _formGap)),
                 // Email validation error display
                 if (_emailError != null)
                   Padding(
                     padding: EdgeInsets.symmetric(
                         horizontal:
-                            ResponsiveUtils.responsiveSpacing(context, 43)),
+                            ResponsiveUtils.responsiveSpacing(context, _formInset)),
                     child: Container(
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(
                         horizontal:
-                            ResponsiveUtils.responsiveSpacing(context, 20),
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                         vertical:
-                            ResponsiveUtils.responsiveSpacing(context, 12),
+                            ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .secondaryContainer
-                            .withValues(alpha: 0.1),
+                        color: AppColors.accent
+                            .withValues(alpha: AppOpacity.x10),
                         borderRadius: BorderRadius.circular(
                             ResponsiveUtils.responsiveBorderRadius(
-                                context, 12)),
+                                context, AppBorderRadius.sm)),
                         border: Border.all(
                           color:
-                              Theme.of(context).colorScheme.secondaryContainer,
+                              AppColors.accent,
                           width: 1,
                         ),
                       ),
                       child: Text(
                         _emailError!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondaryContainer,
+                              color: AppColors.accent,
                               fontWeight: FontWeight.w500,
-                              fontSize: (Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.fontSize ??
-                                      16) *
-                                  ResponsiveUtils.responsiveFontScale(context),
                             ),
                       ),
                     ),
                   ),
                 if (_emailError != null)
                   SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(context, 16)),
+                      height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 // Email input section
                 Padding(
                   padding: EdgeInsets.symmetric(
                       horizontal:
-                          ResponsiveUtils.responsiveSpacing(context, 43)),
+                          ResponsiveUtils.responsiveSpacing(context, _formInset)),
                   child: Form(
                     key: _formKey,
                     child: Container(
                       height: ResponsiveUtils.responsiveButtonHeight(context),
                       decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primaryContainer
-                            .withValues(alpha: 0.1),
+                        color: AppColors.backgroundTop
+                            .withValues(alpha: AppOpacity.x10),
                         borderRadius: BorderRadius.circular(
                             ResponsiveUtils.responsiveBorderRadius(
-                                context, 20)),
+                                context, AppBorderRadius.lg)),
                         border: Border.all(
                           color: Theme.of(context).colorScheme.primary,
                           width: 2,
@@ -220,7 +205,7 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                             child: Container(
                               padding: EdgeInsets.only(
                                   left: ResponsiveUtils.responsiveSpacing(
-                                      context, 20)),
+                                      context, AppSpacing.md)),
                               child: TextFormField(
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
@@ -233,16 +218,9 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                                       fontWeight: FontWeight.w500,
                                       color:
                                           Theme.of(context).colorScheme.primary,
-                                      fontSize: (Theme.of(context)
-                                                  .textTheme
-                                                  .headlineSmall
-                                                  ?.fontSize ??
-                                              26) *
-                                          ResponsiveUtils.responsiveFontScale(
-                                              context),
                                     ),
                                 decoration: InputDecoration(
-                                  hintText: 'email',
+                                  hintText: AuthStrings.email,
                                   hintStyle: Theme.of(context)
                                       .textTheme
                                       .headlineSmall
@@ -251,14 +229,7 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                                         color: Theme.of(context)
                                             .colorScheme
                                             .primary
-                                            .withValues(alpha: 0.7),
-                                        fontSize: (Theme.of(context)
-                                                    .textTheme
-                                                    .headlineSmall
-                                                    ?.fontSize ??
-                                                26) *
-                                            ResponsiveUtils.responsiveFontScale(
-                                                context),
+                                            .withValues(alpha: AppOpacity.x70),
                                       ),
                                   border: InputBorder.none,
                                   contentPadding: EdgeInsets.zero,
@@ -282,42 +253,30 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                   horizontal: ResponsiveUtils.responsiveSpacing(
-                                      context, 20)),
+                                      context, AppSpacing.md)),
                               child: authState.isLoading
                                   ? SizedBox(
                                       width: ResponsiveUtils.responsiveIconSize(
-                                          context, 20),
+                                          context, AppIconSizes.md),
                                       height:
                                           ResponsiveUtils.responsiveIconSize(
-                                              context, 20),
-                                      child: CircularProgressIndicator(
+                                              context, AppIconSizes.md),
+                                      child: const CircularProgressIndicator(
                                         strokeWidth: 2,
                                         valueColor:
                                             AlwaysStoppedAnimation<Color>(
-                                          Theme.of(context)
-                                              .colorScheme
-                                              .secondaryContainer,
+                                          AppColors.accent,
                                         ),
                                       ),
                                     )
                                   : Text(
-                                      'lets go!',
+                                      AuthStrings.letsGo,
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyLarge
                                           ?.copyWith(
                                             fontWeight: FontWeight.w500,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondaryContainer,
-                                            fontSize: (Theme.of(context)
-                                                        .textTheme
-                                                        .bodyLarge
-                                                        ?.fontSize ??
-                                                    20) *
-                                                ResponsiveUtils
-                                                    .responsiveFontScale(
-                                                        context),
+                                            color: AppColors.accent,
                                           ),
                                     ),
                             ),
@@ -328,7 +287,7 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                   ),
                 ),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(context, 26.761)),
+                    height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
               ],
             ),
           ),

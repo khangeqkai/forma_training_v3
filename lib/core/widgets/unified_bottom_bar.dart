@@ -1,11 +1,8 @@
 import 'keyboard_visibility_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/bottom_bar_geometry.dart';
-import '../theme/spacing.dart';
-import '../theme/border_radius.dart';
-import '../theme/typography.dart';
 import 'circular_icon_button.dart';
+import '../theme/app_theme.dart';
 
 /// Unified bottom bar component that handles all bottom bar variations in the app.
 /// This replaces StandardizedBackButton, StandardizedAddButton, StandardizedSaveButton,
@@ -302,7 +299,7 @@ class _LabelledPillButton extends StatelessWidget {
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.1),
+              color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
               blurRadius: 8,
               offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
             ),
@@ -323,14 +320,12 @@ class _LabelledPillButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 24, color: colorScheme.onSurface),
+                  Icon(icon, size: AppIconSizes.md, color: colorScheme.onSurface),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: colorScheme.onSurface,
-                          fontSize: GridTypography.size14,
-                          height: GridTypography.height14,
                           fontWeight: FontWeight.w600,
                         ),
                   ),
@@ -367,9 +362,7 @@ class _SaveButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final geometry = BottomBarGeometry.of(context);
     final isSmallScreen = geometry.isSmallScreen;
-    final buttonWidth = isSmallScreen
-        ? AppSpacing.navCenterWidthSmall
-        : AppSpacing.navCenterWidthStandard;
+    final buttonWidth = geometry.centerWidth;
     final buttonHeight = geometry.buttonSize;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -391,17 +384,17 @@ class _SaveButton extends StatelessWidget {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  backgroundColor ?? colorScheme.secondaryContainer,
-                  (backgroundColor ?? colorScheme.secondaryContainer)
-                      .withValues(alpha: 0.8),
+                  backgroundColor ?? AppColors.accent,
+                  (backgroundColor ?? AppColors.accent)
+                      .withValues(alpha: AppOpacity.x80),
                 ],
               ),
-              borderRadius: BorderRadius.circular(AppBorderRadius.button),
+              borderRadius: BorderRadius.circular(AppBorderRadius.xl),
               boxShadow: [
                 BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.1),
+                  color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
                   blurRadius: 8,
-                  offset: const Offset(0, 4),
+                  offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
                   spreadRadius: 0,
                 ),
               ],
@@ -410,15 +403,15 @@ class _SaveButton extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: isSaving ? null : onPressed,
-                borderRadius: BorderRadius.circular(AppBorderRadius.button),
+                borderRadius: BorderRadius.circular(AppBorderRadius.xl),
                 child: Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (isSaving)
                         SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: AppIconSizes.sm,
+                          height: AppIconSizes.sm,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor:
@@ -429,14 +422,16 @@ class _SaveButton extends StatelessWidget {
                         Icon(
                           icon,
                           color: iconColor ?? foregroundColor,
-                          size: 20,
+                          size: AppIconSizes.md,
                         ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         text,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        style: (isSmallScreen
+                                ? Theme.of(context).textTheme.labelLarge
+                                : Theme.of(context).textTheme.bodyLarge)
+                            ?.copyWith(
                               color: foregroundColor,
-                              fontSize: isSmallScreen ? 14 : 16,
                               fontWeight: FontWeight.w600,
                             ),
                       ),

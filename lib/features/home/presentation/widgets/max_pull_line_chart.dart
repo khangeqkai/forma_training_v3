@@ -3,16 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/services/unit_conversion_service.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/strings.dart';
+import '../../../../core/constants/training_strings.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';
 import 'max_pull_notes_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../home_strings.dart';
 
 /// The Max Pull line chart: left hand solid, right hand dashed, one pair of
 /// lines per device. Days with notes get a gold ring; tap one to read them.
 class MaxPullLineChart extends StatelessWidget {
+  static const double _notedDotRadius = 4;
+  static const double _dotRadius = 2;
+  
   const MaxPullLineChart({
     super.key,
     required this.chartData,
@@ -42,11 +44,12 @@ class MaxPullLineChart extends StatelessWidget {
     return isMetric ? kg : UnitConversionService.kgToLbs(kg);
   }
 
-  TextStyle? _small(BuildContext context, double scale, {double alpha = 0.8}) {
-    return Theme.of(context).textTheme.bodySmall?.copyWith(
+  TextStyle? _small(BuildContext context,
+      {bool label = false, double alpha = AppOpacity.x80}) {
+    final textTheme = Theme.of(context).textTheme;
+    return (label ? textTheme.labelSmall : textTheme.bodySmall)?.copyWith(
           color:
               Theme.of(context).colorScheme.onSurface.withValues(alpha: alpha),
-          fontSize: ResponsiveUtils.responsiveFontScale(context) * scale,
         );
   }
 
@@ -73,7 +76,7 @@ class MaxPullLineChart extends StatelessWidget {
       return Center(
         child: Text(
           MaxPullInsightStrings.noBodyWeight,
-          style: _small(context, 12, alpha: 0.7),
+          style: _small(context, alpha: AppOpacity.x70),
           textAlign: TextAlign.center,
         ),
       );
@@ -108,7 +111,7 @@ class MaxPullLineChart extends StatelessWidget {
             context, spots((p) => p.maxPullLeft), points, group.deviceColor,
             dashed: false))
         ..add(_line(context, spots((p) => p.maxPullRight), points,
-            group.deviceColor.withValues(alpha: 0.7),
+            group.deviceColor.withValues(alpha: AppOpacity.x70),
             dashed: true));
     }
 
@@ -132,7 +135,7 @@ class MaxPullLineChart extends StatelessWidget {
                   color: Theme.of(context)
                       .colorScheme
                       .outline
-                      .withValues(alpha: 0.2),
+                      .withValues(alpha: AppOpacity.x20),
                   strokeWidth: 1,
                 ),
               ),
@@ -145,7 +148,7 @@ class MaxPullLineChart extends StatelessWidget {
                     getTitlesWidget: (value, meta) {
                       if (value == 0) return const SizedBox.shrink();
                       return Text('${value.toInt()}$_unit',
-                          style: _small(context, 9, alpha: 0.6));
+                          style: _small(context, label: true, alpha: AppOpacity.x60));
                     },
                   ),
                 ),
@@ -158,9 +161,9 @@ class MaxPullLineChart extends StatelessWidget {
                       final date = startDate.add(Duration(days: value.toInt()));
                       final format = daysDiff > 30 ? 'MM/dd' : 'dd';
                       return Padding(
-                        padding: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
                         child: Text(DateFormat(format).format(date),
-                            style: _small(context, 9, alpha: 0.7)),
+                            style: _small(context, label: true, alpha: AppOpacity.x70)),
                       );
                     },
                   ),
@@ -177,14 +180,14 @@ class MaxPullLineChart extends StatelessWidget {
                     color: Theme.of(context)
                         .colorScheme
                         .outline
-                        .withValues(alpha: 0.3),
+                        .withValues(alpha: AppOpacity.x30),
                     width: 1,
                   ),
                   bottom: BorderSide(
                     color: Theme.of(context)
                         .colorScheme
                         .outline
-                        .withValues(alpha: 0.3),
+                        .withValues(alpha: AppOpacity.x30),
                     width: 1,
                   ),
                   top: BorderSide.none,
@@ -218,12 +221,12 @@ class MaxPullLineChart extends StatelessWidget {
                   getTooltipColor: (group) => Theme.of(context)
                       .colorScheme
                       .surface
-                      .withValues(alpha: 0.9),
+                      .withValues(alpha: AppOpacity.x90),
                   tooltipBorder: BorderSide(
                     color: Theme.of(context)
                         .colorScheme
                         .outline
-                        .withValues(alpha: 0.3),
+                        .withValues(alpha: AppOpacity.x30),
                   ),
                   tooltipRoundedRadius: 8,
                 ),
@@ -254,11 +257,11 @@ class MaxPullLineChart extends StatelessWidget {
         getDotPainter: (spot, percent, barData, index) {
           final noted = index < points.length && points[index].notes.isNotEmpty;
           return FlDotCirclePainter(
-            radius: noted ? 5 : 3,
+            radius: noted ? _notedDotRadius : _dotRadius,
             color: color,
             strokeWidth: noted ? 2 : 1.5,
             strokeColor: noted
-                ? AppColors.insightAccent
+                ? AppColors.gold300
                 : Theme.of(context).colorScheme.surface,
           );
         },
@@ -291,9 +294,8 @@ class MaxPullLineChart extends StatelessWidget {
         '${groups[groupIndex].deviceName}\n'
         '${DateFormat('MMM dd').format(point.date)}\n'
         'Left: $left$unit\nRight: $right$unit$noteLine',
-        Theme.of(context).textTheme.bodySmall?.copyWith(
+        Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: ResponsiveUtils.responsiveFontScale(context) * 11,
                 ) ??
             const TextStyle(),
       );
@@ -315,28 +317,28 @@ class MaxPullLineChart extends StatelessWidget {
           runSpacing: runSpacing,
           children: [
             Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 20, height: 2, color: primary),
+              Container(width: AppSpacing.md, height: 2, color: primary),
               xs,
-              Text('Left', style: _small(context, 10)),
+              Text(HomeStrings.left, style: _small(context, label: true)),
             ]),
             Row(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(
-                width: 20,
+                width: AppSpacing.md,
                 child: CustomPaint(
                   painter:
-                      _DashedLinePainter(color: primary.withValues(alpha: 0.7)),
+                      _DashedLinePainter(color: primary.withValues(alpha: AppOpacity.x70)),
                 ),
               ),
               xs,
-              Text('Right', style: _small(context, 10)),
+              Text(HomeStrings.right, style: _small(context, label: true)),
             ]),
             if (hasNotes)
               Text(MaxPullInsightStrings.noteMarkerHint,
-                  style: _small(context, 10)
-                      ?.copyWith(color: AppColors.insightAccent)),
+                  style: _small(context, label: true)
+                      ?.copyWith(color: AppColors.gold300)),
             if (hidden > 0)
               Text(MaxPullInsightStrings.daysWithoutBodyWeight(hidden),
-                  style: _small(context, 10, alpha: 0.7)),
+                  style: _small(context, label: true, alpha: AppOpacity.x70)),
           ],
         ),
         if (chartData.deviceGroups.length > 1) ...[
@@ -349,15 +351,15 @@ class MaxPullLineChart extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 12,
-                    height: 12,
+                    width: AppSpacing.sm,
+                    height: AppSpacing.sm,
                     decoration: BoxDecoration(
                       color: group.deviceColor,
                       shape: BoxShape.circle,
                     ),
                   ),
                   xs,
-                  Text(group.deviceName, style: _small(context, 10)),
+                  Text(group.deviceName, style: _small(context, label: true)),
                 ],
               );
             }).toList(),

@@ -1,12 +1,11 @@
-import 'dart:ui';
+import '../analytics_strings.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
-import '../../../../core/theme/typography.dart';
 
 class SessionNotesWidget extends ConsumerStatefulWidget {
   final MaxPullSessionEntity session;
@@ -60,28 +59,12 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
     });
 
     final displaySession = _currentSession ?? widget.session;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-      ),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 17.5, sigmaY: 17.5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.card),
-            ),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              width: 0.5,
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(
+    return GlassCard(
+borderRadius: AppBorderRadius.lg,
+padding: EdgeInsets.all(
               ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
             ),
-            child: Column(
+child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header with title and edit button
@@ -89,12 +72,10 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Session Notes',
+                        AnalyticsStrings.sessionNotes,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w600,
-                          fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                          height: GridTypography.height16,
                         ),
                       ),
                     ),
@@ -104,7 +85,7 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                         icon: Icon(
                           Icons.edit_outlined,
                           color: Theme.of(context).colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, 20),
+                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                         ),
                       ),
                   ],
@@ -119,35 +100,31 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                     maxLines: 4,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                      height: GridTypography.height14,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Add your notes about this session...',
                       hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height14,
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                         ),
                         borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                         ),
                         borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.small),
+                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
                         ),
                         borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
@@ -167,9 +144,9 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                       TextButton(
                         onPressed: _isSaving ? null : _cancelEdit,
                         child: Text(
-                          'Cancel',
+                          AppStrings.cancel,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                           ),
                         ),
                       ),
@@ -186,8 +163,8 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                         ),
                         child: _isSaving
                             ? SizedBox(
-                                height: 16,
-                                width: 16,
+                                height: AppIconSizes.sm,
+                                width: AppIconSizes.sm,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -195,7 +172,7 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                                   ),
                                 ),
                               )
-                            : const Text('Save'),
+                            : const Text(AppStrings.save),
                       ),
                     ],
                   ),
@@ -206,27 +183,20 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
                       displaySession.notes!,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                        height: 1.4,
                       ),
                     )
                   else
                     Text(
-                      'No notes added yet. Tap the edit button to add notes.',
+                      AnalyticsStrings.noNotesAddedYetTapThe,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
-                        fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height14,
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                         fontStyle: FontStyle.italic,
                       ),
                     ),
                 ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
+);
   }
 
   void _cancelEdit() {
@@ -257,7 +227,7 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to save notes: ${failure.message}'),
+                content: Text(AnalyticsStrings.failedToSaveNotes(failure.message)),
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
             );
@@ -275,8 +245,8 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
 
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Notes saved successfully'),
-                backgroundColor: Colors.green,
+                content: Text(AnalyticsStrings.notesSavedSuccessfully),
+                backgroundColor: AppColors.metricSustained,
                 duration: Duration(seconds: 2),
               ),
             );
@@ -287,7 +257,7 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('An error occurred while saving notes'),
+            content: const Text(AnalyticsStrings.anErrorOccurredWhileSavingNotes),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );

@@ -1,7 +1,7 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../domain/entities/pull_entity.dart';
 import '../../domain/services/session_overview_calculator_service.dart';
 import 'session_overview_widget.dart';
@@ -10,7 +10,6 @@ import 'contact_strength_section_widget.dart';
 import 'rising_phase_section_widget.dart';
 import 'time_near_peak_section_widget.dart';
 import 'sustainable_force_section_widget.dart';
-import '../../../../core/theme/typography.dart';
 
 /// Tab-based view for pulls with Overview tab and individual pull tabs
 class PullsTabViewWidget extends ConsumerStatefulWidget {
@@ -72,10 +71,8 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
             // Overview tab
             Tab(
               child: Text(
-                'Overview',
-                style: TextStyle(
-                  fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                  height: GridTypography.height13,
+                AnalyticsStrings.overview,
+                style: Theme.of(context).textTheme.bodySmall!.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -84,7 +81,7 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
             ...List.generate(widget.pulls.length, (index) {
               final pull = widget.pulls[index];
               final handLabel = pull.hand.name.substring(0, 1).toUpperCase(); // L or R
-              final handColor = pull.hand.name == 'left' ? Colors.blue : Colors.red;
+              final handColor = pull.hand.name == 'left' ? AppColors.metricNearPeak : Theme.of(context).colorScheme.error;
 
               return Tab(
                 child: Row(
@@ -92,24 +89,20 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
                   children: [
                     Text(
                       '${index + 1}/${widget.pulls.length}',
-                      style: TextStyle(
-                        fontSize: GridTypography.size13 * ResponsiveUtils.responsiveFontScale(context),
-                        height: GridTypography.height13,
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    AppSizedBox.widthXs,
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
                       decoration: BoxDecoration(
-                        color: handColor.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(4),
+                        color: handColor.withValues(alpha: AppOpacity.x20),
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       ),
                       child: Text(
                         handLabel,
-                        style: TextStyle(
-                          fontSize: GridTypography.size11 * ResponsiveUtils.responsiveFontScale(context),
-                          height: GridTypography.height11,
+                        style: Theme.of(context).textTheme.labelSmall!.copyWith(
                           fontWeight: FontWeight.w700,
                           color: handColor,
                         ),
@@ -121,7 +114,7 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
             }),
           ],
           labelColor: Theme.of(context).colorScheme.primary,
-          unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+          unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
           indicatorColor: Theme.of(context).colorScheme.primary,
         ),
 

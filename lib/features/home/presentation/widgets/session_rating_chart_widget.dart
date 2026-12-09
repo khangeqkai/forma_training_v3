@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../controllers/session_rating_chart_controller.dart';
 import 'session_rating_chart_settings_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../home_strings.dart';
 
 class SessionRatingChartWidget extends ConsumerWidget {
   const SessionRatingChartWidget({super.key});
@@ -12,17 +11,17 @@ class SessionRatingChartWidget extends ConsumerWidget {
   Color _getColorForRating(String rating) {
     switch (rating) {
       case 'very_easy':
-        return Colors.green[600]!;
+        return AppColors.ratingVeryEasy;
       case 'easy':
-        return Colors.lightGreen[500]!;
+        return AppColors.ratingEasy;
       case 'moderate':
-        return Colors.yellow[700]!;
+        return AppColors.ratingModerate;
       case 'hard':
-        return Colors.orange[600]!;
+        return AppColors.ratingHard;
       case 'very_hard':
-        return Colors.red[600]!;
+        return AppColors.ratingVeryHard;
       default:
-        return Colors.grey;
+        return AppColors.metricNeutral;
     }
   }
 
@@ -51,10 +50,10 @@ class SessionRatingChartWidget extends ConsumerWidget {
       aspectRatio: 1.0,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF3B3E46),
-          borderRadius: BorderRadius.circular(AppBorderRadius.large),
+          color: AppColors.cardSurface,
+          borderRadius: BorderRadius.circular(AppBorderRadius.md),
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
             width: 1,
           ),
         ),
@@ -69,19 +68,17 @@ class SessionRatingChartWidget extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Session Ratings',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    HomeStrings.sessionRatings,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w700,
-                          fontSize:
-                              ResponsiveUtils.responsiveFontScale(context) * 16,
                         ),
                   ),
                   IconButton(
                     icon: Icon(
                       Icons.settings,
                       color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, 20),
+                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
                     ),
                     onPressed: () {
                       showDialog(
@@ -114,8 +111,8 @@ class SessionRatingChartWidget extends ConsumerWidget {
   Widget _buildLoadingState(BuildContext context) {
     return Center(
       child: SizedBox(
-        width: ResponsiveUtils.responsiveIconSize(context, 24),
-        height: ResponsiveUtils.responsiveIconSize(context, 24),
+        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(
@@ -133,17 +130,15 @@ class SessionRatingChartWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, 32),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             color: Theme.of(context).colorScheme.error,
           ),
           SizedBox(
               height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
-            'Error loading chart',
+            HomeStrings.errorLoadingChart,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.error,
-                  fontSize:
-                      ResponsiveUtils.responsiveFontScale(context) * 12,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -159,21 +154,19 @@ class SessionRatingChartWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.bar_chart,
-            size: ResponsiveUtils.responsiveIconSize(context, 32),
+            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
             color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
           ),
           SizedBox(
               height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
-            'No session data',
+            HomeStrings.noSessionData,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.6),
-                  fontSize:
-                      ResponsiveUtils.responsiveFontScale(context) * 12,
+                      .withValues(alpha: AppOpacity.x60),
                 ),
           ),
         ],
@@ -195,13 +188,11 @@ class SessionRatingChartWidget extends ConsumerWidget {
           ),
           child: Text(
             '${chartData.totalSessions} total sessions',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.7),
-                  fontSize:
-                      ResponsiveUtils.responsiveFontScale(context) * 12,
+                      .withValues(alpha: AppOpacity.x70),
                 ),
           ),
         ),
@@ -234,27 +225,21 @@ class SessionRatingChartWidget extends ConsumerWidget {
                         Text(
                           _getDisplayNameForRating(rating),
                           style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface
-                                        .withValues(alpha: 0.8),
-                                    fontSize: ResponsiveUtils
-                                            .responsiveFontScale(context) *
-                                        11,
+                                        .withValues(alpha: AppOpacity.x80),
                                   ),
                         ),
                         Text(
                           '$count (${percentage.toStringAsFixed(0)}%)',
                           style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface
-                                        .withValues(alpha: 0.6),
-                                    fontSize: ResponsiveUtils
-                                            .responsiveFontScale(context) *
-                                        10,
+                                        .withValues(alpha: AppOpacity.x60),
                                   ),
                         ),
                       ],
@@ -264,9 +249,9 @@ class SessionRatingChartWidget extends ConsumerWidget {
                             context, AppSpacing.xs / 2)),
                     // Progress bar
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                       child: SizedBox(
-                        height: 16,
+                        height: AppSpacing.md,
                         child: Stack(
                           children: [
                             // Background
@@ -274,7 +259,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
                               color: Theme.of(context)
                                   .colorScheme
                                   .surface
-                                  .withValues(alpha: 0.2),
+                                  .withValues(alpha: AppOpacity.x20),
                             ),
                             // Filled portion
                             FractionallySizedBox(
@@ -282,7 +267,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
                               child: Container(
                                 decoration: BoxDecoration(
                                   color: _getColorForRating(rating),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                                 ),
                               ),
                             ),

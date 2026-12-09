@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/form_field_surface.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../training_devices_strings.dart';
 
 class DeviceNicknameInputWidget extends StatelessWidget {
   final String initialValue;
@@ -26,20 +26,14 @@ class DeviceNicknameInputWidget extends StatelessWidget {
         maxLength: 32,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.primary,
-              fontSize: GridTypography.size16,
-              height: GridTypography.height16,
             ),
         decoration: InputDecoration(
-          hintText: 'nickname',
+          hintText: TrainingDevicesStrings.nicknameHint,
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: colorScheme.primary.withValues(alpha: 0.6),
-                fontSize: GridTypography.size16,
-                height: GridTypography.height16,
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
               ),
-          border: InputBorder.none,
-          contentPadding: AppEdgeInsets.formField,
           counterStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.primary.withValues(alpha: 0.6),
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
               ),
         ),
         onChanged: onChanged,

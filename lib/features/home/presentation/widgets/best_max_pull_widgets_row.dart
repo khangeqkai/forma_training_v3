@@ -4,6 +4,8 @@ import '../controllers/best_max_pull_controller.dart';
 import 'max_pull_hand_widget.dart';
 
 class BestMaxPullWidgetsRow extends ConsumerWidget {
+  static const double _cardHeight = 200;
+  
   final DateTime? selectedDate;
 
   const BestMaxPullWidgetsRow({
@@ -16,7 +18,7 @@ class BestMaxPullWidgetsRow extends ConsumerWidget {
     final statsAsync = ref.watch(bestMaxPullControllerProvider);
 
     return SizedBox(
-      height: 200, // Fixed height for the unified card
+      height: _cardHeight, // Fixed height for the unified card
       child: statsAsync.when(
         data: (stats) => MaxPullUnifiedWidget(
           leftMaxPullValue: stats?.bestLeftHand ?? 0.0,

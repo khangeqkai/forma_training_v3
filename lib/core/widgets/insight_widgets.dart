@@ -1,11 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-import '../theme/border_radius.dart';
-import '../theme/colors.dart';
-import '../theme/responsive_helpers.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
+import '../theme/app_theme.dart';
 
 /// Shared building blocks for the training insight cards (session overview,
 /// Home, Analytics), so they share one look: one big number, a quiet shape,
@@ -27,9 +23,9 @@ class InsightCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(AppBorderRadius.large),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
-          color: colors.outline.withValues(alpha: 0.3),
+          color: colors.outline.withValues(alpha: AppOpacity.x30),
           width: AppBorderWidth.hairline,
         ),
       ),
@@ -59,58 +55,59 @@ class InsightCard extends StatelessWidget {
   }
 }
 
-/// Text styles for insight cards, on the 8-point type grid.
+/// Text styles for insight cards, built from the theme text roles.
 class InsightText {
   const InsightText._();
 
-  static TextStyle _base(BuildContext context, double size, double height,
+  static TextStyle _base(TextStyle? role, ColorScheme colors,
       {FontWeight weight = FontWeight.w400, Color? color}) {
-    final theme = Theme.of(context);
-    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
-      fontSize: size * ResponsiveUtils.responsiveFontScale(context),
-      height: height,
+    return (role ?? const TextStyle()).copyWith(
       fontWeight: weight,
-      color: color ?? theme.colorScheme.primary,
+      color: color ?? colors.primary,
     );
   }
 
   /// Card title.
-  static TextStyle title(BuildContext context) =>
-      _base(context, GridTypography.size16, GridTypography.height16,
-          weight: FontWeight.w700);
+  static TextStyle title(BuildContext context) => _base(
+      Theme.of(context).textTheme.titleMedium, Theme.of(context).colorScheme,
+      weight: FontWeight.w700);
 
   /// Small grey label or caption.
-  static TextStyle label(BuildContext context) =>
-      _base(context, GridTypography.size12, GridTypography.height12,
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.75));
+  static TextStyle label(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme,
+      color: Theme.of(context)
+          .colorScheme
+          .primary
+          .withValues(alpha: AppOpacity.x80));
 
   /// Small text on a gold hand box.
-  static TextStyle onGold(BuildContext context) =>
-      _base(context, GridTypography.size12, GridTypography.height12);
+  static TextStyle onGold(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme);
 
   /// Body sentence.
-  static TextStyle body(BuildContext context) =>
-      _base(context, GridTypography.size14, GridTypography.height14);
+  static TextStyle body(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodyMedium, Theme.of(context).colorScheme);
 
   /// Small accent text (gold).
-  static TextStyle accent(BuildContext context) =>
-      _base(context, GridTypography.size12, GridTypography.height12,
-          weight: FontWeight.w600, color: AppColors.insightAccent);
+  static TextStyle accent(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme,
+      weight: FontWeight.w600, color: AppColors.gold300);
 
   /// The one big number of a card.
-  static TextStyle hero(BuildContext context) =>
-      _base(context, GridTypography.size48, GridTypography.height48,
-          weight: FontWeight.w700);
+  static TextStyle hero(BuildContext context) => _base(
+      Theme.of(context).textTheme.displayMedium, Theme.of(context).colorScheme,
+      weight: FontWeight.w700);
 
   /// A number inside a hand box or row.
-  static TextStyle value(BuildContext context) =>
-      _base(context, GridTypography.size28, GridTypography.height28,
-          weight: FontWeight.w700);
+  static TextStyle value(BuildContext context) => _base(
+      Theme.of(context).textTheme.headlineMedium,
+      Theme.of(context).colorScheme,
+      weight: FontWeight.w700);
 
   /// Unit after a number.
-  static TextStyle unit(BuildContext context) =>
-      _base(context, GridTypography.size14, GridTypography.height14,
-          weight: FontWeight.w500);
+  static TextStyle unit(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodyMedium, Theme.of(context).colorScheme,
+      weight: FontWeight.w500);
 }
 
 /// A number with its unit, e.g. "34.1 kg".
@@ -199,7 +196,7 @@ class InsightHandBoxes extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppBorderRadius.large),
+          borderRadius: BorderRadius.circular(AppBorderRadius.md),
           child: box,
         ),
       ),
@@ -216,11 +213,11 @@ class InsightHandBoxes extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.handActiveStart, AppColors.handActiveEnd],
+                colors: [AppColors.gold600, AppColors.gold700],
               )
             : null,
-        color: gold ? null : primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppBorderRadius.large),
+        color: gold ? null : primary.withValues(alpha: AppOpacity.x10),
+        borderRadius: BorderRadius.circular(AppBorderRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,16 +266,16 @@ class InsightSparkline extends StatelessWidget {
             lineBarsData: [
               LineChartBarData(
                 spots: spots,
-                color: primary.withValues(alpha: 0.55),
+                color: primary.withValues(alpha: AppOpacity.x50),
                 barWidth: 2,
                 dotData: FlDotData(
                   getDotPainter: (spot, _, __, index) {
                     final last = index == spots.length - 1;
                     return FlDotCirclePainter(
-                      radius: last ? 4 : 2,
+                      radius: last ? AppSpacing.xs : 2,
                       color: last
-                          ? AppColors.handActiveStart
-                          : primary.withValues(alpha: 0.55),
+                          ? AppColors.gold600
+                          : primary.withValues(alpha: AppOpacity.x50),
                       strokeWidth: last ? 2 : 0,
                       strokeColor: primary,
                     );
@@ -335,8 +332,8 @@ class InsightMiniBars extends StatelessWidget {
                     width: barWidth,
                     borderRadius: BorderRadius.circular(AppSpacing.xs),
                     color: i == values.length - 1
-                        ? AppColors.insightAccent
-                        : primary.withValues(alpha: 0.5),
+                        ? AppColors.gold300
+                        : primary.withValues(alpha: AppOpacity.x50),
                   ),
                 ]),
             ],

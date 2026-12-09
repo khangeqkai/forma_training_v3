@@ -1,11 +1,9 @@
+import '../analytics_strings.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../domain/enums/chart_time_interval.dart';
 import '../controllers/chart_time_interval_controller.dart';
-import '../../../../core/theme/typography.dart';
 
 class TimeIntervalDropdown extends ConsumerWidget {
   const TimeIntervalDropdown({super.key});
@@ -20,12 +18,12 @@ class TimeIntervalDropdown extends ConsumerWidget {
         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.button),
+          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.xl),
         ),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
           width: 1,
         ),
       ),
@@ -33,12 +31,10 @@ class TimeIntervalDropdown extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Time Range:',
+            AnalyticsStrings.timeRange,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w500,
-              fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-              height: GridTypography.height14,
             ),
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -54,13 +50,11 @@ class TimeIntervalDropdown extends ConsumerWidget {
             icon: Icon(
               Icons.keyboard_arrow_down,
               color: Theme.of(context).colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, 20),
+              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
             ),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w600,
-              fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-              height: GridTypography.height14,
             ),
             dropdownColor: Theme.of(context).colorScheme.surface,
             items: ChartTimeInterval.allIntervals.map((ChartTimeInterval interval) {
@@ -71,8 +65,6 @@ class TimeIntervalDropdown extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w500,
-                    fontSize: GridTypography.size14 * ResponsiveUtils.responsiveFontScale(context),
-                    height: GridTypography.height14,
                   ),
                 ),
               );

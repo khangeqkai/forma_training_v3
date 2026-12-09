@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../domain/entities/session_rating_entity.dart';
-import '../../../../../core/theme/responsive_helpers.dart';
-import '../../../../../core/theme/spacing.dart';
 import '../../../../../core/widgets/glass_panel.dart';
-import '../../../../../core/theme/typography.dart';
+import '../../../../../core/theme/app_theme.dart';
+import '../../train_strings.dart';
 
 class SessionRatingModal extends StatefulWidget {
   final SessionRating? initialRating;
@@ -77,19 +76,17 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.only(
                 top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
               ),
               child: Text(
-                'Rate your session',
+                TrainStrings.rateYourSession,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: (Theme.of(context).textTheme.titleLarge?.fontSize ?? 20) *
-                          ResponsiveUtils.responsiveFontScale(context),
+                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -109,10 +106,8 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
                   Center(
                     child: Text(
                       rating.displayName,
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontSize: GridTypography.size16,
-                        height: GridTypography.height16,
                       ),
                     ),
                   ),
@@ -121,7 +116,7 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, 60),
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
               padding: EdgeInsets.symmetric(
                 horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
                 vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
@@ -133,17 +128,15 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                     ),
                   ),
                   child: Text(
-                    'continue',
+                    TrainStrings.continueLowercase,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: (Theme.of(context).textTheme.titleMedium?.fontSize ?? 15) *
-                                  ResponsiveUtils.responsiveFontScale(context),
+                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

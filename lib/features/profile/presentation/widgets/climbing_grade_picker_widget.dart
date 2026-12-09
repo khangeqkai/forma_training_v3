@@ -1,9 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/border_radius.dart';
 import '../../domain/services/climbing_grade_management_service.dart';
-import '../../../../core/theme/typography.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../profile_strings.dart';
 
 /// Widget for selecting climbing grade scale and grade for a specific climbing type
 class ClimbingGradePickerWidget extends StatefulWidget {
@@ -30,6 +31,8 @@ class ClimbingGradePickerWidget extends StatefulWidget {
 }
 
 class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
+  static const double _pickerHeight = 120;
+  static const double _dividerHeight = 80;
   // Current selections
   String? _selectedScale;
   String? _selectedGrade;
@@ -133,18 +136,16 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
 
     if (widget.scaleData.isEmpty) {
       return Container(
-        height: 120,
+        height: _pickerHeight,
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHighest,
-          borderRadius: AppBorderRadii.large,
+          borderRadius: AppBorderRadii.md,
         ),
         child: Center(
           child: Text(
-            'No climbing grades available',
-            style: TextStyle(
+            ProfileStrings.noClimbingGradesAvailable,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontSize: GridTypography.size14,
-              height: GridTypography.height14,
             ),
           ),
         ),
@@ -152,10 +153,10 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
     }
 
     return Container(
-      height: 120,
+      height: _pickerHeight,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppBorderRadii.large,
+        borderRadius: AppBorderRadii.md,
       ),
       child: Row(
         children: [
@@ -165,11 +166,9 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
             child: _availableScales.isEmpty
                 ? Center(
                     child: Text(
-                      'No scales available',
-                      style: TextStyle(
+                      ProfileStrings.noScalesAvailable,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: GridTypography.size14,
-                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -183,10 +182,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                       return Center(
                         child: Text(
                           scale,
-                          style: TextStyle(
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: colorScheme.onSurface,
-                            fontSize: GridTypography.size16,
-                            height: GridTypography.height16,
                           ),
                         ),
                       );
@@ -197,8 +194,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
           // Divider
           Container(
             width: 1,
-            height: 80,
-            color: colorScheme.outline.withValues(alpha: 0.3),
+            height: _dividerHeight,
+            color: colorScheme.outline.withValues(alpha: AppOpacity.x30),
           ),
 
           // Grade Column
@@ -207,11 +204,9 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
             child: _availableGrades.isEmpty
                 ? Center(
                     child: Text(
-                      'Select scale',
-                      style: TextStyle(
+                      AppStrings.selectScale,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: GridTypography.size14,
-                        height: GridTypography.height14,
                       ),
                     ),
                   )
@@ -225,10 +220,8 @@ class _ClimbingGradePickerWidgetState extends State<ClimbingGradePickerWidget> {
                       return Center(
                         child: Text(
                           grade,
-                          style: TextStyle(
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: colorScheme.onSurface,
-                            fontSize: GridTypography.size16,
-                            height: GridTypography.height16,
                           ),
                         ),
                       );

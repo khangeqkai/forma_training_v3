@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../domain/entities/climbing_grade_entity.dart';
 import '../providers/profile_providers.dart';
 import 'climbing_grade_picker_widget.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../profile_strings.dart';
 
 /// Widget for selecting both bouldering and sport climbing grades during onboarding
 class DualClimbingGradeSelectorWidget extends ConsumerStatefulWidget {
@@ -71,7 +70,7 @@ class _DualClimbingGradeSelectorWidgetState
         if (snapshot.hasError) {
           return Center(
             child: Text(
-              'Failed to load climbing grades: ${snapshot.error}',
+              ProfileStrings.failedToLoadClimbingGrades(snapshot.error),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -103,9 +102,9 @@ class _DualClimbingGradeSelectorWidgetState
       padding: AppEdgeInsets.lg,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLowest,
-        borderRadius: AppBorderRadii.extraLarge,
+        borderRadius: AppBorderRadii.md,
         border: Border.all(
-          color: colorScheme.outline.withValues(alpha: 0.3),
+          color: colorScheme.outline.withValues(alpha: AppOpacity.x30),
         ),
       ),
       child: Column(
@@ -116,19 +115,15 @@ class _DualClimbingGradeSelectorWidgetState
               Icon(
                 Icons.terrain,
                 color: colorScheme.primary,
-                size: 24,
+                size: AppIconSizes.md,
               ),
               AppSizedBox.widthSm,
               Expanded(
                 child: Text(
-                  'Bouldering Grade',
+                  ProfileStrings.boulderingGrade,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
-                        fontSize:
-                            (Theme.of(context).textTheme.titleLarge?.fontSize ??
-                                    22) *
-                                ResponsiveUtils.responsiveFontScale(context),
                       ),
                 ),
               ),
@@ -136,7 +131,7 @@ class _DualClimbingGradeSelectorWidgetState
           ),
           AppSizedBox.heightSm,
           Text(
-            'Select your highest bouldering grade',
+            ProfileStrings.selectYourHighestBoulderingGrade,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -177,9 +172,9 @@ class _DualClimbingGradeSelectorWidgetState
       padding: AppEdgeInsets.lg,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLowest,
-        borderRadius: AppBorderRadii.extraLarge,
+        borderRadius: AppBorderRadii.md,
         border: Border.all(
-          color: colorScheme.outline.withValues(alpha: 0.3),
+          color: colorScheme.outline.withValues(alpha: AppOpacity.x30),
         ),
       ),
       child: Column(
@@ -190,19 +185,15 @@ class _DualClimbingGradeSelectorWidgetState
               Icon(
                 Icons.landscape,
                 color: colorScheme.primary,
-                size: 24,
+                size: AppIconSizes.md,
               ),
               AppSizedBox.widthSm,
               Expanded(
                 child: Text(
-                  'Sport Climbing Grade',
+                  ProfileStrings.sportClimbingGrade,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
-                        fontSize:
-                            (Theme.of(context).textTheme.titleLarge?.fontSize ??
-                                    22) *
-                                ResponsiveUtils.responsiveFontScale(context),
                       ),
                 ),
               ),
@@ -210,7 +201,7 @@ class _DualClimbingGradeSelectorWidgetState
           ),
           AppSizedBox.heightSm,
           Text(
-            'Select your highest sport climbing grade',
+            ProfileStrings.selectYourHighestSportClimbing,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -251,23 +242,21 @@ class _DualClimbingGradeSelectorWidgetState
     return Container(
       padding: AppEdgeInsets.md,
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .primaryContainer
-            .withValues(alpha: 0.3),
-        borderRadius: AppBorderRadii.large,
+        color: AppColors.backgroundTop
+            .withValues(alpha: AppOpacity.x30),
+        borderRadius: AppBorderRadii.md,
       ),
       child: Row(
         children: [
           Icon(
             Icons.info_outline,
             color: Theme.of(context).colorScheme.primary,
-            size: 20,
+            size: AppIconSizes.md,
           ),
           AppSizedBox.widthSm,
           Expanded(
             child: Text(
-              'Please select at least one climbing grade to continue',
+              ProfileStrings.pleaseSelectAtLeastOne,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),

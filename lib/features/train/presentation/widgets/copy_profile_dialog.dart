@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../train_strings.dart';
 
 class CopyProfileDialog extends ConsumerStatefulWidget {
   final String originalProfileName;
@@ -73,7 +74,6 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GlassDialog(
-      maxWidth: 450,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
         padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
@@ -87,16 +87,16 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    colorScheme.primary.withValues(alpha: 0.2),
-                    colorScheme.secondaryContainer.withValues(alpha: 0.2),
+                    colorScheme.primary.withValues(alpha: AppOpacity.x20),
+                    AppColors.accent.withValues(alpha: AppOpacity.x20),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
               ),
               child: Icon(
                 Icons.content_copy,
                 color: colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, 32),
+                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
               ),
             ),
 
@@ -104,12 +104,10 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
 
             // Title
             Text(
-              'Copy Profile',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              TrainStrings.copyProfile,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -118,11 +116,9 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
 
             // Description
             Text(
-              'Enter a name for the copied profile.',
+              TrainStrings.copyProfilePrompt,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
+                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
               ),
               textAlign: TextAlign.center,
             ),
@@ -140,31 +136,31 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
               decoration: InputDecoration(
                 labelText: 'Profile Name',
                 labelStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                   borderSide: BorderSide(
-                    color: colorScheme.primary.withValues(alpha: 0.3),
+                    color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                   borderSide: BorderSide(
                     color: colorScheme.primary,
                     width: 2,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                   borderSide: BorderSide(
-                    color: colorScheme.primary.withValues(alpha: 0.3),
+                    color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
                   ),
                 ),
                 filled: true,
-                fillColor: colorScheme.surface.withValues(alpha: 0.5),
+                fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x50),
                 counterStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.6),
+                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
                 ),
               ),
               onSubmitted: (_) => _validateAndCreate(),
@@ -177,10 +173,10 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                 width: double.infinity,
                 padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                 decoration: BoxDecoration(
-                  color: colorScheme.errorContainer.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
+                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
                   border: Border.all(
-                    color: colorScheme.error.withValues(alpha: 0.5),
+                    color: colorScheme.error.withValues(alpha: AppOpacity.x50),
                     width: 1,
                   ),
                 ),
@@ -189,7 +185,7 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                     Icon(
                       Icons.error_outline,
                       color: colorScheme.error,
-                      size: 20,
+                      size: AppIconSizes.md,
                     ),
                     SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                     Expanded(
@@ -220,7 +216,7 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: const Text(TrainStrings.cancel),
                   ),
                 ),
 
@@ -237,7 +233,7 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                       ),
                     ),
-                    child: const Text('Create'),
+                    child: const Text(TrainStrings.create),
                   ),
                 ),
               ],

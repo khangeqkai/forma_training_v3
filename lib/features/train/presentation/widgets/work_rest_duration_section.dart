@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/theme_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'numeric_input_field.dart';
+import '../train_strings.dart';
 
 class WorkRestDurationSection extends StatelessWidget {
   final int workDurationSeconds;
@@ -23,11 +24,9 @@ class WorkRestDurationSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Interval Timing',
+          TrainStrings.intervalTiming,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: GridTypography.size18 * ResponsiveUtils.responsiveFontScale(context),
-                height: GridTypography.height18,
                 fontWeight: FontWeight.w600,
               ),
         ),
@@ -35,9 +34,9 @@ class WorkRestDurationSection extends StatelessWidget {
         
         Container(
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.medium),
+              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
             ),
           ),
           padding: EdgeInsets.all(
@@ -51,11 +50,9 @@ class WorkRestDurationSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      'Work',
+                      TrainStrings.work,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height16,
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                             fontWeight: FontWeight.w500,
                           ),
                     ),
@@ -79,11 +76,9 @@ class WorkRestDurationSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      'Rest',
+                      TrainStrings.rest,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
-                            fontSize: GridTypography.size16 * ResponsiveUtils.responsiveFontScale(context),
-                            height: GridTypography.height16,
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                             fontWeight: FontWeight.w500,
                           ),
                     ),
