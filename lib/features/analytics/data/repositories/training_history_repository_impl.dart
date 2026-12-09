@@ -1,5 +1,4 @@
-import '../../domain/entities/training_breakdown_analytics_entity.dart';
-import '../../domain/entities/training_session_analytics_entity.dart';
+import '../../domain/entities/training_history_read_entity.dart';
 import '../../domain/repositories/training_history_repository.dart';
 import '../datasources/training_history_local_datasource.dart';
 
@@ -9,15 +8,15 @@ class TrainingHistoryRepositoryImpl implements TrainingHistoryRepository {
   final TrainingHistoryLocalDataSource _localDataSource;
 
   @override
-  Stream<List<TrainingSessionAnalyticsEntity>> watchSessions(String userId) =>
+  Stream<SessionsRead> watchSessions(String userId) =>
       _localDataSource.watchSessions(userId);
 
   @override
-  Future<List<TrainingSessionAnalyticsEntity>> getSessions(String userId) =>
+  Future<SessionsRead> getSessions(String userId) =>
       _localDataSource.getSessions(userId);
 
   @override
-  Future<List<TrainingBreakdownAnalyticsEntity>> getBreakdowns(
+  Future<BreakdownsRead> getBreakdowns(
     String userId,
     List<String> sessionIds,
   ) =>

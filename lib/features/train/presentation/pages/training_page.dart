@@ -14,15 +14,13 @@ import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/training_session_validation_service.dart';
 import '../controllers/training_profile_controller.dart';
-import '../../../profile/presentation/controllers/profile_controller.dart';
-import '../../domain/services/max_pull_freshness_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/max_pull_test_providers.dart';
 import '../widgets/training_profile_selector.dart';
 import '../widgets/copy_profile_dialog.dart';
 import '../widgets/delete_profile_dialog.dart';
-import '../widgets/max_pull_freshness_dialog.dart';
+import '../widgets/max_pull_freshness_check.dart';
 import '../widgets/max_pull_required_dialog.dart';
 import '../widgets/pre_training_tare_dialog.dart';
 import '../widgets/train_error_dialog.dart';
@@ -274,9 +272,19 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       case ValidationSuccess():
         // Targets from an old or no-longer-reached best: let the athlete
         // decide before starting.
-        if (profile.targetPowerMode == TargetPowerMode.percentMaxPull &&
-            !await _confirmMaxPullFreshness(profile, maxPullStats!)) {
-          break;
+        if (profile.targetPowerMode == TargetPowerMode.percentMaxPull) {
+          if (!mounted) break;
+          final outcome = await checkMaxPullFreshness(
+            context: context,
+            ref: ref,
+            profile: profile,
+            stats: maxPullStats!,
+            deviceName: _deviceNickname(profile)!,
+          );
+          if (outcome == MaxPullFreshnessOutcome.loadFailed) {
+            await _showMaxPullLoadFailedDialog(profile);
+          }
+          if (outcome != MaxPullFreshnessOutcome.start) break;
         }
         // All validations passed - initialize BLE and show tare dialog
         if (mounted) {
@@ -284,52 +292,6 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         }
         break;
     }
-  }
-
-  /// Checks how current the max behind the targets is. Returns true to start.
-  /// [stats] is what the session's targets will use; the check reads the
-  /// same tests, and a mismatch is reported as a load failure.
-  Future<bool> _confirmMaxPullFreshness(
-    TrainingProfileEntity profile,
-    MaxPullStatistics stats,
-  ) async {
-    final MaxPullFreshness freshness;
-    try {
-      final tests = await ref.read(
-        maxPullTestsByDeviceProvider(profile.deviceId).future,
-      );
-      freshness = ref.read(maxPullFreshnessServiceProvider).evaluate(
-            tests: tests,
-            stats: stats,
-            now: DateTime.now(),
-          );
-    } catch (e) {
-      debugPrint('Failed to check how recent the max pull is: $e');
-      await _showMaxPullLoadFailedDialog(profile);
-      return false;
-    }
-    if (!freshness.shouldWarn) return true;
-    if (!mounted) return false;
-
-    final choice = await showDialog<MaxPullFreshnessChoice>(
-      context: context,
-      builder: (context) => MaxPullFreshnessDialog(
-        freshness: freshness,
-        deviceName: _deviceNickname(profile)!,
-        loadPct: uniformWorkLoad(profile),
-        isMetric: ref.read(profileControllerProvider).isMetricUnits,
-      ),
-    );
-    if (choice == MaxPullFreshnessChoice.testFirst && mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BenchmarksPage(highlightMaxPull: true),
-        ),
-      );
-      return false;
-    }
-    return choice == MaxPullFreshnessChoice.train;
   }
 
   /// Nickname of the profile's device, or null when it is not in the list.

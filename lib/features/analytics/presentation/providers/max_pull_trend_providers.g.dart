@@ -7,12 +7,12 @@ part of 'max_pull_trend_providers.dart';
 // **************************************************************************
 
 String _$maxPullTrendLocalDataSourceHash() =>
-    r'4206505851ff72c61da05f0693e0462901655955';
+    r'03245dda41917a1a390a9e907274eb7ff2278b72';
 
 /// See also [maxPullTrendLocalDataSource].
 @ProviderFor(maxPullTrendLocalDataSource)
 final maxPullTrendLocalDataSourceProvider =
-    AutoDisposeProvider<MaxPullTrendLocalDataSource>.internal(
+    Provider<MaxPullTrendLocalDataSource>.internal(
   maxPullTrendLocalDataSource,
   name: r'maxPullTrendLocalDataSourceProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -25,9 +25,49 @@ final maxPullTrendLocalDataSourceProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef MaxPullTrendLocalDataSourceRef
-    = AutoDisposeProviderRef<MaxPullTrendLocalDataSource>;
-String _$maxPullSessionMetricsHash() =>
-    r'83b732b0fc8db7c57b1aa4dc34bd7b1f037086c0';
+    = ProviderRef<MaxPullTrendLocalDataSource>;
+String _$maxPullTrendRepositoryHash() =>
+    r'e125771b30f14a258043bafc6415495071d4f500';
+
+/// Kept for the app's lifetime: it holds the decoded tests.
+///
+/// Copied from [maxPullTrendRepository].
+@ProviderFor(maxPullTrendRepository)
+final maxPullTrendRepositoryProvider =
+    Provider<MaxPullTrendRepository>.internal(
+  maxPullTrendRepository,
+  name: r'maxPullTrendRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$maxPullTrendRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef MaxPullTrendRepositoryRef = ProviderRef<MaxPullTrendRepository>;
+String _$watchMaxPullTrendUseCaseHash() =>
+    r'fa1aa83240fb64a8662291cbd811cb7f02f7be3a';
+
+/// See also [watchMaxPullTrendUseCase].
+@ProviderFor(watchMaxPullTrendUseCase)
+final watchMaxPullTrendUseCaseProvider =
+    AutoDisposeProvider<WatchMaxPullTrendUseCase>.internal(
+  watchMaxPullTrendUseCase,
+  name: r'watchMaxPullTrendUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$watchMaxPullTrendUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef WatchMaxPullTrendUseCaseRef
+    = AutoDisposeProviderRef<WatchMaxPullTrendUseCase>;
+String _$maxPullTrendHash() => r'a28e6449bc6b5170e2e39c8f42993839cd745da6';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -50,185 +90,26 @@ class _SystemHash {
   }
 }
 
-/// One test's strength numbers, worked out from its force samples. Kept
-/// for the app's lifetime: a saved test's samples never change, so each is
-/// decoded once.
-///
-/// Copied from [maxPullSessionMetrics].
-@ProviderFor(maxPullSessionMetrics)
-const maxPullSessionMetricsProvider = MaxPullSessionMetricsFamily();
-
-/// One test's strength numbers, worked out from its force samples. Kept
-/// for the app's lifetime: a saved test's samples never change, so each is
-/// decoded once.
-///
-/// Copied from [maxPullSessionMetrics].
-class MaxPullSessionMetricsFamily
-    extends Family<AsyncValue<MaxPullSessionMetrics>> {
-  /// One test's strength numbers, worked out from its force samples. Kept
-  /// for the app's lifetime: a saved test's samples never change, so each is
-  /// decoded once.
-  ///
-  /// Copied from [maxPullSessionMetrics].
-  const MaxPullSessionMetricsFamily();
-
-  /// One test's strength numbers, worked out from its force samples. Kept
-  /// for the app's lifetime: a saved test's samples never change, so each is
-  /// decoded once.
-  ///
-  /// Copied from [maxPullSessionMetrics].
-  MaxPullSessionMetricsProvider call(
-    String sessionId,
-  ) {
-    return MaxPullSessionMetricsProvider(
-      sessionId,
-    );
-  }
-
-  @override
-  MaxPullSessionMetricsProvider getProviderOverride(
-    covariant MaxPullSessionMetricsProvider provider,
-  ) {
-    return call(
-      provider.sessionId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'maxPullSessionMetricsProvider';
-}
-
-/// One test's strength numbers, worked out from its force samples. Kept
-/// for the app's lifetime: a saved test's samples never change, so each is
-/// decoded once.
-///
-/// Copied from [maxPullSessionMetrics].
-class MaxPullSessionMetricsProvider
-    extends FutureProvider<MaxPullSessionMetrics> {
-  /// One test's strength numbers, worked out from its force samples. Kept
-  /// for the app's lifetime: a saved test's samples never change, so each is
-  /// decoded once.
-  ///
-  /// Copied from [maxPullSessionMetrics].
-  MaxPullSessionMetricsProvider(
-    String sessionId,
-  ) : this._internal(
-          (ref) => maxPullSessionMetrics(
-            ref as MaxPullSessionMetricsRef,
-            sessionId,
-          ),
-          from: maxPullSessionMetricsProvider,
-          name: r'maxPullSessionMetricsProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$maxPullSessionMetricsHash,
-          dependencies: MaxPullSessionMetricsFamily._dependencies,
-          allTransitiveDependencies:
-              MaxPullSessionMetricsFamily._allTransitiveDependencies,
-          sessionId: sessionId,
-        );
-
-  MaxPullSessionMetricsProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.sessionId,
-  }) : super.internal();
-
-  final String sessionId;
-
-  @override
-  Override overrideWith(
-    FutureOr<MaxPullSessionMetrics> Function(MaxPullSessionMetricsRef provider)
-        create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: MaxPullSessionMetricsProvider._internal(
-        (ref) => create(ref as MaxPullSessionMetricsRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        sessionId: sessionId,
-      ),
-    );
-  }
-
-  @override
-  FutureProviderElement<MaxPullSessionMetrics> createElement() {
-    return _MaxPullSessionMetricsProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MaxPullSessionMetricsProvider &&
-        other.sessionId == sessionId;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, sessionId.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
-}
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin MaxPullSessionMetricsRef on FutureProviderRef<MaxPullSessionMetrics> {
-  /// The parameter `sessionId` of this provider.
-  String get sessionId;
-}
-
-class _MaxPullSessionMetricsProviderElement
-    extends FutureProviderElement<MaxPullSessionMetrics>
-    with MaxPullSessionMetricsRef {
-  _MaxPullSessionMetricsProviderElement(super.provider);
-
-  @override
-  String get sessionId => (origin as MaxPullSessionMetricsProvider).sessionId;
-}
-
-String _$maxPullTrendHash() => r'dff3e93778ecd4573150be9bce8288ea3d7fe134';
-
 /// Recent tests on [deviceId] (or on the device of the latest test when
-/// null). Null when the user has no tests on any device.
+/// null). Null when there are none. Updates when a test changes.
 ///
 /// Copied from [maxPullTrend].
 @ProviderFor(maxPullTrend)
 const maxPullTrendProvider = MaxPullTrendFamily();
 
 /// Recent tests on [deviceId] (or on the device of the latest test when
-/// null). Null when the user has no tests on any device.
+/// null). Null when there are none. Updates when a test changes.
 ///
 /// Copied from [maxPullTrend].
 class MaxPullTrendFamily extends Family<AsyncValue<MaxPullTrendEntity?>> {
   /// Recent tests on [deviceId] (or on the device of the latest test when
-  /// null). Null when the user has no tests on any device.
+  /// null). Null when there are none. Updates when a test changes.
   ///
   /// Copied from [maxPullTrend].
   const MaxPullTrendFamily();
 
   /// Recent tests on [deviceId] (or on the device of the latest test when
-  /// null). Null when the user has no tests on any device.
+  /// null). Null when there are none. Updates when a test changes.
   ///
   /// Copied from [maxPullTrend].
   MaxPullTrendProvider call(
@@ -264,13 +145,13 @@ class MaxPullTrendFamily extends Family<AsyncValue<MaxPullTrendEntity?>> {
 }
 
 /// Recent tests on [deviceId] (or on the device of the latest test when
-/// null). Null when the user has no tests on any device.
+/// null). Null when there are none. Updates when a test changes.
 ///
 /// Copied from [maxPullTrend].
 class MaxPullTrendProvider
-    extends AutoDisposeFutureProvider<MaxPullTrendEntity?> {
+    extends AutoDisposeStreamProvider<MaxPullTrendEntity?> {
   /// Recent tests on [deviceId] (or on the device of the latest test when
-  /// null). Null when the user has no tests on any device.
+  /// null). Null when there are none. Updates when a test changes.
   ///
   /// Copied from [maxPullTrend].
   MaxPullTrendProvider(
@@ -306,7 +187,7 @@ class MaxPullTrendProvider
 
   @override
   Override overrideWith(
-    FutureOr<MaxPullTrendEntity?> Function(MaxPullTrendRef provider) create,
+    Stream<MaxPullTrendEntity?> Function(MaxPullTrendRef provider) create,
   ) {
     return ProviderOverride(
       origin: this,
@@ -323,7 +204,7 @@ class MaxPullTrendProvider
   }
 
   @override
-  AutoDisposeFutureProviderElement<MaxPullTrendEntity?> createElement() {
+  AutoDisposeStreamProviderElement<MaxPullTrendEntity?> createElement() {
     return _MaxPullTrendProviderElement(this);
   }
 
@@ -343,13 +224,13 @@ class MaxPullTrendProvider
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-mixin MaxPullTrendRef on AutoDisposeFutureProviderRef<MaxPullTrendEntity?> {
+mixin MaxPullTrendRef on AutoDisposeStreamProviderRef<MaxPullTrendEntity?> {
   /// The parameter `deviceId` of this provider.
   String? get deviceId;
 }
 
 class _MaxPullTrendProviderElement
-    extends AutoDisposeFutureProviderElement<MaxPullTrendEntity?>
+    extends AutoDisposeStreamProviderElement<MaxPullTrendEntity?>
     with MaxPullTrendRef {
   _MaxPullTrendProviderElement(super.provider);
 

@@ -79,9 +79,17 @@ class SessionComparisonCard extends ConsumerWidget {
           ),
         ],
         if (history.status == WorkoutHistoryStatus.matched &&
-            history.earlier.isEmpty) ...[
+            history.earlier.isEmpty &&
+            history.unreadableEarlierCount == 0) ...[
           gap,
           Text(SessionInsightStrings.firstRun(current.profileName),
+              style: InsightText.label(context)),
+        ],
+        if (history.unreadableEarlierCount > 0) ...[
+          gap,
+          Text(
+              SessionInsightStrings.unreadableRuns(
+                  history.unreadableEarlierCount),
               style: InsightText.label(context)),
         ],
         if (history.status == WorkoutHistoryStatus.noWorkoutId) ...[

@@ -19,6 +19,7 @@ class WorkoutHistoryEntity {
     required this.current,
     required this.earlier,
     required this.status,
+    this.unreadableEarlierCount = 0,
   });
 
   final SessionPerformanceEntity current;
@@ -26,6 +27,9 @@ class WorkoutHistoryEntity {
   /// Earlier runs, newest first. Empty unless [status] is matched.
   final List<SessionPerformanceEntity> earlier;
   final WorkoutHistoryStatus status;
+
+  /// Earlier runs left out because their data can't be read.
+  final int unreadableEarlierCount;
 
   /// The run just before [current], if there is one.
   SessionPerformanceEntity? get previous =>

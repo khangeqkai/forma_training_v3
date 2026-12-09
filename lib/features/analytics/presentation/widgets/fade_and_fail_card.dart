@@ -85,6 +85,9 @@ class FadeAndFailCard extends ConsumerWidget {
               ),
             ],
           ),
+        if (change == null)
+          Text(SessionInsightStrings.notEnoughSets,
+              style: InsightText.body(context)),
         sm,
         RepForceBarsChart(sets: session.sets),
         sm,

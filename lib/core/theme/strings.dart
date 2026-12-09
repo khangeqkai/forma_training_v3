@@ -107,6 +107,8 @@ class SessionInsightStrings {
   static String forceInSet(int last, int first) =>
       'force in set $last vs set $first';
   static const String heldForce = 'You held your force through every set.';
+  static const String notEnoughSets =
+      'Needs two sets with force readings to show a change between sets.';
   static const String chartCaption =
       'Average force per rep · outlined = failed';
   static const String chartLabel = 'Average force per rep, grouped by set';
@@ -125,6 +127,10 @@ class SessionInsightStrings {
       'A lower load would keep set $set on target.';
   static String fadeFailed(Object error) =>
       'Couldn\'t work out where this session got hard: $error';
+  static String unreadableRuns(int count) => count == 1
+      ? '1 earlier run can\'t be read and is left out'
+      : '$count earlier runs can\'t be read and are left out';
+
   // session-insight-strings-end
 }
 
@@ -239,5 +245,9 @@ class TrendInsightStrings {
       'Your peak is higher than at the start, but you reach force more slowly.';
   static String trendsError(Object error) =>
       'Couldn\'t work out trends: $error';
+  static String unreadableSessions(int count) => count == 1
+      ? '1 session can\'t be read and is left out'
+      : '$count sessions can\'t be read and are left out';
+
   // trend-insight-strings-end
 }

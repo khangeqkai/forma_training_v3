@@ -2,6 +2,7 @@ import '../../../analytics/domain/entities/session_performance_entity.dart';
 import '../../../analytics/domain/entities/training_session_analytics_entity.dart';
 import '../../../analytics/domain/repositories/training_history_repository.dart';
 import '../../../analytics/domain/services/session_performance_calculator.dart';
+import '../entities/recent_performances_entity.dart';
 import '../services/effort_signal_service.dart';
 import '../services/training_load_service.dart';
 
@@ -17,20 +18,41 @@ class WatchSessionPerformancesUseCase {
   final TrainingHistoryRepository _repository;
   final SessionPerformanceCalculator _calculator;
 
-  Stream<List<SessionPerformanceEntity>> call(
+  Stream<RecentPerformancesEntity> call(
     String userId,
     DateTime Function() now,
   ) {
-    return _repository.watchSessions(userId).asyncMap((sessions) async {
-      final needed = selectSessions(sessions, now());
-      if (needed.isEmpty) return const <SessionPerformanceEntity>[];
-      final breakdowns = await _repository.getBreakdowns(
+    return _repository.watchSessions(userId).asyncMap((read) async {
+      final needed = selectSessions(read.sessions, now());
+      if (needed.isEmpty) {
+        return RecentPerformancesEntity(
+          performances: const [],
+          unreadableCount: read.unreadableCount,
+        );
+      }
+      final reps = await _repository.getBreakdowns(
         userId,
         needed.map((session) => session.id).toList(),
       );
-      return needed
-          .map((session) => _calculator.calculate(session, breakdowns))
-          .toList();
+      // One session that can't be read must not take the cards down: it is
+      // left out and counted.
+      final performances = <SessionPerformanceEntity>[];
+      var unreadable = read.unreadableCount;
+      for (final session in needed) {
+        if (reps.unreadableSessionIds.contains(session.id)) {
+          unreadable++;
+          continue;
+        }
+        try {
+          performances.add(_calculator.calculate(session, reps.reps));
+        } on FormatException {
+          unreadable++;
+        }
+      }
+      return RecentPerformancesEntity(
+        performances: performances,
+        unreadableCount: unreadable,
+      );
     });
   }
 

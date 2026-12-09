@@ -350,7 +350,7 @@ Times are text in the local database, in two conventions that builds already in 
 ## Training Insights
 
 Cards that compare sessions (session overview, Home, Analytics trends) share these pieces; reuse them for new insights:
-- **Data**: `TrainingHistoryRepository` (`lib/features/analytics/data/`) reads sessions and reps without force-sample blobs. Rows are parsed by `training_session_row_parser.dart`.
+- **Data**: `TrainingHistoryRepository` (`lib/features/analytics/data/`) reads sessions and reps without force-sample blobs. A row that can't be read is counted (`SessionsRead`, `BreakdownsRead`) and the card says so; it never fails the other sessions. Rows are parsed by `training_session_row_parser.dart`.
 - **Maths**: `SessionPerformanceCalculator` turns a session and its reps into per-hand and per-set results. `RepHandResolver` maps a recorded rep to its planned rep and hand (`rep_index` is 1-based and counts rests) and throws on a mismatch.
 - **Same workout**: match on `TrainingProfileSnapshot.profileId` plus the saved device, never on the workout name.
 - **Look**: `lib/core/widgets/insight_widgets.dart` (`InsightCard`, `InsightHandBoxes` where the left box is the left hand, `InsightSparkline`, `InsightMiniBars`, `InsightText`).

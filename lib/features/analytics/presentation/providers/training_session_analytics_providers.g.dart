@@ -7,7 +7,7 @@ part of 'training_session_analytics_providers.dart';
 // **************************************************************************
 
 String _$trainingSessionsAnalyticsHash() =>
-    r'56042c172f7029a2542ccb654da164915bac492a';
+    r'19f1b3c992f0637190b8666f2d9b8e2be4dc3b9b';
 
 /// Provider to fetch all training sessions for the current user
 ///
@@ -29,7 +29,7 @@ final trainingSessionsAnalyticsProvider =
 typedef TrainingSessionsAnalyticsRef
     = AutoDisposeFutureProviderRef<List<TrainingSessionAnalyticsEntity>>;
 String _$trainingSessionByIdHash() =>
-    r'858fd4efc89b7ce3177a0d6e5c0607f39f269471';
+    r'1e0427034a5152d0a0cbeb214d22deff445e4056';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -200,7 +200,7 @@ class _TrainingSessionByIdProviderElement
 }
 
 String _$trainingBreakdownBySessionHash() =>
-    r'125c1e56ebdbfaf92fed49193c9e9304e03237b5';
+    r'fb7bb440f994b1ecb97cb76f50c5f9cdd87a0de8';
 
 /// Provider to fetch breakdown records for a training session
 ///
@@ -353,7 +353,7 @@ class _TrainingBreakdownBySessionProviderElement
 }
 
 String _$trainingBreakdownBySetHash() =>
-    r'2e7ef654daa09bbd306181d4c1946ef0f94f4012';
+    r'1f0dfa349880bb1c70adfb0c187949b019d22be6';
 
 /// Provider to fetch breakdown records for a specific set
 ///

@@ -7,6 +7,7 @@ import '../../../../core/theme/strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/training_load_entity.dart';
 import '../providers/training_insight_providers.dart';
+import 'unreadable_sessions_note.dart';
 
 /// Home card: time under load in the last 7 days, per hand, against the
 /// weeks before.
@@ -18,13 +19,20 @@ class TrainingLoadCardWidget extends ConsumerWidget {
     final load = ref.watch(trainingLoadProvider);
     return InsightCard(
       title: TrendInsightStrings.loadTitle,
-      child: load.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Text(
-          TrendInsightStrings.loadError(error),
-          style: InsightText.body(context),
-        ),
-        data: (load) => _LoadContent(load: load),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          load.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Text(
+              TrendInsightStrings.loadError(error),
+              style: InsightText.body(context),
+            ),
+            data: (load) => _LoadContent(load: load),
+          ),
+          const UnreadableSessionsNote(),
+        ],
       ),
     );
   }

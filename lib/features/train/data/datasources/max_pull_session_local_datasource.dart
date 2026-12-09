@@ -345,8 +345,10 @@ class MaxPullSessionLocalDataSourceImpl
               createdAt:
                   StoredTime.parseUtcInstant(row['created_at'] as String),
               deviceId: row['device_id'] as String?,
-              leftKg: (row['max_pull_left'] as num).toDouble(),
-              rightKg: (row['max_pull_right'] as num).toDouble(),
+              // An empty hand column is a hand that was not tested, which
+              // the app records as 0 (see MaxPullSessionModelX.fromRow).
+              leftKg: (row['max_pull_left'] as num?)?.toDouble() ?? 0,
+              rightKg: (row['max_pull_right'] as num?)?.toDouble() ?? 0,
               bodyWeightKg: (row['current_weight'] as num?)?.toDouble(),
               notes: row['notes'] as String?,
             ))

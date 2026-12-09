@@ -1,3 +1,4 @@
+import '../entities/session_performance_entity.dart';
 import '../entities/workout_history_entity.dart';
 import '../repositories/training_history_repository.dart';
 import '../services/session_performance_calculator.dart';
@@ -19,10 +20,10 @@ class GetWorkoutHistoryUseCase {
     required String userId,
     required String sessionId,
   }) async {
-    final sessions = await _repository.getSessions(userId);
+    final sessions = (await _repository.getSessions(userId)).sessions;
     final matches = sessions.where((s) => s.id == sessionId);
     if (matches.isEmpty) {
-      throw StateError('Session $sessionId was not found');
+      throw StateError('Session $sessionId was not found or can\'t be read');
     }
     final current = matches.first;
     final profileId = current.trainingProfileSnapshot.profileId;
@@ -46,14 +47,34 @@ class GetWorkoutHistoryUseCase {
             .take(maxEarlierRuns)
             .toList();
 
-    final breakdowns = await _repository.getBreakdowns(
+    final read = await _repository.getBreakdowns(
       userId,
       [current.id, ...earlier.map((s) => s.id)],
     );
+    if (read.unreadableSessionIds.contains(current.id)) {
+      throw const FormatException('Some reps of this session can\'t be read');
+    }
+
+    // One unreadable earlier run must not block the comparison: it is left
+    // out and counted, and the card says so.
+    final readable = <SessionPerformanceEntity>[];
+    var unreadable = 0;
+    for (final run in earlier) {
+      if (read.unreadableSessionIds.contains(run.id)) {
+        unreadable++;
+        continue;
+      }
+      try {
+        readable.add(_calculator.calculate(run, read.reps));
+      } on FormatException {
+        unreadable++;
+      }
+    }
 
     return WorkoutHistoryEntity(
-      current: _calculator.calculate(current, breakdowns),
-      earlier: [for (final s in earlier) _calculator.calculate(s, breakdowns)],
+      current: _calculator.calculate(current, read.reps),
+      earlier: readable,
+      unreadableEarlierCount: unreadable,
       status: status,
     );
   }

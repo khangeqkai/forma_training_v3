@@ -44,9 +44,10 @@ class HandGapService {
   static const barTests = 4;
   static const lookbackTests = 8;
 
-  /// Null with fewer than two tests in which a hand pulled anything.
+  /// Null with fewer than two tests of both hands. A test of one hand has
+  /// no gap to show, so it is not counted.
   HandGapSummary? summarize(List<MaxPullTestEntity> tests) {
-    final entries = tests.where((t) => t.bestHandKg > 0).map(_entry).toList()
+    final entries = tests.where((t) => t.testedBothHands).map(_entry).toList()
       ..sort((a, b) => b.testedAt.compareTo(a.testedAt));
     if (entries.length < 2) return null;
 

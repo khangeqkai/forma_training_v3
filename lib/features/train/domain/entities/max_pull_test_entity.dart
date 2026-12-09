@@ -30,12 +30,17 @@ class MaxPullTestEntity {
   /// Local time of the test.
   final DateTime createdAt;
   final String? deviceId;
+  /// Each hand's max. 0 means that hand was not tested in this test, as in
+  /// [MaxPullSessionEntity].
   final double leftKg;
   final double rightKg;
 
   /// Body weight saved with the test; null on tests saved without one.
   final double? bodyWeightKg;
   final String? notes;
+
+  /// Whether both hands were tested, so the two can be compared.
+  bool get testedBothHands => leftKg > 0 && rightKg > 0;
 
   /// The stronger hand's max.
   double get bestHandKg => leftKg > rightKg ? leftKg : rightKg;

@@ -21,7 +21,7 @@ void main() {
           id: 'b', completedAt: daysAgo(7), rating: 'easy', onTargetPct: 98),
       performance(
           id: 'a', completedAt: daysAgo(14), rating: 'easy', onTargetPct: 97),
-    ]);
+    ], now: day);
 
     expect(signal, isNotNull);
     expect(signal!.kind, EffortSignalKind.readyForMore);
@@ -37,7 +37,7 @@ void main() {
           id: 'b', completedAt: daysAgo(7), rating: 'easy', onTargetPct: 94),
       performance(
           id: 'a', completedAt: daysAgo(14), rating: 'easy', onTargetPct: 97),
-    ]);
+    ], now: day);
     expect(signal, isNull);
   });
 
@@ -50,7 +50,7 @@ void main() {
           id: 'b', completedAt: daysAgo(14), rating: 'easy', onTargetPct: 99),
       performance(
           id: 'a', completedAt: daysAgo(21), rating: 'easy', onTargetPct: 99),
-    ]);
+    ], now: day);
     expect(signal, isNull);
   });
 
@@ -69,7 +69,7 @@ void main() {
           failedReps: 2),
       performance(
           id: 'a', completedAt: daysAgo(6), rating: 'hard', onTargetPct: 60),
-    ]);
+    ], now: day);
     expect(signal!.kind, EffortSignalKind.backOff);
   });
 
@@ -81,7 +81,7 @@ void main() {
           id: 'b', completedAt: daysAgo(3), rating: 'hard', onTargetPct: 70),
       performance(
           id: 'a', completedAt: daysAgo(6), rating: 'hard', onTargetPct: 60),
-    ]);
+    ], now: day);
     expect(signal, isNull);
   });
 
@@ -94,7 +94,7 @@ void main() {
             completedAt: daysAgo(i),
             rating: 'easy',
             onTargetPct: 99),
-    ]);
+    ], now: day);
     expect(signal, isNull);
   });
 
@@ -116,7 +116,7 @@ void main() {
             completedAt: daysAgo(i),
             rating: 'easy',
             onTargetPct: 99),
-    ]);
+    ], now: day);
     expect(signal!.profileName, 'Endurance');
   });
 
@@ -127,8 +127,36 @@ void main() {
             id: 'b', completedAt: daysAgo(0), rating: 'easy', onTargetPct: 99),
         performance(
             id: 'a', completedAt: daysAgo(7), rating: 'easy', onTargetPct: 99),
-      ]),
+      ], now: day),
       isNull,
     );
+  });
+
+  test('runs older than four weeks give no signal', () {
+    final signal = service.evaluate([
+      for (var i = 0; i < 3; i++)
+        performance(
+            id: 'r$i',
+            completedAt: daysAgo(29 + 7 * i),
+            rating: 'easy',
+            onTargetPct: 99),
+    ], now: day);
+    expect(signal, isNull);
+  });
+
+  test('a plan edit between the runs gives no signal', () {
+    final signal = service.evaluate([
+      performance(
+          id: 'c',
+          completedAt: daysAgo(0),
+          rating: 'easy',
+          onTargetPct: 99,
+          plan: 'percentMaxPull|left:30:45.0'),
+      performance(
+          id: 'b', completedAt: daysAgo(7), rating: 'easy', onTargetPct: 99),
+      performance(
+          id: 'a', completedAt: daysAgo(14), rating: 'easy', onTargetPct: 99),
+    ], now: day);
+    expect(signal, isNull);
   });
 }

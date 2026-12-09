@@ -3,6 +3,7 @@ import '../entities/training_breakdown_analytics_entity.dart';
 import '../entities/training_session_analytics_entity.dart';
 import 'rep_hand_resolver.dart';
 import 'training_adherence_calculator_service.dart';
+import 'workout_plan_signature.dart';
 
 /// Turns a session and its recorded reps into a [SessionPerformanceEntity].
 ///
@@ -62,6 +63,7 @@ class SessionPerformanceCalculator {
       right: _hand(profile, reps, TrainingHand.right),
       sets: sets,
       restBetweenSetsSeconds: _restBetweenSets(profile),
+      planSignature: WorkoutPlanSignature.ofSnapshot(profile),
     );
   }
 

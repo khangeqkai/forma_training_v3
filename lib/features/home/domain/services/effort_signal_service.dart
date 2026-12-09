@@ -18,12 +18,21 @@ class EffortSignalService {
   /// A "hard" run counts when on-target falls below this or a rep failed.
   static const double hardOnTargetPct = 75;
 
+  /// The latest run must be this recent: older runs say little about how
+  /// the workout feels now.
+  static const Duration maxAge = Duration(days: 28);
+
   static const _easyRatings = {'very_easy', 'easy'};
   static const _hardRatings = {'hard', 'very_hard'};
 
   /// The signal for the workout trained most recently, or null when no
-  /// workout's last [runsNeeded] runs agree.
-  EffortSignalEntity? evaluate(List<SessionPerformanceEntity> sessions) {
+  /// workout's last [runsNeeded] runs agree. The runs must share one plan
+  /// (an edit in between starts over) and the latest must be within
+  /// [maxAge] of [now].
+  EffortSignalEntity? evaluate(
+    List<SessionPerformanceEntity> sessions, {
+    required DateTime now,
+  }) {
     final byProfile = <String, List<SessionPerformanceEntity>>{};
     for (final session in sessions) {
       final id = session.profileId;
@@ -37,6 +46,9 @@ class EffortSignalService {
         ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
       if (runs.length < runsNeeded) continue;
       final latest = runs.take(runsNeeded).toList();
+      if (now.difference(latest.first.completedAt) > maxAge) continue;
+      final plan = latest.first.planSignature;
+      if (latest.any((run) => run.planSignature != plan)) continue;
       final kind = _kindOf(latest);
       if (kind == null) continue;
       if (best == null ||

@@ -11,6 +11,7 @@ import '../../../train/presentation/pages/training_configuration_page.dart';
 import '../../../train/presentation/providers/training_profile_providers.dart';
 import '../../domain/entities/effort_signal_entity.dart';
 import '../providers/training_insight_providers.dart';
+import 'unreadable_sessions_note.dart';
 
 /// Home card: when a workout's last runs all felt easy and went well (or
 /// felt hard and fell short), suggests the user looks at its load.
@@ -22,16 +23,23 @@ class EffortSignalCardWidget extends ConsumerWidget {
     final signal = ref.watch(effortSignalProvider);
     return InsightCard(
       title: TrendInsightStrings.effortTitle,
-      child: signal.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Text(
-          TrendInsightStrings.effortError(error),
-          style: InsightText.body(context),
-        ),
-        data: (signal) => signal == null
-            ? Text(TrendInsightStrings.effortQuiet,
-                style: InsightText.label(context))
-            : _SignalContent(signal: signal),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          signal.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Text(
+              TrendInsightStrings.effortError(error),
+              style: InsightText.body(context),
+            ),
+            data: (signal) => signal == null
+                ? Text(TrendInsightStrings.effortQuiet,
+                    style: InsightText.label(context))
+                : _SignalContent(signal: signal),
+          ),
+          const UnreadableSessionsNote(),
+        ],
       ),
     );
   }

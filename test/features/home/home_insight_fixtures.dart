@@ -12,6 +12,7 @@ SessionPerformanceEntity performance({
   double leftSeconds = 60,
   double rightSeconds = 60,
   int failedReps = 0,
+  String plan = 'percentMaxPull|left:30:40.0',
 }) {
   final failed = [
     for (var i = 0; i < failedReps; i++)
@@ -49,5 +50,6 @@ SessionPerformanceEntity performance({
     ),
     sets: [SetPerformance(setNumber: 1, reps: failed)],
     restBetweenSetsSeconds: null,
+    planSignature: plan,
   );
 }

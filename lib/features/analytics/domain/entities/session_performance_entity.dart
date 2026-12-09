@@ -93,6 +93,7 @@ class SessionPerformanceEntity {
     required this.right,
     required this.sets,
     required this.restBetweenSetsSeconds,
+    required this.planSignature,
   });
 
   final String sessionId;
@@ -117,6 +118,9 @@ class SessionPerformanceEntity {
 
   /// Planned rest after the first set; null for a one-set session.
   final int? restBetweenSetsSeconds;
+
+  /// The plan the session ran (see WorkoutPlanSignature).
+  final String planSignature;
 
   HandPerformance hand(TrainingHand hand) =>
       hand == TrainingHand.left ? left : right;

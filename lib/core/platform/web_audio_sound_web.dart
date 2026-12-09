@@ -46,8 +46,9 @@ class WebAudioSound {
       ..ignore();
   }
 
-  /// Plays the sound once. Throws when no tap has allowed audio yet, or the
-  /// browser has suspended it since (it resumes on the next tap).
+  /// Plays the sound now, or not at all: throws when no tap has allowed
+  /// audio yet, or the browser has suspended it since (it resumes on the
+  /// next tap). A sound is never held back to play later.
   Future<void> play() async {
     final context = _context;
     final decoded = _decoded;
@@ -57,9 +58,10 @@ class WebAudioSound {
     }
     final buffer = await decoded;
     if (_state(context) != 'running') {
-      await context.callMethod<JSPromise<JSAny?>>('resume'.toJS).toDart;
-    }
-    if (_state(context) != 'running') {
+      // Not awaited: a browser can hold resume() until the next tap, which
+      // would play this sound late, at a moment it no longer means anything.
+      // The sound is skipped instead; the next tap turns audio back on.
+      context.callMethod<JSPromise<JSAny?>>('resume'.toJS);
       throw StateError('The browser has paused sound (state '
           '"${_state(context)}"); the next tap on the page turns it back on');
     }

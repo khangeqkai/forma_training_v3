@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_training/features/analytics/domain/entities/training_breakdown_analytics_entity.dart';
+import 'package:forma_training/features/analytics/domain/entities/training_history_read_entity.dart';
 import 'package:forma_training/features/analytics/domain/entities/training_session_analytics_entity.dart';
 import 'package:forma_training/features/analytics/domain/entities/workout_history_entity.dart';
 import 'package:forma_training/features/analytics/domain/repositories/training_history_repository.dart';
@@ -10,26 +11,39 @@ import 'package:forma_training/features/analytics/domain/usecases/get_workout_hi
 import 'insight_fixtures.dart';
 
 class _FakeRepository implements TrainingHistoryRepository {
-  _FakeRepository(this.sessions, this.breakdowns);
+  _FakeRepository(this.sessions, this.breakdowns, {this.unreadable = const {}});
 
   final List<TrainingSessionAnalyticsEntity> sessions;
   final List<TrainingBreakdownAnalyticsEntity> breakdowns;
+
+  /// Sessions whose reps can't be read.
+  final Set<String> unreadable;
   List<String>? requestedIds;
 
   @override
-  Future<List<TrainingSessionAnalyticsEntity>> getSessions(
-          String userId) async =>
-      [...sessions]..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+  Future<SessionsRead> getSessions(String userId) async => SessionsRead(
+        sessions: [...sessions]
+          ..sort((a, b) => b.completedAt.compareTo(a.completedAt)),
+        unreadableCount: 0,
+      );
 
   @override
-  Future<List<TrainingBreakdownAnalyticsEntity>> getBreakdowns(
+  Future<BreakdownsRead> getBreakdowns(
       String userId, List<String> sessionIds) async {
     requestedIds = sessionIds;
-    return breakdowns.where((b) => sessionIds.contains(b.sessionId)).toList();
+    return BreakdownsRead(
+      reps: breakdowns
+          .where((b) =>
+              sessionIds.contains(b.sessionId) &&
+              !unreadable.contains(b.sessionId))
+          .toList(),
+      unreadableSessionIds:
+          unreadable.where(sessionIds.contains).toSet(),
+    );
   }
 
   @override
-  Stream<List<TrainingSessionAnalyticsEntity>> watchSessions(String userId) =>
+  Stream<SessionsRead> watchSessions(String userId) =>
       throw UnimplementedError();
 }
 
@@ -63,6 +77,36 @@ void main() {
       expect(history.previous!.sessionId, 'before-1');
       expect(history.chronological.last.sessionId, 'now');
       expect(repo.requestedIds, ['now', 'before-1', 'before-2']);
+    });
+
+    test('an unreadable earlier run is left out and counted', () async {
+      final sessions = [
+        powerSession(id: 'now', completedAt: _day(20)),
+        powerSession(id: 'broken', completedAt: _day(18)),
+        powerSession(id: 'before', completedAt: _day(10)),
+      ];
+      final repo = _FakeRepository(
+        sessions,
+        [for (final s in sessions) ...powerBreakdowns(s.id, plan)],
+        unreadable: {'broken'},
+      );
+
+      final history = await useCase(repo)(userId: 'u-1', sessionId: 'now');
+
+      expect(history.earlier.map((r) => r.sessionId), ['before']);
+      expect(history.unreadableEarlierCount, 1);
+    });
+
+    test('an unreadable current session fails', () async {
+      final sessions = [powerSession(id: 'now', completedAt: _day(20))];
+      final repo = _FakeRepository(
+        sessions,
+        powerBreakdowns('now', plan),
+        unreadable: {'now'},
+      );
+
+      expect(useCase(repo)(userId: 'u-1', sessionId: 'now'),
+          throwsFormatException);
     });
 
     test('keeps at most 5 earlier runs, the latest ones', () async {
@@ -179,6 +223,29 @@ void main() {
       expect(fade.forceChangePct, isNull);
       expect(fade.failuresInLastSet, isFalse);
       expect(fade.restBetweenSetsSeconds, isNull);
+    });
+
+    test('one set without failures is not called held', () {
+      final onePlan = powerPlan(sets: 1);
+      final session = calculator.calculate(
+        powerSession(id: 'now', completedAt: _day(20), plan: onePlan),
+        powerBreakdowns('now', onePlan),
+      );
+      final fade = service.analyse(session, const []);
+      expect(fade.hasFailures, isFalse);
+      expect(fade.heldForce, isFalse);
+    });
+
+    test('a first set averaging 0 kg gives no change', () {
+      final session = calculator.calculate(
+        powerSession(id: 'now', completedAt: _day(20)),
+        powerBreakdowns('now', plan,
+            force: (set, _) => set == 1 ? 0 : 30),
+      );
+      final fade = service.analyse(session, const []);
+      expect(fade.forceChangePct, isNotNull);
+      expect(fade.forceChangePct!.isFinite, isTrue);
+      expect(fade.firstSetNumber, 2);
     });
   });
 }

@@ -26,16 +26,36 @@ final watchSessionPerformancesUseCaseProvider =
 // ignore: unused_element
 typedef WatchSessionPerformancesUseCaseRef
     = AutoDisposeProviderRef<WatchSessionPerformancesUseCase>;
-String _$recentSessionPerformancesHash() =>
-    r'e7d8b094d9f8fc12bbe1a673ced66364bb9ce73e';
+String _$getEffortSignalUseCaseHash() =>
+    r'f1b3b7f7f87652172c4fd21988fa904450fd7d52';
 
 /// What the user's recent training sessions achieved. Updates when a
 /// session is saved, edited or deleted.
 ///
-/// Copied from [recentSessionPerformances].
+/// Copied from [getEffortSignalUseCase].
+@ProviderFor(getEffortSignalUseCase)
+final getEffortSignalUseCaseProvider =
+    AutoDisposeProvider<GetEffortSignalUseCase>.internal(
+  getEffortSignalUseCase,
+  name: r'getEffortSignalUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$getEffortSignalUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef GetEffortSignalUseCaseRef
+    = AutoDisposeProviderRef<GetEffortSignalUseCase>;
+String _$recentSessionPerformancesHash() =>
+    r'826cd0dad07dfb121ae21c76d6e0c87d47e2456d';
+
+/// See also [recentSessionPerformances].
 @ProviderFor(recentSessionPerformances)
 final recentSessionPerformancesProvider =
-    AutoDisposeStreamProvider<List<SessionPerformanceEntity>>.internal(
+    AutoDisposeStreamProvider<RecentPerformancesEntity>.internal(
   recentSessionPerformances,
   name: r'recentSessionPerformancesProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -48,8 +68,29 @@ final recentSessionPerformancesProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef RecentSessionPerformancesRef
-    = AutoDisposeStreamProviderRef<List<SessionPerformanceEntity>>;
-String _$trainingLoadHash() => r'f3feb27eb36cea1292de1233e70dbe445d62360f';
+    = AutoDisposeStreamProviderRef<RecentPerformancesEntity>;
+String _$unreadableRecentSessionsHash() =>
+    r'3268745542f2ef338ebaeed35e2b6096904bf3a7';
+
+/// Recent sessions left out of the Home cards because they can't be read.
+///
+/// Copied from [unreadableRecentSessions].
+@ProviderFor(unreadableRecentSessions)
+final unreadableRecentSessionsProvider =
+    AutoDisposeFutureProvider<int>.internal(
+  unreadableRecentSessions,
+  name: r'unreadableRecentSessionsProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$unreadableRecentSessionsHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef UnreadableRecentSessionsRef = AutoDisposeFutureProviderRef<int>;
+String _$trainingLoadHash() => r'4f52f95190f01a6ecec499a36934823963b2d801';
 
 /// Time under load for the Home "Last 7 days" card.
 ///
@@ -68,7 +109,7 @@ final trainingLoadProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef TrainingLoadRef = AutoDisposeFutureProviderRef<TrainingLoadEntity>;
-String _$effortSignalHash() => r'0c2745bdef4bd6d091bc0fc4a103abaef49db263';
+String _$effortSignalHash() => r'0252df842dc3d3578a2bced2a575efe9e5620fbc';
 
 /// The workout whose last runs felt and went the same way, if any.
 ///

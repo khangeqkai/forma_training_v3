@@ -58,4 +58,27 @@ void main() {
       isNull,
     );
   });
+
+  test('tests of one hand are left out, not read as a 100% gap', () {
+    final summary = service.summarize([
+      _test(DateTime(2026, 12, 3), 40, 0),
+      _test(DateTime(2026, 11, 21), 37, 35),
+      _test(DateTime(2026, 11, 2), 0, 36),
+      _test(DateTime(2026, 10, 3), 40.5, 37),
+    ])!;
+
+    expect(summary.current.testedAt, DateTime(2026, 11, 21));
+    expect(summary.recent.map((e) => e.gapPct.round()), [9, 5]);
+    expect(summary.largestRecent!.testedAt, DateTime(2026, 10, 3));
+  });
+
+  test('needs two tests of both hands', () {
+    expect(
+      service.summarize([
+        _test(DateTime(2026, 12, 3), 40, 0),
+        _test(DateTime(2026, 11, 21), 37, 35),
+      ]),
+      isNull,
+    );
+  });
 }

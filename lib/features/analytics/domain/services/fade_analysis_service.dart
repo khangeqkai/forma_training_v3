@@ -17,7 +17,7 @@ class FadeAnalysisEntity {
   });
 
   /// Average force of the last set with readings against the first, in %.
-  /// Null when fewer than two sets have force readings.
+  /// Null when fewer than two sets have usable force readings.
   final double? forceChangePct;
   final int firstSetNumber;
   final int lastSetNumber;
@@ -43,11 +43,13 @@ class FadeAnalysisEntity {
 
   bool get hasFailures => failedCount > 0;
 
-  /// No failed reps and force held within [FadeAnalysisService.heldThresholdPct].
+  /// No failed reps and force held within [FadeAnalysisService.heldThresholdPct]
+  /// from the first set to the last. False when there is no change to judge
+  /// (one set, or no usable readings).
   bool get heldForce =>
       !hasFailures &&
-      (forceChangePct == null ||
-          forceChangePct! > -FadeAnalysisService.heldThresholdPct);
+      forceChangePct != null &&
+      forceChangePct! > -FadeAnalysisService.heldThresholdPct;
 }
 
 /// Works out where a session faded, and whether earlier runs did the same.
@@ -65,8 +67,11 @@ class FadeAnalysisService {
     SessionPerformanceEntity session,
     List<SessionPerformanceEntity> earlier,
   ) {
-    final withForce =
-        session.sets.where((set) => set.avgForceKg != null).toList();
+    // A set with no force, or an average of 0, can't be the base of a %.
+    final withForce = session.sets.where((set) {
+      final kg = set.avgForceKg;
+      return kg != null && kg.isFinite && kg > 0;
+    }).toList();
     double? change;
     var first = 0;
     var last = 0;
