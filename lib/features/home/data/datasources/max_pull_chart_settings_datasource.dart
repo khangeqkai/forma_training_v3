@@ -4,6 +4,7 @@ import '../../domain/entities/max_pull_chart_data_entity.dart';
 class MaxPullChartSettingsDataSource {
   static const String _dateRangeKey = 'max_pull_chart_date_range';
   static const String _selectedDeviceKey = 'max_pull_chart_selected_device';
+  static const String _valueModeKey = 'max_pull_chart_value_mode';
 
   final SharedPreferences _prefs;
 
@@ -29,6 +30,20 @@ class MaxPullChartSettingsDataSource {
     }
   }
 
+  /// Saves whether the chart shows weight or % of body weight.
+  Future<void> saveValueMode(MaxPullChartValueMode mode) async {
+    await _prefs.setString(_valueModeKey, mode.name);
+  }
+
+  /// Loads the saved value mode; null if never saved or no longer known.
+  MaxPullChartValueMode? loadValueMode() {
+    final saved = _prefs.getString(_valueModeKey);
+    for (final mode in MaxPullChartValueMode.values) {
+      if (mode.name == saved) return mode;
+    }
+    return null;
+  }
+
   /// Saves the selected device ID (single device)
   Future<void> saveSelectedDevice(String? deviceId) async {
     if (deviceId == null) {
@@ -47,11 +62,12 @@ class MaxPullChartSettingsDataSource {
   Future<void> clearSettings() async {
     await _prefs.remove(_dateRangeKey);
     await _prefs.remove(_selectedDeviceKey);
+    await _prefs.remove(_valueModeKey);
   }
 
   /// Checks if settings have been saved before
   bool hasSettings() {
     return _prefs.containsKey(_dateRangeKey) ||
-           _prefs.containsKey(_selectedDeviceKey);
+        _prefs.containsKey(_selectedDeviceKey);
   }
 }

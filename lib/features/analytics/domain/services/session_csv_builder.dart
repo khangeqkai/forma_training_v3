@@ -6,6 +6,7 @@ import '../entities/training_breakdown_analytics_entity.dart';
 import '../entities/training_session_analytics_entity.dart';
 import 'export_cancellation.dart';
 import 'force_sample_blob_decoder.dart';
+import 'rep_hand_resolver.dart';
 
 /// Builds the CSV text of a session export.
 ///
@@ -158,8 +159,9 @@ class SessionCsvBuilder {
       ]);
 
     for (final rep in sortedReps) {
-      final set = _plannedSet(profile, rep);
-      final planned = _plannedRep(set, rep);
+      // Checks the rep against the plan, so the set index is valid below.
+      final planned = const RepHandResolver().plannedRep(profile, rep);
+      final set = profile.sets[rep.setIndex - 1];
       csv.row([
         '${rep.setIndex}',
         set.name,
@@ -202,34 +204,6 @@ class SessionCsvBuilder {
       }
     }
     return csv.toString();
-  }
-
-  SetSnapshot _plannedSet(
-    TrainingProfileSnapshot profile,
-    TrainingBreakdownAnalyticsEntity rep,
-  ) {
-    final index = rep.setIndex - 1;
-    if (index < 0 || index >= profile.sets.length) {
-      throw FormatException(
-          'Set ${rep.setIndex} is not in this session\'s training plan');
-    }
-    return profile.sets[index];
-  }
-
-  RepSnapshot _plannedRep(
-      SetSnapshot set, TrainingBreakdownAnalyticsEntity rep) {
-    final index = rep.repIndex - 1;
-    if (index < 0 || index >= set.repetitions.length) {
-      throw FormatException('Set ${rep.setIndex} rep ${rep.repIndex} '
-          'is not in this session\'s training plan');
-    }
-    final planned = set.repetitions[index];
-    final plannedRest = planned.type == 'rest';
-    if (plannedRest != rep.isRestRep) {
-      throw FormatException('Set ${rep.setIndex} rep ${rep.repIndex} was '
-          'recorded as ${rep.repType} but planned as ${planned.type}');
-    }
-    return planned;
   }
 
   /// Target in kg where the session holds what is needed to work it out.

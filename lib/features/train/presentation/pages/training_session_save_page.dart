@@ -20,6 +20,7 @@ import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
 import '../widgets/discard_confirmation_dialog.dart';
 import '../../../../core/theme/bottom_bar_geometry.dart';
+import '../../../analytics/presentation/pages/training_session_overview_page.dart';
 
 /// Page shown after completing a training session
 /// Allows user to save or discard the session data with full metadata
@@ -378,8 +379,7 @@ class _TrainingSessionSavePageState
         // updateClimbingMetrics records failures in its error state rather than
         // throwing, so check that — never swallow it. Persisting the profile
         // metrics is best-effort and must not block saving the session.
-        final metricsError =
-            ref.read(climbingMetricsControllerProvider).error;
+        final metricsError = ref.read(climbingMetricsControllerProvider).error;
         if (metricsError != null) {
           debugPrint(
               '⚠️ [SaveSession] Failed to update climbing metrics: $metricsError');
@@ -420,14 +420,20 @@ class _TrainingSessionSavePageState
             'Failed to save session: ${failure.message}',
           );
         },
-        (_) {
+        (sessionId) {
           SnackBarService.showSuccess(
             context,
             'Training session saved!',
           );
 
-          // Navigate back to home/training list
-          Navigator.of(context).popUntil((route) => route.isFirst);
+          // Show the new session's overview, with Home underneath it, so
+          // the comparison with earlier runs is the first thing seen.
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => TrainingSessionOverviewPage(sessionId: sessionId),
+            ),
+            (route) => route.isFirst,
+          );
         },
       );
     } finally {

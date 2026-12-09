@@ -246,6 +246,13 @@ mixin _$MaxPullChartPointEntity {
   double get maxPullRight => throw _privateConstructorUsedError;
   Color get deviceColor => throw _privateConstructorUsedError;
 
+  /// Body weight saved with the day's strongest test (the test with the
+  /// highest best-hand max); null when that test has none.
+  double? get bodyWeightKg => throw _privateConstructorUsedError;
+
+  /// Notes written on the day's tests, oldest first.
+  List<MaxPullNoteEntity> get notes => throw _privateConstructorUsedError;
+
   /// Create a copy of MaxPullChartPointEntity
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -265,7 +272,9 @@ abstract class $MaxPullChartPointEntityCopyWith<$Res> {
       String deviceName,
       double maxPullLeft,
       double maxPullRight,
-      Color deviceColor});
+      Color deviceColor,
+      double? bodyWeightKg,
+      List<MaxPullNoteEntity> notes});
 }
 
 /// @nodoc
@@ -290,6 +299,8 @@ class _$MaxPullChartPointEntityCopyWithImpl<$Res,
     Object? maxPullLeft = null,
     Object? maxPullRight = null,
     Object? deviceColor = null,
+    Object? bodyWeightKg = freezed,
+    Object? notes = null,
   }) {
     return _then(_value.copyWith(
       date: null == date
@@ -316,6 +327,14 @@ class _$MaxPullChartPointEntityCopyWithImpl<$Res,
           ? _value.deviceColor
           : deviceColor // ignore: cast_nullable_to_non_nullable
               as Color,
+      bodyWeightKg: freezed == bodyWeightKg
+          ? _value.bodyWeightKg
+          : bodyWeightKg // ignore: cast_nullable_to_non_nullable
+              as double?,
+      notes: null == notes
+          ? _value.notes
+          : notes // ignore: cast_nullable_to_non_nullable
+              as List<MaxPullNoteEntity>,
     ) as $Val);
   }
 }
@@ -335,7 +354,9 @@ abstract class _$$MaxPullChartPointEntityImplCopyWith<$Res>
       String deviceName,
       double maxPullLeft,
       double maxPullRight,
-      Color deviceColor});
+      Color deviceColor,
+      double? bodyWeightKg,
+      List<MaxPullNoteEntity> notes});
 }
 
 /// @nodoc
@@ -359,6 +380,8 @@ class __$$MaxPullChartPointEntityImplCopyWithImpl<$Res>
     Object? maxPullLeft = null,
     Object? maxPullRight = null,
     Object? deviceColor = null,
+    Object? bodyWeightKg = freezed,
+    Object? notes = null,
   }) {
     return _then(_$MaxPullChartPointEntityImpl(
       date: null == date
@@ -385,6 +408,14 @@ class __$$MaxPullChartPointEntityImplCopyWithImpl<$Res>
           ? _value.deviceColor
           : deviceColor // ignore: cast_nullable_to_non_nullable
               as Color,
+      bodyWeightKg: freezed == bodyWeightKg
+          ? _value.bodyWeightKg
+          : bodyWeightKg // ignore: cast_nullable_to_non_nullable
+              as double?,
+      notes: null == notes
+          ? _value._notes
+          : notes // ignore: cast_nullable_to_non_nullable
+              as List<MaxPullNoteEntity>,
     ));
   }
 }
@@ -398,8 +429,11 @@ class _$MaxPullChartPointEntityImpl extends _MaxPullChartPointEntity {
       required this.deviceName,
       required this.maxPullLeft,
       required this.maxPullRight,
-      required this.deviceColor})
-      : super._();
+      required this.deviceColor,
+      this.bodyWeightKg,
+      final List<MaxPullNoteEntity> notes = const []})
+      : _notes = notes,
+        super._();
 
   @override
   final DateTime date;
@@ -414,9 +448,26 @@ class _$MaxPullChartPointEntityImpl extends _MaxPullChartPointEntity {
   @override
   final Color deviceColor;
 
+  /// Body weight saved with the day's strongest test (the test with the
+  /// highest best-hand max); null when that test has none.
+  @override
+  final double? bodyWeightKg;
+
+  /// Notes written on the day's tests, oldest first.
+  final List<MaxPullNoteEntity> _notes;
+
+  /// Notes written on the day's tests, oldest first.
+  @override
+  @JsonKey()
+  List<MaxPullNoteEntity> get notes {
+    if (_notes is EqualUnmodifiableListView) return _notes;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_notes);
+  }
+
   @override
   String toString() {
-    return 'MaxPullChartPointEntity(date: $date, deviceId: $deviceId, deviceName: $deviceName, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, deviceColor: $deviceColor)';
+    return 'MaxPullChartPointEntity(date: $date, deviceId: $deviceId, deviceName: $deviceName, maxPullLeft: $maxPullLeft, maxPullRight: $maxPullRight, deviceColor: $deviceColor, bodyWeightKg: $bodyWeightKg, notes: $notes)';
   }
 
   @override
@@ -434,12 +485,23 @@ class _$MaxPullChartPointEntityImpl extends _MaxPullChartPointEntity {
             (identical(other.maxPullRight, maxPullRight) ||
                 other.maxPullRight == maxPullRight) &&
             (identical(other.deviceColor, deviceColor) ||
-                other.deviceColor == deviceColor));
+                other.deviceColor == deviceColor) &&
+            (identical(other.bodyWeightKg, bodyWeightKg) ||
+                other.bodyWeightKg == bodyWeightKg) &&
+            const DeepCollectionEquality().equals(other._notes, _notes));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, date, deviceId, deviceName,
-      maxPullLeft, maxPullRight, deviceColor);
+  int get hashCode => Object.hash(
+      runtimeType,
+      date,
+      deviceId,
+      deviceName,
+      maxPullLeft,
+      maxPullRight,
+      deviceColor,
+      bodyWeightKg,
+      const DeepCollectionEquality().hash(_notes));
 
   /// Create a copy of MaxPullChartPointEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -458,7 +520,9 @@ abstract class _MaxPullChartPointEntity extends MaxPullChartPointEntity {
       required final String deviceName,
       required final double maxPullLeft,
       required final double maxPullRight,
-      required final Color deviceColor}) = _$MaxPullChartPointEntityImpl;
+      required final Color deviceColor,
+      final double? bodyWeightKg,
+      final List<MaxPullNoteEntity> notes}) = _$MaxPullChartPointEntityImpl;
   const _MaxPullChartPointEntity._() : super._();
 
   @override
@@ -473,6 +537,15 @@ abstract class _MaxPullChartPointEntity extends MaxPullChartPointEntity {
   double get maxPullRight;
   @override
   Color get deviceColor;
+
+  /// Body weight saved with the day's strongest test (the test with the
+  /// highest best-hand max); null when that test has none.
+  @override
+  double? get bodyWeightKg;
+
+  /// Notes written on the day's tests, oldest first.
+  @override
+  List<MaxPullNoteEntity> get notes;
 
   /// Create a copy of MaxPullChartPointEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -691,4 +764,170 @@ abstract class _MaxPullDeviceGroupEntity extends MaxPullDeviceGroupEntity {
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$MaxPullDeviceGroupEntityImplCopyWith<_$MaxPullDeviceGroupEntityImpl>
       get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+mixin _$MaxPullNoteEntity {
+  String get sessionId => throw _privateConstructorUsedError;
+  DateTime get takenAt => throw _privateConstructorUsedError;
+  String get text => throw _privateConstructorUsedError;
+
+  /// Create a copy of MaxPullNoteEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $MaxPullNoteEntityCopyWith<MaxPullNoteEntity> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $MaxPullNoteEntityCopyWith<$Res> {
+  factory $MaxPullNoteEntityCopyWith(
+          MaxPullNoteEntity value, $Res Function(MaxPullNoteEntity) then) =
+      _$MaxPullNoteEntityCopyWithImpl<$Res, MaxPullNoteEntity>;
+  @useResult
+  $Res call({String sessionId, DateTime takenAt, String text});
+}
+
+/// @nodoc
+class _$MaxPullNoteEntityCopyWithImpl<$Res, $Val extends MaxPullNoteEntity>
+    implements $MaxPullNoteEntityCopyWith<$Res> {
+  _$MaxPullNoteEntityCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of MaxPullNoteEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? sessionId = null,
+    Object? takenAt = null,
+    Object? text = null,
+  }) {
+    return _then(_value.copyWith(
+      sessionId: null == sessionId
+          ? _value.sessionId
+          : sessionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      takenAt: null == takenAt
+          ? _value.takenAt
+          : takenAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      text: null == text
+          ? _value.text
+          : text // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$MaxPullNoteEntityImplCopyWith<$Res>
+    implements $MaxPullNoteEntityCopyWith<$Res> {
+  factory _$$MaxPullNoteEntityImplCopyWith(_$MaxPullNoteEntityImpl value,
+          $Res Function(_$MaxPullNoteEntityImpl) then) =
+      __$$MaxPullNoteEntityImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String sessionId, DateTime takenAt, String text});
+}
+
+/// @nodoc
+class __$$MaxPullNoteEntityImplCopyWithImpl<$Res>
+    extends _$MaxPullNoteEntityCopyWithImpl<$Res, _$MaxPullNoteEntityImpl>
+    implements _$$MaxPullNoteEntityImplCopyWith<$Res> {
+  __$$MaxPullNoteEntityImplCopyWithImpl(_$MaxPullNoteEntityImpl _value,
+      $Res Function(_$MaxPullNoteEntityImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of MaxPullNoteEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? sessionId = null,
+    Object? takenAt = null,
+    Object? text = null,
+  }) {
+    return _then(_$MaxPullNoteEntityImpl(
+      sessionId: null == sessionId
+          ? _value.sessionId
+          : sessionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      takenAt: null == takenAt
+          ? _value.takenAt
+          : takenAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      text: null == text
+          ? _value.text
+          : text // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$MaxPullNoteEntityImpl implements _MaxPullNoteEntity {
+  const _$MaxPullNoteEntityImpl(
+      {required this.sessionId, required this.takenAt, required this.text});
+
+  @override
+  final String sessionId;
+  @override
+  final DateTime takenAt;
+  @override
+  final String text;
+
+  @override
+  String toString() {
+    return 'MaxPullNoteEntity(sessionId: $sessionId, takenAt: $takenAt, text: $text)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$MaxPullNoteEntityImpl &&
+            (identical(other.sessionId, sessionId) ||
+                other.sessionId == sessionId) &&
+            (identical(other.takenAt, takenAt) || other.takenAt == takenAt) &&
+            (identical(other.text, text) || other.text == text));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, sessionId, takenAt, text);
+
+  /// Create a copy of MaxPullNoteEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$MaxPullNoteEntityImplCopyWith<_$MaxPullNoteEntityImpl> get copyWith =>
+      __$$MaxPullNoteEntityImplCopyWithImpl<_$MaxPullNoteEntityImpl>(
+          this, _$identity);
+}
+
+abstract class _MaxPullNoteEntity implements MaxPullNoteEntity {
+  const factory _MaxPullNoteEntity(
+      {required final String sessionId,
+      required final DateTime takenAt,
+      required final String text}) = _$MaxPullNoteEntityImpl;
+
+  @override
+  String get sessionId;
+  @override
+  DateTime get takenAt;
+  @override
+  String get text;
+
+  /// Create a copy of MaxPullNoteEntity
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$MaxPullNoteEntityImplCopyWith<_$MaxPullNoteEntityImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }

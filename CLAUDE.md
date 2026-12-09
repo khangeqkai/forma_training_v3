@@ -347,6 +347,15 @@ Times are text in the local database, in two conventions that builds already in 
 
 `SessionExportButton` (analytics) exports a max pull or training session as CSV. Delivery goes through `lib/core/platform/file_export.dart`: share sheet on Android/iOS (`share_plus`), Web Share on touch browsers, a download otherwise.
 
+## Training Insights
+
+Cards that compare sessions (session overview, Home, Analytics trends) share these pieces; reuse them for new insights:
+- **Data**: `TrainingHistoryRepository` (`lib/features/analytics/data/`) reads sessions and reps without force-sample blobs. Rows are parsed by `training_session_row_parser.dart`.
+- **Maths**: `SessionPerformanceCalculator` turns a session and its reps into per-hand and per-set results. `RepHandResolver` maps a recorded rep to its planned rep and hand (`rep_index` is 1-based and counts rests) and throws on a mismatch.
+- **Same workout**: match on `TrainingProfileSnapshot.profileId` plus the saved device, never on the workout name.
+- **Look**: `lib/core/widgets/insight_widgets.dart` (`InsightCard`, `InsightHandBoxes` where the left box is the left hand, `InsightSparkline`, `InsightMiniBars`, `InsightText`).
+- **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `strings.dart`.
+
 ## System UI Configuration
 
 **CRITICAL**: App uses immersive sticky mode (configured in main.dart). Android navigation bar auto-hides.

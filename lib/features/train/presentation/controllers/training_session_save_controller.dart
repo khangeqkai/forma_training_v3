@@ -22,9 +22,9 @@ class TrainingSessionSaveController extends _$TrainingSessionSaveController {
   @override
   void build() {}
 
-  /// Persist a completed session. Returns [Right] on success or [Left] with a
-  /// [Failure] describing what went wrong.
-  Future<Either<Failure, void>> saveSession({
+  /// Persist a completed session. Returns [Right] with the new session's id
+  /// on success or [Left] with a [Failure] describing what went wrong.
+  Future<Either<Failure, String>> saveSession({
     required String userId,
     required String sessionTempId,
     required TrainingProfileEntity profile,

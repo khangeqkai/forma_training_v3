@@ -17,6 +17,9 @@ import '../widgets/max_pull_chart_widget.dart';
 import '../widgets/profile_avatar_button.dart';
 import '../widgets/session_rating_chart_widget.dart';
 import '../widgets/device_usage_chart_widget.dart';
+import '../widgets/effort_signal_card_widget.dart';
+import '../widgets/hand_gap_card_widget.dart';
+import '../widgets/training_load_card_widget.dart';
 import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -26,7 +29,8 @@ class HomePage extends ConsumerStatefulWidget {
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver {
+class _HomePageState extends ConsumerState<HomePage>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -52,7 +56,7 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
       _refreshBatteryIfConnected();
     }
   }
-  
+
   void _refreshBatteryIfConnected() {
     final deviceState = ref.read(deviceControllerProvider);
     if (deviceState.connectedDevices.isNotEmpty) {
@@ -63,15 +67,16 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
   void _loadBestMaxPullData() {
     debugPrint('[HomePage] Loading best max pull data');
     // Load all-time best stats (no date filter)
-    ref.read(bestMaxPullControllerProvider.notifier).loadBestStats(upToDate: null);
+    ref
+        .read(bestMaxPullControllerProvider.notifier)
+        .loadBestStats(upToDate: null);
   }
-
 
   @override
   Widget build(BuildContext context) {
     // Watch the auto-load provider to trigger profile loading when user is available
     ref.watch(autoLoadUserProfileProvider);
-    
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -81,17 +86,22 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
             // Fixed top section (Header + Calendar)
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                horizontal: ResponsiveUtils.responsiveSpacing(
+                    context, AppSpacing.pageContent),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                  SizedBox(
+                      height: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.pageContent)),
 
                   // Header section with welcome and pair device button
                   _buildHeaderSection(context),
 
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  SizedBox(
+                      height: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.md)),
 
                   // Calendar section
                   const HomeWeekCalendar(),
@@ -120,7 +130,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+        horizontal:
+            ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
       ),
       child: ReorderableListWrapper<HomeWidgetEntity>(
         items: widgets,
@@ -150,7 +161,9 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           );
         },
         itemPadding: (context, index) => EdgeInsets.only(
-          top: index == 0 ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) : 0,
+          top: index == 0
+              ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+              : 0,
           bottom: index < widgets.length - 1
               ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
               : BottomBarGeometry.of(context).contentClearance,
@@ -169,7 +182,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
         return Padding(
           key: key,
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
           child: const BestMaxPullWidgetsRow(
             selectedDate: null, // Show all-time high, not filtered by date
@@ -179,7 +193,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
         return Padding(
           key: key,
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
           child: const MaxPullChartWidget(),
         );
@@ -187,7 +202,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
         return Padding(
           key: key,
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
           child: const SessionRatingChartWidget(),
         );
@@ -195,9 +211,37 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
         return Padding(
           key: key,
           padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
           ),
           child: const DeviceUsageChartWidget(),
+        );
+      case 'hand_gap':
+        return Padding(
+          key: key,
+          padding: EdgeInsets.symmetric(
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: const HandGapCardWidget(),
+        );
+      case 'training_load':
+        return Padding(
+          key: key,
+          padding: EdgeInsets.symmetric(
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: const TrainingLoadCardWidget(),
+        );
+      case 'effort_signal':
+        return Padding(
+          key: key,
+          padding: EdgeInsets.symmetric(
+            horizontal:
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+          ),
+          child: const EffortSignalCardWidget(),
         );
       default:
         return Container(key: key);
@@ -222,7 +266,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           // Pair Device button - fixed width
           const PairDeviceButton(),
 
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          SizedBox(
+              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           const ProfileAvatarButton(),
         ],
       );
@@ -236,14 +281,19 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
               'Welcome back',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
-                    fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                    fontSize:
+                        Theme.of(context).textTheme.headlineSmall!.fontSize! *
+                            ResponsiveUtils.responsiveFontScale(context),
                     height: 1.0,
                   ),
             ),
           ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
+          SizedBox(
+              width:
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.smMd)),
           const PairDeviceButton(),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          SizedBox(
+              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           const ProfileAvatarButton(),
         ],
       );
@@ -273,7 +323,8 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
           'Welcome back',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! *
+                    ResponsiveUtils.responsiveFontScale(context),
                 height: 1.0,
               ),
         ),
@@ -282,7 +333,9 @@ class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver
             userName,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontSize: Theme.of(context).textTheme.headlineSmall!.fontSize! * ResponsiveUtils.responsiveFontScale(context),
+                  fontSize:
+                      Theme.of(context).textTheme.headlineSmall!.fontSize! *
+                          ResponsiveUtils.responsiveFontScale(context),
                   height: 1.0,
                 ),
             maxLines: 1,

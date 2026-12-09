@@ -1,0 +1,68 @@
+import '../../../analytics/domain/entities/session_performance_entity.dart';
+import '../entities/effort_signal_entity.dart';
+
+/// Looks for a workout whose last few runs all felt the same and went the
+/// same way, so the user can decide whether to change its load.
+///
+/// Runs are matched by training profile id only; sessions saved before the
+/// id was stored cannot be matched and are left out.
+class EffortSignalService {
+  const EffortSignalService();
+
+  /// Runs in a row needed for a signal.
+  static const int runsNeeded = 3;
+
+  /// On-target share every "easy" run must reach.
+  static const double easyOnTargetPct = 95;
+
+  /// A "hard" run counts when on-target falls below this or a rep failed.
+  static const double hardOnTargetPct = 75;
+
+  static const _easyRatings = {'very_easy', 'easy'};
+  static const _hardRatings = {'hard', 'very_hard'};
+
+  /// The signal for the workout trained most recently, or null when no
+  /// workout's last [runsNeeded] runs agree.
+  EffortSignalEntity? evaluate(List<SessionPerformanceEntity> sessions) {
+    final byProfile = <String, List<SessionPerformanceEntity>>{};
+    for (final session in sessions) {
+      final id = session.profileId;
+      if (id == null) continue;
+      byProfile.putIfAbsent(id, () => []).add(session);
+    }
+
+    EffortSignalEntity? best;
+    for (final entry in byProfile.entries) {
+      final runs = entry.value
+        ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+      if (runs.length < runsNeeded) continue;
+      final latest = runs.take(runsNeeded).toList();
+      final kind = _kindOf(latest);
+      if (kind == null) continue;
+      if (best == null ||
+          latest.first.completedAt.isAfter(best.runs.first.completedAt)) {
+        best = EffortSignalEntity(
+          kind: kind,
+          profileId: entry.key,
+          profileName: latest.first.profileName,
+          runs: latest,
+        );
+      }
+    }
+    return best;
+  }
+
+  EffortSignalKind? _kindOf(List<SessionPerformanceEntity> runs) {
+    final allEasy = runs.every((run) =>
+        _easyRatings.contains(run.rating) &&
+        run.onTargetPct >= easyOnTargetPct);
+    if (allEasy) return EffortSignalKind.readyForMore;
+
+    final allHard = runs.every((run) =>
+        _hardRatings.contains(run.rating) &&
+        (run.onTargetPct < hardOnTargetPct || run.failedReps.isNotEmpty));
+    if (allHard) return EffortSignalKind.backOff;
+
+    return null;
+  }
+}

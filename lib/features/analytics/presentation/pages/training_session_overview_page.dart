@@ -5,6 +5,8 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../providers/training_session_analytics_providers.dart';
+import '../widgets/fade_and_fail_card.dart';
+import '../widgets/session_comparison_card.dart';
 import '../widgets/training_session_overview_widget.dart';
 import '../widgets/unified_session_analytics_card_widget.dart';
 import '../widgets/delete_training_session_dialog.dart';
@@ -22,7 +24,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sessionAsync = ref.watch(trainingSessionByIdProvider(sessionId));
-    final breakdownAsync = ref.watch(trainingBreakdownBySessionProvider(sessionId));
+    final breakdownAsync =
+        ref.watch(trainingBreakdownBySessionProvider(sessionId));
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -55,7 +58,9 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                         children: [
                           // Title and note
                           Padding(
-                            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                            padding: EdgeInsets.all(
+                                ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.lg)),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -64,8 +69,13 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                     Expanded(
                                       child: Text(
                                         'Training Session Analytics',
-                                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                              color: Theme.of(context).colorScheme.primary,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headlineMedium
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
                                               fontWeight: FontWeight.w600,
                                             ),
                                       ),
@@ -76,7 +86,9 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                     ),
                                   ],
                                 ),
-                                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                                SizedBox(
+                                    height: ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.xs)),
                                 // Note with edit button
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,29 +98,50 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                         session.notes?.isNotEmpty == true
                                             ? session.notes!
                                             : 'No note added',
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                              color: Theme.of(context).colorScheme.primary.withValues(
-                                                alpha: session.notes?.isNotEmpty == true ? 0.7 : 0.5,
-                                              ),
-                                              fontStyle: session.notes?.isNotEmpty == true
-                                                  ? FontStyle.normal
-                                                  : FontStyle.italic,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary
+                                                  .withValues(
+                                                    alpha: session.notes
+                                                                ?.isNotEmpty ==
+                                                            true
+                                                        ? 0.7
+                                                        : 0.5,
+                                                  ),
+                                              fontStyle:
+                                                  session.notes?.isNotEmpty ==
+                                                          true
+                                                      ? FontStyle.normal
+                                                      : FontStyle.italic,
                                             ),
                                       ),
                                     ),
-                                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                                    SizedBox(
+                                        width:
+                                            ResponsiveUtils.responsiveSpacing(
+                                                context, AppSpacing.xs)),
                                     // Edit icon button
                                     InkWell(
-                                      onTap: () => _showEditNoteDialog(context, session),
+                                      onTap: () =>
+                                          _showEditNoteDialog(context, session),
                                       borderRadius: BorderRadius.circular(20),
                                       child: Padding(
                                         padding: EdgeInsets.all(
-                                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                                          ResponsiveUtils.responsiveSpacing(
+                                              context, AppSpacing.xs),
                                         ),
                                         child: Icon(
                                           Icons.edit,
-                                          size: ResponsiveUtils.responsiveIconSize(context, 16),
-                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                          size: ResponsiveUtils
+                                              .responsiveIconSize(context, 16),
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary
+                                              .withValues(alpha: 0.7),
                                         ),
                                       ),
                                     ),
@@ -121,17 +154,38 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                           Expanded(
                             child: SingleChildScrollView(
                               padding: EdgeInsets.fromLTRB(
-                                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+                                ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.lg),
                                 0,
-                                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg) + 80,
+                                ResponsiveUtils.responsiveSpacing(
+                                    context, AppSpacing.lg),
+                                ResponsiveUtils.responsiveSpacing(
+                                        context, AppSpacing.lg) +
+                                    80,
                               ),
                               child: Column(
                                 children: [
-                                  // Set-by-Set Breakdown and Notes
-                                  TrainingSessionOverviewWidget(session: session),
+                                  // Compared with earlier runs of this workout
+                                  SessionComparisonCard(sessionId: session.id),
 
-                                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                                  SizedBox(
+                                      height: ResponsiveUtils.responsiveSpacing(
+                                          context, AppSpacing.sm)),
+
+                                  // Where force dropped and reps failed
+                                  FadeAndFailCard(sessionId: session.id),
+
+                                  SizedBox(
+                                      height: ResponsiveUtils.responsiveSpacing(
+                                          context, AppSpacing.sm)),
+
+                                  // Set-by-Set Breakdown and Notes
+                                  TrainingSessionOverviewWidget(
+                                      session: session),
+
+                                  SizedBox(
+                                      height: ResponsiveUtils.responsiveSpacing(
+                                          context, AppSpacing.sm)),
 
                                   // Unified Session Analytics Card
                                   UnifiedSessionAnalyticsCardWidget(
@@ -150,7 +204,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    error: (_, __) => _buildErrorState(context, 'Failed to load breakdown data'),
+                    error: (_, __) => _buildErrorState(
+                        context, 'Failed to load breakdown data'),
                   );
                 },
                 loading: () => Center(
@@ -159,7 +214,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                   ),
                 ),
                 error: (error, stack) {
-                  return _buildErrorState(context, 'Failed to load session: $error');
+                  return _buildErrorState(
+                      context, 'Failed to load session: $error');
                 },
               ),
               // Back and Delete buttons
@@ -186,7 +242,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
     );
   }
 
-  void _showDeleteDialog(BuildContext context, TrainingSessionAnalyticsEntity session) {
+  void _showDeleteDialog(
+      BuildContext context, TrainingSessionAnalyticsEntity session) {
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -194,7 +251,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
     );
   }
 
-  void _showEditNoteDialog(BuildContext context, TrainingSessionAnalyticsEntity session) {
+  void _showEditNoteDialog(
+      BuildContext context, TrainingSessionAnalyticsEntity session) {
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -215,7 +273,9 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
             size: ResponsiveUtils.responsiveIconSize(context, 64),
             color: Theme.of(context).colorScheme.error,
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          SizedBox(
+              height:
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
           Text(
             message,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(

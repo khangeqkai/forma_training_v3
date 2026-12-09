@@ -24,12 +24,20 @@ class MaxPullChartPointEntity with _$MaxPullChartPointEntity {
     required double maxPullLeft,
     required double maxPullRight,
     required Color deviceColor,
+
+    /// Body weight saved with the day's strongest test (the test with the
+    /// highest best-hand max); null when that test has none.
+    double? bodyWeightKg,
+
+    /// Notes written on the day's tests, oldest first.
+    @Default([]) List<MaxPullNoteEntity> notes,
   }) = _MaxPullChartPointEntity;
 
   const MaxPullChartPointEntity._();
 
   /// Returns the higher value between left and right hands
-  double get maxValue => maxPullLeft > maxPullRight ? maxPullLeft : maxPullRight;
+  double get maxValue =>
+      maxPullLeft > maxPullRight ? maxPullLeft : maxPullRight;
 }
 
 @freezed
@@ -42,6 +50,25 @@ class MaxPullDeviceGroupEntity with _$MaxPullDeviceGroupEntity {
   }) = _MaxPullDeviceGroupEntity;
 
   const MaxPullDeviceGroupEntity._();
+}
+
+/// A note written on a max pull test.
+@freezed
+class MaxPullNoteEntity with _$MaxPullNoteEntity {
+  const factory MaxPullNoteEntity({
+    required String sessionId,
+    required DateTime takenAt,
+    required String text,
+  }) = _MaxPullNoteEntity;
+}
+
+/// How the Max Pull chart shows values.
+enum MaxPullChartValueMode {
+  /// kg or lbs, by the user's unit setting.
+  weight,
+
+  /// Share of the body weight saved with the test.
+  percentBodyWeight,
 }
 
 enum MaxPullDateRange {
@@ -65,7 +92,8 @@ enum MaxPullDateRange {
 
   DateTime get startDate {
     final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day).subtract(Duration(days: days - 1));
+    return DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: days - 1));
   }
 
   DateTime get endDate {

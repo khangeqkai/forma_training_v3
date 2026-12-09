@@ -13,6 +13,7 @@ class MaxPullChartState with _$MaxPullChartState {
     @Default([]) List<TrainingDeviceEntity> availableDevices,
     String? selectedDeviceId, // Single device selection
     @Default(MaxPullDateRange.last7Days) MaxPullDateRange selectedDateRange,
+    @Default(MaxPullChartValueMode.weight) MaxPullChartValueMode valueMode,
     String? error,
   }) = _MaxPullChartState;
 

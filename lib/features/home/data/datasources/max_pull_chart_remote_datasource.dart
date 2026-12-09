@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/stored_time.dart';
 import '../../../../powersync.dart';
 import '../../domain/entities/max_pull_chart_data_entity.dart';
+import '../../domain/services/max_pull_chart_day_merge_service.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 
 class MaxPullChartRemoteDatasource {
   MaxPullChartRemoteDatasource();
+
+  static const _dayMerge = MaxPullChartDayMergeService();
 
   Future<MaxPullChartDataEntity> getMaxPullChartData({
     required String userId,
@@ -31,8 +34,8 @@ class MaxPullChartRemoteDatasource {
     // chart's days are the user's local days, which SQLite cannot work out
     // reliably (its 'localtime' is UTC in the browser build).
     final query = '''
-      SELECT created_at, device_id, device_name, device_color_hex,
-             max_pull_left, max_pull_right
+      SELECT id, created_at, device_id, device_name, device_color_hex,
+             max_pull_left, max_pull_right, current_weight, notes
       FROM maxpull_sessions
       WHERE user_id = ?
         AND datetime(created_at) >= datetime(?)
@@ -47,63 +50,36 @@ class MaxPullChartRemoteDatasource {
       ...deviceIds,
     ];
 
-    final results = _bestPerLocalDayAndDevice(await db.execute(query, params));
+    final rows = await db.execute(query, params);
+    final tests = <MaxPullChartTestRow>[
+      for (final row in rows)
+        if (row['device_id'] != null)
+          MaxPullChartTestRow(
+            sessionId: row['id'] as String,
+            takenAt: StoredTime.parseUtcInstant(row['created_at'] as String),
+            deviceId: row['device_id'] as String,
+            deviceName: row['device_name'] as String? ?? 'Unknown Device',
+            deviceColor: _parseColorFromHex(row['device_color_hex'] as String?),
+            maxPullLeft: (row['max_pull_left'] as num?)?.toDouble(),
+            maxPullRight: (row['max_pull_right'] as num?)?.toDouble(),
+            bodyWeightKg: (row['current_weight'] as num?)?.toDouble(),
+            notes: row['notes'] as String?,
+          ),
+    ];
+    final dataPoints = _dayMerge.mergeByLocalDay(tests);
 
-    // Process results into chart data points
-    final dataPoints = <MaxPullChartPointEntity>[];
+    // Group points by device, in order of first appearance
     final deviceGroupsMap = <String, List<MaxPullChartPointEntity>>{};
-    final deviceInfoMap = <String, Map<String, dynamic>>{};
-
-    for (final row in results) {
-      final sessionDate = row['session_date'] as DateTime;
-      final deviceId = row['device_id'] as String?;
-      if (deviceId == null) continue;
-
-      final deviceName = row['device_name'] as String? ?? 'Unknown Device';
-      final deviceColorHex = row['device_color_hex'] as String?;
-      final maxPullLeft = (row['max_pull_left'] as num?)?.toDouble() ?? 0.0;
-      final maxPullRight = (row['max_pull_right'] as num?)?.toDouble() ?? 0.0;
-
-      // Parse color from hex or use default
-      final deviceColor = _parseColorFromHex(deviceColorHex);
-
-      // Store device info for later
-      if (!deviceInfoMap.containsKey(deviceId)) {
-        deviceInfoMap[deviceId] = {
-          'name': deviceName,
-          'color': deviceColor,
-        };
-      }
-
-      final point = MaxPullChartPointEntity(
-        date: sessionDate,
-        deviceId: deviceId,
-        deviceName: deviceName,
-        maxPullLeft: maxPullLeft,
-        maxPullRight: maxPullRight,
-        deviceColor: deviceColor,
-      );
-
-      dataPoints.add(point);
-
-      // Group points by device
-      if (!deviceGroupsMap.containsKey(deviceId)) {
-        deviceGroupsMap[deviceId] = [];
-      }
-      deviceGroupsMap[deviceId]!.add(point);
+    for (final point in dataPoints) {
+      deviceGroupsMap.putIfAbsent(point.deviceId, () => []).add(point);
     }
-
-    // Create device groups
     final deviceGroups = deviceGroupsMap.entries.map((entry) {
-      final deviceId = entry.key;
-      final points = entry.value;
-      final deviceInfo = deviceInfoMap[deviceId]!;
-
+      final first = entry.value.first;
       return MaxPullDeviceGroupEntity(
-        deviceId: deviceId,
-        deviceName: deviceInfo['name'] as String,
-        deviceColor: deviceInfo['color'] as Color,
-        points: points,
+        deviceId: entry.key,
+        deviceName: first.deviceName,
+        deviceColor: first.deviceColor,
+        points: entry.value,
       );
     }).toList();
 
@@ -113,52 +89,6 @@ class MaxPullChartRemoteDatasource {
       startDate: startDate,
       endDate: endDate,
     );
-  }
-
-  /// For each device on each local day, the highest left and right max pull,
-  /// ordered by day then device (what the chart plots).
-  static List<Map<String, Object?>> _bestPerLocalDayAndDevice(
-      Iterable<Map<String, Object?>> rows) {
-    final best = <(DateTime, String), Map<String, Object?>>{};
-    for (final row in rows) {
-      final deviceId = row['device_id'] as String?;
-      if (deviceId == null) continue;
-      final at = StoredTime.parseUtcInstant(row['created_at'] as String);
-      final day = DateTime(at.year, at.month, at.day);
-      final left = (row['max_pull_left'] as num?)?.toDouble();
-      final right = (row['max_pull_right'] as num?)?.toDouble();
-      final current = best[(day, deviceId)];
-      if (current == null) {
-        best[(day, deviceId)] = {
-          'session_date': day,
-          'device_id': deviceId,
-          'device_name': row['device_name'],
-          'device_color_hex': row['device_color_hex'],
-          'max_pull_left': left,
-          'max_pull_right': right,
-        };
-      } else {
-        current['max_pull_left'] =
-            _max(current['max_pull_left'] as double?, left);
-        current['max_pull_right'] =
-            _max(current['max_pull_right'] as double?, right);
-      }
-    }
-    return best.values.toList()
-      ..sort((a, b) {
-        final byDay = (a['session_date'] as DateTime)
-            .compareTo(b['session_date'] as DateTime);
-        return byDay != 0
-            ? byDay
-            : (a['device_id'] as String).compareTo(b['device_id'] as String);
-      });
-  }
-
-  /// SQL MAX semantics: nulls are ignored.
-  static double? _max(double? a, double? b) {
-    if (a == null) return b;
-    if (b == null) return a;
-    return a > b ? a : b;
   }
 
   Future<List<TrainingDeviceEntity>> getUserTrainingDevices(

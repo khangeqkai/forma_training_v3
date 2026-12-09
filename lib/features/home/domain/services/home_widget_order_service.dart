@@ -5,7 +5,15 @@ class HomeWidgetOrderService {
   const HomeWidgetOrderService();
 
   /// Default widget IDs in their original order
-  static const List<String> defaultOrder = ['best_max_pull', 'max_pull_chart', 'session_rating_chart', 'device_usage_chart'];
+  static const List<String> defaultOrder = [
+    'best_max_pull',
+    'max_pull_chart',
+    'session_rating_chart',
+    'device_usage_chart',
+    'hand_gap',
+    'training_load',
+    'effort_signal',
+  ];
 
   /// Validates and sanitizes widget order list
   /// Ensures all default widgets are present and removes any unknown widgets
@@ -19,7 +27,8 @@ class HomeWidgetOrderService {
 
     // Add saved widgets that exist in default widgets
     for (final widgetId in savedOrder) {
-      if (defaultOrder.contains(widgetId) && !sanitizedOrder.contains(widgetId)) {
+      if (defaultOrder.contains(widgetId) &&
+          !sanitizedOrder.contains(widgetId)) {
         sanitizedOrder.add(widgetId);
       }
     }

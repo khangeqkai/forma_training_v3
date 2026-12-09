@@ -29,7 +29,8 @@ class MaxPullChartController extends _$MaxPullChartController {
   Future<void> _initialize() async {
     // Initialize settings datasource
     try {
-      _settingsDataSource = await ref.read(maxPullChartSettingsDataSourceProvider.future);
+      _settingsDataSource =
+          await ref.read(maxPullChartSettingsDataSourceProvider.future);
     } catch (e) {
       // If settings fail to load, continue without them
     }
@@ -48,6 +49,11 @@ class MaxPullChartController extends _$MaxPullChartController {
         state = state.copyWith(selectedDateRange: savedDateRange);
       }
 
+      final savedValueMode = _settingsDataSource!.loadValueMode();
+      if (savedValueMode != null) {
+        state = state.copyWith(valueMode: savedValueMode);
+      }
+
       // Load saved device ID
       final savedDeviceId = _settingsDataSource!.loadSelectedDevice();
       String? deviceToSelect;
@@ -59,9 +65,10 @@ class MaxPullChartController extends _$MaxPullChartController {
       } else {
         // Try to find "Due True Edge" as default
         final dueDevice = state.availableDevices.firstWhere(
-          (device) => device.nickname.toLowerCase().contains('due') &&
-                     device.nickname.toLowerCase().contains('true') &&
-                     device.nickname.toLowerCase().contains('edge'),
+          (device) =>
+              device.nickname.toLowerCase().contains('due') &&
+              device.nickname.toLowerCase().contains('true') &&
+              device.nickname.toLowerCase().contains('edge'),
           orElse: () => state.availableDevices.isNotEmpty
               ? state.availableDevices.first
               : throw Exception('No devices'),
@@ -144,6 +151,13 @@ class MaxPullChartController extends _$MaxPullChartController {
       // Reload chart data with new device
       await loadChartData();
     }
+  }
+
+  /// Switches between weight and % of body weight, and remembers it.
+  Future<void> setValueMode(MaxPullChartValueMode mode) async {
+    if (state.valueMode == mode) return;
+    state = state.copyWith(valueMode: mode);
+    await _settingsDataSource?.saveValueMode(mode);
   }
 
   void clearError() {

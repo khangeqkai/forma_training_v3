@@ -17,6 +17,7 @@ import '../services/session_display_service.dart';
 import 'session_card_widget.dart';
 import 'delete_session_dialog.dart';
 import 'delete_training_session_dialog.dart';
+import 'max_pull_trends_header.dart';
 import '../../../../core/theme/bottom_bar_geometry.dart';
 
 class SessionsListWidget extends ConsumerWidget {
@@ -63,6 +64,8 @@ class SessionsListWidget extends ConsumerWidget {
       controller: scrollController,
       child: Column(
         children: [
+          const MaxPullTrendsHeader(),
+          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
           // Sessions list
           ...state.sessions.map((session) => Column(
             children: [

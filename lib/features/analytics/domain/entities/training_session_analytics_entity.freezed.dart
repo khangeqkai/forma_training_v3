@@ -488,6 +488,9 @@ abstract class _TrainingSessionAnalyticsEntity
 
 /// @nodoc
 mixin _$TrainingProfileSnapshot {
+  /// Id of the training profile the session ran ('i' in JSON). Null only
+  /// for sessions saved before the id was written.
+  String? get profileId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError; // 'n' in JSON
   String get deviceId => throw _privateConstructorUsedError; // 'd' in JSON
   String get targetPowerMode =>
@@ -508,7 +511,8 @@ abstract class $TrainingProfileSnapshotCopyWith<$Res> {
       _$TrainingProfileSnapshotCopyWithImpl<$Res, TrainingProfileSnapshot>;
   @useResult
   $Res call(
-      {String name,
+      {String? profileId,
+      String name,
       String deviceId,
       String targetPowerMode,
       List<SetSnapshot> sets});
@@ -530,12 +534,17 @@ class _$TrainingProfileSnapshotCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? profileId = freezed,
     Object? name = null,
     Object? deviceId = null,
     Object? targetPowerMode = null,
     Object? sets = null,
   }) {
     return _then(_value.copyWith(
+      profileId: freezed == profileId
+          ? _value.profileId
+          : profileId // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -566,7 +575,8 @@ abstract class _$$TrainingProfileSnapshotImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String name,
+      {String? profileId,
+      String name,
       String deviceId,
       String targetPowerMode,
       List<SetSnapshot> sets});
@@ -587,12 +597,17 @@ class __$$TrainingProfileSnapshotImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? profileId = freezed,
     Object? name = null,
     Object? deviceId = null,
     Object? targetPowerMode = null,
     Object? sets = null,
   }) {
     return _then(_$TrainingProfileSnapshotImpl(
+      profileId: freezed == profileId
+          ? _value.profileId
+          : profileId // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -617,12 +632,17 @@ class __$$TrainingProfileSnapshotImplCopyWithImpl<$Res>
 
 class _$TrainingProfileSnapshotImpl implements _TrainingProfileSnapshot {
   const _$TrainingProfileSnapshotImpl(
-      {required this.name,
+      {this.profileId,
+      required this.name,
       required this.deviceId,
       required this.targetPowerMode,
       required final List<SetSnapshot> sets})
       : _sets = sets;
 
+  /// Id of the training profile the session ran ('i' in JSON). Null only
+  /// for sessions saved before the id was written.
+  @override
+  final String? profileId;
   @override
   final String name;
 // 'n' in JSON
@@ -643,7 +663,7 @@ class _$TrainingProfileSnapshotImpl implements _TrainingProfileSnapshot {
 
   @override
   String toString() {
-    return 'TrainingProfileSnapshot(name: $name, deviceId: $deviceId, targetPowerMode: $targetPowerMode, sets: $sets)';
+    return 'TrainingProfileSnapshot(profileId: $profileId, name: $name, deviceId: $deviceId, targetPowerMode: $targetPowerMode, sets: $sets)';
   }
 
   @override
@@ -651,6 +671,8 @@ class _$TrainingProfileSnapshotImpl implements _TrainingProfileSnapshot {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$TrainingProfileSnapshotImpl &&
+            (identical(other.profileId, profileId) ||
+                other.profileId == profileId) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.deviceId, deviceId) ||
                 other.deviceId == deviceId) &&
@@ -660,8 +682,8 @@ class _$TrainingProfileSnapshotImpl implements _TrainingProfileSnapshot {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, deviceId, targetPowerMode,
-      const DeepCollectionEquality().hash(_sets));
+  int get hashCode => Object.hash(runtimeType, profileId, name, deviceId,
+      targetPowerMode, const DeepCollectionEquality().hash(_sets));
 
   /// Create a copy of TrainingProfileSnapshot
   /// with the given fields replaced by the non-null parameter values.
@@ -675,11 +697,16 @@ class _$TrainingProfileSnapshotImpl implements _TrainingProfileSnapshot {
 
 abstract class _TrainingProfileSnapshot implements TrainingProfileSnapshot {
   const factory _TrainingProfileSnapshot(
-      {required final String name,
+      {final String? profileId,
+      required final String name,
       required final String deviceId,
       required final String targetPowerMode,
       required final List<SetSnapshot> sets}) = _$TrainingProfileSnapshotImpl;
 
+  /// Id of the training profile the session ran ('i' in JSON). Null only
+  /// for sessions saved before the id was written.
+  @override
+  String? get profileId;
   @override
   String get name; // 'n' in JSON
   @override

@@ -1,6 +1,7 @@
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/max_pull_session_entity.dart';
+import '../../domain/entities/max_pull_test_entity.dart';
 import '../../domain/repositories/max_pull_session_repository.dart';
 import '../datasources/max_pull_session_remote_datasource.dart';
 import '../datasources/max_pull_session_local_datasource.dart';
@@ -46,7 +47,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
 
       // If not found locally, try remote data source
       try {
-        final remoteResult = await remoteDataSource.getMaxPullSession(sessionId);
+        final remoteResult =
+            await remoteDataSource.getMaxPullSession(sessionId);
         // Store in local database for future use
         await _upsertMaxPullSessionLocally(remoteResult);
         return Right(remoteResult.toEntity());
@@ -107,17 +109,20 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>> getRecentMaxPullSessions(
-      String userId, {int limit = 10}) async {
+      String userId,
+      {int limit = 10}) async {
     try {
       // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getRecentMaxPullSessions(userId, limit);
+      final localResults =
+          await localDataSource.getRecentMaxPullSessions(userId, limit);
       if (localResults.isNotEmpty) {
         return Right(localResults.map((model) => model.toEntity()).toList());
       }
 
       // If no local results, try remote data source
       try {
-        final remoteResults = await remoteDataSource.getRecentMaxPullSessions(userId, limit);
+        final remoteResults =
+            await remoteDataSource.getRecentMaxPullSessions(userId, limit);
         // Store in local database for future use
         for (final session in remoteResults) {
           await _upsertMaxPullSessionLocally(session);
@@ -137,18 +142,21 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   }
 
   @override
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getPaginatedMaxPullSessions(
-      String userId, {int limit = 20, int offset = 0}) async {
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getPaginatedMaxPullSessions(String userId,
+          {int limit = 20, int offset = 0}) async {
     try {
       // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getPaginatedMaxPullSessions(userId, limit, offset);
+      final localResults = await localDataSource.getPaginatedMaxPullSessions(
+          userId, limit, offset);
       if (localResults.isNotEmpty) {
         return Right(localResults.map((model) => model.toEntity()).toList());
       }
 
       // If no local results, try remote data source
       try {
-        final remoteResults = await remoteDataSource.getPaginatedMaxPullSessions(userId, limit, offset);
+        final remoteResults = await remoteDataSource
+            .getPaginatedMaxPullSessions(userId, limit, offset);
         // Store in local database for future use
         for (final session in remoteResults) {
           await _upsertMaxPullSessionLocally(session);
@@ -204,8 +212,9 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   }
 
   @override
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDateRange(
-      String userId, DateTime startDate, DateTime endDate) async {
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getMaxPullSessionsByDateRange(
+          String userId, DateTime startDate, DateTime endDate) async {
     try {
       // Try local data source first for offline-first approach
       final localResults = await localDataSource.getMaxPullSessionsByDateRange(
@@ -216,8 +225,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
 
       // If no local results, try remote data source
       try {
-        final remoteResults = await remoteDataSource.getMaxPullSessionsByDateRange(
-            userId, startDate, endDate);
+        final remoteResults = await remoteDataSource
+            .getMaxPullSessionsByDateRange(userId, startDate, endDate);
         // Store in local database for future use
         for (final session in remoteResults) {
           await _upsertMaxPullSessionLocally(session);
@@ -244,18 +253,26 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   }
 
   @override
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDevice(
-      String userId, String deviceId) async {
+  Stream<List<MaxPullTestEntity>> watchMaxPullTestsByDevice(
+      String userId, String deviceId) {
+    return localDataSource.watchMaxPullTestsByDevice(userId, deviceId);
+  }
+
+  @override
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getMaxPullSessionsByDevice(String userId, String deviceId) async {
     try {
       // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getMaxPullSessionsByDevice(userId, deviceId);
+      final localResults =
+          await localDataSource.getMaxPullSessionsByDevice(userId, deviceId);
       if (localResults.isNotEmpty) {
         return Right(localResults.map((model) => model.toEntity()).toList());
       }
 
       // If no local results, try remote data source
       try {
-        final remoteResults = await remoteDataSource.getMaxPullSessionsByDevice(userId, deviceId);
+        final remoteResults =
+            await remoteDataSource.getMaxPullSessionsByDevice(userId, deviceId);
         // Store in local database for future use
         for (final session in remoteResults) {
           await _upsertMaxPullSessionLocally(session);
@@ -275,20 +292,23 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   }
 
   @override
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDeviceAndDateRange(
-      String userId, String deviceId, DateTime startDate, DateTime endDate) async {
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getMaxPullSessionsByDeviceAndDateRange(String userId, String deviceId,
+          DateTime startDate, DateTime endDate) async {
     try {
       // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getMaxPullSessionsByDeviceAndDateRange(
-          userId, deviceId, startDate, endDate);
+      final localResults =
+          await localDataSource.getMaxPullSessionsByDeviceAndDateRange(
+              userId, deviceId, startDate, endDate);
       if (localResults.isNotEmpty) {
         return Right(localResults.map((model) => model.toEntity()).toList());
       }
 
       // If no local results, try remote data source
       try {
-        final remoteResults = await remoteDataSource.getMaxPullSessionsByDeviceAndDateRange(
-            userId, deviceId, startDate, endDate);
+        final remoteResults =
+            await remoteDataSource.getMaxPullSessionsByDeviceAndDateRange(
+                userId, deviceId, startDate, endDate);
         // Store in local database for future use
         for (final session in remoteResults) {
           await _upsertMaxPullSessionLocally(session);
@@ -308,7 +328,8 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   }
 
   @override
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getFilteredMaxPullSessions(
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getFilteredMaxPullSessions(
     String userId, {
     int limit = 20,
     int offset = 0,
@@ -328,11 +349,10 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
         sessionRating: sessionRating,
         deviceId: deviceId,
       );
-      
+
       // For pagination, we return the local results even if empty
       // since we want to maintain pagination consistency
       return Right(localResults.map((model) => model.toEntity()).toList());
-      
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {

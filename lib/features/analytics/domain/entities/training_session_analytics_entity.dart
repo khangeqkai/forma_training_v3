@@ -69,6 +69,9 @@ class TrainingSessionAnalyticsEntity with _$TrainingSessionAnalyticsEntity {
 @freezed
 class TrainingProfileSnapshot with _$TrainingProfileSnapshot {
   const factory TrainingProfileSnapshot({
+    /// Id of the training profile the session ran ('i' in JSON). Null only
+    /// for sessions saved before the id was written.
+    String? profileId,
     required String name, // 'n' in JSON
     required String deviceId, // 'd' in JSON
     required String targetPowerMode, // 'm' in JSON
@@ -84,24 +87,23 @@ class TrainingProfileSnapshot with _$TrainingProfileSnapshot {
     final jsonMap = json as Map<String, dynamic>;
 
     return TrainingProfileSnapshot(
+      profileId: jsonMap['i'] as String?,
       name: jsonMap['n'] as String,
       deviceId: jsonMap['d'] as String,
       targetPowerMode: jsonMap['m'] as String,
-      sets: (jsonMap['s'] as List)
-          .map((s) {
-            // Handle if set is still a String
-            dynamic setData = s;
-            if (setData is String) {
-              setData = jsonDecode(setData);
-            }
+      sets: (jsonMap['s'] as List).map((s) {
+        // Handle if set is still a String
+        dynamic setData = s;
+        if (setData is String) {
+          setData = jsonDecode(setData);
+        }
 
-            if (setData == null) {
-              throw Exception('Set data is null');
-            }
+        if (setData == null) {
+          throw Exception('Set data is null');
+        }
 
-            return SetSnapshot.fromCompactJson(setData);
-          })
-          .toList(),
+        return SetSnapshot.fromCompactJson(setData);
+      }).toList(),
     );
   }
 }
@@ -130,17 +132,15 @@ class SetSnapshot with _$SetSnapshot {
 
     return SetSnapshot(
       id: jsonMap['i'] as String, // Use 'i' not 'id'
-      name: jsonMap['n'] as String?,  // Use 'n' not 'name'
-      repetitions: (jsonMap['r'] as List)
-          .map((r) {
-            // Handle if rep is still a String
-            dynamic repData = r;
-            if (repData is String) {
-              repData = jsonDecode(repData);
-            }
-            return RepSnapshot.fromCompactJson(repData);
-          })
-          .toList(),
+      name: jsonMap['n'] as String?, // Use 'n' not 'name'
+      repetitions: (jsonMap['r'] as List).map((r) {
+        // Handle if rep is still a String
+        dynamic repData = r;
+        if (repData is String) {
+          repData = jsonDecode(repData);
+        }
+        return RepSnapshot.fromCompactJson(repData);
+      }).toList(),
       orderIndex: jsonMap['o'] as int,
     );
   }
@@ -165,7 +165,7 @@ class RepSnapshot with _$RepSnapshot {
     final jsonMap = json as Map<String, dynamic>;
 
     return RepSnapshot(
-      id: jsonMap['i'] as String,  // Use 'i' not 'id'
+      id: jsonMap['i'] as String, // Use 'i' not 'id'
       type: jsonMap['t'] as String,
       durationSeconds: jsonMap['d'] as int,
       targetLoad: (jsonMap['l'] as num?)?.toDouble(), // Handle int or double
@@ -183,8 +183,8 @@ class DeviceSnapshot with _$DeviceSnapshot {
     required String name,
     required double sizeMm,
     required String colorHex,
-    double? maxLeftKg,   // Max pull left hand at time of training (v2+)
-    double? maxRightKg,  // Max pull right hand at time of training (v2+)
+    double? maxLeftKg, // Max pull left hand at time of training (v2+)
+    double? maxRightKg, // Max pull right hand at time of training (v2+)
   }) = _DeviceSnapshot;
 
   factory DeviceSnapshot.fromJsonArray(List<dynamic> array) {

@@ -1,6 +1,7 @@
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/max_pull_session_entity.dart';
+import '../entities/max_pull_test_entity.dart';
 
 abstract class MaxPullSessionRepository {
   /// Create a new max pull session
@@ -25,7 +26,8 @@ abstract class MaxPullSessionRepository {
   });
 
   /// Get paginated max pull sessions for a user
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getPaginatedMaxPullSessions(
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getPaginatedMaxPullSessions(
     String userId, {
     int limit = 20,
     int offset = 0,
@@ -42,7 +44,8 @@ abstract class MaxPullSessionRepository {
   );
 
   /// Get max pull sessions within a date range
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDateRange(
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getMaxPullSessionsByDateRange(
     String userId,
     DateTime startDate,
     DateTime endDate,
@@ -51,14 +54,23 @@ abstract class MaxPullSessionRepository {
   /// Watch max pull sessions for a user (for reactive UI)
   Stream<List<MaxPullSessionEntity>> watchMaxPullSessions(String userId);
 
+  /// The device's tests without force recordings, newest first, re-emitted
+  /// whenever one is saved, edited or deleted. Reads the local database.
+  Stream<List<MaxPullTestEntity>> watchMaxPullTestsByDevice(
+    String userId,
+    String deviceId,
+  );
+
   /// Get max pull sessions for a specific device
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDevice(
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getMaxPullSessionsByDevice(
     String userId,
     String deviceId,
   );
 
   /// Get max pull sessions for a specific device within a date range
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessionsByDeviceAndDateRange(
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getMaxPullSessionsByDeviceAndDateRange(
     String userId,
     String deviceId,
     DateTime startDate,
@@ -66,7 +78,8 @@ abstract class MaxPullSessionRepository {
   );
 
   /// Get filtered and paginated max pull sessions
-  Future<Either<Failure, List<MaxPullSessionEntity>>> getFilteredMaxPullSessions(
+  Future<Either<Failure, List<MaxPullSessionEntity>>>
+      getFilteredMaxPullSessions(
     String userId, {
     int limit = 20,
     int offset = 0,

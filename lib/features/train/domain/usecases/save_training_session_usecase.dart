@@ -20,7 +20,8 @@ class SaveTrainingSessionUseCase {
 
   SaveTrainingSessionUseCase(this.repository);
 
-  Future<Either<Failure, void>> call(SaveTrainingSessionParams params) async {
+  /// Saves the session and returns its new id.
+  Future<Either<Failure, String>> call(SaveTrainingSessionParams params) async {
     debugPrint('💾 [SaveSession] Starting save transaction...');
 
     final profile = params.profile;
@@ -44,7 +45,7 @@ class SaveTrainingSessionUseCase {
     }
   }
 
-  Future<Either<Failure, void>> _buildAndPersist(
+  Future<Either<Failure, String>> _buildAndPersist(
     SaveTrainingSessionParams params,
     TrainingProfileEntity profile,
     List<Map<String, dynamic>> localRecords,
@@ -71,8 +72,8 @@ class SaveTrainingSessionUseCase {
 
     if (localRecords.isNotEmpty) {
       // Breakdown times are device wall-clock time (see StoredTime).
-      final firstRepStart = StoredTime.parseWallClock(
-          localRecords.first['started_at'] as String);
+      final firstRepStart =
+          StoredTime.parseWallClock(localRecords.first['started_at'] as String);
       final lastRepEnd = StoredTime.parseWallClock(
           localRecords.last['completed_at'] as String);
       final sessionDurationMillis =
@@ -148,13 +149,14 @@ class SaveTrainingSessionUseCase {
 
     return persistResult.fold(
       (failure) {
-        debugPrint('❌ [SaveSession] Failed to save session: ${failure.message}');
+        debugPrint(
+            '❌ [SaveSession] Failed to save session: ${failure.message}');
         return Left(failure);
       },
       (_) {
         debugPrint(
             '✅ [SaveSession] Session saved successfully! PowerSync will auto-upload.');
-        return const Right(null);
+        return Right(sessionId);
       },
     );
   }

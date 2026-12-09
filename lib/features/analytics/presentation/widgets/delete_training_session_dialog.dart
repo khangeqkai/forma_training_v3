@@ -8,6 +8,7 @@ import '../providers/training_session_delete_provider.dart';
 import '../providers/training_sessions_list_provider.dart';
 import '../providers/training_session_analytics_providers.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../providers/workout_insight_providers.dart';
 
 class DeleteTrainingSessionDialog extends ConsumerWidget {
   final TrainingSessionAnalyticsEntity session;
@@ -25,13 +26,15 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
       minHeight: 200,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: EdgeInsets.all(
+            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Delete Icon
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: EdgeInsets.all(
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -48,38 +51,49 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
               ),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
             // Title
             Text(
               'Delete Training Session',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: (Theme.of(context).textTheme.headlineSmall?.fontSize ?? 20) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize:
+                        (Theme.of(context).textTheme.headlineSmall?.fontSize ??
+                                20) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
             // Content
             Text(
               'Are you sure you want to delete this training session?',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.8),
-                fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: colorScheme.onSurface.withValues(alpha: 0.8),
+                    fontSize:
+                        (Theme.of(context).textTheme.bodyMedium?.fontSize ??
+                                14) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
             // Session info container
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: EdgeInsets.all(
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -101,49 +115,71 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                   Text(
                     session.trainingProfileSnapshot.name,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.error,
-                      fontSize: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.error,
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.fontSize ??
+                                  14) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
                   ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  SizedBox(
+                      height: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.xs)),
                   Text(
                     'Completed: ${_formatDate(session.completedAt)}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.error.withValues(alpha: 0.8),
-                      fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
+                          color: colorScheme.error.withValues(alpha: 0.8),
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.fontSize ??
+                                  12) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
                   ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  SizedBox(
+                      height: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.xs)),
                   Text(
                     'Duration: ${session.formattedDuration}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.error.withValues(alpha: 0.8),
-                      fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
-                          ResponsiveUtils.responsiveFontScale(context),
-                    ),
+                          color: colorScheme.error.withValues(alpha: 0.8),
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.fontSize ??
+                                  12) *
+                              ResponsiveUtils.responsiveFontScale(context),
+                        ),
                   ),
                 ],
               ),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
             // Warning text
             Text(
               'This action cannot be undone.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.error,
-                fontWeight: FontWeight.w600,
-                fontSize: (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) *
-                    ResponsiveUtils.responsiveFontScale(context),
-              ),
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                    fontSize:
+                        (Theme.of(context).textTheme.bodySmall?.fontSize ??
+                                12) *
+                            ResponsiveUtils.responsiveFontScale(context),
+                  ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
             // Action Buttons
             Row(
@@ -156,7 +192,9 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                   ),
                 ),
 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                SizedBox(
+                    width: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md)),
 
                 // Delete Button
                 Expanded(
@@ -179,8 +217,18 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
 
   String _formatDate(DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
@@ -193,7 +241,8 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
   Future<void> _deleteSession(BuildContext context, WidgetRef ref) async {
     try {
       // Call the provider and wait for the result
-      final asyncValue = await ref.read(deleteTrainingSessionProvider(session.id).future);
+      final asyncValue =
+          await ref.read(deleteTrainingSessionProvider(session.id).future);
 
       if (!context.mounted) return;
 
@@ -210,6 +259,8 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
           ref.invalidate(trainingSessionsListProvider);
           ref.invalidate(trainingSessionsAnalyticsProvider);
           ref.invalidate(trainingSessionByIdProvider);
+          // Other sessions compare against the deleted one.
+          ref.invalidate(workoutHistoryProvider);
 
           SnackBarService.showSuccess(
             context,
