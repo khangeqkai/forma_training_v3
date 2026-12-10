@@ -335,6 +335,7 @@ TrainingDisplayWidget() + CentralizedRealTimeForceChart()
 ## Device Link During Training
 
 A running session never trusts a silent device or blocks the screen when it drops:
+- **Which device**: a session starts only with exactly one device connected (`TrainingDeviceChoice.trainingDevice` throws `SeveralDevicesConnected` otherwise). After that, pause, loss, return and resume go by the session's own device, `TrainingLinkController.sessionDeviceId`, never `connectedDevices.first`.
 - **Watching**: `TrainingStreamMonitor` (owned by `TrainingModeController`) checks the stream. No reading for 0.5 s is "no data": holds stop counting and the readout dims. 3 s is a dead stream: the device is disconnected.
 - **Reconnecting**: `TrainingLinkController` keeps the session's device connected. A drop is reconnected once automatically (no browser device list); if that fails the status is `lost` and the user gets a one-tap Reconnect. Pages resume their session when the device is back. Pages only react to the device list, so Reconnect first drops a silent device that is still listed as connected; otherwise nothing would pause or resume.
 - **Showing it**: every live training page puts `TrainingLinkBanner` in its `Stack` (above the bottom bar). It also tells the user once when the screen can't be kept on. A lost device never opens a pairing dialog by itself; the banner's Find device button opens one only when tapped.
@@ -348,6 +349,12 @@ Times are text in the local database, in two conventions that builds already in 
 - **Max pull** (`maxpull_sessions`): UTC instants. Read with `StoredTime.parseUtcInstant`, write filters with `StoredTime.formatUtcInstant`, compare in SQL with `datetime(created_at)` (stored forms differ, so text comparison is wrong).
 - **Structured training** (`training_session`, `training_breakdown`): device wall-clock time; the server adds a false `Z`. Read with `StoredTime.parseWallClock`. Do not switch saving to UTC while old builds are still in use: the two kinds of rows could not be told apart.
 - Group by local day in Dart, not SQL `DATE()`/`'localtime'` (UTC in the browser build).
+
+## Sync and Account Data
+
+- **First sync**: before PowerSync's first sync an empty read means "not downloaded yet" (`LocalSyncStatus.notSyncedYet`). Providers that can return it watch `firstSyncProvider`, and controllers loaded by an explicit call use `reloadAfterFirstSync`, so they load again once the data arrives.
+- **Whose data**: the local database belongs to the user whose rows it holds. `prepareLocalDatabaseFor` (`lib/powersync.dart`) clears another account's data before syncing, and refuses while that account has unsent changes.
+- **User-scoped controllers** (keepAlive, watching `currentUserIdProvider`) check a `UserScope` token after each await, so a load for the previous user can't write into the next user's state.
 
 ## Session Export
 
