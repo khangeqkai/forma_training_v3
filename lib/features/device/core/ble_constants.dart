@@ -163,8 +163,6 @@ class BleConstants {
   static const int calibrationInt32Length = 4; // 32-bit integer (4 bytes)
 
   /// Calibration weight validation
-  static const double calibrationMinWeight = 0.1; // kg
-  static const double calibrationMaxWeight = 100.0; // kg
-  static const double calibrationRecommendedMin = 1.0; // kg
-  static const double calibrationRecommendedMax = 50.0; // kg
+  static const double calibrationMinWeight = 1.0; // kg
+  static const double calibrationMaxWeight = 50.0; // kg
 }

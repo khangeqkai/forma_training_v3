@@ -24,16 +24,19 @@ class CalibrationWidget extends ConsumerStatefulWidget {
 class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
   final TextEditingController _weightController = TextEditingController();
   final CalibrationUIService _uiService = CalibrationUIService();
+  String? _weightError;
 
   @override
   void initState() {
     super.initState();
 
     // Initialize with default weight
-    _weightController.text = BleConstants.calibrationRecommendedMin.toString();
+    _weightController.text = BleConstants.calibrationMinWeight.toString();
 
     // Initialize calibration when widget loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The controller must hold exactly what the field shows
+      _onWeightChanged();
       _initializeCalibration();
     });
   }
@@ -56,16 +59,14 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
   }
 
   void _onWeightChanged() {
-    final weightText = _weightController.text;
-    final weight = double.tryParse(weightText);
-
-    // Validate weight using the UI service
+    final weight = _uiService.parseWeight(_weightController.text);
     final validation = _uiService.validateWeight(weight);
-    
-    if (validation.isValid && weight != null) {
-      final controller = ref.read(calibrationControllerProvider.notifier);
-      controller.setKnownWeight(weight);
-    }
+
+    // An invalid entry clears the controller's weight so Start stays blocked
+    ref
+        .read(calibrationControllerProvider.notifier)
+        .setKnownWeight(validation.isValid ? weight : null);
+    setState(() => _weightError = validation.errorMessage);
   }
 
   @override
@@ -102,6 +103,7 @@ class _CalibrationWidgetState extends ConsumerState<CalibrationWidget> {
                 calibrationState: calibrationState,
                 weightController: _weightController,
                 onWeightChanged: _onWeightChanged,
+                weightError: _weightError,
               ),
 
             const SizedBox(height: AppSpacing.md),

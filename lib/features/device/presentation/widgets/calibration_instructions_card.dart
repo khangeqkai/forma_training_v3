@@ -42,7 +42,7 @@ class CalibrationInstructionsCard extends StatelessWidget {
           if (calibrationState.phase == CalibrationPhase.none) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              DeviceStrings.calibrationRequiresKnownWeight(BleConstants.calibrationRecommendedMin, BleConstants.calibrationRecommendedMax),
+              DeviceStrings.calibrationRequiresKnownWeight(BleConstants.calibrationMinWeight, BleConstants.calibrationMaxWeight),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

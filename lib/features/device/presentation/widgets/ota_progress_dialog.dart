@@ -5,7 +5,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/ota_session_entity.dart';
 import '../controllers/ota_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../device_strings.dart';
 
 class OtaProgressDialog extends ConsumerWidget {
@@ -283,14 +282,6 @@ class OtaProgressDialog extends ConsumerWidget {
     if (isCompleted || hasFailed || isAborted) {
       return Row(
         children: [
-          if (hasFailed)
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _retryUpdate(ref),
-                child: const Text(AppStrings.retry),
-              ),
-            ),
-          if (hasFailed) AppSizedBox.widthSm,
           Expanded(
             child: FilledButton(
               onPressed: () => _closeDialog(context, ref),
@@ -317,14 +308,10 @@ class OtaProgressDialog extends ConsumerWidget {
     ref.read(otaControllerProvider.notifier).abortOtaUpdate();
   }
 
-  void _retryUpdate(WidgetRef ref) {
-    // Reset and restart the update process
-    ref.read(otaControllerProvider.notifier).resetOtaState();
-    onCancel?.call();
-  }
-
+  /// Closing a finished update returns to the firmware list; the user starts
+  /// the update again from there (the download is kept).
   void _closeDialog(BuildContext context, WidgetRef ref) {
-    ref.read(otaControllerProvider.notifier).hideProgress();
+    ref.read(otaControllerProvider.notifier).dismissFinishedSession();
     Navigator.of(context).pop();
     onCancel?.call();
   }

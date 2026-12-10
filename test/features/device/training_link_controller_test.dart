@@ -29,8 +29,9 @@ class _FakeDeviceController extends DeviceController {
   void drop() => state = state.copyWith(connectedDevices: []);
 
   @override
-  Future<void> disconnectDevice(BleDeviceEntity device) async {
+  Future<String?> disconnectDevice(BleDeviceEntity device) async {
     if (disconnectSucceeds) drop();
+    return disconnectSucceeds ? null : 'disconnect failed';
   }
 
   @override

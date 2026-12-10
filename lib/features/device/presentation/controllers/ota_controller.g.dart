@@ -6,7 +6,7 @@ part of 'ota_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$otaControllerHash() => r'afa3caf79346e1b06efbbe74e71b51a84dcf74e9';
+String _$otaControllerHash() => r'adbe50fc74987d2b76ef1abe5e068664f23dfe37';
 
 /// See also [OtaController].
 @ProviderFor(OtaController)

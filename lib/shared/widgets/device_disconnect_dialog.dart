@@ -21,27 +21,35 @@ class DeviceDisconnectDialog extends ConsumerStatefulWidget {
 
 class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog> {
   bool _isDisconnecting = false;
+  String? _error;
 
   static const double _maxWidth = 448;
 
   Future<void> _disconnectDevice() async {
     setState(() {
       _isDisconnecting = true;
+      _error = null;
     });
 
+    String? failure;
     try {
-      await ref
+      failure = await ref
           .read(deviceControllerProvider.notifier)
           .disconnectDevice(widget.device);
-      
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
     } catch (error) {
-      setState(() {
-        _isDisconnecting = false;
-      });
+      failure = error.toString();
     }
+    if (!mounted) return;
+
+    if (failure == null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    // Stay open so the user sees why and can try again
+    setState(() {
+      _isDisconnecting = false;
+      _error = failure;
+    });
   }
 
   @override
@@ -212,6 +220,17 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
               ),
             ),
             
+            if (_error != null) ...[
+              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              Text(
+                _error!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.error,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
             
             // Action Buttons

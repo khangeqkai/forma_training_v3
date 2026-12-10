@@ -217,10 +217,12 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Zero the readout at the force shown now.
   ///
-  /// Throws [StateError] when training is not running or no reading has
+  /// Throws [StateError] when training is not running, paused, or the device
+  /// link has a problem (the reading is out of date), or no reading has
   /// arrived yet.
   void performTareCalibration() {
-    state = _tareService.tare(state);
+    state = _tareService.tare(state,
+        linkHasProblem: ref.read(trainingLinkControllerProvider).hasProblem);
   }
 
   /// Stop training mode.
@@ -339,6 +341,9 @@ class TrainingModeController extends _$TrainingModeController {
           return;
         }
         state = patch(state);
+        // Readings from before the pause must not be averaged into the first
+        // ones after it (the average reaches the recorded samples)
+        clearStaleData();
         _streamMonitor.watch(deviceId);
       });
 

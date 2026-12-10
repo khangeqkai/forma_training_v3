@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -52,31 +53,35 @@ class BlePermissionsManager {
     }
   }
 
+  /// Last Android SDK level that needs location to scan. From Android 12
+  /// (SDK 31) BLUETOOTH_SCAN is declared neverForLocation; iOS never needs it.
+  static const int lastAndroidSdkNeedingLocation = 30;
+
+  /// Whether a BLE scan needs the location permission on this platform.
+  @visibleForTesting
+  static bool locationRequired({required bool isAndroid, int? androidSdkInt}) {
+    if (!isAndroid) return false;
+    if (androidSdkInt == null) {
+      throw StateError('Android SDK level unknown');
+    }
+    return androidSdkInt <= lastAndroidSdkNeedingLocation;
+  }
+
+  Future<bool> _scanNeedsLocation() async {
+    if (!Platform.isAndroid) return false;
+    final info = await DeviceInfoPlugin().androidInfo;
+    return locationRequired(
+        isAndroid: true, androidSdkInt: info.version.sdkInt);
+  }
+
+  /// True when location is granted, or when scanning does not need it here.
   Future<bool> hasLocationPermission() async {
     if (kIsWeb) return _requireWebBluetooth();
 
     try {
-      if (Platform.isAndroid) {
-        final status = await Permission.locationWhenInUse.status;
-        return status.isGranted;
-      } else if (Platform.isIOS) {
-        
-        // Try both locationWhenInUse and locationAlways for iOS BLE scanning
-        final whenInUseStatus = await Permission.locationWhenInUse.status;
-        final alwaysStatus = await Permission.locationAlways.status;
-        
-        
-        // WORKAROUND: If permission_handler shows permanentlyDenied but user says they granted permission,
-        // let's try to scan anyway - iOS BLE scanning will fail if location permission is actually not granted
-        if (whenInUseStatus == PermissionStatus.permanentlyDenied && alwaysStatus == PermissionStatus.permanentlyDenied) {
-          return true; // Let BLE scanning attempt fail naturally if permission actually denied
-        }
-        
-        // For iOS BLE, either whenInUse or always should work
-        final granted = whenInUseStatus.isGranted || alwaysStatus.isGranted;
-        return granted;
-      }
-      return true;
+      if (!await _scanNeedsLocation()) return true;
+      final status = await Permission.locationWhenInUse.status;
+      return status.isGranted;
     } catch (e) {
       return false;
     }
@@ -86,34 +91,9 @@ class BlePermissionsManager {
     if (kIsWeb) return _requireWebBluetooth();
 
     try {
-      if (Platform.isAndroid) {
-        final status = await Permission.locationWhenInUse.request();
-        return status.isGranted;
-      } else if (Platform.isIOS) {
-        
-        // For iOS BLE scanning, try locationWhenInUse first
-        final whenInUseStatus = await Permission.locationWhenInUse.request();
-        
-        if (whenInUseStatus.isGranted) {
-          return true;
-        }
-        
-        // If whenInUse is denied, the user might need to grant locationAlways for BLE
-        if (whenInUseStatus.isDenied || whenInUseStatus.isPermanentlyDenied) {
-          final alwaysStatus = await Permission.locationAlways.request();
-          
-          // WORKAROUND: If both show permanentlyDenied, but user says they granted permission,
-          // let's return true and let BLE scanning attempt naturally (will fail if permission actually denied)
-          if (alwaysStatus == PermissionStatus.permanentlyDenied && whenInUseStatus == PermissionStatus.permanentlyDenied) {
-            return true;
-          }
-          
-          return alwaysStatus.isGranted;
-        }
-        
-        return false;
-      }
-      return true;
+      if (!await _scanNeedsLocation()) return true;
+      final status = await Permission.locationWhenInUse.request();
+      return status.isGranted;
     } catch (e) {
       return false;
     }

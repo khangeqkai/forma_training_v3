@@ -11,11 +11,15 @@ class CalibrationWeightInputCard extends StatelessWidget {
   final TextEditingController weightController;
   final VoidCallback onWeightChanged;
 
+  /// Why the entered weight cannot be used; null when it is valid.
+  final String? weightError;
+
   const CalibrationWeightInputCard({
     super.key,
     required this.calibrationState,
     required this.weightController,
     required this.onWeightChanged,
+    required this.weightError,
   });
 
   @override
@@ -43,15 +47,12 @@ class CalibrationWeightInputCard extends StatelessWidget {
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppBorderRadius.sm),
               ),
-              errorText:
-                  calibrationState.errorMessage?.contains('Weight') == true
-                      ? calibrationState.errorMessage
-                      : null,
+              errorText: weightError,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            DeviceStrings.recommendedWeightRange(BleConstants.calibrationRecommendedMin, BleConstants.calibrationRecommendedMax),
+            DeviceStrings.recommendedWeightRange(BleConstants.calibrationMinWeight, BleConstants.calibrationMaxWeight),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

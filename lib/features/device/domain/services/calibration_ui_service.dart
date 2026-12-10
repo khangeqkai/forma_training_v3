@@ -46,6 +46,9 @@ class CalibrationUIService {
     return CalibrationAction.none;
   }
 
+  /// Parses the text of the weight field; null when it is not a number.
+  double? parseWeight(String text) => double.tryParse(text.trim());
+
   /// Validates if the provided weight is within acceptable calibration range.
   /// Returns validation result with appropriate error message if invalid.
   CalibrationWeightValidation validateWeight(double? weight) {
@@ -56,8 +59,8 @@ class CalibrationUIService {
       );
     }
 
-    const double minWeight = BleConstants.calibrationRecommendedMin;
-    const double maxWeight = BleConstants.calibrationRecommendedMax;
+    const double minWeight = BleConstants.calibrationMinWeight;
+    const double maxWeight = BleConstants.calibrationMaxWeight;
 
     if (weight < minWeight || weight > maxWeight) {
       return const CalibrationWeightValidation(

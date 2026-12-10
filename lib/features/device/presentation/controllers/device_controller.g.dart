@@ -46,7 +46,7 @@ final bestDeviceProvider = AutoDisposeProvider<BleDeviceEntity?>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef BestDeviceRef = AutoDisposeProviderRef<BleDeviceEntity?>;
-String _$deviceControllerHash() => r'0b24e268aeec7ca87eff9c808b06e9207ef4d188';
+String _$deviceControllerHash() => r'02508a1f6239d93e9e412f018f7b923430d423d8';
 
 /// See also [DeviceController].
 @ProviderFor(DeviceController)

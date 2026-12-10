@@ -310,7 +310,10 @@ class DeviceController extends _$DeviceController {
     );
   }
 
-  Future<void> disconnectDevice(BleDeviceEntity device) async {
+  /// Disconnects [device]. Returns null on success, otherwise the failure
+  /// message (also kept in the state's `error`).
+  Future<String?> disconnectDevice(BleDeviceEntity device) async {
+    String? failureMessage;
     // A retry scheduled for the device would connect it again
     _retryManager.cancelRetry();
     _connectEpoch++;
@@ -323,10 +326,11 @@ class DeviceController extends _$DeviceController {
     await _connectionManager.disconnectDevice(
       device: device,
       onError: (error) {
+        failureMessage = BleErrorHandler.getErrorMessage(error);
         state = state.copyWith(
           isLoading: false,
           connectionStep: BleConnectionStep.error,
-          error: BleErrorHandler.getErrorMessage(error),
+          error: failureMessage,
         );
       },
       onSuccess: (device) {
@@ -349,6 +353,7 @@ class DeviceController extends _$DeviceController {
         _monitoringManager.stopConnectionMonitoring(device.id);
       },
     );
+    return failureMessage;
   }
 
   Future<void> refreshConnectedDevices() async {

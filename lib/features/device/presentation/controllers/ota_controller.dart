@@ -240,22 +240,55 @@ class OtaController extends _$OtaController {
 
     try {
       final useCase = ref.read(abortOtaUpdateUseCaseProvider);
-      await useCase();
+      final result = await useCase();
 
-      _stopProgressMonitoring();
-      state = state.copyWith(
-        isOtaInProgress: false,
-        showProgress: false,
-        currentSession: state.currentSession?.copyWith(
-          state: const OtaSessionState.aborted(),
-          completedAt: DateTime.now(),
-        ),
+      result.fold(
+        (failure) => _failAbort(failure.message),
+        (_) {
+          _stopProgressMonitoring();
+          state = state.copyWith(
+            isOtaInProgress: false,
+            showProgress: false,
+            currentSession: state.currentSession?.copyWith(
+              state: const OtaSessionState.aborted(),
+              completedAt: DateTime.now(),
+            ),
+          );
+        },
       );
     } catch (e) {
-      state = state.copyWith(
-        error: 'Failed to abort OTA update: $e',
-      );
+      _failAbort('$e');
     }
+  }
+
+  /// The device was not told to stop: show a failure, never "cancelled", and
+  /// let the dialog close.
+  void _failAbort(String reason) {
+    _stopProgressMonitoring();
+    final message = 'Failed to cancel the update: $reason';
+    state = state.copyWith(
+      isOtaInProgress: false,
+      error: message,
+      currentSession: state.currentSession?.copyWith(
+        state: const OtaSessionState.failed(),
+        currentPhase: message,
+        completedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Close the progress dialog after the update finished (done, failed or
+  /// cancelled): drops the finished session and its error so the firmware
+  /// list shows again.
+  void dismissFinishedSession() {
+    if (state.isOtaInProgress) return;
+    _stopProgressMonitoring();
+    state = state.copyWith(
+      showProgress: false,
+      currentSession: null,
+      currentStatus: null,
+      error: null,
+    );
   }
 
   /// Clear error state

@@ -25,7 +25,7 @@ void main() {
       trainingType: 'structured_training',
       currentSession: session(value: 2, offset: 1),
     );
-    final result = tare.tare(state).currentSession!;
+    final result = tare.tare(state, linkHasProblem: false).currentSession!;
     expect(result.tareOffset, 3);
     expect(result.currentValue, 0);
   });
@@ -37,15 +37,30 @@ void main() {
       recentDataBuffer: [1.0, 1.5],
       pendingTareOffset: 0.5,
     );
-    expect(tare.tare(state).pendingTareOffset, 2.0);
+    expect(tare.tare(state, linkHasProblem: false).pendingTareOffset, 2.0);
   });
 
   test('nothing to zero is an error, not a silent no-op', () {
     const noReading =
         TrainingModeState(isTrainingActive: true, trainingType: 'playground');
-    expect(() => tare.tare(noReading), throwsStateError);
+    expect(() => tare.tare(noReading, linkHasProblem: false), throwsStateError);
     const notRunning = TrainingModeState(trainingType: 'max_pull');
-    expect(() => tare.tare(notRunning), throwsStateError);
+    expect(() => tare.tare(notRunning, linkHasProblem: false), throwsStateError);
+  });
+
+  test('a paused session or a link with a problem cannot be zeroed', () {
+    final live = TrainingModeState(
+      isTrainingActive: true,
+      trainingType: 'max_pull',
+      currentSession: session(value: 3),
+    );
+    expect(() => tare.tare(live, linkHasProblem: true), throwsStateError);
+    expect(
+        () => tare.tare(live.copyWith(isBackgroundPaused: true),
+            linkHasProblem: false),
+        throwsStateError);
+    // Nothing moved: the stale reading was not added to the offset
+    expect(live.currentSession!.tareOffset, 0);
   });
 
   tareBeforeFirstPullTests();
@@ -87,10 +102,10 @@ void tareBeforeFirstPullTests() {
     expect(state.recentDataBuffer.last, closeTo(2.0, 1e-9));
 
     const tare = TrainingTareService();
-    state = tare.tare(state);
+    state = tare.tare(state, linkHasProblem: false);
     expect(state.pendingTareOffset, closeTo(2.0, 1e-9));
     // A second tap before the next packet adds nothing
-    expect(tare.tare(state).pendingTareOffset, closeTo(2.0, 1e-9));
+    expect(tare.tare(state, linkHasProblem: false).pendingTareOffset, closeTo(2.0, 1e-9));
 
     state = feed(2.0);
     expect(state.recentDataBuffer.last, closeTo(0.0, 1e-9));

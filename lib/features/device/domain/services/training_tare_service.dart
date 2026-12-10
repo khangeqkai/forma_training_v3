@@ -12,11 +12,17 @@ class TrainingTareService {
 
   static const _tareableModes = {'max_pull', 'playground', 'structured_training'};
 
-  /// Throws [StateError] when training is not running or no reading has
-  /// arrived yet (there is nothing to zero).
-  TrainingModeState tare(TrainingModeState state) {
+  /// Throws [StateError] when training is not running, the session is paused
+  /// or its device link has a problem (the shown force is then out of date,
+  /// and taring it would move the zero), or no reading has arrived yet.
+  TrainingModeState tare(TrainingModeState state,
+      {required bool linkHasProblem}) {
     if (!state.isTrainingActive || !_tareableModes.contains(state.trainingType)) {
       throw StateError('Tare is only available during active training');
+    }
+
+    if (state.isBackgroundPaused || linkHasProblem) {
+      throw StateError('The reading is out of date: wait for the device, then zero');
     }
 
     final session = state.currentSession;
