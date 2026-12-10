@@ -340,6 +340,9 @@ A running session never trusts a silent device or blocks the screen when it drop
 - **Reconnecting**: `TrainingLinkController` keeps the session's device connected. A drop is reconnected once automatically (no browser device list); if that fails the status is `lost` and the user gets a one-tap Reconnect. Pages resume their session when the device is back. Pages only react to the device list, so Reconnect first drops a silent device that is still listed as connected; otherwise nothing would pause or resume.
 - **Showing it**: every live training page puts `TrainingLinkBanner` in its `Stack` (above the bottom bar). It also tells the user once when the screen can't be kept on. A lost device never opens a pairing dialog by itself; the banner's Find device button opens one only when tapped.
 - **Before the workout**: the pre-training tare dialog streams but has no banner, so a drop there closes it and stops the stream; the user starts again.
+- **One at a time**: start, stop, pause and resume run through one `SerialTaskQueue` in `TrainingModeController`, so a stop waits for a resume under way. Pause and resume return a `TrainingStatePatch` applied to the live state, never a copy taken before their awaits.
+- **Pulling**: whether the user is pulling (hand switch, leaving) is `isPulling` (`training_pull_check.dart`); a stale reading never counts.
+- **Rep outcome**: a structured rep ends only through `finishRep`, which takes its outcome from `decideRepOutcome` (`rep_outcome.dart`) and cancels the rep's timers; a rest ends only through `endRest`.
 - **Resuming**: a resume waits for a pause still under way. It throws `TrainingPauseExpired` (end the session, show `showSessionTimedOutDialog`); any other failure (`TrainingStreamRestartFailed`, nothing paused) has disconnected the device, so wait for it to come back.
 
 ## Stored Times
@@ -354,7 +357,12 @@ Times are text in the local database, in two conventions that builds already in 
 
 - **First sync**: before PowerSync's first sync an empty read means "not downloaded yet" (`LocalSyncStatus.notSyncedYet`). Providers that can return it watch `firstSyncProvider`, and controllers loaded by an explicit call use `reloadAfterFirstSync`, so they load again once the data arrives.
 - **Whose data**: the local database belongs to the user whose rows it holds. `prepareLocalDatabaseFor` (`lib/powersync.dart`) clears another account's data before syncing, and refuses while that account has unsent changes.
+- **Uploads**: `uploadData` uploads only with the row owner's session (otherwise it throws and PowerSync retries). Changes the server refuses for good are reported on `uploadDiscards` and shown to the user.
 - **User-scoped controllers** (keepAlive, watching `currentUserIdProvider`) check a `UserScope` token after each await, so a load for the previous user can't write into the next user's state.
+
+## Bluetooth Errors
+
+Map exceptions to `DeviceFailure` codes in `ble_error_classifier.dart`, by exception type and code (e.g. `FbpErrorCode.timeout`), never by message text.
 
 ## Session Export
 
