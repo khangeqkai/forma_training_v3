@@ -10,6 +10,7 @@ import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../domain/entities/session_rating_entity.dart';
+import '../widgets/discard_confirmation_dialog.dart';
 import '../widgets/max_pull_save_form_fields.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/widgets/metrics_load_error_panel.dart';
@@ -169,8 +170,25 @@ class _MaxPullSessionSavePageState
     }
   }
 
+  /// System and browser back may not leave the session unsaved: the user
+  /// either saves or confirms the discard.
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop || _isSaving) return;
+        final discard = await showDialog<bool>(
+          context: context,
+          builder: (context) => const DiscardConfirmationDialog(),
+        );
+        if (discard == true && context.mounted) await _handleNo(context);
+      },
+      child: _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: false, // Prevent automatic resizing

@@ -43,44 +43,21 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _trainingStarted = false;
   bool _hasReachedThreshold = false; // For both max_pull and playground
   bool _isInitializing = true; // Prevent display flicker during initialization
-  bool _hasCheckedForUnsavedSession = false; // Prevent multiple checks
   bool _startFailed = false; // Start failed; show error instead of chart
   bool _isBackgrounded = false; // Set between going to background and resuming
 
   @override
   void initState() {
     super.initState();
-    
+
     // Add app lifecycle observer to detect when app resumes
     WidgetsBinding.instance.addObserver(this);
-    
-    // Check if there's an unsaved session first
+
+    // A session awaiting save only exists while its save page is open, so
+    // opening this page always starts a new session.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkForUnsavedSession();
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    
-    // Reset flag when widget dependencies change (returning from background)
-    _hasCheckedForUnsavedSession = false;
-  }
-
-  /// Check for unsaved session and navigate to save page if found
-  void _checkForUnsavedSession() {
-    if (_hasCheckedForUnsavedSession) return;
-    
-    final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    
-    if (trainingController.hasUnsavedSession()) {
-      _hasCheckedForUnsavedSession = true;
-      _navigateToSavePage();
-    } else {
-      _hasCheckedForUnsavedSession = true;
       _startTrainingImmediately();
-    }
+    });
   }
 
   @override
@@ -128,33 +105,25 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     // Other training types: no special handling needed
   }
 
-  /// Handle app returning from background - smart resume or navigation
+  /// Handle app returning from background: a paused max pull resumes, or
+  /// ends if it was away too long. Other modes keep running untouched.
   void _handleAppReturningFromBackground() {
     final trainingState = ref.read(trainingModeControllerProvider);
-    
+
     if (widget.trainingType == 'max_pull' && trainingState.isBackgroundPaused) {
-      // Max pull was paused - try to resume or navigate to save page
       debugPrint('📱 [TrainingSessionPage] Max pull resuming from background');
       _handleMaxPullBackgroundResume();
-    } else {
-      // For other types: check for unsaved session (existing behavior)
-      _hasCheckedForUnsavedSession = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _checkForUnsavedSession();
-      });
     }
   }
 
   /// Handle max pull resume from background
   void _handleMaxPullBackgroundResume() async {
     final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    
-    // Check if background duration is too long
+
+    // Away too long: end the session and offer to save what was recorded
     if (trainingController.isBackgroundDurationTooLong()) {
-      debugPrint('⏰ [TrainingSessionPage] Background duration too long - going to save page');
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _navigateToSavePage();
-      });
+      debugPrint('⏰ [TrainingSessionPage] Background duration too long - ending session');
+      await _endMaxPullSession();
       return;
     }
 
@@ -190,32 +159,25 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     }
   }
 
-  /// Navigate to appropriate save page based on training type and unsaved session
-  void _navigateToSavePage() {
-    final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    final unsavedSession = trainingController.getUnsavedSession();
-    
-    if (unsavedSession == null) return;
-    
-    // Determine save page based on training type from unsaved session
-    Widget savePage;
-    if (widget.trainingType == 'max_pull') {
-      savePage = MaxPullSessionSavePage(
-        returnToTrainings: widget.returnToTrainings,
-        preferredDeviceId: widget.preferredDeviceId,
+  /// Stop the max pull and open its save page, or leave if nothing was
+  /// pulled (the session is only created once the user pulls).
+  Future<void> _endMaxPullSession() async {
+    if (_trainingStarted) await _stopTrainingMode();
+    if (!mounted) return;
+
+    final hasSession =
+        ref.read(trainingModeControllerProvider).unsavedSession != null;
+    if (hasSession) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => MaxPullSessionSavePage(
+            returnToTrainings: widget.returnToTrainings,
+            preferredDeviceId: widget.preferredDeviceId,
+          ),
+        ),
       );
     } else {
-      // Unknown training type, discard session and exit
-      trainingController.discardUnsavedSession();
-      if (mounted) Navigator.of(context).pop();
-      return;
-    }
-    
-    // Navigate to save page
-    if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => savePage),
-      );
+      Navigator.of(context).pop();
     }
   }
 
@@ -346,31 +308,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
           builder: (context) => const EndMaxPullSessionDialog(),
         );
 
-        // If user confirmed (Yes), check if there's a session to save
-        if (shouldEnd == true) {
-          if (_trainingStarted) {
-            // Stop training and preserve session
-            await _stopTrainingMode();
-          }
-          if (mounted) {
-            // Check if there's actually a session to save
-            final trainingState = ref.read(trainingModeControllerProvider);
-            if (trainingState.unsavedSession != null) {
-              // User actually trained - navigate to save page
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => MaxPullSessionSavePage(
-                    returnToTrainings: widget.returnToTrainings,
-                    preferredDeviceId: widget.preferredDeviceId,
-                  ),
-                ),
-              );
-            } else {
-              // No session to save - just exit directly
-              Navigator.of(context).pop();
-            }
-          }
-        }
+        if (shouldEnd == true) await _endMaxPullSession();
         // If user selected No or dismissed dialog, do nothing (stay in session)
       }
     } else {

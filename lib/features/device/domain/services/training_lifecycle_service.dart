@@ -117,35 +117,25 @@ class TrainingLifecycleService {
       await _bleManager.disableDataStreamNotifications();
       await _bleManager.sendStopCommand();
 
-      // Complete current session and preserve it for save/discard decision
+      // Only a max pull is saved from the in-memory session (by
+      // MaxPullSessionSavePage). Structured training saves its reps itself,
+      // and playground and taring save nothing, so their sessions are dropped
+      // here: kept, they would send the next max pull to the save page.
       final currentSession = state.currentSession;
       TrainingSessionEntity? completedSession;
-      if (currentSession != null) {
-        // Get temporal data blob BEFORE resetting HF service (for max pull)
-        Uint8List? temporalDataBlob;
-        if (state.trainingType == 'max_pull') {
-          debugPrint('🗜️ [TrainingLifecycleService] Getting temporal data for trainingType: ${state.trainingType}');
-          final stats = _hfDataService.getStatistics();
-          debugPrint('📈 [TrainingLifecycleService] HF Data stats before compression - dataPoints: ${stats['totalSamplesCollected']}, events: ${stats['totalEventsGenerated']}');
+      if (state.trainingType == 'max_pull' && currentSession != null) {
+        // Get temporal data blob BEFORE resetting the HF service
+        final stats = _hfDataService.getStatistics();
+        debugPrint('📈 [TrainingLifecycleService] HF Data stats before compression - dataPoints: ${stats['totalSamplesCollected']}, events: ${stats['totalEventsGenerated']}');
 
-          temporalDataBlob = await _hfDataService.getFinalCompressedData();
-
-          if (temporalDataBlob != null && temporalDataBlob.isNotEmpty) {
-            debugPrint('✅ [TrainingLifecycleService] Temporal data blob created successfully - ${temporalDataBlob.length} bytes');
-          } else {
-            debugPrint('❌ [TrainingLifecycleService] Temporal data blob is null or empty!');
-          }
-        } else {
-          debugPrint('ℹ️ [TrainingLifecycleService] No temporal data collection for trainingType: ${state.trainingType}');
-        }
+        final temporalDataBlob = await _hfDataService.getFinalCompressedData();
 
         completedSession = currentSession.copyWith(
           endTime: DateTime.now(),
           status: TrainingSessionStatus.completed,
         );
 
-        // Add temporal data to completed session (for max pull)
-        if (temporalDataBlob != null) {
+        if (temporalDataBlob != null && temporalDataBlob.isNotEmpty) {
           debugPrint('📎 [TrainingLifecycleService] Attaching temporal data blob to completed session (${temporalDataBlob.length} bytes)');
           completedSession = completedSession.copyWith(temporalDataBlob: temporalDataBlob);
         } else {
@@ -162,7 +152,11 @@ class TrainingLifecycleService {
         isTrainingActive: false,
         recentDataBuffer: [],
         currentSession: null, // Clear active session
-        unsavedSession: completedSession, // Preserve completed session for save/discard
+        unsavedSession: completedSession, // Max pull only: awaits save/discard
+        // A session stopped while paused must not leave the next one paused
+        isBackgroundPaused: false,
+        backgroundTime: null,
+        pausedDataIndex: null,
       );
 
       // Notify lifecycle manager that training stopped

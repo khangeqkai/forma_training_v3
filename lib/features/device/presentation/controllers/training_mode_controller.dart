@@ -111,6 +111,10 @@ class TrainingModeController extends _$TrainingModeController {
         isStarting: false,
         isTrainingActive: true,
         currentSession: result.session, // May be null for lazy creation
+        unsavedSession: null, // A new session ends any earlier one awaiting save
+        isBackgroundPaused: false,
+        backgroundTime: null,
+        pausedDataIndex: null,
         selectedHand: state.selectedHand, // Preserve current selectedHand instead of using result
         recentDataBuffer: [],
         lastGestureState: 0,
@@ -317,17 +321,6 @@ class TrainingModeController extends _$TrainingModeController {
   /// Clear unsaved session after successful save
   void clearUnsavedSession() {
     state = state.copyWith(unsavedSession: null);
-  }
-
-  /// Check if there is an unsaved session
-  bool hasUnsavedSession() {
-    return state.unsavedSession != null;
-  }
-
-
-  /// Get the unsaved session for saving
-  TrainingSessionEntity? getUnsavedSession() {
-    return state.unsavedSession;
   }
 
   /// Select which hand for max pull tracking
