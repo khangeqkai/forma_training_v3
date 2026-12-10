@@ -408,9 +408,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     return _trainingStarted || training.isStarting || training.isTrainingActive;
   }
 
-  /// Check if force is over 5kg (actively pulling)
+  /// Check if force is over 5kg (actively pulling). The last reading is
+  /// stale once the session is paused or its device link has a problem, so
+  /// then nobody is known to be pulling and the user may leave.
   bool _isForceHigh() {
     final trainingState = ref.read(trainingModeControllerProvider);
+    if (trainingState.isBackgroundPaused ||
+        ref.read(trainingLinkControllerProvider).hasProblem) {
+      return false;
+    }
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
     return currentValue > 5.0;
   }
@@ -467,6 +473,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
           builder: (context, ref, child) {
             final trainingState = ref.watch(trainingModeControllerProvider);
             final currentValue = trainingState.currentSession?.currentValue;
+            // Back depends on the link: rebuild when it gains or loses a problem
+            ref.watch(trainingLinkControllerProvider
+                .select((link) => link.hasProblem));
             
             // Check if threshold reached and update state (for max_pull and playground)
             if (currentValue != null && currentValue >= 0.5 && !_hasReachedThreshold &&

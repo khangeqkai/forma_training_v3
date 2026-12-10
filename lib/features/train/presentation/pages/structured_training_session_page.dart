@@ -10,6 +10,7 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/services/hold_zone_tracker.dart';
 import '../controllers/training_session_controller.dart';
@@ -183,6 +184,14 @@ class _StructuredTrainingSessionPageState
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
         .startTraining();
+
+    // The workout may open with a rest: nothing else starts it
+    // (moveToNextRep only starts the rests that follow a rep).
+    final first =
+        ref.read(trainingSessionControllerProvider(widget.profile.id));
+    if (first.currentRepetition?.type == RepetitionType.rest) {
+      startRestPhase();
+    }
 
     // A drop between the tare dialog closing and this first frame was seen
     // by nobody: handleDeviceStateChange ignores an inactive session. Paused

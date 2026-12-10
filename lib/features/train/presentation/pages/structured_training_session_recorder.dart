@@ -157,14 +157,21 @@ class StructuredRepRecorder {
       return;
     }
 
-    // Only save work rep if:
-    // 1. There's a current rep
-    // 2. It's not a rest rep
-    // 3. The rep has started (repStartTime is not null)
-    if (currentRep == null ||
-        currentRep.type == RepetitionType.rest ||
-        sessionState.repStartTime == null) {
+    // Only a rep the user actually pulled is saved. repStartTime is set
+    // when the rep is created, not when the pull begins, so the force read
+    // from the HF buffer is what says whether it started. A rep never
+    // pulled leaves no row: the session just ends before it.
+    if (currentRep == null || currentRep.type == RepetitionType.rest) {
       debugPrint('⏭️ [BackPress] No work rep in progress - nothing to save');
+      return;
+    }
+    final trainingController =
+        ref.read(trainingModeControllerProvider.notifier);
+    if (sessionState.repStartTime == null ||
+        !StructuredSessionRows.repWasStarted(
+            trainingController.getRepMaxForce())) {
+      debugPrint('⏭️ [BackPress] Rep never started - nothing to save');
+      trainingController.resetForNextRep();
       return;
     }
 
@@ -180,8 +187,6 @@ class StructuredRepRecorder {
     final setIndexDB = setIndex + 1;
     final repIndexDB = repIndex + 1;
 
-    final trainingController =
-        ref.read(trainingModeControllerProvider.notifier);
     try {
       final targetZone = await requireTargetZone(currentRep);
 
@@ -191,14 +196,11 @@ class StructuredRepRecorder {
       // Time spent above the lower bound (target - 10%), not the target.
       final timeAboveLowerBound =
           trainingController.getTimeAboveTarget(targetZone.lowerBound);
+      // Duration from the sample count (60 Hz), as completed reps do.
+      final repDuration = double.parse(
+          (trainingController.getRepSampleCount() / 60.0).toStringAsFixed(1));
 
       final compressedBytes = await trainingController.stopRepDataCollection();
-
-      // Calculate rep duration with 1 decimal precision
-      final repDurationMillis =
-          DateTime.now().difference(sessionState.repStartTime!).inMilliseconds;
-      final repDuration =
-          double.parse((repDurationMillis / 1000).toStringAsFixed(1));
 
       // Storage pipeline: RLE-Delta → Zstd → Base64
       final base64Blob = compressedBytes != null

@@ -35,15 +35,20 @@ mixin StructuredTrainingSkipFlow on StructuredTrainingRepFlow {
       final trainingController =
           ref.read(trainingModeControllerProvider.notifier);
       final maxForce = trainingController.getRepMaxForce();
+      // The hold already succeeded (green "release" state): save it as the
+      // success it is, whatever the skip button says.
+      final holdSucceeded =
+          sessionState.isShowingDown && !sessionState.isFailedDown;
 
       // Use 2kg threshold to filter sensor noise (same threshold as HF data collection)
       // If max force >= 2kg, HF collection started - save as failed
       // If max force < 2kg, user never pulled (just sensor noise) - save as skipped
-      if (maxForce >= 2.0) {
-        // Rep started (user pulled >= 2kg) - save as failed
+      if (maxForce >= StructuredSessionRows.pullStartForceKg) {
+        // Rep started (user pulled >= 2kg) - save as failed, unless the
+        // hold had already succeeded
         debugPrint(
-            '⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as failed');
-        await completeRep(isFailed: true);
+            '⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as ${holdSucceeded ? "success" : "failed"}');
+        await completeRep(isFailed: !holdSucceeded);
       } else {
         // Rep never started (maxForce < 2kg, sensor noise) - save as skipped with 0.0 metrics
         debugPrint(

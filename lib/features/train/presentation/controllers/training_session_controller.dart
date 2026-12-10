@@ -138,6 +138,20 @@ class TrainingSessionController extends _$TrainingSessionController {
     );
   }
 
+  /// Continue the rest in progress after a pause. The time rested before
+  /// the pause counts (planned length minus what was left), the paused time
+  /// does not, so the saved rest is never cut to the part after the resume.
+  void resumeRestAfterPause() {
+    final rest = state.currentRepetition;
+    if (rest == null || !state.isInRestPhase) {
+      throw StateError('No rest is in progress to resume');
+    }
+    final restedBefore = rest.durationSeconds - state.remainingRestTime;
+    state = state.copyWith(
+      repStartTime: DateTime.now().subtract(Duration(seconds: restedBefore)),
+    );
+  }
+
   /// Revert to a specific rep index (used when rep progressed during background pause)
   void revertToRepIndex(int repIndex) {
     if (repIndex >= 0 && repIndex < state.repetitions.length) {

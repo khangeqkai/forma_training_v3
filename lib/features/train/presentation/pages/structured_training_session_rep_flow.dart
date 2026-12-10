@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../device/domain/entities/training_device_choice.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
@@ -486,8 +487,11 @@ mixin StructuredTrainingRepFlow
     // THEN check if the device is still gone after rest - pause the new rep
     // until it is back (the banner asks to reconnect)
     if (deviceDisconnectedDuringRest) {
-      final deviceState = ref.read(deviceControllerProvider);
-      final isStillDisconnected = deviceState.connectedDevices.isEmpty;
+      // The session's own device, not any connected device
+      final deviceId =
+          ref.read(trainingLinkControllerProvider.notifier).sessionDeviceId;
+      final isStillDisconnected = deviceId == null ||
+          !ref.read(deviceControllerProvider).isConnected(deviceId);
 
       setState(() {
         deviceDisconnectedDuringRest = false;

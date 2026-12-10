@@ -43,6 +43,14 @@ class SkippedStep {
 class StructuredSessionRows {
   const StructuredSessionRows._();
 
+  /// Force (kg) from which the user counts as having started a rep. Below it
+  /// the readings are sensor noise (the same threshold as HF data collection).
+  static const double pullStartForceKg = 2.0;
+
+  /// Whether a rep whose strongest reading was [maxForceKg] was started.
+  static bool repWasStarted(double maxForceKg) =>
+      maxForceKg >= pullStartForceKg;
+
   /// Maps a flat repetition index to (set index, position within the set),
   /// both 0-based; the position counts rests as well as work reps.
   static (int, int) setAndRepIndices(

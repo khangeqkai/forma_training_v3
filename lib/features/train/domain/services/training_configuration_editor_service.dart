@@ -253,9 +253,10 @@ class TrainingConfigurationEditorService {
 
   /// Copy the current selection [copyCount] times, then clear selection.
   ///
-  /// If whole sets are selected, entire sets are duplicated (restricted to the
-  /// selected reps within them when individual reps are also selected). If only
-  /// reps are selected, they are duplicated within their parent sets.
+  /// Selected whole sets are duplicated as new sets at the end, in display
+  /// order. Reps selected individually in sets that are not themselves selected
+  /// are duplicated within their parent sets, at the end of each. Both kinds
+  /// are copied when the selection mixes them.
   EditorState copySelected(
     List<SetEntity> sets, {
     required int copyCount,
@@ -263,55 +264,33 @@ class TrainingConfigurationEditorService {
     required Set<String> selectedRepIds,
   }) {
     final updated = List<SetEntity>.from(sets);
+    // Display order, not the order the user tapped
+    final wholeSets =
+        sets.where((s) => selectedSetIds.contains(s.id)).toList();
 
-    if (selectedSetIds.isNotEmpty) {
-      for (int i = 0; i < copyCount; i++) {
-        for (final setId in selectedSetIds) {
-          final set = updated.firstWhere((s) => s.id == setId);
-          // Only copy selected reps if any are selected, otherwise copy all
-          final repsToCopy = selectedRepIds.isEmpty
-              ? set.repetitions
-              : set.repetitions
-                  .where((r) => selectedRepIds.contains(r.id))
-                  .toList();
-
-          updated.add(SetEntity(
-            id: _uuid.v4(),
-            name: set.name,
-            repetitions: repsToCopy
-                .map((r) => Repetition(
-                      id: _uuid.v4(),
-                      type: r.type,
-                      durationSeconds: r.durationSeconds,
-                      targetLoad: r.targetLoad,
-                    ))
-                .toList(),
-            orderIndex: updated.length,
-          ));
-        }
+    for (int i = 0; i < copyCount; i++) {
+      for (final set in wholeSets) {
+        updated.add(SetEntity(
+          id: _uuid.v4(),
+          name: set.name,
+          repetitions: set.repetitions.map(_copyRep).toList(),
+          orderIndex: updated.length,
+        ));
       }
-    } else {
-      // Only reps selected, copy within their parent sets
-      for (int i = 0; i < copyCount; i++) {
-        for (int setIdx = 0; setIdx < updated.length; setIdx++) {
-          final set = updated[setIdx];
-          final selectedRepsInSet = set.repetitions
-              .where((r) => selectedRepIds.contains(r.id))
-              .toList();
 
-          if (selectedRepsInSet.isNotEmpty) {
-            final updatedReps = List<RepetitionEntity>.from(set.repetitions);
-            for (final rep in selectedRepsInSet) {
-              updatedReps.add(Repetition(
-                id: _uuid.v4(),
-                type: rep.type,
-                durationSeconds: rep.durationSeconds,
-                targetLoad: rep.targetLoad,
-              ));
-            }
-            updated[setIdx] = set.copyWith(repetitions: updatedReps);
-          }
-        }
+      // Reps picked one by one, in sets that are not copied whole
+      for (int setIdx = 0; setIdx < sets.length; setIdx++) {
+        final set = sets[setIdx];
+        if (selectedSetIds.contains(set.id)) continue;
+        final picked =
+            set.repetitions.where((r) => selectedRepIds.contains(r.id));
+        if (picked.isEmpty) continue;
+        updated[setIdx] = updated[setIdx].copyWith(
+          repetitions: [
+            ...updated[setIdx].repetitions,
+            ...picked.map(_copyRep),
+          ],
+        );
       }
     }
 
@@ -321,6 +300,13 @@ class TrainingConfigurationEditorService {
       selectedRepIds: const {},
     );
   }
+
+  RepetitionEntity _copyRep(RepetitionEntity r) => Repetition(
+        id: _uuid.v4(),
+        type: r.type,
+        durationSeconds: r.durationSeconds,
+        targetLoad: r.targetLoad,
+      );
 
   /// Duplicate a single set, appending the copy with fresh ids.
   List<SetEntity> duplicateSet(List<SetEntity> sets, {required String setId}) {
