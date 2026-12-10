@@ -22,6 +22,12 @@ class AuthController extends _$AuthController {
   late final SignOutUsecase _signOutUsecase;
   final OtpCountdownManager _countdownManager = OtpCountdownManager();
 
+  /// Identifies the latest send / verify request. Back to the email step
+  /// abandons both: the screen stops waiting, and a late failure of an
+  /// abandoned request must not overwrite the email step.
+  int _sendRequest = 0;
+  int _verifyRequest = 0;
+
   @override
   AuthState build() {
     _initUseCases();
@@ -64,6 +70,7 @@ class AuthController extends _$AuthController {
       return;
     }
 
+    final request = ++_sendRequest;
     state = state.copyWith(
       isLoading: true,
       error: null,
@@ -78,6 +85,8 @@ class AuthController extends _$AuthController {
         timeout: const Duration(seconds: 30),
         operationName: 'Send OTP',
       );
+      // Abandoned (Back, or a newer send): nothing here is wanted any more.
+      if (request != _sendRequest) return;
 
       result.fold(
         (failure) {
@@ -107,6 +116,7 @@ class AuthController extends _$AuthController {
         },
       );
     } catch (e) {
+      if (request != _sendRequest) return;
       final errorMessage =
           ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
       state = AuthAttemptTracker.trackFailedAttempt(state, 'email');
@@ -124,6 +134,7 @@ class AuthController extends _$AuthController {
       return;
     }
 
+    final request = ++_verifyRequest;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -136,6 +147,11 @@ class AuthController extends _$AuthController {
 
       result.fold(
         (failure) {
+          // Back abandoned this verify: its failure says nothing about the
+          // email step now showing. (A late success still counts: gotrue has
+          // set the session, so the user is signed in.)
+          if (request != _verifyRequest) return;
+
           // Get error message before incrementing attempts (for accurate count)
           final errorMessage = ErrorHandler.getFailureMessage(failure);
 
@@ -162,6 +178,7 @@ class AuthController extends _$AuthController {
         },
       );
     } catch (e) {
+      if (request != _verifyRequest) return;
       final errorMessage =
           ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
       state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
@@ -216,7 +233,10 @@ class AuthController extends _$AuthController {
   }
 
   void resetToEmailInput() {
-    state = AuthAttemptTracker.resetToEmailInput(state);
+    // Abandon a send or verify still waiting, and stop showing it as loading
+    _sendRequest++;
+    _verifyRequest++;
+    state = AuthAttemptTracker.resetToEmailInput(state).copyWith(isLoading: false);
     _countdownManager.cancelCountdown();
   }
 
@@ -239,6 +259,14 @@ class AuthController extends _$AuthController {
   }
 
   Future<void> _restoreUserEntity(UserEntity user) async {
+    // A resume or refocus finds the same user already restored: loading the
+    // profile again would swap its card for a spinner and refetch what is
+    // shown. Load only for a different user or when no profile is loaded.
+    final sameUser = state.isAuthenticated && state.user?.id == user.id;
+    final profileState = ref.read(profileControllerProvider);
+    final profileLoaded = profileState.profile?.userId == user.id;
+    if (sameUser && (profileLoaded || profileState.isLoading)) return;
+
     state = state.copyWith(
       isAuthenticated: true,
       currentStep: AuthStep.authenticated,

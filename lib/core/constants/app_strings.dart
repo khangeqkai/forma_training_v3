@@ -364,6 +364,10 @@ class AppStrings {
       'Your profile is needed to record this session accurately. '
       'Check your connection and try again.';
 
+  // Upload
+  static const String uploadDiscarded =
+      'Some changes could not be saved to your account and were discarded.';
+
   // Device pairing
   static const String pairDevice = 'Pair Device';
 

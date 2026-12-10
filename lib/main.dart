@@ -16,6 +16,9 @@ import 'package:forma_training/features/train/domain/services/training_sound_ser
 import 'package:forma_training/core/widgets/keyboard_visibility_scope.dart';
 import 'package:forma_training/core/widgets/web_phone_frame.dart';
 import 'package:forma_training/core/platform/browser_page.dart';
+import 'package:forma_training/core/constants/app_strings.dart';
+import 'package:forma_training/core/providers/upload_discards_provider.dart';
+import 'package:forma_training/core/services/snackbar_service.dart';
 
 import './powersync.dart';
 
@@ -105,6 +108,10 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   static final ThemeData _theme = AppTheme.build();
+
+  /// Lets the app pop pushed pages when the session ends and show messages
+  /// that don't belong to any page.
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   void initState() {
@@ -206,7 +213,26 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(isAuthenticatedProvider);
 
+    // Only the root route follows isAuthenticated; pages pushed on top of it
+    // (training, save, device list, analytics detail) would stay on screen
+    // after the session ended.
+    ref.listen<bool>(isAuthenticatedProvider, (wasAuthenticated, nowAuthenticated) {
+      if (wasAuthenticated == true && !nowAuthenticated) {
+        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      }
+    });
+
+    // Changes the server refused for good were dropped from the upload
+    // queue; say so instead of leaving it in a debug log.
+    ref.listen<AsyncValue<UploadDiscard>>(uploadDiscardsProvider, (_, next) {
+      final context = _navigatorKey.currentContext;
+      if (next.hasValue && context != null) {
+        SnackBarService.showError(context, AppStrings.uploadDiscarded);
+      }
+    });
+
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'Forma Training',
       debugShowCheckedModeBanner: false,
       theme: _theme,

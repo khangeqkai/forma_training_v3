@@ -173,4 +173,41 @@ void main() {
     expect(state().failedOtpAttempts, 0);
     await tester.pump(const Duration(seconds: 61));
   });
+  testWidgets('Back from a stalled verification frees the email step',
+      (tester) async {
+    await auth().sendOtp('a@example.com');
+    repository.verifyGate = Completer<void>();
+    repository.verifyResult =
+        const Left(AuthFailure('Invalid code', 'invalid_otp'));
+    final verifying = auth().verifyOtp('123456');
+    expect(state().isLoading, isTrue);
+
+    auth().resetToEmailInput();
+    expect(state().isLoading, isFalse);
+    expect(state().currentStep, AuthStep.emailInput);
+
+    // The abandoned verify fails late: the email step is left alone
+    repository.verifyGate!.complete();
+    await verifying;
+    expect(state().error, isNull);
+    expect(state().isLoading, isFalse);
+    expect(state().currentStep, AuthStep.emailInput);
+    expect(state().failedOtpAttempts, 0);
+    await tester.pump(const Duration(seconds: 61));
+  });
+
+  testWidgets('a verification abandoned by Back that succeeds signs in',
+      (tester) async {
+    await auth().sendOtp('a@example.com');
+    repository.verifyGate = Completer<void>();
+    final verifying = auth().verifyOtp('123456');
+
+    auth().resetToEmailInput();
+    repository.verifyGate!.complete();
+    await verifying;
+
+    expect(state().isAuthenticated, isTrue);
+    expect(state().user?.id, 'user-a');
+    await tester.pump(const Duration(seconds: 61));
+  });
 }

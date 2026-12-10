@@ -1,4 +1,6 @@
 // This file performs setup of the PowerSync database
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart';
@@ -23,6 +25,61 @@ final List<RegExp> fatalResponseCodes = [
   // INSUFFICIENT PRIVILEGE - typically a row-level security violation
   RegExp(r'^42501$'),
 ];
+
+/// True when Postgres answered [code] with an error that retrying can't fix.
+bool isFatalUploadCode(String? code) =>
+    code != null && fatalResponseCodes.any((re) => re.hasMatch(code));
+
+/// Thrown when a queued change can't be uploaded because the signed-in
+/// session is missing or is another user's. PowerSync retries later; the
+/// change must not be discarded, since the cause is the session, not the data.
+class UploadSessionUnavailable implements Exception {
+  const UploadSessionUnavailable(this.reason);
+  final String reason;
+
+  @override
+  String toString() => 'UploadSessionUnavailable($reason)';
+}
+
+/// Fails with [UploadSessionUnavailable] unless a session exists and, when
+/// the change names its owner ([rowUserId]), it is that user's session.
+/// Without this, a request sent after gotrue dropped the session goes out
+/// with the anon key and row-level security answers 42501, which looks like
+/// a fatal data error.
+void requireUploadSession({
+  required String? sessionUserId,
+  required String? rowUserId,
+}) {
+  if (sessionUserId == null) {
+    throw const UploadSessionUnavailable('no signed-in session');
+  }
+  if (rowUserId != null && rowUserId != sessionUserId) {
+    throw const UploadSessionUnavailable(
+        'session belongs to another user than the queued changes');
+  }
+}
+
+/// Changes that were thrown away because the server refused them for good.
+class UploadDiscard {
+  const UploadDiscard({
+    required this.table,
+    required this.code,
+    required this.discardedChanges,
+  });
+
+  final String table;
+  final String? code;
+
+  /// How many queued changes of the transaction were dropped.
+  final int discardedChanges;
+}
+
+final StreamController<UploadDiscard> _uploadDiscards =
+    StreamController<UploadDiscard>.broadcast();
+
+/// Emits whenever queued changes had to be discarded, so the app can tell
+/// the user (a log line alone is invisible to them).
+Stream<UploadDiscard> get uploadDiscards => _uploadDiscards.stream;
 
 /// Use Supabase for authentication and data upload.
 class SupabaseConnector extends PowerSyncBackendConnector {
@@ -83,6 +140,13 @@ class SupabaseConnector extends PowerSyncBackendConnector {
     });
   }
 
+  void _requireSessionFor(CrudEntry op) {
+    requireUploadSession(
+      sessionUserId: Supabase.instance.client.auth.currentSession?.user.id,
+      rowUserId: op.opData?['user_id'] as String?,
+    );
+  }
+
   // Upload pending changes to Supabase.
   @override
   Future<void> uploadData(PowerSyncDatabase database) async {
@@ -96,11 +160,15 @@ class SupabaseConnector extends PowerSyncBackendConnector {
 
     final rest = Supabase.instance.client.rest;
     CrudEntry? lastOp;
+    var lastOpIndex = 0;
     try {
       // Note: If transactional consistency is important, use database functions
       // or edge functions to process the entire transaction in a single call.
-      for (var op in transaction.crud) {
+      for (var i = 0; i < transaction.crud.length; i++) {
+        final op = transaction.crud[i];
         lastOp = op;
+        lastOpIndex = i;
+        _requireSessionFor(op);
 
         final table = rest.from(op.table);
         if (op.op == UpdateType.put) {
@@ -118,8 +186,11 @@ class SupabaseConnector extends PowerSyncBackendConnector {
       // All operations successful.
       await transaction.complete();
     } on PostgrestException catch (e) {
-      if (e.code != null &&
-          fatalResponseCodes.any((re) => re.hasMatch(e.code!))) {
+      if (isFatalUploadCode(e.code)) {
+        // A refusal that is really a missing session (gotrue dropped it
+        // mid-transaction) must be retried, not discarded.
+        if (lastOp != null) _requireSessionFor(lastOp);
+
         /// Instead of blocking the queue with these errors,
         /// discard the (rest of the) transaction.
         ///
@@ -128,6 +199,11 @@ class SupabaseConnector extends PowerSyncBackendConnector {
         /// elsewhere instead of discarding, and/or notify the user.
         log.severe('Data upload error - discarding $lastOp', e);
         await transaction.complete();
+        _uploadDiscards.add(UploadDiscard(
+          table: lastOp?.table ?? '',
+          code: e.code,
+          discardedChanges: transaction.crud.length - lastOpIndex,
+        ));
       } else {
         // Error may be retryable - e.g. network error or temporary server error.
         // Throwing an error here causes this call to be retried after a delay.
