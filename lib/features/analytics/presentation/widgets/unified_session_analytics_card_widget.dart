@@ -93,8 +93,7 @@ child: Column(
   /// no number.
   String _repLabel(TrainingBreakdownAnalyticsEntity rep) {
     if (rep.isRestRep) return AnalyticsStrings.restLabel;
-    return AnalyticsStrings.repLabel(const RepHandResolver().workOrdinal(
-        session.trainingProfileSnapshot, rep.setIndex, rep.repIndex));
+    return AnalyticsStrings.repLabel(session.workRepNumber(rep));
   }
 
   /// Get target duration for a specific rep from profile snapshot

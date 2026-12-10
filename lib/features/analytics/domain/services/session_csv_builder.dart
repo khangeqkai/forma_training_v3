@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../train/domain/entities/repetition_entity.dart';
+import '../../../train/domain/services/target_load_resolver.dart';
 import '../entities/session_export_file.dart';
 import '../entities/training_breakdown_analytics_entity.dart';
 import '../entities/training_session_analytics_entity.dart';
@@ -211,16 +213,20 @@ class SessionCsvBuilder {
   /// does not store, so they have no kg value.
   double? _targetKg(String mode, RepSnapshot planned, DeviceSnapshot? device) {
     final load = planned.targetLoad;
-    if (load == null) return null;
-    switch (mode) {
-      case 'manual':
-        return load;
-      case 'percentMaxPull':
-        final max =
-            planned.type == 'left' ? device?.maxLeftKg : device?.maxRightKg;
-        return max == null ? null : max * load / 100.0;
-      default:
-        return null;
+    if (load == null || planned.type == 'rest') return null;
+    final powerMode = TargetPowerMode.fromJson(mode);
+    // "% of today's max" has no stored maxes here, so it has no kg value.
+    if (powerMode == TargetPowerMode.percentTodaysMaxPull) return null;
+    // The same resolution the screen uses (a stored 0 max is "not tested").
+    try {
+      return TargetLoadResolver.toKg(
+        mode: powerMode,
+        targetLoad: load,
+        hand: RepetitionType.fromJson(planned.type),
+        maxes: HandMaxes(left: device?.maxLeftKg, right: device?.maxRightKg),
+      );
+    } on TargetMaxMissing {
+      return null;
     }
   }
 

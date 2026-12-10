@@ -114,6 +114,19 @@ void main() {
           startsWith('1,Warm up,1,work,left,7,7.10,80.0,%,,'));
     });
 
+    test('leaves target kg empty when the hand max is 0 (not tested)',
+        () async {
+      final session = trainingSession().copyWith(
+          deviceSnapshot: trainingSession()
+              .deviceSnapshot!
+              .copyWith(maxLeftKg: 0));
+      final lines = _lines(
+          await _builder.training(session, [breakdownRep(1, 'work', 0)], {}));
+      final header = lines.indexWhere((l) => l.startsWith('set,set_name,rep'));
+      expect(lines[header + 1],
+          startsWith('1,Warm up,1,work,left,7,7.10,80.0,%,,'));
+    });
+
     test('refuses a rep that does not match the plan', () async {
       await expectLater(
         _builder.training(trainingSession(), [breakdownRep(1, 'rest', 0)], {}),

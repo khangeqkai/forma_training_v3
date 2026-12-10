@@ -415,6 +415,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
       lastDate: lastDate,
     );
 
+    if (!mounted) return;
     if (selectedDate != null) {
       setState(() {
         if (isStartDate) {

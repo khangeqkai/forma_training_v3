@@ -321,10 +321,8 @@ child: Column(
                     Text(
                       rep.isRestRep
                           ? AnalyticsStrings.restLabel
-                          : AnalyticsStrings.repName(const RepHandResolver().workOrdinal(
-                              widget.session.trainingProfileSnapshot,
-                              rep.setIndex,
-                              rep.repIndex)),
+                          : AnalyticsStrings.repName(
+                              widget.session.workRepNumber(rep)),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,

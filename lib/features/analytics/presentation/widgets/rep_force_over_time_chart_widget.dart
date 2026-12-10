@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../analytics_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,9 @@ class RepForceOverTimeChartWidget extends ConsumerStatefulWidget {
 
 class _RepForceOverTimeChartWidgetState
     extends ConsumerState<RepForceOverTimeChartWidget> {
+  /// Smallest height of the force axis, in kg.
+  static const double _minAxisKg = 8;
+
   List<TemporalForceData>? _forceData;
   bool _isLoading = true;
   String? _error;
@@ -60,13 +65,16 @@ class _RepForceOverTimeChartWidgetState
           widget.breakdown.temporalBlobData!);
 
       // RLE-Delta decode
+      if (!mounted) return;
       final temporalData = await TemporalDataDecoder.decode(zstdDecompressed);
+      if (!mounted) return;
 
       setState(() {
         _forceData = temporalData;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = 'Error loading chart: $e';
         _isLoading = false;
@@ -136,7 +144,8 @@ class _RepForceOverTimeChartWidgetState
     final maxValue = upperBound != null
         ? [maxForce, upperBound].reduce((a, b) => a > b ? a : b)
         : maxForce;
-    final yMax = (maxValue * 1.2).ceilToDouble();
+    // A rep of all-zero samples with no target still gets a visible axis
+    final yMax = math.max((maxValue * 1.2).ceilToDouble(), _minAxisKg);
 
     final chart = Padding(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),

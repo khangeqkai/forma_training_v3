@@ -79,3 +79,11 @@ class RepHandResolver {
     }
   }
 }
+
+/// The number a recorded work rep is shown under, so no widget formats the
+/// raw `rep_index` (which counts rests).
+extension WorkRepNumber on TrainingSessionAnalyticsEntity {
+  int workRepNumber(TrainingBreakdownAnalyticsEntity rep) =>
+      const RepHandResolver()
+          .workOrdinal(trainingProfileSnapshot, rep.setIndex, rep.repIndex);
+}

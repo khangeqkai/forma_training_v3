@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
+import '../../domain/services/rep_hand_resolver.dart';
 import '../widgets/rep_force_over_time_chart_widget.dart';
 import '../providers/session_target_providers.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -28,9 +29,6 @@ class IndividualRepDetailModal extends ConsumerWidget {
     final target = watchRepTarget(ref, session, _findRepInProfile());
     final targetForce = target is RepTargetKg ? target.kg : null;
 
-    // Calculate force stability (inverse of variance)
-    final forceStability = _calculateForceStability();
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -53,7 +51,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
                   children: [
                     // Title
                     Text(
-                      AnalyticsStrings.setAndRep(breakdown.setIndex, breakdown.repIndex),
+                      AnalyticsStrings.setAndRep(
+                          breakdown.setIndex, session.workRepNumber(breakdown)),
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,
@@ -70,7 +69,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
 
                     // Rep Metrics Card (moved above chart)
                     _buildRepMetricsCard(context, targetForce,
-                        _targetNote(target), forceStability),
+                        _targetNote(target)),
 
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
@@ -112,7 +111,7 @@ child: RepForceOverTimeChartWidget(
       };
 
   Widget _buildRepMetricsCard(BuildContext context, double? targetForce,
-      String? targetNote, double forceStability) {
+      String? targetNote) {
     return _buildGlassmorphicCard(
       context,
       child: Column(
@@ -173,15 +172,6 @@ child: RepForceOverTimeChartWidget(
             '${breakdown.timeAboveTargetSeconds.toStringAsFixed(1)}s',
             targetForce != null ? '(≥90%: ${(targetForce * 0.9).toStringAsFixed(1)}kg)' : null,
             breakdown.isSuccess,
-          ),
-
-          // Force Stability (moved from Contact Quality card)
-          _buildMetricRow(
-            context,
-            'Force Stability',
-            '${forceStability.toStringAsFixed(0)}%',
-            null,
-            forceStability >= 85,
           ),
 
           // Outcome
@@ -253,7 +243,7 @@ child: child,
               children: [
                 Row(
                   children: [
-                    if (isGood && value != 'Coming soon')
+                    if (isGood)
                       Padding(
                         padding: EdgeInsets.only(right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                         child: Icon(
@@ -331,20 +321,5 @@ child: child,
     }
 
     return setSnapshot.repetitions[repIndexInSet];
-  }
-
-  double _calculateForceStability() {
-    // Placeholder - would need temporal data analysis
-    // For now, return a reasonable estimate based on variance between max and avg
-    if (breakdown.actualMaxForce == null || breakdown.actualAvgForce == null) {
-      return 85.0;
-    }
-
-    if (breakdown.actualMaxForce == 0) return 85.0;
-
-    final variance = ((breakdown.actualMaxForce! - breakdown.actualAvgForce!) / breakdown.actualMaxForce!) * 100;
-    final stability = 100 - variance;
-
-    return stability.clamp(0.0, 100.0);
   }
 }
