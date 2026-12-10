@@ -2,10 +2,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../entities/training_session_entity.dart';
 import 'training_ble_manager.dart';
+import 'training_resume_failures.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../presentation/controllers/device_controller.dart';
 
 class TrainingPauseResumeService {
+  /// Longest pause a max pull can resume from.
+  static const Duration maxPullPauseLimit = Duration(minutes: 30);
+
+  /// Longest pause a structured session can resume from.
+  static const Duration structuredPauseLimit = Duration(minutes: 10);
+
   final TrainingBleManager _bleManager;
   final HighFrequencyDataCollectionService _hfDataService;
 
@@ -56,16 +63,18 @@ class TrainingPauseResumeService {
     dynamic ref,
   ) async {
     if (state.trainingType != 'max_pull' || !state.isBackgroundPaused) {
-      return state;
+      // Restarting nothing would report a resume with no stream
+      throw StateError(
+          'No paused max pull to resume (type: ${state.trainingType})');
     }
 
     try {
       // Check if too much time has passed (30 minutes)
       if (state.backgroundTime != null) {
         final backgroundDuration = DateTime.now().difference(state.backgroundTime!);
-        if (backgroundDuration.inMinutes > 30) {
+        if (backgroundDuration.inMinutes > maxPullPauseLimit.inMinutes) {
           debugPrint('⏰ [TrainingPauseResumeService] Background duration too long (${backgroundDuration.inMinutes}min), not resuming');
-          throw Exception('Background duration exceeded 30 minutes');
+          throw const TrainingPauseExpired(maxPullPauseLimit);
         }
       }
 
@@ -79,12 +88,8 @@ class TrainingPauseResumeService {
         throw Exception('Device not connected');
       }
 
-      // Wait for stability as requested
-      await Future.delayed(const Duration(seconds: 1));
-
       // Re-enable data stream notifications and send start command
-      await _bleManager.enableDataStreamNotifications(handleTrainingData);
-      await _bleManager.sendStartCommand();
+      await _restartStream(deviceId, handleTrainingData);
 
       // Resume HF data service from next index
       final resumeIndex = (_hfDataService.pausedAtIndex ?? 0) + 1;
@@ -106,6 +111,23 @@ class TrainingPauseResumeService {
     }
   }
 
+  /// Turn notifications back on and tell the device to stream again.
+  /// Throws [TrainingStreamRestartFailed] when a step fails.
+  ///
+  /// The device's services are read again first: after a reconnect the old
+  /// ones belong to a closed link. This also gives the link a moment to
+  /// settle, which the device needs after a pause.
+  Future<void> _restartStream(
+      String deviceId, void Function(List<int>) handleTrainingData) async {
+    try {
+      await _bleManager.initializeBleTestingController(deviceId);
+      await _bleManager.enableDataStreamNotifications(handleTrainingData);
+      await _bleManager.sendStartCommand();
+    } catch (e) {
+      throw TrainingStreamRestartFailed(e);
+    }
+  }
+
   /// Check if background pause duration exceeds limit
   bool isBackgroundDurationTooLong(TrainingModeState state) {
     if (!state.isBackgroundPaused || state.backgroundTime == null) {
@@ -113,7 +135,7 @@ class TrainingPauseResumeService {
     }
     
     final duration = DateTime.now().difference(state.backgroundTime!);
-    return duration.inMinutes > 30;
+    return duration.inMinutes > maxPullPauseLimit.inMinutes;
   }
 
   /// Pause structured training when app goes to background
@@ -167,17 +189,18 @@ class TrainingPauseResumeService {
     dynamic ref,
   ) async {
     if (state.trainingType != 'structured_training' || !state.isBackgroundPaused) {
-      debugPrint('⚠️ [TrainingPauseResumeService] resumeStructuredTraining() only works for paused structured training');
-      return state;
+      // Restarting nothing would report a resume with no stream
+      throw StateError(
+          'No paused structured session to resume (type: ${state.trainingType})');
     }
 
     try {
       // Check timeout (10 minutes for structured training)
       if (state.backgroundTime != null) {
         final backgroundDuration = DateTime.now().difference(state.backgroundTime!);
-        if (backgroundDuration.inMinutes >= 10) {
+        if (backgroundDuration >= structuredPauseLimit) {
           debugPrint('⏰ [TrainingPauseResumeService] Background duration too long (${backgroundDuration.inMinutes}min), not resuming');
-          throw Exception('Background duration exceeded 10 minutes');
+          throw const TrainingPauseExpired(structuredPauseLimit);
         }
       }
 
@@ -191,13 +214,9 @@ class TrainingPauseResumeService {
         throw Exception('Device not connected');
       }
 
-      // Wait for stability
-      await Future.delayed(const Duration(seconds: 1));
-
       // Re-enable data stream notifications and send start command
       debugPrint('🔄 [TrainingPauseResumeService] Re-establishing BLE data stream...');
-      await _bleManager.enableDataStreamNotifications(handleTrainingData);
-      await _bleManager.sendStartCommand();
+      await _restartStream(deviceId, handleTrainingData);
       debugPrint('🔄 [TrainingPauseResumeService] BLE data stream restored');
 
       // NOTE: resetForNextRep() is called during PAUSE (line 147), not here
@@ -215,12 +234,8 @@ class TrainingPauseResumeService {
     } catch (e) {
       debugPrint('❌ [TrainingPauseResumeService] Failed to resume structured training: $e');
 
-      // Clear pause state on error
-      return state.copyWith(
-        isBackgroundPaused: false,
-        backgroundTime: null,
-        errorMessage: 'Failed to resume structured training: $e',
-      );
+      // Stay paused: the stream did not restart, so the session must not run
+      rethrow;
     }
   }
 }

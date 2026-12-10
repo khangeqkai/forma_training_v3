@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../train_strings.dart';
@@ -9,10 +10,16 @@ class PreTrainingTareDialog extends ConsumerStatefulWidget {
   final VoidCallback onContinue;
   final VoidCallback onCancel;
 
+  /// The device dropped or stopped streaming before the workout began. The
+  /// session page only handles a drop once it runs, so the workout must not
+  /// start on this stream.
+  final VoidCallback onDeviceLost;
+
   const PreTrainingTareDialog({
     super.key,
     required this.onContinue,
     required this.onCancel,
+    required this.onDeviceLost,
   });
 
   @override
@@ -21,10 +28,22 @@ class PreTrainingTareDialog extends ConsumerStatefulWidget {
 
 class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
   bool _isTaring = false;
+  bool _deviceLost = false; // Reported once; the dialog is closing
   String? _error;
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<TrainingLinkStatus>(
+      trainingLinkControllerProvider.select((link) => link.status),
+      (_, status) {
+        if (_deviceLost) return;
+        if (status == TrainingLinkStatus.reconnecting ||
+            status == TrainingLinkStatus.lost) {
+          _deviceLost = true;
+          widget.onDeviceLost();
+        }
+      },
+    );
     final trainingState = ref.watch(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
     final colorScheme = Theme.of(context).colorScheme;

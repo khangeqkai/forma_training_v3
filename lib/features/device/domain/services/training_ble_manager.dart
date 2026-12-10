@@ -43,16 +43,27 @@ class TrainingBleManager {
     }
   }
 
-  /// Send start command to device
+  /// Send start command to device.
+  ///
+  /// Throws when the write fails: without it the device never streams, and a
+  /// session that carried on would show a running timer with no data.
   Future<void> sendStartCommand() async {
     final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
-    await bleTestingDataSource.writeCharacteristic(
+    final result = await bleTestingDataSource.writeCharacteristic(
       BleConstants.trainingModeControlUuid,
       BleConstants.trainingModeStart.toString(),
     );
+    result.when(
+      success: (_, __) {},
+      error: (_, message) =>
+          throw Exception('Failed to start training on the device: $message'),
+    );
   }
 
-  /// Send stop command to device
+  /// Send stop command to device.
+  ///
+  /// A failed write is not an error: it fails when the device is already
+  /// gone, and a device that is gone has stopped streaming.
   Future<void> sendStopCommand() async {
     final bleTestingDataSource = ref.read(bleTestingDataSourceProvider);
     await bleTestingDataSource.writeCharacteristic(

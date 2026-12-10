@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+import '../../../device/domain/services/training_pause_resume_service.dart';
+import '../../../device/domain/services/training_resume_failures.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
@@ -12,14 +14,29 @@ import '../providers/rest_gradient_provider.dart';
 import '../services/training_animation_service.dart';
 import '../utils/structured_session_skip.dart';
 import '../widgets/resume_countdown_dialog.dart';
-import '../widgets/structured_training_session_dialogs.dart';
+import '../widgets/session_timed_out_dialog.dart';
 import 'structured_training_session_page.dart';
+
+/// How restarting the device stream after a pause ended.
+enum StreamRestartOutcome {
+  restarted,
+
+  /// Paused longer than structured training allows: the session ends.
+  expired,
+
+  /// The stream did not come back: the device must be reconnected.
+  failed,
+}
 
 /// Backgrounding, device loss, resume countdown and timeout of a live
 /// structured session.
 ///
-/// Moved out of the page state unchanged; the page state owns the flags and
-/// timers declared below as abstract members.
+/// A lost device never blocks the screen: the page shows
+/// `TrainingLinkBanner`, the link controller reconnects, and the session
+/// resumes here once the device is back. During rest the rest keeps running.
+///
+/// The page state owns the flags and timers declared below as abstract
+/// members.
 mixin StructuredTrainingPauseResume
     on ConsumerState<StructuredTrainingSessionPage>, TickerProvider {
   TrainingAnimationService get animationService;
@@ -33,6 +50,13 @@ mixin StructuredTrainingPauseResume
   abstract bool holdTimerStarted;
   abstract bool isResuming;
   abstract bool deviceDisconnectedDuringRest;
+
+  /// The device stream is being restarted before the resume countdown.
+  abstract bool isRestartingStream;
+
+  /// The device dropped while a resume was under way, so the stream it
+  /// restarted is dead.
+  bool _resumeInterrupted = false;
   Future<void> stopRestPhase();
   Future<void> stopTrainingMode();
   Future<void> openSavePage();
@@ -75,7 +99,7 @@ mixin StructuredTrainingPauseResume
 
       // Start 10 minute timeout timer
       backgroundTimer?.cancel();
-      backgroundTimer = Timer(const Duration(minutes: 10), () {
+      backgroundTimer = Timer(TrainingPauseResumeService.structuredPauseLimit, () {
         if (mounted) {
           handleSessionTimeout();
         }
@@ -94,7 +118,7 @@ mixin StructuredTrainingPauseResume
         '📱 [StructuredTraining] App resuming after ${backgroundDuration.inSeconds} seconds');
 
     // Check if session timed out (> 10 min)
-    if (backgroundDuration.inMinutes >= 10) {
+    if (backgroundDuration >= TrainingPauseResumeService.structuredPauseLimit) {
       handleSessionTimeout();
       return;
     }
@@ -133,72 +157,86 @@ mixin StructuredTrainingPauseResume
   }
 
   void attemptResume() {
+    if (isResuming) return; // A resume is already on its way
+
     final deviceState = ref.read(deviceControllerProvider);
-    final connectedDevice = deviceState.connectedDevices.isNotEmpty
-        ? deviceState.connectedDevices.first
-        : null;
+    final connectedDevice = deviceState.connectedDevices.firstOrNull;
 
     if (connectedDevice != null) {
-      // Device connected - show countdown then resume training
       showCountdownAndResume(connectedDevice.id);
     } else {
-      // Device disconnected - navigate to BLE selection page
+      // The banner shows the device is gone; handleDeviceStateChange resumes
+      // once it is back.
       debugPrint(
-          '🔌 [StructuredTraining] Device disconnected - showing BLE selection');
-      showBLESelectionDialog();
+          '🔌 [StructuredTraining] No device - resuming once it is back');
     }
-  }
-
-  void showBLESelectionDialog() {
-    if (!mounted) return;
-
-    showStructuredDeviceDisconnectedDialog(
-      context: context,
-      onExitSession: () async {
-        await stopTrainingMode();
-        // The save page lets the user keep or discard the reps done so far.
-        if (mounted) await openSavePage();
-      },
-      onConnectFinished: attemptResume,
-    );
   }
 
   void handleDeviceStateChange(
       DeviceConnectionState? previous, DeviceConnectionState current) {
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
-
-    // Only handle disconnection during active training (not during background pause)
-    if (!sessionState.isActive || pausedRepIndex != null) {
-      return;
-    }
+    if (!sessionState.isActive) return;
 
     final wasConnected = previous?.connectedDevices.isNotEmpty ?? false;
     final isConnected = current.connectedDevices.isNotEmpty;
 
-    // Device disconnected during training
     if (wasConnected && !isConnected) {
-      // During rest phase, let timer continue - show dialog when rest ends
+      if (pausedRepIndex != null) {
+        // Already paused. Mid-resume, the stream just restarted is gone:
+        // the resume must not complete on it.
+        if (isResuming) _resumeInterrupted = true;
+        return;
+      }
+
       if (sessionState.isInRestPhase) {
+        // The rest keeps running; the banner asks to reconnect before it
+        // ends. Pausing the stream lets it restart once the device is back.
         debugPrint(
-            '💤 [StructuredTraining] Device disconnected during rest - timer continues, will show dialog when rest ends');
+            '💤 [StructuredTraining] Device lost during rest - rest continues');
         setState(() {
           deviceDisconnectedDuringRest = true;
         });
+        ref
+            .read(trainingModeControllerProvider.notifier)
+            .pauseStructuredTraining();
         return;
       }
 
       debugPrint(
-          '🔌 [StructuredTraining] Device disconnected during active training');
+          '🔌 [StructuredTraining] Device lost during active training');
       handleDeviceDisconnection();
+    } else if (!wasConnected && isConnected) {
+      final deviceId = current.connectedDevices.first.id;
+      if (deviceDisconnectedDuringRest && pausedRepIndex == null) {
+        restartStreamDuringRest(deviceId);
+      } else if (pausedRepIndex != null && backgroundTimestamp == null) {
+        // Paused for the lost device (a backgrounded session resumes when
+        // the app returns)
+        debugPrint('✅ [StructuredTraining] Device back - resuming');
+        attemptResume();
+      }
     }
-    // Device reconnected during rest - clear flag, no action needed
-    else if (!wasConnected && isConnected && deviceDisconnectedDuringRest) {
-      debugPrint(
-          '✅ [StructuredTraining] Device reconnected during rest - auto-resume when rest ends');
-      setState(() {
-        deviceDisconnectedDuringRest = false;
-      });
+  }
+
+  /// The device came back during rest: restart its stream while the rest
+  /// runs on, so the next rep starts normally.
+  Future<void> restartStreamDuringRest(String deviceId) async {
+    final outcome = await startBLECommunication(deviceId);
+    if (!mounted) return;
+    switch (outcome) {
+      case StreamRestartOutcome.restarted:
+        // Readings from before the drop must not feed the next rep. The rep
+        // start time stays: the rest is still running and its length counts.
+        ref.read(trainingModeControllerProvider.notifier).clearStaleData();
+        setState(() {
+          deviceDisconnectedDuringRest = false;
+        });
+      case StreamRestartOutcome.expired:
+        handleSessionTimeout();
+      case StreamRestartOutcome.failed:
+        // The device was disconnected again; the banner asks to reconnect.
+        break;
     }
   }
 
@@ -228,42 +266,76 @@ mixin StructuredTrainingPauseResume
         ref.read(trainingModeControllerProvider.notifier);
     trainingController.pauseStructuredTraining();
 
-    // Show reconnection dialog (no overlay needed - dialog handles everything)
-    showBLESelectionDialog();
+    // The banner says the device is gone and offers to reconnect; the
+    // session resumes once it is back (handleDeviceStateChange).
+    setState(() {});
   }
 
-  void showCountdownAndResume(String deviceId) {
+  /// Restart the device stream, then count down and resume. The countdown
+  /// only starts once readings are back; while the stream restarts the
+  /// banner says so, and a failed restart goes straight to the banner.
+  Future<void> showCountdownAndResume(String deviceId) async {
     if (!mounted) return;
 
-    // FIRST: Clear the paused UI state immediately to show clean screen during countdown
-    ref.read(trainingSessionControllerProvider(widget.profile.id));
-
-    debugPrint(
-        '🧹 [StructuredTraining] Clearing paused state before countdown');
-
-    // Reset widget state flags and BLOCK training logic during countdown
+    // Reset widget state flags and BLOCK training logic until the countdown
+    // completes. DON'T reset repStartTime here - it is reset AFTER the
+    // countdown, so duration only counts actual pull time.
     setState(() {
       hasReachedThreshold = false;
       isInGracePeriod = false;
       holdTimerStarted = false;
-      isResuming = true; // Block training logic until countdown completes
+      isResuming = true;
+      isRestartingStream = true;
+    });
+    _resumeInterrupted = false;
+
+    final outcome = await startBLECommunication(deviceId);
+    if (!mounted) return;
+    setState(() {
+      isRestartingStream = false;
     });
 
-    // DON'T reset repStartTime here - it will be reset AFTER countdown completes
-    // This ensures duration only counts actual pull time, not countdown time
-
-    // BEFORE countdown: Start BLE communication for better responsiveness
-    startBLECommunication(deviceId);
-
-    // THEN: Show countdown dialog
-    showResumeCountdown(context, () {
-      if (mounted) {
-        completeResume(deviceId);
-      }
-    });
+    switch (outcome) {
+      case StreamRestartOutcome.restarted:
+        showResumeCountdown(context, () {
+          if (!mounted) return;
+          if (_resumeInterrupted) {
+            _restartAfterInterruptedResume();
+          } else {
+            completeResume(deviceId);
+          }
+        });
+      case StreamRestartOutcome.expired:
+        isResuming = false;
+        handleSessionTimeout();
+      case StreamRestartOutcome.failed:
+        // The controller disconnected the device; the banner shows it and
+        // the session resumes once it is back.
+        isResuming = false;
+    }
   }
 
-  Future<void> startBLECommunication(String deviceId) async {
+  /// The device dropped during the countdown: stay paused (pausing the
+  /// stream again, so the next resume restarts it) and resume once the
+  /// device is back, or now if it already reconnected.
+  Future<void> _restartAfterInterruptedResume() async {
+    debugPrint(
+        '🔌 [StructuredTraining] Device dropped during the countdown - staying paused');
+    _resumeInterrupted = false;
+    await ref
+        .read(trainingModeControllerProvider.notifier)
+        .pauseStructuredTraining();
+    if (!mounted) return;
+    isResuming = false;
+    setState(() {});
+    if (ref.read(deviceControllerProvider).connectedDevices.isNotEmpty) {
+      attemptResume();
+    }
+  }
+
+  /// Restart the device stream. On [StreamRestartOutcome.failed] the controller
+  /// has disconnected the device, unless it was already gone.
+  Future<StreamRestartOutcome> startBLECommunication(String deviceId) async {
     debugPrint(
         '📡 [StructuredTraining] Starting BLE communication before countdown');
 
@@ -273,9 +345,14 @@ mixin StructuredTrainingPauseResume
       await trainingController.resumeStructuredTraining(deviceId);
       debugPrint(
           '✅ [StructuredTraining] BLE communication started successfully');
+      return StreamRestartOutcome.restarted;
+    } on TrainingPauseExpired catch (e) {
+      debugPrint('⏰ [StructuredTraining] Not resuming: $e');
+      return StreamRestartOutcome.expired;
     } catch (e) {
       debugPrint(
           '❌ [StructuredTraining] Failed to start BLE communication: $e');
+      return StreamRestartOutcome.failed;
     }
   }
 
@@ -375,8 +452,9 @@ mixin StructuredTrainingPauseResume
 
     // Show timeout dialog and navigate to save page
     if (mounted) {
-      showStructuredSessionTimeoutDialog(
+      showSessionTimedOutDialog(
         context: context,
+        pauseLimit: TrainingPauseResumeService.structuredPauseLimit,
         onContinue: () async {
           if (mounted) await openSavePage();
         },

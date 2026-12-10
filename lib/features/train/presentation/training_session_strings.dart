@@ -2,15 +2,37 @@
 /// pages.
 abstract final class TrainingSessionStrings {
   // Structured training session
-  static const String exitSession = 'Exit Session';
-  static const String connectDevice = 'Connect Device';
   static const String continueLabel = 'Continue';
-  static const String deviceDisconnectedTitle = 'Device Disconnected';
-  static const String deviceDisconnectedMessage =
-      'Your training device is disconnected. Please reconnect to continue your session.';
   static const String sessionTimedOutTitle = 'Session Timed Out';
-  static const String sessionTimedOutMessage =
-      'Your training session was paused for more than 10 minutes. You can still save your progress.';
+  static String sessionTimedOutMessage(int minutes) =>
+      'Your session was paused for more than $minutes minutes. You can still save your progress.';
+
+  // Device link during a session (TrainingLinkBanner)
+  static const String linkNoDataTitle = 'Waiting for data';
+  static const String linkNoDataMessage =
+      'No reading from your device. Holds don\'t count until it\'s back.';
+  static const String linkReconnectingTitle = 'Reconnecting…';
+  static const String linkReconnectingMessage =
+      'Lost connection to your device. Connecting to it again.';
+  static const String linkResumingTitle = 'Resuming…';
+  static const String linkResumingMessage = 'Starting your device again.';
+  static const String linkLostTitle = 'Lost connection to your device';
+  static const String linkLostMessage =
+      'Check it\'s on and in range, then reconnect.';
+  static const String reconnect = 'Reconnect';
+  static const String findDevice = 'Find device';
+  static const String repRestartsWhenBack =
+      'Your rep will restart once it\'s back.';
+  static const String restContinuesUntilBack =
+      'Your rest continues. Reconnect before it ends.';
+  static const String maxPullPausedUntilBack =
+      'Your session is paused until it\'s back.';
+  static const String playgroundRestartsWhenBack =
+      'Playground starts again once it\'s back.';
+  static const String screenMayLockTitle = 'Your screen may lock';
+  static const String screenMayLockMessage =
+      'The screen can\'t be kept on here. Turn off auto-lock while training, or your session pauses when the screen locks.';
+  static const String gotIt = 'Got it';
   static const String skipRest = 'Skip rest';
   static const String skipRep = 'Skip rep';
 
@@ -30,6 +52,8 @@ abstract final class TrainingSessionStrings {
   static const String noDeviceConnected = 'No device connected';
   static const String startTrainingFailed =
       'Couldn\'t start training. Check the device is on and in range.';
+  static const String deviceLostBeforeStart =
+      'The device disconnected before the workout started. Start it again once the device is back.';
   static const String saveProfileOrderFailed = 'Failed to save profile order';
   static String profileCreated(String name) => 'Profile "$name" created';
   static String profileDeleted(String name) => 'Profile "$name" deleted';

@@ -15,6 +15,9 @@ class TrainingAnimationService {
   bool _isAnimationPaused = false;
   bool _isInGracePeriod = false;
 
+  /// No reading is arriving: the hold neither counts nor drains.
+  bool _isWaitingForData = false;
+
   // Track actual time spent in target zone
   int _elapsedTimeInZone = 0;
   
@@ -68,7 +71,10 @@ class TrainingAnimationService {
 
     // Start discrete timer for countdown - tracks actual time IN zone
     _holdTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (isInTargetZone() && !_isAnimationPaused && !_isInGracePeriod) {
+      if (isInTargetZone() &&
+          !_isAnimationPaused &&
+          !_isInGracePeriod &&
+          !_isWaitingForData) {
         _elapsedTimeInZone++;
         onTimerTick(_elapsedTimeInZone);
 
@@ -157,6 +163,29 @@ class TrainingAnimationService {
     _isInGracePeriod = false;
   }
   
+  /// Freeze the hold while no reading arrives: with no reading the app
+  /// cannot know the user is still on target, so no hold time is credited.
+  /// A grace period running is dropped.
+  void pauseForMissingData() {
+    if (_isWaitingForData) return;
+    _isWaitingForData = true;
+    _gracePeriodTimer?.cancel();
+    _isInGracePeriod = false;
+    stopPulseAnimation();
+    // The controller also drains the rest countdown, which keeps running
+    if (_holdTimer?.isActive == true) {
+      _animationController?.stop();
+      _isAnimationPaused = true;
+    }
+  }
+
+  /// Readings are back. The hold stays frozen until the caller has seen
+  /// where the force is: [resumeAnimation] when on target, a fresh grace
+  /// period when under it.
+  void resumeAfterMissingData() {
+    _isWaitingForData = false;
+  }
+
   /// Resume animation after grace period
   void resumeAnimation() {
     if (_animationController != null && _isAnimationPaused) {
@@ -206,6 +235,7 @@ class TrainingAnimationService {
     // Reset state flags
     _isAnimationPaused = false;
     _isInGracePeriod = false;
+    _isWaitingForData = false;
 
     // Reset elapsed time counter
     _elapsedTimeInZone = 0;

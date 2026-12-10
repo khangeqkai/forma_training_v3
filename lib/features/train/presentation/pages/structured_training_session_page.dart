@@ -8,16 +8,19 @@ import '../../../../core/utils/app_background.dart';
 import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/services/hold_zone_tracker.dart';
 import '../controllers/training_session_controller.dart';
+import '../providers/hold_zone_provider.dart';
 import '../services/training_animation_service.dart';
 import '../training_session_strings.dart';
 import '../utils/structured_session_skip.dart';
 import '../utils/training_session_utils.dart';
 import '../widgets/end_structured_workout_dialog.dart';
 import '../widgets/structured_training_session_content.dart';
+import '../widgets/training_link_banner.dart';
 import 'structured_training_session_pause_resume.dart';
 import 'structured_training_session_recorder.dart';
 import 'structured_training_session_rep_flow.dart';
@@ -69,6 +72,8 @@ class _StructuredTrainingSessionPageState
   bool isResuming = false; // Block training logic during resume
   @override
   bool deviceDisconnectedDuringRest = false; // Track if device disconnected during rest
+  @override
+  bool isRestartingStream = false; // Restarting the stream before a resume
 
   // Session data collection
   late String sessionTempId; // Temporary ID for grouping reps before save
@@ -119,7 +124,52 @@ class _StructuredTrainingSessionPageState
         handleDeviceStateChange(previous, next);
       }
     });
+
+    // Readings out of date: freeze the hold and stop colouring by them
+    ref.listenManual(
+      trainingLinkControllerProvider.select((link) => link.hasProblem),
+      (_, readingsStale) {
+        if (!mounted) return;
+        if (readingsStale) {
+          animationService.pauseForMissingData();
+          isInGracePeriod = false;
+          ref.read(holdZoneNotifierProvider.notifier).show(HoldZone.none);
+        } else {
+          animationService.resumeAfterMissingData();
+          // The reading that ended the gap is applied right after this
+          // notification; decide from it
+          Future(() {
+            if (mounted) _resumeHoldAfterMissingData();
+          });
+        }
+      },
+    );
   }
+
+  /// Readings are back during a hold: drain again if on target. Under
+  /// target the rep flow has already started a fresh grace period.
+  void _resumeHoldAfterMissingData() {
+    final session =
+        ref.read(trainingSessionControllerProvider(widget.profile.id));
+    if (!session.isInHoldPhase ||
+        session.isShowingDown ||
+        pausedRepIndex != null ||
+        isResuming ||
+        isInGracePeriod) {
+      return;
+    }
+    if (isCurrentValueInTargetZone()) {
+      animationService.resumeAnimation();
+    } else {
+      startGracePeriod();
+    }
+  }
+
+  /// What happens to the session while the device is gone.
+  String get _lostDetail =>
+      deviceDisconnectedDuringRest && pausedRepIndex == null
+          ? TrainingSessionStrings.restContinuesUntilBack
+          : TrainingSessionStrings.repRestartsWhenBack;
 
   void startTrainingSession() {
     // Initialize session controller with profile data
@@ -131,6 +181,15 @@ class _StructuredTrainingSessionPageState
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
         .startTraining();
+
+    // A drop between the tare dialog closing and this first frame was seen
+    // by nobody: handleDeviceStateChange ignores an inactive session. Paused
+    // here, the session resumes when the device is back.
+    if (ref.read(deviceControllerProvider).connectedDevices.isEmpty) {
+      debugPrint(
+          '🔌 [StructuredTraining] Device lost before the first rep - pausing');
+      handleDeviceDisconnection();
+    }
   }
 
   @override
@@ -297,6 +356,10 @@ class _StructuredTrainingSessionPageState
                         chartBottomPadding: chartBottomPadding,
                       ),
                     ),
+                  ),
+                  TrainingLinkBanner(
+                    lostDetail: _lostDetail,
+                    isResuming: isRestartingStream,
                   ),
                   // Unified bottom bar with back and skip buttons
                   UnifiedBottomBar.backAndSkip(

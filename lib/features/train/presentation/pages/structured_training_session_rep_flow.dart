@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
+import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_session_state_entity.dart';
@@ -49,13 +50,17 @@ mixin StructuredTrainingRepFlow
         ref.read(trainingSessionControllerProvider(widget.profile.id));
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
-    updateHoldZone(sessionState, currentValue);
+    // While readings are out of date nothing is decided from them
+    final readingsStale = ref.read(trainingLinkControllerProvider).hasProblem;
+    if (!readingsStale) updateHoldZone(sessionState, currentValue);
 
     // Handle skip trigger
     if (sessionState.skipRepTriggered) {
       handleSkip();
       return;
     }
+
+    if (readingsStale) return;
 
     // Handle rest phase
     if (sessionState.isInRestPhase) {
@@ -159,6 +164,9 @@ mixin StructuredTrainingRepFlow
     if (currentRep == null || currentRep.type == RepetitionType.rest) {
       return false;
     }
+
+    // An out-of-date reading proves nothing: no hold time is credited
+    if (ref.read(trainingLinkControllerProvider).hasProblem) return false;
 
     final targetZone = recorder.targetZoneFor(currentRep);
 
@@ -450,7 +458,8 @@ mixin StructuredTrainingRepFlow
     // Move to next rep FIRST so currentHandType is correct
     moveToNextRep();
 
-    // THEN check if device disconnected during rest - show reconnection dialog after progression
+    // THEN check if the device is still gone after rest - pause the new rep
+    // until it is back (the banner asks to reconnect)
     if (deviceDisconnectedDuringRest) {
       final deviceState = ref.read(deviceControllerProvider);
       final isStillDisconnected = deviceState.connectedDevices.isEmpty;
@@ -461,7 +470,7 @@ mixin StructuredTrainingRepFlow
 
       if (isStillDisconnected) {
         debugPrint(
-            '🔌 [StructuredTraining] Rest ended with device disconnected - showing reconnection dialog');
+            '🔌 [StructuredTraining] Rest ended with device disconnected - pausing');
         handleDeviceDisconnection();
         return;
       } else {

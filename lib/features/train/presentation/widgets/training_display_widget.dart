@@ -7,6 +7,7 @@ import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/training_display_config_entity.dart';
 import '../services/training_display_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
 
@@ -50,12 +51,26 @@ class TrainingDisplayWidget extends ConsumerWidget {
       forceState: forceState,
     );
     
-    return _buildDisplayForState(
+    final display = _buildDisplayForState(
       context: context,
       displayEntity: displayEntity,
       config: config,
       isMetric: isMetric,
       calculationService: displayService.calculationService,
+    );
+
+    // A reading or hold time that is out of date is dimmed, so nobody reads
+    // a frozen number as live. Rest countdowns keep running and stay bright.
+    final readingsStale = ref.watch(
+        trainingLinkControllerProvider.select((link) => link.hasProblem));
+    final showsLiveData =
+        displayEntity.state == TrainingDisplayState.activeReading ||
+            displayEntity.state == TrainingDisplayState.hold;
+
+    return AnimatedOpacity(
+      opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
+      duration: const Duration(milliseconds: 200),
+      child: display,
     );
   }
   

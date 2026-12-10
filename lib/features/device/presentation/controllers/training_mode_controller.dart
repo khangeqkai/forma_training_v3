@@ -8,8 +8,12 @@ import '../../domain/services/training_state_manager.dart';
 import '../../domain/services/training_lifecycle_service.dart';
 import '../../domain/services/training_tare_service.dart';
 import '../../domain/services/training_pause_resume_service.dart';
+import '../../domain/services/training_resume_failures.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
+import '../../../../core/providers/app_lifecycle_provider.dart';
 import 'device_controller.dart';
+import 'training_link_controller.dart';
+import 'training_stream_monitor.dart';
 
 part 'training_mode_controller.g.dart';
 
@@ -22,6 +26,11 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingLifecycleService _lifecycleService;
   late final TrainingTareService _tareService;
   late final TrainingPauseResumeService _pauseResumeService;
+  late final TrainingStreamMonitor _streamMonitor;
+
+  /// A pause still writing to the device. A resume waits for it: resumed
+  /// first, the pause would land afterwards and leave the session paused.
+  Future<void>? _pausing;
 
   @override
   TrainingModeState build() {
@@ -42,6 +51,13 @@ class TrainingModeController extends _$TrainingModeController {
     _pauseResumeService = TrainingPauseResumeService(
       bleManager: _bleManager,
       hfDataService: _hfDataService,
+    );
+
+    _streamMonitor = TrainingStreamMonitor(
+      ref: ref,
+      // A paused or stopping session has stopped the stream on purpose
+      isStreaming: () =>
+          state.isTrainingActive && !state.isBackgroundPaused && !state.isStopping,
     );
 
     ref.onDispose(() {
@@ -90,6 +106,7 @@ class TrainingModeController extends _$TrainingModeController {
       return;
     }
 
+    final link = ref.read(trainingLinkControllerProvider.notifier);
     try {
       state = state.copyWith(
         isStarting: true,
@@ -100,12 +117,18 @@ class TrainingModeController extends _$TrainingModeController {
       _dataHandler.clearDataBuffer();
       debugPrint('🧹 [TrainingModeController] Data buffer cleared for new $trainingType session - effort totals reset to 0');
 
+      // Before the device is told to stream: a device that is gone fails
+      // here, with nothing started
+      link.watch(deviceId);
+
       final result = await _lifecycleService.startTrainingMode(
         deviceId: deviceId,
         trainingType: trainingType,
         ref: ref,
         onDataReceived: _handleTrainingData,
       );
+
+      _beginStreaming(deviceId);
 
       state = state.copyWith(
         isStarting: false,
@@ -128,6 +151,7 @@ class TrainingModeController extends _$TrainingModeController {
         lazySessionCorrelationId: result.session == null ? result.correlationId : null,
       );
     } catch (e) {
+      link.release();
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: false,
@@ -152,7 +176,20 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Initialize minimal training mode for taring purposes (before actual training starts)
   Future<void> initializeForTaring(String deviceId) async {
-    state = await _tareService.initializeForTaring(state, deviceId, _handleTrainingData, ref);
+    // Before the device is told to stream (see startTrainingMode)
+    final link = ref.read(trainingLinkControllerProvider.notifier)
+      ..watch(deviceId);
+    try {
+      state = await _tareService.initializeForTaring(state, deviceId, _handleTrainingData, ref);
+    } catch (_) {
+      link.release();
+      rethrow;
+    }
+    if (state.isTrainingActive) {
+      _beginStreaming(deviceId);
+    } else {
+      link.release();
+    }
   }
 
   /// Perform tare calibration before training officially starts
@@ -164,28 +201,50 @@ class TrainingModeController extends _$TrainingModeController {
     );
   }
 
-  /// Stop training mode
-  Future<void> stopTrainingMode({bool force = false}) async {
+  /// Stop training mode.
+  ///
+  /// [releaseDevice] false keeps the device in the session's care, so it is
+  /// still reconnected if it drops: a playground stops when its device is
+  /// lost and starts again once it is back.
+  Future<void> stopTrainingMode({bool force = false, bool releaseDevice = true}) async {
+    // The stop turns the stream off before the state says so. It stays off
+    // even when the stop fails: notifications may already be disabled, and
+    // a watched silent stream would get the device disconnected while the
+    // user is leaving.
+    _streamMonitor.stop();
+
     final result = await _lifecycleService.stopTrainingMode(
       state: state,
       ref: ref,
       force: force,
     );
-    
-    if (result.shouldReturn) return;
-    
-    state = result.updatedState;
+
+    if (!result.shouldReturn) state = result.updatedState;
+
+    if (releaseDevice) {
+      ref.read(trainingLinkControllerProvider.notifier).release();
+    }
   }
+
+  /// A pause for the background or a lost device has not finished yet.
+  bool get isPausing => _pausing != null;
 
   /// Pause max pull training when app goes to background
-  Future<void> pauseMaxPullTraining() async {
-    state = await _pauseResumeService.pauseMaxPullTraining(state);
-  }
+  Future<void> pauseMaxPullTraining() =>
+      _trackPause(() async {
+        state = await _pauseResumeService.pauseMaxPullTraining(state);
+      });
 
   /// Resume max pull training when app returns from background
-  Future<void> resumeMaxPullTraining(String deviceId) async {
-    state = await _pauseResumeService.resumeMaxPullTraining(state, deviceId, _handleTrainingData, ref);
-  }
+  ///
+  /// Throws [TrainingPauseExpired] when paused too long. Any other failure
+  /// ([TrainingStreamRestartFailed], or a session that is not paused)
+  /// disconnects the device first, so the page waits for it to come back.
+  Future<void> resumeMaxPullTraining(String deviceId) => _resume(
+        deviceId,
+        () => _pauseResumeService.resumeMaxPullTraining(
+            state, deviceId, _handleTrainingData, ref),
+      );
 
   /// Check if background pause duration exceeds limit
   bool isBackgroundDurationTooLong() {
@@ -193,13 +252,48 @@ class TrainingModeController extends _$TrainingModeController {
   }
 
   /// Pause structured training when app goes to background
-  Future<void> pauseStructuredTraining() async {
-    state = await _pauseResumeService.pauseStructuredTraining(state);
-  }
+  Future<void> pauseStructuredTraining() =>
+      _trackPause(() async {
+        state = await _pauseResumeService.pauseStructuredTraining(state);
+      });
 
   /// Resume structured training when app returns from background
-  Future<void> resumeStructuredTraining(String deviceId) async {
-    state = await _pauseResumeService.resumeStructuredTraining(state, deviceId, _handleTrainingData, ref);
+  ///
+  /// Throws [TrainingPauseExpired] when paused too long. Any other failure
+  /// ([TrainingStreamRestartFailed], or a session that is not paused)
+  /// disconnects the device first, so the page waits for it to come back.
+  Future<void> resumeStructuredTraining(String deviceId) => _resume(
+        deviceId,
+        () => _pauseResumeService.resumeStructuredTraining(
+            state, deviceId, _handleTrainingData, ref),
+      );
+
+  /// Run [pause], remembered in [_pausing] until it finishes.
+  Future<void> _trackPause(Future<void> Function() pause) {
+    final pausing = _pausing ?? pause();
+    _pausing = pausing;
+    return pausing.whenComplete(() {
+      if (identical(_pausing, pausing)) _pausing = null;
+    });
+  }
+
+  /// Resume once any pause under way has finished. Any failure but an
+  /// expired pause disconnects the device (unless it is already gone), so a
+  /// failed resume always ends the same way: the banner shows the device is
+  /// gone, and the page resumes once it is back.
+  Future<void> _resume(
+      String deviceId, Future<TrainingModeState> Function() resume) async {
+    final pausing = _pausing;
+    if (pausing != null) await pausing;
+    try {
+      state = await resume();
+    } on TrainingPauseExpired {
+      rethrow;
+    } catch (_) {
+      await _streamMonitor.disconnectUnresponsiveDevice(deviceId);
+      rethrow;
+    }
+    _streamMonitor.watch(deviceId);
   }
 
   // ========================================================================
@@ -257,6 +351,8 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Handle incoming training data
   void _handleTrainingData(List<int> data) {
+    _streamMonitor.packetArrived();
+
     final currentSelectedHand = state.selectedHand; // Preserve current hand selection
 
     final updatedState = _stateManager.processTrainingData(
@@ -300,8 +396,26 @@ class TrainingModeController extends _$TrainingModeController {
 
 
 
+  // ========================================================================
+  // Stream health: see TrainingStreamMonitor and TrainingLinkController
+  // ========================================================================
+
+  /// A session started streaming from [deviceId] (already in the link
+  /// controller's care): watch the stream and say whether the screen stays
+  /// on.
+  void _beginStreaming(String deviceId) {
+    _streamMonitor.watch(deviceId);
+    unawaited(_reportScreenKeptOn());
+  }
+
+  Future<void> _reportScreenKeptOn() async {
+    final keptOn = await ref.read(appLifecycleManagerProvider).isScreenKeptOn();
+    ref.read(trainingLinkControllerProvider.notifier).reportScreenKeptOn(keptOn);
+  }
+
   /// Cleanup resources
   void _cleanup() {
+    _streamMonitor.stop();
     _dataHandler.clearDataBuffer();
 
     // Clear all state data

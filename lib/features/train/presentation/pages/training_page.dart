@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 import '../training_session_strings.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
@@ -337,7 +338,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
           context,
           TrainingSessionStrings.startTrainingFailed,
           action: SnackBarAction(
-            label: 'Try again',
+            label: TrainStrings.tryAgain,
             onPressed: () => _initializeTrainingAndShowTare(profile),
           ),
         );
@@ -358,6 +359,13 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         onCancel: () async {
           Navigator.of(context).pop(); // Close tare dialog
           await _cancelTraining();
+        },
+        onDeviceLost: () async {
+          Navigator.of(context).pop(); // Close tare dialog
+          await _cancelTraining();
+          if (!mounted) return;
+          SnackBarService.showWarning(
+              this.context, TrainingSessionStrings.deviceLostBeforeStart);
         },
       ),
     );

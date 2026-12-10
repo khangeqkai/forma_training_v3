@@ -5,18 +5,19 @@ import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/utils/app_background.dart';
 import '../../../../core/widgets/browser_leave_guard.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
-import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+import '../../../device/domain/services/training_pause_resume_service.dart';
+import '../../../device/domain/services/training_resume_failures.dart';
 import '../training_session_strings.dart';
 import '../widgets/training_session_mode_content.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
+import '../widgets/session_timed_out_dialog.dart';
+import '../widgets/training_link_banner.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
-import '../../../navigation/presentation/controllers/navigation_controller.dart';
-import '../../../navigation/domain/entities/navigation_state.dart';
 import '../../domain/entities/training_common_enums.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
@@ -45,6 +46,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _isInitializing = true; // Prevent display flicker during initialization
   bool _startFailed = false; // Start failed; show error instead of chart
   bool _isBackgrounded = false; // Set between going to background and resuming
+  bool _restartOnReconnect = false; // Playground stopped because the device was lost
+  bool _isResumingMaxPull = false; // A max pull resume is under way
+  bool _isEndingExpired = false; // The expired max pull is being ended
 
   @override
   void initState() {
@@ -108,13 +112,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   /// Handle app returning from background: a paused max pull resumes, or
   /// ends if it was away too long. Other modes keep running untouched.
   void _handleAppReturningFromBackground() {
-    final trainingState = ref.read(trainingModeControllerProvider);
-
-    if (widget.trainingType == 'max_pull' && trainingState.isBackgroundPaused) {
+    if (widget.trainingType == 'max_pull' && _isMaxPullPaused()) {
       debugPrint('📱 [TrainingSessionPage] Max pull resuming from background');
       _handleMaxPullBackgroundResume();
     }
   }
+
+  /// The max pull is paused, or its pause is still being sent to the
+  /// device (the resume waits for it).
+  bool _isMaxPullPaused() =>
+      ref.read(trainingModeControllerProvider).isBackgroundPaused ||
+      ref.read(trainingModeControllerProvider.notifier).isPausing;
 
   /// Handle max pull resume from background
   void _handleMaxPullBackgroundResume() async {
@@ -123,7 +131,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     // Away too long: end the session and offer to save what was recorded
     if (trainingController.isBackgroundDurationTooLong()) {
       debugPrint('⏰ [TrainingSessionPage] Background duration too long - ending session');
-      await _endMaxPullSession();
+      await _endExpiredMaxPull();
       return;
     }
 
@@ -134,30 +142,119 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
         : null;
 
     if (connectedDevice == null) {
-      debugPrint('📱 [TrainingSessionPage] No connected device - showing pairing dialog');
-      // Show pairing dialog automatically when device is disconnected
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: true,
-            builder: (BuildContext context) => const DevicePairingDialog(),
-          );
-        }
-      });
+      // The banner shows the device is gone; the session resumes once it is
+      // back (_handleDeviceStateChange)
+      debugPrint('📱 [TrainingSessionPage] No connected device - resuming once it is back');
       return;
     }
 
+    await _resumeMaxPull(connectedDevice.id);
+  }
+
+  /// Resume a paused max pull on [deviceId]. Paused too long, the session
+  /// ends; otherwise a failed resume leaves it paused (the controller has
+  /// disconnected a device whose stream did not restart, and the banner
+  /// shows it), and it resumes once the device is back.
+  ///
+  /// One resume at a time: the app returning and the device coming back can
+  /// both ask for one.
+  Future<void> _resumeMaxPull(String deviceId) async {
+    if (_isResumingMaxPull) return;
+    _isResumingMaxPull = true;
     try {
-      // Try to resume training
-      await trainingController.resumeMaxPullTraining(connectedDevice.id);
-      debugPrint('▶️ [TrainingSessionPage] Max pull training resumed successfully');
+      await ref
+          .read(trainingModeControllerProvider.notifier)
+          .resumeMaxPullTraining(deviceId);
+      debugPrint('▶️ [TrainingSessionPage] Max pull training resumed');
+    } on TrainingPauseExpired catch (e) {
+      debugPrint('⏰ [TrainingSessionPage] Not resuming: $e');
+      await _endExpiredMaxPull();
     } catch (e) {
       debugPrint('❌ [TrainingSessionPage] Failed to resume training: $e');
-      // Resume failed - let user handle via existing UI patterns
-      // (pairing dialog, back button, etc.)
+    } finally {
+      _isResumingMaxPull = false;
     }
   }
+
+  /// End a max pull paused too long to resume. With something recorded the
+  /// user is told why first, then lands on the save page.
+  Future<void> _endExpiredMaxPull() async {
+    if (_isEndingExpired) return;
+    _isEndingExpired = true;
+    final hasSession =
+        ref.read(trainingModeControllerProvider).currentSession != null;
+    if (!hasSession || !mounted) {
+      await _endExpiredSessionNow();
+      return;
+    }
+    showSessionTimedOutDialog(
+      context: context,
+      pauseLimit: TrainingPauseResumeService.maxPullPauseLimit,
+      onContinue: _endExpiredSessionNow,
+    );
+  }
+
+  /// A failed end leaves the session on screen; a later expiry may try again.
+  Future<void> _endExpiredSessionNow() async {
+    try {
+      await _endMaxPullSession();
+    } finally {
+      _isEndingExpired = false;
+    }
+  }
+
+  /// React to the device dropping or coming back during a session.
+  ///
+  /// A device counts as lost when it disconnects or sends no data (the
+  /// training controller then disconnects it). The link controller
+  /// reconnects it and the banner keeps the user informed. A max pull pauses
+  /// and resumes on reconnect; a playground, which has nothing to resume,
+  /// stops and starts again on reconnect.
+  void _handleDeviceStateChange(
+      DeviceConnectionState? previous, DeviceConnectionState current) {
+    final trainingState = ref.read(trainingModeControllerProvider);
+    final deviceLost = current.connectedDevices.isEmpty &&
+        (previous?.connectedDevices.isNotEmpty ?? false);
+    final deviceBack = current.connectedDevices.isNotEmpty &&
+        (previous?.connectedDevices.isEmpty ?? true);
+
+    if (widget.trainingType == 'max_pull') {
+      if (deviceLost &&
+          trainingState.isTrainingActive &&
+          !trainingState.isBackgroundPaused) {
+        debugPrint('🔌 [TrainingSessionPage] Device lost during max_pull - pausing');
+        _pauseForLostDevice();
+      } else if (deviceBack && _isMaxPullPaused() && !_isBackgrounded) {
+        // While the app is in the background it resumes on return
+        // (_handleMaxPullBackgroundResume), not here
+        debugPrint('📱 [TrainingSessionPage] Device connected during max_pull pause - attempting resume');
+        final deviceId = current.connectedDevices.first.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _resumeMaxPull(deviceId);
+        });
+      }
+    } else if (widget.trainingType == 'playground') {
+      if (deviceLost && _trainingStarted) {
+        debugPrint('🔌 [TrainingSessionPage] Device lost during playground - stopping');
+        _restartOnReconnect = true;
+        // Keep the device in the session's care so it is reconnected
+        _stopTrainingMode(releaseDevice: false);
+      } else if (deviceBack && _restartOnReconnect) {
+        debugPrint('📱 [TrainingSessionPage] Device back - restarting playground');
+        _restartOnReconnect = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _retryStart();
+        });
+      }
+    }
+  }
+
+  /// Pause the max pull; it resumes once the device is back (see
+  /// [_handleDeviceStateChange], which also sees a pause still under way).
+  Future<void> _pauseForLostDevice() async {
+    await ref.read(trainingModeControllerProvider.notifier).pauseMaxPullTraining();
+  }
+
 
   /// Stop the max pull and open its save page, or leave if nothing was
   /// pulled (the session is only created once the user pulls).
@@ -271,14 +368,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     _startTrainingImmediately();
   }
 
-  Future<void> _stopTrainingMode() async {
+  Future<void> _stopTrainingMode({bool releaseDevice = true}) async {
     if (!mounted) return;
     
     try {
       // Always try to stop, even if state says it's not active
       final trainingController =
           ref.read(trainingModeControllerProvider.notifier);
-      await trainingController.stopTrainingMode(force: true);
+      await trainingController.stopTrainingMode(
+          force: true, releaseDevice: releaseDevice);
       _trainingStarted = false;
     } catch (e) {
       // The user is leaving; nothing to act on, but keep the trace.
@@ -312,9 +410,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
         // If user selected No or dismissed dialog, do nothing (stay in session)
       }
     } else {
-      // Stop training mode completely for other training types
-      if (_trainingStarted) {
-        // Manual stop - no lifecycle reset needed in simplified approach
+      // Stop training mode completely for other training types. A playground
+      // stopped for a lost device still holds the device: release it too.
+      if (_trainingStarted || _restartOnReconnect) {
+        _restartOnReconnect = false;
         await _stopTrainingMode();
       }
       if (mounted) {
@@ -328,48 +427,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     final chartBottomPadding =
         MobileAlignmentUtils.chartBottomPaddingForBaseline(context);
 
-    // Listen for device connection changes to handle paused max pull training resume
-    ref.listen<DeviceConnectionState>(deviceControllerProvider, (previous, current) {
-      // Check if we're in max pull paused state and a device just connected
-      if (widget.trainingType == 'max_pull') {
-        final trainingState = ref.read(trainingModeControllerProvider);
-
-        if (trainingState.isBackgroundPaused &&
-            current.connectedDevices.isNotEmpty &&
-            (previous?.connectedDevices.isEmpty ?? true)) {
-
-          // Device just connected while in paused state - attempt to resume
-          debugPrint('📱 [TrainingSessionPage] Device connected during max_pull pause - attempting resume');
-
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            if (mounted) {
-              final connectedDevice = current.connectedDevices.first;
-              try {
-                final trainingController = ref.read(trainingModeControllerProvider.notifier);
-                await trainingController.resumeMaxPullTraining(connectedDevice.id);
-                debugPrint('▶️ [TrainingSessionPage] Auto-resumed max_pull training after device connection');
-              } catch (e) {
-                debugPrint('❌ [TrainingSessionPage] Failed to auto-resume max_pull training: $e');
-              }
-            }
-          });
-        }
-      }
-    });
-
-    // Listen for device sleep scenario and navigate to add_page for both training types
-    ref.listen<TrainingModeState>(trainingModeControllerProvider, (previous, current) {
-      // Check if device went to sleep while app was in background (timer-based only)
-      if (current.errorMessage != null && 
-          current.errorMessage!.contains('Device went to sleep while app was in background')) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-            ref.read(navigationControllerProvider.notifier).changeTab(AppTab.train);
-          }
-        });
-      }
-    });
+    // Device dropped or came back during the session
+    ref.listen<DeviceConnectionState>(
+        deviceControllerProvider, _handleDeviceStateChange);
 
     return PopScope(
       canPop: false,
@@ -470,6 +530,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                         ),
                       ),
                     ),
+                  TrainingLinkBanner(lostDetail: switch (widget.trainingType) {
+                    'max_pull' => TrainingSessionStrings.maxPullPausedUntilBack,
+                    'playground' => TrainingSessionStrings.playgroundRestartsWhenBack,
+                    _ => null,
+                  }),
                   // Unified bottom bar with back and skip buttons
                   UnifiedBottomBar.backOnly(
                       onPressed: _isForceHigh() ? null : _handleBackNavigation,

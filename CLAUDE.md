@@ -332,6 +332,15 @@ TrainingDisplayWidget() + CentralizedRealTimeForceChart()
 
 **Future Training Modes**: Just create `TrainingDisplayConfigEntity.newMode()` - all display logic inherited automatically.
 
+## Device Link During Training
+
+A running session never trusts a silent device or blocks the screen when it drops:
+- **Watching**: `TrainingStreamMonitor` (owned by `TrainingModeController`) checks the stream. No reading for 0.5 s is "no data": holds stop counting and the readout dims. 3 s is a dead stream: the device is disconnected.
+- **Reconnecting**: `TrainingLinkController` keeps the session's device connected. A drop is reconnected once automatically (no browser device list); if that fails the status is `lost` and the user gets a one-tap Reconnect. Pages resume their session when the device is back. Pages only react to the device list, so Reconnect first drops a silent device that is still listed as connected; otherwise nothing would pause or resume.
+- **Showing it**: every live training page puts `TrainingLinkBanner` in its `Stack` (above the bottom bar). It also tells the user once when the screen can't be kept on. A lost device never opens a pairing dialog by itself; the banner's Find device button opens one only when tapped.
+- **Before the workout**: the pre-training tare dialog streams but has no banner, so a drop there closes it and stops the stream; the user starts again.
+- **Resuming**: a resume waits for a pause still under way. It throws `TrainingPauseExpired` (end the session, show `showSessionTimedOutDialog`); any other failure (`TrainingStreamRestartFailed`, nothing paused) has disconnected the device, so wait for it to come back.
+
 ## Stored Times
 
 Times are text in the local database, in two conventions that builds already in use keep writing. Read them through `StoredTime` (`lib/core/utils/stored_time.dart`), never bare `DateTime.parse`.
