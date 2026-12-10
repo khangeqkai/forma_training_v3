@@ -8,7 +8,6 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../domain/entities/home_widget_entity.dart';
-import '../controllers/best_max_pull_controller.dart';
 import '../controllers/home_widget_controller.dart';
 import '../providers/home_widget_providers.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
@@ -37,10 +36,10 @@ class _HomePageState extends ConsumerState<HomePage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    // Initial battery refresh and load best max pull data
+    // Initial battery refresh. The best max pull card loads itself when its
+    // controller is built; a second load from here raced its device setup.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshBatteryIfConnected();
-      _loadBestMaxPullData();
     });
   }
 
@@ -63,14 +62,6 @@ class _HomePageState extends ConsumerState<HomePage>
     if (deviceState.connectedDevices.isNotEmpty) {
       ref.read(deviceControllerProvider.notifier).refreshBatteryLevels();
     }
-  }
-
-  void _loadBestMaxPullData() {
-    debugPrint('[HomePage] Loading best max pull data');
-    // Load all-time best stats (no date filter)
-    ref
-        .read(bestMaxPullControllerProvider.notifier)
-        .loadBestStats(upToDate: null);
   }
 
   @override

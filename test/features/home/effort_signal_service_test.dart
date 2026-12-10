@@ -159,4 +159,33 @@ void main() {
     ], now: day);
     expect(signal, isNull);
   });
+
+  test('runs of the same workout on different devices do not combine', () {
+    final signal = service.evaluate([
+      performance(
+          id: 'c',
+          completedAt: daysAgo(0),
+          rating: 'easy',
+          onTargetPct: 99,
+          deviceId: 'd2'),
+      performance(
+          id: 'b', completedAt: daysAgo(7), rating: 'easy', onTargetPct: 99),
+      performance(
+          id: 'a', completedAt: daysAgo(14), rating: 'easy', onTargetPct: 99),
+    ], now: day);
+    expect(signal, isNull);
+  });
+
+  test('runs without a saved device never match', () {
+    final signal = service.evaluate([
+      for (final (i, id) in ['c', 'b', 'a'].indexed)
+        performance(
+            id: id,
+            completedAt: daysAgo(i * 7),
+            rating: 'easy',
+            onTargetPct: 99,
+            deviceId: null),
+    ], now: day);
+    expect(signal, isNull);
+  });
 }

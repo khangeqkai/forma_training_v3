@@ -4,8 +4,9 @@ import '../entities/effort_signal_entity.dart';
 /// Looks for a workout whose last few runs all felt the same and went the
 /// same way, so the user can decide whether to change its load.
 ///
-/// Runs are matched by training profile id only; sessions saved before the
-/// id was stored cannot be matched and are left out.
+/// Runs are matched by training profile id and saved device: the same
+/// workout on another device feels different. Sessions saved without either
+/// cannot be matched and are left out.
 class EffortSignalService {
   const EffortSignalService();
 
@@ -33,15 +34,17 @@ class EffortSignalService {
     List<SessionPerformanceEntity> sessions, {
     required DateTime now,
   }) {
-    final byProfile = <String, List<SessionPerformanceEntity>>{};
+    final byWorkout =
+        <(String, String), List<SessionPerformanceEntity>>{};
     for (final session in sessions) {
       final id = session.profileId;
-      if (id == null) continue;
-      byProfile.putIfAbsent(id, () => []).add(session);
+      final deviceId = session.deviceId;
+      if (id == null || deviceId == null) continue;
+      byWorkout.putIfAbsent((id, deviceId), () => []).add(session);
     }
 
     EffortSignalEntity? best;
-    for (final entry in byProfile.entries) {
+    for (final entry in byWorkout.entries) {
       final runs = entry.value
         ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
       if (runs.length < runsNeeded) continue;
@@ -55,7 +58,7 @@ class EffortSignalService {
           latest.first.completedAt.isAfter(best.runs.first.completedAt)) {
         best = EffortSignalEntity(
           kind: kind,
-          profileId: entry.key,
+          profileId: entry.key.$1,
           profileName: latest.first.profileName,
           runs: latest,
         );

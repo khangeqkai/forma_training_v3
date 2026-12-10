@@ -24,6 +24,7 @@ abstract final class HomeStrings {
   static const String noData = 'No data';
   static String bestMaxPullFailed(String reason) =>
       "Couldn't load your best max pull: $reason";
+  static const String handNotTested = 'not tested';
   static const String left = 'Left';
   static const String right = 'Right';
   static const String sessionRatingSettings = 'Session Rating Settings';

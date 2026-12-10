@@ -36,6 +36,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileControllerProvider);
     final isMetric = profileState.isMetricUnits;
+    // Watched so the device picker appears once the devices are loaded
+    ref.watch(bestMaxPullControllerProvider);
     final controller = ref.read(bestMaxPullControllerProvider.notifier);
     final availableDevices = controller.availableDevices;
     final selectedDeviceId = controller.selectedDeviceId;

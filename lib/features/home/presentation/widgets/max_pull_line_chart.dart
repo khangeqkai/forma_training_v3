@@ -106,21 +106,36 @@ class MaxPullLineChart extends StatelessWidget {
     final hasNotes =
         plotted.any((points) => points.any((p) => p.notes.isNotEmpty));
     final lineBarsData = <LineChartBarData>[];
+    // The points each bar draws, by bar index: a hand's line only has the
+    // days that hand was tested (0 kg means "not tested"), so a bar's spot
+    // index is an index into its own list, not into the group's points.
+    final barPoints = <List<MaxPullChartPointEntity>>[];
     for (var g = 0; g < groups.length; g++) {
       final group = groups[g];
       final points = plotted[g];
-      List<FlSpot> spots(double Function(MaxPullChartPointEntity) kg) => [
-            for (final point in points)
-              FlSpot(_calendarDays(startDate, point.date).toDouble(),
-                  _value(point, kg(point))),
-          ];
-      lineBarsData
-        ..add(_line(
-            context, spots((p) => p.maxPullLeft), points, group.deviceColor,
-            dashed: false))
-        ..add(_line(context, spots((p) => p.maxPullRight), points,
-            group.deviceColor.withValues(alpha: AppOpacity.x70),
-            dashed: true));
+      void addHand(double Function(MaxPullChartPointEntity) kg, Color color,
+          {required bool dashed}) {
+        final tested = [
+          for (final point in points)
+            if (kg(point) > 0) point,
+        ];
+        barPoints.add(tested);
+        lineBarsData.add(_line(
+            context,
+            [
+              for (final point in tested)
+                FlSpot(_calendarDays(startDate, point.date).toDouble(),
+                    _value(point, kg(point))),
+            ],
+            tested,
+            color,
+            dashed: dashed));
+      }
+
+      addHand((p) => p.maxPullLeft, group.deviceColor, dashed: false);
+      addHand((p) => p.maxPullRight,
+          group.deviceColor.withValues(alpha: AppOpacity.x70),
+          dashed: true);
     }
 
     return Column(
@@ -215,7 +230,7 @@ class MaxPullLineChart extends StatelessWidget {
                   final spots = response?.lineBarSpots;
                   if (spots == null || spots.isEmpty) return;
                   final spot = spots.first;
-                  final points = plotted[spot.barIndex ~/ 2];
+                  final points = barPoints[spot.barIndex];
                   if (spot.spotIndex >= points.length) return;
                   final notes = points[spot.spotIndex].notes;
                   if (notes.isEmpty) return;
@@ -226,7 +241,7 @@ class MaxPullLineChart extends StatelessWidget {
                 },
                 touchTooltipData: LineTouchTooltipData(
                   getTooltipItems: (touchedSpots) =>
-                      _tooltip(context, touchedSpots, groups, plotted),
+                      _tooltip(context, touchedSpots, groups, barPoints),
                   getTooltipColor: (group) => Theme.of(context)
                       .colorScheme
                       .surface
@@ -283,18 +298,19 @@ class MaxPullLineChart extends StatelessWidget {
     BuildContext context,
     List<LineBarSpot> touchedSpots,
     List<MaxPullDeviceGroupEntity> groups,
-    List<List<MaxPullChartPointEntity>> plotted,
+    List<List<MaxPullChartPointEntity>> barPoints,
   ) {
     if (touchedSpots.isEmpty) return [];
     final firstSpot = touchedSpots.first;
     final groupIndex = firstSpot.barIndex ~/ 2;
     if (groupIndex >= groups.length) return [];
-    final points = plotted[groupIndex];
+    final points = barPoints[firstSpot.barIndex];
     if (firstSpot.spotIndex >= points.length) return [];
     final point = points[firstSpot.spotIndex];
-    final left = _value(point, point.maxPullLeft).toStringAsFixed(1);
-    final right = _value(point, point.maxPullRight).toStringAsFixed(1);
     final unit = _bodyWeight ? '%' : ' $_unit';
+    String hand(double kg) => kg > 0
+        ? '${_value(point, kg).toStringAsFixed(1)}$unit'
+        : HomeStrings.handNotTested;
     final noteLine = point.notes.isEmpty ? '' : '\n${point.notes.first.text}';
 
     return touchedSpots.map((spot) {
@@ -302,7 +318,8 @@ class MaxPullLineChart extends StatelessWidget {
       return LineTooltipItem(
         '${groups[groupIndex].deviceName}\n'
         '${DateFormat('MMM dd').format(point.date)}\n'
-        'Left: $left$unit\nRight: $right$unit$noteLine',
+        'Left: ${hand(point.maxPullLeft)}\n'
+        'Right: ${hand(point.maxPullRight)}$noteLine',
         Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ) ??

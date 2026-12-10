@@ -64,11 +64,16 @@ class SessionRatingChartController extends _$SessionRatingChartController {
     }
   }
 
+  /// Counts loads; only the latest one may set the state, so a slow answer
+  /// for an earlier date range can't replace the one now shown.
+  int _loadToken = 0;
+
   Future<void> loadChartData() async {
     final currentUser = ref.read(currentUserProvider);
     if (currentUser == null) {
       return;
     }
+    final token = ++_loadToken;
 
     state = state.copyWith(isLoading: true, error: null, hasError: false);
 
@@ -78,6 +83,7 @@ class SessionRatingChartController extends _$SessionRatingChartController {
         dateRange: state.selectedDateRange,
       );
 
+      if (token != _loadToken) return;
       state = state.copyWith(
         isLoading: false,
         hasError: false,
@@ -85,6 +91,7 @@ class SessionRatingChartController extends _$SessionRatingChartController {
         chartData: chartData,
       );
     } catch (e) {
+      if (token != _loadToken) return;
       state = state.copyWith(
         isLoading: false,
         hasError: true,
