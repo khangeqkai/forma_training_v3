@@ -8,6 +8,7 @@ import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/expected_strength_result_entity.dart';
 import '../providers/temporal_data_providers.dart';
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../domain/entities/climbing_grades.dart';
 
 /// Frosted card with the left/right max pull bars and, when the session has
@@ -37,6 +38,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
   }
 
   Widget _buildBarChartWithData(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     return SizedBox(
       height: _chartHeight,
       child: GlassCard(
@@ -65,7 +67,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                       extraLinesData: expectedStrengthResult != null
                           ? ExtraLinesData(
                               horizontalLines: _buildExpectedStrengthLines(
-                                  context, expectedStrengthResult),
+                                  context, force, expectedStrengthResult),
                             )
                           : null,
                       borderData: FlBorderData(
@@ -123,8 +125,8 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                           tooltipRoundedRadius: 0,
                           tooltipPadding: EdgeInsets.zero,
                           getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                            return _buildTooltipWithComparison(context, rod.toY,
-                                expectedStrengthResult?.strengthKg);
+                            return _buildTooltipWithComparison(context, force,
+                                rod.toY, expectedStrengthResult?.strengthKg);
                           },
                         ),
                       ),
@@ -269,8 +271,8 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     return groups;
   }
 
-  BarTooltipItem? _buildTooltipWithComparison(
-      BuildContext context, double actualValue, double? expectedStrength) {
+  BarTooltipItem? _buildTooltipWithComparison(BuildContext context,
+      InsightForceFormat force, double actualValue, double? expectedStrength) {
     // Hide values less than 5kg
     if (actualValue < 5.0) {
       return null;
@@ -279,7 +281,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     // If no expected strength, show just the kg value
     if (expectedStrength == null) {
       return BarTooltipItem(
-        '${actualValue.toStringAsFixed(1)}kg',
+        force.withUnit(actualValue, gap: ''),
         Theme.of(context).textTheme.bodyMedium!.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
@@ -301,7 +303,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
         : Theme.of(context).colorScheme.error;
 
     return BarTooltipItem(
-      '${actualValue.toStringAsFixed(1)} ${percentageDifference.abs()}% $iconText',
+      '${force.value(actualValue)} ${percentageDifference.abs()}% $iconText',
       Theme.of(context).textTheme.bodyMedium!.copyWith(
             color: color,
             fontWeight: FontWeight.w700,
@@ -309,8 +311,8 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     );
   }
 
-  List<HorizontalLine> _buildExpectedStrengthLines(
-      BuildContext context, ExpectedStrengthResultEntity result) {
+  List<HorizontalLine> _buildExpectedStrengthLines(BuildContext context,
+      InsightForceFormat force, ExpectedStrengthResultEntity result) {
     final lines = <HorizontalLine>[];
 
     if (result.shouldDisplayAsSingleLine) {
@@ -333,7 +335,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
             labelResolver: (line) =>
-                '${result.strengthKg.toStringAsFixed(1)}kg',
+                force.withUnit(result.strengthKg, gap: ''),
           ),
         ),
         // Grade label on left
@@ -372,7 +374,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
             labelResolver: (line) =>
-                '${result.strengthKg.toStringAsFixed(1)}kg',
+                force.withUnit(result.strengthKg, gap: ''),
           ),
         ),
         // Primary grade label
@@ -410,7 +412,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   fontWeight: FontWeight.w500,
                 ),
             labelResolver: (line) =>
-                '${result.secondaryStrengthKg!.toStringAsFixed(1)}kg',
+                force.withUnit(result.secondaryStrengthKg!, gap: ''),
           ),
         ),
         // Secondary grade label

@@ -67,13 +67,15 @@ class PullEntity with _$PullEntity {
   String get formattedDuration {
     if (durationSeconds < 1) {
       return '${(durationSeconds * 1000).toInt()}ms';
-    } else if (durationSeconds < 60) {
-      return '${durationSeconds.toStringAsFixed(1)}s';
-    } else {
-      final minutes = (durationSeconds / 60).floor();
-      final remainingSeconds = durationSeconds % 60;
-      return '${minutes}m ${remainingSeconds.toStringAsFixed(1)}s';
     }
+    // Tenths first, then split, so 59.96 s is "1m 0.0s", not "60.0s".
+    final tenths = (durationSeconds * 10).round();
+    if (tenths < 600) {
+      return '${(tenths / 10).toStringAsFixed(1)}s';
+    }
+    final minutes = tenths ~/ 600;
+    final remainingSeconds = (tenths % 600) / 10;
+    return '${minutes}m ${remainingSeconds.toStringAsFixed(1)}s';
   }
 
   /// Get hand label for display

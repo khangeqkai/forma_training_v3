@@ -68,7 +68,7 @@ child: Row(
 
                     // Reps and duration
                     Text(
-                      '${session.completedRepsCount}/${session.totalRepsCount} reps • ${(session.actualDurationSeconds ~/ 60)}:${(session.actualDurationSeconds % 60).toInt().toString().padLeft(2, '0')}',
+                      '${session.completedRepsCount}/${session.totalRepsCount} reps • ${session.formattedDuration}',
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall

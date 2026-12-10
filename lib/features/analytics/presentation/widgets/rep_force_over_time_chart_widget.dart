@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,6 +123,7 @@ class _RepForceOverTimeChartWidgetState
   }
 
   Widget _buildChart(BuildContext context) {
+    final force = InsightForceFormat.watch(ref);
     // Get target force for this rep
     final target = watchRepTarget(ref, widget.session, _findRepInProfile());
     final targetForce = target is RepTargetKg ? target.kg : null;
@@ -174,7 +176,7 @@ class _RepForceOverTimeChartWidgetState
                 reservedSize: 40,
                 getTitlesWidget: (value, meta) {
                   return Text(
-                    '${value.toInt()}kg',
+                    force.axisLabel(value),
                     style: Theme.of(context).textTheme.labelSmall!.copyWith(
                       color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                     ),
@@ -272,7 +274,7 @@ class _RepForceOverTimeChartWidgetState
               getTooltipItems: (touchedSpots) {
                 return touchedSpots.map((spot) {
                   return LineTooltipItem(
-                    '${spot.y.toStringAsFixed(1)}kg\n${spot.x.toStringAsFixed(1)}s',
+                    '${force.withUnit(spot.y, gap: '')}\n${spot.x.toStringAsFixed(1)}s',
                     Theme.of(context).textTheme.bodySmall!.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,

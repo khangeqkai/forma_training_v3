@@ -9,6 +9,35 @@ import 'expected_strength_chart_card.dart';
 import 'hand_difference_bar_widget.dart';
 import 'session_notes_widget.dart';
 
+/// Says the session had a force recording but it can't be read, so its
+/// absence is not mistaken for "no curve recorded".
+class _DamagedRecordingNotice extends StatelessWidget {
+  const _DamagedRecordingNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.error_outline,
+            size: AppIconSizes.md, color: colorScheme.error),
+        SizedBox(
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        Expanded(
+          child: Text(
+            AnalyticsStrings.forceRecordingDamaged,
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(color: colorScheme.error),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class StatisticsContentWidget extends ConsumerWidget {
   final MaxPullSessionEntity session;
 
@@ -75,6 +104,12 @@ class StatisticsContentWidget extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (session.temporalDataUnreadable) ...[
+            const _DamagedRecordingNotice(),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          ],
           // Bar Chart - same design but with basic session data
           ExpectedStrengthChartCard(
             session: session,

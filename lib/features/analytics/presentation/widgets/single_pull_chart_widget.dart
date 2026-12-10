@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,11 +18,12 @@ class SinglePullChartWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Pull metadata header
-        _buildPullMetadata(context),
+        _buildPullMetadata(context, force),
 
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
@@ -32,13 +34,13 @@ class SinglePullChartWidget extends ConsumerWidget {
 
         // Chart
         Expanded(
-          child: _buildChart(context),
+          child: _buildChart(context, force),
         ),
       ],
     );
   }
 
-  Widget _buildPullMetadata(BuildContext context) {
+  Widget _buildPullMetadata(BuildContext context, InsightForceFormat force) {
     return Container(
       padding: EdgeInsets.all(
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -94,12 +96,12 @@ class SinglePullChartWidget extends ConsumerWidget {
               _buildStatItem(
                 context,
                 'Max',
-                '${pull.maxForce.toStringAsFixed(1)} kg',
+                force.withUnit(pull.maxForce),
               ),
               _buildStatItem(
                 context,
                 'Avg',
-                '${pull.avgForce.toStringAsFixed(1)} kg',
+                force.withUnit(pull.avgForce),
               ),
               _buildStatItem(
                 context,
@@ -188,7 +190,7 @@ class SinglePullChartWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildChart(BuildContext context) {
+  Widget _buildChart(BuildContext context, InsightForceFormat force) {
     if (pull.dataPoints.isEmpty) {
       return const Center(child: Text(AnalyticsStrings.noDataToDisplay));
     }
@@ -244,7 +246,7 @@ class SinglePullChartWidget extends ConsumerWidget {
                 reservedSize: 40,
                 interval: maxForce > 20 ? 10 : 5,
                 getTitlesWidget: (value, meta) => Text(
-                  '${value.toInt()}kg',
+                  force.axisLabel(value),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       ),
                 ),
@@ -314,7 +316,7 @@ class SinglePullChartWidget extends ConsumerWidget {
               getTooltipItems: (touchedSpots) {
                 return touchedSpots.map((spot) {
                   return LineTooltipItem(
-                    '${spot.y.toStringAsFixed(1)} kg\n${_formatTimeLabel(spot.x)}',
+                    '${force.withUnit(spot.y)}\n${_formatTimeLabel(spot.x)}',
                     Theme.of(context).textTheme.bodySmall!.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,

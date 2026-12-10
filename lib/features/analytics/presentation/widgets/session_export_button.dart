@@ -3,14 +3,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/errors/failures.dart';
 import '../../../../core/platform/file_export.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../train/domain/services/target_load_resolver.dart';
+import '../../domain/usecases/build_session_export_usecase.dart';
 import '../../domain/entities/session_export_file.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/services/export_cancellation.dart';
 import '../providers/session_export_providers.dart';
+import '../providers/session_target_providers.dart';
 
 /// Exports a saved session, with all its raw force readings, as a CSV file:
 /// share sheet on Android/iOS and phone browsers, download on desktops.
@@ -119,11 +123,32 @@ class _SessionExportButtonState extends ConsumerState<SessionExportButton> {
     final maxPull = widget._maxPullSession;
     final build = maxPull != null
         ? usecase.maxPull(maxPull, cancellation: cancellation)
-        : usecase.training(widget._trainingSession!, widget._trainingReps,
-            cancellation: cancellation);
+        : _buildTraining(usecase, cancellation);
     _file = build;
     _fileCancellation = cancellation;
     return build;
+  }
+
+  /// Works out the maxes the plan's percent targets are of (the screens use
+  /// the same provider), so the file carries the target in kg.
+  Future<SessionExportFile> _buildTraining(
+    BuildSessionExportUseCase usecase,
+    ExportCancellation cancellation,
+  ) async {
+    final session = widget._trainingSession!;
+    final reps = widget._trainingReps;
+    HandMaxes? maxes;
+    String? unavailable;
+    try {
+      maxes = await ref.read(sessionTargetMaxesProvider(session).future);
+    } catch (error) {
+      unavailable = error is Failure ? error.message : '$error';
+    }
+    cancellation.check();
+    return usecase.training(session, reps,
+        maxes: maxes,
+        maxesUnavailableReason: unavailable,
+        cancellation: cancellation);
   }
 
   Rect? _shareOrigin() {

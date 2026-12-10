@@ -1,10 +1,12 @@
 import '../analytics_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/session_overview_entity.dart';
+import 'insight_force_format.dart';
 
 /// Session Overview Widget showing left vs right hand comparison
-class SessionOverviewWidget extends StatelessWidget {
+class SessionOverviewWidget extends ConsumerWidget {
   final SessionOverviewEntity overview;
   final Function(int pullIndex) onPullTap;
 
@@ -15,7 +17,8 @@ class SessionOverviewWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     return SingleChildScrollView(
       padding: EdgeInsets.all(
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -53,6 +56,7 @@ class SessionOverviewWidget extends StatelessWidget {
               Expanded(
                 child: _buildHandCard(
                   context,
+                  force,
                   'LEFT HAND',
                   overview.leftHand,
                   AppColors.metricNearPeak,
@@ -65,6 +69,7 @@ class SessionOverviewWidget extends StatelessWidget {
               Expanded(
                 child: _buildHandCard(
                   context,
+                  force,
                   'RIGHT HAND',
                   overview.rightHand,
                   Theme.of(context).colorScheme.error,
@@ -76,7 +81,7 @@ class SessionOverviewWidget extends StatelessWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
           // Session Averages
-          _buildSessionAverages(context),
+          _buildSessionAverages(context, force),
         ],
       ),
     );
@@ -84,6 +89,7 @@ class SessionOverviewWidget extends StatelessWidget {
 
   Widget _buildHandCard(
     BuildContext context,
+    InsightForceFormat force,
     String title,
     HandMetrics metrics,
     Color accentColor,
@@ -174,7 +180,7 @@ class SessionOverviewWidget extends StatelessWidget {
             context,
             '⚡ Peak Force',
             metrics.peakForce != null
-                ? '${metrics.peakForce!.value.toStringAsFixed(1)} kg'
+                ? force.withUnit(metrics.peakForce!.value)
                 : '-/-',
             metrics.peakForce != null
                 ? 'Pull #${metrics.peakForce!.pullIndex + 1}'
@@ -190,7 +196,7 @@ class SessionOverviewWidget extends StatelessWidget {
             context,
             '📈 Best RFD',
             metrics.rfd != null
-                ? '${metrics.rfd!.value.toStringAsFixed(1)} kg/s'
+                ? force.rateWithUnit(metrics.rfd!.value, decimals: 1)
                 : '-/-',
             metrics.rfd != null
                 ? 'Pull #${metrics.rfd!.pullIndex + 1}'
@@ -206,7 +212,7 @@ class SessionOverviewWidget extends StatelessWidget {
             context,
             '💪 Sustainable',
             metrics.sustainableForce != null
-                ? '${metrics.sustainableForce!.value.toStringAsFixed(1)} kg'
+                ? force.withUnit(metrics.sustainableForce!.value)
                 : '-/-',
             metrics.sustainableForce != null
                 ? 'Pull #${metrics.sustainableForce!.pullIndex + 1}'
@@ -222,7 +228,7 @@ class SessionOverviewWidget extends StatelessWidget {
             context,
             '🎯 Contact @100ms',
             metrics.contactStrength100ms != null
-                ? '${metrics.contactStrength100ms!.value.toStringAsFixed(1)} kg/s'
+                ? force.rateWithUnit(metrics.contactStrength100ms!.value, decimals: 1)
                 : '-/-',
             metrics.contactStrength100ms != null
                 ? 'Pull #${metrics.contactStrength100ms!.pullIndex + 1}'
@@ -282,7 +288,7 @@ class SessionOverviewWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildSessionAverages(BuildContext context) {
+  Widget _buildSessionAverages(BuildContext context, InsightForceFormat force) {
     return Container(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       decoration: BoxDecoration(
@@ -320,7 +326,7 @@ class SessionOverviewWidget extends StatelessWidget {
                           ),
                     ),
                     Text(
-                      '${overview.leftHand.averageForce.toStringAsFixed(1)} kg',
+                      force.withUnit(overview.leftHand.averageForce),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: AppColors.metricNearPeak,
                             fontWeight: FontWeight.w700,
@@ -341,7 +347,7 @@ class SessionOverviewWidget extends StatelessWidget {
                           ),
                     ),
                     Text(
-                      '${overview.rightHand.averageForce.toStringAsFixed(1)} kg',
+                      force.withUnit(overview.rightHand.averageForce),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: Theme.of(context).colorScheme.error,
                             fontWeight: FontWeight.w700,

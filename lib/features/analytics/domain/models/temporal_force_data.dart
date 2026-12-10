@@ -85,14 +85,14 @@ extension TemporalDataSummaryX on TemporalDataSummary {
   
   /// Get formatted duration string
   String get formattedDuration {
-    final seconds = durationSeconds;
-    if (seconds < 60) {
-      return '${seconds.toStringAsFixed(1)}s';
-    } else {
-      final minutes = (seconds / 60).floor();
-      final remainingSeconds = seconds % 60;
-      return '${minutes}m ${remainingSeconds.toStringAsFixed(1)}s';
+    // Tenths first, then split, so 59.96 s is "1m 0.0s", not "60.0s".
+    final tenths = (durationSeconds * 10).round();
+    if (tenths < 600) {
+      return '${(tenths / 10).toStringAsFixed(1)}s';
     }
+    final minutes = tenths ~/ 600;
+    final remainingSeconds = (tenths % 600) / 10;
+    return '${minutes}m ${remainingSeconds.toStringAsFixed(1)}s';
   }
   
   // NEW: Rest period analysis methods

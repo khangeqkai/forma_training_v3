@@ -1,3 +1,4 @@
+import 'package:forma_training/features/train/domain/services/target_load_resolver.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -52,6 +53,7 @@ void main() {
         breakdownRep(1, 'work', 0, blob: await _recording(5)),
         breakdownRep(2, 'rest', 7),
       ],
+      maxes: const HandMaxes(left: 50, right: 48),
     );
 
     expect(file.fileName, 'forma_training_max-hangs-7-3_2026-12-08_10-00.csv');

@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     final sustainResult = pull.sustainDurationResult;
 
     return Container(
@@ -74,7 +76,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
             // Chart showing >90% region
             SizedBox(
               height: _chartHeight,
-              child: _buildTimeNearPeakChart(context, sustainResult),
+              child: _buildTimeNearPeakChart(context, force, sustainResult),
             ),
 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -95,8 +97,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                   child: _buildMetricCard(
                     context,
                     '90% Threshold',
-                    '${sustainResult.thresholdForce.toStringAsFixed(1)} kg',
-                    '${(sustainResult.thresholdPercent * 100).toInt()}% of ${sustainResult.peakForce.toStringAsFixed(1)} kg',
+                    force.withUnit(sustainResult.thresholdForce),
+                    '${(sustainResult.thresholdPercent * 100).toInt()}% of ${force.withUnit(sustainResult.peakForce)}',
                   ),
                 ),
               ],
@@ -132,7 +134,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildTimeNearPeakChart(BuildContext context, sustainResult) {
+  Widget _buildTimeNearPeakChart(
+      BuildContext context, InsightForceFormat force, sustainResult) {
     // Get all data points
     final allSpots = pull.dataPoints.map((p) {
       final relativeTime = p.timestampMs - pull.dataPoints.first.timestampMs;
@@ -165,7 +168,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               reservedSize: 40,
               getTitlesWidget: (value, meta) {
                 return Text(
-                  '${value.toInt()}kg',
+                  force.axisLabel(value),
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),

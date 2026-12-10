@@ -49,8 +49,11 @@ class TrainingSessionAnalyticsEntity with _$TrainingSessionAnalyticsEntity {
 
   /// Get formatted duration (e.g., "45:30")
   String get formattedDuration {
-    final minutes = actualDurationSeconds ~/ 60;
-    final seconds = (actualDurationSeconds % 60).round();
+    // Round the whole duration first: rounding only the seconds part turns
+    // 119.6 s into "01:60".
+    final total = actualDurationSeconds.round();
+    final minutes = total ~/ 60;
+    final seconds = total % 60;
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 

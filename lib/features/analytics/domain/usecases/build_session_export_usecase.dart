@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 
 import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../train/domain/services/target_load_resolver.dart';
 import '../entities/session_export_file.dart';
 import '../entities/training_breakdown_analytics_entity.dart';
 import '../entities/training_session_analytics_entity.dart';
@@ -46,9 +47,13 @@ class BuildSessionExportUseCase {
     );
   }
 
+  /// [maxes] and [maxesUnavailableReason] are as in
+  /// [SessionCsvBuilder.training].
   Future<SessionExportFile> training(
     TrainingSessionAnalyticsEntity session,
     List<TrainingBreakdownAnalyticsEntity> reps, {
+    HandMaxes? maxes,
+    String? maxesUnavailableReason,
     ExportCancellation? cancellation,
   }) async {
     final samplesByRep = <(int, int), List<ForceSample>>{};
@@ -70,6 +75,8 @@ class BuildSessionExportUseCase {
     return _file(
       'forma_training_$namePart${_stamp(session.startedAt)}.csv',
       await _csvBuilder.training(session, reps, samplesByRep,
+          maxes: maxes,
+          maxesUnavailableReason: maxesUnavailableReason,
           cancellation: cancellation),
     );
   }

@@ -13,6 +13,7 @@ import 'package:forma_training/features/analytics/domain/usecases/build_session_
 import 'package:forma_training/features/analytics/presentation/providers/session_export_providers.dart';
 import 'package:forma_training/features/analytics/presentation/widgets/session_export_button.dart';
 import 'package:forma_training/features/train/domain/entities/max_pull_session_entity.dart';
+import 'package:forma_training/features/train/domain/services/target_load_resolver.dart';
 
 import 'session_export_fixtures.dart';
 
@@ -38,6 +39,8 @@ class _FakeUsecase implements BuildSessionExportUseCase {
   Future<SessionExportFile> training(
     TrainingSessionAnalyticsEntity session,
     List<TrainingBreakdownAnalyticsEntity> reps, {
+    HandMaxes? maxes,
+    String? maxesUnavailableReason,
     ExportCancellation? cancellation,
   }) =>
       throw UnimplementedError();

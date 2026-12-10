@@ -29,7 +29,8 @@ class RepPerformance {
 
   bool get isSuccess => outcome == 'success';
   bool get isFailed => outcome.contains('failed');
-  bool get isSkipped => outcome == 'skipped';
+  /// Abandoned (ended mid-rep) counts as skipped, as in the saved summary.
+  bool get isSkipped => outcome == 'skipped' || outcome == 'abandoned';
 }
 
 /// How one hand did in a session.

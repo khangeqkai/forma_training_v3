@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
@@ -28,6 +29,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
     // Get target force for this rep from session profile
     final target = watchRepTarget(ref, session, _findRepInProfile());
     final targetForce = target is RepTargetKg ? target.kg : null;
+    final force = InsightForceFormat.watch(ref);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -68,7 +70,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
                     // Rep Metrics Card (moved above chart)
-                    _buildRepMetricsCard(context, targetForce,
+                    _buildRepMetricsCard(context, force, targetForce,
                         _targetNote(target)),
 
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
@@ -92,6 +94,10 @@ class IndividualRepDetailModal extends ConsumerWidget {
     );
   }
 
+  /// A force in the user's unit, or a dash when none was recorded.
+  String _forceText(InsightForceFormat force, double? kg) =>
+      kg == null ? '-' : force.withUnit(kg, gap: '');
+
   Widget _buildForceChart(BuildContext context) {
     return GlassCard(
 borderRadius: AppBorderRadius.lg,
@@ -110,7 +116,8 @@ child: RepForceOverTimeChartWidget(
         _ => null,
       };
 
-  Widget _buildRepMetricsCard(BuildContext context, double? targetForce,
+  Widget _buildRepMetricsCard(
+      BuildContext context, InsightForceFormat force, double? targetForce,
       String? targetNote) {
     return _buildGlassmorphicCard(
       context,
@@ -149,7 +156,7 @@ child: RepForceOverTimeChartWidget(
           _buildMetricRow(
             context,
             'Max Force',
-            breakdown.formattedMaxForce,
+            _forceText(force, breakdown.actualMaxForce),
             null,
             true,
           ),
@@ -158,8 +165,8 @@ child: RepForceOverTimeChartWidget(
           _buildMetricRow(
             context,
             'Avg Force',
-            breakdown.formattedAvgForce,
-            targetForce != null ? '(target: ${targetForce.toStringAsFixed(1)}kg)' : targetNote,
+            _forceText(force, breakdown.actualAvgForce),
+            targetForce != null ? '(target: ${force.withUnit(targetForce, gap: '')})' : targetNote,
             breakdown.actualAvgForce != null &&
                 targetForce != null &&
                 breakdown.actualAvgForce! >= targetForce * 0.9,
@@ -170,7 +177,7 @@ child: RepForceOverTimeChartWidget(
             context,
             'Time Above Target',
             '${breakdown.timeAboveTargetSeconds.toStringAsFixed(1)}s',
-            targetForce != null ? '(≥90%: ${(targetForce * 0.9).toStringAsFixed(1)}kg)' : null,
+            targetForce != null ? '(≥90%: ${force.withUnit(targetForce * 0.9, gap: '')})' : null,
             breakdown.isSuccess,
           ),
 

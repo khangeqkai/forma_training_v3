@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ class PullOverviewCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     return Container(
       padding: EdgeInsets.all(
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -78,7 +80,7 @@ class PullOverviewCardWidget extends ConsumerWidget {
                     ),
               ),
               Text(
-                '${pull.maxForce.toStringAsFixed(1)} kg',
+                force.withUnit(pull.maxForce),
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w800,

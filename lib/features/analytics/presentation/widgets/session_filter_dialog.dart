@@ -328,10 +328,11 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     }
 
     // Create device options with "Any" as default
-    final deviceOptions = <String, String?>{
-      'Any': null,
-      ...{for (var device in deviceState.devices) device.displayString: device.id}
-    };
+    // Keyed by device id: two devices can share a display string.
+    final deviceIds = <String?>[
+      null,
+      for (final device in deviceState.devices) device.id,
+    ];
 
     return SizedBox(
       width: double.infinity,
@@ -350,18 +351,18 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
           ),
         ),
         hint: const Text(AnalyticsStrings.selectDevice),
-        items: deviceOptions.entries.map((entry) {
-        if (entry.value == null) {
+        items: deviceIds.map((deviceId) {
+        if (deviceId == null) {
           // "Any" option
-          return DropdownMenuItem<String?>(
-            value: entry.value,
-            child: Text(entry.key),
+          return const DropdownMenuItem<String?>(
+            value: null,
+            child: Text(AnalyticsStrings.anyDevice),
           );
         } else {
           // Find the device for this option
-          final device = deviceState.devices.firstWhere((d) => d.id == entry.value);
+          final device = deviceState.devices.firstWhere((d) => d.id == deviceId);
           return DropdownMenuItem<String?>(
-            value: entry.value,
+            value: deviceId,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

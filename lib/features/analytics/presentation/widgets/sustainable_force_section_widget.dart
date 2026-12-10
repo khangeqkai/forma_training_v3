@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     final controller = ref.watch(analysisWindowControllerProvider.notifier);
     final selectedWindow = ref.watch(analysisWindowControllerProvider);
     final availableWindows = controller.availableWindows;
@@ -198,7 +200,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             // Chart showing best sustainable window
             SizedBox(
               height: _chartHeight,
-              child: _buildSustainableForceChart(context, sustainableResult),
+              child: _buildSustainableForceChart(context, force, sustainableResult),
             ),
 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -210,7 +212,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   child: _buildMetricCard(
                     context,
                     'Average Force',
-                    '${sustainableResult.averageForce.toStringAsFixed(1)} kg',
+                    force.withUnit(sustainableResult.averageForce),
                     'In ${(sustainableResult.windowDurationMs / 1000).toStringAsFixed(1)}s window',
                   ),
                 ),
@@ -220,7 +222,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                     context,
                     'Sustain Ratio',
                     '${(sustainableResult.sustainRatio * 100).toInt()}%',
-                    'Of ${pull.maxForce.toStringAsFixed(1)} kg peak',
+                    'Of ${force.withUnit(pull.maxForce)} peak',
                   ),
                 ),
               ],
@@ -264,7 +266,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
     return '${seconds.toStringAsFixed(1)}s';
   }
 
-  Widget _buildSustainableForceChart(BuildContext context, sustainableResult) {
+  Widget _buildSustainableForceChart(
+      BuildContext context, InsightForceFormat force, sustainableResult) {
     // Get all data points
     final allSpots = pull.dataPoints.map((p) {
       final relativeTime = p.timestampMs - pull.dataPoints.first.timestampMs;
@@ -299,7 +302,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               reservedSize: 40,
               getTitlesWidget: (value, meta) {
                 return Text(
-                  '${value.toInt()}kg',
+                  force.axisLabel(value),
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
@@ -372,7 +375,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   color: AppColors.metricSustained,
                   fontWeight: FontWeight.w700,
                 ),
-                labelResolver: (line) => 'Avg: ${sustainableResult.averageForce.toStringAsFixed(1)}kg',
+                labelResolver: (line) => 'Avg: ${force.withUnit(sustainableResult.averageForce, gap: '')}',
               ),
             ),
           ],

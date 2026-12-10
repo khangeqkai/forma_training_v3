@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,11 +28,12 @@ class TemporalChartWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     final temporalDataAsync = ref.watch(temporalDataProvider(session.id));
     final selectedInterval = ref.watch(chartTimeIntervalControllerProvider);
 
     return temporalDataAsync.when(
-      data: (data) => _buildChart(context, data, selectedInterval),
+      data: (data) => _buildChart(context, force, data, selectedInterval),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
         child: Column(
@@ -57,7 +59,7 @@ class TemporalChartWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildChart(BuildContext context, List<TemporalForceData> data, ChartTimeInterval selectedInterval) {
+  Widget _buildChart(BuildContext context, InsightForceFormat force, List<TemporalForceData> data, ChartTimeInterval selectedInterval) {
     if (data.isEmpty) {
       return const Center(child: Text(AnalyticsStrings.noDataToDisplay));
     }
@@ -150,7 +152,7 @@ class TemporalChartWidget extends ConsumerWidget {
                     reservedSize: 40,
                     interval: 10, // Show every 10kg
                     getTitlesWidget: (value, meta) => Text(
-                      '${value.toInt()}kg',
+                      force.axisLabel(value),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),

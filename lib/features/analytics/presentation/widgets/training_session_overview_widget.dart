@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
@@ -251,18 +252,22 @@ child: Column(
     final profile = widget.session.trainingProfileSnapshot;
     final setIdx = rep.setIndex - 1;
     final repIdx = rep.repIndex - 1;
+    // Called while building, so it follows the unit preference.
+    final force = InsightForceFormat.watch(ref);
+    final avg = rep.actualAvgForce;
+    final avgText = avg == null ? '-' : force.withUnit(avg, gap: '');
 
     if (setIdx >= 0 && setIdx < profile.sets.length) {
       final set = profile.sets[setIdx];
       if (repIdx >= 0 && repIdx < set.repetitions.length) {
         final repSnapshot = set.repetitions[repIdx];
         final targetDuration = repSnapshot.durationSeconds;
-        return '${rep.formattedDuration} / ${targetDuration.toStringAsFixed(1)}s • Avg: ${rep.formattedAvgForce}';
+        return '${rep.formattedDuration} / ${targetDuration.toStringAsFixed(1)}s • Avg: $avgText';
       }
     }
 
     // Fallback if target not found
-    return '${rep.formattedDuration} • Avg: ${rep.formattedAvgForce}';
+    return '${rep.formattedDuration} • Avg: $avgText';
   }
 
   Widget _buildRepRow(BuildContext context, TrainingBreakdownAnalyticsEntity rep) {

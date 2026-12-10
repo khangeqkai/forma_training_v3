@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     final rfdResult = pull.rfdResult;
 
     return Container(
@@ -74,7 +76,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
             // Chart showing rising phase region
             SizedBox(
               height: _chartHeight,
-              child: _buildRisingPhaseChart(context, rfdResult),
+              child: _buildRisingPhaseChart(context, force, rfdResult),
             ),
 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -86,7 +88,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                   child: _buildMetricCard(
                     context,
                     'RFD Slope',
-                    '${rfdResult.rfdSlope.toStringAsFixed(0)} kg/s',
+                    force.rateWithUnit(rfdResult.rfdSlope),
                     'Rate of force development',
                   ),
                 ),
@@ -117,12 +119,12 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                   _buildInfoItem(
                     context,
                     '70% Threshold',
-                    '${(pull.maxForce * 0.7).toStringAsFixed(1)} kg',
+                    force.withUnit(pull.maxForce * 0.7),
                   ),
                   _buildInfoItem(
                     context,
                     'Peak Force (100%)',
-                    '${rfdResult.peakForce.toStringAsFixed(1)} kg',
+                    force.withUnit(rfdResult.peakForce),
                   ),
                 ],
               ),
@@ -158,7 +160,8 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildRisingPhaseChart(BuildContext context, rfdResult) {
+  Widget _buildRisingPhaseChart(
+      BuildContext context, InsightForceFormat force, rfdResult) {
     // Get all data points
     final allSpots = pull.dataPoints.map((p) {
       final relativeTime = p.timestampMs - pull.dataPoints.first.timestampMs;
@@ -191,7 +194,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               reservedSize: 40,
               getTitlesWidget: (value, meta) {
                 return Text(
-                  '${value.toInt()}kg',
+                  force.axisLabel(value),
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),

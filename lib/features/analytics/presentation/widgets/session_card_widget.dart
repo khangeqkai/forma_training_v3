@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ class SessionCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     final sessionDisplayService = SessionDisplayService();
     final sessionTitle = AnalyticsStrings.maxPullOn(sessionDisplayService.formatDate(session.createdAt));
     
@@ -63,9 +65,10 @@ child: Row(
                             
                             // Max pull values (moved up)
                             Text(
-                              AnalyticsStrings.leftRightKg(
-                                session.maxPullLeft.toStringAsFixed(1),
-                                session.maxPullRight.toStringAsFixed(1)),
+                              AnalyticsStrings.leftRightForce(
+                                  force.withUnit(session.maxPullLeft, gap: ''),
+                                  force.withUnit(session.maxPullRight,
+                                      gap: '')),
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall

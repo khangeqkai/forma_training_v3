@@ -15,8 +15,10 @@ class HandDifferenceBarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Calculate which hand is stronger and by what percentage
-    if (maxLeft == 0 && maxRight == 0) {
-      return const SizedBox.shrink(); // No data to show
+    // A hand with no pull wasn't tested: there is nothing to compare, and
+    // the gap would show as a made-up "100%".
+    if (maxLeft == 0 || maxRight == 0) {
+      return const SizedBox.shrink();
     }
 
     final bool leftStronger;
@@ -28,18 +30,14 @@ class HandDifferenceBarWidget extends StatelessWidget {
       leftStronger = true;
       final weaker = maxRight;
       final stronger = maxLeft;
-      percentage = weaker == 0 
-          ? 100.0 
-          : ((stronger - weaker) / weaker * 100).clamp(0.0, 100.0);
+      percentage = (stronger - weaker) / weaker * 100;
       strongerHandColor = AppColors.chartLeftHand;
       strongerHandLabel = 'Left hand stronger';
     } else if (maxRight > maxLeft) {
       leftStronger = false;
       final weaker = maxLeft;
       final stronger = maxRight;
-      percentage = weaker == 0 
-          ? 100.0 
-          : ((stronger - weaker) / weaker * 100).clamp(0.0, 100.0);
+      percentage = (stronger - weaker) / weaker * 100;
       strongerHandColor = AppColors.chartRightHand;
       strongerHandLabel = 'Right hand stronger';
     } else {
@@ -95,7 +93,9 @@ child: Column(
                             child: LayoutBuilder(
                               builder: (context, constraints) {
                                 final halfWidth = constraints.maxWidth / 2;
-                                final barWidth = (percentage / 100) * halfWidth;
+                                // The text shows the real gap; the bar is full at 100%
+                                final barWidth =
+                                    (percentage.clamp(0.0, 100.0) / 100) * halfWidth;
                                 
                                 return Row(
                                   children: [

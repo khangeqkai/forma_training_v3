@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     final contactResult = pull.contactStrengthResult;
 
     return Container(
@@ -75,7 +77,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
             // Chart showing 0-200ms region
             SizedBox(
               height: _chartHeight,
-              child: _buildContactStrengthChart(context, contactResult),
+              child: _buildContactStrengthChart(context, force, contactResult),
             ),
 
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -87,8 +89,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                   child: _buildMetricCard(
                     context,
                     'RFD @ 100ms',
-                    '${contactResult.rfdAt100ms.toStringAsFixed(0)} kg/s',
-                    '${contactResult.forceAt100ms.toStringAsFixed(1)} kg reached',
+                    force.rateWithUnit(contactResult.rfdAt100ms),
+                    '${force.withUnit(contactResult.forceAt100ms)} reached',
                   ),
                 ),
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -96,8 +98,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                   child: _buildMetricCard(
                     context,
                     'RFD @ 200ms',
-                    '${contactResult.rfdAt200ms.toStringAsFixed(0)} kg/s',
-                    '${contactResult.forceAt200ms.toStringAsFixed(1)} kg reached',
+                    force.rateWithUnit(contactResult.rfdAt200ms),
+                    '${force.withUnit(contactResult.forceAt200ms)} reached',
                   ),
                 ),
               ],
@@ -133,7 +135,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildContactStrengthChart(BuildContext context, contactResult) {
+  Widget _buildContactStrengthChart(
+      BuildContext context, InsightForceFormat force, contactResult) {
     // Get data points for the first 250ms for context
     final maxTimestamp = pull.dataPoints.isEmpty ? 0.0 : pull.dataPoints.first.timestampMs + 250;
     final relevantPoints = pull.dataPoints
@@ -171,7 +174,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               reservedSize: 40,
               getTitlesWidget: (value, meta) {
                 return Text(
-                  '${value.toInt()}',
+                  '${force.convert(value).round()}',
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),

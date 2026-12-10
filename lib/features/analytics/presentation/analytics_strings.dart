@@ -38,11 +38,11 @@ abstract final class AnalyticsStrings {
       'Pulls are detected when force exceeds 5kg';
   static const String failedToDetectPulls = 'Failed to detect pulls';
   static const String peakForce = 'Peak Force';
-  static const String kgS100ms = 'kg/s @100ms';
-  static const String kgS200ms = 'kg/s @200ms';
+  static String rateAt100ms(String rateUnit) => '$rateUnit @100ms';
+  static String rateAt200ms(String rateUnit) => '$rateUnit @200ms';
   static const String nA = 'N/A';
   static const String risingPhase = 'Rising Phase';
-  static const String kgS70100 = 'kg/s (70-100%)';
+  static String rateRising70100(String rateUnit) => '$rateUnit (70-100%)';
   static const String timeNearPeak = 'Time Near Peak';
   static const String seconds = 'seconds';
   static const String overview = 'Overview';
@@ -89,6 +89,9 @@ abstract final class AnalyticsStrings {
       'Shows the highest average force you maintained during the selected time window. Higher values indicate better strength endurance.';
   static const String insufficientDataForSustainableForceAnalysis =
       'Insufficient data for sustainable force analysis';
+  static const String forceRecordingDamaged =
+      'The force recording of this session is damaged and can\'t be shown. '
+      'The max pull values below were saved separately.';
   static const String failedToDecodeTemporalData =
       'Failed to decode temporal data';
   static const String timeRange = 'Time Range:';
@@ -113,8 +116,9 @@ abstract final class AnalyticsStrings {
   static String setAndRep(int set, int rep) => 'Set $set, Rep $rep';
   static String pullNumber(int n) => 'Pull #$n';
   static String abovePercentOfPeak(int percent) => 'Above $percent% of peak';
-  static String leftRightKg(String left, String right) =>
-      'Left: ${left}kg \u2022 Right: ${right}kg';
+  /// [left] and [right] are forces with their unit, e.g. "34.1kg".
+  static String leftRightForce(String left, String right) =>
+      'Left: $left \u2022 Right: $right';
   static String failedToSaveNotes(String message) =>
       'Failed to save notes: $message';
   static String totalPulls(int n) => 'Total Pulls: $n';
@@ -133,5 +137,6 @@ abstract final class AnalyticsStrings {
       "Couldn't work out the expected strength for your grade: $error";
   static const String expectedStrengthLegend =
       'Power for your climbing grades based on your bodyweight';
+  static const String anyDevice = 'Any';
   static const String noDataToAnalyze = 'No data to analyze';
 }

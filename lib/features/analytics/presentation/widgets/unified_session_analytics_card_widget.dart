@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import '../services/session_display_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,8 @@ child: Column(
                   ),
                   SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                   Text(
-                    session.sessionRating,
+                    SessionDisplayService()
+                        .getSessionRatingDisplayName(session.sessionRating),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w600,

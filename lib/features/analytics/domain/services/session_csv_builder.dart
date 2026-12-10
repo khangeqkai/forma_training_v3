@@ -87,10 +87,17 @@ class SessionCsvBuilder {
   ///
   /// Throws a [FormatException] when a rep has no matching entry in the
   /// session's plan snapshot, rather than pairing it with the wrong target.
+  ///
+  /// [maxes] are the maxes the plan's percent targets are a percent of (null
+  /// in manual mode). When they could not be determined, pass the reason in
+  /// [maxesUnavailableReason]: every percent target then says so in the file
+  /// instead of showing a blank or a guessed value.
   Future<String> training(
     TrainingSessionAnalyticsEntity session,
     List<TrainingBreakdownAnalyticsEntity> reps,
     Map<(int, int), List<ForceSample>> samplesByRep, {
+    HandMaxes? maxes,
+    String? maxesUnavailableReason,
     ExportCancellation? cancellation,
   }) async {
     final profile = session.trainingProfileSnapshot;
@@ -176,7 +183,8 @@ class SessionCsvBuilder {
         planned.targetLoad == null
             ? null
             : _targetUnit(profile.targetPowerMode),
-        _number(_targetKg(profile.targetPowerMode, planned, device), 1),
+        _targetKgCell(profile.targetPowerMode, planned, maxes,
+            maxesUnavailableReason),
         _number(rep.actualMaxForce, 1),
         _number(rep.actualAvgForce, 1),
         _number(rep.timeAboveTargetSeconds, 2),
@@ -208,25 +216,39 @@ class SessionCsvBuilder {
     return csv.toString();
   }
 
-  /// Target in kg where the session holds what is needed to work it out.
-  /// "% of today's max" targets depend on a same-day max pull the session
-  /// does not store, so they have no kg value.
-  double? _targetKg(String mode, RepSnapshot planned, DeviceSnapshot? device) {
+  /// The target_kg cell: the target in kg, empty for a rest or a rep with no
+  /// load, or "unavailable (reason)" when a percent target has no max to
+  /// take its percent of. Never a blank or a guess for a target that exists.
+  String? _targetKgCell(
+    String mode,
+    RepSnapshot planned,
+    HandMaxes? maxes,
+    String? maxesUnavailableReason,
+  ) {
     final load = planned.targetLoad;
     if (load == null || planned.type == 'rest') return null;
     final powerMode = TargetPowerMode.fromJson(mode);
-    // "% of today's max" has no stored maxes here, so it has no kg value.
-    if (powerMode == TargetPowerMode.percentTodaysMaxPull) return null;
-    // The same resolution the screen uses (a stored 0 max is "not tested").
+    if (powerMode != TargetPowerMode.manual) {
+      if (maxesUnavailableReason != null) {
+        return 'unavailable ($maxesUnavailableReason)';
+      }
+      if (maxes == null) {
+        throw FormatException(
+            'The maxes for the "$mode" targets were not supplied');
+      }
+    }
     try {
-      return TargetLoadResolver.toKg(
-        mode: powerMode,
-        targetLoad: load,
-        hand: RepetitionType.fromJson(planned.type),
-        maxes: HandMaxes(left: device?.maxLeftKg, right: device?.maxRightKg),
+      return _number(
+        TargetLoadResolver.toKg(
+          mode: powerMode,
+          targetLoad: load,
+          hand: RepetitionType.fromJson(planned.type),
+          maxes: maxes,
+        ),
+        1,
       );
-    } on TargetMaxMissing {
-      return null;
+    } on TargetMaxMissing catch (e) {
+      return 'unavailable (${e.message})';
     }
   }
 

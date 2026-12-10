@@ -1,4 +1,5 @@
 import '../analytics_strings.dart';
+import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final force = InsightForceFormat.watch(ref);
     return Container(
       padding: EdgeInsets.all(
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
@@ -33,16 +35,16 @@ class PullMetricsCardWidget extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header: Pull number, hand, peak force (most important metric)
-          _buildHeader(context),
+          _buildHeader(context, force),
 
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
           // Three-column metrics: Contact Strength | Rising Phase | Hold
           Row(
             children: [
-              Expanded(child: _buildContactStrengthMetric(context)),
+              Expanded(child: _buildContactStrengthMetric(context, force)),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-              Expanded(child: _buildRisingPhaseMetric(context)),
+              Expanded(child: _buildRisingPhaseMetric(context, force)),
               SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
               Expanded(child: _buildHoldMetric(context)),
             ],
@@ -51,13 +53,13 @@ class PullMetricsCardWidget extends ConsumerWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
 
           // Secondary row: Duration and sustainable force
-          _buildSecondaryMetrics(context),
+          _buildSecondaryMetrics(context, force),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, InsightForceFormat force) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -108,7 +110,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
                   ),
             ),
             Text(
-              '${pull.maxForce.toStringAsFixed(1)} kg',
+              force.withUnit(pull.maxForce),
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w800,
@@ -120,7 +122,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildContactStrengthMetric(BuildContext context) {
+  Widget _buildContactStrengthMetric(BuildContext context, InsightForceFormat force) {
     final contactResult = pull.contactStrengthResult;
 
     return Container(
@@ -149,14 +151,14 @@ class PullMetricsCardWidget extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        contactResult.rfdAt100ms.toStringAsFixed(0),
+                        force.convert(contactResult.rfdAt100ms).toStringAsFixed(0),
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: AppColors.metricContact,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
                       Text(
-                        AnalyticsStrings.kgS100ms,
+                        AnalyticsStrings.rateAt100ms(force.rateUnit),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             ),
@@ -170,14 +172,14 @@ class PullMetricsCardWidget extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        contactResult.rfdAt200ms.toStringAsFixed(0),
+                        force.convert(contactResult.rfdAt200ms).toStringAsFixed(0),
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: AppColors.metricContact.withValues(alpha: AppOpacity.x80),
                               fontWeight: FontWeight.w700,
                             ),
                       ),
                       Text(
-                        AnalyticsStrings.kgS200ms,
+                        AnalyticsStrings.rateAt200ms(force.rateUnit),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             ),
@@ -199,7 +201,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildRisingPhaseMetric(BuildContext context) {
+  Widget _buildRisingPhaseMetric(BuildContext context, InsightForceFormat force) {
     final rfdResult = pull.rfdResult;
 
     return Container(
@@ -221,14 +223,14 @@ class PullMetricsCardWidget extends ConsumerWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           if (rfdResult != null) ...[
             Text(
-              rfdResult.rfdSlope.toStringAsFixed(0),
+              force.convert(rfdResult.rfdSlope).toStringAsFixed(0),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: AppColors.metricRising,
                     fontWeight: FontWeight.w700,
                   ),
             ),
             Text(
-              AnalyticsStrings.kgS70100,
+              AnalyticsStrings.rateRising70100(force.rateUnit),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
@@ -307,7 +309,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildSecondaryMetrics(BuildContext context) {
+  Widget _buildSecondaryMetrics(BuildContext context, InsightForceFormat force) {
     final sustainableResult = pull.sustainableForceResult;
 
     return Row(
@@ -322,7 +324,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
           _buildSecondaryMetric(
             context,
             'Sustainable (${(sustainableResult.windowDurationMs / 1000).toStringAsFixed(1)}s window)',
-            '${sustainableResult.averageForce.toStringAsFixed(1)} kg (${(sustainableResult.sustainRatio * 100).toInt()}%)',
+            '${force.withUnit(sustainableResult.averageForce)} (${(sustainableResult.sustainRatio * 100).toInt()}%)',
           ),
       ],
     );

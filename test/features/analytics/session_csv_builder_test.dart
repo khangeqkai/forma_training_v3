@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_training/features/analytics/domain/entities/session_export_file.dart';
 import 'package:forma_training/features/analytics/domain/services/session_csv_builder.dart';
+import 'package:forma_training/features/train/domain/services/target_load_resolver.dart';
 
 import 'session_export_fixtures.dart';
 
@@ -84,6 +85,7 @@ void main() {
             ForceSample(timeSeconds: 0.5, forceKg: 40.1, hand: 'left'),
           ],
         },
+        maxes: const HandMaxes(left: 50, right: 48),
       ));
 
       expect(lines, contains('Target mode,% of max pull'));
@@ -104,27 +106,44 @@ void main() {
       expect(lines[samples + 1], '1,1,left,0.500,40.1');
     });
 
-    test('leaves target kg empty for % of today\'s max pull', () async {
+    test('converts % of today\'s max pull with the supplied maxes', () async {
       final lines = _lines(await _builder.training(
           trainingSession(mode: 'percentTodaysMaxPull'),
           [breakdownRep(1, 'work', 0)],
-          {}));
+          {},
+          maxes: const HandMaxes(left: 60, right: 55)));
       final header = lines.indexWhere((l) => l.startsWith('set,set_name,rep'));
       expect(lines[header + 1],
-          startsWith('1,Warm up,1,work,left,7,7.10,80.0,%,,'));
+          startsWith('1,Warm up,1,work,left,7,7.10,80.0,%,48.0,'));
     });
 
-    test('leaves target kg empty when the hand max is 0 (not tested)',
-        () async {
-      final session = trainingSession().copyWith(
-          deviceSnapshot: trainingSession()
-              .deviceSnapshot!
-              .copyWith(maxLeftKg: 0));
-      final lines = _lines(
-          await _builder.training(session, [breakdownRep(1, 'work', 0)], {}));
+    test('says so when the maxes could not be determined', () async {
+      final lines = _lines(await _builder.training(
+          trainingSession(mode: 'percentTodaysMaxPull'),
+          [breakdownRep(1, 'work', 0)],
+          {},
+          maxesUnavailableReason: 'database offline'));
       final header = lines.indexWhere((l) => l.startsWith('set,set_name,rep'));
       expect(lines[header + 1],
-          startsWith('1,Warm up,1,work,left,7,7.10,80.0,%,,'));
+          contains(',%,unavailable (database offline),'));
+    });
+
+    test('says so when the hand max is 0 (not tested)', () async {
+      final lines = _lines(await _builder.training(
+          trainingSession(mode: 'percentTodaysMaxPull'),
+          [breakdownRep(1, 'work', 0)],
+          {},
+          maxes: const HandMaxes(left: 0, right: 55)));
+      final header = lines.indexWhere((l) => l.startsWith('set,set_name,rep'));
+      expect(lines[header + 1], contains(',%,unavailable (no max pull of the'));
+    });
+
+    test('refuses percent targets when no maxes were supplied', () async {
+      await expectLater(
+        _builder.training(
+            trainingSession(), [breakdownRep(1, 'work', 0)], {}),
+        throwsA(isA<FormatException>()),
+      );
     });
 
     test('refuses a rep that does not match the plan', () async {

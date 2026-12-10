@@ -43,24 +43,13 @@ class TrainingBreakdownAnalyticsEntity with _$TrainingBreakdownAnalyticsEntity {
   /// Check if rep was failed
   bool get isFailed => repOutcome.contains('failed');
 
-  /// Check if rep was skipped
-  bool get isSkipped => repOutcome == 'skipped';
+  /// Skipped, or abandoned (the workout ended mid-rep). The saved session
+  /// summary counts both as skipped (training_completion_service.dart).
+  bool get isSkipped => repOutcome == 'skipped' || repOutcome == 'abandoned';
 
   /// Get formatted duration (e.g., "10.5s")
   String get formattedDuration {
     return '${actualDurationSeconds.toStringAsFixed(1)}s';
-  }
-
-  /// Get formatted max force (e.g., "42.1kg" or "-")
-  String get formattedMaxForce {
-    if (actualMaxForce == null) return '-';
-    return '${actualMaxForce!.toStringAsFixed(1)}kg';
-  }
-
-  /// Get formatted avg force (e.g., "38.5kg" or "-")
-  String get formattedAvgForce {
-    if (actualAvgForce == null) return '-';
-    return '${actualAvgForce!.toStringAsFixed(1)}kg';
   }
 
   /// Get formatted time above target (e.g., "8.5s")
@@ -95,6 +84,8 @@ class TrainingBreakdownAnalyticsEntity with _$TrainingBreakdownAnalyticsEntity {
         return 'Failed (Low Force)';
       case 'skipped':
         return 'Skipped';
+      case 'abandoned':
+        return 'Ended early';
       default:
         return 'Unknown';
     }
