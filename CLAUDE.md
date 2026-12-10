@@ -173,7 +173,7 @@ Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
 
 ### Shared Surfaces
 - **Glass cards**: `GlassCard` (`lib/core/widgets/glass_card.dart`), style `frosted` (list, profile and session cards) or `tinted` (control panels). Never build a `BackdropFilter` card by hand.
-- **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon (`DialogIconBadge`) + title + message + actions. No `AlertDialog` or bare `Dialog`.
+- **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon (`DialogIconBadge`) + title + message + actions. No `AlertDialog` or bare `Dialog`. A dialog that must be answered (`barrierDismissible: false`) also blocks system and browser back: `GlassmorphicDialogWidget` does it for you, other dialogs wrap themselves in `PopScope(canPop: false)` and make back do what Cancel does.
 - **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) draws every field's box at 56px; the theme's input decoration removes borders and pads text with `AppEdgeInsets.formField`, so fields only add hint/label/suffix.
 - **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme`; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`.
 - **Snackbars**: `SnackBarService` only (`showSuccess`/`showWarning`/`showError`/`showInfo`); the theme gives them the card surface. Never set a snackbar `backgroundColor`.
