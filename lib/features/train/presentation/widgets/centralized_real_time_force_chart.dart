@@ -14,6 +14,8 @@ import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
+import '../providers/hold_zone_provider.dart';
+import '../../domain/services/hold_zone_tracker.dart';
 import 'training_display_widget.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
@@ -410,37 +412,29 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
   /// Create horizontal target lines for structured training mode
   List<LineChartBarData> _createTargetZoneLines(StructuredTrainingChartScale scale) {
     final targetZone = scale.targetZone;
-    final trainingState = ref.read(trainingModeControllerProvider);
-    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
-    
     // Clamp target lines within chart bounds to prevent drawing outside
     final clampedUpperBound = targetZone.upperBound.clamp(scale.minY, scale.maxY);
     final clampedLowerBound = targetZone.lowerBound.clamp(scale.minY, scale.maxY);
 
-    // Determine if current value is within target zone (between lower and upper bounds)
-    final isInTargetZone = currentValue >= targetZone.lowerBound &&
-                           currentValue <= targetZone.upperBound;
-    
-    // Check if we're in special gradient states
+    // The band takes the screen's colour: grey before the hold, then the
+    // hold zone, gold when the rep is done, blue during rest.
     final showSuccessGradient = ref.watch(successGradientNotifierProvider);
     final showRestGradient = ref.watch(restGradientNotifierProvider);
-    
-    // CRITICAL: During rest, force zone to appear neutral (ignore actual target zone status)
-    final isInTargetZoneForDisplay = showRestGradient ? false : isInTargetZone;
-    
-    // Use specific colors for target zone feedback
-    Color zoneColor;
+    final Color zoneColor;
     if (showSuccessGradient) {
-      // Force green during DOWN state
-      zoneColor = AppColors.success.withValues(alpha: AppOpacity.x50);
+      zoneColor = AppColors.gold500.withValues(alpha: AppOpacity.x50);
     } else if (showRestGradient) {
-      // Force blue during rest between sets (same as gradient color)
-      zoneColor = AppColors.rest.withValues(alpha: AppOpacity.x50); // Same blue as rest gradient with alpha
+      zoneColor = AppColors.rest.withValues(alpha: AppOpacity.x50);
     } else {
-      // Normal logic based on whether user is in target zone (but use neutral detection during rest)
-      zoneColor = isInTargetZoneForDisplay 
-          ? AppColors.success.withValues(alpha: AppOpacity.x50)    // Green when in zone
-          : AppColors.danger.withValues(alpha: AppOpacity.x50); // Red when out of zone
+      zoneColor = switch (ref.watch(holdZoneNotifierProvider)) {
+        HoldZone.none => Theme.of(context)
+            .colorScheme
+            .onSurface
+            .withValues(alpha: AppOpacity.x15),
+        HoldZone.inZone => AppColors.success.withValues(alpha: AppOpacity.x50),
+        HoldZone.under => AppColors.danger.withValues(alpha: AppOpacity.x50),
+        HoldZone.over => AppColors.warning.withValues(alpha: AppOpacity.x50),
+      };
     }
     
     return [

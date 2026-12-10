@@ -42,6 +42,12 @@ abstract final class TrainStrings {
   static const String failedToLoadDevices = 'Failed to load devices';
   static const String getReady = 'Get ready...';
   static String holdCount(Object v1) => 'HOLD $v1';
+
+  /// Under the target zone during a hold (timer paused).
+  static const String pullHarder = 'HARDER';
+
+  /// Over the target zone during a hold (timer keeps running).
+  static const String easeOff = 'EASE OFF';
   static const String howManyCopies = 'How many copies?';
   static const String intervalTiming = 'Interval Timing';
   static const String keepGoing = 'Keep going';

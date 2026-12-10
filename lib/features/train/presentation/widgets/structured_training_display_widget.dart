@@ -8,6 +8,8 @@ import '../controllers/training_session_controller.dart';
 import '../services/training_animation_service.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
+import '../providers/hold_zone_provider.dart';
+import '../../domain/services/hold_zone_tracker.dart';
 import '../../../../core/theme/training_display_constants.dart';
 import '../utils/training_display_widget_utils.dart';
 import 'training_display_widget.dart';
@@ -63,7 +65,7 @@ class _StructuredTrainingDisplayWidgetState
       });
       return _buildPullState(sessionState);
     } else if (sessionState.isShowingDown) {
-      return _buildDownState();
+      return _buildDownState(failed: sessionState.isFailedDown);
     } else if ((sessionState.isInHoldPhase || _animationService.isInGracePeriod) &&
         sessionState.remainingHoldTime > 0) {
       // Hide all gradients during hold state
@@ -127,17 +129,19 @@ class _StructuredTrainingDisplayWidgetState
     );
   }
 
-  Widget _buildDownState() {
+  Widget _buildDownState({required bool failed}) {
     final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
-    const backgroundColor = AppColors.success;
+    // Gold for a finished hold, red for a failed one (the screen matches).
+    final backgroundColor = failed ? AppColors.danger : AppColors.gold600;
 
-    // Show success gradient background when showing DOWN
-    Future(() {
-      if (mounted) {
-        ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
-      }
-    });
+    if (!failed) {
+      Future(() {
+        if (mounted) {
+          ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
+        }
+      });
+    }
 
     return Positioned(
       top: TrainingDisplayWidgetUtils.getTopPosition(context),
@@ -159,7 +163,7 @@ class _StructuredTrainingDisplayWidgetState
               child: Container(
                 width: double.infinity,
                 padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: backgroundColor,
                 ),
                 child: Center(
@@ -276,6 +280,13 @@ class _StructuredTrainingDisplayWidgetState
   Widget _buildHoldState(TrainingSessionStateEntity sessionState) {
     final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    // Out of the zone the box says what to do instead of the count.
+    final label = switch (ref.watch(holdZoneNotifierProvider)) {
+      HoldZone.under => TrainStrings.pullHarder,
+      HoldZone.over => TrainStrings.easeOff,
+      _ => TrainStrings.holdCount(sessionState.remainingHoldTime),
+    };
 
     return Positioned(
       top: TrainingDisplayWidgetUtils.getTopPosition(context),
@@ -313,8 +324,8 @@ class _StructuredTrainingDisplayWidgetState
                           child: FractionallySizedBox(
                             widthFactor: progress,
                             child: Container(
-                              decoration: const BoxDecoration(
-                                color: AppColors.danger,
+                              decoration: BoxDecoration(
+                                color: onSurface.withValues(alpha: AppOpacity.x20),
                               ),
                             ),
                           ),
@@ -337,12 +348,13 @@ class _StructuredTrainingDisplayWidgetState
                             builder: (context, child) {
                               final opacity = _animationService.pulseAnimation?.value ?? 1.0;
                               return Text(
-                                TrainStrings.holdCount(sessionState.remainingHoldTime),
+                                label,
                                 textAlign: TextAlign.center,
+                                maxLines: 1,
                                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                                   color: Color.lerp(
-                                    AppColors.danger,
-                                    Theme.of(context).colorScheme.onSurface,
+                                    onSurface.withValues(alpha: AppOpacity.x60),
+                                    onSurface,
                                     opacity,
                                   ),
                                   fontWeight: FontWeight.w700,
@@ -353,8 +365,9 @@ class _StructuredTrainingDisplayWidgetState
                           )
                         : Center(
                             child: Text(
-                              TrainStrings.holdCount(sessionState.remainingHoldTime),
+                              label,
                               textAlign: TextAlign.center,
+                              maxLines: 1,
                               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w700,

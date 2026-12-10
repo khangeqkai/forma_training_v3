@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
+import '../providers/hold_zone_provider.dart';
+import '../../domain/services/hold_zone_tracker.dart';
 import '../../../../core/theme/colors.dart';
 
 class TrainingSessionUtils {
@@ -43,10 +45,10 @@ class TrainingSessionUtils {
 
         List<Color> gradientColors;
         if (showSuccessGradient) {
-          // Success gradient (green) for DOWN state
+          // Rep done (DOWN after a full hold): gold
           gradientColors = [
-            AppColors.backgroundTop, // Dark blue-gray start
-            AppColors.success, // Success green end
+            AppColors.backgroundTop,
+            AppColors.gold500,
           ];
         } else if (showRestGradient) {
           // Rest gradient (blue) for rest between sets
@@ -55,10 +57,17 @@ class TrainingSessionUtils {
             AppColors.rest, // Rest blue end
           ];
         } else {
-          // Normal gradient
+          // During a hold the screen says where the force is against the
+          // target zone; otherwise it is the normal app background.
+          final zone = ref?.watch(holdZoneNotifierProvider) ?? HoldZone.none;
           gradientColors = [
-            AppColors.backgroundTop, // Normal gradient start
-            AppColors.playgroundEnd, // Normal gradient end
+            AppColors.backgroundTop,
+            switch (zone) {
+              HoldZone.none => AppColors.backgroundBottom,
+              HoldZone.inZone => AppColors.success,
+              HoldZone.under => AppColors.danger,
+              HoldZone.over => AppColors.warning,
+            },
           ];
         }
 

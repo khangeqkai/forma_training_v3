@@ -10,6 +10,7 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/training_profile_entity.dart';
+import '../../domain/services/hold_zone_tracker.dart';
 import '../controllers/training_session_controller.dart';
 import '../services/training_animation_service.dart';
 import '../training_session_strings.dart';
@@ -73,6 +74,8 @@ class _StructuredTrainingSessionPageState
   late String sessionTempId; // Temporary ID for grouping reps before save
   @override
   late final StructuredSkipUndo skipUndo;
+  @override
+  final HoldZoneTracker holdZoneTracker = HoldZoneTracker();
 
   @override
   StructuredRepRecorder get recorder => StructuredRepRecorder(

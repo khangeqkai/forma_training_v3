@@ -4,8 +4,11 @@ import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
+import '../../domain/entities/training_session_state_entity.dart';
+import '../../domain/services/hold_zone_tracker.dart';
 import '../../domain/services/training_sound_service.dart';
 import '../controllers/training_session_controller.dart';
+import '../providers/hold_zone_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../services/training_animation_service.dart';
@@ -23,6 +26,7 @@ mixin StructuredTrainingRepFlow
   TrainingAnimationService get animationService;
   StructuredRepRecorder get recorder;
   StructuredSkipUndo get skipUndo;
+  HoldZoneTracker get holdZoneTracker;
   abstract bool isInGracePeriod;
   abstract bool hasReachedThreshold;
   abstract bool holdTimerStarted;
@@ -45,6 +49,7 @@ mixin StructuredTrainingRepFlow
         ref.read(trainingSessionControllerProvider(widget.profile.id));
     final trainingState = ref.read(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
+    updateHoldZone(sessionState, currentValue);
 
     // Handle skip trigger
     if (sessionState.skipRepTriggered) {
@@ -125,6 +130,22 @@ mixin StructuredTrainingRepFlow
       } else if (isInTargetZone && isInGracePeriod) {
         cancelGracePeriod();
       }
+    }
+  }
+
+  /// Colours the screen by where the force sits against the target zone.
+  void updateHoldZone(TrainingSessionStateEntity session, double kg) {
+    final rep = session.currentRepetition;
+    final zone = rep == null || rep.type == RepetitionType.rest
+        ? null
+        : recorder.targetZoneFor(rep);
+    final shown = holdZoneTracker.update(
+        HoldZoneTracker.measure(session, kg, zone), DateTime.now());
+    if (ref.read(holdZoneNotifierProvider) != shown) {
+      // Not during a build: this also runs from didUpdateWidget.
+      Future(() {
+        if (mounted) ref.read(holdZoneNotifierProvider.notifier).show(shown);
+      });
     }
   }
 
