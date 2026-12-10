@@ -40,8 +40,7 @@ mixin _$TrainingSessionEntity {
   double get currentRightVoltage => throw _privateConstructorUsedError;
   bool get hallTriggered => throw _privateConstructorUsedError;
   String? get errorMessage =>
-      throw _privateConstructorUsedError; // Tare functionality tracking
-  bool get isTareInProgress => throw _privateConstructorUsedError;
+      throw _privateConstructorUsedError; // Taken off every reading (see TrainingTareService)
   double get tareOffset =>
       throw _privateConstructorUsedError; // Temporal data blob for high-frequency data
   Uint8List? get temporalDataBlob => throw _privateConstructorUsedError;
@@ -83,7 +82,6 @@ abstract class $TrainingSessionEntityCopyWith<$Res> {
       double currentRightVoltage,
       bool hallTriggered,
       String? errorMessage,
-      bool isTareInProgress,
       double tareOffset,
       Uint8List? temporalDataBlob});
 }
@@ -127,7 +125,6 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
     Object? errorMessage = freezed,
-    Object? isTareInProgress = null,
     Object? tareOffset = null,
     Object? temporalDataBlob = freezed,
   }) {
@@ -224,10 +221,6 @@ class _$TrainingSessionEntityCopyWithImpl<$Res,
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
-      isTareInProgress: null == isTareInProgress
-          ? _value.isTareInProgress
-          : isTareInProgress // ignore: cast_nullable_to_non_nullable
-              as bool,
       tareOffset: null == tareOffset
           ? _value.tareOffset
           : tareOffset // ignore: cast_nullable_to_non_nullable
@@ -273,7 +266,6 @@ abstract class _$$TrainingSessionEntityImplCopyWith<$Res>
       double currentRightVoltage,
       bool hallTriggered,
       String? errorMessage,
-      bool isTareInProgress,
       double tareOffset,
       Uint8List? temporalDataBlob});
 }
@@ -315,7 +307,6 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
     Object? currentRightVoltage = null,
     Object? hallTriggered = null,
     Object? errorMessage = freezed,
-    Object? isTareInProgress = null,
     Object? tareOffset = null,
     Object? temporalDataBlob = freezed,
   }) {
@@ -412,10 +403,6 @@ class __$$TrainingSessionEntityImplCopyWithImpl<$Res>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
-      isTareInProgress: null == isTareInProgress
-          ? _value.isTareInProgress
-          : isTareInProgress // ignore: cast_nullable_to_non_nullable
-              as bool,
       tareOffset: null == tareOffset
           ? _value.tareOffset
           : tareOffset // ignore: cast_nullable_to_non_nullable
@@ -455,7 +442,6 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
       this.currentRightVoltage = 1.5,
       this.hallTriggered = false,
       this.errorMessage,
-      this.isTareInProgress = false,
       this.tareOffset = 0.0,
       this.temporalDataBlob})
       : _dataPoints = dataPoints,
@@ -537,10 +523,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
   final bool hallTriggered;
   @override
   final String? errorMessage;
-// Tare functionality tracking
-  @override
-  @JsonKey()
-  final bool isTareInProgress;
+// Taken off every reading (see TrainingTareService)
   @override
   @JsonKey()
   final double tareOffset;
@@ -550,7 +533,7 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
 
   @override
   String toString() {
-    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, isTareInProgress: $isTareInProgress, tareOffset: $tareOffset, temporalDataBlob: $temporalDataBlob)';
+    return 'TrainingSessionEntity(sessionId: $sessionId, deviceId: $deviceId, startTime: $startTime, endTime: $endTime, status: $status, dataPoints: $dataPoints, currentValue: $currentValue, minValue: $minValue, maxValue: $maxValue, leftMaxValue: $leftMaxValue, rightMaxValue: $rightMaxValue, leftEffortTotal: $leftEffortTotal, rightEffortTotal: $rightEffortTotal, averageValue: $averageValue, totalSamples: $totalSamples, currentGestureState: $currentGestureState, totalGestureEvents: $totalGestureEvents, gestureEventTimes: $gestureEventTimes, lastGestureTime: $lastGestureTime, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, tareOffset: $tareOffset, temporalDataBlob: $temporalDataBlob)';
   }
 
   @override
@@ -602,8 +585,6 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
                 other.hallTriggered == hallTriggered) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
-            (identical(other.isTareInProgress, isTareInProgress) ||
-                other.isTareInProgress == isTareInProgress) &&
             (identical(other.tareOffset, tareOffset) ||
                 other.tareOffset == tareOffset) &&
             const DeepCollectionEquality()
@@ -636,7 +617,6 @@ class _$TrainingSessionEntityImpl implements _TrainingSessionEntity {
         currentRightVoltage,
         hallTriggered,
         errorMessage,
-        isTareInProgress,
         tareOffset,
         const DeepCollectionEquality().hash(temporalDataBlob)
       ]);
@@ -676,7 +656,6 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
       final double currentRightVoltage,
       final bool hallTriggered,
       final String? errorMessage,
-      final bool isTareInProgress,
       final double tareOffset,
       final Uint8List? temporalDataBlob}) = _$TrainingSessionEntityImpl;
 
@@ -725,9 +704,7 @@ abstract class _TrainingSessionEntity implements TrainingSessionEntity {
   @override
   bool get hallTriggered;
   @override
-  String? get errorMessage; // Tare functionality tracking
-  @override
-  bool get isTareInProgress;
+  String? get errorMessage; // Taken off every reading (see TrainingTareService)
   @override
   double get tareOffset; // Temporal data blob for high-frequency data
   @override
@@ -1052,6 +1029,8 @@ mixin _$TrainingModeState {
 // Lazy session creation fields (for max_pull and playground)
   String? get lazySessionDeviceId =>
       throw _privateConstructorUsedError; // Device ID for lazy session creation
+// A tare taken before the lazy session exists; given to it on creation
+  double get pendingTareOffset => throw _privateConstructorUsedError;
   String? get lazySessionCorrelationId => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingModeState
@@ -1098,6 +1077,7 @@ abstract class $TrainingModeStateCopyWith<$Res> {
       bool? pausedRepStartTriggered,
       Map<String, dynamic>? pausedAnimationState,
       String? lazySessionDeviceId,
+      double pendingTareOffset,
       String? lazySessionCorrelationId});
 
   $TrainingSessionEntityCopyWith<$Res>? get currentSession;
@@ -1149,6 +1129,7 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
     Object? pausedRepStartTriggered = freezed,
     Object? pausedAnimationState = freezed,
     Object? lazySessionDeviceId = freezed,
+    Object? pendingTareOffset = null,
     Object? lazySessionCorrelationId = freezed,
   }) {
     return _then(_value.copyWith(
@@ -1272,6 +1253,10 @@ class _$TrainingModeStateCopyWithImpl<$Res, $Val extends TrainingModeState>
           ? _value.lazySessionDeviceId
           : lazySessionDeviceId // ignore: cast_nullable_to_non_nullable
               as String?,
+      pendingTareOffset: null == pendingTareOffset
+          ? _value.pendingTareOffset
+          : pendingTareOffset // ignore: cast_nullable_to_non_nullable
+              as double,
       lazySessionCorrelationId: freezed == lazySessionCorrelationId
           ? _value.lazySessionCorrelationId
           : lazySessionCorrelationId // ignore: cast_nullable_to_non_nullable
@@ -1349,6 +1334,7 @@ abstract class _$$TrainingModeStateImplCopyWith<$Res>
       bool? pausedRepStartTriggered,
       Map<String, dynamic>? pausedAnimationState,
       String? lazySessionDeviceId,
+      double pendingTareOffset,
       String? lazySessionCorrelationId});
 
   @override
@@ -1400,6 +1386,7 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
     Object? pausedRepStartTriggered = freezed,
     Object? pausedAnimationState = freezed,
     Object? lazySessionDeviceId = freezed,
+    Object? pendingTareOffset = null,
     Object? lazySessionCorrelationId = freezed,
   }) {
     return _then(_$TrainingModeStateImpl(
@@ -1523,6 +1510,10 @@ class __$$TrainingModeStateImplCopyWithImpl<$Res>
           ? _value.lazySessionDeviceId
           : lazySessionDeviceId // ignore: cast_nullable_to_non_nullable
               as String?,
+      pendingTareOffset: null == pendingTareOffset
+          ? _value.pendingTareOffset
+          : pendingTareOffset // ignore: cast_nullable_to_non_nullable
+              as double,
       lazySessionCorrelationId: freezed == lazySessionCorrelationId
           ? _value.lazySessionCorrelationId
           : lazySessionCorrelationId // ignore: cast_nullable_to_non_nullable
@@ -1565,6 +1556,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
       this.pausedRepStartTriggered = false,
       final Map<String, dynamic>? pausedAnimationState,
       this.lazySessionDeviceId,
+      this.pendingTareOffset = 0.0,
       this.lazySessionCorrelationId})
       : _recentDataBuffer = recentDataBuffer,
         _recentGestureEvents = recentGestureEvents,
@@ -1687,12 +1679,16 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
   @override
   final String? lazySessionDeviceId;
 // Device ID for lazy session creation
+// A tare taken before the lazy session exists; given to it on creation
+  @override
+  @JsonKey()
+  final double pendingTareOffset;
   @override
   final String? lazySessionCorrelationId;
 
   @override
   String toString() {
-    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState, lazySessionDeviceId: $lazySessionDeviceId, lazySessionCorrelationId: $lazySessionCorrelationId)';
+    return 'TrainingModeState(isTrainingActive: $isTrainingActive, isConnected: $isConnected, isStarting: $isStarting, isStopping: $isStopping, hasCharacteristics: $hasCharacteristics, currentSession: $currentSession, unsavedSession: $unsavedSession, recentDataBuffer: $recentDataBuffer, lastGestureState: $lastGestureState, currentGestureState: $currentGestureState, recentGestureEvents: $recentGestureEvents, currentHallSensorState: $currentHallSensorState, selectedHand: $selectedHand, trainingType: $trainingType, isAutoSwitchingEnabled: $isAutoSwitchingEnabled, currentLeftVoltage: $currentLeftVoltage, currentRightVoltage: $currentRightVoltage, hallTriggered: $hallTriggered, errorMessage: $errorMessage, lastDataReceived: $lastDataReceived, isBackgroundPaused: $isBackgroundPaused, pausedDataIndex: $pausedDataIndex, backgroundTime: $backgroundTime, pausedIsShowingDown: $pausedIsShowingDown, pausedIsPostRestDown: $pausedIsPostRestDown, pausedIsFailedDown: $pausedIsFailedDown, pausedShouldShowInitialPull: $pausedShouldShowInitialPull, pausedRepStartTriggered: $pausedRepStartTriggered, pausedAnimationState: $pausedAnimationState, lazySessionDeviceId: $lazySessionDeviceId, pendingTareOffset: $pendingTareOffset, lazySessionCorrelationId: $lazySessionCorrelationId)';
   }
 
   @override
@@ -1763,6 +1759,8 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
                 .equals(other._pausedAnimationState, _pausedAnimationState) &&
             (identical(other.lazySessionDeviceId, lazySessionDeviceId) ||
                 other.lazySessionDeviceId == lazySessionDeviceId) &&
+            (identical(other.pendingTareOffset, pendingTareOffset) ||
+                other.pendingTareOffset == pendingTareOffset) &&
             (identical(
                     other.lazySessionCorrelationId, lazySessionCorrelationId) ||
                 other.lazySessionCorrelationId == lazySessionCorrelationId));
@@ -1801,6 +1799,7 @@ class _$TrainingModeStateImpl implements _TrainingModeState {
         pausedRepStartTriggered,
         const DeepCollectionEquality().hash(_pausedAnimationState),
         lazySessionDeviceId,
+        pendingTareOffset,
         lazySessionCorrelationId
       ]);
 
@@ -1846,6 +1845,7 @@ abstract class _TrainingModeState implements TrainingModeState {
       final bool? pausedRepStartTriggered,
       final Map<String, dynamic>? pausedAnimationState,
       final String? lazySessionDeviceId,
+      final double pendingTareOffset,
       final String? lazySessionCorrelationId}) = _$TrainingModeStateImpl;
 
   @override
@@ -1911,6 +1911,9 @@ abstract class _TrainingModeState implements TrainingModeState {
 // Lazy session creation fields (for max_pull and playground)
   @override
   String? get lazySessionDeviceId; // Device ID for lazy session creation
+// A tare taken before the lazy session exists; given to it on creation
+  @override
+  double get pendingTareOffset;
   @override
   String? get lazySessionCorrelationId;
 

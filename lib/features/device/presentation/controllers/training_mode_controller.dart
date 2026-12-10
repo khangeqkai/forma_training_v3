@@ -45,9 +45,7 @@ class TrainingModeController extends _$TrainingModeController {
       lifecycleService: _lifecycleService,
       hfDataService: _hfDataService,
     );
-    _tareService = TrainingTareService(
-      lifecycleService: _lifecycleService,
-    );
+    _tareService = const TrainingTareService();
     _pauseResumeService = TrainingPauseResumeService(
       bleManager: _bleManager,
       hfDataService: _hfDataService,
@@ -71,6 +69,10 @@ class TrainingModeController extends _$TrainingModeController {
   /// Initialize training mode with connected device
   Future<void> initializeWithDevice(String deviceId) async {
     try {
+      // Training left streaming on another device (its page closed without
+      // stopping) holds the shared connection: end it first
+      await _endStreamOtherThan(deviceId);
+
       // Check if device is connected
       final deviceState = ref.read(deviceControllerProvider);
 
@@ -100,13 +102,49 @@ class TrainingModeController extends _$TrainingModeController {
     }
   }
 
-  /// Start training mode with event-based compression
-  Future<void> startTrainingMode(String deviceId, {String trainingType = ''}) async {
-    if (state.isTrainingActive || state.isStarting) {
-      return;
-    }
+  /// A start that has not finished yet; a stop waits for it (see
+  /// [stopTrainingMode]) so a start can't outlive the stop that ended it.
+  Future<void>? _startInFlight;
+  ({String deviceId, String trainingType})? _startingWith;
 
+  /// Start training mode with event-based compression.
+  ///
+  /// Throws when the device could not be started; the device is left
+  /// stopped. A second call for the same device and mode while one is
+  /// running waits for it; one for a different device or mode throws
+  /// [StateError].
+  Future<void> startTrainingMode(String deviceId, {String trainingType = ''}) {
+    if (_startInFlight case final starting?) {
+      final running = _startingWith!;
+      if (running.deviceId != deviceId || running.trainingType != trainingType) {
+        return Future.error(StateError(
+            'A ${running.trainingType} start on ${running.deviceId} is still running'));
+      }
+      return starting;
+    }
+    if (state.isTrainingActive &&
+        _streamingDeviceId == deviceId &&
+        state.trainingType == trainingType) {
+      return Future.value();
+    }
+    final starting = _start(deviceId, trainingType);
+    _startInFlight = starting;
+    _startingWith = (deviceId: deviceId, trainingType: trainingType);
+    return starting.whenComplete(() {
+      if (identical(_startInFlight, starting)) {
+        _startInFlight = null;
+        _startingWith = null;
+      }
+    });
+  }
+
+  Future<void> _start(String deviceId, String trainingType) async {
+    // Another device or mode still streaming is ended before this starts
+    if (state.isTrainingActive) await _endStream();
     final link = ref.read(trainingLinkControllerProvider.notifier);
+    // A restart (playground after its device came back) keeps the link it
+    // already had: a failed restart must not end automatic reconnect
+    final linkWasHeld = link.isWatching(deviceId);
     try {
       state = state.copyWith(
         isStarting: true,
@@ -149,14 +187,16 @@ class TrainingModeController extends _$TrainingModeController {
         // Store lazy creation data for max_pull and playground
         lazySessionDeviceId: result.session == null ? result.deviceId : null,
         lazySessionCorrelationId: result.session == null ? result.correlationId : null,
+        pendingTareOffset: 0.0,
       );
     } catch (e) {
-      link.release();
+      if (!linkWasHeld) link.release();
       state = state.copyWith(
         isStarting: false,
         isTrainingActive: false,
         errorMessage: 'Failed to start training: $e',
       );
+      rethrow;
     }
   }
 
@@ -165,40 +205,12 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(isStarting: isStarting);
   }
 
-  /// Perform tare calibration during training
-  Future<void> performTareCalibration() async {
-    final result = await _tareService.performTareCalibration(state);
-    state = state.copyWith(
-      currentSession: result.session,
-      errorMessage: result.errorMessage,
-    );
-  }
-
-  /// Initialize minimal training mode for taring purposes (before actual training starts)
-  Future<void> initializeForTaring(String deviceId) async {
-    // Before the device is told to stream (see startTrainingMode)
-    final link = ref.read(trainingLinkControllerProvider.notifier)
-      ..watch(deviceId);
-    try {
-      state = await _tareService.initializeForTaring(state, deviceId, _handleTrainingData, ref);
-    } catch (_) {
-      link.release();
-      rethrow;
-    }
-    if (state.isTrainingActive) {
-      _beginStreaming(deviceId);
-    } else {
-      link.release();
-    }
-  }
-
-  /// Perform tare calibration before training officially starts
-  Future<void> performPreTrainingTare() async {
-    final result = await _tareService.performPreTrainingTare(state);
-    state = state.copyWith(
-      currentSession: result.session,
-      errorMessage: result.errorMessage,
-    );
+  /// Zero the readout at the force shown now.
+  ///
+  /// Throws [StateError] when training is not running or no reading has
+  /// arrived yet.
+  void performTareCalibration() {
+    state = _tareService.tare(state);
   }
 
   /// Stop training mode.
@@ -213,6 +225,17 @@ class TrainingModeController extends _$TrainingModeController {
     // user is leaving.
     _streamMonitor.stop();
 
+    // Back during a start: let the start finish, then stop what it started.
+    if (_startInFlight case final starting?) {
+      try {
+        await starting;
+      } catch (_) {
+        // A failed start left nothing running
+      }
+      // The finished start armed the monitor again; the stop disarms it
+      _streamMonitor.stop();
+    }
+
     final result = await _lifecycleService.stopTrainingMode(
       state: state,
       ref: ref,
@@ -220,6 +243,7 @@ class TrainingModeController extends _$TrainingModeController {
     );
 
     if (!result.shouldReturn) state = result.updatedState;
+    if (!state.isTrainingActive) _streamingDeviceId = null;
 
     if (releaseDevice) {
       ref.read(trainingLinkControllerProvider.notifier).release();
@@ -403,7 +427,29 @@ class TrainingModeController extends _$TrainingModeController {
   /// A session started streaming from [deviceId] (already in the link
   /// controller's care): watch the stream and say whether the screen stays
   /// on.
+  /// The device the training stream is open on, while it is.
+  String? _streamingDeviceId;
+
+  Future<void> _endStreamOtherThan(String deviceId) async {
+    if (state.isTrainingActive && _streamingDeviceId != deviceId) {
+      await _endStream();
+    }
+  }
+
+  /// Stops the open stream without waiting for a start (used by a start).
+  Future<void> _endStream() async {
+    _streamMonitor.stop();
+    final result = await _lifecycleService.stopTrainingMode(
+      state: state,
+      ref: ref,
+      force: true,
+    );
+    if (!result.shouldReturn) state = result.updatedState;
+    _streamingDeviceId = null;
+  }
+
   void _beginStreaming(String deviceId) {
+    _streamingDeviceId = deviceId;
     _streamMonitor.watch(deviceId);
     unawaited(_reportScreenKeptOn());
   }
@@ -416,6 +462,7 @@ class TrainingModeController extends _$TrainingModeController {
   /// Cleanup resources
   void _cleanup() {
     _streamMonitor.stop();
+    _streamingDeviceId = null;
     _dataHandler.clearDataBuffer();
 
     // Clear all state data

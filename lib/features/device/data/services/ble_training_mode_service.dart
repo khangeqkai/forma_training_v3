@@ -12,9 +12,9 @@ class BleTrainingModeService {
   /// Enable notifications for training data stream
   Future<void> enableTrainingDataNotifications(
       Function(List<int>) onDataReceived) async {
-    // If no device connected, try to reconnect to a Forma device
+    // If the session's device dropped, re-attach to that same device
     if (!_connectionService.isConnected) {
-      await _connectionService.reconnectToFormaDevice();
+      await _connectionService.reconnectToLastDevice();
     }
 
     // Double-check device connection
@@ -42,11 +42,12 @@ class BleTrainingModeService {
       await characteristic.setNotifyValue(true);
 
       // CRITICAL FIX: Store the subscription so we can cancel it later
-      _dataStreamSubscription = characteristic.lastValueStream.listen((data) {
+      _dataStreamSubscription = characteristic.onValueReceived.listen((data) {
         if (data.isNotEmpty) {
           onDataReceived(data);
         }
       });
+      _connectionService.markSessionActive(true);
     } catch (e) {
       rethrow;
     }
@@ -58,6 +59,7 @@ class BleTrainingModeService {
     // listener on the dead connection must not outlive the session.
     await _dataStreamSubscription?.cancel();
     _dataStreamSubscription = null;
+    _connectionService.markSessionActive(false);
 
     if (!_connectionService.isConnected) {
       throw Exception('No device connected');
@@ -92,5 +94,6 @@ class BleTrainingModeService {
   Future<void> dispose() async {
     await _dataStreamSubscription?.cancel();
     _dataStreamSubscription = null;
+    _connectionService.markSessionActive(false);
   }
 }

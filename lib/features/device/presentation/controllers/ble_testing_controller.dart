@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/ble_testing_state.dart';
 import '../providers/ble_testing_providers.dart';
+import '../../../../core/errors/failures.dart';
 
 part 'ble_testing_controller.g.dart';
 
@@ -112,7 +113,7 @@ class BleTestingController extends _$BleTestingController {
       String uuid, String name, String value) async {
     if (state.connectedDeviceId == null) {
       _setOperationError(uuid, 'No device connected');
-      return;
+      throw const DeviceFailure('No device connected', 'ble_write_failed');
     }
 
     try {
@@ -149,8 +150,11 @@ class BleTestingController extends _$BleTestingController {
           );
 
           _setOperationError(uuid, message);
+          throw DeviceFailure(message, 'ble_write_failed');
         },
       );
+    } on DeviceFailure {
+      rethrow;
     } catch (e) {
       // Update state with error
       final newWritingStates = Map<String, bool>.from(state.writingStates);
@@ -161,15 +165,17 @@ class BleTestingController extends _$BleTestingController {
       );
 
       _setOperationError(uuid, e.toString());
+      throw DeviceFailure('$e', 'ble_write_failed');
     }
   }
 
-  /// Write byte array to a characteristic by UUID
+  /// Write byte array to a characteristic by UUID.
+  /// Throws [DeviceFailure] when the write fails (also shown per UUID).
   Future<void> writeCharacteristicBytes(
       String uuid, String name, Uint8List bytes) async {
     if (state.connectedDeviceId == null) {
       _setOperationError(uuid, 'No device connected');
-      return;
+      throw const DeviceFailure('No device connected', 'ble_write_failed');
     }
 
     try {
@@ -206,8 +212,11 @@ class BleTestingController extends _$BleTestingController {
           );
 
           _setOperationError(uuid, message);
+          throw DeviceFailure(message, 'ble_write_failed');
         },
       );
+    } on DeviceFailure {
+      rethrow;
     } catch (e) {
       // Update state with error
       final newWritingStates = Map<String, bool>.from(state.writingStates);
@@ -218,6 +227,7 @@ class BleTestingController extends _$BleTestingController {
       );
 
       _setOperationError(uuid, e.toString());
+      throw DeviceFailure('$e', 'ble_write_failed');
     }
   }
 

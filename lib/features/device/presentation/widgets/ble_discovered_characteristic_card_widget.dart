@@ -374,7 +374,9 @@ child: TextField(
                   ref
                       .read(bleTestingControllerProvider.notifier)
                       .writeCharacteristic(characteristic.uuid,
-                          characteristic.displayName, inputValue.trim());
+                          characteristic.displayName, inputValue.trim())
+                      // Shown on the card from the controller's errors
+                      .catchError((Object _) {});
                 }
               },
               child: const Text(DeviceStrings.write),

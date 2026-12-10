@@ -101,7 +101,7 @@ class BleCalibrationService {
       await characteristic.setNotifyValue(true);
 
       // Listen for status updates
-      final subscription = characteristic.lastValueStream.listen(
+      final subscription = characteristic.onValueReceived.listen(
         (data) {
           if (data.isNotEmpty) {
             final statusCode = data[0];

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../../../domain/entities/device_connection_state.dart';
 import '../../../domain/entities/ble_device_entity.dart';
 import '../../providers/device_providers.dart';
 import '../../../core/ble_constants.dart';
@@ -10,6 +9,10 @@ class BleDeviceScanManager {
   final Ref _ref;
   StreamSubscription? _scanSubscription;
 
+  /// Ends the scan after its timeout; cancelled when the scan stops first,
+  /// so it can't end a later scan.
+  Timer? _scanTimeout;
+
   BleDeviceScanManager(this._ref);
 
   Future<void> startScan({
@@ -17,18 +20,7 @@ class BleDeviceScanManager {
     required Function(List<BleDeviceEntity>) onDevicesFound,
     required Function(Object) onError,
     required Function() onScanComplete,
-    required Function(DeviceConnectionState) updateState,
   }) async {
-    // Update state to scanning
-    updateState(DeviceConnectionState(
-      isLoading: true,
-      error: null,
-      scanState: BleScanState.scanning,
-      isScanning: true,
-      discoveredDevices: [],
-      lastScanTime: DateTime.now(),
-    ));
-
     try {
       final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
 
@@ -45,6 +37,9 @@ class BleDeviceScanManager {
           onError(error);
         },
         onDone: () {
+          // The scan ended by itself: its timeout must not end it again
+          _scanTimeout?.cancel();
+          _scanTimeout = null;
           onScanComplete();
         },
       );
@@ -52,11 +47,16 @@ class BleDeviceScanManager {
       // Set timeout for scan completion. In a browser the "scan" is the
       // browser's device picker, which stays open until the user chooses or
       // dismisses it; the stream closes itself then, so no timeout applies.
+      _scanTimeout?.cancel();
       if (!kIsWeb) {
-        Timer(timeout ?? BleConstants.scanTimeout, () {
-          if (_scanSubscription != null) {
-            stopScan();
+        _scanTimeout = Timer(timeout ?? BleConstants.scanTimeout, () async {
+          _scanTimeout = null;
+          if (_scanSubscription == null) return;
+          try {
+            await stopScan();
             onScanComplete();
+          } catch (error) {
+            onError(error);
           }
         });
       }
@@ -66,6 +66,8 @@ class BleDeviceScanManager {
   }
 
   Future<void> stopScan() async {
+    _scanTimeout?.cancel();
+    _scanTimeout = null;
     try {
       final scanUsecase = _ref.read(scanForDevicesUsecaseProvider);
       await scanUsecase.stopScan();
@@ -78,6 +80,8 @@ class BleDeviceScanManager {
   }
 
   void dispose() {
+    _scanTimeout?.cancel();
+    _scanTimeout = null;
     _scanSubscription?.cancel();
     _scanSubscription = null;
   }

@@ -110,7 +110,7 @@ class OtaBleService {
 
     // Subscribe to status notifications
     await _statusCharacteristic!.setNotifyValue(true);
-    _statusSubscription = _statusCharacteristic!.lastValueStream.listen(
+    _statusSubscription = _statusCharacteristic!.onValueReceived.listen(
       (data) {
         if (data.length < 10) return; // ignore malformed/short notifications
         try {
@@ -129,14 +129,32 @@ class OtaBleService {
     );
   }
 
-  /// Negotiate MTU for optimal transfer speed
+  /// The ATT minimum MTU, which every BLE device must accept.
+  static const int attMinimumMtu = 23;
+
+  /// How long iOS gets to report the MTU it negotiated.
+  static const Duration iosMtuReportTimeout = Duration(seconds: 3);
+
+  /// The MTU to size firmware chunks by.
+  ///
+  /// - Android asks for [preferredMtu]; a failure stops the update.
+  /// - iOS negotiates by itself and reports the result; the update waits for
+  ///   that report and fails if none comes (the plugin's 23 before a report
+  ///   is a placeholder, not a measurement).
+  /// - Web Bluetooth exposes no MTU at all, so chunks use the ATT minimum.
   Future<int> negotiateMtu() async {
+    if (kIsWeb) return attMinimumMtu;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return device.requestMtu(preferredMtu);
+    }
     try {
-      final mtu = await device.requestMtu(preferredMtu);
-      return mtu;
-    } catch (e) {
-      // Return default MTU if negotiation fails
-      return 23;
+      return await device.mtu
+          .firstWhere((mtu) => mtu > attMinimumMtu)
+          .timeout(iosMtuReportTimeout);
+    } on TimeoutException {
+      throw const OtaBleException(
+          'The phone did not report its Bluetooth packet size. '
+          'Reconnect the device and try the update again.');
     }
   }
 

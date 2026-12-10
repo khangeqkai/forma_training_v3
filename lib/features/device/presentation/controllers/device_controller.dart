@@ -111,6 +111,16 @@ class DeviceController extends _$DeviceController {
       return;
     }
 
+    // Scanning: only the scan fields change; connected devices stay
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      scanState: BleScanState.scanning,
+      isScanning: true,
+      discoveredDevices: [],
+      lastScanTime: DateTime.now(),
+    );
+
     await _scanManager.startScan(
       timeout: timeout,
       onDevicesFound: (devices) {
@@ -138,9 +148,6 @@ class DeviceController extends _$DeviceController {
               ? BleScanState.found
               : (kIsWeb ? BleScanState.idle : BleScanState.noResults),
         );
-      },
-      updateState: (newState) {
-        state = newState;
       },
     );
   }
@@ -190,7 +197,19 @@ class DeviceController extends _$DeviceController {
     }
   }
 
+  /// A connect the user (or a training session) asked for. It replaces any
+  /// retry still scheduled and starts a fresh attempt count.
   Future<void> connectToDevice(BleDeviceEntity device) async {
+    if (state.connectionStep == BleConnectionStep.connecting) {
+      return;
+    }
+    _retryManager.cancelRetry();
+    state = state.copyWith(connectionAttempts: 0);
+    await _connectAttempt(device);
+  }
+
+  /// One attempt; a retryable failure schedules the next one.
+  Future<void> _connectAttempt(BleDeviceEntity device) async {
     if (state.connectionStep == BleConnectionStep.connecting) {
       return;
     }
@@ -213,6 +232,7 @@ class DeviceController extends _$DeviceController {
           isLoading: false,
           connectionStep: BleConnectionStep.error,
           connectingDevice: null,
+          connectionAttempts: 0,
           error: error,
         );
       },
@@ -222,29 +242,30 @@ class DeviceController extends _$DeviceController {
   Future<void> _performConnection(BleDeviceEntity device) async {
     await _connectionManager.connectToDevice(
       device: device,
-      updateState: (newState) {
-        state = newState;
-      },
-      onError: (error) {
-        final failure = BleErrorHandler.getErrorMessage(error);
-
-        // Check if we should retry
-        if (BleErrorHandler.shouldRetryConnection(failure as dynamic) &&
+      onError: (failure) {
+        // A temporary failure is retried, up to the attempt limit
+        if (BleErrorHandler.shouldRetryConnection(failure) &&
             _retryManager.shouldRetryConnection(
-              failure: failure as dynamic,
+              failure: failure,
               connectionAttempts: state.connectionAttempts,
             )) {
+          // Not "connecting" while waiting, so the retry can start
+          state = state.copyWith(
+            connectionStep: BleConnectionStep.disconnected,
+            error: BleErrorHandler.getErrorMessage(failure),
+          );
           _retryManager.scheduleConnectionRetry(
             device: device,
             connectionAttempts: state.connectionAttempts,
-            onRetry: (device) => connectToDevice(device),
+            onRetry: _connectAttempt,
           );
         } else {
           state = state.copyWith(
             isLoading: false,
             connectionStep: BleConnectionStep.error,
             connectingDevice: null,
-            error: failure,
+            connectionAttempts: 0,
+            error: BleErrorHandler.getErrorMessage(failure),
           );
         }
       },
@@ -285,6 +306,8 @@ class DeviceController extends _$DeviceController {
   }
 
   Future<void> disconnectDevice(BleDeviceEntity device) async {
+    // A retry scheduled for the device would connect it again
+    _retryManager.cancelRetry();
     state = state.copyWith(
       isLoading: true,
       error: null,
@@ -293,9 +316,6 @@ class DeviceController extends _$DeviceController {
 
     await _connectionManager.disconnectDevice(
       device: device,
-      updateState: (newState) {
-        state = newState;
-      },
       onError: (error) {
         state = state.copyWith(
           isLoading: false,
@@ -345,7 +365,9 @@ class DeviceController extends _$DeviceController {
         },
       );
     } catch (error) {
-      // Silently handle error
+      // The list is left as it is: devices that can't be read are not
+      // "no devices"
+      debugPrint('Could not refresh connected devices: $error');
     }
   }
 
@@ -439,7 +461,9 @@ class DeviceController extends _$DeviceController {
       // Now read the battery level
       await readBatteryLevel(device);
     } catch (error) {
-      // Silently handle error
+      // E.g. a training session holds the BLE session on another device:
+      // this device's battery is read when it is next initialised.
+      debugPrint('Battery not read for ${device.id}: $error');
     }
   }
 

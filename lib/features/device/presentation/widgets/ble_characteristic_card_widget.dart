@@ -360,7 +360,9 @@ child: TextField(
                   Navigator.of(dialogContext).pop();
                   ref
                       .read(bleTestingControllerProvider.notifier)
-                      .writeCharacteristic(uuid, name, inputValue.trim());
+                      .writeCharacteristic(uuid, name, inputValue.trim())
+                      // Shown on the card from the controller's errors
+                      .catchError((Object _) {});
                 }
               },
               child: const Text(DeviceStrings.write),

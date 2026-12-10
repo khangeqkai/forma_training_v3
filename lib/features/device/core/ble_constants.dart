@@ -70,6 +70,9 @@ class BleConstants {
 
   /// Custom device management characteristic UUIDs
   static const String nameChangeUuid = "058f4d90-36f5-484f-bf1b-9bd857605ea3";
+
+  /// The device accepts a name of at most this many UTF-8 bytes.
+  static const int deviceNameMaxBytes = 32;
   static const String sleepTimeUuid = "ab27449b-448e-44fd-b587-624890f82b16";
 
   /// Training mode characteristic UUIDs

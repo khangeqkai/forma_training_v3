@@ -44,6 +44,7 @@ class TrainingStateManager {
       updatedState.currentGestureState,
       updatedState.selectedHand,
       trainingType: updatedState.trainingType,
+      pendingTareOffset: updatedState.pendingTareOffset,
     );
 
     if (result == null) return updatedState;
@@ -52,9 +53,11 @@ class TrainingStateManager {
     final now = DateTime.now();
 
     if (processedSession == null) {
-      // No session update, still update hall sensor state
+      // No session yet (max pull and playground start without one): the
+      // reading still reaches the state, so it can be shown and tared
       return updatedState.copyWith(
         currentHallSensorState: hallSensorState,
+        recentDataBuffer: _dataHandler.getRecentDataBuffer(),
         lastDataReceived: now,
       );
     }
@@ -100,18 +103,23 @@ class TrainingStateManager {
       return state;
     }
 
-    // New sessions have no tare, so the raw force is the reading
-    final force = _dataHandler.extractForceValue(data);
-    if (force == null || force <= lazySessionThresholdKg) return state;
+    // The reading as shown: a tare taken before the session counts
+    final raw = _dataHandler.extractForceValue(data);
+    if (raw == null) return state;
+    final force = raw - state.pendingTareOffset;
+    if (force <= lazySessionThresholdKg) return state;
 
     debugPrint('🚀 [TrainingStateManager] Creating lazy session - user started training with ${force.toStringAsFixed(2)}kg force');
-    final session = _lifecycleService.createSession(deviceId);
+    final session = _lifecycleService
+        .createSession(deviceId)
+        .copyWith(tareOffset: state.pendingTareOffset);
     debugPrint('✅ [TrainingStateManager] Lazy session created successfully: ${session.sessionId}');
 
     return state.copyWith(
       currentSession: session,
       lazySessionDeviceId: null,
       lazySessionCorrelationId: null,
+      pendingTareOffset: 0.0,
     );
   }
 

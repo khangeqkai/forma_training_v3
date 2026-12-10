@@ -408,23 +408,32 @@ child: Column(
     
     // If widget.connectedDevice is null, try to get it using the use case
     if (device == null) {
+      var reported = false; // the reason was already shown
       final useCase = ref.read(getConnectedBluetoothDevicesUseCaseProvider);
       final result = await useCase();
       
       result.fold(
         (failure) {
+          reported = true;
           if (mounted) {
             SnackBarService.showError(context,
                 DeviceStrings.failedToGetConnectedDevices(failure.message));
           }
-          return;
         },
         (connectedDevices) {
-          if (connectedDevices.isNotEmpty) {
-            device = connectedDevices.first; // Use first connected device
+          if (connectedDevices.length > 1) {
+            // Never flash a guessed device: the user disconnects the others
+            reported = true;
+            if (mounted) {
+              SnackBarService.showWarning(context,
+                  DeviceStrings.severalDevicesForUpdate(connectedDevices.length));
+            }
+            return;
           }
+          device = connectedDevices.firstOrNull;
         },
       );
+      if (reported) return;
     }
     
     if (device != null) {

@@ -75,7 +75,9 @@ child: Column(
                                   ? null
                                   : () => ref
                                       .read(trainingModeControllerProvider.notifier)
-                                      .startTrainingMode(deviceId),
+                                      .startTrainingMode(deviceId)
+                                      // Shown below from errorMessage
+                                      .catchError((Object _) {}),
                               child: Center(
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,

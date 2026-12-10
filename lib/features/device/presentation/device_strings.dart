@@ -1,5 +1,12 @@
 /// User-facing copy of the device, BLE testing and calibration screens.
 abstract final class DeviceStrings {
+  static const deviceNameTooLong =
+      'Device name is too long. Use fewer characters.';
+  static String severalDevicesForUpdate(int count) =>
+      '$count devices are connected. Disconnect all but the one to update, '
+      'then start the update again.';
+  static String writeFailed(String what, Object error) =>
+      "Couldn't write $what to the device: $error";
   static const String readFlag = 'R';
   static const String writeFlag = 'W';
   static const String value = 'Value:';

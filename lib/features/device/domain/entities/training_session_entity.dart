@@ -31,8 +31,7 @@ class TrainingSessionEntity with _$TrainingSessionEntity {
     @Default(1.5) double currentRightVoltage,
     @Default(false) bool hallTriggered,
     String? errorMessage,
-    // Tare functionality tracking
-    @Default(false) bool isTareInProgress,
+    // Taken off every reading (see TrainingTareService)
     @Default(0.0) double tareOffset,
     // Temporal data blob for high-frequency data
     Uint8List? temporalDataBlob,
@@ -87,6 +86,8 @@ class TrainingModeState with _$TrainingModeState {
     Map<String, dynamic>? pausedAnimationState,            // Animation service state
     // Lazy session creation fields (for max_pull and playground)
     String? lazySessionDeviceId,                           // Device ID for lazy session creation
+    // A tare taken before the lazy session exists; given to it on creation
+    @Default(0.0) double pendingTareOffset,
     String? lazySessionCorrelationId,                      // Correlation ID for lazy session creation
   }) = _TrainingModeState;
 }

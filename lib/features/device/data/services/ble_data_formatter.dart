@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:typed_data';
+import '../../core/ble_constants.dart';
 
 /// Utility class for formatting BLE characteristic data
 class BleDataFormatter {
@@ -253,8 +255,16 @@ class BleDataFormatter {
     final upperUuid = uuid.toUpperCase();
 
     // Force string encoding for characteristics that expect text data
+    // Text goes as UTF-8 (codeUnits would be UTF-16, which the device
+    // can't read past ASCII).
     if (_isStringCharacteristic(upperUuid)) {
-      return value.codeUnits;
+      final bytes = utf8.encode(value);
+      if (upperUuid == BleConstants.nameChangeUuid.toUpperCase() &&
+          bytes.length > BleConstants.deviceNameMaxBytes) {
+        throw ArgumentError.value(value, 'name',
+            'is ${bytes.length} bytes; the device accepts at most ${BleConstants.deviceNameMaxBytes}');
+      }
+      return bytes;
     }
 
     // Handle numeric inputs for characteristics that expect numeric values
@@ -283,7 +293,7 @@ class BleDataFormatter {
     }
 
     // Otherwise treat as string (convert to UTF-8 bytes)
-    return value.codeUnits;
+    return utf8.encode(value);
   }
 
   /// Decode string with proper null termination handling

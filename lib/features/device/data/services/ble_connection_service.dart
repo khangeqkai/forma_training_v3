@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import '../../core/ble_constants.dart';
 import '../../domain/entities/discovered_characteristic_entity.dart';
 
 /// Service for managing BLE device connections and characteristic discovery
@@ -8,19 +7,41 @@ class BleConnectionService {
   BluetoothDevice? _connectedDevice;
   final Map<String, BluetoothCharacteristic> _characteristics = {};
 
-  /// Initialize connection with a connected device
-  Future<void> initializeWithDevice(String deviceId) async {
-    try {
-      _connectedDevice = _getConnectedBluetoothDevice(deviceId);
+  /// The device the last initialisation chose; a reconnect returns to it.
+  String? _deviceId;
 
-      if (_connectedDevice == null) {
+  /// Set while a training stream is open on [_deviceId]: the service is
+  /// shared, so pointing it at another device would move the session.
+  bool _sessionActive = false;
+
+  /// The device a training stream is open on, if any.
+  String? get sessionDeviceId => _sessionActive ? _deviceId : null;
+
+  /// Called by the training stream when it opens and closes.
+  void markSessionActive(bool active) => _sessionActive = active;
+
+  /// Initialize connection with a connected device. Throws [StateError]
+  /// while a training stream is open on a different device.
+  Future<void> initializeWithDevice(String deviceId) async {
+    if (_sessionActive && _deviceId != null && _deviceId != deviceId) {
+      throw StateError(
+          'A training session is using device $_deviceId; finish it before using $deviceId');
+    }
+    try {
+      // Checked before the service points at it: a failed initialisation
+      // leaves the earlier device in place
+      final device = _getConnectedBluetoothDevice(deviceId);
+
+      if (device == null) {
         throw Exception('Device $deviceId not found in connected devices');
       }
 
-      if (!_connectedDevice!.isConnected) {
+      if (!device.isConnected) {
         throw Exception('Device $deviceId is not connected');
       }
 
+      _connectedDevice = device;
+      _deviceId = deviceId;
       await _discoverAllCharacteristics();
     } catch (e) {
       throw Exception('Failed to initialize connection: ${e.toString()}');
@@ -121,20 +142,19 @@ class BleConnectionService {
   /// Get characteristics count
   int get characteristicsCount => _characteristics.length;
 
-  /// Reconnect to any available Forma device
-  Future<void> reconnectToFormaDevice() async {
+  /// Re-attach to the device chosen last, once it is connected again. Never
+  /// picks another Forma device: that would move a session to the wrong
+  /// device.
+  Future<void> reconnectToLastDevice() async {
+    final deviceId = _deviceId;
+    if (deviceId == null) {
+      throw StateError('No device has been chosen for this session');
+    }
     try {
-      final connectedDevices = FlutterBluePlus.connectedDevices;
-
-      for (final device in connectedDevices) {
-        if (device.platformName.startsWith(BleConstants.formaDevicePrefix)) {
-          _connectedDevice = device;
-
-          await _discoverAllCharacteristics();
-
-          return;
-        }
-      }
+      final device = _getConnectedBluetoothDevice(deviceId);
+      if (device == null || !device.isConnected) return;
+      _connectedDevice = device;
+      await _discoverAllCharacteristics();
     } catch (e) {
       // Don't swallow: a service-discovery failure on a found device would
       // otherwise leave it "connected" with no characteristics, masking the

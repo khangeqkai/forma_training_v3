@@ -109,6 +109,15 @@ class TrainingLinkController extends _$TrainingLinkController {
   }
 
   /// The session ended; a later drop is none of the session's business.
+  /// Whether [deviceId] is already in a session's care (e.g. a playground
+  /// restarting after its device came back).
+  bool isWatching(String deviceId) => _device?.id == deviceId;
+
+  /// The device the running session streams from, from its start until it
+  /// ends (kept through pauses and drops). Pages pause, resume and detect a
+  /// lost device by this id, never by whichever device is listed first.
+  String? get sessionDeviceId => _device?.id;
+
   void release() {
     _device = null;
     // The next session reports its own screen lock

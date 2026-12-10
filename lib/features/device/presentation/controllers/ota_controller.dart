@@ -288,17 +288,11 @@ class OtaController extends _$OtaController {
     _statusSubscription = stream.listen(
       (statusResult) {
         statusResult.fold(
-          (failure) {
-            state = state.copyWith(error: failure.message);
-          },
-          (status) {
-            _updateOtaStatus(status);
-          },
+          (failure) => _failOta(failure.message),
+          _updateOtaStatus,
         );
       },
-      onError: (error) {
-        state = state.copyWith(error: 'OTA monitoring error: $error');
-      },
+      onError: (Object error) => _failOta('OTA monitoring error: $error'),
     );
 
     // Start periodic progress updates
@@ -380,6 +374,21 @@ class OtaController extends _$OtaController {
         bytesTransferred: bytesTransferred,
         transferRate: transferRate,
         estimatedTimeRemaining: estimatedTimeRemaining,
+      ),
+    );
+  }
+
+  /// The host side of the update failed (the device never said so): end
+  /// the update as failed, so the progress dialog shows why and can close.
+  void _failOta(String message) {
+    _stopProgressMonitoring();
+    state = state.copyWith(
+      isOtaInProgress: false,
+      error: message,
+      currentSession: state.currentSession?.copyWith(
+        state: const OtaSessionState.failed(),
+        currentPhase: 'Update failed: $message',
+        completedAt: DateTime.now(),
       ),
     );
   }

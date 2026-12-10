@@ -38,6 +38,7 @@ class TrainingDataHandler {
     HandSelection selectedHand, {
     bool ignoreForceData = false,
     String trainingType = '',
+    double pendingTareOffset = 0.0,
   }) {
 
 
@@ -91,7 +92,7 @@ class TrainingDataHandler {
       }
 
       // Apply tare offset before adding to buffer and processing
-      final tareOffset = currentSession?.tareOffset ?? 0.0;
+      final tareOffset = currentSession?.tareOffset ?? pendingTareOffset;
       final tareAdjustedFloat = float - tareOffset;
       
       // Apply rolling average for max_pull training (112ms window)

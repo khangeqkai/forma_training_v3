@@ -33,8 +33,41 @@ class TrainingLifecycleService {
     // Ensure device is ready for training
     await _ensureDeviceReady(deviceId);
 
-    // Send start command but DON'T create session yet for max_pull and playground
-    await _bleManager.sendStartCommand();
+    // Listen first, then tell the device to stream: the first readings are
+    // not lost, and a device that won't take notifications never starts.
+    await _bleManager.enableDataStreamNotifications(onDataReceived);
+    var startSent = false;
+    try {
+      await _bleManager.sendStartCommand();
+      startSent = true;
+
+      // Notify lifecycle manager that training started
+      final lifecycleManager = ref.read(appLifecycleManagerProvider);
+      await lifecycleManager.onTrainingStarted(deviceId,
+          trainingType: trainingType);
+    } catch (startError) {
+      // Leave the device as it was: not streaming, nothing listening. The
+      // start's error is the one reported; a failed undo is added to it.
+      final undoErrors = <Object>[];
+      if (startSent) {
+        try {
+          await _bleManager.sendStopCommand();
+        } catch (e) {
+          undoErrors.add(e);
+        }
+      }
+      try {
+        await _bleManager.disableDataStreamNotifications();
+      } catch (e) {
+        undoErrors.add(e);
+      }
+      if (undoErrors.isEmpty) rethrow;
+      throw StateError(
+          'Training did not start ($startError), and stopping the device '
+          'again failed (${undoErrors.join('; ')}): turn the device off and on.');
+    }
+
+    // Don't create the session yet for max_pull and playground
     final correlationId = DateTime.now().millisecondsSinceEpoch.toString();
 
     TrainingSessionEntity? session;
@@ -49,9 +82,6 @@ class TrainingLifecycleService {
       session = createSession(deviceId);
     }
 
-    // Enable notifications
-    await _bleManager.enableDataStreamNotifications(onDataReceived);
-
     // Initialize high-frequency data collection for max pull and structured training sessions
     if (trainingType == 'max_pull' || trainingType == 'structured_training') {
       debugPrint('🔥 [TrainingLifecycleService] Initializing HF Data Service for trainingType: $trainingType');
@@ -64,10 +94,6 @@ class TrainingLifecycleService {
 
     // Enable auto-switching for max pull training
     final isAutoSwitchingEnabled = trainingType == 'max_pull';
-
-    // Notify lifecycle manager that training started
-    final lifecycleManager = ref.read(appLifecycleManagerProvider);
-    await lifecycleManager.onTrainingStarted(deviceId, trainingType: trainingType);
 
     return (
       session: session, // May be null for lazy creation

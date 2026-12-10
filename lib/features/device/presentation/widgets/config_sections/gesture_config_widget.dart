@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../../../../../core/services/snackbar_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
@@ -178,7 +179,13 @@ class _GestureConfigWidgetState extends ConsumerState<GestureConfigWidget> {
           BleConstants.gestureConfigUuid,
           'Gesture Configuration',
           data.buffer.asUint8List(),
-        );
+        )
+        .catchError((Object error) {
+          if (mounted) {
+            SnackBarService.showError(
+                this.context, DeviceStrings.writeFailed('Gesture Configuration', error));
+          }
+        });
   }
 
   void _resetGestureConfigToDefault() {

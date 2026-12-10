@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,6 +141,11 @@ class _DeviceNameSettingsSectionState
     
     if (!newName.startsWith(_requiredPrefix)) {
       _showErrorMessage('Device name must start with "$_requiredPrefix"');
+      return;
+    }
+
+    if (utf8.encode(newName).length > BleConstants.deviceNameMaxBytes) {
+      _showErrorMessage(DeviceStrings.deviceNameTooLong);
       return;
     }
     

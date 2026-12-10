@@ -164,20 +164,22 @@ class FirmwareRepositoryImpl implements FirmwareRepository {
     try {
       final sourceStream = otaBleDataSource.otaStatusStream;
       
-      return sourceStream
-          .map<Either<Failure, OtaStatusEntity>>((status) {
-            return Right(status);
-          })
-          .handleError((error) {
-            // Handle errors that occur during streaming
-            if (error is DeviceFailure) {
-              return Left(error);
-            }
-            return Left(DeviceFailure(
-              'Failed to monitor OTA progress: $error',
-              'ota_monitor_failed',
-            ));
-          });
+      // An error becomes a Left in the stream (handleError would drop it),
+      // so the update fails visibly instead of waiting forever.
+      return sourceStream.transform(
+        StreamTransformer<OtaStatusEntity,
+            Either<Failure, OtaStatusEntity>>.fromHandlers(
+          handleData: (status, sink) => sink.add(Right(status)),
+          handleError: (error, stackTrace, sink) => sink.add(Left(
+            error is Failure
+                ? error
+                : DeviceFailure(
+                    'Failed to monitor OTA progress: $error',
+                    'ota_monitor_failed',
+                  ),
+          )),
+        ),
+      );
     } catch (e) {
       // Handle immediate errors (like service not initialized)
       return Stream.fromIterable([

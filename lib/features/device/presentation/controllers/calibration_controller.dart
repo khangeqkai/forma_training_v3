@@ -39,7 +39,10 @@ class CalibrationController extends _$CalibrationController {
         throw Exception('Device does not support calibration features');
       }
 
-      // Subscribe to status notifications
+      // Subscribe to status notifications; a subscription from an earlier
+      // initialisation would otherwise keep delivering statuses as well
+      await _statusSubscription?.cancel();
+      _statusSubscription = null;
       _statusSubscription = await _dataSource!.subscribeToCalibrationStatus(
         _onStatusChanged,
         onError: _onStatusStreamError,

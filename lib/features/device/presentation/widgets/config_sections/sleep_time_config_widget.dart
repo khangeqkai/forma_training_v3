@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../../../../../core/services/snackbar_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
@@ -92,7 +93,13 @@ class _SleepTimeConfigWidgetState extends ConsumerState<SleepTimeConfigWidget> {
           BleConstants.sleepTimeUuid,
           'Sleep Time',
           sleepTimeBytes,
-        );
+        )
+        .catchError((Object error) {
+          if (mounted) {
+            SnackBarService.showError(
+                this.context, DeviceStrings.writeFailed('Sleep Time', error));
+          }
+        });
   }
 
   void _resetSleepTimeToDefault() {

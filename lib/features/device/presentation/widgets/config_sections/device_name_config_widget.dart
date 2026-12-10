@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/services/snackbar_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ble_constants.dart';
@@ -164,7 +165,13 @@ class _DeviceNameConfigWidgetState extends ConsumerState<DeviceNameConfigWidget>
           BleConstants.nameChangeUuid,
           'Device Name',
           name,
-        );
+        )
+        .catchError((Object error) {
+          if (mounted) {
+            SnackBarService.showError(
+                this.context, DeviceStrings.writeFailed('Device Name', error));
+          }
+        });
   }
 
   void _resetDeviceNameToDefault() {
