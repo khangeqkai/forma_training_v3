@@ -21,6 +21,13 @@ mixin _$TrainingProfileState {
   bool get isLoading => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
 
+  /// Why the list could not be loaded; the list shows it in place of
+  /// "no workouts"
+  String? get loadError => throw _privateConstructorUsedError;
+
+  /// Stored workouts that could not be read and are not listed
+  int get unreadableCount => throw _privateConstructorUsedError;
+
   /// Create a copy of TrainingProfileState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,7 +44,9 @@ abstract class $TrainingProfileStateCopyWith<$Res> {
   $Res call(
       {List<TrainingProfileEntity> profiles,
       bool isLoading,
-      String? errorMessage});
+      String? errorMessage,
+      String? loadError,
+      int unreadableCount});
 }
 
 /// @nodoc
@@ -59,6 +68,8 @@ class _$TrainingProfileStateCopyWithImpl<$Res,
     Object? profiles = null,
     Object? isLoading = null,
     Object? errorMessage = freezed,
+    Object? loadError = freezed,
+    Object? unreadableCount = null,
   }) {
     return _then(_value.copyWith(
       profiles: null == profiles
@@ -73,6 +84,14 @@ class _$TrainingProfileStateCopyWithImpl<$Res,
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      loadError: freezed == loadError
+          ? _value.loadError
+          : loadError // ignore: cast_nullable_to_non_nullable
+              as String?,
+      unreadableCount: null == unreadableCount
+          ? _value.unreadableCount
+          : unreadableCount // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -88,7 +107,9 @@ abstract class _$$TrainingProfileStateImplCopyWith<$Res>
   $Res call(
       {List<TrainingProfileEntity> profiles,
       bool isLoading,
-      String? errorMessage});
+      String? errorMessage,
+      String? loadError,
+      int unreadableCount});
 }
 
 /// @nodoc
@@ -107,6 +128,8 @@ class __$$TrainingProfileStateImplCopyWithImpl<$Res>
     Object? profiles = null,
     Object? isLoading = null,
     Object? errorMessage = freezed,
+    Object? loadError = freezed,
+    Object? unreadableCount = null,
   }) {
     return _then(_$TrainingProfileStateImpl(
       profiles: null == profiles
@@ -121,6 +144,14 @@ class __$$TrainingProfileStateImplCopyWithImpl<$Res>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      loadError: freezed == loadError
+          ? _value.loadError
+          : loadError // ignore: cast_nullable_to_non_nullable
+              as String?,
+      unreadableCount: null == unreadableCount
+          ? _value.unreadableCount
+          : unreadableCount // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -131,7 +162,9 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
   const _$TrainingProfileStateImpl(
       {final List<TrainingProfileEntity> profiles = const [],
       this.isLoading = false,
-      this.errorMessage})
+      this.errorMessage,
+      this.loadError,
+      this.unreadableCount = 0})
       : _profiles = profiles;
 
   final List<TrainingProfileEntity> _profiles;
@@ -149,9 +182,19 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
   @override
   final String? errorMessage;
 
+  /// Why the list could not be loaded; the list shows it in place of
+  /// "no workouts"
+  @override
+  final String? loadError;
+
+  /// Stored workouts that could not be read and are not listed
+  @override
+  @JsonKey()
+  final int unreadableCount;
+
   @override
   String toString() {
-    return 'TrainingProfileState(profiles: $profiles, isLoading: $isLoading, errorMessage: $errorMessage)';
+    return 'TrainingProfileState(profiles: $profiles, isLoading: $isLoading, errorMessage: $errorMessage, loadError: $loadError, unreadableCount: $unreadableCount)';
   }
 
   @override
@@ -163,12 +206,21 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
             (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+                other.errorMessage == errorMessage) &&
+            (identical(other.loadError, loadError) ||
+                other.loadError == loadError) &&
+            (identical(other.unreadableCount, unreadableCount) ||
+                other.unreadableCount == unreadableCount));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_profiles), isLoading, errorMessage);
+  int get hashCode => Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_profiles),
+      isLoading,
+      errorMessage,
+      loadError,
+      unreadableCount);
 
   /// Create a copy of TrainingProfileState
   /// with the given fields replaced by the non-null parameter values.
@@ -185,7 +237,9 @@ abstract class _TrainingProfileState implements TrainingProfileState {
   const factory _TrainingProfileState(
       {final List<TrainingProfileEntity> profiles,
       final bool isLoading,
-      final String? errorMessage}) = _$TrainingProfileStateImpl;
+      final String? errorMessage,
+      final String? loadError,
+      final int unreadableCount}) = _$TrainingProfileStateImpl;
 
   @override
   List<TrainingProfileEntity> get profiles;
@@ -193,6 +247,15 @@ abstract class _TrainingProfileState implements TrainingProfileState {
   bool get isLoading;
   @override
   String? get errorMessage;
+
+  /// Why the list could not be loaded; the list shows it in place of
+  /// "no workouts"
+  @override
+  String? get loadError;
+
+  /// Stored workouts that could not be read and are not listed
+  @override
+  int get unreadableCount;
 
   /// Create a copy of TrainingProfileState
   /// with the given fields replaced by the non-null parameter values.

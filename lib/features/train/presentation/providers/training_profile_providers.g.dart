@@ -6,25 +6,6 @@ part of 'training_profile_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$supabaseClientHash() => r'834a58d6ae4b94e36f4e04a10d8a7684b929310e';
-
-/// Provides the Supabase client instance
-///
-/// Copied from [supabaseClient].
-@ProviderFor(supabaseClient)
-final supabaseClientProvider = AutoDisposeProvider<SupabaseClient>.internal(
-  supabaseClient,
-  name: r'supabaseClientProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$supabaseClientHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef SupabaseClientRef = AutoDisposeProviderRef<SupabaseClient>;
 String _$trainingProfileLocalDataSourceHash() =>
     r'aeca21f9b62cef1d786ed5a7b72fde1a7f74937e';
 
@@ -47,30 +28,8 @@ final trainingProfileLocalDataSourceProvider =
 // ignore: unused_element
 typedef TrainingProfileLocalDataSourceRef
     = AutoDisposeProviderRef<TrainingProfileLocalDataSource>;
-String _$trainingProfileRemoteDataSourceHash() =>
-    r'ea17e8a89c76a0ee712de39be302a0b029538a43';
-
-/// Provides the remote data source for training profiles
-///
-/// Copied from [trainingProfileRemoteDataSource].
-@ProviderFor(trainingProfileRemoteDataSource)
-final trainingProfileRemoteDataSourceProvider =
-    AutoDisposeProvider<TrainingProfileRemoteDataSource>.internal(
-  trainingProfileRemoteDataSource,
-  name: r'trainingProfileRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$trainingProfileRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef TrainingProfileRemoteDataSourceRef
-    = AutoDisposeProviderRef<TrainingProfileRemoteDataSource>;
 String _$trainingProfileRepositoryHash() =>
-    r'5a32df2981ba4c256fc5a7660024a43377f99107';
+    r'42b401b05e27bc297e029ce76fed88da7966d7b8';
 
 /// Provides the training profile repository
 ///
@@ -92,7 +51,7 @@ final trainingProfileRepositoryProvider =
 typedef TrainingProfileRepositoryRef
     = AutoDisposeProviderRef<TrainingProfileRepository>;
 String _$trainingProfileByIdHash() =>
-    r'3cbdbb1f0856660cfe3eb8142233542a22c65591';
+    r'993a7c2166224336184051dd961e900f2c679309';
 
 /// Copied from Dart SDK
 class _SystemHash {

@@ -19,7 +19,7 @@ enum RepetitionType {
       case 'rest':
         return RepetitionType.rest;
       default:
-        return RepetitionType.rest;
+        throw FormatException('Unknown repetition type "$json"');
     }
   }
 }
@@ -40,7 +40,8 @@ enum TargetPowerMode {
       case 'percentTodaysMaxPull':
         return TargetPowerMode.percentTodaysMaxPull;
       default:
-        return TargetPowerMode.percentMaxPull;
+        // Guessing would train against the wrong target
+        throw FormatException('Unknown target power mode "$json"');
     }
   }
 }

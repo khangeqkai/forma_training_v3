@@ -161,7 +161,6 @@ class TrainingDisplayCalculationService {
         displayEntity.displayValue ?? 0.0,
         isMetric,
       ),
-      TrainingDisplayState.taring => 'TARING...',
       TrainingDisplayState.hold => 'HOLD ${displayEntity.timeValue ?? 0}',
       TrainingDisplayState.maxAchieved => 'Max: ${_getValueText(
         displayEntity.displayValue ?? 0.0,

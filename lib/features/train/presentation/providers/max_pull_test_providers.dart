@@ -6,6 +6,7 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/max_pull_test_entity.dart';
 import '../../domain/services/max_pull_freshness_service.dart';
 import 'max_pull_session_providers.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'max_pull_test_providers.g.dart';
 
@@ -14,6 +15,8 @@ part 'max_pull_test_providers.g.dart';
 @riverpod
 Future<List<MaxPullTestEntity>> maxPullTestsByDevice(
     Ref ref, String deviceId) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final user = ref.watch(currentUserProvider);
   if (user == null) {
     throw const NetworkFailure(

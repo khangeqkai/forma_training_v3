@@ -188,6 +188,7 @@ class StructuredSkipUndo {
     required this.profileId,
     required this.sessionTempId,
     required this.onRestore,
+    required this.runExclusive,
   });
 
   static const Duration window = Duration(seconds: 4);
@@ -198,6 +199,11 @@ class StructuredSkipUndo {
 
   /// Puts the session back on the step at this flat rep index.
   final void Function(int repIndex) onRestore;
+
+  /// Runs the undo as one of the session's step actions, so it can't
+  /// overlap a rest ending or a rep being saved. Returns false (undo
+  /// dropped) when another step is being handled.
+  final bool Function(Future<void> Function() action) runExclusive;
 
   ScaffoldMessengerState? _messenger;
   ProviderSubscription<dynamic>? _watch;
@@ -251,9 +257,11 @@ class StructuredSkipUndo {
     _watch = null;
   }
 
-  Future<void> _undo(SkippedStep step) async {
+  void _undo(SkippedStep step) {
     _stopWatching();
-    await StructuredSessionRows.deleteRowsForSkip(sessionTempId, step);
-    onRestore(step.repIndex);
+    runExclusive(() async {
+      await StructuredSessionRows.deleteRowsForSkip(sessionTempId, step);
+      onRestore(step.repIndex);
+    });
   }
 }

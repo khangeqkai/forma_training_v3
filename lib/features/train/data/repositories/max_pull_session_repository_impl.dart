@@ -1,19 +1,21 @@
-import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/local_sync_status.dart';
+import '../../../../core/utils/either.dart';
 import '../../domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/max_pull_test_entity.dart';
 import '../../domain/repositories/max_pull_session_repository.dart';
-import '../datasources/max_pull_session_remote_datasource.dart';
 import '../datasources/max_pull_session_local_datasource.dart';
 import '../models/max_pull_session_model.dart';
 
+/// Max pull sessions, read from and written to the local database only.
+/// PowerSync syncs them with the server; see [LocalSyncStatus].
 class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
-  final MaxPullSessionRemoteDataSource remoteDataSource;
   final MaxPullSessionLocalDataSource localDataSource;
+  final LocalSyncStatus syncStatus;
 
   MaxPullSessionRepositoryImpl({
-    required this.remoteDataSource,
     required this.localDataSource,
+    this.syncStatus = const LocalSyncStatus(),
   });
 
   @override
@@ -21,15 +23,13 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
       MaxPullSessionEntity session) async {
     try {
       final model = MaxPullSessionModelX.fromEntity(session);
-      // Use local data source for offline-first approach
-      // PowerSync will handle syncing to remote automatically
       final result = await localDataSource.createMaxPullSession(model);
       return Right(result.toEntity());
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to create max pull session. Please try again.',
+      return Left(DatabaseFailure(
+        'Failed to create max pull session: $e',
         'create_max_pull_session_failed',
       ));
     }
@@ -39,38 +39,18 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   Future<Either<Failure, MaxPullSessionEntity>> getMaxPullSession(
       String sessionId) async {
     try {
-      // Try local data source first for offline-first approach
       final localResult = await localDataSource.getMaxPullSession(sessionId);
-      if (localResult != null) {
-        return Right(localResult.toEntity());
-      }
-
-      // If not found locally, try remote data source
-      try {
-        final remoteResult =
-            await remoteDataSource.getMaxPullSession(sessionId);
-        // Store in local database for future use
-        await _upsertMaxPullSessionLocally(remoteResult);
-        return Right(remoteResult.toEntity());
-      } on NetworkFailure catch (networkFailure) {
-        if (networkFailure.code == 'max_pull_session_not_found') {
-          // Continue to return session not found
-        } else {
-          // Continue to return session not found instead of throwing
-        }
-      } catch (e) {
-        // Continue to return session not found instead of throwing
-      }
-
-      return const Left(NetworkFailure(
+      if (localResult != null) return Right(localResult.toEntity());
+      if (!syncStatus.hasSynced) return const Left(LocalSyncStatus.notSyncedYet);
+      return const Left(DatabaseFailure(
         'Max pull session not found.',
         'max_pull_session_not_found',
       ));
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get max pull session. Please try again.',
+      return Left(DatabaseFailure(
+        'Failed to get max pull session: $e',
         'get_max_pull_session_failed',
       ));
     }
@@ -78,117 +58,38 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>> getMaxPullSessions(
-      String userId) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getMaxPullSessions(userId);
-      if (localResults.isNotEmpty) {
-        return Right(localResults.map((model) => model.toEntity()).toList());
-      }
-
-      // If no local results, try remote data source
-      try {
-        final remoteResults = await remoteDataSource.getMaxPullSessions(userId);
-        // Store in local database for future use
-        for (final session in remoteResults) {
-          await _upsertMaxPullSessionLocally(session);
-        }
-        return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        return _emptyIfStoredLocally(userId, remoteFailure);
-      }
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get max pull sessions. Please try again.',
-        'get_max_pull_sessions_failed',
-      ));
-    }
-  }
+          String userId) =>
+      _list(() => localDataSource.getMaxPullSessions(userId),
+          'get_max_pull_sessions_failed');
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>> getRecentMaxPullSessions(
-      String userId,
-      {int limit = 10}) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults =
-          await localDataSource.getRecentMaxPullSessions(userId, limit);
-      if (localResults.isNotEmpty) {
-        return Right(localResults.map((model) => model.toEntity()).toList());
-      }
-
-      // If no local results, try remote data source
-      try {
-        final remoteResults =
-            await remoteDataSource.getRecentMaxPullSessions(userId, limit);
-        // Store in local database for future use
-        for (final session in remoteResults) {
-          await _upsertMaxPullSessionLocally(session);
-        }
-        return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        return _emptyIfStoredLocally(userId, remoteFailure);
-      }
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get recent max pull sessions. Please try again.',
-        'get_recent_max_pull_sessions_failed',
-      ));
-    }
-  }
+          String userId,
+          {int limit = 10}) =>
+      _list(() => localDataSource.getRecentMaxPullSessions(userId, limit),
+          'get_recent_max_pull_sessions_failed');
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>>
       getPaginatedMaxPullSessions(String userId,
-          {int limit = 20, int offset = 0}) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getPaginatedMaxPullSessions(
-          userId, limit, offset);
-      if (localResults.isNotEmpty) {
-        return Right(localResults.map((model) => model.toEntity()).toList());
-      }
-
-      // If no local results, try remote data source
-      try {
-        final remoteResults = await remoteDataSource
-            .getPaginatedMaxPullSessions(userId, limit, offset);
-        // Store in local database for future use
-        for (final session in remoteResults) {
-          await _upsertMaxPullSessionLocally(session);
-        }
-        return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        return _emptyIfStoredLocally(userId, remoteFailure);
-      }
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get paginated max pull sessions. Please try again.',
-        'get_paginated_max_pull_sessions_failed',
-      ));
-    }
-  }
+              {int limit = 20, int offset = 0}) =>
+          _list(
+              () => localDataSource.getPaginatedMaxPullSessions(
+                  userId, limit, offset),
+              'get_paginated_max_pull_sessions_failed');
 
   @override
   Future<Either<Failure, MaxPullSessionEntity>> updateMaxPullSession(
       MaxPullSessionEntity session) async {
     try {
       final model = MaxPullSessionModelX.fromEntity(session);
-      // Use local data source for offline-first approach
-      // PowerSync will handle syncing to remote automatically
       final result = await localDataSource.updateMaxPullSession(model);
       return Right(result.toEntity());
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to update max pull session. Please try again.',
+      return Left(DatabaseFailure(
+        'Failed to update max pull session: $e',
         'update_max_pull_session_failed',
       ));
     }
@@ -197,15 +98,13 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   @override
   Future<Either<Failure, void>> deleteMaxPullSession(String sessionId) async {
     try {
-      // Use local data source for offline-first approach
-      // PowerSync will handle syncing to remote automatically
       await localDataSource.deleteMaxPullSession(sessionId);
       return const Right(null);
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to delete max pull session. Please try again.',
+      return Left(DatabaseFailure(
+        'Failed to delete max pull session: $e',
         'delete_max_pull_session_failed',
       ));
     }
@@ -214,43 +113,11 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>>
       getMaxPullSessionsByDateRange(
-          String userId, DateTime startDate, DateTime endDate) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getMaxPullSessionsByDateRange(
-          userId, startDate, endDate);
-      if (localResults.isNotEmpty) {
-        return Right(localResults.map((model) => model.toEntity()).toList());
-      }
-
-      // If no local results, try remote data source
-      try {
-        final remoteResults = await remoteDataSource
-            .getMaxPullSessionsByDateRange(userId, startDate, endDate);
-        // Store in local database for future use
-        for (final session in remoteResults) {
-          await _upsertMaxPullSessionLocally(session);
-        }
-        return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        return _emptyIfStoredLocally(userId, remoteFailure);
-      }
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get max pull sessions by date range. Please try again.',
-        'get_max_pull_sessions_by_date_range_failed',
-      ));
-    }
-  }
-
-  @override
-  Stream<List<MaxPullSessionEntity>> watchMaxPullSessions(String userId) {
-    return localDataSource
-        .watchMaxPullSessions(userId)
-        .map((models) => models.map((model) => model.toEntity()).toList());
-  }
+              String userId, DateTime startDate, DateTime endDate) =>
+          _list(
+              () => localDataSource.getMaxPullSessionsByDateRange(
+                  userId, startDate, endDate),
+              'get_max_pull_sessions_by_date_range_failed');
 
   @override
   Stream<List<MaxPullTestEntity>> watchMaxPullTestsByDevice(
@@ -260,72 +127,18 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>>
-      getMaxPullSessionsByDevice(String userId, String deviceId) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults =
-          await localDataSource.getMaxPullSessionsByDevice(userId, deviceId);
-      if (localResults.isNotEmpty) {
-        return Right(localResults.map((model) => model.toEntity()).toList());
-      }
-
-      // If no local results, try remote data source
-      try {
-        final remoteResults =
-            await remoteDataSource.getMaxPullSessionsByDevice(userId, deviceId);
-        // Store in local database for future use
-        for (final session in remoteResults) {
-          await _upsertMaxPullSessionLocally(session);
-        }
-        return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        return _emptyIfStoredLocally(userId, remoteFailure);
-      }
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get max pull sessions by device. Please try again.',
-        'get_max_pull_sessions_by_device_failed',
-      ));
-    }
-  }
+      getMaxPullSessionsByDevice(String userId, String deviceId) => _list(
+          () => localDataSource.getMaxPullSessionsByDevice(userId, deviceId),
+          'get_max_pull_sessions_by_device_failed');
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>>
       getMaxPullSessionsByDeviceAndDateRange(String userId, String deviceId,
-          DateTime startDate, DateTime endDate) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults =
-          await localDataSource.getMaxPullSessionsByDeviceAndDateRange(
-              userId, deviceId, startDate, endDate);
-      if (localResults.isNotEmpty) {
-        return Right(localResults.map((model) => model.toEntity()).toList());
-      }
-
-      // If no local results, try remote data source
-      try {
-        final remoteResults =
-            await remoteDataSource.getMaxPullSessionsByDeviceAndDateRange(
-                userId, deviceId, startDate, endDate);
-        // Store in local database for future use
-        for (final session in remoteResults) {
-          await _upsertMaxPullSessionLocally(session);
-        }
-        return Right(remoteResults.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        return _emptyIfStoredLocally(userId, remoteFailure);
-      }
-    } on Failure catch (failure) {
-      return Left(failure);
-    } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get max pull sessions by device and date range. Please try again.',
-        'get_max_pull_sessions_by_device_and_date_range_failed',
-      ));
-    }
-  }
+              DateTime startDate, DateTime endDate) =>
+          _list(
+              () => localDataSource.getMaxPullSessionsByDeviceAndDateRange(
+                  userId, deviceId, startDate, endDate),
+              'get_max_pull_sessions_by_device_and_date_range_failed');
 
   @override
   Future<Either<Failure, List<MaxPullSessionEntity>>>
@@ -337,58 +150,36 @@ class MaxPullSessionRepositoryImpl implements MaxPullSessionRepository {
     DateTime? endDate,
     String? sessionRating,
     String? deviceId,
-  }) async {
-    try {
-      // Try local data source first for offline-first approach
-      final localResults = await localDataSource.getFilteredMaxPullSessions(
-        userId,
-        limit: limit,
-        offset: offset,
-        startDate: startDate,
-        endDate: endDate,
-        sessionRating: sessionRating,
-        deviceId: deviceId,
-      );
+  }) =>
+          _list(
+              () => localDataSource.getFilteredMaxPullSessions(
+                    userId,
+                    limit: limit,
+                    offset: offset,
+                    startDate: startDate,
+                    endDate: endDate,
+                    sessionRating: sessionRating,
+                    deviceId: deviceId,
+                  ),
+              'get_filtered_max_pull_sessions_failed');
 
-      // For pagination, we return the local results even if empty
-      // since we want to maintain pagination consistency
-      return Right(localResults.map((model) => model.toEntity()).toList());
+  /// Runs a local read. An empty result before the first sync is "not
+  /// downloaded yet", never "no sessions".
+  Future<Either<Failure, List<MaxPullSessionEntity>>> _list(
+    Future<List<MaxPullSessionModel>> Function() read,
+    String failureCode,
+  ) async {
+    try {
+      final rows = await read();
+      if (rows.isEmpty && !syncStatus.hasSynced) {
+        return const Left(LocalSyncStatus.notSyncedYet);
+      }
+      return Right(rows.map((model) => model.toEntity()).toList());
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get filtered max pull sessions. Please try again.',
-        'get_filtered_max_pull_sessions_failed',
-      ));
-    }
-  }
-
-  /// The server could not be reached for a query that found nothing locally.
-  /// If this user's sessions are already stored locally, the local copy is
-  /// synced and "no sessions" is the true answer (e.g. an empty date range).
-  /// If nothing is stored yet (fresh install or browser before the first
-  /// sync), the answer is unknown: report the failure, never claim "no data".
-  Future<Either<Failure, List<MaxPullSessionEntity>>> _emptyIfStoredLocally(
-      String userId, Failure remoteFailure) async {
-    final stored = await localDataSource.getRecentMaxPullSessions(userId, 1);
-    return stored.isEmpty ? Left(remoteFailure) : const Right([]);
-  }
-
-  /// Upsert max pull session locally to avoid conflicts when syncing from remote
-  Future<void> _upsertMaxPullSessionLocally(MaxPullSessionModel session) async {
-    try {
-      // Check if session already exists locally
-      final existing = await localDataSource.getMaxPullSession(session.id);
-
-      if (existing != null) {
-        // Session exists, update it
-        await localDataSource.updateMaxPullSession(session);
-      } else {
-        // Session doesn't exist, create it with the remote ID to avoid conflicts
-        await localDataSource.createMaxPullSessionWithId(session);
-      }
-    } catch (e) {
-      // Don't throw, as this is a local caching operation
+      return Left(DatabaseFailure('Failed to read max pull sessions: $e',
+          failureCode));
     }
   }
 }

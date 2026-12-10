@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
@@ -13,16 +14,22 @@ import '../providers/hold_zone_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../services/training_animation_service.dart';
+import '../training_session_strings.dart';
 import '../utils/structured_session_skip.dart';
+import 'structured_training_session_action_gate.dart';
 import 'structured_training_session_page.dart';
 import 'structured_training_session_recorder.dart';
 
 /// Rep, hold, grace, rest and skip handling of a live structured session.
 ///
-/// Moved out of the page state unchanged; the page state owns the flags and
-/// timers declared below as abstract members.
+/// The page state owns the flags and timers declared below as abstract
+/// members. Rep complete, rest end and skip go through
+/// [StructuredSessionActionGate.runStepAction], so only one runs at a time.
 mixin StructuredTrainingRepFlow
-    on ConsumerState<StructuredTrainingSessionPage>, TickerProvider {
+    on
+        ConsumerState<StructuredTrainingSessionPage>,
+        TickerProvider,
+        StructuredSessionActionGate {
   // Provided by the page state, which owns the session flags and timers.
   TrainingAnimationService get animationService;
   StructuredRepRecorder get recorder;
@@ -31,12 +38,12 @@ mixin StructuredTrainingRepFlow
   abstract bool isInGracePeriod;
   abstract bool hasReachedThreshold;
   abstract bool holdTimerStarted;
-  abstract bool isProcessingRepComplete;
   abstract int? pausedRepIndex;
   abstract bool isResuming;
   abstract bool deviceDisconnectedDuringRest;
   Future<void> handleTrainingComplete();
   void handleDeviceDisconnection();
+  Future<void> handleSkip(); // StructuredTrainingSkipFlow
 
   void updateTrainingLogic() {
     // Block training logic during resume to prevent race conditions
@@ -54,12 +61,6 @@ mixin StructuredTrainingRepFlow
     final readingsStale = ref.read(trainingLinkControllerProvider).hasProblem;
     if (!readingsStale) updateHoldZone(sessionState, currentValue);
 
-    // Handle skip trigger
-    if (sessionState.skipRepTriggered) {
-      handleSkip();
-      return;
-    }
-
     if (readingsStale) return;
 
     // Handle rest phase
@@ -68,9 +69,7 @@ mixin StructuredTrainingRepFlow
     }
 
     // Handle DOWN state - progress when user drops below 2kg
-    if (sessionState.isShowingDown &&
-        currentValue < 2.0 &&
-        !isProcessingRepComplete) {
+    if (sessionState.isShowingDown && currentValue < 2.0) {
       debugPrint(
           '📉 [DOWN] User dropped below 2kg (${currentValue.toStringAsFixed(1)}kg) - progressing');
       handleRepComplete(isFailed: sessionState.isFailedDown);
@@ -255,7 +254,7 @@ mixin StructuredTrainingRepFlow
 
     animationService.startGracePeriod(
       () {
-        if (mounted && pausedRepIndex == null) {
+        if (mounted && pausedRepIndex == null && !sessionEnding) {
           // Only handle failed rep if we're NOT paused/backgrounded
           handleFailedRep();
         } else {
@@ -280,7 +279,11 @@ mixin StructuredTrainingRepFlow
     if (currentValue < 2.0) {
       // User already released - save as failed then move to next rep
       debugPrint('⚠️ [FailedRep] User already released - saving as failed');
-      handleRepComplete(isFailed: true);
+      // Another step running now (a skip) takes the rep on; if that step
+      // didn't, the grace period runs again so the rep is never left open
+      if (!handleRepComplete(isFailed: true) && !sessionEnding) {
+        startGracePeriod();
+      }
     } else {
       // Still pulling - show failed DOWN state
       ref
@@ -289,15 +292,13 @@ mixin StructuredTrainingRepFlow
     }
   }
 
-  Future<void> handleRepComplete({required bool isFailed}) async {
-    // Prevent duplicate calls
-    if (isProcessingRepComplete) {
-      debugPrint(
-          '⚠️ [RepComplete] Already processing - ignoring duplicate call');
-      return;
-    }
-    isProcessingRepComplete = true;
+  /// The rep is over: save it and move on (a step action). Returns whether
+  /// it ran.
+  bool handleRepComplete({required bool isFailed}) =>
+      runStepAction(() => completeRep(isFailed: isFailed));
 
+  /// Saves the current rep and moves on. Only from inside a step action.
+  Future<void> completeRep({required bool isFailed}) async {
     debugPrint(
         '✅ [RepComplete] User dropped below 2kg - ${isFailed ? "FAILED" : "SUCCESS"}');
 
@@ -312,22 +313,27 @@ mixin StructuredTrainingRepFlow
           .read(trainingSessionControllerProvider(widget.profile.id).notifier)
           .hideDownState();
       moveToNextRep();
-      isProcessingRepComplete = false;
       return;
     }
 
-    final saved = await recorder.saveCompletedRep(
-      isFailed: isFailed,
-      sessionState: sessionState,
-      currentRep: currentRep,
-    );
+    var saved = false;
+    try {
+      await recorder.saveCompletedRep(
+        isFailed: isFailed,
+        sessionState: sessionState,
+        currentRep: currentRep,
+      );
+      saved = true;
+    } catch (e) {
+      reportSaveFailure(e);
+    }
+    if (!mounted) return;
 
     if (!saved) {
       ref
           .read(trainingSessionControllerProvider(widget.profile.id).notifier)
           .hideDownState();
       moveToNextRep();
-      isProcessingRepComplete = false;
       return;
     }
 
@@ -347,9 +353,24 @@ mixin StructuredTrainingRepFlow
 
     // NOW progress to next rep (increments currentRepIndex)
     moveToNextRep();
+  }
 
-    // Reset processing flag
-    isProcessingRepComplete = false;
+  /// Runs one save of a session row. A failure doesn't stop the workout: the
+  /// user is told that part was not saved.
+  Future<void> saveOrReport(Future<void> Function() save) async {
+    try {
+      await save();
+    } catch (e) {
+      reportSaveFailure(e);
+    }
+  }
+
+  void reportSaveFailure(Object error) {
+    debugPrint('❌ [StructuredTraining] Save failed: $error');
+    if (mounted) {
+      SnackBarService.showError(
+          context, TrainingSessionStrings.rowNotSaved(error));
+    }
   }
 
   void moveToNextRep() {
@@ -438,11 +459,15 @@ mixin StructuredTrainingRepFlow
     );
   }
 
-  Future<void> stopRestPhase() async {
+  /// The rest is over (a step action).
+  void stopRestPhase() => runStepAction(endRest);
+
+  Future<void> endRest() async {
     if (!mounted) return;
 
     // ✅ Save rest breakdown record BEFORE stopping rest phase
-    await recorder.saveRest();
+    await saveOrReport(recorder.saveRest);
+    if (!mounted) return;
 
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
@@ -477,119 +502,6 @@ mixin StructuredTrainingRepFlow
         debugPrint(
             '✅ [StructuredTraining] Device reconnected during rest - continuing to next rep');
       }
-    }
-  }
-
-  Future<void> handleSkip() async {
-    // Cancel all timers
-    animationService.cancelAllTimers();
-    isInGracePeriod = false;
-
-    // Reset skip flag
-    ref
-        .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-        .resetSkipFlag();
-
-    final sessionState =
-        ref.read(trainingSessionControllerProvider(widget.profile.id));
-    final skippedAt = DateTime.now();
-    final skippedIndex = sessionState.currentRepIndex;
-    final skippedWasRest = sessionState.isInRestPhase;
-
-    if (sessionState.isInRestPhase) {
-      // ✅ Skip rest - save rest breakdown record with 'skipped' status
-      await recorder.saveRest();
-
-      ref
-          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-          .stopRestPhase();
-      moveToNextRep();
-    } else {
-      // ✅ Check if user actually started pulling (reached 2kg threshold)
-      final trainingController =
-          ref.read(trainingModeControllerProvider.notifier);
-      final maxForce = trainingController.getRepMaxForce();
-
-      // Use 2kg threshold to filter sensor noise (same threshold as HF data collection)
-      // If max force >= 2kg, HF collection started - save as failed
-      // If max force < 2kg, user never pulled (just sensor noise) - save as skipped
-      if (maxForce >= 2.0) {
-        // Rep started (user pulled >= 2kg) - save as failed
-        debugPrint(
-            '⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as failed');
-        await handleRepComplete(isFailed: true);
-      } else {
-        // Rep never started (maxForce < 2kg, sensor noise) - save as skipped with 0.0 metrics
-        debugPrint(
-            '⏭️ [Skip] Rep never started (maxForce=$maxForce kg < 2kg) - saving as skipped');
-        await recorder.saveSkippedWorkRep();
-        ref
-            .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-            .hideDownState();
-        moveToNextRep();
-      }
-    }
-
-    offerSkipUndo(skippedIndex, skippedWasRest, skippedAt);
-  }
-
-  /// Shows "Rep N skipped / Undo" once a skip has moved the session on.
-  void offerSkipUndo(int skippedIndex, bool wasRest, DateTime skippedAt) {
-    final after =
-        ref.read(trainingSessionControllerProvider(widget.profile.id));
-    // Nothing to undo when the skip did not advance, or ended the workout.
-    if (!mounted ||
-        after.isCompleted ||
-        after.currentRepIndex == skippedIndex) {
-      return;
-    }
-    final (setIndex, repIndex) =
-        StructuredSessionRows.setAndRepIndices(skippedIndex, widget.profile);
-    final workRepNumber = after.repetitions
-        .take(skippedIndex + 1)
-        .where((rep) => rep.type != RepetitionType.rest)
-        .length;
-    skipUndo.show(
-      context,
-      SkippedStep(
-        repIndex: skippedIndex,
-        wasRest: wasRest,
-        setIndexDB: setIndex + 1,
-        repIndexDB: repIndex + 1,
-        workRepNumber: workRepNumber,
-        skippedAt: skippedAt,
-      ),
-    );
-  }
-
-  /// Undo: put the session back on the skipped rep or rest, as if untouched.
-  void restoreSkippedStep(int repIndex) {
-    if (!mounted) return;
-    animationService.cancelAllTimers();
-    isInGracePeriod = false;
-    isProcessingRepComplete = false;
-    setState(() {
-      hasReachedThreshold = false;
-      holdTimerStarted = false;
-    });
-
-    final session =
-        ref.read(trainingSessionControllerProvider(widget.profile.id).notifier);
-    session.stopRestPhase();
-    session.hideDownState();
-    ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
-    ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
-
-    final trainingController =
-        ref.read(trainingModeControllerProvider.notifier);
-    trainingController.resetForNextRep();
-    trainingController.clearStaleData();
-
-    session.revertToRepIndex(repIndex);
-    final restored =
-        ref.read(trainingSessionControllerProvider(widget.profile.id));
-    if (restored.currentRepetition?.type == RepetitionType.rest) {
-      startRestPhase();
     }
   }
 }

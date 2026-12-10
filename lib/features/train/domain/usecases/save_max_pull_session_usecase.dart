@@ -10,9 +10,20 @@ class SaveMaxPullSessionUseCase {
 
   SaveMaxPullSessionUseCase(this.repository);
 
+  /// Refuses a session with no force curve: the curve is what analytics,
+  /// pull detection and export read, so a max pull without one is not a
+  /// complete record.
   Future<Either<Failure, MaxPullSessionEntity>> call(
     SaveMaxPullSessionParams params,
   ) async {
+    final blob = params.temporalDataBlob;
+    if (blob == null || blob.isEmpty) {
+      return const Left(ValidationFailure(
+        'No force curve was recorded for this max pull, so it can\'t be '
+            'saved. Discard it and pull again.',
+        'max_pull_no_force_curve',
+      ));
+    }
     // Create the session entity with generated ID and timestamps
     final session = MaxPullSessionEntity(
       id: params.id ?? _generateSessionId(),

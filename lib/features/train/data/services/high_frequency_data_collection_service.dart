@@ -165,17 +165,16 @@ class HighFrequencyDataCollectionService {
 
       _isCollectingForRep = false;
 
-      if (compressedBlob != null) {
-        debugPrint('✅ [HFDataService] Rep data compressed successfully - size: ${compressedBlob.length} bytes');
-      } else {
-        debugPrint('❌ [HFDataService] Compression returned null');
+      // Null only for no samples, which was handled above
+      if (compressedBlob == null) {
+        throw StateError('The rep\'s force samples could not be compressed');
       }
-
       return compressedBlob;
     } catch (e) {
+      // A rep with data that can't be compressed is an error, not "no data".
       debugPrint('❌ [HFDataService] Error compressing rep data: $e');
       _isCollectingForRep = false;
-      return null;
+      rethrow;
     }
   }
 
@@ -239,6 +238,9 @@ class HighFrequencyDataCollectionService {
       debugPrint('❌ [HFDataService] Unknown training mode for compression: $_trainingMode');
       return null;
     } catch (e) {
+      // The session keeps no curve; saving it is then refused with a
+      // message (SaveMaxPullSessionUseCase), so this is never silent
+      debugPrint('❌ [HFDataService] Max pull samples could not be compressed: $e');
       return null;
     }
   }

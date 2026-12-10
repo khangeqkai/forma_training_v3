@@ -15,7 +15,10 @@ import '../services/training_animation_service.dart';
 import '../utils/structured_session_skip.dart';
 import '../widgets/resume_countdown_dialog.dart';
 import '../widgets/session_timed_out_dialog.dart';
+import 'structured_training_session_action_gate.dart';
 import 'structured_training_session_page.dart';
+import '../../../device/domain/entities/training_device_choice.dart';
+import '../../../device/presentation/controllers/training_link_controller.dart';
 
 /// How restarting the device stream after a pause ended.
 enum StreamRestartOutcome {
@@ -38,7 +41,10 @@ enum StreamRestartOutcome {
 /// The page state owns the flags and timers declared below as abstract
 /// members.
 mixin StructuredTrainingPauseResume
-    on ConsumerState<StructuredTrainingSessionPage>, TickerProvider {
+    on
+        ConsumerState<StructuredTrainingSessionPage>,
+        TickerProvider,
+        StructuredSessionActionGate {
   TrainingAnimationService get animationService;
   StructuredSkipUndo get skipUndo;
   abstract Timer? backgroundTimer;
@@ -57,15 +63,13 @@ mixin StructuredTrainingPauseResume
   /// The device dropped while a resume was under way, so the stream it
   /// restarted is dead.
   bool _resumeInterrupted = false;
-  Future<void> stopRestPhase();
-  Future<void> stopTrainingMode();
-  Future<void> openSavePage();
+  void stopRestPhase();
 
   void handleAppGoingToBackground() {
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
 
-    if (!sessionState.isActive) return;
+    if (!sessionState.isActive || sessionEnding) return;
 
     // CRITICAL: Cancel all timers IMMEDIATELY to prevent rep progression during pause
     if (pausedRepIndex == null) {
@@ -94,24 +98,29 @@ mixin StructuredTrainingPauseResume
             '💤 [StructuredTraining] Paused during rest - saving remaining time: $pausedRestTime seconds');
       }
 
-      // Record background timestamp (ONLY on first pause)
-      backgroundTimestamp = DateTime.now();
-
-      // Start 10 minute timeout timer
-      backgroundTimer?.cancel();
-      backgroundTimer = Timer(TrainingPauseResumeService.structuredPauseLimit, () {
-        if (mounted) {
-          handleSessionTimeout();
-        }
-      });
     } else {
       debugPrint(
           '⏭️ [StructuredTraining] Already paused, rep index: $pausedRepIndex');
+      // A resume under way must not finish in the background: its
+      // countdown ends in the interrupted path, which pauses the stream
+      // again, and the resume starts over on return.
+      if (isResuming) _resumeInterrupted = true;
+    }
+
+    // Paused now or earlier (device lost, a resume cut short): the pause
+    // limit runs while the app is away.
+    if (backgroundTimestamp == null) {
+      backgroundTimestamp = DateTime.now();
+      backgroundTimer?.cancel();
+      backgroundTimer =
+          Timer(TrainingPauseResumeService.structuredPauseLimit, () {
+        if (mounted) handleSessionTimeout();
+      });
     }
   }
 
   void handleAppReturningFromBackground() {
-    if (backgroundTimestamp == null) return;
+    if (backgroundTimestamp == null || sessionEnding) return;
 
     final backgroundDuration = DateTime.now().difference(backgroundTimestamp!);
     debugPrint(
@@ -156,14 +165,20 @@ mixin StructuredTrainingPauseResume
     attemptResume();
   }
 
+  /// The device this session streams from, held from its start until it
+  /// ends (see TrainingLinkController).
+  String? get sessionDeviceId =>
+      ref.read(trainingLinkControllerProvider.notifier).sessionDeviceId;
+
   void attemptResume() {
-    if (isResuming) return; // A resume is already on its way
+    // A resume is already on its way, or the session is ending
+    if (isResuming || sessionEnding) return;
 
-    final deviceState = ref.read(deviceControllerProvider);
-    final connectedDevice = deviceState.connectedDevices.firstOrNull;
-
-    if (connectedDevice != null) {
-      showCountdownAndResume(connectedDevice.id);
+    // Resume on the session's own device, never on another one connected
+    final deviceId = sessionDeviceId;
+    if (deviceId != null &&
+        ref.read(deviceControllerProvider).isConnected(deviceId)) {
+      showCountdownAndResume(deviceId);
     } else {
       // The banner shows the device is gone; handleDeviceStateChange resumes
       // once it is back.
@@ -176,10 +191,14 @@ mixin StructuredTrainingPauseResume
       DeviceConnectionState? previous, DeviceConnectionState current) {
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
-    if (!sessionState.isActive) return;
+    if (!sessionState.isActive || sessionEnding) return;
 
-    final wasConnected = previous?.connectedDevices.isNotEmpty ?? false;
-    final isConnected = current.connectedDevices.isNotEmpty;
+    // Only the session's own device counts: another device connecting or
+    // dropping changes nothing for this session
+    final deviceId = sessionDeviceId;
+    if (deviceId == null) return;
+    final wasConnected = previous?.isConnected(deviceId) ?? false;
+    final isConnected = current.isConnected(deviceId);
 
     if (wasConnected && !isConnected) {
       if (pausedRepIndex != null) {
@@ -207,7 +226,6 @@ mixin StructuredTrainingPauseResume
           '🔌 [StructuredTraining] Device lost during active training');
       handleDeviceDisconnection();
     } else if (!wasConnected && isConnected) {
-      final deviceId = current.connectedDevices.first.id;
       if (deviceDisconnectedDuringRest && pausedRepIndex == null) {
         restartStreamDuringRest(deviceId);
       } else if (pausedRepIndex != null && backgroundTimestamp == null) {
@@ -223,7 +241,7 @@ mixin StructuredTrainingPauseResume
   /// runs on, so the next rep starts normally.
   Future<void> restartStreamDuringRest(String deviceId) async {
     final outcome = await startBLECommunication(deviceId);
-    if (!mounted) return;
+    if (!mounted || sessionEnding) return;
     switch (outcome) {
       case StreamRestartOutcome.restarted:
         // Readings from before the drop must not feed the next rep. The rep
@@ -294,11 +312,16 @@ mixin StructuredTrainingPauseResume
     setState(() {
       isRestartingStream = false;
     });
+    if (sessionEnding) {
+      // Ended while the stream restarted: the end stops it again
+      isResuming = false;
+      return;
+    }
 
     switch (outcome) {
       case StreamRestartOutcome.restarted:
         showResumeCountdown(context, () {
-          if (!mounted) return;
+          if (!mounted || sessionEnding) return;
           if (_resumeInterrupted) {
             _restartAfterInterruptedResume();
           } else {
@@ -328,7 +351,12 @@ mixin StructuredTrainingPauseResume
     if (!mounted) return;
     isResuming = false;
     setState(() {});
-    if (ref.read(deviceControllerProvider).connectedDevices.isNotEmpty) {
+    // In the background the resume waits for the return
+    // (handleAppReturningFromBackground)
+    final deviceId = sessionDeviceId;
+    if (backgroundTimestamp == null &&
+        deviceId != null &&
+        ref.read(deviceControllerProvider).isConnected(deviceId)) {
       attemptResume();
     }
   }
@@ -357,6 +385,7 @@ mixin StructuredTrainingPauseResume
   }
 
   void completeResume(String deviceId) {
+    if (sessionEnding) return;
     debugPrint('▶️ [StructuredTraining] Completing resume after countdown');
 
     // If we're in rest phase with remaining time, restart the rest timer
@@ -440,25 +469,23 @@ mixin StructuredTrainingPauseResume
     debugPrint('✅ [StructuredTraining] Training resumed successfully');
   }
 
-  void handleSessionTimeout() async {
+  void handleSessionTimeout() {
     debugPrint('⏱️ [StructuredTraining] Session timed out after 10 minutes');
 
     backgroundTimer?.cancel();
     backgroundTimestamp = null;
     pausedRestTime = null;
 
-    // Stop training mode
-    await stopTrainingMode();
-
-    // Show timeout dialog and navigate to save page
-    if (mounted) {
+    // Closes "End workout?" if open, stops the device, then the timed-out
+    // dialog closes itself before the save page replaces this one.
+    endSession(beforeSavePage: () {
+      final closed = Completer<void>();
       showSessionTimedOutDialog(
         context: context,
         pauseLimit: TrainingPauseResumeService.structuredPauseLimit,
-        onContinue: () async {
-          if (mounted) await openSavePage();
-        },
+        onContinue: () async => closed.complete(),
       );
-    }
+      return closed.future;
+    });
   }
 }

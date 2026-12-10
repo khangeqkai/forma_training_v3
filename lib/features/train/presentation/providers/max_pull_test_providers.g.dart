@@ -7,7 +7,7 @@ part of 'max_pull_test_providers.dart';
 // **************************************************************************
 
 String _$maxPullTestsByDeviceHash() =>
-    r'abffe8de22f261b27e16c9ea966411b042afc77d';
+    r'65fec271dfed4a0d0e7831892fd24ba98be31898';
 
 /// Copied from Dart SDK
 class _SystemHash {

@@ -22,7 +22,6 @@ class TrainingSessionStateEntity with _$TrainingSessionStateEntity {
     @Default(0) int remainingRestTime,
     DateTime? sessionStartTime,  // Set once when session starts (never resets)
     DateTime? repStartTime,       // Reset per-rep
-    @Default(false) bool skipRepTriggered,
   }) = _TrainingSessionStateEntity;
 
   /// Get current repetition

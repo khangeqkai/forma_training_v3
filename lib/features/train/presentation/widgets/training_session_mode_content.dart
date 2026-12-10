@@ -14,6 +14,10 @@ class TrainingSessionModeContent extends StatelessWidget {
   final String trainingType;
   final bool isInitializing;
   final bool startFailed;
+
+  /// The reason for [startFailed] when known (e.g. several devices
+  /// connected); otherwise the general start error is shown.
+  final String? startError;
   final bool hasReachedThreshold;
 
   /// Space under the chart, measured by the page above its safe area.
@@ -27,6 +31,7 @@ class TrainingSessionModeContent extends StatelessWidget {
     required this.trainingType,
     required this.isInitializing,
     required this.startFailed,
+    this.startError,
     required this.hasReachedThreshold,
     required this.chartBottomPadding,
     required this.onTare,
@@ -39,7 +44,7 @@ class TrainingSessionModeContent extends StatelessWidget {
     if (isInitializing) return _buildInitializingContent(context);
     if (startFailed) {
       return TrainingStartErrorView(
-        message: TrainingSessionStrings.startErrorMessage,
+        message: startError ?? TrainingSessionStrings.startErrorMessage,
         onRetry: onRetry,
         onBack: onBack,
       );

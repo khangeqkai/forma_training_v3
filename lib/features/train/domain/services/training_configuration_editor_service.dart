@@ -28,6 +28,29 @@ class TrainingConfigurationEditorService {
 
   static const Uuid _uuid = Uuid();
 
+  /// kg (manual) and % (the max pull modes) targets can't be read as each
+  /// other.
+  static bool targetUnitChanges(TargetPowerMode from, TargetPowerMode to) =>
+      (from == TargetPowerMode.manual) != (to == TargetPowerMode.manual);
+
+  /// Whether any work repetition has a target set.
+  bool hasTargetLoads(List<SetEntity> sets) => sets.any((set) => set
+      .repetitions
+      .any((rep) => rep.type != RepetitionType.rest && rep.targetLoad != null));
+
+  /// Whether a work repetition has no target (it can't be trained).
+  bool hasMissingTargetLoads(List<SetEntity> sets) => sets.any((set) => set
+      .repetitions
+      .any((rep) => rep.type != RepetitionType.rest && rep.targetLoad == null));
+
+  /// Clears every target: they were set in the other unit.
+  List<SetEntity> clearTargetLoads(List<SetEntity> sets) => [
+        for (final set in sets)
+          set.copyWith(repetitions: [
+            for (final rep in set.repetitions) rep.copyWith(targetLoad: null),
+          ]),
+      ];
+
   /// Append a new empty set with an auto-generated name.
   List<SetEntity> addSet(List<SetEntity> sets) {
     return [

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
+import '../../../../core/utils/stored_time.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import 'set_model.dart';
@@ -68,17 +69,27 @@ extension TrainingProfileModelX on TrainingProfileModel {
       }
     }
 
+    // Every column is required: a workout missing one can't be trained
+    // as it was written, so it is reported, never filled in.
+    String required(String key) {
+      final value = safeGet<String>(key);
+      if (value == null) {
+        throw FormatException(
+            'Workout ${row['id'] ?? '(no id)'} has no $key');
+      }
+      return value;
+    }
+
     return TrainingProfileModel(
-      id: safeGet<String>('id') ?? '',
-      userId: safeGet<String>('user_id') ?? '',
-      name: safeGet<String>('name') ?? '',
-      deviceId: safeGet<String>('device_id') ?? '',
-      targetPowerMode: safeGet<String>('target_power_mode') ?? 'percentMaxPull',
-      setsJson: safeGet<String>('sets_json') ?? '[]',
-      createdAt: DateTime.parse(
-          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(
-          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      id: required('id'),
+      userId: required('user_id'),
+      name: required('name'),
+      deviceId: required('device_id'),
+      targetPowerMode: required('target_power_mode'),
+      setsJson: required('sets_json'),
+      // UTC instants (SQLite datetime() or the server's ISO form)
+      createdAt: StoredTime.parseUtcInstant(required('created_at')),
+      updatedAt: StoredTime.parseUtcInstant(required('updated_at')),
     );
   }
 

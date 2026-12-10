@@ -149,7 +149,18 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
               child: SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    // The wheel only reports scrolls, so confirm the item it
+                    // shows: opening it and tapping continue picks that one.
+                    if (!widget.isLoading && widget.devices.isNotEmpty) {
+                      final shown = _scrollController.hasClients
+                          ? _scrollController.selectedItem
+                          : _scrollController.initialItem;
+                      final index = shown.clamp(0, widget.devices.length - 1);
+                      widget.onDeviceChanged(widget.devices[index]);
+                    }
+                    Navigator.pop(context);
+                  },
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(

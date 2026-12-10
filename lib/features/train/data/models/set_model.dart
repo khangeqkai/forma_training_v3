@@ -17,10 +17,16 @@ class SetModel {
         return [typeCode, rep.durationSeconds];
       }
 
-      // Work reps: [type, load, duration]
+      // Work reps: [type, load, duration]. A work rep with no target
+      // can't be stored: 0 would read back as a real (zero) target.
+      final targetLoad = rep.targetLoad;
+      if (targetLoad == null) {
+        throw ArgumentError(
+            'A work rep in this workout has no target load. Set one before saving.');
+      }
       return [
         typeCode,
-        rep.targetLoad?.toInt() ?? 0,  // Convert to int to save space
+        targetLoad.toInt(), // Convert to int to save space
         rep.durationSeconds,
       ];
     }).toList();
@@ -70,19 +76,19 @@ class SetModel {
     return jsonEncode(sets.map((set) => toJson(set)).toList());
   }
 
-  /// Convert JSON string to list of SetEntity
+  /// Convert JSON string to list of SetEntity.
+  ///
+  /// Throws [FormatException] when the stored sets can't be read: a workout
+  /// shown with no sets would look valid and train nothing.
   static List<SetEntity> jsonStringToSets(String json) {
     try {
-      if (json.isEmpty || json == '[]') {
-        return [];
-      }
       final List<dynamic> decoded = jsonDecode(json);
       return decoded.asMap().entries.map((entry) {
         final setId = 'set_${entry.key}';
         return fromJson(entry.value as List<dynamic>, setId, entry.key);
       }).toList();
     } catch (e) {
-      return [];
+      throw FormatException('Workout sets could not be read: $e');
     }
   }
 

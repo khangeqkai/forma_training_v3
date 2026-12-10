@@ -11,6 +11,7 @@ import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/domain/services/training_pause_resume_service.dart';
 import '../../../device/domain/services/training_resume_failures.dart';
+import '../../../../core/services/snackbar_service.dart';
 import '../training_session_strings.dart';
 import '../widgets/training_session_mode_content.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
@@ -19,6 +20,8 @@ import '../widgets/training_link_banner.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import '../../domain/entities/training_common_enums.dart';
+import '../../../device/domain/entities/training_device_choice.dart';
+import '../../../device/presentation/controllers/training_link_controller.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -45,6 +48,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _hasReachedThreshold = false; // For both max_pull and playground
   bool _isInitializing = true; // Prevent display flicker during initialization
   bool _startFailed = false; // Start failed; show error instead of chart
+  String? _startError; // Why, when it is known before trying the device
   bool _isBackgrounded = false; // Set between going to background and resuming
   bool _restartOnReconnect = false; // Playground stopped because the device was lost
   bool _isResumingMaxPull = false; // A max pull resume is under way
@@ -135,20 +139,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       return;
     }
 
-    // Get current device for resume attempt
-    final deviceState = ref.read(deviceControllerProvider);
-    final connectedDevice = deviceState.connectedDevices.isNotEmpty
-        ? deviceState.connectedDevices.first
-        : null;
-
-    if (connectedDevice == null) {
+    // Resume on the session's own device, never on another one connected
+    final deviceId = _sessionDeviceId;
+    if (deviceId == null ||
+        !ref.read(deviceControllerProvider).isConnected(deviceId)) {
       // The banner shows the device is gone; the session resumes once it is
       // back (_handleDeviceStateChange)
-      debugPrint('📱 [TrainingSessionPage] No connected device - resuming once it is back');
+      debugPrint('📱 [TrainingSessionPage] Session device not connected - resuming once it is back');
       return;
     }
 
-    await _resumeMaxPull(connectedDevice.id);
+    await _resumeMaxPull(deviceId);
   }
 
   /// Resume a paused max pull on [deviceId]. Paused too long, the session
@@ -213,10 +214,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   void _handleDeviceStateChange(
       DeviceConnectionState? previous, DeviceConnectionState current) {
     final trainingState = ref.read(trainingModeControllerProvider);
-    final deviceLost = current.connectedDevices.isEmpty &&
-        (previous?.connectedDevices.isNotEmpty ?? false);
-    final deviceBack = current.connectedDevices.isNotEmpty &&
-        (previous?.connectedDevices.isEmpty ?? true);
+    // Only the session's own device counts: another device connecting or
+    // dropping changes nothing for this session
+    final deviceId = _sessionDeviceId;
+    if (deviceId == null) return;
+    final wasConnected = previous?.isConnected(deviceId) ?? false;
+    final isConnected = current.isConnected(deviceId);
+    final deviceLost = wasConnected && !isConnected;
+    final deviceBack = isConnected && !wasConnected;
 
     if (widget.trainingType == 'max_pull') {
       if (deviceLost &&
@@ -228,7 +233,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
         // While the app is in the background it resumes on return
         // (_handleMaxPullBackgroundResume), not here
         debugPrint('📱 [TrainingSessionPage] Device connected during max_pull pause - attempting resume');
-        final deviceId = current.connectedDevices.first.id;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _resumeMaxPull(deviceId);
         });
@@ -259,7 +263,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   /// Stop the max pull and open its save page, or leave if nothing was
   /// pulled (the session is only created once the user pulls).
   Future<void> _endMaxPullSession() async {
-    if (_trainingStarted) await _stopTrainingMode();
+    if (_hasRunningStart) await _stopTrainingMode();
     if (!mounted) return;
 
     final hasSession =
@@ -279,14 +283,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   }
 
   /// Handle tare calibration request from training display tap
-  void _handleTareCalibration() async {
-    final trainingController = ref.read(trainingModeControllerProvider.notifier);
-    
+  void _handleTareCalibration() {
     try {
-      await trainingController.performTareCalibration();
-    } catch (e) {
-      // Error is already handled by the controller, but we could show a snackbar here if needed
-      debugPrint('Tare calibration failed: $e');
+      ref.read(trainingModeControllerProvider.notifier).performTareCalibration();
+    } on StateError catch (e) {
+      SnackBarService.showWarning(context, TrainingSessionStrings.tareFailed(e.message));
     }
   }
 
@@ -312,15 +313,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       if (mounted) {
         // Set hand selection first, then start training
         if (widget.trainingType == 'max_pull') {
+          // Hand selection updates the state synchronously, before the start
           if (widget.targetHands != null) {
             _setMaxPullHandSelection(widget.targetHands!);
-            // Add small delay to ensure state update propagates
-            await Future.delayed(const Duration(milliseconds: 50));
           } else {
             ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
-            await Future.delayed(const Duration(milliseconds: 50));
           }
-          // Start training for max_pull
           await _startTrainingMode();
         } else {
           // Start training for other modes
@@ -337,26 +335,43 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     });
   }
 
+  /// The device this session streams from, held from its start until it
+  /// ends; null before a start.
+  String? get _sessionDeviceId =>
+      ref.read(trainingLinkControllerProvider.notifier).sessionDeviceId;
+
   Future<void> _startTrainingMode() async {
     _startFailed = true; // cleared only once the start succeeds
-    final deviceState = ref.read(deviceControllerProvider);
-    final connectedDevice = deviceState.connectedDevices.isNotEmpty
-        ? deviceState.connectedDevices.first
-        : null;
+    _startError = null;
+    // A playground restarting after a drop keeps its own device; a new
+    // session needs exactly one connected device
+    final String? deviceId;
+    try {
+      deviceId = _sessionDeviceId ??
+          ref.read(deviceControllerProvider).trainingDevice?.id;
+    } on SeveralDevicesConnected catch (e) {
+      _startError = e.message;
+      return;
+    }
 
-    if (connectedDevice != null) {
+    if (deviceId != null) {
       try {
         final trainingController =
             ref.read(trainingModeControllerProvider.notifier);
-        await trainingController.initializeWithDevice(connectedDevice.id);
-        await trainingController.startTrainingMode(connectedDevice.id, trainingType: widget.trainingType);
+        await trainingController.initializeWithDevice(deviceId);
+        await trainingController.startTrainingMode(deviceId, trainingType: widget.trainingType);
+        if (!mounted) {
+          // The page left while the device was starting: stop it again
+          await trainingController.stopTrainingMode(force: true);
+          return;
+        }
         _trainingStarted = true;
         _startFailed = false;
       } catch (e) {
         debugPrint('Failed to start ${widget.trainingType}: $e');
       }
     } else {
-      debugPrint('Cannot start ${widget.trainingType}: no connected device');
+      _startError = TrainingSessionStrings.noDeviceConnected;
     }
   }
 
@@ -385,6 +400,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   }
 
 
+  /// The device is streaming or still being started. Read from the
+  /// controller: [_trainingStarted] is set only once the start returns, so
+  /// Back during a start would otherwise leave the device streaming.
+  bool get _hasRunningStart {
+    final training = ref.read(trainingModeControllerProvider);
+    return _trainingStarted || training.isStarting || training.isTrainingActive;
+  }
+
   /// Check if force is over 5kg (actively pulling)
   bool _isForceHigh() {
     final trainingState = ref.read(trainingModeControllerProvider);
@@ -412,7 +435,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     } else {
       // Stop training mode completely for other training types. A playground
       // stopped for a lost device still holds the device: release it too.
-      if (_trainingStarted || _restartOnReconnect) {
+      if (_hasRunningStart || _restartOnReconnect) {
         _restartOnReconnect = false;
         await _stopTrainingMode();
       }
@@ -490,6 +513,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                         trainingType: widget.trainingType,
                         isInitializing: _isInitializing,
                         startFailed: _startFailed,
+                        startError: _startError,
                         hasReachedThreshold: _hasReachedThreshold,
                         chartBottomPadding: chartBottomPadding,
                         onTare: _handleTareCalibration,

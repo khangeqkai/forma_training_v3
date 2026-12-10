@@ -23,7 +23,9 @@ import '../widgets/structured_training_session_content.dart';
 import '../widgets/training_link_banner.dart';
 import 'structured_training_session_pause_resume.dart';
 import 'structured_training_session_recorder.dart';
+import 'structured_training_session_action_gate.dart';
 import 'structured_training_session_rep_flow.dart';
+import 'structured_training_session_skip_flow.dart';
 import 'training_session_save_page.dart';
 
 /// Structured training session page for training profiles with repetition matrix
@@ -46,7 +48,9 @@ class _StructuredTrainingSessionPageState
         TickerProviderStateMixin,
         WidgetsBindingObserver,
         BrowserLeaveGuard,
+        StructuredSessionActionGate,
         StructuredTrainingRepFlow,
+        StructuredTrainingSkipFlow,
         StructuredTrainingPauseResume {
   @override
   final TrainingAnimationService animationService =
@@ -60,8 +64,6 @@ class _StructuredTrainingSessionPageState
   bool hasReachedThreshold = false; // Tracks if force reached 2kg threshold
   @override
   bool holdTimerStarted = false; // Prevents multiple hold timer starts for same rep
-  @override
-  bool isProcessingRepComplete = false; // Prevents duplicate rep complete calls
   @override
   DateTime? backgroundTimestamp;
   @override
@@ -88,7 +90,6 @@ class _StructuredTrainingSessionPageState
         profile: widget.profile,
         sessionTempId: sessionTempId,
       );
-  bool endDialogOpen = false; // "End workout?" dialog is on screen
 
   @override
   void initState() {
@@ -103,6 +104,7 @@ class _StructuredTrainingSessionPageState
       profileId: widget.profile.id,
       sessionTempId: sessionTempId,
       onRestore: restoreSkippedStep,
+      runExclusive: runStepAction,
     );
 
     // Training is already initialized from training_page
@@ -199,17 +201,17 @@ class _StructuredTrainingSessionPageState
   }
 
   @override
-  Future<void> handleTrainingComplete() async {
-    if (!mounted) return;
-    if (endDialogOpen) Navigator.of(context).pop(); // close "End workout?"
+  Future<void> handleTrainingComplete() => endSession();
 
-    // Stop training mode before navigating to save page
-    await stopTrainingMode();
-
-    if (mounted) {
-      openSavePage();
-    }
+  @override
+  void prepareToEnd() {
+    skipUndo.dismiss();
+    backgroundTimer?.cancel();
   }
+
+  @override
+  Future<void> saveStepInProgress() =>
+      saveOrReport(recorder.saveAbandonedRepIfNeeded);
 
   @override
   Future<void> openSavePage() => Navigator.pushReplacement(
@@ -239,38 +241,25 @@ class _StructuredTrainingSessionPageState
   }
 
   /// Back and system back ask first; only "End and review" ends the workout.
-  Future<void> confirmEndWorkout() async {
-    if (endDialogOpen) return;
-    final performed =
-        await StructuredSessionRows.countPerformedWorkReps(sessionTempId);
-    if (!mounted) return;
-    endDialogOpen = true;
-    final endWorkout = await EndStructuredWorkoutDialog.show(
-      context,
-      completedReps: performed,
-      totalReps: widget.profile.workRepCount,
-    );
-    endDialogOpen = false;
-    if (endWorkout && mounted) await handleBackPress();
-  }
-
-  Future<void> handleBackPress() async {
-    skipUndo.dismiss();
-    // Save abandoned rep if one was in progress
-    await recorder.saveAbandonedRepIfNeeded();
-
-    // Stop training mode before navigating to save page
-    await stopTrainingMode();
-
-    if (mounted) {
-      // Navigate to save page where user can choose to save or discard
-      await openSavePage();
-    }
-  }
+  Future<void> confirmEndWorkout() => confirmEnd(() async {
+        final performed =
+            await StructuredSessionRows.countPerformedWorkReps(sessionTempId);
+        if (!mounted || sessionEnding) return false;
+        endDialogOpen = true;
+        final endWorkout = await EndStructuredWorkoutDialog.show(
+          context,
+          completedReps: performed,
+          totalReps: widget.profile.workRepCount,
+        );
+        endDialogOpen = false;
+        return endWorkout;
+      });
+  /// Skips now, as a step action: a tap while another step runs (or while
+  /// paused for the background or a lost device) is dropped, never kept
+  /// for a later step.
   void handleSkipPress() {
-    ref
-        .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-        .triggerSkipRep();
+    if (pausedRepIndex != null || isResuming) return;
+    runStepAction(handleSkip);
   }
 
   @override
@@ -294,7 +283,7 @@ class _StructuredTrainingSessionPageState
     animationService.dispose();
 
     // Don't stop training mode in dispose - it causes "ref after dispose" error
-    // Training mode is already stopped by navigation handlers (handleBackPress, handleTrainingComplete)
+    // Training mode is already stopped by endSession
     super.dispose();
   }
 

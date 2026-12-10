@@ -120,16 +120,6 @@ class TrainingSessionController extends _$TrainingSessionController {
     }
   }
 
-  /// Trigger skip rep flag
-  void triggerSkipRep() {
-    state = state.copyWith(skipRepTriggered: true);
-  }
-
-  /// Reset skip rep flag
-  void resetSkipFlag() {
-    state = state.copyWith(skipRepTriggered: false);
-  }
-
   /// Reset initial pull flag
   void resetInitialPullFlag() {
     state = state.copyWith(shouldShowInitialPull: false);

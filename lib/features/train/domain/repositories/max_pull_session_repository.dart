@@ -51,9 +51,6 @@ abstract class MaxPullSessionRepository {
     DateTime endDate,
   );
 
-  /// Watch max pull sessions for a user (for reactive UI)
-  Stream<List<MaxPullSessionEntity>> watchMaxPullSessions(String userId);
-
   /// The device's tests without force recordings, newest first, re-emitted
   /// whenever one is saved, edited or deleted. Reads the local database.
   Stream<List<MaxPullTestEntity>> watchMaxPullTestsByDevice(
@@ -77,7 +74,8 @@ abstract class MaxPullSessionRepository {
     DateTime endDate,
   );
 
-  /// Get filtered and paginated max pull sessions
+  /// Get filtered and paginated max pull sessions, newest first.
+  /// [endDate] is exclusive: pass the start of the day after the range.
   Future<Either<Failure, List<MaxPullSessionEntity>>>
       getFilteredMaxPullSessions(
     String userId, {

@@ -1,8 +1,17 @@
 /// Copy for the training pages: the profile list, live sessions and the save
 /// pages.
 abstract final class TrainingSessionStrings {
+  static const String stepStillSaving =
+      'The last rep was still saving when the workout ended. Check it on the review page.';
+  static String endFailed(Object error) =>
+      "Couldn't end the workout: $error. Tap back to try again.";
   // Structured training session
   static const String continueLabel = 'Continue';
+  static String tareFailed(String reason) => "Couldn't zero the reading: $reason";
+  static String rowNotSaved(Object? error) =>
+      "Couldn't save this part of the workout: $error";
+  static const String selectDeviceToSave =
+      'Select the device you trained on before saving.';
   static const String sessionTimedOutTitle = 'Session Timed Out';
   static String sessionTimedOutMessage(int minutes) =>
       'Your session was paused for more than $minutes minutes. You can still save your progress.';

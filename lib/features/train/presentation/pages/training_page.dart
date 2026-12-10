@@ -16,6 +16,7 @@ import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/training_session_validation_service.dart';
 import '../controllers/training_profile_controller.dart';
+import '../../domain/services/target_load_resolver.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
 import '../providers/max_pull_data_provider.dart';
 import '../providers/max_pull_test_providers.dart';
@@ -30,6 +31,8 @@ import '../../../../core/errors/failures.dart';
 import 'training_configuration_page.dart';
 import 'structured_training_session_page.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../device/domain/entities/training_device_choice.dart';
+import '../../../device/domain/entities/ble_device_entity.dart';
 
 class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
@@ -41,7 +44,6 @@ class TrainingPage extends ConsumerStatefulWidget {
 class _TrainingPageState extends ConsumerState<TrainingPage> {
   /// Failure code `maxPullStatisticsByDeviceProvider` throws (as a
   /// [NetworkFailure]) when the device genuinely has no max pull.
-  static const _noMaxPullDataCode = 'no_device_data_error';
 
   @override
   void initState() {
@@ -58,6 +60,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       await ref
           .read(trainingDeviceControllerProvider.notifier)
           .getUserDevices(authState.user!.id);
+      if (!mounted) return;
 
       // Then load profiles
       ref
@@ -147,7 +150,21 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     }
   }
 
+  /// Set synchronously on the first tap, so a second tap while the checks
+  /// and the device start run can't open a second tare dialog.
+  bool _startInProgress = false;
+
   Future<void> _handleStartTraining(TrainingProfileEntity profile) async {
+    if (_startInProgress) return;
+    _startInProgress = true;
+    try {
+      await _startTraining(profile);
+    } finally {
+      _startInProgress = false;
+    }
+  }
+
+  Future<void> _startTraining(TrainingProfileEntity profile) async {
     final validationService = TrainingSessionValidationService();
     final deviceState = ref.read(deviceControllerProvider);
     final authState = ref.read(authControllerProvider);
@@ -174,16 +191,17 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
           maxPullStatisticsByDeviceProvider(profile.deviceId).future,
         );
         maxPullStats = stats;
-        // percentMaxPull: provider already throws if no all-time data exists.
-        // percentTodaysMaxPull: additionally require a session recorded today.
-        hasMaxPullData =
-            profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull
-                ? stats.todaysMax != null
-                : true;
+        // Every hand the workout trains needs its own max (today's, for
+        // percentTodaysMaxPull): a percent of a missing max has no target.
+        final maxes =
+            TargetLoadResolver.liveMaxes(profile.targetPowerMode, stats)!;
+        hasMaxPullData = TargetLoadResolver.handsTrained(
+                profile.sets.map((set) => set.repetitions))
+            .every((hand) => maxes.forHand(hand) != null);
       } catch (e) {
         // Only the provider's explicit "no data" failure means no max pull.
         // Anything else is a load failure and must not claim there is none.
-        if (e is NetworkFailure && e.code == _noMaxPullDataCode) {
+        if (e is NetworkFailure && e.code == noMaxPullDataCode) {
           hasMaxPullData = false;
         } else {
           debugPrint('Failed to load max pull statistics: $e');
@@ -297,17 +315,20 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       // Drop the failed result so the retry re-reads from the server.
       ref.invalidate(maxPullStatisticsByDeviceProvider(profile.deviceId));
       ref.invalidate(maxPullTestsByDeviceProvider(profile.deviceId));
-      await _handleStartTraining(profile);
+      await _startTraining(profile);
     }
   }
 
   /// Initialize training and show tare dialog (same pattern as structured training)
   Future<void> _initializeTrainingAndShowTare(
       TrainingProfileEntity profile) async {
-    final deviceState = ref.read(deviceControllerProvider);
-    final connectedDevice = deviceState.connectedDevices.isNotEmpty
-        ? deviceState.connectedDevices.first
-        : null;
+    final BleDeviceEntity? connectedDevice;
+    try {
+      connectedDevice = ref.read(deviceControllerProvider).trainingDevice;
+    } on SeveralDevicesConnected catch (e) {
+      if (mounted) SnackBarService.showWarning(context, e.message);
+      return;
+    }
 
     if (connectedDevice == null) {
       if (mounted) {
@@ -330,6 +351,9 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       // Show tare dialog AFTER training is initialized but BEFORE navigation
       if (mounted) {
         _showTareDialog(profile);
+      } else {
+        // The page left while the device was starting: stop it again
+        await trainingController.stopTrainingMode();
       }
     } catch (e) {
       debugPrint('Failed to start training: $e');
@@ -339,7 +363,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
           TrainingSessionStrings.startTrainingFailed,
           action: SnackBarAction(
             label: TrainStrings.tryAgain,
-            onPressed: () => _initializeTrainingAndShowTare(profile),
+            onPressed: () => _handleStartTraining(profile),
           ),
         );
       }

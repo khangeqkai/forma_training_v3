@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/services/snackbar_service.dart';
@@ -8,6 +9,7 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
+import '../train_strings.dart';
 import '../../domain/services/training_configuration_editor_service.dart';
 import '../widgets/repetition_type_dialog.dart';
 import '../widgets/repetition_detail_dialog.dart';
@@ -15,6 +17,7 @@ import '../widgets/discard_confirmation_dialog.dart';
 import '../widgets/delete_repetitions_dialog.dart';
 import '../widgets/copy_count_dialog.dart';
 import '../widgets/training_configuration_form_body.dart';
+import '../widgets/clear_target_loads_dialog.dart';
 import '../widgets/training_template_dialog.dart';
 import '../../domain/entities/training_template_entity.dart';
 import '../../domain/entities/set_entity.dart';
@@ -41,6 +44,12 @@ class _TrainingConfigurationPageState
   Set<String> _selectedRepIds = {};
   bool _isSaving = false;
 
+  // What the page opened with, so leaving only asks when something changed
+  late final String _initialName;
+  late final TargetPowerMode _initialTargetPower;
+  late final List<SetEntity> _initialSets;
+  String? _initialDeviceId;
+
   static const TrainingConfigurationEditorService _editor =
       TrainingConfigurationEditorService();
 
@@ -55,6 +64,9 @@ class _TrainingConfigurationPageState
     );
     _selectedTargetPower = profile?.targetPowerMode ?? TargetPowerMode.percentMaxPull;
     _sets = profile != null ? List.from(profile.sets) : [];
+    _initialName = _nameController.text.trim();
+    _initialTargetPower = _selectedTargetPower;
+    _initialSets = List.unmodifiable(_sets);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadDevices();
@@ -67,10 +79,11 @@ class _TrainingConfigurationPageState
       await ref
           .read(trainingDeviceControllerProvider.notifier)
           .getUserDevices(authState.user!.id);
+      if (!mounted) return;
 
       final deviceState = ref.read(trainingDeviceControllerProvider);
 
-      if (deviceState.customDevicesError != null && mounted) {
+      if (deviceState.customDevicesError != null) {
         SnackBarService.showWarning(
           context,
           "Couldn't load your custom devices. Only the standard device is available.",
@@ -86,12 +99,14 @@ class _TrainingConfigurationPageState
             .firstOrNull;
         setState(() {
           _selectedDevice = profileDevice;
+          _initialDeviceId = profileDevice?.id;
         });
       } else {
         // Auto-select first device if creating new profile
         if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
           setState(() {
             _selectedDevice = deviceState.devices.first;
+            _initialDeviceId = _selectedDevice!.id;
           });
         }
       }
@@ -308,6 +323,23 @@ class _TrainingConfigurationPageState
     }
   }
 
+  /// Between two % modes the targets keep their meaning. Between kg and %
+  /// they don't, so the user is asked and the targets are cleared.
+  Future<void> _changeTargetPower(TargetPowerMode mode) async {
+    if (mode == _selectedTargetPower) return;
+    final unitChanges =
+        TrainingConfigurationEditorService.targetUnitChanges(_selectedTargetPower, mode);
+    if (unitChanges && _editor.hasTargetLoads(_sets)) {
+      final clear = await ClearTargetLoadsDialog.show(context,
+          toPercent: mode != TargetPowerMode.manual);
+      if (!clear || !mounted) return;
+    }
+    setState(() {
+      if (unitChanges) _sets = _editor.clearTargetLoads(_sets);
+      _selectedTargetPower = mode;
+    });
+  }
+
   void _handleLoadTemplate() async {
     final template = await showDialog<TrainingTemplateEntity>(
       context: context,
@@ -315,15 +347,25 @@ class _TrainingConfigurationPageState
     );
 
     if (template != null && mounted) {
+      // Templates are in % of max pull. Existing kg targets would be read
+      // as % once the mode changes, so they are cleared first (or nothing
+      // is loaded).
+      final toPercent = _selectedTargetPower == TargetPowerMode.manual;
+      if (toPercent && _editor.hasTargetLoads(_sets)) {
+        final clear = await ClearTargetLoadsDialog.show(context, toPercent: true);
+        if (!clear || !mounted) return;
+      }
       setState(() {
+        if (toPercent) {
+          _sets = _editor.clearTargetLoads(_sets);
+          _selectedTargetPower = TargetPowerMode.percentMaxPull;
+        }
         // Add template sets after existing user-created sets
         _sets = _editor.appendTemplateSets(_sets, template: template);
 
         // Clear selection
         _selectedSetIds.clear();
         _selectedRepIds.clear();
-        // Set target power to percentage mode (templates use percentages)
-        _selectedTargetPower = TargetPowerMode.percentMaxPull;
       });
 
       // Show confirmation message
@@ -373,6 +415,10 @@ class _TrainingConfigurationPageState
     final totalReps = _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount);
     if (totalReps == 0) {
       return 'Please add at least one repetition to your sets';
+    }
+
+    if (_editor.hasMissingTargetLoads(_sets)) {
+      return TrainStrings.setEveryTarget;
     }
 
     return null; // All validations passed
@@ -440,13 +486,11 @@ class _TrainingConfigurationPageState
   }
 
 
-  bool _hasUnsavedChanges() {
-    // Check if there are any changes from default state
-    if (_nameController.text.trim() != 'New Training Program') return true;
-    if (_selectedDevice != null) return true;
-    if (_sets.isNotEmpty) return true;
-    return false;
-  }
+  bool _hasUnsavedChanges() =>
+      _nameController.text.trim() != _initialName ||
+      _selectedDevice?.id != _initialDeviceId ||
+      _selectedTargetPower != _initialTargetPower ||
+      !listEquals(_sets, _initialSets);
 
   Future<bool> _showDiscardConfirmation() async {
     if (!_hasUnsavedChanges()) return true;
@@ -503,11 +547,7 @@ class _TrainingConfigurationPageState
                   _selectedDevice = device;
                 });
               },
-              onTargetPowerChanged: (mode) {
-                setState(() {
-                  _selectedTargetPower = mode;
-                });
-              },
+              onTargetPowerChanged: _changeTargetPower,
               onAddSet: _handleAddSet,
               onLoadTemplate: _handleLoadTemplate,
               onToggleSetSelection: _handleToggleSetSelection,

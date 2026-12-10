@@ -10,7 +10,7 @@ import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../domain/entities/session_rating_entity.dart';
-import '../widgets/discard_confirmation_dialog.dart';
+import '../widgets/save_page_exit_guard.dart';
 import '../widgets/max_pull_save_form_fields.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/widgets/metrics_load_error_panel.dart';
@@ -89,12 +89,10 @@ class _MaxPullSessionSavePageState
       await ref
           .read(trainingDeviceControllerProvider.notifier)
           .getUserDevices(user.id);
-
-      // Wait for devices to load
-      await Future.delayed(const Duration(milliseconds: 100));
+      if (!mounted) return;
       final deviceState = ref.read(trainingDeviceControllerProvider);
 
-      if (deviceState.customDevicesError != null && mounted) {
+      if (deviceState.customDevicesError != null) {
         SnackBarService.showWarning(
           context,
           "Couldn't load your custom devices. Only the standard device is available.",
@@ -112,23 +110,21 @@ class _MaxPullSessionSavePageState
               .where((device) => device.id == widget.preferredDeviceId)
               .firstOrNull;
         } else {
-          // Fallback: Auto-select "Due True Edge" if available
-          targetDevice = deviceState.devices.firstWhere(
-            (device) =>
-                device.nickname.toLowerCase().contains('due') &&
-                device.nickname.toLowerCase().contains('20mm') &&
-                device.nickname.toLowerCase().contains('true edge'),
-            orElse: () => deviceState.devices.firstWhere(
-              (device) =>
-                  device.sizeMm == 20 &&
-                  device.nickname.toLowerCase().contains('due'),
-              orElse: () => deviceState.devices.firstWhere(
-                (device) => device.sizeMm == 20,
-                orElse: () =>
-                    deviceState.devices.first, // Fallback to first device
-              ),
-            ),
-          );
+          // Suggest the usual 20 mm test edge when there is one. Otherwise
+          // nothing is pre-selected and the user picks: Save requires it.
+          final devices = deviceState.devices;
+          bool named(TrainingDeviceEntity device, String part) =>
+              device.nickname.toLowerCase().contains(part);
+          targetDevice = devices
+                  .where((d) =>
+                      named(d, 'due') &&
+                      named(d, '20mm') &&
+                      named(d, 'true edge'))
+                  .firstOrNull ??
+              devices
+                  .where((d) => d.sizeMm == 20 && named(d, 'due'))
+                  .firstOrNull ??
+              devices.where((d) => d.sizeMm == 20).firstOrNull;
         }
 
         setState(() {
@@ -147,6 +143,7 @@ class _MaxPullSessionSavePageState
     await ref
         .read(climbingMetricsControllerProvider.notifier)
         .getClimbingMetrics(user.id);
+    if (!mounted) return;
 
     // getClimbingMetrics awaits the read and updates state before returning, so
     // the result is available now (no race, no delay needed). Detect failure via
@@ -174,16 +171,9 @@ class _MaxPullSessionSavePageState
   /// either saves or confirms the discard.
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || _isSaving) return;
-        final discard = await showDialog<bool>(
-          context: context,
-          builder: (context) => const DiscardConfirmationDialog(),
-        );
-        if (discard == true && context.mounted) await _handleNo(context);
-      },
+    return SavePageExitGuard(
+      isSaving: () => _isSaving,
+      onDiscardConfirmed: () => _handleNo(context),
       child: _buildPage(context),
     );
   }
@@ -332,6 +322,14 @@ class _MaxPullSessionSavePageState
       return;
     }
 
+    final device = _selectedDevice;
+    if (device == null) {
+      SnackBarService.showError(
+          context, TrainingSessionStrings.selectDeviceToSave);
+      _showDevicePicker(context);
+      return;
+    }
+
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
@@ -396,13 +394,14 @@ class _MaxPullSessionSavePageState
         return;
       }
 
-      // Save the max pull session with all collected data. The controller
-      // records failures in its `error` state rather than throwing.
+      // Save the max pull session with all collected data.
       final temporalDataBlob = currentSession.temporalDataBlob;
-      await ref.read(maxPullSessionControllerProvider.notifier).saveMaxPullSession(
+      final saveResult = await ref
+          .read(maxPullSessionControllerProvider.notifier)
+          .saveMaxPullSession(
             userId: user.id,
             sessionRating: _selectedRating!.value,
-            deviceId: _selectedDevice?.id,
+            deviceId: device.id,
             notes:
                 _notesController.text.isNotEmpty ? _notesController.text : null,
             currentWeight: _currentWeight != null
@@ -427,12 +426,11 @@ class _MaxPullSessionSavePageState
       // surface the real error. The `finally` re-enables the button so a re-tap
       // retries; Discard remains available to cancel. NEVER clear or navigate
       // here — that would silently lose the unsaved session.
-      final saveError = ref.read(maxPullSessionControllerProvider).error;
-      if (saveError != null) {
+      if (saveResult is MaxPullSaveFailed) {
         if (context.mounted) {
           SnackBarService.showError(
             context,
-            'Failed to save session: $saveError',
+            'Failed to save session: ${saveResult.message}',
           );
         }
         return;

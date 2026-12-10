@@ -1,9 +1,11 @@
 import '../entities/repetition_entity.dart';
 import 'max_pull_statistics_service.dart';
+import 'target_load_resolver.dart';
 
 /// Service for calculating target zones and chart scaling for structured training
 class StructuredTrainingTargetService {
-  /// Calculate target power value in kg based on repetition configuration
+  /// Target in kg for the rep, or null when it has none (a rest) or the
+  /// max it is a percent of is not known (still loading, or missing).
   double? calculateTargetPower({
     required RepetitionEntity repetition,
     required TargetPowerMode targetPowerMode,
@@ -12,49 +14,20 @@ class StructuredTrainingTargetService {
   }) {
     final targetLoad = repetition.targetLoad;
     if (targetLoad == null) return null; // Rest reps have no target
-
-    switch (targetPowerMode) {
-      case TargetPowerMode.manual:
-        // Direct kg value
-        return targetLoad;
-
-      case TargetPowerMode.percentMaxPull:
-        final maxValue = _getMaxValueForHand(maxPullStats, currentHandType);
-        if (maxValue == null) return null;
-        return (maxValue * targetLoad) / 100.0;
-
-      case TargetPowerMode.percentTodaysMaxPull:
-        final todaysValue = _getTodaysValueForHand(maxPullStats, currentHandType);
-        if (todaysValue == null) return null;
-        return (todaysValue * targetLoad) / 100.0;
+    if (targetPowerMode != TargetPowerMode.manual && maxPullStats == null) {
+      return null;
     }
-  }
-
-  /// Get the appropriate max value based on hand type
-  double? _getMaxValueForHand(MaxPullStatistics? stats, RepetitionType handType) {
-    if (stats == null) return null;
-
-    switch (handType) {
-      case RepetitionType.left:
-        return stats.leftHandMax;
-      case RepetitionType.right:
-        return stats.rightHandMax;
-      case RepetitionType.rest:
-        return null; // Rest has no max
-    }
-  }
-
-  /// Get the appropriate today's value based on hand type
-  double? _getTodaysValueForHand(MaxPullStatistics? stats, RepetitionType handType) {
-    if (stats == null) return null;
-
-    switch (handType) {
-      case RepetitionType.left:
-      case RepetitionType.right:
-        // Use overall today's max as best approximation for hand-specific
-        return stats.todaysMax;
-      case RepetitionType.rest:
-        return null;
+    try {
+      return TargetLoadResolver.toKg(
+        mode: targetPowerMode,
+        targetLoad: targetLoad,
+        hand: currentHandType,
+        maxes: maxPullStats == null
+            ? null
+            : TargetLoadResolver.liveMaxes(targetPowerMode, maxPullStats),
+      );
+    } on TargetMaxMissing {
+      return null;
     }
   }
 

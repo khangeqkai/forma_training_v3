@@ -50,32 +50,6 @@ class MaxPullDataService {
     }
   }
   
-  /// Get statistics for a specific hand
-  Future<Either<Failure, MaxPullStatistics>> getHandStatistics(
-    String userId,
-    HandType hand, {
-    int? lookbackDays,
-  }) async {
-    try {
-      final result = lookbackDays != null
-          ? await _repository.getMaxPullSessionsByDateRange(
-              userId,
-              DateTime.now().subtract(Duration(days: lookbackDays)),
-              DateTime.now(),
-            )
-          : await _repository.getMaxPullSessions(userId);
-      
-      return result.fold(
-        (failure) => Left(failure),
-        (sessions) => Right(_statisticsService.calculateHandStatistics(sessions, hand)),
-      );
-    } catch (e) {
-      return Left(NetworkFailure(
-        'Failed to calculate hand statistics: $e',
-        'hand_statistics_error',
-      ));
-    }
-  }
   
   /// Get performance trend analysis
   Future<Either<Failure, PerformanceTrend>> getPerformanceTrend(

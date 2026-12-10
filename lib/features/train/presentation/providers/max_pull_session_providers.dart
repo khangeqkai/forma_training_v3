@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/infrastructure_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/entities/max_pull_session_entity.dart';
 import '../../domain/repositories/max_pull_session_repository.dart';
@@ -10,7 +9,7 @@ import '../../domain/usecases/delete_max_pull_session_usecase.dart';
 import '../../domain/usecases/validate_device_hand_data_usecase.dart';
 import '../../data/repositories/max_pull_session_repository_impl.dart';
 import '../../data/datasources/max_pull_session_local_datasource.dart';
-import '../../data/datasources/max_pull_session_remote_datasource.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'max_pull_session_providers.g.dart';
 
@@ -20,17 +19,11 @@ MaxPullSessionLocalDataSource maxPullSessionLocalDataSource(Ref ref) {
   return MaxPullSessionLocalDataSourceImpl();
 }
 
-@riverpod
-MaxPullSessionRemoteDataSource maxPullSessionRemoteDataSource(Ref ref) {
-  return MaxPullSessionRemoteDataSourceImpl(ref.read(supabaseClientProvider));
-}
-
 // Repository
 @riverpod
 MaxPullSessionRepository maxPullSessionRepository(Ref ref) {
   return MaxPullSessionRepositoryImpl(
     localDataSource: ref.read(maxPullSessionLocalDataSourceProvider),
-    remoteDataSource: ref.read(maxPullSessionRemoteDataSourceProvider),
   );
 }
 
@@ -63,6 +56,8 @@ DeleteMaxPullSessionUseCase deleteMaxPullSessionUsecase(Ref ref) {
 // Data providers
 @riverpod
 Future<List<MaxPullSessionEntity>> maxPullSessions(Ref ref) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final user = ref.watch(currentUserProvider);
 
   if (user == null) {
@@ -84,4 +79,16 @@ Future<List<MaxPullSessionEntity>> maxPullSessions(Ref ref) async {
       return sessions;
     },
   );
+}
+
+/// One max pull session by id, at any age (the list above holds only the
+/// most recent). Throws the repository's failure, e.g. not found.
+@riverpod
+Future<MaxPullSessionEntity> maxPullSessionById(
+    Ref ref, String sessionId) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
+  final result =
+      await ref.read(getSingleMaxPullSessionUsecaseProvider)(sessionId);
+  return result.fold((failure) => throw failure, (session) => session);
 }

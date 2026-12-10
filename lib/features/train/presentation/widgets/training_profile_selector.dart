@@ -33,6 +33,39 @@ class TrainingProfileSelector extends ConsumerWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
+    final error = profileState.loadError;
+    if (error != null) {
+      return Center(
+        child: Text(
+          error,
+          textAlign: TextAlign.center,
+          style: Theme.of(context)
+              .textTheme
+              .bodyLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.error),
+        ),
+      );
+    }
+
+    final unreadable = profileState.unreadableCount;
+    if (unreadable > 0) {
+      return Column(
+        children: [
+          Text(
+            TrainStrings.unreadableWorkouts(unreadable),
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
+          ),
+          SizedBox(
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          if (profiles.isNotEmpty) _list(context, profiles),
+        ],
+      );
+    }
+
     // If no profiles, show empty state
     if (profiles.isEmpty) {
       return Center(
@@ -48,10 +81,11 @@ class TrainingProfileSelector extends ConsumerWidget {
       );
     }
 
-    // Use profiles in the order provided by the controller
-    // The controller handles sorting based on user's custom order or creation date
-    final sortedProfiles = profiles;
+    return _list(context, profiles);
+  }
 
+  /// The workouts, in the order the controller gives (the user's own).
+  Widget _list(BuildContext context, List<TrainingProfileEntity> sortedProfiles) {
     // Show all profiles as reorderable list if onReorder provided and multiple profiles
     if (onReorder != null && sortedProfiles.length > 1) {
       return ReorderableListWrapper<TrainingProfileEntity>(

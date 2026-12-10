@@ -30,9 +30,7 @@ mixin _$TrainingSessionStateEntity {
   int get remainingRestTime => throw _privateConstructorUsedError;
   DateTime? get sessionStartTime =>
       throw _privateConstructorUsedError; // Set once when session starts (never resets)
-  DateTime? get repStartTime =>
-      throw _privateConstructorUsedError; // Reset per-rep
-  bool get skipRepTriggered => throw _privateConstructorUsedError;
+  DateTime? get repStartTime => throw _privateConstructorUsedError;
 
   /// Create a copy of TrainingSessionStateEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -62,8 +60,7 @@ abstract class $TrainingSessionStateEntityCopyWith<$Res> {
       int remainingHoldTime,
       int remainingRestTime,
       DateTime? sessionStartTime,
-      DateTime? repStartTime,
-      bool skipRepTriggered});
+      DateTime? repStartTime});
 }
 
 /// @nodoc
@@ -96,7 +93,6 @@ class _$TrainingSessionStateEntityCopyWithImpl<$Res,
     Object? remainingRestTime = null,
     Object? sessionStartTime = freezed,
     Object? repStartTime = freezed,
-    Object? skipRepTriggered = null,
   }) {
     return _then(_value.copyWith(
       profileId: null == profileId
@@ -155,10 +151,6 @@ class _$TrainingSessionStateEntityCopyWithImpl<$Res,
           ? _value.repStartTime
           : repStartTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      skipRepTriggered: null == skipRepTriggered
-          ? _value.skipRepTriggered
-          : skipRepTriggered // ignore: cast_nullable_to_non_nullable
-              as bool,
     ) as $Val);
   }
 }
@@ -186,8 +178,7 @@ abstract class _$$TrainingSessionStateEntityImplCopyWith<$Res>
       int remainingHoldTime,
       int remainingRestTime,
       DateTime? sessionStartTime,
-      DateTime? repStartTime,
-      bool skipRepTriggered});
+      DateTime? repStartTime});
 }
 
 /// @nodoc
@@ -219,7 +210,6 @@ class __$$TrainingSessionStateEntityImplCopyWithImpl<$Res>
     Object? remainingRestTime = null,
     Object? sessionStartTime = freezed,
     Object? repStartTime = freezed,
-    Object? skipRepTriggered = null,
   }) {
     return _then(_$TrainingSessionStateEntityImpl(
       profileId: null == profileId
@@ -278,10 +268,6 @@ class __$$TrainingSessionStateEntityImplCopyWithImpl<$Res>
           ? _value.repStartTime
           : repStartTime // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      skipRepTriggered: null == skipRepTriggered
-          ? _value.skipRepTriggered
-          : skipRepTriggered // ignore: cast_nullable_to_non_nullable
-              as bool,
     ));
   }
 }
@@ -303,8 +289,7 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
       this.remainingHoldTime = 0,
       this.remainingRestTime = 0,
       this.sessionStartTime,
-      this.repStartTime,
-      this.skipRepTriggered = false})
+      this.repStartTime})
       : _repetitions = repetitions,
         super._();
 
@@ -353,14 +338,10 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
 // Set once when session starts (never resets)
   @override
   final DateTime? repStartTime;
-// Reset per-rep
-  @override
-  @JsonKey()
-  final bool skipRepTriggered;
 
   @override
   String toString() {
-    return 'TrainingSessionStateEntity(profileId: $profileId, repetitions: $repetitions, currentRepIndex: $currentRepIndex, isActive: $isActive, isCompleted: $isCompleted, isInHoldPhase: $isInHoldPhase, isShowingDown: $isShowingDown, isFailedDown: $isFailedDown, isInRestPhase: $isInRestPhase, shouldShowInitialPull: $shouldShowInitialPull, remainingHoldTime: $remainingHoldTime, remainingRestTime: $remainingRestTime, sessionStartTime: $sessionStartTime, repStartTime: $repStartTime, skipRepTriggered: $skipRepTriggered)';
+    return 'TrainingSessionStateEntity(profileId: $profileId, repetitions: $repetitions, currentRepIndex: $currentRepIndex, isActive: $isActive, isCompleted: $isCompleted, isInHoldPhase: $isInHoldPhase, isShowingDown: $isShowingDown, isFailedDown: $isFailedDown, isInRestPhase: $isInRestPhase, shouldShowInitialPull: $shouldShowInitialPull, remainingHoldTime: $remainingHoldTime, remainingRestTime: $remainingRestTime, sessionStartTime: $sessionStartTime, repStartTime: $repStartTime)';
   }
 
   @override
@@ -395,9 +376,7 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
             (identical(other.sessionStartTime, sessionStartTime) ||
                 other.sessionStartTime == sessionStartTime) &&
             (identical(other.repStartTime, repStartTime) ||
-                other.repStartTime == repStartTime) &&
-            (identical(other.skipRepTriggered, skipRepTriggered) ||
-                other.skipRepTriggered == skipRepTriggered));
+                other.repStartTime == repStartTime));
   }
 
   @override
@@ -416,8 +395,7 @@ class _$TrainingSessionStateEntityImpl extends _TrainingSessionStateEntity {
       remainingHoldTime,
       remainingRestTime,
       sessionStartTime,
-      repStartTime,
-      skipRepTriggered);
+      repStartTime);
 
   /// Create a copy of TrainingSessionStateEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -444,8 +422,7 @@ abstract class _TrainingSessionStateEntity extends TrainingSessionStateEntity {
       final int remainingHoldTime,
       final int remainingRestTime,
       final DateTime? sessionStartTime,
-      final DateTime? repStartTime,
-      final bool skipRepTriggered}) = _$TrainingSessionStateEntityImpl;
+      final DateTime? repStartTime}) = _$TrainingSessionStateEntityImpl;
   const _TrainingSessionStateEntity._() : super._();
 
   @override
@@ -475,9 +452,7 @@ abstract class _TrainingSessionStateEntity extends TrainingSessionStateEntity {
   @override
   DateTime? get sessionStartTime; // Set once when session starts (never resets)
   @override
-  DateTime? get repStartTime; // Reset per-rep
-  @override
-  bool get skipRepTriggered;
+  DateTime? get repStartTime;
 
   /// Create a copy of TrainingSessionStateEntity
   /// with the given fields replaced by the non-null parameter values.

@@ -49,10 +49,18 @@ class TrainingSessionSaveController extends _$TrainingSessionSaveController {
         maxLeftKg = maxPullStats.leftHandMax;
         maxRightKg = maxPullStats.rightHandMax;
         hasDeviceMaxPullData = true;
-      } catch (e) {
-        // No max pull data available for this device - save without it.
+      } on Failure catch (e) {
+        // A device with no max pull yet is saved without one. Any other
+        // failure means the maxes are unknown: saving would record the
+        // session as if the device had none.
+        if (e.code != noMaxPullDataCode) return Left(e);
         debugPrint(
-            '⚠️ [SaveSession] No max pull data found for device ${device.nickname}: $e');
+            '⚠️ [SaveSession] No max pull data for device ${device.nickname}');
+      } catch (e) {
+        return Left(DatabaseFailure(
+          'Could not read the max pull of ${device.nickname}: $e',
+          'device_max_pull_read_failed',
+        ));
       }
     }
 

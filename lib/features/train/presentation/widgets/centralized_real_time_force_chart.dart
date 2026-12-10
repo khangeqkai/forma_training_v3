@@ -17,7 +17,6 @@ import '../providers/rest_gradient_provider.dart';
 import '../providers/hold_zone_provider.dart';
 import '../../domain/services/hold_zone_tracker.dart';
 import 'training_display_widget.dart';
-import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
@@ -220,9 +219,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                 : null,
             hasReachedThreshold: _hasReachedThreshold,
             onTap: widget.onTap,
-            forceState: trainingState.currentSession?.isTareInProgress == true 
-                ? TrainingDisplayState.taring 
-                : null,
           ),
 
       ],

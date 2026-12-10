@@ -7,7 +7,7 @@ part of 'training_session_save_controller.dart';
 // **************************************************************************
 
 String _$trainingSessionSaveControllerHash() =>
-    r'65b63c082a3961f3293646ca15b02e31fc89d56e';
+    r'27208a91d740770248f0dd65911ef972b38017d1';
 
 /// Orchestrates persisting / discarding a completed structured training
 /// session. Gathers Riverpod-backed device max-pull statistics, then delegates

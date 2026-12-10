@@ -16,12 +16,9 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$MaxPullSessionState {
-  bool get isLoading => throw _privateConstructorUsedError;
   bool get isSaving => throw _privateConstructorUsedError;
-  List<MaxPullSessionEntity> get sessions => throw _privateConstructorUsedError;
   MaxPullSessionEntity? get currentSession =>
       throw _privateConstructorUsedError;
-  String? get error => throw _privateConstructorUsedError;
 
   /// Create a copy of MaxPullSessionState
   /// with the given fields replaced by the non-null parameter values.
@@ -36,12 +33,7 @@ abstract class $MaxPullSessionStateCopyWith<$Res> {
           MaxPullSessionState value, $Res Function(MaxPullSessionState) then) =
       _$MaxPullSessionStateCopyWithImpl<$Res, MaxPullSessionState>;
   @useResult
-  $Res call(
-      {bool isLoading,
-      bool isSaving,
-      List<MaxPullSessionEntity> sessions,
-      MaxPullSessionEntity? currentSession,
-      String? error});
+  $Res call({bool isSaving, MaxPullSessionEntity? currentSession});
 
   $MaxPullSessionEntityCopyWith<$Res>? get currentSession;
 }
@@ -61,33 +53,18 @@ class _$MaxPullSessionStateCopyWithImpl<$Res, $Val extends MaxPullSessionState>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? isLoading = null,
     Object? isSaving = null,
-    Object? sessions = null,
     Object? currentSession = freezed,
-    Object? error = freezed,
   }) {
     return _then(_value.copyWith(
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
       isSaving: null == isSaving
           ? _value.isSaving
           : isSaving // ignore: cast_nullable_to_non_nullable
               as bool,
-      sessions: null == sessions
-          ? _value.sessions
-          : sessions // ignore: cast_nullable_to_non_nullable
-              as List<MaxPullSessionEntity>,
       currentSession: freezed == currentSession
           ? _value.currentSession
           : currentSession // ignore: cast_nullable_to_non_nullable
               as MaxPullSessionEntity?,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
     ) as $Val);
   }
 
@@ -114,12 +91,7 @@ abstract class _$$MaxPullSessionStateImplCopyWith<$Res>
       __$$MaxPullSessionStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {bool isLoading,
-      bool isSaving,
-      List<MaxPullSessionEntity> sessions,
-      MaxPullSessionEntity? currentSession,
-      String? error});
+  $Res call({bool isSaving, MaxPullSessionEntity? currentSession});
 
   @override
   $MaxPullSessionEntityCopyWith<$Res>? get currentSession;
@@ -138,33 +110,18 @@ class __$$MaxPullSessionStateImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? isLoading = null,
     Object? isSaving = null,
-    Object? sessions = null,
     Object? currentSession = freezed,
-    Object? error = freezed,
   }) {
     return _then(_$MaxPullSessionStateImpl(
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
       isSaving: null == isSaving
           ? _value.isSaving
           : isSaving // ignore: cast_nullable_to_non_nullable
               as bool,
-      sessions: null == sessions
-          ? _value._sessions
-          : sessions // ignore: cast_nullable_to_non_nullable
-              as List<MaxPullSessionEntity>,
       currentSession: freezed == currentSession
           ? _value.currentSession
           : currentSession // ignore: cast_nullable_to_non_nullable
               as MaxPullSessionEntity?,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
     ));
   }
 }
@@ -172,37 +129,17 @@ class __$$MaxPullSessionStateImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$MaxPullSessionStateImpl implements _MaxPullSessionState {
-  const _$MaxPullSessionStateImpl(
-      {this.isLoading = false,
-      this.isSaving = false,
-      final List<MaxPullSessionEntity> sessions = const [],
-      this.currentSession,
-      this.error})
-      : _sessions = sessions;
+  const _$MaxPullSessionStateImpl({this.isSaving = false, this.currentSession});
 
-  @override
-  @JsonKey()
-  final bool isLoading;
   @override
   @JsonKey()
   final bool isSaving;
-  final List<MaxPullSessionEntity> _sessions;
-  @override
-  @JsonKey()
-  List<MaxPullSessionEntity> get sessions {
-    if (_sessions is EqualUnmodifiableListView) return _sessions;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_sessions);
-  }
-
   @override
   final MaxPullSessionEntity? currentSession;
-  @override
-  final String? error;
 
   @override
   String toString() {
-    return 'MaxPullSessionState(isLoading: $isLoading, isSaving: $isSaving, sessions: $sessions, currentSession: $currentSession, error: $error)';
+    return 'MaxPullSessionState(isSaving: $isSaving, currentSession: $currentSession)';
   }
 
   @override
@@ -210,19 +147,14 @@ class _$MaxPullSessionStateImpl implements _MaxPullSessionState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$MaxPullSessionStateImpl &&
-            (identical(other.isLoading, isLoading) ||
-                other.isLoading == isLoading) &&
             (identical(other.isSaving, isSaving) ||
                 other.isSaving == isSaving) &&
-            const DeepCollectionEquality().equals(other._sessions, _sessions) &&
             (identical(other.currentSession, currentSession) ||
-                other.currentSession == currentSession) &&
-            (identical(other.error, error) || other.error == error));
+                other.currentSession == currentSession));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, isLoading, isSaving,
-      const DeepCollectionEquality().hash(_sessions), currentSession, error);
+  int get hashCode => Object.hash(runtimeType, isSaving, currentSession);
 
   /// Create a copy of MaxPullSessionState
   /// with the given fields replaced by the non-null parameter values.
@@ -236,22 +168,13 @@ class _$MaxPullSessionStateImpl implements _MaxPullSessionState {
 
 abstract class _MaxPullSessionState implements MaxPullSessionState {
   const factory _MaxPullSessionState(
-      {final bool isLoading,
-      final bool isSaving,
-      final List<MaxPullSessionEntity> sessions,
-      final MaxPullSessionEntity? currentSession,
-      final String? error}) = _$MaxPullSessionStateImpl;
+      {final bool isSaving,
+      final MaxPullSessionEntity? currentSession}) = _$MaxPullSessionStateImpl;
 
-  @override
-  bool get isLoading;
   @override
   bool get isSaving;
   @override
-  List<MaxPullSessionEntity> get sessions;
-  @override
   MaxPullSessionEntity? get currentSession;
-  @override
-  String? get error;
 
   /// Create a copy of MaxPullSessionState
   /// with the given fields replaced by the non-null parameter values.

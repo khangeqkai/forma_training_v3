@@ -91,8 +91,8 @@ class RleDeltaCompressionService {
       
       return compressed;
     } catch (e) {
-      debugPrint('❌ [RLE-Delta] Compression failed: $e');
-      return null;
+      // Samples that can't be compressed are an error, never "no data"
+      throw StateError('Force samples could not be compressed: $e');
     }
   }
   

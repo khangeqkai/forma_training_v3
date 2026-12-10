@@ -63,6 +63,13 @@ class MaxPullStatisticsService {
       final todayMaxes = todaySessions.map(_getSessionMax).toList();
       todaysMax = todayMaxes.reduce((a, b) => a > b ? a : b);
     }
+
+    // Today's best of each hand; a hand not tested today (stored as 0) has
+    // no max today, never the other hand's.
+    double? bestOf(Iterable<double> values) {
+      final tested = values.where((v) => v > 0);
+      return tested.isEmpty ? null : tested.reduce((a, b) => a > b ? a : b);
+    }
     
     // Combined max is the better of left/right all-time maxes
     double? combinedMax;
@@ -74,6 +81,8 @@ class MaxPullStatisticsService {
       allTimeMax: allTimeMax,
       averageMax: averageMax,
       todaysMax: todaysMax,
+      todaysLeftMax: bestOf(todaySessions.map((s) => s.maxPullLeft)),
+      todaysRightMax: bestOf(todaySessions.map((s) => s.maxPullRight)),
       leftHandMax: leftHandMax,
       rightHandMax: rightHandMax,
       combinedMax: combinedMax,
@@ -87,72 +96,6 @@ class MaxPullStatisticsService {
         : session.maxPullRight;
   }
   
-  /// Calculate statistics for specific hand
-  MaxPullStatistics calculateHandStatistics(
-    List<MaxPullSessionEntity> sessions,
-    HandType hand,
-  ) {
-    if (sessions.isEmpty) {
-      return const MaxPullStatistics(
-        allTimeMax: null,
-        averageMax: null,
-        todaysMax: null,
-        leftHandMax: null,
-        rightHandMax: null,
-        combinedMax: null,
-      );
-    }
-    
-    const double minValidValue = 3.0; // 3kg minimum threshold for valid data
-    
-    final today = DateTime.now();
-    final todayStart = DateTime(today.year, today.month, today.day);
-    final todayEnd = todayStart.add(const Duration(days: 1));
-    
-    final todaySessions = sessions.where((session) {
-      return session.createdAt.isAfter(todayStart) && 
-             session.createdAt.isBefore(todayEnd);
-    }).toList();
-    
-    // Extract hand-specific values and filter out invalid data (< 3kg)
-    final handValues = sessions
-        .map((session) => hand == HandType.left ? session.maxPullLeft : session.maxPullRight)
-        .where((value) => value >= minValidValue)
-        .toList();
-    
-    // If no valid hand data after filtering, return null statistics
-    if (handValues.isEmpty) {
-      return const MaxPullStatistics(
-        allTimeMax: null,
-        averageMax: null,
-        todaysMax: null,
-        leftHandMax: null,
-        rightHandMax: null,
-        combinedMax: null,
-      );
-    }
-    
-    final todayHandValues = todaySessions
-        .map((session) => hand == HandType.left ? session.maxPullLeft : session.maxPullRight)
-        .where((value) => value >= minValidValue)
-        .toList();
-    
-    // Calculate statistics
-    final allTimeMax = handValues.reduce((a, b) => a > b ? a : b);
-    final averageMax = handValues.reduce((a, b) => a + b) / handValues.length;
-    final todaysMax = todayHandValues.isNotEmpty 
-        ? todayHandValues.reduce((a, b) => a > b ? a : b)
-        : null;
-    
-    return MaxPullStatistics(
-      allTimeMax: allTimeMax,
-      averageMax: averageMax,
-      todaysMax: todaysMax,
-      leftHandMax: hand == HandType.left ? allTimeMax : null,
-      rightHandMax: hand == HandType.right ? allTimeMax : null,
-      combinedMax: allTimeMax,
-    );
-  }
   
   /// Get recent performance trend (last 7 days vs previous 7 days)
   PerformanceTrend calculateTrend(List<MaxPullSessionEntity> sessions) {
@@ -202,6 +145,8 @@ class MaxPullStatistics {
   final double? allTimeMax;        // Best ever max pull
   final double? averageMax;        // Average of all session maxes
   final double? todaysMax;         // Best max pull today
+  final double? todaysLeftMax;     // Best left hand max pull today
+  final double? todaysRightMax;    // Best right hand max pull today
   final double? leftHandMax;       // Best left hand max pull
   final double? rightHandMax;      // Best right hand max pull  
   final double? combinedMax;       // Best of left/right (same as allTimeMax)
@@ -210,6 +155,8 @@ class MaxPullStatistics {
     this.allTimeMax,
     this.averageMax,
     this.todaysMax,
+    this.todaysLeftMax,
+    this.todaysRightMax,
     this.leftHandMax,
     this.rightHandMax,
     this.combinedMax,
@@ -236,8 +183,3 @@ class PerformanceTrend {
   });
 }
 
-/// Enum for hand types
-enum HandType {
-  left,
-  right,
-}

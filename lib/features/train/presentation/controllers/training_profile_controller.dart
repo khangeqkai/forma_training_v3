@@ -4,6 +4,7 @@ import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/repositories/training_profile_repository.dart';
 import '../../domain/services/training_profile_order_service.dart';
 import '../providers/training_profile_providers.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'training_profile_controller.freezed.dart';
 part 'training_profile_controller.g.dart';
@@ -14,6 +15,13 @@ class TrainingProfileState with _$TrainingProfileState {
     @Default([]) List<TrainingProfileEntity> profiles,
     @Default(false) bool isLoading,
     String? errorMessage,
+
+    /// Why the list could not be loaded; the list shows it in place of
+    /// "no workouts"
+    String? loadError,
+
+    /// Stored workouts that could not be read and are not listed
+    @Default(0) int unreadableCount,
   }) = _TrainingProfileState;
 }
 
@@ -21,8 +29,13 @@ class TrainingProfileState with _$TrainingProfileState {
 class TrainingProfileController extends _$TrainingProfileController {
   @override
   TrainingProfileState build() {
+    reloadAfterFirstSync(ref, () {
+      if (_loadedUserId case final userId?) loadUserProfiles(userId);
+    });
     return const TrainingProfileState();
   }
+
+  String? _loadedUserId;
 
   TrainingProfileRepository get _repository =>
       ref.read(trainingProfileRepositoryProvider);
@@ -56,30 +69,30 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   /// Load all profiles for a user
   Future<void> loadUserProfiles(String userId) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    _loadedUserId = userId;
+    state = state.copyWith(isLoading: true, errorMessage: null, loadError: null);
 
     final result = await _repository.getUserTrainingProfiles(userId);
+    if (result.isLeft) {
+      state = state.copyWith(isLoading: false, loadError: result.left.message);
+      return;
+    }
 
-    result.fold(
-      (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          errorMessage: failure.message,
-        );
-      },
-      (profiles) async {
-        // Set profiles first (unsorted)
-        state = state.copyWith(
-          profiles: profiles,
-          isLoading: false,
-          errorMessage: null,
-        );
-
-        // Then apply sorting based on saved order
-        final sortedProfiles = await getSortedProfiles(userId);
-        state = state.copyWith(profiles: sortedProfiles);
-      },
-    );
+    try {
+      // Shown once, in the user's saved order
+      final sorted = await _sortProfiles(userId, result.right.profiles);
+      state = state.copyWith(
+        profiles: sorted,
+        unreadableCount: result.right.unreadableCount,
+        isLoading: false,
+        errorMessage: null,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        loadError: 'Could not read your workout order: $e',
+      );
+    }
   }
 
   /// Alias for loadUserProfiles
@@ -194,18 +207,19 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   /// Get profiles sorted by the user's custom order (if set)
   /// Falls back to created_at sorting if no custom order exists
-  Future<List<TrainingProfileEntity>> getSortedProfiles(String userId) async {
+  Future<List<TrainingProfileEntity>> _sortProfiles(
+      String userId, List<TrainingProfileEntity> profiles) async {
     final savedOrder = await _orderService.getProfileOrder(userId);
 
     if (savedOrder == null || savedOrder.isEmpty) {
       // No custom order - return profiles sorted by created date (newest first)
-      final sorted = List<TrainingProfileEntity>.from(state.profiles)
+      final sorted = List<TrainingProfileEntity>.from(profiles)
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return sorted;
     }
 
     // Sort profiles according to saved order
-    final sorted = List<TrainingProfileEntity>.from(state.profiles);
+    final sorted = List<TrainingProfileEntity>.from(profiles);
     sorted.sort((a, b) {
       final aIndex = savedOrder.indexOf(a.id);
       final bIndex = savedOrder.indexOf(b.id);

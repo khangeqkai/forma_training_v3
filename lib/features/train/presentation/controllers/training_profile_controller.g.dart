@@ -7,7 +7,7 @@ part of 'training_profile_controller.dart';
 // **************************************************************************
 
 String _$trainingProfileControllerHash() =>
-    r'f8857eb9da55593902f891fca3938bd3ebffc32f';
+    r'7251c9eaa01226dd42df75b4228e73389e96422f';
 
 /// See also [TrainingProfileController].
 @ProviderFor(TrainingProfileController)

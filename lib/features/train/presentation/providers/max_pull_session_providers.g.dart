@@ -26,28 +26,8 @@ final maxPullSessionLocalDataSourceProvider =
 // ignore: unused_element
 typedef MaxPullSessionLocalDataSourceRef
     = AutoDisposeProviderRef<MaxPullSessionLocalDataSource>;
-String _$maxPullSessionRemoteDataSourceHash() =>
-    r'dac4a7c0c9308da9f86698d6f3bb5c83e352e201';
-
-/// See also [maxPullSessionRemoteDataSource].
-@ProviderFor(maxPullSessionRemoteDataSource)
-final maxPullSessionRemoteDataSourceProvider =
-    AutoDisposeProvider<MaxPullSessionRemoteDataSource>.internal(
-  maxPullSessionRemoteDataSource,
-  name: r'maxPullSessionRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$maxPullSessionRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef MaxPullSessionRemoteDataSourceRef
-    = AutoDisposeProviderRef<MaxPullSessionRemoteDataSource>;
 String _$maxPullSessionRepositoryHash() =>
-    r'b4043c3a62ea39466fcd04c2b6f72150b07aec5a';
+    r'1be2b35820b6a55108e81206bf3cdbf0e896b871';
 
 /// See also [maxPullSessionRepository].
 @ProviderFor(maxPullSessionRepository)
@@ -166,7 +146,7 @@ final deleteMaxPullSessionUsecaseProvider =
 // ignore: unused_element
 typedef DeleteMaxPullSessionUsecaseRef
     = AutoDisposeProviderRef<DeleteMaxPullSessionUseCase>;
-String _$maxPullSessionsHash() => r'e39a95d2676fcbc73c63f70facbf2fc6d8e1020b';
+String _$maxPullSessionsHash() => r'adbb2b22914e2e2b6c289d23c5e2ce33245edfaa';
 
 /// See also [maxPullSessions].
 @ProviderFor(maxPullSessions)
@@ -185,5 +165,179 @@ final maxPullSessionsProvider =
 // ignore: unused_element
 typedef MaxPullSessionsRef
     = AutoDisposeFutureProviderRef<List<MaxPullSessionEntity>>;
+String _$maxPullSessionByIdHash() =>
+    r'49dca03b5496a2b303388f5776be4e7273714441';
+
+/// Copied from Dart SDK
+class _SystemHash {
+  _SystemHash._();
+
+  static int combine(int hash, int value) {
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + value);
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
+    return hash ^ (hash >> 6);
+  }
+
+  static int finish(int hash) {
+    // ignore: parameter_assignments
+    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
+    // ignore: parameter_assignments
+    hash = hash ^ (hash >> 11);
+    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
+  }
+}
+
+/// One max pull session by id, at any age (the list above holds only the
+/// most recent). Throws the repository's failure, e.g. not found.
+///
+/// Copied from [maxPullSessionById].
+@ProviderFor(maxPullSessionById)
+const maxPullSessionByIdProvider = MaxPullSessionByIdFamily();
+
+/// One max pull session by id, at any age (the list above holds only the
+/// most recent). Throws the repository's failure, e.g. not found.
+///
+/// Copied from [maxPullSessionById].
+class MaxPullSessionByIdFamily
+    extends Family<AsyncValue<MaxPullSessionEntity>> {
+  /// One max pull session by id, at any age (the list above holds only the
+  /// most recent). Throws the repository's failure, e.g. not found.
+  ///
+  /// Copied from [maxPullSessionById].
+  const MaxPullSessionByIdFamily();
+
+  /// One max pull session by id, at any age (the list above holds only the
+  /// most recent). Throws the repository's failure, e.g. not found.
+  ///
+  /// Copied from [maxPullSessionById].
+  MaxPullSessionByIdProvider call(
+    String sessionId,
+  ) {
+    return MaxPullSessionByIdProvider(
+      sessionId,
+    );
+  }
+
+  @override
+  MaxPullSessionByIdProvider getProviderOverride(
+    covariant MaxPullSessionByIdProvider provider,
+  ) {
+    return call(
+      provider.sessionId,
+    );
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'maxPullSessionByIdProvider';
+}
+
+/// One max pull session by id, at any age (the list above holds only the
+/// most recent). Throws the repository's failure, e.g. not found.
+///
+/// Copied from [maxPullSessionById].
+class MaxPullSessionByIdProvider
+    extends AutoDisposeFutureProvider<MaxPullSessionEntity> {
+  /// One max pull session by id, at any age (the list above holds only the
+  /// most recent). Throws the repository's failure, e.g. not found.
+  ///
+  /// Copied from [maxPullSessionById].
+  MaxPullSessionByIdProvider(
+    String sessionId,
+  ) : this._internal(
+          (ref) => maxPullSessionById(
+            ref as MaxPullSessionByIdRef,
+            sessionId,
+          ),
+          from: maxPullSessionByIdProvider,
+          name: r'maxPullSessionByIdProvider',
+          debugGetCreateSourceHash:
+              const bool.fromEnvironment('dart.vm.product')
+                  ? null
+                  : _$maxPullSessionByIdHash,
+          dependencies: MaxPullSessionByIdFamily._dependencies,
+          allTransitiveDependencies:
+              MaxPullSessionByIdFamily._allTransitiveDependencies,
+          sessionId: sessionId,
+        );
+
+  MaxPullSessionByIdProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.sessionId,
+  }) : super.internal();
+
+  final String sessionId;
+
+  @override
+  Override overrideWith(
+    FutureOr<MaxPullSessionEntity> Function(MaxPullSessionByIdRef provider)
+        create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: MaxPullSessionByIdProvider._internal(
+        (ref) => create(ref as MaxPullSessionByIdRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        sessionId: sessionId,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<MaxPullSessionEntity> createElement() {
+    return _MaxPullSessionByIdProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MaxPullSessionByIdProvider && other.sessionId == sessionId;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, sessionId.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin MaxPullSessionByIdRef
+    on AutoDisposeFutureProviderRef<MaxPullSessionEntity> {
+  /// The parameter `sessionId` of this provider.
+  String get sessionId;
+}
+
+class _MaxPullSessionByIdProviderElement
+    extends AutoDisposeFutureProviderElement<MaxPullSessionEntity>
+    with MaxPullSessionByIdRef {
+  _MaxPullSessionByIdProviderElement(super.provider);
+
+  @override
+  String get sessionId => (origin as MaxPullSessionByIdProvider).sessionId;
+}
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

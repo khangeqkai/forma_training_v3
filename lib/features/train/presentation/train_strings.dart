@@ -1,5 +1,14 @@
 /// User-facing copy of the train feature.
 abstract final class TrainStrings {
+  static const String clearTargetsTitle = 'Change target type?';
+  static String clearTargetsMessage({required bool toPercent}) => toPercent
+      ? 'Your targets are in kg. As a % of max pull they would mean '
+          'something else, so they will be cleared for you to set again.'
+      : 'Your targets are a % of max pull. In kg they would mean '
+          'something else, so they will be cleared for you to set again.';
+  static const String clearTargets = 'Clear targets';
+  static const String setEveryTarget =
+      'Set a target for every repetition';
   static const String addTrainingDeviceFirst =
       'Add a training device first to enable device-specific targets';
   static const String addRepetition = 'Add Repetition';
@@ -59,6 +68,9 @@ abstract final class TrainStrings {
   static const String noDevicesAvailable = 'No devices available';
   static const String noTrainingDevicesFound = 'No training devices found';
   static const String noTrainingProgramsYet = 'No training programs yet';
+  static String unreadableWorkouts(int n) => n == 1
+      ? '1 workout could not be read and is not shown.'
+      : '$n workouts could not be read and are not shown.';
   static String ofTotal(Object v1) => 'of $v1';
   static const String percentage = 'Percentage';
   static const String powerTarget = 'Power Target';
@@ -87,7 +99,6 @@ abstract final class TrainStrings {
       'Start training to see live data';
   static const String tareCalibration = 'Tare Calibration';
   static const String targetHands = 'Target Hands';
-  static const String taring = 'TARING...';
   static const String trainingConfiguration = 'Training Configuration';
   static const String trainingDevice = 'Training Device';
   static const String trainingTemplates = 'Training Templates';

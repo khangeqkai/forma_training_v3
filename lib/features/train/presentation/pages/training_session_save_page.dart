@@ -20,6 +20,7 @@ import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
 import '../widgets/discard_confirmation_dialog.dart';
+import '../widgets/save_page_exit_guard.dart';
 import '../../../analytics/presentation/pages/training_session_overview_page.dart';
 
 /// Page shown after completing a training session
@@ -93,12 +94,10 @@ class _TrainingSessionSavePageState
       await ref
           .read(trainingDeviceControllerProvider.notifier)
           .getUserDevices(user.id);
-
-      // Wait for devices to load
-      await Future.delayed(const Duration(milliseconds: 100));
+      if (!mounted) return;
       final deviceState = ref.read(trainingDeviceControllerProvider);
 
-      if (deviceState.customDevicesError != null && mounted) {
+      if (deviceState.customDevicesError != null) {
         SnackBarService.showWarning(
           context,
           "Couldn't load your custom devices. Only the standard device is available.",
@@ -106,31 +105,25 @@ class _TrainingSessionSavePageState
       }
 
       if (deviceState.devices.isNotEmpty && _selectedDevice == null) {
-        // Get the training profile to find its associated device
-        final profileAsync =
-            ref.read(trainingProfileByIdProvider(profileId: widget.profileId));
-        await profileAsync.when(
-          data: (profile) async {
-            if (profile?.deviceId != null) {
-              // Auto-select the device associated with the training profile.
-              // If it isn't available, leave the choice to the user rather
-              // than recording the session on another device.
-              final targetDevice = deviceState.devices
-                  .where((device) => device.id == profile!.deviceId)
-                  .firstOrNull;
-              setState(() {
-                _selectedDevice = targetDevice;
-              });
-            } else {
-              // No device in profile, select first available
-              setState(() {
-                _selectedDevice = deviceState.devices.first;
-              });
-            }
-          },
-          loading: () {},
-          error: (_, __) {},
-        );
+        // Pre-select the workout's own device. If the workout has none, or
+        // it isn't available, the user picks one: Save requires it, and a
+        // session is never recorded on a guessed device.
+        final TrainingProfileEntity? profile;
+        try {
+          profile = await ref.read(
+              trainingProfileByIdProvider(profileId: widget.profileId).future);
+        } catch (_) {
+          // The page body watches the same read and shows its error in
+          // place of the form, so there is nothing to pre-select
+          return;
+        }
+        if (!mounted || _selectedDevice != null) return;
+        final targetDevice = deviceState.devices
+            .where((device) => device.id == profile?.deviceId)
+            .firstOrNull;
+        setState(() {
+          _selectedDevice = targetDevice;
+        });
       }
     }
   }
@@ -144,6 +137,7 @@ class _TrainingSessionSavePageState
     await ref
         .read(climbingMetricsControllerProvider.notifier)
         .getClimbingMetrics(user.id);
+    if (!mounted) return;
 
     // getClimbingMetrics awaits the read and updates state before returning, so
     // the result is available now (no race, no delay needed). Detect failure via
@@ -181,8 +175,9 @@ class _TrainingSessionSavePageState
     final profileAsync =
         ref.watch(trainingProfileByIdProvider(profileId: widget.profileId));
 
-    return PopScope(
-      canPop: true,
+    return SavePageExitGuard(
+      isSaving: () => _isSaving,
+      onDiscardConfirmed: _discard,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         resizeToAvoidBottomInset: false,
@@ -342,6 +337,14 @@ class _TrainingSessionSavePageState
       return;
     }
 
+    final device = _selectedDevice;
+    if (device == null) {
+      SnackBarService.showError(
+          context, TrainingSessionStrings.selectDeviceToSave);
+      _showDevicePicker(context);
+      return;
+    }
+
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
@@ -396,7 +399,7 @@ class _TrainingSessionSavePageState
             userId: user.id,
             sessionTempId: widget.sessionTempId,
             profile: profile,
-            device: _selectedDevice,
+            device: device,
             sessionRating: _selectedRating?.value,
             notes:
                 _notesController.text.isNotEmpty ? _notesController.text : null,
@@ -448,7 +451,12 @@ class _TrainingSessionSavePageState
     );
 
     if (confirmed != true || !mounted) return;
+    await _discard();
+  }
 
+  /// Deletes the session's recorded reps and leaves for the training list.
+  Future<void> _discard() async {
+    if (_isSaving) return;
     final result = await ref
         .read(trainingSessionSaveControllerProvider.notifier)
         .discardSession(widget.sessionTempId);

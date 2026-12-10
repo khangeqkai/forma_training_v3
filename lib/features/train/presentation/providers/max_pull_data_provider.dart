@@ -5,8 +5,13 @@ import '../../domain/services/max_pull_data_service.dart';
 import '../../domain/services/max_pull_statistics_service.dart';
 import 'max_pull_session_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'max_pull_data_provider.g.dart';
+
+/// Failure code of [maxPullStatisticsByDevice] when the device has no max
+/// pull yet. Any other failure means the statistics could not be read.
+const noMaxPullDataCode = 'no_device_data_error';
 
 /// Provider for max pull data service
 @riverpod
@@ -18,6 +23,8 @@ MaxPullDataService maxPullDataService(Ref ref) {
 /// Provider for today's max pull specifically
 @riverpod  
 Future<double?> todaysMaxPull(Ref ref) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
   
@@ -35,6 +42,8 @@ Future<double?> todaysMaxPull(Ref ref) async {
 /// Provider to check if user has max pull data
 @riverpod
 Future<bool> hasMaxPullData(Ref ref) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
   
@@ -56,6 +65,8 @@ Future<MaxPullStatistics> maxPullStatisticsByDevice(
   String deviceId, {
   int? lookbackDays,
 }) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
 
@@ -82,7 +93,7 @@ Future<MaxPullStatistics> maxPullStatisticsByDevice(
       if (statistics.allTimeMax == null && statistics.averageMax == null) {
         throw const NetworkFailure(
           'No valid max pull data found for this device. Please complete at least one max pull session with this device.',
-          'no_device_data_error',
+          noMaxPullDataCode,
         );
       }
       return statistics;
@@ -93,6 +104,8 @@ Future<MaxPullStatistics> maxPullStatisticsByDevice(
 /// Provider for device-specific today's max pull
 @riverpod  
 Future<double?> todaysMaxPullByDevice(Ref ref, String deviceId) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
   
@@ -110,6 +123,8 @@ Future<double?> todaysMaxPullByDevice(Ref ref, String deviceId) async {
 /// Provider to check if user has max pull data for a specific device
 @riverpod
 Future<bool> hasMaxPullDataForDevice(Ref ref, String deviceId) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final authState = ref.watch(authControllerProvider);
   final userId = authState.user?.id;
   

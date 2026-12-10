@@ -88,7 +88,6 @@ class TrainingDisplayWidget extends ConsumerWidget {
       TrainingDisplayState.activeReading => _buildActiveReadingState(
         context, displayEntity, style, isMetric, calculationService,
       ),
-      TrainingDisplayState.taring => _buildTaringState(context, style),
       TrainingDisplayState.hold => _buildTimerState(
         context, displayEntity, style, 'HOLD',
       ),
@@ -122,23 +121,6 @@ class TrainingDisplayWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildTaringState(BuildContext context, DisplayStyleEntity style) {
-    return _buildContainer(
-      context: context,
-      style: style,
-      child: Center(
-        child: Text(
-          TrainStrings.taring,
-          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w700,
-            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
-          ),
-        ),
-      ),
-    );
-  }
-  
   Widget _buildActiveReadingState(
     BuildContext context,
     TrainingDisplayEntity displayEntity,

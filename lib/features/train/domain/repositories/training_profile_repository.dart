@@ -1,6 +1,7 @@
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/training_profile_entity.dart';
+import '../entities/training_profiles_read.dart';
 
 abstract class TrainingProfileRepository {
   /// Create a new training profile
@@ -8,8 +9,9 @@ abstract class TrainingProfileRepository {
     TrainingProfileEntity profile,
   );
 
-  /// Get all training profiles for a user
-  Future<Either<Failure, List<TrainingProfileEntity>>> getUserTrainingProfiles(
+  /// Get all training profiles for a user, with a count of the ones that
+  /// can't be read
+  Future<Either<Failure, TrainingProfilesRead>> getUserTrainingProfiles(
     String userId,
   );
 

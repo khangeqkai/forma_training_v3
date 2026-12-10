@@ -1,25 +1,33 @@
 import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/local_sync_status.dart';
 import '../../domain/entities/training_profile_entity.dart';
+import '../../domain/entities/training_profiles_read.dart';
 import '../../domain/repositories/training_profile_repository.dart';
-import '../datasources/training_profile_remote_datasource.dart';
 import '../datasources/training_profile_local_datasource.dart';
 import '../models/training_profile_model.dart';
 
+/// Training profiles, read from and written to the local database only.
+/// PowerSync syncs them with the server; see [LocalSyncStatus].
 class TrainingProfileRepositoryImpl implements TrainingProfileRepository {
-  final TrainingProfileRemoteDataSource remoteDataSource;
   final TrainingProfileLocalDataSource localDataSource;
+  final LocalSyncStatus syncStatus;
 
   TrainingProfileRepositoryImpl({
-    required this.remoteDataSource,
     required this.localDataSource,
+    this.syncStatus = const LocalSyncStatus(),
   });
 
   @override
   Future<Either<Failure, TrainingProfileEntity>> createTrainingProfile(
       TrainingProfileEntity profile) async {
     try {
-      final model = TrainingProfileModelX.fromEntity(profile);
+      final TrainingProfileModel model;
+      try {
+        model = TrainingProfileModelX.fromEntity(profile);
+      } on ArgumentError catch (e) {
+        return Left(ValidationFailure('${e.message}', 'invalid_workout'));
+      }
 
       // Use local data source for offline-first approach
       // PowerSync will handle syncing to remote automatically
@@ -37,39 +45,32 @@ class TrainingProfileRepositoryImpl implements TrainingProfileRepository {
   }
 
   @override
-  Future<Either<Failure, List<TrainingProfileEntity>>> getUserTrainingProfiles(
+  Future<Either<Failure, TrainingProfilesRead>> getUserTrainingProfiles(
       String userId) async {
     try {
-      // Try local data source first for offline-first approach
-      final localResult = await localDataSource.getUserTrainingProfiles(userId);
-      if (localResult.isNotEmpty) {
-        return Right(localResult.map((model) => model.toEntity()).toList());
-      }
-
-      // If not found locally, try remote data source
-      try {
-        final remoteResult = await remoteDataSource.getUserTrainingProfiles(userId);
-
-        // Store in local database for future use
-        for (final profile in remoteResult) {
-          try {
-            await localDataSource.createTrainingProfile(profile);
-          } catch (e) {
-            // Continue if individual profile fails to save locally
-          }
+      final local = await localDataSource.getUserTrainingProfiles(userId);
+      final profiles = <TrainingProfileEntity>[];
+      var unreadable = local.unreadable;
+      for (final model in local.models) {
+        try {
+          profiles.add(model.toEntity());
+        } on Object {
+          unreadable++;
         }
-
-        return Right(remoteResult.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        // Nothing stored locally and the server can't be reached: whether the
-        // user has profiles is unknown, so report it, never "none".
-        return Left(remoteFailure);
       }
+      // Before the first sync, empty means "not downloaded yet", not "none".
+      if (profiles.isEmpty && unreadable == 0 && !syncStatus.hasSynced) {
+        return const Left(LocalSyncStatus.notSyncedYet);
+      }
+      return Right(TrainingProfilesRead(
+        profiles: profiles,
+        unreadableCount: unreadable,
+      ));
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get training profiles. Please try again.',
+      return Left(DatabaseFailure(
+        'Failed to get training profiles: $e',
         'get_user_training_profiles_failed',
       ));
     }
@@ -97,34 +98,15 @@ class TrainingProfileRepositoryImpl implements TrainingProfileRepository {
   Future<Either<Failure, TrainingProfileEntity?>> getTrainingProfile(
       String profileId) async {
     try {
-      // Try local data source first
       final localResult = await localDataSource.getTrainingProfile(profileId);
-      if (localResult != null) {
-        return Right(localResult.toEntity());
-      }
-
-      // If not found locally, try remote data source
-      try {
-        final remoteResult = await remoteDataSource.getTrainingProfile(profileId);
-        if (remoteResult != null) {
-          // Store in local database for future use
-          try {
-            await localDataSource.createTrainingProfile(remoteResult);
-          } catch (e) {
-            // Continue if save to local fails
-          }
-          return Right(remoteResult.toEntity());
-        }
-      } catch (e) {
-        // Continue if remote fails
-      }
-
+      if (localResult != null) return Right(localResult.toEntity());
+      if (!syncStatus.hasSynced) return const Left(LocalSyncStatus.notSyncedYet);
       return const Right(null);
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
-      return const Left(DatabaseFailure(
-        'Failed to get training profile. Please try again.',
+      return Left(DatabaseFailure(
+        'Failed to get training profile: $e',
         'get_training_profile_failed',
       ));
     }
@@ -134,7 +116,12 @@ class TrainingProfileRepositoryImpl implements TrainingProfileRepository {
   Future<Either<Failure, TrainingProfileEntity>> updateTrainingProfile(
       TrainingProfileEntity profile) async {
     try {
-      final model = TrainingProfileModelX.fromEntity(profile);
+      final TrainingProfileModel model;
+      try {
+        model = TrainingProfileModelX.fromEntity(profile);
+      } on ArgumentError catch (e) {
+        return Left(ValidationFailure('${e.message}', 'invalid_workout'));
+      }
 
       // Update locally first
       // PowerSync will handle syncing to remote automatically

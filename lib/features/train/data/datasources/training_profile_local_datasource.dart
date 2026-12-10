@@ -5,7 +5,9 @@ import '../models/training_profile_model.dart';
 
 abstract class TrainingProfileLocalDataSource {
   Future<TrainingProfileModel> createTrainingProfile(TrainingProfileModel profile);
-  Future<List<TrainingProfileModel>> getUserTrainingProfiles(String userId);
+  /// Readable workouts, and how many rows could not be read.
+  Future<({List<TrainingProfileModel> models, int unreadable})>
+      getUserTrainingProfiles(String userId);
   Future<void> deleteTrainingProfile(String profileId);
   Future<TrainingProfileModel?> getTrainingProfile(String profileId);
   Future<TrainingProfileModel> updateTrainingProfile(TrainingProfileModel profile);
@@ -54,18 +56,28 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
   }
 
   @override
-  Future<List<TrainingProfileModel>> getUserTrainingProfiles(String userId) async {
+  Future<({List<TrainingProfileModel> models, int unreadable})>
+      getUserTrainingProfiles(String userId) async {
     try {
       final results = await db.getAll('''
         SELECT * FROM $trainingProfilesTable
         WHERE user_id = ?
-        ORDER BY created_at DESC
+        ORDER BY datetime(created_at) DESC, id DESC
       ''', [userId]);
 
-      return results.map((row) => TrainingProfileModelX.fromRow(row)).toList();
+      final models = <TrainingProfileModel>[];
+      var unreadable = 0;
+      for (final row in results) {
+        try {
+          models.add(TrainingProfileModelX.fromRow(row));
+        } on Object {
+          unreadable++;
+        }
+      }
+      return (models: models, unreadable: unreadable);
     } catch (e) {
-      throw const DatabaseFailure(
-        'Failed to get user training profiles locally',
+      throw DatabaseFailure(
+        'Failed to get user training profiles locally: $e',
         'get_user_training_profiles_local_failed',
       );
     }
@@ -94,8 +106,8 @@ class TrainingProfileLocalDataSourceImpl implements TrainingProfileLocalDataSour
 
       return result != null ? TrainingProfileModelX.fromRow(result) : null;
     } catch (e) {
-      throw const DatabaseFailure(
-        'Failed to get training profile locally',
+      throw DatabaseFailure(
+        'Failed to get training profile locally: $e',
         'get_training_profile_local_failed',
       );
     }
