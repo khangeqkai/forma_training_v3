@@ -126,6 +126,18 @@ class GestureProfiles {
 
 /// Sleep timeout options for device configuration (3-30 minutes in 1-minute increments)
 class SleepTimeouts {
+  /// [options] plus the value the device reports when it is not among them,
+  /// so the dropdown shows what the device holds instead of failing or
+  /// replacing it.
+  static List<MapEntry<String, int>> itemsWith(int? deviceValue) {
+    if (deviceValue == null || options.any((o) => o.value == deviceValue)) {
+      return options;
+    }
+    final label = '$deviceValue minute${deviceValue == 1 ? '' : 's'}';
+    return [MapEntry(label, deviceValue), ...options]
+      ..sort((a, b) => a.value.compareTo(b.value));
+  }
+
   static const List<MapEntry<String, int>> options = [
     MapEntry('3 minutes', 3),
     MapEntry('4 minutes', 4),

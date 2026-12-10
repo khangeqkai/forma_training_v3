@@ -17,6 +17,11 @@ class BleTestingRepositoryImpl implements BleTestingRepository {
   }
 
   @override
+  Future<void> ensureDevice(String deviceId) async {
+    await _dataSource.ensureDevice(deviceId);
+  }
+
+  @override
   Future<BleOperationResult> readCharacteristic(String uuid) async {
     return await _dataSource.readCharacteristic(uuid);
   }

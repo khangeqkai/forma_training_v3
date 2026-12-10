@@ -155,6 +155,7 @@ class _DeviceNameSettingsSectionState
         BleConstants.nameChangeUuid,
         'Device Name',
         newName,
+        deviceId: widget.connectedDevices.first.id,
       );
       
       setState(() => _isEditingName = false);

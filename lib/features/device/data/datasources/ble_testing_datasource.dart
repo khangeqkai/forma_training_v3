@@ -32,6 +32,10 @@ class BleTestingDataSource {
     return _connectionService.initializeWithDevice(deviceId);
   }
 
+  /// Point the shared connection at [deviceId] unless it already is
+  Future<void> ensureDevice(String deviceId) =>
+      _connectionService.ensureDevice(deviceId);
+
   /// Read a characteristic by UUID
   Future<BleOperationResult> readCharacteristic(String uuid) async {
     return _operationsService.readCharacteristic(uuid);

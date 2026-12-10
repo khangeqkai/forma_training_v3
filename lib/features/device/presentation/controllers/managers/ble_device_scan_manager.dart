@@ -29,9 +29,7 @@ class BleDeviceScanManager {
       _scanSubscription =
           scanUsecase.call(timeout: timeout ?? BleConstants.scanTimeout).listen(
         (devices) {
-          if (devices.isNotEmpty) {
-            onDevicesFound(devices);
-          }
+          onDevicesFound(devices);
         },
         onError: (Object error) {
           onError(error);

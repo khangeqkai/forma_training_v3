@@ -40,7 +40,10 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
     final connectedDevices = deviceState.connectedDevices;
 
     // Check if testing controller has an active device connection
-    final hasTestingDevice = testingState.connectedDeviceId != null;
+    // The page is for the first connected device; the shared BLE connection
+    // must be pointed at that one, not whichever device was set up last
+    final hasTestingDevice = connectedDevices.isNotEmpty &&
+        testingState.connectedDeviceId == connectedDevices.first.id;
     final hasConnectedDevice = connectedDevices.isNotEmpty && hasTestingDevice;
     final isOperating = testingState.writingStates.values.any((writing) => writing);
 
@@ -70,13 +73,15 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
       }
     });
 
-    // Also check if we have connected devices but no testing device initialized
-    if (connectedDevices.isNotEmpty && !hasTestingDevice) {
+    // Also check if we have connected devices but the testing controller is
+    // not set up for the one shown (a failed set-up is not retried here)
+    if (connectedDevices.isNotEmpty &&
+        !hasTestingDevice &&
+        !testingState.isLoading &&
+        testingState.connectionError == null) {
       // Schedule initialization for next frame to avoid build-time state changes
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted &&
-            connectedDevices.isNotEmpty &&
-            testingState.connectedDeviceId == null) {
+        if (context.mounted && connectedDevices.isNotEmpty) {
           ref
               .read(bleTestingControllerProvider.notifier)
               .initializeWithDevice(connectedDevices.first.id);

@@ -22,9 +22,14 @@ class BleTestingController extends _$BleTestingController {
   /// Initialize testing session with a connected device
   Future<void> initializeWithDevice(String deviceId) async {
     try {
+      // Values read from another device must not show as this one's
+      final otherDevice = state.connectedDeviceId != deviceId;
       state = state.copyWith(
         isLoading: true,
         connectionError: null,
+        connectedDeviceId: otherDevice ? null : state.connectedDeviceId,
+        characteristicValues: otherDevice ? {} : state.characteristicValues,
+        operationErrors: otherDevice ? {} : state.operationErrors,
       );
 
       // Use the initialize use case
@@ -47,14 +52,38 @@ class BleTestingController extends _$BleTestingController {
     }
   }
 
-  /// Read a characteristic by UUID
-  Future<void> readCharacteristic(String uuid, String name) async {
-    if (state.connectedDeviceId == null) {
+  /// Makes this controller, and the shared BLE connection, target
+  /// [deviceId] (when given) before an operation. The connection is shared:
+  /// another device's initialisation may have moved it since this controller
+  /// last pointed it. Throws when the device can't be targeted.
+  Future<void> _targetDevice(String? deviceId) async {
+    final target = deviceId ?? state.connectedDeviceId;
+    if (target == null) {
+      throw const DeviceFailure('No device connected', 'ble_write_failed');
+    }
+    if (target != state.connectedDeviceId) {
+      await initializeWithDevice(target);
+      if (state.connectedDeviceId != target) {
+        throw DeviceFailure(
+            state.connectionError ?? 'Device $target not ready',
+            'ble_write_failed');
+      }
+      return;
+    }
+    await ref.read(bleTestingRepositoryProvider).ensureDevice(target);
+  }
+
+  /// Read a characteristic by UUID. With [deviceId] the read is for that
+  /// device only; without, for the device this controller was initialised with.
+  Future<void> readCharacteristic(String uuid, String name,
+      {String? deviceId}) async {
+    if ((deviceId ?? state.connectedDeviceId) == null) {
       _setOperationError(uuid, 'No device connected');
       return;
     }
 
     try {
+      await _targetDevice(deviceId);
       // Set reading state
       final newReadingStates = Map<String, bool>.from(state.readingStates);
       newReadingStates[uuid] = true;
@@ -109,14 +138,15 @@ class BleTestingController extends _$BleTestingController {
   }
 
   /// Write to a characteristic by UUID
-  Future<void> writeCharacteristic(
-      String uuid, String name, String value) async {
-    if (state.connectedDeviceId == null) {
+  Future<void> writeCharacteristic(String uuid, String name, String value,
+      {String? deviceId}) async {
+    if ((deviceId ?? state.connectedDeviceId) == null) {
       _setOperationError(uuid, 'No device connected');
       throw const DeviceFailure('No device connected', 'ble_write_failed');
     }
 
     try {
+      await _targetDevice(deviceId);
       // Set writing state
       final newWritingStates = Map<String, bool>.from(state.writingStates);
       newWritingStates[uuid] = true;
@@ -172,13 +202,15 @@ class BleTestingController extends _$BleTestingController {
   /// Write byte array to a characteristic by UUID.
   /// Throws [DeviceFailure] when the write fails (also shown per UUID).
   Future<void> writeCharacteristicBytes(
-      String uuid, String name, Uint8List bytes) async {
-    if (state.connectedDeviceId == null) {
+      String uuid, String name, Uint8List bytes,
+      {String? deviceId}) async {
+    if ((deviceId ?? state.connectedDeviceId) == null) {
       _setOperationError(uuid, 'No device connected');
       throw const DeviceFailure('No device connected', 'ble_write_failed');
     }
 
     try {
+      await _targetDevice(deviceId);
       // Set writing state
       final newWritingStates = Map<String, bool>.from(state.writingStates);
       newWritingStates[uuid] = true;

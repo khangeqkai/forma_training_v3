@@ -48,6 +48,18 @@ class BleConnectionService {
     }
   }
 
+  /// The device the service points at now.
+  String? get deviceId => _deviceId;
+
+  /// Points the service at [deviceId] unless it already is. The service is
+  /// shared, so a read or write meant for one device calls this first: another
+  /// device's initialisation may have moved it. Throws [StateError] while a
+  /// training stream is open on a different device.
+  Future<void> ensureDevice(String deviceId) async {
+    if (_deviceId == deviceId && isConnected) return;
+    await initializeWithDevice(deviceId);
+  }
+
   /// Discover all available characteristics on the connected device
   Future<List<DiscoveredCharacteristicEntity>> discoverCharacteristics(
       String deviceId) async {

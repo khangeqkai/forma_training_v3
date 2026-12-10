@@ -38,7 +38,22 @@ class BleConnectionManager {
         return;
       }
 
-      await device.connect(timeout: BleConstants.connectionTimeout);
+      if (kIsWeb) {
+        // flutter_blue_plus times out only the wait for the connection
+        // state, not the browser's own gatt.connect(), which can hang. Give
+        // that one limit too, and cancel the attempt when it passes.
+        await device
+            .connect(timeout: BleConstants.connectionTimeout)
+            .timeout(BleConstants.connectionTimeout, onTimeout: () async {
+          // The timeout is what gets reported; a failed cancel is logged
+          await device.disconnect().catchError((Object e) =>
+              debugPrint('Cancelling a timed-out connect failed: $e'));
+          throw const DeviceFailure(
+              'Connection timed out. Please try again.', 'connection_timeout');
+        });
+      } else {
+        await device.connect(timeout: BleConstants.connectionTimeout);
+      }
 
       // Verify connection is actually established
       final connectionState = await device.connectionState.first;

@@ -28,6 +28,11 @@ class DeviceController extends _$DeviceController {
   late final BleConnectionRetryManager _retryManager;
   late final BleOperationExecutor _operationExecutor;
 
+  /// Bumped when a connect is abandoned (the user disconnects meanwhile). A
+  /// connect that ends under an older number is stale: its result is not
+  /// reported, and a link it made is dropped again.
+  int _connectEpoch = 0;
+
   @override
   DeviceConnectionState build() {
     // Set up disposal to prevent memory leaks
@@ -124,13 +129,13 @@ class DeviceController extends _$DeviceController {
     await _scanManager.startScan(
       timeout: timeout,
       onDevicesFound: (devices) {
-        if (devices.isNotEmpty) {
-          state = state.copyWith(
-            discoveredDevices: devices,
-            scanState: BleScanState.found,
-            isLoading: false,
-          );
-        }
+        // An empty list is real: the last device in range switched off
+        state = state.copyWith(
+          discoveredDevices: devices,
+          scanState:
+              devices.isNotEmpty ? BleScanState.found : BleScanState.scanning,
+          isLoading: false,
+        );
       },
       onError: (error) {
         state = state.copyWith(
@@ -224,25 +229,17 @@ class DeviceController extends _$DeviceController {
       lastConnectionTime: DateTime.now(),
     );
 
-    await _operationExecutor.executeConnectionOperation(
-      'Connection to ${device.name}',
-      () => _performConnection(device),
-      onError: (error) {
-        state = state.copyWith(
-          isLoading: false,
-          connectionStep: BleConnectionStep.error,
-          connectingDevice: null,
-          connectionAttempts: 0,
-          error: error,
-        );
-      },
-    );
+    // No timer of our own: the connect itself times out (after
+    // BleConstants.connectionTimeout) and reports one outcome here. A second
+    // timer would report failure while the connect is still running.
+    await _performConnection(device, _connectEpoch);
   }
 
-  Future<void> _performConnection(BleDeviceEntity device) async {
+  Future<void> _performConnection(BleDeviceEntity device, int epoch) async {
     await _connectionManager.connectToDevice(
       device: device,
       onError: (failure) {
+        if (epoch != _connectEpoch) return;
         // A temporary failure is retried, up to the attempt limit
         if (BleErrorHandler.shouldRetryConnection(failure) &&
             _retryManager.shouldRetryConnection(
@@ -270,6 +267,15 @@ class DeviceController extends _$DeviceController {
         }
       },
       onSuccess: (device) {
+        if (epoch != _connectEpoch) {
+          // The user disconnected while this was connecting
+          unawaited(_connectionManager.disconnectDevice(
+            device: device,
+            onError: (_) {},
+            onSuccess: (_) {},
+          ));
+          return;
+        }
         // Start monitoring connection state FIRST
         _monitoringManager.startConnectionMonitoring(
           deviceId: device.id,
@@ -308,6 +314,7 @@ class DeviceController extends _$DeviceController {
   Future<void> disconnectDevice(BleDeviceEntity device) async {
     // A retry scheduled for the device would connect it again
     _retryManager.cancelRetry();
+    _connectEpoch++;
     state = state.copyWith(
       isLoading: true,
       error: null,
@@ -470,6 +477,9 @@ class DeviceController extends _$DeviceController {
   /// Read battery level for a connected device
   Future<void> readBatteryLevel(BleDeviceEntity device) async {
     try {
+      // The BLE connection is shared: point it at this device first
+      await ref.read(bleTestingRepositoryProvider).ensureDevice(device.id);
+
       // Use the same use case pattern as BLE testing controller
       final readUseCase = ref.read(readBleCharacteristicUseCaseProvider);
       final result = await readUseCase(BleConstants.batteryLevelUuid);

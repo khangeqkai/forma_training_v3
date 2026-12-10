@@ -36,6 +36,10 @@ class DeviceBasicSettingsCard extends ConsumerStatefulWidget {
 
 class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCard> {
   int _selectedSleepTimeout = SleepTimeouts.defaultTimeout;
+
+  /// The sleep timeout the device reported, shown even when it is not one of
+  /// [SleepTimeouts.options] (a device may hold 1 or 2 minutes).
+  int? _deviceSleepTimeout;
   
 
   @override
@@ -46,6 +50,25 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _readDeviceConfiguration();
     });
+  }
+
+  /// The device these settings are for: the first connected one.
+  String? get _targetDeviceId =>
+      widget.connectedDevices.isEmpty ? null : widget.connectedDevices.first.id;
+
+  @override
+  void didUpdateWidget(DeviceBasicSettingsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldId = oldWidget.connectedDevices.isEmpty
+        ? null
+        : oldWidget.connectedDevices.first.id;
+    if (oldId != _targetDeviceId) {
+      // Another device is shown: its values replace the old ones
+      _deviceSleepTimeout = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _readDeviceConfiguration();
+      });
+    }
   }
 
   @override
@@ -74,12 +97,25 @@ child: Column(
                     ),
                     SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
                     Expanded(
-                      child: Text(
-                        AppStrings.deviceSettings,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.deviceSettings,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (widget.hasConnectedDevice)
+                            Text(
+                              DeviceStrings.deviceNamed(
+                                  widget.connectedDevices.first.name),
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     // Connection status
@@ -176,6 +212,7 @@ child: Column(
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         DropdownButtonFormField<int>(
+          key: ValueKey(_selectedSleepTimeout),
           initialValue: _selectedSleepTimeout,
           onChanged: widget.hasConnectedDevice && !widget.isOperating 
               ? (value) {
@@ -189,7 +226,7 @@ child: Column(
               ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             ),
           ),
-          items: SleepTimeouts.options.map((option) {
+          items: SleepTimeouts.itemsWith(_deviceSleepTimeout).map((option) {
             return DropdownMenuItem<int>(
               value: option.value,
               child: Text(
@@ -281,6 +318,7 @@ child: Column(
         BleConstants.sleepTimeUuid,
         'Sleep Timeout',
         sleepTimeBytes,
+        deviceId: _targetDeviceId,
       );
       
       _showSuccessMessage('Sleep timeout updated to $_selectedSleepTimeout minutes');
@@ -296,8 +334,10 @@ child: Column(
     }
 
     final testingState = ref.read(bleTestingControllerProvider);
-    
-    if (testingState.connectedDeviceId == null || testingState.isLoading) {
+    final deviceId = _targetDeviceId;
+
+    if (deviceId == null) return;
+    if (testingState.connectedDeviceId != deviceId || testingState.isLoading) {
       // Retry after a delay if not ready
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) _readDeviceConfiguration();
@@ -308,9 +348,14 @@ child: Column(
     final controller = ref.read(bleTestingControllerProvider.notifier);
     
     // Read all configuration characteristics relevant to this card
-    controller.readCharacteristic(BleConstants.sleepTimeUuid, 'Sleep Time');
-    controller.readCharacteristic(BleConstants.hallSensorConfigUuid, 'Hall Sensor Config');
-    controller.readCharacteristic(BleConstants.firmwareRevisionUuid, 'Firmware Revision');
+    controller.readCharacteristic(BleConstants.sleepTimeUuid, 'Sleep Time',
+        deviceId: deviceId);
+    controller.readCharacteristic(
+        BleConstants.hallSensorConfigUuid, 'Hall Sensor Config',
+        deviceId: deviceId);
+    controller.readCharacteristic(
+        BleConstants.firmwareRevisionUuid, 'Firmware Revision',
+        deviceId: deviceId);
   }
 
   /// Update UI values when device configuration is read
@@ -319,8 +364,9 @@ child: Column(
     final sleepTimeValue = testingState.characteristicValues[BleConstants.sleepTimeUuid];
     if (sleepTimeValue != null && sleepTimeValue.isNotEmpty && sleepTimeValue != 'Empty') {
       final minutes = BleConfigParserService.parseSleepTimeString(sleepTimeValue);
-      if (minutes != null && minutes != _selectedSleepTimeout) {
+      if (minutes != null && minutes.round() != _deviceSleepTimeout) {
         setState(() {
+          _deviceSleepTimeout = minutes.round();
           _selectedSleepTimeout = minutes.round();
         });
       }

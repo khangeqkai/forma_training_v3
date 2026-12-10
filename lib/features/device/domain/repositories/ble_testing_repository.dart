@@ -8,6 +8,10 @@ abstract class BleTestingRepository {
   /// Initialize testing session with a connected device
   Future<void> initializeWithDevice(String deviceId);
 
+  /// Point the shared connection at [deviceId] unless it already is. Throws
+  /// while a training session holds it on another device.
+  Future<void> ensureDevice(String deviceId);
+
   /// Read a characteristic by UUID
   Future<BleOperationResult> readCharacteristic(String uuid);
 
