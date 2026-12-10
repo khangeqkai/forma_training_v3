@@ -5,6 +5,8 @@ import '../../domain/entities/device_usage_chart_data_entity.dart';
 import '../../domain/usecases/get_device_usage_distribution_usecase.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../providers/device_usage_chart_providers.dart';
+import '../../../../core/providers/first_sync_provider.dart';
+import '../../../../core/errors/failures.dart';
 
 part 'device_usage_chart_controller.g.dart';
 
@@ -16,6 +18,8 @@ class DeviceUsageChartController extends _$DeviceUsageChartController {
 
   @override
   DeviceUsageChartState build() {
+    // Built (and loaded) again once the first sync has brought the data
+    ref.watch(firstSyncProvider);
     _getDistributionUseCase =
         ref.watch(getDeviceUsageDistributionUseCaseProvider);
 
@@ -91,7 +95,7 @@ class DeviceUsageChartController extends _$DeviceUsageChartController {
       state = state.copyWith(
         isLoading: false,
         hasError: true,
-        error: 'Failed to load chart data: $e',
+        error: e is Failure ? e.message : 'Failed to load chart data: $e',
         chartData: null,
       );
     }

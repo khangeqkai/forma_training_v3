@@ -24,14 +24,29 @@ class DeviceUsageChartRemoteDataSourceImpl
       final endDate = DateTime.now();
       final startDate = endDate.subtract(Duration(days: dateRange.days));
 
-      // Max pull sessions grouped by device. A session keeps a snapshot of
-      // its device's name and colour; sessions saved before snapshots
-      // existed take them from the device itself.
+      // Max pull sessions grouped by device id alone, so renaming or
+      // recolouring a device never splits it into several rows. Name and
+      // colour come from the device as it is now; a deleted device falls
+      // back to the snapshot on its most recent session.
       const query = '''
         SELECT
           s.device_id,
-          COALESCE(s.device_name, d.nickname) AS device_name,
-          COALESCE(s.device_color_hex, d.color_hex) AS device_color_hex,
+          COALESCE(
+            d.nickname,
+            (SELECT s2.device_name FROM maxpull_sessions s2
+              WHERE s2.user_id = s.user_id
+                AND s2.device_id = s.device_id
+                AND s2.device_name IS NOT NULL
+              ORDER BY datetime(s2.created_at) DESC LIMIT 1)
+          ) AS device_name,
+          COALESCE(
+            d.color_hex,
+            (SELECT s2.device_color_hex FROM maxpull_sessions s2
+              WHERE s2.user_id = s.user_id
+                AND s2.device_id = s.device_id
+                AND s2.device_color_hex IS NOT NULL
+              ORDER BY datetime(s2.created_at) DESC LIMIT 1)
+          ) AS device_color_hex,
           COUNT(*) as session_count
         FROM maxpull_sessions s
         LEFT JOIN training_devices d ON d.id = s.device_id
@@ -39,7 +54,7 @@ class DeviceUsageChartRemoteDataSourceImpl
           AND datetime(s.created_at) >= datetime(?)
           AND datetime(s.created_at) <= datetime(?)
           AND s.device_id IS NOT NULL
-        GROUP BY 1, 2, 3
+        GROUP BY s.device_id
         ORDER BY session_count DESC
       ''';
 
