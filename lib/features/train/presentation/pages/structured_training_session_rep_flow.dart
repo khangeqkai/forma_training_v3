@@ -291,7 +291,9 @@ mixin StructuredTrainingRepFlow
         startGracePeriod();
       }
     } else {
-      // Still pulling - show failed DOWN state
+      // Still pulling - the rep failed for good: stop the hold countdown so
+      // coming back into the zone cannot turn it into a success
+      animationService.cancelHoldTimer();
       ref
           .read(trainingSessionControllerProvider(widget.profile.id).notifier)
           .showDownState(isFailed: true);

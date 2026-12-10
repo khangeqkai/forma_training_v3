@@ -28,8 +28,8 @@ class TrainingProfileSelector extends ConsumerWidget {
     final profileState = ref.watch(trainingProfileControllerProvider);
     final profiles = profileState.profiles;
 
-    // If loading, show indicator
-    if (profileState.isLoading) {
+    // Loading, or not loaded yet: never "no workouts" before the first load
+    if (profileState.isLoading || !profileState.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
 

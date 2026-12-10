@@ -1,9 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/defaults.dart';
-import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../domain/services/climbing_grade_session_service.dart';
 
@@ -12,35 +9,17 @@ class MaxPullMetricsAdjustmentService {
 
   MaxPullMetricsAdjustmentService(this.ref);
 
-  Future<double> adjustWeight({
+  /// The weight [delta] kg from [currentWeight], kept in range.
+  ///
+  /// Only the page's shown value changes: the profile weight is written once,
+  /// when the session is saved, so Discard leaves the profile untouched.
+  double adjustWeight({
     required double currentWeight,
     required int delta,
-  }) async {
-    final newWeight =
-        (currentWeight + delta).clamp(AppDefaults.minWeightKg, AppDefaults.maxWeightKg);
-
-    // Persist the change if a metrics row exists. updateClimbingMetrics records
-    // failures in its own error state (it does not throw); surface that instead
-    // of swallowing it silently.
-    final user = ref.read(currentUserProvider);
-    final metricsState = ref.read(climbingMetricsControllerProvider);
-
-    if (user != null && metricsState.metrics != null) {
-      await ref
-          .read(climbingMetricsControllerProvider.notifier)
-          .updateClimbingMetrics(
-            currentMetrics: metricsState.metrics!,
-            weight: newWeight,
-            isWeightMetric: true,
-          );
-      final error = ref.read(climbingMetricsControllerProvider).error;
-      if (error != null) {
-        debugPrint('⚠️ [AdjustWeight] Failed to persist weight change: $error');
-      }
-    }
-
-    return newWeight;
-  }
+  }) =>
+      (currentWeight + delta)
+          .clamp(AppDefaults.minWeightKg, AppDefaults.maxWeightKg)
+          .toDouble();
 
   String? adjustBoulderingGrade({
     required Map<ClimbingType, Map<String, List<String>>> gradeData,
@@ -51,23 +30,13 @@ class MaxPullMetricsAdjustmentService {
     if (currentScale == null || currentGrade == null) return null;
 
     final service = ref.read(climbingGradeSessionServiceProvider);
-    final newGrade = service.adjustBoulderingGrade(
+    // Shown only: the grade is written with the session on Save
+    return service.adjustBoulderingGrade(
       gradeData: gradeData,
       currentScale: currentScale,
       currentGrade: currentGrade,
       delta: delta,
     );
-
-    if (newGrade != null) {
-      service.updateClimbingGradeInDatabase(
-        boulderingGrade: newGrade,
-        sportClimbingGrade: null,
-        currentBoulderingGrade: currentGrade,
-        currentSportClimbingGrade: null,
-      );
-    }
-
-    return newGrade;
   }
 
   String? adjustSportClimbingGrade({
@@ -79,23 +48,12 @@ class MaxPullMetricsAdjustmentService {
     if (currentScale == null || currentGrade == null) return null;
 
     final service = ref.read(climbingGradeSessionServiceProvider);
-    final newGrade = service.adjustSportClimbingGrade(
+    return service.adjustSportClimbingGrade(
       gradeData: gradeData,
       currentScale: currentScale,
       currentGrade: currentGrade,
       delta: delta,
     );
-
-    if (newGrade != null) {
-      service.updateClimbingGradeInDatabase(
-        boulderingGrade: null,
-        sportClimbingGrade: newGrade,
-        currentBoulderingGrade: null,
-        currentSportClimbingGrade: currentGrade,
-      );
-    }
-
-    return newGrade;
   }
 
   ({

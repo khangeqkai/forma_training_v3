@@ -61,6 +61,7 @@ abstract final class TrainStrings {
   static const String intervalTiming = 'Interval Timing';
   static const String keepGoing = 'Keep going';
   static const String unitKg = 'kg';
+  static const String unitLbs = 'lbs';
   static String maxValue(Object v1, Object v2) => 'max: $v1 $v2';
   static const String maxPullRequired = 'Max Pull Required';
   static const String measureNow = 'Measure Now';

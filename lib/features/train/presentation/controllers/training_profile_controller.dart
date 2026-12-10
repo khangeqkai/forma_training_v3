@@ -14,6 +14,10 @@ class TrainingProfileState with _$TrainingProfileState {
   const factory TrainingProfileState({
     @Default([]) List<TrainingProfileEntity> profiles,
     @Default(false) bool isLoading,
+
+    /// False until the first load has finished (with workouts or a
+    /// [loadError]); the list shows loading, not "no workouts", before that.
+    @Default(false) bool hasLoaded,
     String? errorMessage,
 
     /// Why the list could not be loaded; the list shows it in place of
@@ -74,7 +78,11 @@ class TrainingProfileController extends _$TrainingProfileController {
 
     final result = await _repository.getUserTrainingProfiles(userId);
     if (result.isLeft) {
-      state = state.copyWith(isLoading: false, loadError: result.left.message);
+      state = state.copyWith(
+        isLoading: false,
+        hasLoaded: true,
+        loadError: result.left.message,
+      );
       return;
     }
 
@@ -85,11 +93,13 @@ class TrainingProfileController extends _$TrainingProfileController {
         profiles: sorted,
         unreadableCount: result.right.unreadableCount,
         isLoading: false,
+        hasLoaded: true,
         errorMessage: null,
       );
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
+        hasLoaded: true,
         loadError: 'Could not read your workout order: $e',
       );
     }

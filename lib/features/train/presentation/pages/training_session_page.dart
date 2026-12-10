@@ -54,6 +54,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _restartOnReconnect = false; // Playground stopped because the device was lost
   bool _isResumingMaxPull = false; // A max pull resume is under way
   bool _isEndingExpired = false; // The expired max pull is being ended
+  bool _isLeaving = false; // A back press is being handled
   // Held for dispose, where `ref` can no longer be used
   late final TrainingLinkController _link;
   late final TrainingModeController _training;
@@ -76,15 +77,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
 
   @override
   void dispose() {
-    // Remove app lifecycle observer
     WidgetsBinding.instance.removeObserver(this);
-    
-    // Stop training mode when leaving the page - do this synchronously without ref
-    if (_trainingStarted) {
-      // Note: Cannot use ref.read() in dispose as widget is already disposed
-      // The actual cleanup will be handled by the training controller's dispose
-      _trainingStarted = false;
-    }
     // Every way out ends here: this page acquired the device link (a
     // playground stopped for a lost device keeps it), so it lets go of it
     // unless a session is still running. Later, as a provider can't change
@@ -429,7 +422,19 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
         linkHasProblem: ref.read(trainingLinkControllerProvider).hasProblem,
       );
 
+  /// One back press at a time: a second tap while the stop is awaited would
+  /// pop the page below, or stack a second end dialog.
   Future<void> _handleBackNavigation() async {
+    if (_isLeaving) return;
+    _isLeaving = true;
+    try {
+      await _leave();
+    } finally {
+      _isLeaving = false;
+    }
+  }
+
+  Future<void> _leave() async {
     // Nothing was started, so there is no session to end or save.
     if (_startFailed && !_isInitializing) {
       // A failed restart may still hold the device from the first run

@@ -32,13 +32,9 @@ class MaxPullSaveModalHandler {
       return;
     }
 
-    // Set default if no value exists
+    // The picker may start on "moderate", but nothing is passed on until the
+    // user scrolls to a rating: opening or dismissing stores nothing
     final initialRating = currentRating ?? const SessionRating.moderate();
-    
-    // Call the callback to set the default
-    if (currentRating == null) {
-      onRatingChanged(initialRating);
-    }
 
     if (!context.mounted) {
       _isModalOpen = false;

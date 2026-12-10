@@ -504,19 +504,16 @@ class _MaxPullSessionSavePageState
     );
   }
 
-  void _adjustWeight(int delta) async {
+  void _adjustWeight(int delta) {
     final base = _currentWeight;
     // Arrows only render once a real weight has loaded.
     if (base == null) {
       return;
     }
-    final newWeight = await _metricsService.adjustWeight(
-      currentWeight: base,
-      delta: delta,
-    );
-    if (!mounted) return;
+    // Synchronous, so quick taps each build on the last; saved with the session
     setState(() {
-      _currentWeight = newWeight;
+      _currentWeight =
+          _metricsService.adjustWeight(currentWeight: base, delta: delta);
     });
   }
 

@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
 
 /// Service for managing climbing grade logic in training sessions
 class ClimbingGradeSessionService {
@@ -123,28 +121,6 @@ class ClimbingGradeSessionService {
     return scaleGrades[newIndex];
   }
 
-  /// Update climbing grades in database
-  Future<void> updateClimbingGradeInDatabase({
-    String? boulderingGrade,
-    String? sportClimbingGrade,
-    required String? currentBoulderingGrade,
-    required String? currentSportClimbingGrade,
-  }) async {
-    final user = ref.read(currentUserProvider);
-    final metricsState = ref.read(climbingMetricsControllerProvider);
-    
-    if (user != null && metricsState.metrics != null) {
-      try {
-        await ref.read(climbingMetricsControllerProvider.notifier).updateClimbingMetrics(
-          currentMetrics: metricsState.metrics!,
-          boulderingGrade: boulderingGrade ?? currentBoulderingGrade,
-          sportClimbingGrade: sportClimbingGrade ?? currentSportClimbingGrade,
-        );
-      } catch (e) {
-        // Handle error silently in production
-      }
-    }
-  }
 }
 
 /// Data class for default climbing grades

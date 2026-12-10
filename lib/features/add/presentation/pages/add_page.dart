@@ -82,6 +82,8 @@ class AddPage extends ConsumerWidget {
               // Training cards section with drag and drop
               Expanded(
                 child: profilesAsync.when(
+                  // Keep the list on screen while it reloads after a reorder
+                  skipLoadingOnReload: true,
                   loading: () => const Center(child: CircularProgressIndicator()),
                   error: (error, stack) => Center(
                     child: Column(

@@ -224,6 +224,14 @@ class TrainingAnimationService {
     }
   }
   
+  /// Stops the hold countdown for good: the rep failed, so no further time in
+  /// the zone may count towards it.
+  void cancelHoldTimer() {
+    _holdTimer?.cancel();
+    _animationController?.stop();
+    _isAnimationPaused = false;
+  }
+
   /// Cancel all timers without disposing controllers (safe for reuse)
   void cancelAllTimers() {
     _holdTimer?.cancel();

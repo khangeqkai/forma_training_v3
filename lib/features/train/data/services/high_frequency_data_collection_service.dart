@@ -8,6 +8,11 @@ import '../../domain/services/rle_delta_compression_service.dart';
 class HighFrequencyDataCollectionService {
   // Configuration constants
   static const double _defaultForceThreshold = 5.0; // kg
+
+  /// Force (kg) from which a sample counts as pulling in a rep. A rep's
+  /// duration and average force use only these samples, so the idle
+  /// stretches around the pull (a released grace period) are not counted.
+  static const double repPullThresholdKg = 2.0;
   
   // Data storage
   final List<(double, HandSelection)> _forceData = [];
@@ -155,12 +160,21 @@ class HighFrequencyDataCollectionService {
       return null;
     }
 
-    debugPrint('🗜️ [HFDataService] Stopping per-rep collection - dataPoints: ${_repData.length}');
+    // The saved samples start and end with the pull, so the rep chart (whose
+    // axis is the saved duration) shows the same span.
+    final pullSamples = trimIdleEdges(_repData);
+    if (pullSamples.isEmpty) {
+      debugPrint('⚠️ [HFDataService] stopCollectingForRep() - rep never reached the pull threshold');
+      _isCollectingForRep = false;
+      return null;
+    }
+
+    debugPrint('🗜️ [HFDataService] Stopping per-rep collection - dataPoints: ${pullSamples.length} of ${_repData.length}');
 
     try {
       // Compress the rep data using RLE+Delta compression
       final compressedBlob = await RleDeltaCompressionService.compress(
-        forceData: _repData,
+        forceData: pullSamples,
       );
 
       _isCollectingForRep = false;
@@ -193,10 +207,30 @@ class HighFrequencyDataCollectionService {
   }
 
   /// Calculate average force from rep data
-  double getRepAvgForce() {
-    if (_repData.isEmpty) return 0.0;
-    final sum = _repData.fold<double>(0.0, (sum, e) => sum + e.$1);
-    return sum / _repData.length;
+  double getRepAvgForce() => averagePullForce(_repData);
+
+  /// Mean force over the samples at or above [repPullThresholdKg]; 0 when
+  /// the rep has none.
+  static double averagePullForce(List<(double, HandSelection)> samples) {
+    var sum = 0.0;
+    var count = 0;
+    for (final sample in samples) {
+      if (sample.$1 >= repPullThresholdKg) {
+        sum += sample.$1;
+        count++;
+      }
+    }
+    return count == 0 ? 0.0 : sum / count;
+  }
+
+  /// [samples] without the samples below [repPullThresholdKg] before the
+  /// first and after the last pulling sample.
+  static List<(double, HandSelection)> trimIdleEdges(
+      List<(double, HandSelection)> samples) {
+    final first = samples.indexWhere((e) => e.$1 >= repPullThresholdKg);
+    if (first < 0) return const [];
+    final last = samples.lastIndexWhere((e) => e.$1 >= repPullThresholdKg);
+    return samples.sublist(first, last + 1);
   }
 
   /// Calculate time above target threshold with 1 decimal precision
@@ -210,9 +244,10 @@ class HighFrequencyDataCollectionService {
     return double.parse((aboveTargetCount / 60).toStringAsFixed(1));
   }
 
-  /// Get rep sample count (number of data points collected)
+  /// Number of pulling samples (at or above [repPullThresholdKg]) in the
+  /// rep: its duration is this over 60 Hz.
   int getRepSampleCount() {
-    return _repData.length;
+    return _repData.where((e) => e.$1 >= repPullThresholdKg).length;
   }
 
   /// Get final compressed data using RLE-Delta compression algorithm

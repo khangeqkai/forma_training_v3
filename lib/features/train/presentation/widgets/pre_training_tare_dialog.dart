@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../../core/services/unit_conversion_service.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../train_strings.dart';
 
@@ -46,10 +48,18 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
     );
     final trainingState = ref.watch(trainingModeControllerProvider);
     final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
+    final isMetric = ref.watch(profileControllerProvider).isMetricUnits;
+    final shownValue =
+        isMetric ? currentValue : UnitConversionService.kgToLbs(currentValue);
     final colorScheme = Theme.of(context).colorScheme;
 
+    // Back must cancel like the Cancel button: training mode is already
+    // streaming, and popping the route alone would leave it running.
     return PopScope(
-      canPop: !_isTaring,
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_isTaring && !_deviceLost) widget.onCancel();
+      },
       child: GlassDialog(
         maxHeight: MediaQuery.of(context).size.height * 0.8,
         child: Padding(
@@ -120,7 +130,7 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          currentValue.toStringAsFixed(1),
+                          shownValue.toStringAsFixed(1),
                           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                             color: colorScheme.primary,
                             fontWeight: FontWeight.w700,
@@ -128,7 +138,7 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                         ),
                         AppSizedBox.widthSm,
                         Text(
-                          TrainStrings.unitKg,
+                          isMetric ? TrainStrings.unitKg : TrainStrings.unitLbs,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
                             fontWeight: FontWeight.w500,

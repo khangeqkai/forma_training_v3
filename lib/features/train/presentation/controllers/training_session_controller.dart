@@ -52,9 +52,11 @@ class TrainingSessionController extends _$TrainingSessionController {
 
   /// Show DOWN state
   void showDownState({bool isFailed = false}) {
+    // A rep that failed stays failed: success never overwrites it
+    final stillFailed = state.isShowingDown && state.isFailedDown;
     state = state.copyWith(
       isShowingDown: true,
-      isFailedDown: isFailed,
+      isFailedDown: isFailed || stillFailed,
       isInHoldPhase: false,
       remainingHoldTime: 0,
     );

@@ -124,7 +124,11 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
               child: SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  // Continue chooses the highlighted rating, scrolled to or not
+                  onPressed: () {
+                    widget.onRatingChanged(_selectedRating);
+                    Navigator.pop(context);
+                  },
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(

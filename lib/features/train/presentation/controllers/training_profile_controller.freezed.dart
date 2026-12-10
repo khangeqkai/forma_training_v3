@@ -19,6 +19,10 @@ mixin _$TrainingProfileState {
   List<TrainingProfileEntity> get profiles =>
       throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
+
+  /// False until the first load has finished (with workouts or a
+  /// [loadError]); the list shows loading, not "no workouts", before that.
+  bool get hasLoaded => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
 
   /// Why the list could not be loaded; the list shows it in place of
@@ -44,6 +48,7 @@ abstract class $TrainingProfileStateCopyWith<$Res> {
   $Res call(
       {List<TrainingProfileEntity> profiles,
       bool isLoading,
+      bool hasLoaded,
       String? errorMessage,
       String? loadError,
       int unreadableCount});
@@ -67,6 +72,7 @@ class _$TrainingProfileStateCopyWithImpl<$Res,
   $Res call({
     Object? profiles = null,
     Object? isLoading = null,
+    Object? hasLoaded = null,
     Object? errorMessage = freezed,
     Object? loadError = freezed,
     Object? unreadableCount = null,
@@ -79,6 +85,10 @@ class _$TrainingProfileStateCopyWithImpl<$Res,
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      hasLoaded: null == hasLoaded
+          ? _value.hasLoaded
+          : hasLoaded // ignore: cast_nullable_to_non_nullable
               as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
@@ -107,6 +117,7 @@ abstract class _$$TrainingProfileStateImplCopyWith<$Res>
   $Res call(
       {List<TrainingProfileEntity> profiles,
       bool isLoading,
+      bool hasLoaded,
       String? errorMessage,
       String? loadError,
       int unreadableCount});
@@ -127,6 +138,7 @@ class __$$TrainingProfileStateImplCopyWithImpl<$Res>
   $Res call({
     Object? profiles = null,
     Object? isLoading = null,
+    Object? hasLoaded = null,
     Object? errorMessage = freezed,
     Object? loadError = freezed,
     Object? unreadableCount = null,
@@ -139,6 +151,10 @@ class __$$TrainingProfileStateImplCopyWithImpl<$Res>
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      hasLoaded: null == hasLoaded
+          ? _value.hasLoaded
+          : hasLoaded // ignore: cast_nullable_to_non_nullable
               as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
@@ -162,6 +178,7 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
   const _$TrainingProfileStateImpl(
       {final List<TrainingProfileEntity> profiles = const [],
       this.isLoading = false,
+      this.hasLoaded = false,
       this.errorMessage,
       this.loadError,
       this.unreadableCount = 0})
@@ -179,6 +196,12 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
   @override
   @JsonKey()
   final bool isLoading;
+
+  /// False until the first load has finished (with workouts or a
+  /// [loadError]); the list shows loading, not "no workouts", before that.
+  @override
+  @JsonKey()
+  final bool hasLoaded;
   @override
   final String? errorMessage;
 
@@ -194,7 +217,7 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
 
   @override
   String toString() {
-    return 'TrainingProfileState(profiles: $profiles, isLoading: $isLoading, errorMessage: $errorMessage, loadError: $loadError, unreadableCount: $unreadableCount)';
+    return 'TrainingProfileState(profiles: $profiles, isLoading: $isLoading, hasLoaded: $hasLoaded, errorMessage: $errorMessage, loadError: $loadError, unreadableCount: $unreadableCount)';
   }
 
   @override
@@ -205,6 +228,8 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
             const DeepCollectionEquality().equals(other._profiles, _profiles) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.hasLoaded, hasLoaded) ||
+                other.hasLoaded == hasLoaded) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.loadError, loadError) ||
@@ -218,6 +243,7 @@ class _$TrainingProfileStateImpl implements _TrainingProfileState {
       runtimeType,
       const DeepCollectionEquality().hash(_profiles),
       isLoading,
+      hasLoaded,
       errorMessage,
       loadError,
       unreadableCount);
@@ -237,6 +263,7 @@ abstract class _TrainingProfileState implements TrainingProfileState {
   const factory _TrainingProfileState(
       {final List<TrainingProfileEntity> profiles,
       final bool isLoading,
+      final bool hasLoaded,
       final String? errorMessage,
       final String? loadError,
       final int unreadableCount}) = _$TrainingProfileStateImpl;
@@ -245,6 +272,11 @@ abstract class _TrainingProfileState implements TrainingProfileState {
   List<TrainingProfileEntity> get profiles;
   @override
   bool get isLoading;
+
+  /// False until the first load has finished (with workouts or a
+  /// [loadError]); the list shows loading, not "no workouts", before that.
+  @override
+  bool get hasLoaded;
   @override
   String? get errorMessage;
 

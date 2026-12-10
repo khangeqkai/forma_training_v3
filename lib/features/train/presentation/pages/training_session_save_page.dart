@@ -455,13 +455,17 @@ class _TrainingSessionSavePageState
   }
 
   /// Deletes the session's recorded reps and leaves for the training list.
+  /// Holds [_isSaving] while it runs, so Save can't start on rows being
+  /// deleted and a second confirm can't discard twice.
   Future<void> _discard() async {
     if (_isSaving) return;
+    setState(() => _isSaving = true);
     final result = await ref
         .read(trainingSessionSaveControllerProvider.notifier)
         .discardSession(widget.sessionTempId);
 
     if (!mounted) return;
+    setState(() => _isSaving = false);
 
     result.fold(
       (failure) {
@@ -509,19 +513,16 @@ class _TrainingSessionSavePageState
     );
   }
 
-  void _adjustWeight(int delta) async {
+  void _adjustWeight(int delta) {
     final base = _currentWeight;
     // Arrows only render once a real weight has loaded.
     if (base == null) {
       return;
     }
-    final newWeight = await _metricsService.adjustWeight(
-      currentWeight: base,
-      delta: delta,
-    );
-    if (!mounted) return;
+    // Synchronous, so quick taps each build on the last; saved with the session
     setState(() {
-      _currentWeight = newWeight;
+      _currentWeight =
+          _metricsService.adjustWeight(currentWeight: base, delta: delta);
     });
   }
 
