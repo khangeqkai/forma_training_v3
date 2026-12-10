@@ -115,6 +115,21 @@ void main() {
     expect(state().user, isNull);
   });
 
+  testWidgets('a session check finding no session keeps a sign-in under way',
+      (tester) async {
+    await auth().sendOtp('a@example.com');
+    expect(state().currentStep, AuthStep.otpVerification);
+
+    // The app's resume check ends the session only when signed in; the
+    // repository reports no session ending while nobody is signed in.
+    repository.sessionEndedController.add(null);
+    await tester.pump();
+
+    expect(state().email, 'a@example.com');
+    expect(state().currentStep, AuthStep.otpVerification);
+    await tester.pump(const Duration(seconds: 60));
+  });
+
   testWidgets('sign out with unsynced changes fails unless discarding',
       (tester) async {
     await auth().sendOtp('a@example.com');

@@ -9,6 +9,7 @@ import '../controllers/auth_controller.dart';
 import 'otp_digit_box.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../auth_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class OtpInputWidget extends ConsumerStatefulWidget {
   const OtpInputWidget({super.key});
@@ -395,26 +396,32 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
     FocusScope.of(context).unfocus();
 
     final email = ref.read(authControllerProvider).email;
-    if (email != null) {
-      // Add timeout handling for resend operation
-      OtpProcessingService.withTimeout(
-        operation: ref.read(authControllerProvider.notifier).sendOtp(email),
-        timeout: AppDurations.timeout,
-        operationName: 'OTP Resend',
-      ).then((_) {
-        if (mounted && !_isDisposed) {
-          setState(() {
-            _isResending = false;
-          });
-        }
-      }).catchError((error) {
-        if (mounted && !_isDisposed) {
-          setState(() {
-            _isResending = false;
-          });
-        }
+    if (email == null) {
+      // Nothing to resend to: stop the spinner and say so.
+      setState(() {
+        _isResending = false;
       });
+      SnackBarService.showError(context, AuthStrings.resendNeedsEmail);
+      return;
     }
+    // Add timeout handling for resend operation
+    OtpProcessingService.withTimeout(
+      operation: ref.read(authControllerProvider.notifier).sendOtp(email),
+      timeout: AppDurations.timeout,
+      operationName: 'OTP Resend',
+    ).then((_) {
+      if (mounted && !_isDisposed) {
+        setState(() {
+          _isResending = false;
+        });
+      }
+    }).catchError((error) {
+      if (mounted && !_isDisposed) {
+        setState(() {
+          _isResending = false;
+        });
+      }
+    });
 
     // Clear existing OTP inputs
     _clearOtpInputs();

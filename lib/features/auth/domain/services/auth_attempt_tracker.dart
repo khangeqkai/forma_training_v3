@@ -1,6 +1,12 @@
 import '../../domain/entities/auth_state.dart';
 
 class AuthAttemptTracker {
+  /// Failure codes meaning the server checked the code and refused it.
+  static const _rejectedCodeFailures = {'invalid_otp', 'otp_expired', 'otp_used'};
+
+  static bool isRejectedCode(String? failureCode) =>
+      _rejectedCodeFailures.contains(failureCode);
+
   static AuthState trackFailedAttempt(
       AuthState currentState, String attemptType) {
     final now = DateTime.now();

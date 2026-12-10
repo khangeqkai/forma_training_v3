@@ -155,8 +155,11 @@ class AuthController extends _$AuthController {
           // Get error message before incrementing attempts (for accurate count)
           final errorMessage = ErrorHandler.getFailureMessage(failure);
 
-          // Track failed attempt after getting the message
-          state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
+          // Only a rejected code counts toward the reset to the email step:
+          // a network error says nothing about the code, which may still work
+          if (AuthAttemptTracker.isRejectedCode(failure.code)) {
+            state = AuthAttemptTracker.trackFailedAttempt(state, 'otp');
+          }
 
           state = state.copyWith(
             isLoading: false,
@@ -199,7 +202,10 @@ class AuthController extends _$AuthController {
   /// Signs out and clears this device's data. Fails (sets [AuthState.error])
   /// when changes are still waiting to upload, unless
   /// [discardUnsyncedChanges] is true.
-  Future<void> signOut({required bool discardUnsyncedChanges}) async {
+  ///
+  /// Returns the error shown to the user, or null once signed out. The
+  /// caller's widget is usually gone by then, so it can't read [state].
+  Future<String?> signOut({required bool discardUnsyncedChanges}) async {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -222,6 +228,7 @@ class AuthController extends _$AuthController {
           state = const AuthState();
         },
       );
+      return state.error;
     } catch (e) {
       final errorMessage =
           ErrorHandler.getUserFriendlyMessage('unknown', e.toString());
@@ -229,6 +236,7 @@ class AuthController extends _$AuthController {
         isLoading: false,
         error: errorMessage,
       );
+      return errorMessage;
     }
   }
 

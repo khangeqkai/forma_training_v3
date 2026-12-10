@@ -26,10 +26,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     });
   }
 
-  void _loadProfile() {
+  Future<void> _loadProfile() async {
     final currentUser = ref.read(currentUserProvider);
     if (currentUser != null) {
-      ref.read(profileControllerProvider.notifier).getProfile(currentUser.id);
+      await ref.read(profileControllerProvider.notifier).getProfile(currentUser.id);
     }
   }
 
@@ -78,9 +78,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             // Scrollable content
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () async {
-                  _loadProfile();
-                },
+                onRefresh: _loadProfile,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.only(
@@ -92,7 +90,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-              if (profileState.isLoading)
+              // A reload keeps the loaded profile on screen (its card would
+              // otherwise be rebuilt and reload the grades on every visit)
+              if (profileState.isLoading && profileState.profile == null)
                 const Center(
                   child: Padding(
                     padding: AppEdgeInsets.xl,

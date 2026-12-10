@@ -56,22 +56,24 @@ class ProfilePictureStorageDataSource {
     }
   }
 
-  /// Delete a profile picture from Supabase Storage
-  /// Note: With the new overwrite strategy, this is only needed when removing profile picture entirely
+  /// Delete a profile picture from Supabase Storage. Throws a
+  /// [StorageFailure] when it can't: the file sits at a public URL, so a
+  /// photo the user removed must not stay reachable unnoticed. Removing a
+  /// file that is already gone succeeds, so a retry is safe.
   Future<void> deleteProfilePicture(String imageUrl) async {
+    // Extract file path from URL (remove query parameters first)
+    final urlWithoutParams = imageUrl.split('?').first;
+    final filePath = _extractFilePathFromUrl(urlWithoutParams);
+    if (filePath == null) {
+      throw StorageFailure(
+        'Could not find the stored photo for $urlWithoutParams',
+        'delete_failed',
+      );
+    }
     try {
-      // Extract file path from URL (remove query parameters first)
-      final urlWithoutParams = imageUrl.split('?').first;
-      final filePath = _extractFilePathFromUrl(urlWithoutParams);
-      
-      if (filePath != null) {
-        await _supabaseClient.storage
-            .from(_bucketName)
-            .remove([filePath]);
-      }
+      await _supabaseClient.storage.from(_bucketName).remove([filePath]);
     } catch (e) {
-      // Deletion failures are not critical since we use overwrite strategy
-      // Log silently for monitoring purposes
+      throw StorageFailure('Failed to delete profile picture: $e', 'delete_failed');
     }
   }
 

@@ -201,6 +201,11 @@ class ProfileMenuListWidget extends ConsumerWidget {
 
 
   void _handleSignOut(BuildContext context, WidgetRef ref) {
+    // This dialog closes before sign-out starts, and signing out replaces the
+    // profile page, so the rest runs on the root navigator's context, which
+    // outlives both, and on the controller read now.
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
+    final auth = ref.read(authControllerProvider.notifier);
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
@@ -276,7 +281,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                       child: FilledButton(
                         onPressed: () async {
                           Navigator.of(context).pop();
-                          await _performSignOut(context, ref);
+                          await _performSignOut(rootContext, auth);
                         },
                         style: FilledButton.styleFrom(
                           backgroundColor: colorScheme.error,
@@ -295,9 +300,8 @@ class ProfileMenuListWidget extends ConsumerWidget {
     );
   }
 
-  Future<void> _performSignOut(BuildContext context, WidgetRef ref) async {
-    final auth = ref.read(authControllerProvider.notifier);
-
+  Future<void> _performSignOut(
+      BuildContext context, AuthController auth) async {
     // Signing out clears this device's data, including changes that have not
     // uploaded yet, so the user decides about those first.
     final int unsynced;
@@ -323,8 +327,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
       duration: const Duration(seconds: 10),
     );
 
-    await auth.signOut(discardUnsyncedChanges: unsynced > 0);
-    final error = ref.read(authControllerProvider).error;
+    final error = await auth.signOut(discardUnsyncedChanges: unsynced > 0);
 
     if (!context.mounted) return;
     SnackBarService.hide(context);

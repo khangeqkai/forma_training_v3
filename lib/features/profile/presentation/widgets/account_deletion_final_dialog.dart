@@ -14,7 +14,16 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
     final deletionState = ref.watch(accountDeletionControllerProvider);
     final colorScheme = Theme.of(context).colorScheme;
     
-    return GlassDialog(
+    // Back closes it like Cancel: the dialogs open on a flag change, so a
+    // flag left set would stop Profile Deletion from opening again.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || deletionState.isLoading) return;
+        ref.read(accountDeletionControllerProvider.notifier).hideDialogs();
+        Navigator.of(context).pop();
+      },
+      child: GlassDialog(
       minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
@@ -144,6 +153,6 @@ class AccountDeletionFinalDialog extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
