@@ -187,9 +187,10 @@ child: Column(
                       width: AppComponentHeights.buttonSmall,
                       height: AppComponentHeights.buttonSmall,
                       decoration: BoxDecoration(
-                        color: completedWorkReps == totalWorkReps
-                            ? AppColors.metricSustained.withValues(alpha: AppOpacity.x20)
-                            : AppColors.metricRising.withValues(alpha: AppOpacity.x20),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: AppOpacity.x10),
                         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                       ),
                       child: Center(
@@ -272,21 +273,30 @@ child: Column(
 
   Widget _buildRepRow(BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
     // Determine status text and color
+    // One meaning per colour, as on "Where it got hard": failed is red,
+    // rest is the live rest blue, done and skipped are white.
     final String statusText;
     final Color statusColor;
+    final Color dotColor;
+    final neutral =
+        Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80);
 
     if (rep.isRestRep) {
-      statusText = 'Rest';
-      statusColor = AppColors.metricNearPeak;
+      statusText = AnalyticsStrings.statusRest;
+      statusColor = neutral;
+      dotColor = AppColors.rest;
     } else if (rep.isSkipped) {
-      statusText = 'Skipped';
+      statusText = AnalyticsStrings.statusSkipped;
       statusColor = Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50);
+      dotColor = statusColor;
     } else if (rep.isSuccess) {
-      statusText = 'Success';
-      statusColor = AppColors.metricSustained;
+      statusText = AnalyticsStrings.statusDone;
+      statusColor = neutral;
+      dotColor = neutral;
     } else {
-      statusText = 'Failed';
-      statusColor = AppColors.metricRising;
+      statusText = AnalyticsStrings.statusFailed;
+      statusColor = AppColors.danger;
+      dotColor = AppColors.danger;
     }
 
     // Build the content widget
@@ -311,7 +321,7 @@ child: Column(
             height: AppSpacing.sm,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: statusColor,
+              color: dotColor,
             ),
           ),
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),

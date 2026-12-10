@@ -120,7 +120,7 @@ class DeviceSizePickerWidget extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            TrainingDevicesStrings.continueLabel,
+                            TrainingDevicesStrings.done,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   color: colorScheme.onSurface,
                                   fontWeight: FontWeight.w700,

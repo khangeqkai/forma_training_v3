@@ -26,12 +26,12 @@ class HomeWidgetEntity with _$HomeWidgetEntity {
         ),
         const HomeWidgetEntity(
           id: 'session_rating_chart',
-          title: 'Session Ratings',
+          title: 'Session ratings',
           order: 2,
         ),
         const HomeWidgetEntity(
           id: 'device_usage_chart',
-          title: 'Device Usage',
+          title: 'Device usage',
           order: 3,
         ),
         const HomeWidgetEntity(

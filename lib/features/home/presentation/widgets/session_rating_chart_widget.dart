@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/first_sync_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/session_rating_chart_controller.dart';
 import 'session_rating_chart_settings_dialog.dart';
@@ -117,6 +118,14 @@ class SessionRatingChartWidget extends ConsumerWidget {
   }
 
   Widget _buildErrorState(BuildContext context, String error) {
+    return FirstSyncGate(
+      compact: true,
+      error: error,
+      child: _buildLoadErrorState(context, error),
+    );
+  }
+
+  Widget _buildLoadErrorState(BuildContext context, String error) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

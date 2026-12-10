@@ -11,8 +11,7 @@ import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../train_strings.dart';
 import '../../domain/services/training_configuration_editor_service.dart';
-import '../widgets/repetition_type_dialog.dart';
-import '../widgets/repetition_detail_dialog.dart';
+import '../widgets/repetition_sheet.dart';
 import '../widgets/discard_confirmation_dialog.dart';
 import '../widgets/delete_repetitions_dialog.dart';
 import '../widgets/copy_count_dialog.dart';
@@ -27,7 +26,10 @@ import '../../../../core/theme/app_theme.dart';
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
   final TrainingProfileEntity? profile; // For editing existing profile
 
-  const TrainingConfigurationPage({super.key, this.profile});
+  /// A built-in template a new workout starts from (ignored when editing).
+  final TrainingTemplateEntity? template;
+
+  const TrainingConfigurationPage({super.key, this.profile, this.template});
 
   @override
   ConsumerState<TrainingConfigurationPage> createState() =>
@@ -59,11 +61,16 @@ class _TrainingConfigurationPageState
 
     // Initialize with existing profile data or defaults
     final profile = widget.profile;
+    final template = profile == null ? widget.template : null;
     _nameController = TextEditingController(
-      text: profile?.name ?? 'New Training Program'
+      text: profile?.name ?? template?.name ?? TrainStrings.newWorkoutName,
     );
     _selectedTargetPower = profile?.targetPowerMode ?? TargetPowerMode.percentMaxPull;
-    _sets = profile != null ? List.from(profile.sets) : [];
+    _sets = profile != null
+        ? List.from(profile.sets)
+        : template != null
+            ? _editor.appendTemplateSets([], template: template)
+            : [];
     _initialName = _nameController.text.trim();
     _initialTargetPower = _selectedTargetPower;
     _initialSets = List.unmodifiable(_sets);
@@ -125,42 +132,25 @@ class _TrainingConfigurationPageState
     });
   }
 
+  bool get _isPercentageMode =>
+      _selectedTargetPower == TargetPowerMode.percentMaxPull ||
+      _selectedTargetPower == TargetPowerMode.percentTodaysMaxPull;
+
   void _handleAddRepToSet(String setId) async {
-    // Step 1: Ask for repetition type
-    final repetitionType = await showCupertinoModalPopup<RepetitionType>(
+    final choice = await showCupertinoModalPopup<RepetitionChoice>(
       context: context,
-      builder: (BuildContext context) => const RepetitionTypeDialog(),
+      builder: (BuildContext context) =>
+          RepetitionSheet(isPercentageMode: _isPercentageMode),
     );
 
-    if (repetitionType == null) return;
-
-    // Step 2: Ask for details (duration and target load)
-    final isPercentageMode = _selectedTargetPower == TargetPowerMode.percentMaxPull ||
-        _selectedTargetPower == TargetPowerMode.percentTodaysMaxPull;
-
-    final targetLoadLabel = isPercentageMode
-        ? 'Target Load (%)'
-        : 'Target Load (kg)';
-
-    if (!mounted) return;
-
-    final details = await showCupertinoModalPopup<RepetitionDetails>(
-      context: context,
-      builder: (BuildContext context) => RepetitionDetailDialog(
-        type: repetitionType,
-        isPercentageMode: isPercentageMode,
-        targetLoadLabel: targetLoadLabel,
-      ),
-    );
-
-    if (details != null && mounted) {
+    if (choice != null && mounted) {
       setState(() {
         _sets = _editor.addRepetitionToSet(
           _sets,
           setId: setId,
-          type: repetitionType,
-          durationSeconds: details.durationSeconds,
-          targetLoad: details.targetLoad,
+          type: choice.type,
+          durationSeconds: choice.durationSeconds,
+          targetLoad: choice.targetLoad,
         );
       });
     }
@@ -292,32 +282,21 @@ class _TrainingConfigurationPageState
   }
 
   void _handleEditRepetition(Repetition repetition) async {
-    // Show the detail dialog pre-filled with existing values
-    final isPercentageMode = _selectedTargetPower == TargetPowerMode.percentMaxPull ||
-        _selectedTargetPower == TargetPowerMode.percentTodaysMaxPull;
-
-    final targetLoadLabel = isPercentageMode
-        ? 'Target Load (%)'
-        : 'Target Load (kg)';
-
-    final details = await showCupertinoModalPopup<RepetitionDetails>(
+    final choice = await showCupertinoModalPopup<RepetitionChoice>(
       context: context,
-      builder: (BuildContext context) => RepetitionDetailDialog(
-        type: repetition.type,
-        isPercentageMode: isPercentageMode,
-        targetLoadLabel: targetLoadLabel,
-        initialDuration: repetition.durationSeconds,
-        initialTargetLoad: repetition.targetLoad,
+      builder: (BuildContext context) => RepetitionSheet(
+        isPercentageMode: _isPercentageMode,
+        editing: repetition,
       ),
     );
 
-    if (details != null && mounted) {
+    if (choice != null && mounted) {
       setState(() {
         _sets = _editor.editRepetition(
           _sets,
           repetition: repetition,
-          durationSeconds: details.durationSeconds,
-          targetLoad: details.targetLoad,
+          durationSeconds: choice.durationSeconds,
+          targetLoad: choice.targetLoad,
         );
       });
     }
@@ -370,10 +349,10 @@ class _TrainingConfigurationPageState
 
       // Show confirmation message
       if (mounted) {
-        final totalReps = _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount);
+        final workReps = _sets.fold<int>(0, (sum, set) => sum + set.workRepCount);
         SnackBarService.showSuccess(
           context,
-          '${template.name} template loaded: ${_sets.length} sets, $totalReps repetitions',
+          '${template.name} template loaded: ${_sets.length} sets, $workReps reps',
           duration: const Duration(seconds: 2),
         );
       }
@@ -383,7 +362,7 @@ class _TrainingConfigurationPageState
   String? _validateConfiguration() {
     // Validate program name
     if (_nameController.text.trim().isEmpty) {
-      return 'Program name cannot be empty';
+      return TrainStrings.workoutNameEmpty;
     }
 
     // Check for duplicate name (only when creating or if name changed during edit)
@@ -398,7 +377,7 @@ class _TrainingConfigurationPageState
     });
 
     if (isDuplicate) {
-      return 'A program with this name already exists. Please choose a different name.';
+      return TrainStrings.workoutNameTaken;
     }
 
     // Validate device selection
@@ -412,9 +391,10 @@ class _TrainingConfigurationPageState
     }
 
     // Validate at least one repetition across all sets
-    final totalReps = _sets.fold<int>(0, (sum, set) => sum + set.repetitionCount);
-    if (totalReps == 0) {
-      return 'Please add at least one repetition to your sets';
+    // Rests alone are nothing to pull: count work reps, as the editor shows
+    final workReps = _sets.fold<int>(0, (sum, set) => sum + set.workRepCount);
+    if (workReps == 0) {
+      return TrainStrings.addAtLeastOneRep;
     }
 
     if (_editor.hasMissingTargetLoads(_sets)) {
@@ -475,8 +455,8 @@ class _TrainingConfigurationPageState
         SnackBarService.showSuccess(
           context,
           widget.profile != null
-              ? 'Training program "${profile.name}" updated successfully'
-              : 'Training program "${profile.name}" saved successfully',
+              ? TrainStrings.workoutUpdated(profile.name)
+              : TrainStrings.workoutSaved(profile.name),
         );
         Navigator.of(context).pop();
       }
@@ -536,6 +516,7 @@ class _TrainingConfigurationPageState
           children: [
             TrainingConfigurationFormBody(
               nameController: _nameController,
+              isEditing: widget.profile != null,
               selectedDevice: _selectedDevice,
               availableDevices: deviceState.devices,
               selectedTargetPower: _selectedTargetPower,
@@ -574,7 +555,7 @@ class _TrainingConfigurationPageState
                 }
               },
               onSave: _handleSave,
-              saveText: 'Save Program',
+              saveText: TrainStrings.saveWorkout,
               hideOnKeyboard: true,
               isSaving: _isSaving,
             ),

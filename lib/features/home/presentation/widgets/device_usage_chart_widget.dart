@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/first_sync_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/device_usage_chart_controller.dart';
 import 'device_usage_chart_settings_dialog.dart';
@@ -98,6 +99,14 @@ class DeviceUsageChartWidget extends ConsumerWidget {
   }
 
   Widget _buildErrorState(BuildContext context, String error) {
+    return FirstSyncGate(
+      compact: true,
+      error: error,
+      child: _buildLoadErrorState(context, error),
+    );
+  }
+
+  Widget _buildLoadErrorState(BuildContext context, String error) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

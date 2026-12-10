@@ -135,6 +135,47 @@ class ClimbingMetricsController extends _$ClimbingMetricsController {
     }
   }
 
+  /// Sets one discipline's grade exactly as chosen; null scale and grade
+  /// clear it.
+  Future<void> setGrade({
+    required ClimbingMetricsEntity currentMetrics,
+    required bool bouldering,
+    required String? scale,
+    required String? grade,
+  }) async {
+    final scope = _scope.token;
+    state = state.copyWith(isLoading: true, error: null);
+    final updated = bouldering
+        ? currentMetrics.copyWith(
+            boulderingScale: scale,
+            boulderingGrade: grade,
+            updatedAt: DateTime.now(),
+          )
+        : currentMetrics.copyWith(
+            sportClimbingScale: scale,
+            sportClimbingGrade: grade,
+            updatedAt: DateTime.now(),
+          );
+    try {
+      final result = await ref
+          .read(climbingMetricsRepositoryProvider)
+          .updateClimbingMetrics(updated);
+      if (!_scope.isCurrent(scope)) return;
+      result.fold(
+        (failure) =>
+            state = state.copyWith(isLoading: false, error: failure.message),
+        (saved) => state =
+            state.copyWith(isLoading: false, metrics: saved, error: null),
+      );
+    } catch (e) {
+      if (!_scope.isCurrent(scope)) return;
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Failed to update climbing metrics. Please try again.',
+      );
+    }
+  }
+
   void clearError() {
     if (state.error != null) {
       state = state.copyWith(error: null);

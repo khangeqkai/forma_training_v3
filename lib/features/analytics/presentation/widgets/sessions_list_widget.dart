@@ -13,6 +13,7 @@ import '../pages/temporal_data_chart_page.dart';
 import 'session_card_widget.dart';
 import 'delete_session_dialog.dart';
 import 'max_pull_trends_header.dart';
+import '../../../../core/widgets/first_sync_notice.dart';
 
 class SessionsListWidget extends ConsumerWidget {
   final ScrollController scrollController;
@@ -108,6 +109,13 @@ class SessionsListWidget extends ConsumerWidget {
   }
 
   Widget _buildError(BuildContext context, String error) {
+    return FirstSyncGate(
+      error: error,
+      child: _buildLoadError(context, error),
+    );
+  }
+
+  Widget _buildLoadError(BuildContext context, String error) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -138,6 +146,10 @@ class SessionsListWidget extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    return FirstSyncGate(child: _buildNoSessions(context));
+  }
+
+  Widget _buildNoSessions(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -273,6 +285,10 @@ class SessionsListWidget extends ConsumerWidget {
   }
 
   Widget _buildNoTrainingSessions(BuildContext context) {
+    return FirstSyncGate(child: _buildNoTrainingSessionsYet(context));
+  }
+
+  Widget _buildNoTrainingSessionsYet(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

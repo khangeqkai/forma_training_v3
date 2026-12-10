@@ -66,9 +66,8 @@ child: Row(
                             // Max pull values (moved up)
                             Text(
                               AnalyticsStrings.leftRightForce(
-                                  force.withUnit(session.maxPullLeft, gap: ''),
-                                  force.withUnit(session.maxPullRight,
-                                      gap: '')),
+                                  force.withUnit(session.maxPullLeft),
+                                  force.withUnit(session.maxPullRight)),
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall

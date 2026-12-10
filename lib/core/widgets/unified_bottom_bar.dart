@@ -185,7 +185,7 @@ class UnifiedBottomBar extends StatelessWidget {
     required VoidCallback onSave,
     required VoidCallback onDiscard,
     String saveText = 'Save',
-    String discardText = 'No',
+    String discardText = 'Discard',
     bool isSaving = false,
   }) {
     return UnifiedBottomBar(
@@ -195,11 +195,15 @@ class UnifiedBottomBar extends StatelessWidget {
         icon: Icons.save,
         isSaving: isSaving,
       ),
-      rightButton: CircularIconButton(
-        icon: Icons.close,
-        onPressed: isSaving ? null : onDiscard,
-        isSelected: false,
-        enableHapticFeedback: true,
+      // The X is named for long press and screen readers
+      rightButton: Tooltip(
+        message: discardText,
+        child: CircularIconButton(
+          icon: Icons.close,
+          onPressed: isSaving ? null : onDiscard,
+          isSelected: false,
+          enableHapticFeedback: true,
+        ),
       ),
     );
   }

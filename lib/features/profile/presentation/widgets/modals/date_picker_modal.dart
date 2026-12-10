@@ -98,7 +98,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                     ),
                   ),
                   child: Text(
-                    ProfileStrings.continueButton,
+                    ProfileStrings.done,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,

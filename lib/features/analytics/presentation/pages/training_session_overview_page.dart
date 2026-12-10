@@ -11,6 +11,7 @@ import '../widgets/unified_session_analytics_card_widget.dart';
 import '../widgets/delete_training_session_dialog.dart';
 import '../widgets/edit_training_session_note_dialog.dart';
 import '../widgets/session_export_button.dart';
+import '../widgets/common_ui_builders.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
@@ -61,7 +62,9 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        AnalyticsStrings.trainingSessionAnalytics,
+                                        session.trainingProfileSnapshot.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)
                                             .textTheme
                                             .headlineMedium
@@ -78,6 +81,29 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                       reps: breakdownRecords,
                                     ),
                                   ],
+                                ),
+                                // When and on what: the page is this one
+                                // session, named after its workout
+                                Text(
+                                  AnalyticsStrings.sessionWhenAndWhere(
+                                    CommonUIBuilders.formatSessionDateTime(
+                                        session.startedAt),
+                                    session.deviceSnapshot == null
+                                        ? null
+                                        : AnalyticsStrings.deviceWithSize(
+                                            session.deviceSnapshot!.name,
+                                            session.deviceSnapshot!.sizeMm
+                                                .round()),
+                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                            .withValues(alpha: AppOpacity.x80),
+                                      ),
                                 ),
                                 SizedBox(
                                     height: ResponsiveUtils.responsiveSpacing(

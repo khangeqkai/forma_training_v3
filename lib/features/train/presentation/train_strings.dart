@@ -11,24 +11,26 @@ abstract final class TrainStrings {
       'Set a target for every repetition';
   static const String addTrainingDeviceFirst =
       'Add a training device first to enable device-specific targets';
-  static const String addRepetition = 'Add Repetition';
+  static const String addRepetition = 'Add rep';
   static const String addSet = 'Add Set';
   static String deleteProfileMessage(Object v1) =>
       'Are you sure you want to delete "$v1"? This action cannot be undone.';
   static const String deleteRepetitionsMessage =
       'Are you sure you want to delete the selected repetitions? This action cannot be undone.';
+  static const String endMaxPullTitle = 'End max pull?';
   static const String endMaxPullMessage =
-      'Are you sure you want to end your max pull session?';
+      'Ending now opens the save screen with your best pull on each hand.';
+  static const String endAndSave = 'End and save';
   static const String back = 'Back';
   static const String cancel = 'Cancel';
   static const String cancelTraining = 'Cancel Training';
   static const String chooseTemplate =
-      'Choose a pre-configured training program';
+      'Choose a template workout';
   static const String complete = 'Complete';
-  static const String continueLowercase = 'continue';
+  static const String done = 'Done';
   static const String continueLabel = 'Continue';
   static const String copy = 'Copy';
-  static const String copyProfile = 'Copy Profile';
+  static const String copyProfile = 'Copy workout';
   static const String couldntStart = 'Couldn\'t start';
   static const String create = 'Create';
   static const String tareInstructions =
@@ -36,18 +38,16 @@ abstract final class TrainStrings {
   static const String currentReading = 'Current Reading';
   static const String currentSelection = 'Current Selection';
   static const String delete = 'Delete';
-  static const String deleteProfile = 'Delete Profile';
+  static const String deleteProfile = 'Delete workout';
   static String deleteRepetitions(Object v1) => 'Delete $v1 Repetitions?';
   static const String deselectAll = 'Deselect All';
   static const String deviceDisconnected = 'Device Disconnected';
   static const String discard = 'Discard';
   static const String discardChanges = 'Discard Changes?';
   static const String down = 'DOWN';
-  static const String end = 'End';
   static const String endAndReview = 'End and review';
-  static const String endSession = 'End Session';
   static const String copyProfilePrompt =
-      'Enter a name for the copied profile.';
+      'Name the copy.';
   static const String failedToLoadDevices = 'Failed to load devices';
   static const String getReady = 'Get ready...';
   static String holdCount(Object v1) => 'HOLD $v1';
@@ -65,10 +65,9 @@ abstract final class TrainStrings {
   static String maxValue(Object v1, Object v2) => 'max: $v1 $v2';
   static const String maxPullRequired = 'Max Pull Required';
   static const String measureNow = 'Measure Now';
-  static const String no = 'No';
   static const String noDevicesAvailable = 'No devices available';
   static const String noTrainingDevicesFound = 'No training devices found';
-  static const String noTrainingProgramsYet = 'No training programs yet';
+  static const String noTrainingProgramsYet = 'No workouts yet';
   static String unreadableWorkouts(int n) => n == 1
       ? '1 workout could not be read and is not shown.'
       : '$n workouts could not be read and are not shown.';
@@ -88,7 +87,6 @@ abstract final class TrainStrings {
   static const String selectADevice = 'Select a device';
   static const String selectAll = 'Select All';
   static const String selectDevice = 'Select device';
-  static const String selectRepetitionType = 'Select the type of repetition';
   static const String selectYourDevice = 'Select your device';
   static String setNumber(Object v1) => 'Set $v1';
   static const String setLabel = 'Set';
@@ -100,8 +98,8 @@ abstract final class TrainStrings {
       'Start training to see live data';
   static const String tareCalibration = 'Tare Calibration';
   static const String targetHands = 'Target Hands';
-  static const String trainingConfiguration = 'Training Configuration';
-  static const String trainingDevice = 'Training Device';
+  static const String trainingConfiguration = 'New workout';
+  static const String trainingDevice = 'Device';
   static const String trainingTemplates = 'Training Templates';
   static const String tryAgain = 'Try again';
   static String waitingForConnection(Object v1) => 'Waiting for connection$v1';
@@ -111,4 +109,56 @@ abstract final class TrainStrings {
       'You have unsaved changes. Are you sure you want to discard them?';
   static String reconnectDevice(Object v1) => 'Reconnect $v1 to continue';
   static const String reconnectYourDevice = 'Reconnect your device to continue';
+  static const String discardMaxPullTitle = 'Discard this test?';
+  static const String discardMaxPullNothing = "This test won't be saved.";
+  /// [peaks]: "Left 34.1 kg and right 36.0 kg".
+  static String discardMaxPullPeaks(String peaks) => "$peaks won't be saved.";
+  static String handPeak(String hand, String value) => '$hand $value';
+  static const String leftHand = 'Left';
+  static const String rightHand = 'Right';
+  static const String rightHandLower = 'right';
+  static String bothPeaks(String left, String right) => '$left and $right';
+  /// "3 sets • 18 reps • 17 rests"; rests left out when there are none.
+  static String setsRepsRests(int sets, int reps, int rests) =>
+      rests == 0
+          ? '$sets sets • $reps reps'
+          : '$sets sets • $reps reps • $rests rests';
+  static const String newWorkoutName = 'New workout';
+  static const String noWorkoutsYet = 'No workouts yet';
+  static const String startFromTemplate =
+      'Start from a template. You can change it after.';
+  static const String buildYourOwn = 'Build your own';
+  static String templateSummary(int sets, int reps, String duration) =>
+      '$sets sets • $reps reps • $duration';
+  static const String tapToZero = 'Tap the number to zero it';
+  static const String addRep = 'Add rep';
+  static const String saveRep = 'Save rep';
+  static const String editLeftRep = 'Edit left hand rep';
+  static const String editRightRep = 'Edit right hand rep';
+  static const String editRest = 'Edit rest';
+  static const String leftHandLabel = 'Left';
+  static const String rightHandLabel = 'Right';
+  static const String restLabel = 'Rest';
+  static const String holdWheel = 'Hold';
+  static const String restWheel = 'Rest';
+  static const String targetPercentWheel = 'Target, % max pull';
+  static const String targetKgWheel = 'Target, kg';
+  static String seconds(int s) => '$s s';
+  static String percent(int p) => '$p%';
+  static String kilograms(int kg) => '$kg kg';
+  static const String workoutName = 'Workout name';
+  static const String workoutNameHint = 'Name this workout';
+  static const String deviceLabel = 'Device';
+  static const String targetLabel = 'Target';
+  static const String repsLabel = 'Reps';
+  static const String workoutNameEmpty = 'Give the workout a name';
+  static const String workoutNameTaken =
+      'You already have a workout with this name. Choose another.';
+  static String workoutUpdated(String name) => '"$name" updated';
+  static String workoutSaved(String name) => '"$name" saved';
+  static const String saveWorkout = 'Save workout';
+  static const String editWorkout = 'Edit workout';
+  static const String leftHandFull = 'Left hand';
+  static const String rightHandFull = 'Right hand';
+  static const String addAtLeastOneRep = 'Add at least one left or right hand rep';
 }

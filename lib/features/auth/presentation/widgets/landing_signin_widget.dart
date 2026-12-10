@@ -155,21 +155,22 @@ class _LandingSigninWidgetState extends ConsumerState<LandingSigninWidget> {
                             ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.accent
+                        color: Theme.of(context)
+                            .colorScheme
+                            .error
                             .withValues(alpha: AppOpacity.x10),
                         borderRadius: BorderRadius.circular(
                             ResponsiveUtils.responsiveBorderRadius(
                                 context, AppBorderRadius.sm)),
                         border: Border.all(
-                          color:
-                              AppColors.accent,
+                          color: Theme.of(context).colorScheme.error,
                           width: 1,
                         ),
                       ),
                       child: Text(
                         _emailError!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.accent,
+                              color: Theme.of(context).colorScheme.error,
                               fontWeight: FontWeight.w500,
                             ),
                       ),

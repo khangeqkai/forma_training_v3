@@ -96,7 +96,7 @@ class IndividualRepDetailModal extends ConsumerWidget {
 
   /// A force in the user's unit, or a dash when none was recorded.
   String _forceText(InsightForceFormat force, double? kg) =>
-      kg == null ? '-' : force.withUnit(kg, gap: '');
+      kg == null ? '-' : force.withUnit(kg);
 
   Widget _buildForceChart(BuildContext context) {
     return GlassCard(
@@ -166,7 +166,7 @@ child: RepForceOverTimeChartWidget(
             context,
             'Avg Force',
             _forceText(force, breakdown.actualAvgForce),
-            targetForce != null ? '(target: ${force.withUnit(targetForce, gap: '')})' : targetNote,
+            targetForce != null ? '(target: ${force.withUnit(targetForce)})' : targetNote,
             breakdown.actualAvgForce != null &&
                 targetForce != null &&
                 breakdown.actualAvgForce! >= targetForce * 0.9,
@@ -177,7 +177,7 @@ child: RepForceOverTimeChartWidget(
             context,
             'Time Above Target',
             '${breakdown.timeAboveTargetSeconds.toStringAsFixed(1)}s',
-            targetForce != null ? '(≥90%: ${force.withUnit(targetForce * 0.9, gap: '')})' : null,
+            targetForce != null ? '(≥90%: ${force.withUnit(targetForce * 0.9)})' : null,
             breakdown.isSuccess,
           ),
 

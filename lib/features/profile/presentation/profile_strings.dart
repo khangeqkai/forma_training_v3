@@ -12,7 +12,7 @@ abstract final class ProfileStrings {
   static const String signInRequired = 'Sign In Required';
   static const String pleaseSignInToAccess =
       'Please sign in to access your profile';
-  static const String deleteAccount = 'Delete Account';
+  static const String deleteAccount = 'Delete account';
   static const String thisActionCannotBeReversed =
       'This action cannot be reversed. All your data will be permanently deleted including:\n\n• Profile information\n• Training sessions\n• Device settings\n• All personal data';
   static const String typeDeleteMeToConfirm = 'Type "delete me" to confirm:';
@@ -36,7 +36,8 @@ abstract final class ProfileStrings {
       'Please select at least one climbing grade to continue';
   static const String fullName = 'Full Name';
   static const String enterYourFullName = 'Enter your full name';
-  static const String continueButton = 'continue';
+  static const String continueButton = 'Continue';
+  static const String done = 'Done';
   static const String tellUsAboutYourself = 'Tell us about yourself!';
   static String boulderGrade(Object? value) => 'Boulder: $value';
   static String leadGrade(Object? value) => 'Lead: $value';
@@ -72,4 +73,17 @@ abstract final class ProfileStrings {
   static String unsyncedCheckFailed(Object? value) =>
       'Could not check for changes waiting to upload, so you are still '
       'signed in: $value';
+  static const String editProfile = 'Edit profile';
+  static const String heightAndWeight = 'Height and weight';
+  static const String bouldering = 'Bouldering';
+  static const String sportClimbing = 'Sport climbing';
+  static String couldNotSaveProfile(String reason) =>
+      "Couldn't save your profile: $reason";
+  static const String profileNotLoaded =
+      "Your profile hasn't loaded yet. Go back and try again.";
+  static const String devicesMenu = 'Devices';
+  static const String deviceSettingsMenu = 'Device settings';
+  static const String signOutMenu = 'Sign out';
+  static const String deleteAccountMenu = 'Delete account';
+  static const String setHeightAndWeight = 'Set height and weight';
 }

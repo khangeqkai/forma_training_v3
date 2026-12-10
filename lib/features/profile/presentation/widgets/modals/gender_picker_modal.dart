@@ -135,7 +135,7 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
                     ),
                   ),
                   child: Text(
-                    ProfileStrings.continueButton,
+                    ProfileStrings.done,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,

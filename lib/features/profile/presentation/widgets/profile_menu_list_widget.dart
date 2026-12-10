@@ -69,31 +69,33 @@ class ProfileMenuListWidget extends ConsumerWidget {
         _buildSettingsCard(
           context: context,
           icon: Icons.local_offer_outlined,
-          title: 'Device Tags',
+          title: ProfileStrings.devicesMenu,
           onTap: () => _handleMyDevices(context, ref),
         ),
         AppSizedBox.heightMd,
         _buildSettingsCard(
           context: context,
           icon: Icons.bluetooth_outlined,
-          title: 'Due Settings',
+          title: ProfileStrings.deviceSettingsMenu,
           onTap: () => _handleDeviceSettings(context, ref),
+        ),
+        AppSizedBox.heightXl,
+        _buildSettingsCard(
+          context: context,
+          icon: Icons.logout_outlined,
+          title: ProfileStrings.signOutMenu,
+          showChevron: false,
+          onTap: () => _handleSignOut(context, ref),
         ),
         AppSizedBox.heightMd,
         _buildSettingsCard(
           context: context,
           icon: Icons.delete_forever_outlined,
-          title: 'Profile Deletion',
+          title: ProfileStrings.deleteAccountMenu,
           iconColor: theme.colorScheme.error,
+          titleColor: theme.colorScheme.error,
+          showChevron: false,
           onTap: () => _handleAccountDeletion(context, ref),
-        ),
-        AppSizedBox.heightMd,
-        _buildSettingsCard(
-          context: context,
-          icon: Icons.logout_outlined,
-          title: 'Sign Out',
-          iconColor: theme.colorScheme.error,
-          onTap: () => _handleSignOut(context, ref),
         ),
       ],
     );
@@ -106,8 +108,10 @@ class ProfileMenuListWidget extends ConsumerWidget {
     String? subtitle,
     required VoidCallback onTap,
     Color? iconColor,
+    Color? titleColor,
     Widget? trailing,
     bool isDisabled = false,
+    bool showChevron = true,
   }) {
     final theme = Theme.of(context);
 
@@ -135,7 +139,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: isDisabled 
                                   ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x40)
-                                  : theme.colorScheme.primary,
+                                  : (titleColor ?? theme.colorScheme.primary),
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -156,16 +160,13 @@ class ProfileMenuListWidget extends ConsumerWidget {
                     // Trailing widget or chevron
                     if (trailing != null)
                       trailing
-                    else
-                      Transform.rotate(
-                        angle: 90 * 3.14159 / 180, // 90 degrees in radians
-                        child: Icon(
-                          Icons.keyboard_arrow_right,
-                          color: isDisabled 
-                              ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x20)
-                              : theme.colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                          size: AppIconSizes.md,
-                        ),
+                    else if (showChevron)
+                      Icon(
+                        Icons.chevron_right,
+                        color: isDisabled
+                            ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x20)
+                            : theme.colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                        size: AppIconSizes.md,
                       ),
                   ],
                 ),

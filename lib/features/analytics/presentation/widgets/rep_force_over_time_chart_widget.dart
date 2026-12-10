@@ -274,7 +274,7 @@ class _RepForceOverTimeChartWidgetState
               getTooltipItems: (touchedSpots) {
                 return touchedSpots.map((spot) {
                   return LineTooltipItem(
-                    '${force.withUnit(spot.y, gap: '')}\n${spot.x.toStringAsFixed(1)}s',
+                    '${force.withUnit(spot.y)}\n${spot.x.toStringAsFixed(1)}s',
                     Theme.of(context).textTheme.bodySmall!.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,

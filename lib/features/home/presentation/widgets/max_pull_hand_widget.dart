@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../train/presentation/train_strings.dart';
+import '../../../../core/widgets/first_sync_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -166,7 +168,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                       Expanded(
                         child: _buildHandSection(
                           context,
-                          'LEFT',
+                          TrainStrings.leftHandFull,
                           leftMaxPullValue,
                           leftMaxPullDate,
                           leftDeviceName,
@@ -187,7 +189,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                       Expanded(
                         child: _buildHandSection(
                           context,
-                          'RIGHT',
+                          TrainStrings.rightHandFull,
                           rightMaxPullValue,
                           rightMaxPullDate,
                           rightDeviceName,
@@ -205,6 +207,14 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
   }
 
   Widget _buildErrorState(BuildContext context, String message) {
+    return FirstSyncGate(
+      compact: true,
+      error: message,
+      child: _buildLoadErrorState(context, message),
+    );
+  }
+
+  Widget _buildLoadErrorState(BuildContext context, String message) {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(

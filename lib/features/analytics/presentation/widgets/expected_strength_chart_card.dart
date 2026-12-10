@@ -281,7 +281,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     // If no expected strength, show just the kg value
     if (expectedStrength == null) {
       return BarTooltipItem(
-        force.withUnit(actualValue, gap: ''),
+        force.withUnit(actualValue),
         Theme.of(context).textTheme.bodyMedium!.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
@@ -335,7 +335,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
             labelResolver: (line) =>
-                force.withUnit(result.strengthKg, gap: ''),
+                force.withUnit(result.strengthKg),
           ),
         ),
         // Grade label on left
@@ -374,7 +374,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
             labelResolver: (line) =>
-                force.withUnit(result.strengthKg, gap: ''),
+                force.withUnit(result.strengthKg),
           ),
         ),
         // Primary grade label
@@ -412,7 +412,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   fontWeight: FontWeight.w500,
                 ),
             labelResolver: (line) =>
-                force.withUnit(result.secondaryStrengthKg!, gap: ''),
+                force.withUnit(result.secondaryStrengthKg!),
           ),
         ),
         // Secondary grade label

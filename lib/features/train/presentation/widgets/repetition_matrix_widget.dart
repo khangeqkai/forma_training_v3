@@ -50,9 +50,9 @@ class RepetitionMatrixWidget extends StatelessWidget {
     required this.onReorderSets,
   });
 
-  int get _totalRepCount {
-    return sets.fold(0, (sum, set) => sum + set.repetitionCount);
-  }
+  int get _workRepCount => sets.fold(0, (sum, set) => sum + set.workRepCount);
+
+  int get _restCount => sets.fold(0, (sum, set) => sum + set.restCount);
 
   bool get _hasSelection {
     return selectedSetIds.isNotEmpty || selectedRepIds.isNotEmpty;
@@ -223,7 +223,8 @@ class RepetitionMatrixWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${sets.length} sets • $_totalRepCount reps',
+                    TrainStrings.setsRepsRests(
+                        sets.length, _workRepCount, _restCount),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w700,

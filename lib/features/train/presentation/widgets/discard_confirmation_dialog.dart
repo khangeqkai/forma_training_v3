@@ -1,115 +1,55 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/widgets/dialog_icon_badge.dart';
+import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../train_strings.dart';
 
+/// Asks before throwing work away. Resolves to true only on Discard.
+///
+/// [title] and [message] default to the generic unsaved-changes copy; a page
+/// that knows what would be lost (a max pull's peaks) names it instead.
 class DiscardConfirmationDialog extends StatelessWidget {
-  const DiscardConfirmationDialog({super.key});
+  const DiscardConfirmationDialog({
+    super.key,
+    this.title = TrainStrings.discardChanges,
+    this.message = TrainStrings.unsavedChangesMessage,
+  });
+
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final buttonPadding = EdgeInsets.symmetric(
+      vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+    );
 
-    return GlassDialog(
-      child: Padding(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header with Warning Icon
-            Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.md)),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.error.withValues(alpha: AppOpacity.x20),
-                    colorScheme.errorContainer.withValues(alpha: AppOpacity.x20),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-              ),
-              child: Icon(
-                Icons.warning_amber_rounded,
-                color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-              ),
-            ),
-
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
-
-            // Title
-            Text(
-              TrainStrings.discardChanges,
-              style:
-                  Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-              textAlign: TextAlign.center,
-            ),
-
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.md)),
-
-            // Description
-            Text(
-              TrainStrings.unsavedChangesMessage,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
-                  ),
-              textAlign: TextAlign.center,
-            ),
-
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
-
-            // Action buttons
-            Row(
-              children: [
-                // Cancel button
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
-                      ),
-                    ),
-                    child: const Text(TrainStrings.cancel),
-                  ),
-                ),
-
-                SizedBox(
-                    width: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
-
-                // Discard button
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(true),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colorScheme.error,
-                      foregroundColor: colorScheme.onError,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
-                      ),
-                    ),
-                    child: const Text(TrainStrings.discard),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+    return GlassmorphicDialogWidget(
+      icon: const DialogIconBadge(
+        Icons.warning_amber_rounded,
+        tone: NotificationTone.warning,
       ),
+      title: title,
+      message: message,
+      actions: [
+        GlassmorphicDialogWidget.createActionRow(context, [
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            style: OutlinedButton.styleFrom(padding: buttonPadding),
+            child: const Text(TrainStrings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: colorScheme.error,
+              foregroundColor: colorScheme.onError,
+              padding: buttonPadding,
+            ),
+            child: const Text(TrainStrings.discard),
+          ),
+        ]),
+      ],
     );
   }
 }

@@ -4,11 +4,11 @@ class RepetitionFormatService {
   static String getTargetPowerString(TargetPowerMode mode) {
     switch (mode) {
       case TargetPowerMode.percentMaxPull:
-        return '%Max Pull';
+        return '% of max pull';
       case TargetPowerMode.manual:
-        return 'Manual';
+        return 'Fixed kg';
       case TargetPowerMode.percentTodaysMaxPull:
-        return '%Today\'s Max Pull';
+        return "% of today's max";
     }
   }
 
@@ -34,7 +34,7 @@ class RepetitionFormatService {
     }
 
     final loadStr = targetPowerMode == TargetPowerMode.manual
-        ? '${repetition.targetLoad}kg'
+        ? '${repetition.targetLoad} kg'
         : '${repetition.targetLoad}%';
 
     return '$duration • $loadStr';

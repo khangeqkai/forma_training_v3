@@ -175,12 +175,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          TrainingProfileCardHeader(
-            name: widget.profile.name,
-            onEdit: widget.onEdit,
-            onCopy: widget.onCopy,
-            onDelete: widget.onDelete,
-          ),
+          TrainingProfileCardHeader(name: widget.profile.name),
           sectionGap,
 
           // Profile details section
@@ -193,6 +188,13 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           TrainingProfileCardStartButton(
             isOrphaned: isOrphaned,
             onTap: widget.onTap,
+          ),
+          SizedBox(
+              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          TrainingProfileCardActions(
+            onEdit: widget.onEdit,
+            onCopy: widget.onCopy,
+            onDelete: widget.onDelete,
           ),
         ],
       ),

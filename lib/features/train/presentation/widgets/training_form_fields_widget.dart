@@ -35,7 +35,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Name Field
-        _buildFieldLabel(context, 'Program Name'),
+        _buildFieldLabel(context, TrainStrings.workoutName),
         SizedBox(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         TextField(
@@ -44,7 +44,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
                 color: colorScheme.primary,
               ),
           decoration: InputDecoration(
-            hintText: 'Enter program name',
+            hintText: TrainStrings.workoutNameHint,
             hintStyle: TextStyle(
               color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
             ),
@@ -76,7 +76,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
         // Training Device Field
-        _buildFieldLabel(context, 'Training Device'),
+        _buildFieldLabel(context, TrainStrings.deviceLabel),
         SizedBox(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildDeviceDropdown(context, colorScheme),
@@ -85,7 +85,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
 
         // Target Power Field
-        _buildFieldLabel(context, 'Target Power'),
+        _buildFieldLabel(context, TrainStrings.targetLabel),
         SizedBox(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         _buildTargetPowerDropdown(context, colorScheme),
@@ -97,7 +97,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildFieldLabel(context, 'Repetition Matrix'),
+            _buildFieldLabel(context, TrainStrings.repsLabel),
             if (repetitionCount > 0)
               Container(
                 padding: EdgeInsets.symmetric(

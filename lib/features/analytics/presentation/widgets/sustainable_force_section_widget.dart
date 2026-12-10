@@ -375,7 +375,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                   color: AppColors.metricSustained,
                   fontWeight: FontWeight.w700,
                 ),
-                labelResolver: (line) => 'Avg: ${force.withUnit(sustainableResult.averageForce, gap: '')}',
+                labelResolver: (line) => 'Avg: ${force.withUnit(sustainableResult.averageForce)}',
               ),
             ),
           ],

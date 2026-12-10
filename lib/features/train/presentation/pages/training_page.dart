@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
+import '../../domain/entities/training_template_entity.dart';
 import '../training_session_strings.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/header_icon_button.dart';
@@ -71,11 +72,12 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     }
   }
 
-  void _handleAddProfile() async {
+  /// A new workout, blank or started from a built-in [template].
+  void _handleAddProfile([TrainingTemplateEntity? template]) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const TrainingConfigurationPage(),
+        builder: (context) => TrainingConfigurationPage(template: template),
       ),
     );
   }
@@ -540,6 +542,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                           onCopy: _handleCopy,
                           onDelete: _handleDelete,
                           onReorder: _handleReorderProfiles,
+                          onNewWorkout: _handleAddProfile,
                         ),
                 ),
               ),

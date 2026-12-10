@@ -98,7 +98,7 @@ abstract final class DeviceStrings {
       'Sleep Time: $sleepTimeMinutes minutes';
   static const String setSleepTime = 'Set Sleep Time';
   static const String pairDeviceToConfigure =
-      'Use the Pair Device button above to connect your Forma device and configure its settings.';
+      'Use the Pair device button above to connect your Forma device and configure its settings.';
   static const String firmwareUpdates = 'Firmware Updates';
   static String currentFirmware(Object? currentFirmwareVersion) =>
       'Current: $currentFirmwareVersion';

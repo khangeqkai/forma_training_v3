@@ -241,7 +241,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                     ),
                   ),
                   child: Text(
-                    ProfileStrings.continueButton,
+                    ProfileStrings.done,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,

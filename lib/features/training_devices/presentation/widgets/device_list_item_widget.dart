@@ -27,15 +27,14 @@ class DeviceListItemWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
+    // The standard device can't be deleted, so it has no delete button
+    final deletable = device.id != '00000000-0000-0000-0000-000000000001';
 
     return GlassCard(
       height: _itemHeight,
       borderRadius:
           ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
       borderColor: device.color.withValues(alpha: AppOpacity.x70),
-      onTap: device.id != '00000000-0000-0000-0000-000000000001'
-          ? () => _showDeleteConfirmation(context, ref)
-          : null,
       child: DecoratedBox(
         decoration: BoxDecoration(color: device.color),
         child: Padding(
@@ -73,6 +72,17 @@ class DeviceListItemWidget extends ConsumerWidget {
                       ),
                 ),
               ),
+              if (deletable)
+                IconButton(
+                  onPressed: () => _showDeleteConfirmation(context, ref),
+                  tooltip: TrainingDevicesStrings.deleteDeviceNamed(
+                      device.nickname),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: colorScheme.onSurface,
+                    size: AppIconSizes.md,
+                  ),
+                ),
             ],
           ),
         ),

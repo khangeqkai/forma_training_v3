@@ -3,7 +3,7 @@ abstract final class TrainingDevicesStrings {
   // Device form fields
   static const String nicknameHint = 'nickname';
   static const String selectSize = 'Select size';
-  static const String continueLabel = 'continue';
+  static const String done = 'Done';
 
   // Create device dialog
   static const String createNewDevice = 'Create New Device';
@@ -32,7 +32,7 @@ abstract final class TrainingDevicesStrings {
   static String sizeMm(int mm) => '${mm}mm';
 
   // Device list page
-  static const String deviceTagsTitle = 'Device Tags';
+  static const String deviceTagsTitle = 'Devices';
   static const String noDevicesYet = 'No devices yet';
   static const String addFirstDevice =
       'Add your first training device to get started';
@@ -43,4 +43,5 @@ abstract final class TrainingDevicesStrings {
 
   static String customDevicesLoadFailed(Object error) =>
       "Couldn't load your custom devices: $error";
+  static String deleteDeviceNamed(String name) => 'Delete $name';
 }

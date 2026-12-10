@@ -157,7 +157,7 @@ class _SetWidgetState extends State<SetWidget> {
 
           // Set info
           Text(
-            '${widget.set.repetitionCount} reps • ${widget.set.formattedTotalDuration}',
+            '${widget.set.workRepCount} reps • ${widget.set.formattedTotalDuration}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colorScheme.primary,
                 ),

@@ -123,7 +123,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                   ),
                   _buildInfoItem(
                     context,
-                    'Peak Force (100%)',
+                    'Peak force (100%)',
                     force.withUnit(rfdResult.peakForce),
                   ),
                 ],

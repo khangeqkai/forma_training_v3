@@ -357,7 +357,7 @@ Times are text in the local database, in two conventions that builds already in 
 
 ## Sync and Account Data
 
-- **First sync**: before PowerSync's first sync an empty read means "not downloaded yet" (`LocalSyncStatus.notSyncedYet`). Providers that can return it watch `firstSyncProvider`, and controllers loaded by an explicit call use `reloadAfterFirstSync`, so they load again once the data arrives.
+- **First sync**: before PowerSync's first sync an empty read means "not downloaded yet" (`LocalSyncStatus.notSyncedYet`). Providers that can return it watch `firstSyncProvider`, and controllers loaded by an explicit call use `reloadAfterFirstSync`, so they load again once the data arrives. Empty and error states wrap themselves in `FirstSyncGate` (`lib/core/widgets/first_sync_notice.dart`): it shows "Downloading your sessions" until the first sync, for an empty list or a `LocalSyncStatus.notSyncedYet` error only; any other error shows at once.
 - **Whose data**: the local database belongs to the user whose rows it holds. `prepareLocalDatabaseFor` (`lib/powersync.dart`) clears another account's data before syncing, and refuses while that account has unsent changes.
 - **Uploads**: `uploadData` uploads only with the row owner's session (otherwise it throws and PowerSync retries). Changes the server refuses for good are reported on `uploadDiscards` and shown to the user.
 - **User-scoped controllers** (keepAlive, watching `currentUserIdProvider`) check a `UserScope` token after each await, so a load for the previous user can't write into the next user's state.
@@ -375,6 +375,7 @@ Map exceptions to `DeviceFailure` codes in `ble_error_classifier.dart`, by excep
 Cards that compare sessions (session overview, Home, Analytics trends) share these pieces; reuse them for new insights:
 - **Data**: `TrainingHistoryRepository` (`lib/features/analytics/data/`) reads sessions and reps without force-sample blobs. A row that can't be read is counted (`SessionsRead`, `BreakdownsRead`) and the card says so; it never fails the other sessions. Rows are parsed by `training_session_row_parser.dart`.
 - **Maths**: `SessionPerformanceCalculator` turns a session and its reps into per-hand and per-set results. `RepHandResolver` maps a recorded rep to its planned rep and hand (`rep_index` is 1-based and counts rests) and throws on a mismatch.
+- **Rep counts**: "reps" a user reads are work reps only (`SetEntity.workRepCount`); rests are counted separately.
 - **Same workout**: match on `TrainingProfileSnapshot.profileId` plus the saved device, never on the workout name.
 - **Look**: `lib/core/widgets/insight_widgets.dart` (`InsightCard`, `InsightHandBoxes` where the left box is the left hand, `InsightSparkline`, `InsightMiniBars`, `InsightText`).
 - **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `lib/core/constants/training_strings.dart`.

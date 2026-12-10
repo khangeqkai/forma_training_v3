@@ -18,6 +18,9 @@ class TrainingConfigurationFormBody extends StatelessWidget {
   static const double _saveButtonClearance = 120;
 
   final TextEditingController nameController;
+
+  /// Editing a saved workout (the title says so) rather than making one.
+  final bool isEditing;
   final TrainingDeviceEntity? selectedDevice;
   final List<TrainingDeviceEntity> availableDevices;
   final TargetPowerMode selectedTargetPower;
@@ -46,6 +49,7 @@ class TrainingConfigurationFormBody extends StatelessWidget {
   const TrainingConfigurationFormBody({
     super.key,
     required this.nameController,
+    required this.isEditing,
     required this.selectedDevice,
     required this.availableDevices,
     required this.selectedTargetPower,
@@ -92,7 +96,9 @@ class TrainingConfigurationFormBody extends StatelessWidget {
 
               // Title
               Text(
-                TrainStrings.trainingConfiguration,
+                isEditing
+                    ? TrainStrings.editWorkout
+                    : TrainStrings.trainingConfiguration,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: colorScheme.primary,
                     ),
@@ -109,7 +115,7 @@ class TrainingConfigurationFormBody extends StatelessWidget {
                 availableDevices: availableDevices,
                 selectedTargetPower: selectedTargetPower,
                 repetitionCount: sets.fold<int>(
-                    0, (sum, set) => sum + set.repetitionCount),
+                    0, (sum, set) => sum + set.workRepCount),
                 totalDurationSeconds: sets.fold<int>(
                     0, (sum, set) => sum + set.totalDurationSeconds),
                 onDeviceChanged: onDeviceChanged,

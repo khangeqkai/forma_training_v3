@@ -35,6 +35,13 @@ class SetEntity with _$SetEntity {
     return '${minutes}m ${seconds}s';
   }
 
-  /// Count of repetitions in this set
+  /// Count of repetitions in this set, rests included
   int get repetitionCount => repetitions.length;
+
+  /// Work reps only: what the app calls "reps" everywhere a user reads it
+  int get workRepCount =>
+      repetitions.where((rep) => rep.type != RepetitionType.rest).length;
+
+  /// Rest periods in this set
+  int get restCount => repetitionCount - workRepCount;
 }

@@ -156,22 +156,11 @@ child: Column(
           // Show actual_duration / target_duration as percentage
           barHeight = (rep.actualDurationSeconds / targetDuration * 100).clamp(0.0, 150.0);
 
-          // Color based on completion ratio
-          if (rep.isRestRep) {
-            // Rest reps: blue if completed
-            color = AppColors.metricNearPeak.withValues(alpha: AppOpacity.x60);
-          } else {
-            // Work reps: green if success, orange if failed
-            color = rep.isSuccess ? AppColors.metricSustained : AppColors.metricRising;
-          }
+          color = _outcomeColor(context, rep);
         } else {
           // No target duration available - show as 100% if success
           barHeight = rep.isSuccess ? 100.0 : 0.0;
-          color = rep.isRestRep
-              ? AppColors.metricNearPeak.withValues(alpha: AppOpacity.x60)
-              : rep.isSuccess
-                ? AppColors.metricSustained
-                : AppColors.metricRising;
+          color = _outcomeColor(context, rep);
         }
 
         barGroups.add(
@@ -180,7 +169,11 @@ child: Column(
             barRods: [
               BarChartRodData(
                 toY: barHeight,
-                color: color,
+                // A failed rep is an outline, as on "Where it got hard"
+                color: _isFailed(rep) ? Colors.transparent : color,
+                borderSide: _isFailed(rep)
+                    ? const BorderSide(color: AppColors.danger)
+                    : null,
                 width: _barWidth,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(AppBorderRadius.xs),
@@ -386,10 +379,11 @@ child: Column(
             spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
             runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             children: [
-              _buildLegendItem(context, AppColors.metricSustained, 'Work Complete'),
-              _buildLegendItem(context, AppColors.metricRising, 'Work Failed'),
-              _buildLegendItem(context, AppColors.metricNearPeak.withValues(alpha: AppOpacity.x60), 'Rest Complete'),
-              _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30), 'Skipped'),
+              _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70), AnalyticsStrings.statusDone),
+              _buildLegendItem(context, Colors.transparent, AnalyticsStrings.statusFailed,
+                  outline: AppColors.danger),
+              _buildLegendItem(context, AppColors.rest.withValues(alpha: AppOpacity.x70), AnalyticsStrings.statusRest),
+              _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20), AnalyticsStrings.statusSkipped),
             ],
           ),
         ),
@@ -397,7 +391,21 @@ child: Column(
     );
   }
 
-  Widget _buildLegendItem(BuildContext context, Color color, String label) {
+  bool _isFailed(TrainingBreakdownAnalyticsEntity rep) =>
+      !rep.isRestRep && !rep.isSkipped && !rep.isSuccess;
+
+  /// Done white, rest the live rest blue, skipped faint; failed is drawn as
+  /// a red outline by the caller.
+  Color _outcomeColor(
+      BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
+    final primary = Theme.of(context).colorScheme.primary;
+    if (rep.isRestRep) return AppColors.rest.withValues(alpha: AppOpacity.x70);
+    if (rep.isSkipped) return primary.withValues(alpha: AppOpacity.x20);
+    return primary.withValues(alpha: AppOpacity.x70);
+  }
+
+  Widget _buildLegendItem(BuildContext context, Color color, String label,
+      {Color? outline}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -406,6 +414,7 @@ child: Column(
           height: AppSpacing.sm,
           decoration: BoxDecoration(
             color: color,
+            border: outline == null ? null : Border.all(color: outline),
             borderRadius: BorderRadius.circular(AppBorderRadius.xs),
           ),
         ),

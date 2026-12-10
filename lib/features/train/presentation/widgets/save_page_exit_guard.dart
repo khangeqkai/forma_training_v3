@@ -10,7 +10,10 @@ class SavePageExitGuard extends StatelessWidget {
     required this.isSaving,
     required this.onDiscardConfirmed,
     required this.child,
+    this.confirmDialog = _defaultDialog,
   });
+
+  static Widget _defaultDialog() => const DiscardConfirmationDialog();
 
   /// Whether a save is in progress (read when back is pressed).
   final bool Function() isSaving;
@@ -21,6 +24,9 @@ class SavePageExitGuard extends StatelessWidget {
 
   final Widget child;
 
+  /// The question back asks; a page that knows what would be lost names it.
+  final Widget Function() confirmDialog;
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -29,7 +35,7 @@ class SavePageExitGuard extends StatelessWidget {
         if (didPop || isSaving()) return;
         final discard = await showDialog<bool>(
           context: context,
-          builder: (context) => const DiscardConfirmationDialog(),
+          builder: (_) => confirmDialog(),
         );
         if (discard == true && context.mounted) await onDiscardConfirmed();
       },

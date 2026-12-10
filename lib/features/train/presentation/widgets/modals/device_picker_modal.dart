@@ -168,7 +168,7 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                     ),
                   ),
                   child: Text(
-                    TrainStrings.continueLowercase,
+                    TrainStrings.done,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,

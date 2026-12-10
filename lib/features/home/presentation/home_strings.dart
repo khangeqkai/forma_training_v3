@@ -10,7 +10,7 @@ abstract final class HomeStrings {
   static const String chartSettings = 'Chart Settings';
   static const String dateRange = 'Date Range';
   static const String apply = 'Apply';
-  static const String deviceUsage = 'Device Usage';
+  static const String deviceUsage = 'Device usage';
   static const String errorLoadingChart = 'Error loading chart';
   static const String noDeviceData = 'No device data';
   static const String calendarLoadFailed = "Couldn't load your training days";
@@ -31,6 +31,6 @@ abstract final class HomeStrings {
   static const String left = 'Left';
   static const String right = 'Right';
   static const String sessionRatingSettings = 'Session Rating Settings';
-  static const String sessionRatings = 'Session Ratings';
+  static const String sessionRatings = 'Session ratings';
   static const String noSessionData = 'No session data';
 }

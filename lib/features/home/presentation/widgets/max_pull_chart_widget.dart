@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/first_sync_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../controllers/max_pull_chart_controller.dart';
@@ -208,6 +209,14 @@ class MaxPullChartWidget extends ConsumerWidget {
   }
 
   Widget _buildErrorState(BuildContext context, String error) {
+    return FirstSyncGate(
+      compact: true,
+      error: error,
+      child: _buildLoadErrorState(context, error),
+    );
+  }
+
+  Widget _buildLoadErrorState(BuildContext context, String error) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -6,6 +6,8 @@ import '../../../climbing_metrics/presentation/controllers/climbing_metrics_cont
 import 'profile_picture_widget.dart';
 import '../profile_strings.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../pages/edit_profile_page.dart';
+import '../utils/body_measurements_format.dart';
 
 class ProfileInfoCard extends ConsumerStatefulWidget {
   final UserProfileEntity profile;
@@ -114,10 +116,34 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                                   ),
                                 ],
                               ),
+                              if (climbingMetricsState.metrics != null) ...[
+                                AppSizedBox.heightXs,
+                                Text(
+                                  BodyMeasurementsFormat.heightAndWeight(
+                                      climbingMetricsState.metrics!,
+                                      widget.isMetricUnits),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.primary
+                                        .withValues(alpha: AppOpacity.x80),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
                       ],
+                    ),
+                    AppSizedBox.heightMd,
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const EditProfilePage(),
+                          ),
+                        ),
+                        child: const Text(ProfileStrings.editProfile),
+                      ),
                     ),
                   ],
                 ),

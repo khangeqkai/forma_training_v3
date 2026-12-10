@@ -183,18 +183,61 @@ class TrainingDisplayWidget extends ConsumerWidget {
     // Make tappable only for max_pull and playground training modes when onTap is provided
     final shouldEnableTap = (trainingMode == 'max_pull' || trainingMode == 'playground') && onTap != null;
     
+    if (!shouldEnableTap) {
+      return _buildContainer(context: context, style: style, child: stackChild);
+    }
+
+    // Until the first pull the number can be zeroed by tapping it; say so
+    // under it, fading out with the red pull cue.
     return _buildContainer(
       context: context,
       style: style,
-      child: shouldEnableTap 
-        ? GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              onTap?.call();
-            },
-            child: stackChild,
-          )
-        : stackChild,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap?.call();
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            stackChild,
+            // Fades and then folds away, so after the first pull the
+            // readout takes the same space as in the other modes
+            AnimatedCrossFade(
+              duration: const Duration(milliseconds: 1000),
+              sizeCurve: Curves.easeInOut,
+              crossFadeState: hasReachedThreshold
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              secondChild: const SizedBox(width: double.infinity),
+              firstChild: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.touch_app_outlined,
+                    size: AppIconSizes.sm,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: AppOpacity.x80),
+                  ),
+                  AppSizedBox.widthXs,
+                  Text(
+                    TrainStrings.tapToZero,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: AppOpacity.x80),
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
   

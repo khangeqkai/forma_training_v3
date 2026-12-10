@@ -8,6 +8,7 @@ import '../widgets/common_ui_builders.dart';
 import '../widgets/pull_analysis_content_widget.dart';
 import '../widgets/session_export_button.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/failures.dart';
 
 /// One max pull session's analytics: general statistics and, when the
@@ -42,8 +43,8 @@ class TemporalDataChartPage extends StatelessWidget {
 
                     // Title
                     Text(
-                      AnalyticsStrings.sessionAnalytics,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      AppStrings.maxPull,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,
                           ),

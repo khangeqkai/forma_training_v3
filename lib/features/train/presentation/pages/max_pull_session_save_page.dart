@@ -11,6 +11,7 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../domain/entities/session_rating_entity.dart';
 import '../widgets/save_page_exit_guard.dart';
+import '../widgets/max_pull_discard_dialog.dart';
 import '../widgets/max_pull_save_form_fields.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../../core/widgets/metrics_load_error_panel.dart';
@@ -174,6 +175,7 @@ class _MaxPullSessionSavePageState
     return SavePageExitGuard(
       isSaving: () => _isSaving,
       onDiscardConfirmed: () => _handleNo(context),
+      confirmDialog: () => const MaxPullDiscardDialog(),
       child: _buildPage(context),
     );
   }
@@ -226,7 +228,7 @@ class _MaxPullSessionSavePageState
             // Bottom navigation bar positioned outside SafeArea (like main navigation)
             UnifiedBottomBar.saveOrDiscard(
               onSave: () => _handleSave(context),
-              onDiscard: () => _handleNo(context),
+              onDiscard: _confirmDiscard,
               isSaving: _isSaving,
             ),
           ],
@@ -458,6 +460,16 @@ class _MaxPullSessionSavePageState
       // it only re-enables the button if the page is somehow still mounted.
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  /// The X: asks first, like back does, then discards.
+  Future<void> _confirmDiscard() async {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (_) => const MaxPullDiscardDialog(),
+    );
+    if (discard != true || !mounted) return;
+    await _handleNo(context);
   }
 
   Future<void> _handleNo(BuildContext context) async {

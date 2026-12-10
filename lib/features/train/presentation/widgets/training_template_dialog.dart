@@ -145,7 +145,7 @@ class _TemplateCard extends StatelessWidget {
                 runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
                 children: [
                   _buildParameter(context, 'Load', '${template.loadPercentage.toInt()}%'),
-                  _buildParameter(context, 'Hang', '${template.hangDurationSeconds}s'),
+                  _buildParameter(context, TrainStrings.holdWheel, '${template.hangDurationSeconds}s'),
                   _buildParameter(context, 'Rest', '${template.restBetweenRepsSeconds}s'),
                   _buildParameter(context, 'Reps', '${template.repsPerSet}'),
                   _buildParameter(context, 'Sets', '${template.sets}'),

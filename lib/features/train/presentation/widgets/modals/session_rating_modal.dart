@@ -136,7 +136,7 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
                     ),
                   ),
                   child: Text(
-                    TrainStrings.continueLowercase,
+                    TrainStrings.done,
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,

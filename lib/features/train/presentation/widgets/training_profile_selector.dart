@@ -5,6 +5,8 @@ import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../controllers/training_profile_controller.dart';
 import 'training_profile_card.dart';
+import 'workout_template_starter.dart';
+import '../../domain/entities/training_template_entity.dart';
 import '../train_strings.dart';
 
 class TrainingProfileSelector extends ConsumerWidget {
@@ -14,6 +16,10 @@ class TrainingProfileSelector extends ConsumerWidget {
   final Function(TrainingProfileEntity)? onDelete;
   final Function(int oldIndex, int newIndex)? onReorder;
 
+  /// Opens the editor, blank or from a template; offered when the list is
+  /// empty.
+  final void Function([TrainingTemplateEntity? template])? onNewWorkout;
+
   const TrainingProfileSelector({
     super.key,
     this.onEdit,
@@ -21,6 +27,7 @@ class TrainingProfileSelector extends ConsumerWidget {
     this.onCopy,
     this.onDelete,
     this.onReorder,
+    this.onNewWorkout,
   });
 
   @override
@@ -68,16 +75,9 @@ class TrainingProfileSelector extends ConsumerWidget {
 
     // If no profiles, show empty state
     if (profiles.isEmpty) {
-      return Center(
-        child: Text(
-          TrainStrings.noTrainingProgramsYet,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: AppOpacity.x60),
-              ),
-        ),
+      return WorkoutTemplateStarter(
+        onPick: (template) => onNewWorkout?.call(template),
+        onBuildYourOwn: () => onNewWorkout?.call(),
       );
     }
 

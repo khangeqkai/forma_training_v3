@@ -186,7 +186,7 @@ class PairDeviceButton extends ConsumerWidget {
           showLabels
               ? strings.AppStrings.pairDevice
               : constants.AppStrings.pairShort,
-          style: textStyle(AppColors.accent, FontWeight.w400),
+          style: textStyle(colorScheme.primary, FontWeight.w400),
         ),
       ],
     );

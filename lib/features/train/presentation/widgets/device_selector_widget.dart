@@ -319,7 +319,7 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
                         ),
                       ),
                       child: Text(
-                        TrainStrings.continueLowercase,
+                        TrainStrings.done,
                         style: Theme.of(modalContext).textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.w700,

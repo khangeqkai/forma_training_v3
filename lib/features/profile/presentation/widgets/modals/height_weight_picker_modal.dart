@@ -205,7 +205,7 @@ class _HeightWeightPickerModalState
                     ),
                   ),
                   child: Text(
-                    canConfirm ? 'continue' : 'scroll to set',
+                    canConfirm ? ProfileStrings.done : ProfileStrings.setHeightAndWeight,
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium

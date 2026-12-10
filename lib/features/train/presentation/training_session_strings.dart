@@ -51,8 +51,8 @@ abstract final class TrainingSessionStrings {
       'Check the device is on and in range, then try again.';
 
   // Save pages
-  static const String maxPullSave = 'Max Pull Save';
-  static const String trainingSave = 'Training Save';
+  static const String maxPullSave = 'Save max pull';
+  static const String trainingSave = 'Save workout';
   static const String profileNotFound = 'Profile not found';
   static String loadError(String error) => 'Error: $error';
 

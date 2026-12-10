@@ -18,4 +18,12 @@ class LocalSyncStatus {
         'and try again.',
     'not_synced_yet',
   );
+
+  /// Whether [error] is [notSyncedYet]: the failure itself, or the text a
+  /// controller kept of it (its message, or its toString with the message).
+  static bool isNotSyncedYet(Object? error) => switch (error) {
+        Failure(:final code) => code == notSyncedYet.code,
+        String text => text.contains(notSyncedYet.message),
+        _ => false,
+      };
 }

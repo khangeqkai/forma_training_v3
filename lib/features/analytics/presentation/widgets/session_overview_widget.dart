@@ -178,7 +178,7 @@ class SessionOverviewWidget extends ConsumerWidget {
           // Peak Force
           _buildMetricItem(
             context,
-            '⚡ Peak Force',
+            AnalyticsStrings.peakForce,
             metrics.peakForce != null
                 ? force.withUnit(metrics.peakForce!.value)
                 : '-/-',
@@ -210,7 +210,7 @@ class SessionOverviewWidget extends ConsumerWidget {
           // Sustainable Force
           _buildMetricItem(
             context,
-            '💪 Sustainable',
+            AnalyticsStrings.sustainable,
             metrics.sustainableForce != null
                 ? force.withUnit(metrics.sustainableForce!.value)
                 : '-/-',

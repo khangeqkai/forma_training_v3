@@ -81,7 +81,8 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
             ...List.generate(widget.pulls.length, (index) {
               final pull = widget.pulls[index];
               final handLabel = pull.hand.name.substring(0, 1).toUpperCase(); // L or R
-              final handColor = pull.hand.name == 'left' ? AppColors.metricNearPeak : Theme.of(context).colorScheme.error;
+              // The chart hand colours, as on the bars and the pull card below
+              final handColor = pull.hand.name == 'left' ? AppColors.chartLeftHand : AppColors.chartRightHand;
 
               return Tab(
                 child: Row(

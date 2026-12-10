@@ -73,7 +73,7 @@ class AppStrings {
   static const String noDevicesConnected = 'No devices connected';
   static const String scanForDevices =
       'Scan for devices to connect to your Forma device';
-  static const String scanForDevicesButton = 'Scan for Devices';
+  static const String scanForDevicesButton = 'Scan for devices';
   static const String stopScanning = 'Stop Scanning';
   static const String connectToDevice = 'Connect to Device';
   static const String disconnect = 'Disconnect';
@@ -204,7 +204,7 @@ class AppStrings {
   static const String social = 'Social';
   static const String profile = 'Profile';
   static const String settings = 'Settings';
-  static const String deviceSettings = 'Device Settings';
+  static const String deviceSettings = 'Device settings';
 
   // Profile
   static const String editProfile = 'Edit Profile';
@@ -367,7 +367,12 @@ class AppStrings {
       'Your data could not start syncing.';
 
   // Device pairing
-  static const String pairDevice = 'Pair Device';
+  static const String pairDevice = 'Pair device';
+
+  // First download on a new device
+  static const String downloadingSessions = 'Downloading your sessions';
+  static const String downloadingSessionsDetail =
+      'They appear here as soon as they arrive.';
 
   const AppStrings._();
 }

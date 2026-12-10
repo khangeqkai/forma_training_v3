@@ -4,7 +4,7 @@ abstract final class AnalyticsStrings {
   static const String sessionAnalytics = 'Session Analytics';
   static const String sessionNotFound = 'This session no longer exists.';
   static const String generalStatistics = 'General Statistics';
-  static const String chart = 'Chart';
+  static const String chart = 'Pulls';
   static const String trainingSessionAnalytics = 'Training Session Analytics';
   static const String analysisWindow = 'Analysis Window';
   static const String timeWindowForCalculatingSustainableForce =
@@ -37,7 +37,7 @@ abstract final class AnalyticsStrings {
   static const String pullsAreDetectedWhenForceExceeds =
       'Pulls are detected when force exceeds 5kg';
   static const String failedToDetectPulls = 'Failed to detect pulls';
-  static const String peakForce = 'Peak Force';
+  static const String peakForce = 'Peak force';
   static String rateAt100ms(String rateUnit) => '$rateUnit @100ms';
   static String rateAt200ms(String rateUnit) => '$rateUnit @200ms';
   static const String nA = 'N/A';
@@ -66,14 +66,14 @@ abstract final class AnalyticsStrings {
       'An error occurred while saving notes';
   static const String sessionPerformanceSummary = 'Session Performance Summary';
   static const String noPulls = 'No pulls';
-  static const String bestMetrics = '🏆 Best Metrics';
-  static const String sessionAverages = '📊 Session Averages';
+  static const String bestMetrics = 'Best per hand';
+  static const String sessionAverages = 'Averages';
   static const String left = 'Left';
   static const String right = 'Right';
   static const String youVeReachedTheEndOf =
       'You\'ve reached the end of your sessions';
   static const String errorLoadingSessions = 'Error loading sessions';
-  static const String noSessionsYet = 'No Sessions Yet';
+  static const String noSessionsYet = 'No sessions yet';
   static const String completeAMaxPullSessionTo =
       'Complete a max pull session to see your analytics';
   static const String noTrainingSessionsYet = 'No Training Sessions Yet';
@@ -163,4 +163,12 @@ abstract final class AnalyticsStrings {
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
   static const String noDataToAnalyze = 'No data to analyze';
+  static const String statusDone = 'Done';
+  static const String statusFailed = 'Failed';
+  static const String statusRest = 'Rest';
+  static const String statusSkipped = 'Skipped';
+  static String sessionWhenAndWhere(String when, String? device) =>
+      device == null ? when : '$when • $device';
+  static String deviceWithSize(String name, int sizeMm) => '$name $sizeMm mm';
+  static const String sustainable = 'Sustainable';
 }
