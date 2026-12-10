@@ -13,19 +13,15 @@ class HomeWidgetRepositoryImpl implements HomeWidgetRepository {
 
   @override
   Future<List<HomeWidgetEntity>> getHomeWidgets() async {
-    try {
-      // Get saved order from local storage
-      final savedOrder = await HomeWidgetLocalDataSource.getHomeWidgetOrder();
+    // A read failure is the caller's to show: the default order is only for a
+    // user who has not saved one (handled by validateAndSanitizeOrder).
+    final savedOrder = await HomeWidgetLocalDataSource.getHomeWidgetOrder();
 
-      // Validate and sanitize the saved order
-      final validatedOrder = _orderService.validateAndSanitizeOrder(savedOrder);
+    // Validate and sanitize the saved order
+    final validatedOrder = _orderService.validateAndSanitizeOrder(savedOrder);
 
-      // Convert ordered IDs to widget entities
-      return _orderService.orderedIdsToWidgets(validatedOrder);
-    } catch (e) {
-      // If anything fails, return default widgets
-      return HomeWidgetEntity.defaultWidgets;
-    }
+    // Convert ordered IDs to widget entities
+    return _orderService.orderedIdsToWidgets(validatedOrder);
   }
 
   @override

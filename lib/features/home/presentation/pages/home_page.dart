@@ -20,6 +20,7 @@ import '../widgets/effort_signal_card_widget.dart';
 import '../widgets/hand_gap_card_widget.dart';
 import '../widgets/training_load_card_widget.dart';
 import '../home_strings.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -114,11 +115,31 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget _buildReorderableWidgets(BuildContext context) {
     final widgetsAsync = ref.watch(homeWidgetsProvider);
 
-    // Get widgets, fallback to default if loading or error
-    final widgets = widgetsAsync.maybeWhen(
-      data: (w) => w,
-      orElse: () => HomeWidgetEntity.defaultWidgets,
-    );
+    // Keeps the previous order while it reloads (after a reorder), so the
+    // cards never jump through the default order.
+    final widgets = widgetsAsync.valueOrNull;
+    if (widgets == null) {
+      if (widgetsAsync.hasError) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                HomeStrings.failedToLoadWidgetOrder,
+                style: Theme.of(context).textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+              AppSizedBox.heightMd,
+              TextButton(
+                onPressed: () => ref.invalidate(homeWidgetsProvider),
+                child: const Text(AppStrings.retry),
+              ),
+            ],
+          ),
+        );
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
 
     return Padding(
       padding: EdgeInsets.symmetric(

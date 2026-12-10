@@ -14,14 +14,15 @@ part 'device_usage_chart_controller.g.dart';
 class DeviceUsageChartController extends _$DeviceUsageChartController {
   static const String _dateRangeKey = 'device_usage_chart_date_range';
 
-  late final GetDeviceUsageDistributionUseCase _getDistributionUseCase;
+  // Read when used: build() runs again on the same instance after the first
+  // sync, so nothing here may be assigned once in build().
+  GetDeviceUsageDistributionUseCase get _getDistributionUseCase =>
+      ref.read(getDeviceUsageDistributionUseCaseProvider);
 
   @override
   DeviceUsageChartState build() {
     // Built (and loaded) again once the first sync has brought the data
     ref.watch(firstSyncProvider);
-    _getDistributionUseCase =
-        ref.watch(getDeviceUsageDistributionUseCaseProvider);
 
     // Load initial data when controller is built
     Future.microtask(() => _initialize());

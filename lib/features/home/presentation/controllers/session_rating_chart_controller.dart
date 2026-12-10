@@ -14,14 +14,15 @@ part 'session_rating_chart_controller.g.dart';
 class SessionRatingChartController extends _$SessionRatingChartController {
   static const String _dateRangeKey = 'session_rating_chart_date_range';
 
-  late final GetSessionRatingDistributionUseCase _getDistributionUseCase;
+  // Read when used: build() runs again on the same instance after the first
+  // sync, so nothing here may be assigned once in build().
+  GetSessionRatingDistributionUseCase get _getDistributionUseCase =>
+      ref.read(getSessionRatingDistributionUseCaseProvider);
 
   @override
   SessionRatingChartState build() {
     // Built (and loaded) again once the first sync has brought the data
     ref.watch(firstSyncProvider);
-    _getDistributionUseCase =
-        ref.watch(getSessionRatingDistributionUseCaseProvider);
 
     // Load initial data when controller is built
     Future.microtask(() => _initialize());

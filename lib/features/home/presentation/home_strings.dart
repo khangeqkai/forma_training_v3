@@ -1,6 +1,8 @@
 /// Copy for the home feature screens.
 abstract final class HomeStrings {
   static const String failedToSaveWidgetOrder = 'Failed to save widget order';
+  static const String failedToLoadWidgetOrder =
+      "Couldn't load your card order";
   static const String welcomeBack = 'Welcome back';
   static const String discoverAndConnectToYour =
       'Discover and connect to your Forma training device.';

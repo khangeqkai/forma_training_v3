@@ -12,16 +12,18 @@ part 'max_pull_chart_controller.g.dart';
 
 @riverpod
 class MaxPullChartController extends _$MaxPullChartController {
-  late final GetMaxPullChartDataUseCase _getChartDataUseCase;
-  late final GetUserTrainingDevicesUseCase _getDevicesUseCase;
+  // Read when used: build() runs again on the same instance after the first
+  // sync, so nothing here may be assigned once in build().
+  GetMaxPullChartDataUseCase get _getChartDataUseCase =>
+      ref.read(getMaxPullChartDataUseCaseProvider);
+  GetUserTrainingDevicesUseCase get _getDevicesUseCase =>
+      ref.read(getUserTrainingDevicesUseCaseProvider);
   MaxPullChartSettingsDataSource? _settingsDataSource;
 
   @override
   MaxPullChartState build() {
     // Built (and loaded) again once the first sync has brought the data
     ref.watch(firstSyncProvider);
-    _getChartDataUseCase = ref.watch(getMaxPullChartDataUseCaseProvider);
-    _getDevicesUseCase = ref.watch(getUserTrainingDevicesUseCaseProvider);
 
     // Load initial data when controller is built
     Future.microtask(() => _initialize());
