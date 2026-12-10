@@ -3,15 +3,16 @@ import 'package:flutter/cupertino.dart';
 import '../../../../../core/widgets/glass_panel.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../profile_strings.dart';
+import '../../../domain/services/validation_service.dart';
 
+/// Birth date wheel. Pops the chosen date when Continue is tapped and
+/// nothing when dismissed: scrolling alone never sets a birth date.
 class DatePickerModal extends StatefulWidget {
   final DateTime? initialDate;
-  final Function(DateTime) onDateChanged;
 
   const DatePickerModal({
     super.key,
     this.initialDate,
-    required this.onDateChanged,
   });
 
   @override
@@ -25,9 +26,8 @@ class _DatePickerModalState extends State<DatePickerModal> {
   void initState() {
     super.initState();
 
-    // Set default date if none provided (25 years old)
-    _selectedDate = widget.initialDate ??
-        DateTime.now().subtract(const Duration(days: 365 * 25));
+    // Where the wheel starts; saved only if the user taps Continue
+    _selectedDate = widget.initialDate ?? ValidationService.latestBirthDate();
   }
 
   @override
@@ -71,15 +71,12 @@ class _DatePickerModalState extends State<DatePickerModal> {
               child: CupertinoDatePicker(
                 mode: CupertinoDatePickerMode.date,
                 initialDateTime: _selectedDate,
-                maximumDate:
-                    DateTime.now().subtract(const Duration(days: 365 * 13)),
-                minimumDate: DateTime.now()
-                    .subtract(const Duration(days: 365 * 120)),
+                maximumDate: ValidationService.latestBirthDate(),
+                minimumDate: ValidationService.earliestBirthDate(),
                 onDateTimeChanged: (date) {
                   setState(() {
                     _selectedDate = date;
                   });
-                  widget.onDateChanged(date);
                 },
               ),
             ),
@@ -93,7 +90,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
               child: SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(context, _selectedDate),
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
@@ -117,5 +114,4 @@ class _DatePickerModalState extends State<DatePickerModal> {
     );
   }
 
-  /// Shows the date picker modal
-}
+  }

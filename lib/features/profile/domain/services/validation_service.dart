@@ -4,6 +4,22 @@ import '../entities/user_profile_entity.dart';
 /// Service for validating onboarding form data
 /// Contains all business rules for form validation
 class ValidationService {
+  static const int minAgeYears = 13;
+  static const int maxAgeYears = 120;
+
+  /// The latest birth date allowed today: exactly [minAgeYears] ago. The
+  /// date picker and [validateBirthDate] both use it.
+  static DateTime latestBirthDate([DateTime? today]) {
+    final now = today ?? DateTime.now();
+    return DateTime(now.year - minAgeYears, now.month, now.day);
+  }
+
+  /// The earliest birth date allowed today.
+  static DateTime earliestBirthDate([DateTime? today]) {
+    final now = today ?? DateTime.now();
+    return DateTime(now.year - maxAgeYears, now.month, now.day);
+  }
+
   /// Validates if the full name is valid
   static String? validateFullName(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -18,8 +34,9 @@ class ValidationService {
       return 'Name must be less than 50 characters';
     }
 
-    // Check for valid name characters (letters, spaces, hyphens, apostrophes)
-    final nameRegex = RegExp(r"^[a-zA-Z\s\-']+$");
+    // Letters in any script (with their accents), spaces, hyphens,
+    // apostrophes and periods
+    final nameRegex = RegExp(r"^[\p{L}\p{M}\s\-'’.]+$", unicode: true);
     if (!nameRegex.hasMatch(value.trim())) {
       return 'Please enter a valid name';
     }
@@ -65,15 +82,14 @@ class ValidationService {
     }
 
     final now = DateTime.now();
-    final minAge = DateTime(now.year - 120, now.month, now.day);
-    final maxAge = DateTime(now.year - 13, now.month, now.day);
+    final day = DateTime(birthDate.year, birthDate.month, birthDate.day);
 
-    if (birthDate.isBefore(minAge)) {
+    if (day.isBefore(earliestBirthDate(now))) {
       return 'Please enter a valid birth date';
     }
 
-    if (birthDate.isAfter(maxAge)) {
-      return 'You must be at least 13 years old';
+    if (day.isAfter(latestBirthDate(now))) {
+      return 'You must be at least $minAgeYears years old';
     }
 
     if (birthDate.isAfter(now)) {

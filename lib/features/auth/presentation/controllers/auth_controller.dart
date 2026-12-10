@@ -25,7 +25,24 @@ class AuthController extends _$AuthController {
   @override
   AuthState build() {
     _initUseCases();
+
+    // The session can end without the app signing out (refresh token revoked
+    // or expired). Show the sign-in screen at once instead of waiting for the
+    // next resume.
+    final sessionEnded = ref
+        .read(authRepositoryProvider)
+        .sessionEnded
+        .listen((_) => _handleSessionEnded());
+    ref.onDispose(sessionEnded.cancel);
+    ref.onDispose(_countdownManager.dispose);
+
     return const AuthState();
+  }
+
+  void _handleSessionEnded() {
+    if (!state.isAuthenticated) return;
+    _countdownManager.cancelCountdown();
+    state = const AuthState();
   }
 
   void _initUseCases() {
@@ -155,16 +172,24 @@ class AuthController extends _$AuthController {
     }
   }
 
-  Future<void> signOut() async {
+  /// Number of local changes still waiting to upload. Signing out deletes
+  /// them, so ask before signing out when this is above zero.
+  Future<int> unsyncedChangeCount() async {
+    final result = await _signOutUsecase.unsyncedChangeCount();
+    return result.fold((failure) => throw failure, (count) => count);
+  }
+
+  /// Signs out and clears this device's data. Fails (sets [AuthState.error])
+  /// when changes are still waiting to upload, unless
+  /// [discardUnsyncedChanges] is true.
+  Future<void> signOut({required bool discardUnsyncedChanges}) async {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      // Execute with timeout handling
-      final result = await NetworkService.withTimeout(
-        _signOutUsecase(),
-        timeout: const Duration(seconds: 15),
-        operationName: 'Sign Out',
-      );
+      // No timeout here: clearing the device must finish; only the server
+      // call is bounded (powersync.serverSignOutTimeout)
+      final result =
+          await _signOutUsecase(discardUnsyncedChanges: discardUnsyncedChanges);
 
       result.fold(
         (failure) {
@@ -175,26 +200,9 @@ class AuthController extends _$AuthController {
         },
         (_) {
           _countdownManager.cancelCountdown();
-
-          // Reset profile controller to clear all user data
-          // This prevents stale profile data from being accessible after logout
-          ref.read(profileControllerProvider.notifier).reset();
-
-          // Explicitly reset auth state to initial values with all defaults
-          state = const AuthState(
-            isLoading: false,
-            isAuthenticated: false,
-            currentStep: AuthStep.emailInput,
-            user: null,
-            email: null,
-            error: null,
-            otpCountdown: 60,
-            canResendOtp: false,
-            failedOtpAttempts: 0,
-            failedEmailAttempts: 0,
-            lastFailedAttemptTime: null,
-            rateLimitUntil: null,
-          );
+          // Providers holding user data watch the user id (see
+          // currentUserIdProvider), so clearing the user resets them.
+          state = const AuthState();
         },
       );
     } catch (e) {
@@ -219,8 +227,10 @@ class AuthController extends _$AuthController {
 
   void _startOtpCountdown() {
     _countdownManager.startCountdown(
-      onStateUpdate: (newState) => state = newState,
-      initialState: state,
+      onTick: (secondsLeft) => state = state.copyWith(
+        otpCountdown: secondsLeft,
+        canResendOtp: secondsLeft == 0,
+      ),
     );
   }
 
@@ -247,10 +257,7 @@ class AuthController extends _$AuthController {
   }
 
   void clearAuthenticationState() {
+    _countdownManager.cancelCountdown();
     state = const AuthState();
-  }
-
-  void dispose() {
-    _countdownManager.dispose();
   }
 }

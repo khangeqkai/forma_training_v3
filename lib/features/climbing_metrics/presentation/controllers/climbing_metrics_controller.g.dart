@@ -7,7 +7,7 @@ part of 'climbing_metrics_controller.dart';
 // **************************************************************************
 
 String _$climbingMetricsControllerHash() =>
-    r'a4ddafb09ee3fefb8047f878e921aaf6bd42a827';
+    r'5fc4a4510c1df64261bf0451475e655507794227';
 
 /// See also [ClimbingMetricsController].
 @ProviderFor(ClimbingMetricsController)

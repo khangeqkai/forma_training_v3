@@ -13,7 +13,8 @@ import '../../data/datasources/climbing_grade_datasource.dart';
 import '../../data/repositories/climbing_grade_repository_impl.dart';
 import '../../domain/repositories/climbing_grade_repository.dart';
 import '../../domain/usecases/create_profile_usecase.dart';
-import '../../domain/usecases/create_profile_for_onboarding_usecase.dart';
+import '../../domain/usecases/complete_onboarding_usecase.dart';
+import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/check_onboarding_complete_usecase.dart';
@@ -60,9 +61,11 @@ CreateProfileUsecase createProfileUsecase(Ref ref) {
 }
 
 @riverpod
-CreateProfileForOnboardingUsecase createProfileForOnboardingUsecase(Ref ref) {
-  final repository = ref.watch(profileRepositoryProvider);
-  return CreateProfileForOnboardingUsecase(repository);
+CompleteOnboardingUsecase completeOnboardingUsecase(Ref ref) {
+  return CompleteOnboardingUsecase(
+    profiles: ref.watch(profileRepositoryProvider),
+    metrics: ref.watch(climbingMetricsRepositoryProvider),
+  );
 }
 
 @riverpod

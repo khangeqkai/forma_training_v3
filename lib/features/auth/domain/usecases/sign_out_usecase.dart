@@ -6,12 +6,9 @@ class SignOutUsecase {
   const SignOutUsecase(this._repository);
   final AuthRepository _repository;
   
-  Future<Either<Failure, void>> call() async {
-    final result = await _repository.signOut();
-    
-    return result.fold(
-      (failure) => Left(failure),
-      (success) => Right(success),
-    );
-  }
+  Future<Either<Failure, void>> call({required bool discardUnsyncedChanges}) =>
+      _repository.signOut(discardUnsyncedChanges: discardUnsyncedChanges);
+
+  Future<Either<Failure, int>> unsyncedChangeCount() =>
+      _repository.unsyncedChangeCount();
 }

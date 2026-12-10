@@ -5,8 +5,10 @@ import '../../../../powersync.dart' as powersync;
 abstract class AuthRemoteDataSource {
   Future<void> sendOtp(String email);
   Future<UserModel> verifyOtp(String email, String otp);
-  Future<void> signOut();
+  Future<void> signOut({required bool discardUnsyncedChanges});
+  Future<int> unsyncedChangeCount();
   Future<UserModel?> getCurrentUser();
+  Stream<void> get sessionEnded;
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -29,6 +31,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (response.user == null) {
       throw const AuthException('Verification failed');
     }
+
+    // The local database must be this user's before the app uses it: data
+    // another account left is cleared, or sign-in is refused while that
+    // account still has changes to upload
+    try {
+      await powersync.prepareLocalDatabaseFor(response.user!.id);
+    } on powersync.OtherAccountHasUnsyncedChanges {
+      await _supabaseClient.auth.signOut(scope: SignOutScope.local);
+      rethrow;
+    }
     
     final userModel = UserModel(
       id: response.user!.id,
@@ -46,10 +58,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
   
   @override
-  Future<void> signOut() async {
-    // Use the PowerSync logout function which handles both Supabase signOut and database cleanup
-    await powersync.logout();
+  Future<void> signOut({required bool discardUnsyncedChanges}) async {
+    // PowerSync logout clears the local database and signs out of Supabase.
+    await powersync.logout(discardUnsyncedChanges: discardUnsyncedChanges);
   }
+
+  @override
+  Future<int> unsyncedChangeCount() => powersync.unsyncedChangeCount();
+
+  @override
+  Stream<void> get sessionEnded => _supabaseClient.auth.onAuthStateChange
+      .where((change) => change.event == AuthChangeEvent.signedOut)
+      .map((_) {});
   
   @override
   Future<UserModel?> getCurrentUser() async {

@@ -53,4 +53,16 @@ abstract final class ProfileStrings {
   static const String selectScaleFirst = 'Select scale first';
   static const String selectYourBirthdate = 'Select your birthdate';
   static const String selectHeightWeight = 'Select height & weight';
+  static const String unsyncedChangesTitle = 'Not uploaded yet';
+  static String unsyncedChangesMessage(int count) =>
+      '$count ${count == 1 ? 'change has' : 'changes have'} not uploaded '
+      'yet. Signing out deletes ${count == 1 ? 'it' : 'them'} from this '
+      'device. Go online and wait for the upload, or sign out anyway.';
+  static const String signOutAnyway = 'Sign out anyway';
+  static const String signingOut = 'Signing out...';
+  static const String signedOut = 'Successfully signed out';
+  static String signOutFailed(Object? value) => 'Failed to sign out: $value';
+  static String unsyncedCheckFailed(Object? value) =>
+      'Could not check for changes waiting to upload, so you are still '
+      'signed in: $value';
 }

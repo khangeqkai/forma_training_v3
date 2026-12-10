@@ -103,26 +103,26 @@ final createProfileUsecaseProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef CreateProfileUsecaseRef = AutoDisposeProviderRef<CreateProfileUsecase>;
-String _$createProfileForOnboardingUsecaseHash() =>
-    r'b8e76816f5abae5269b219d57962d3d9dfc44643';
+String _$completeOnboardingUsecaseHash() =>
+    r'fce435a3ee239e3d92b1899810c6c75a2c039ae6';
 
-/// See also [createProfileForOnboardingUsecase].
-@ProviderFor(createProfileForOnboardingUsecase)
-final createProfileForOnboardingUsecaseProvider =
-    AutoDisposeProvider<CreateProfileForOnboardingUsecase>.internal(
-  createProfileForOnboardingUsecase,
-  name: r'createProfileForOnboardingUsecaseProvider',
+/// See also [completeOnboardingUsecase].
+@ProviderFor(completeOnboardingUsecase)
+final completeOnboardingUsecaseProvider =
+    AutoDisposeProvider<CompleteOnboardingUsecase>.internal(
+  completeOnboardingUsecase,
+  name: r'completeOnboardingUsecaseProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
       ? null
-      : _$createProfileForOnboardingUsecaseHash,
+      : _$completeOnboardingUsecaseHash,
   dependencies: null,
   allTransitiveDependencies: null,
 );
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef CreateProfileForOnboardingUsecaseRef
-    = AutoDisposeProviderRef<CreateProfileForOnboardingUsecase>;
+typedef CompleteOnboardingUsecaseRef
+    = AutoDisposeProviderRef<CompleteOnboardingUsecase>;
 String _$getProfileUsecaseHash() => r'7a99ca5130fa9aa1d86b9782a8d80896eee5c156';
 
 /// See also [getProfileUsecase].

@@ -13,6 +13,11 @@ abstract class ProfileRepository {
   Future<Either<Failure, UserProfileEntity>> createProfileForOnboarding(
       UserProfileEntity profile);
       
+  /// The last onboarding step: writes the profile (marked onboarded) to the
+  /// server, then keeps the local copy in step.
+  Future<Either<Failure, UserProfileEntity>> finishOnboarding(
+      UserProfileEntity profile);
+
   Future<Either<Failure, UserProfileEntity>> getProfile(String userId);
   Future<Either<Failure, UserProfileEntity>> updateProfile(
       UserProfileEntity profile);

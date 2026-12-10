@@ -15,10 +15,12 @@ import '../profile_strings.dart';
 
 class OnboardingStepOneWidget extends ConsumerStatefulWidget {
   final VoidCallback? onContinue;
+  final bool isSubmitting;
 
   const OnboardingStepOneWidget({
     super.key,
     this.onContinue,
+    this.isSubmitting = false,
   });
 
   @override
@@ -39,8 +41,11 @@ class _OnboardingStepOneWidgetState
   @override
   void initState() {
     super.initState();
-    _fullNameController = TextEditingController();
-    _usernameController = TextEditingController();
+    // Seeded from the answers so far: the form can be rebuilt (e.g. after a
+    // failed save) without losing what was typed
+    final answers = ref.read(onboardingControllerProvider);
+    _fullNameController = TextEditingController(text: answers.fullName);
+    _usernameController = TextEditingController(text: answers.username);
     _fullNameFocusNode = FocusNode();
     _usernameFocusNode = FocusNode();
 
@@ -231,7 +236,10 @@ class _OnboardingStepOneWidgetState
                     const Spacer(),
 
                     // Continue Button
-                    OnboardingContinueButton(onContinue: widget.onContinue),
+                    OnboardingContinueButton(
+                      onContinue: widget.onContinue,
+                      isSubmitting: widget.isSubmitting,
+                    ),
                   ],
                 ),
               ),
@@ -294,17 +302,6 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    final currentState = ref.read(onboardingControllerProvider);
-
-    // Set default if no value exists
-    if (currentState.birthDate == null) {
-      final defaultDate =
-          DateTime.now().subtract(const Duration(days: 365 * 25));
-      ref
-          .read(onboardingControllerProvider.notifier)
-          .updateBirthDate(defaultDate);
-    }
-
     if (!mounted) {
       _isModalOpen = false;
       return;
@@ -315,15 +312,16 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    await showCupertinoModalPopup(
+    // Only a confirmed date is saved; dismissing leaves it unset
+    final date = await showCupertinoModalPopup<DateTime>(
       context: context,
       builder: (modalContext) => DatePickerModal(
         initialDate: ref.read(onboardingControllerProvider).birthDate,
-        onDateChanged: (date) {
-          ref.read(onboardingControllerProvider.notifier).updateBirthDate(date);
-        },
       ),
     );
+    if (date != null && mounted) {
+      ref.read(onboardingControllerProvider.notifier).updateBirthDate(date);
+    }
 
     _isModalOpen = false;
     if (context.mounted) {
@@ -349,15 +347,6 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    final currentState = ref.read(onboardingControllerProvider);
-
-    // Set default if no value exists
-    if (currentState.gender == null) {
-      ref
-          .read(onboardingControllerProvider.notifier)
-          .updateGender(const Gender.male());
-    }
-
     if (!mounted) {
       _isModalOpen = false;
       return;
@@ -368,15 +357,16 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    await showCupertinoModalPopup(
+    // Only a confirmed gender is saved; dismissing leaves it unset
+    final gender = await showCupertinoModalPopup<Gender>(
       context: context,
       builder: (modalContext) => GenderPickerModal(
         initialGender: ref.read(onboardingControllerProvider).gender,
-        onGenderChanged: (gender) {
-          ref.read(onboardingControllerProvider.notifier).updateGender(gender);
-        },
       ),
     );
+    if (gender != null && mounted) {
+      ref.read(onboardingControllerProvider.notifier).updateGender(gender);
+    }
 
     _isModalOpen = false;
     if (context.mounted) {

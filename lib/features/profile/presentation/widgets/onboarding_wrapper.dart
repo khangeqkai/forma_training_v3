@@ -126,6 +126,12 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
           : const OnboardingPage();
     }
 
+    // The onboarding form stays up while its profile is saved, so a failed
+    // save can show its error and keep what was typed
+    if (_needsOnboarding == true) {
+      return const OnboardingPage();
+    }
+
     // If profile is still loading, show loading screen
     if (profileState.isLoading) {
       return _buildLoadingScreen(context);

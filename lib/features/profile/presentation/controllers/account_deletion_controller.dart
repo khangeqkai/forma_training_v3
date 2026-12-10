@@ -77,37 +77,32 @@ class AccountDeletionController extends _$AccountDeletionController {
       // 1. Delete account data from Supabase (while authenticated)
       final result = await _deleteAccountUsecase();
 
-      result.fold(
-        (failure) {
-          state = state.copyWith(
-            isLoading: false,
-            error: ErrorHandler.getFailureMessage(failure),
-          );
-        },
-        (_) async {
-          // 2. Account deletion successful, now logout immediately
-          try {
-            // Use PowerSync logout which handles both Supabase signOut + local cleanup
-            await powersync.logout();
-            
-            // Reset auth controller state
-            ref.read(authControllerProvider.notifier).clearAuthenticationState();
-            
-            // Reset our state
-            state = const AccountDeletionStateEntity();
-            
-          } catch (logoutError) {
-            // If logout fails, we're in a weird state - account deleted but still logged in
-            // Force clear the auth state anyway
-            ref.read(authControllerProvider.notifier).clearAuthenticationState();
-            
-            state = state.copyWith(
-              isLoading: false,
-              error: 'Account deleted but logout failed. Please restart the app.',
-            );
-          }
-        },
-      );
+      final failure = result.fold((failure) => failure, (_) => null);
+      if (failure != null) {
+        state = state.copyWith(
+          isLoading: false,
+          error: ErrorHandler.getFailureMessage(failure),
+        );
+        return;
+      }
+
+      // 2. The account is gone, so its unsynced changes have nowhere to go:
+      // clear this device and sign out. Awaited, so the dialog only closes
+      // once this has finished and can show a failure.
+      final auth = ref.read(authControllerProvider.notifier);
+      try {
+        await powersync.logout(discardUnsyncedChanges: true);
+        auth.clearAuthenticationState();
+        state = const AccountDeletionStateEntity();
+      } catch (logoutError) {
+        // Account deleted but this device is not cleared: leave the signed-in
+        // screen anyway and say what happened.
+        auth.clearAuthenticationState();
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Account deleted but logout failed. Please restart the app.',
+        );
+      }
     } catch (e) {
       state = state.copyWith(
         isLoading: false,

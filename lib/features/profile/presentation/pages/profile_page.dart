@@ -99,13 +99,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     child: CircularProgressIndicator(),
                   ),
                 )
-              else if (profileState.error != null)
-                _buildErrorWidget(profileState.error!)
+              // A loaded profile stays on screen: an error from an action
+              // (a picture upload, a setting) is reported where it happened
               else if (profileState.profile != null)
                 ProfileInfoCard(
                   profile: profileState.profile!,
                   isMetricUnits: profileState.isMetricUnits,
                 )
+              else if (profileState.error != null)
+                _buildErrorWidget(profileState.error!)
               else if (currentUser != null)
                 _buildNoProfileWidget()
               else

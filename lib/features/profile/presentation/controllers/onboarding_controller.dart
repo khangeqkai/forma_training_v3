@@ -7,6 +7,7 @@ import '../../domain/entities/climbing_grade_entity.dart';
 import '../../domain/usecases/get_climbing_grades_usecase.dart';
 import '../../domain/usecases/check_username_availability_usecase.dart';
 import '../providers/profile_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 part 'onboarding_controller.freezed.dart';
 part 'onboarding_controller.g.dart';
@@ -85,6 +86,10 @@ class OnboardingState with _$OnboardingState {
 class OnboardingController extends _$OnboardingController {
   @override
   OnboardingState build() {
+    ref.watch(currentUserIdProvider); // starts empty for each user
+    // A check still pending for the previous user must not write here
+    _usernameCheckTimer?.cancel();
+    ref.onDispose(() => _usernameCheckTimer?.cancel());
     return const OnboardingState();
   }
 

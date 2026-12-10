@@ -67,6 +67,26 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<Either<Failure, UserProfileEntity>> finishOnboarding(
+      UserProfileEntity profile) async {
+    try {
+      // On the server first, like the insert: a username clash is reported
+      // now, not later by the upload
+      final result = await remoteDataSource
+          .updateProfile(UserProfileModelX.fromEntity(profile));
+      await _upsertProfileLocally(result);
+      return Right(result.toEntity());
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (e) {
+      return Left(DatabaseFailure(
+        'Failed to finish setting up your profile: $e',
+        'finish_onboarding_failed',
+      ));
+    }
+  }
+
+  @override
   Future<Either<Failure, UserProfileEntity>> getProfile(String userId) async {
     try {
       // Try local data source first for offline-first approach
@@ -287,21 +307,22 @@ class ProfileRepositoryImpl implements ProfileRepository {
     }
   }
 
-  /// Upsert profile locally to avoid conflicts when syncing from remote
+  /// Mirror a profile read from or written to the server into the local
+  /// database, under the server's id. Throws when it can't: later local
+  /// reads and updates depend on it.
   Future<void> _upsertProfileLocally(UserProfileModel profile) async {
     try {
-      // Check if profile already exists locally
       final existing = await localDataSource.getProfile(profile.userId);
-
       if (existing != null) {
-        // Profile exists, update it
         await localDataSource.updateProfile(profile);
       } else {
-        // Profile doesn't exist, create it with the remote ID to avoid conflicts
         await localDataSource.createProfileWithId(profile);
       }
     } catch (e) {
-      // Don't throw, as this is a local caching operation
+      throw DatabaseFailure(
+        'Your profile was saved but could not be stored on this device: $e',
+        'profile_local_copy_failed',
+      );
     }
   }
 }

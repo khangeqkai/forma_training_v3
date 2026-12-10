@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
-import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/profile_controller.dart';
 import '../controllers/onboarding_controller.dart';
 import '../widgets/onboarding_step_one_widget.dart';
@@ -16,15 +15,8 @@ class OnboardingPage extends ConsumerStatefulWidget {
 }
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
+  /// Local, so the page (and the form) stays on screen while saving
+  bool _submitting = false;
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +26,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       extendBodyBehindAppBar: true,
       body: OnboardingStepOneWidget(
         onContinue: _completeOnboarding,
+        isSubmitting: _submitting,
       ),
     );
   }
 
   Future<void> _completeOnboarding() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
     try {
       final user = ref.read(currentUserProvider);
       if (user == null) {
@@ -52,21 +47,22 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       }
 
       final onboardingState = ref.read(onboardingControllerProvider);
-      final profileState = ref.read(profileControllerProvider);
-      final isMetric = profileState.isMetricUnits;
 
       await ref.read(profileControllerProvider.notifier).createProfile(
             userId: user.id,
             name: onboardingState.fullName,
             username: onboardingState.username,
             dateOfBirth: onboardingState.birthDate!,
-            gender: onboardingState.gender ?? const Gender.male(),
+            // Non-null guaranteed: form validation requires a gender
+            gender: onboardingState.gender!,
             // Non-null guaranteed: the Complete button is gated by form
             // validation that requires height and weight. No fabricated default.
             weight: onboardingState.weight!,
             height: onboardingState.height!,
-            isWeightMetric: isMetric,
-            isHeightMetric: isMetric,
+            // The onboarding pickers are in kg and cm, whatever display
+            // unit is stored from an earlier account on this device
+            isWeightMetric: true,
+            isHeightMetric: true,
             // Dual climbing grades
             boulderingScale: onboardingState.boulderingScale,
             boulderingGrade: onboardingState.boulderingGrade,
@@ -92,6 +88,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           AppStrings.onboardingError,
         );
       }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 }

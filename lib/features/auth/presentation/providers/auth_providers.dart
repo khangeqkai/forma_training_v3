@@ -34,3 +34,12 @@ UserEntity? currentUser(Ref ref) {
   final authState = ref.watch(authControllerProvider);
   return authState.user;
 }
+
+/// Id of the signed-in user, or null.
+///
+/// Every provider that keeps one user's data watches this in `build`, so a
+/// sign out, a session that ends, or a different user signing in rebuilds it
+/// empty. Nothing has to remember to reset it.
+@Riverpod(keepAlive: true)
+String? currentUserId(Ref ref) =>
+    ref.watch(authControllerProvider.select((state) => state.user?.id));

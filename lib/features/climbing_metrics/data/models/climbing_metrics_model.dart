@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
+import '../../../../core/utils/stored_time.dart';
 import '../../domain/entities/climbing_metrics_entity.dart';
 import '../../../profile/domain/entities/user_profile_entity.dart';
 
@@ -84,6 +85,10 @@ extension ClimbingMetricsModelX on ClimbingMetricsModel {
           'climbing_metrics row has null height_cm — height is required, no fallback.');
     }
 
+    String requiredTime(String key) =>
+        safeGet<String>(key) ??
+        (throw FormatException('climbing_metrics row has no $key'));
+
     return ClimbingMetricsModel(
       id: safeGet<String>('id') ?? '',
       userId: safeGet<String>('user_id') ?? '',
@@ -95,10 +100,8 @@ extension ClimbingMetricsModelX on ClimbingMetricsModel {
       boulderingGrade: safeGet<String>('bouldering_grade'),
       sportClimbingScale: safeGet<String>('sport_climbing_scale'),
       sportClimbingGrade: safeGet<String>('sport_climbing_grade'),
-      createdAt: DateTime.parse(
-          safeGet<String>('created_at') ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(
-          safeGet<String>('updated_at') ?? DateTime.now().toIso8601String()),
+      createdAt: StoredTime.parseUtcInstant(requiredTime('created_at')),
+      updatedAt: StoredTime.parseUtcInstant(requiredTime('updated_at')),
     );
   }
 }

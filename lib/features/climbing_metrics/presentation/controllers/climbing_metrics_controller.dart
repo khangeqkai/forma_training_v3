@@ -5,6 +5,8 @@ import '../../../../core/services/unit_conversion_service.dart';
 import '../../domain/entities/climbing_metrics_entity.dart';
 import '../../../profile/domain/entities/user_profile_entity.dart';
 import '../providers/climbing_metrics_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../../core/utils/user_scope.dart';
 
 part 'climbing_metrics_controller.g.dart';
 part 'climbing_metrics_controller.freezed.dart';
@@ -20,17 +22,23 @@ class ClimbingMetricsState with _$ClimbingMetricsState {
 
 @Riverpod(keepAlive: true)
 class ClimbingMetricsController extends _$ClimbingMetricsController {
+  final _scope = UserScope();
+
   @override
   ClimbingMetricsState build() {
+    ref.watch(currentUserIdProvider); // starts empty for each user
+    _scope.reset();
     return const ClimbingMetricsState();
   }
 
   Future<void> getClimbingMetrics(String userId) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final usecase = ref.read(getClimbingMetricsUsecaseProvider);
       final result = await usecase(userId);
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -67,6 +75,7 @@ class ClimbingMetricsController extends _$ClimbingMetricsController {
     String? sportClimbingScale,
     String? sportClimbingGrade,
   }) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -101,6 +110,7 @@ class ClimbingMetricsController extends _$ClimbingMetricsController {
 
       final repository = ref.read(climbingMetricsRepositoryProvider);
       final result = await repository.updateClimbingMetrics(updatedMetrics);
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -129,9 +139,5 @@ class ClimbingMetricsController extends _$ClimbingMetricsController {
     if (state.error != null) {
       state = state.copyWith(error: null);
     }
-  }
-
-  void reset() {
-    state = const ClimbingMetricsState();
   }
 }

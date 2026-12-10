@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
+import 'unsynced_changes_dialog.dart';
 import '../controllers/account_deletion_controller.dart';
 import '../../domain/entities/account_deletion_state_entity.dart';
 import '../../../home/presentation/pages/device_settings_page.dart';
@@ -295,45 +296,42 @@ class ProfileMenuListWidget extends ConsumerWidget {
   }
 
   Future<void> _performSignOut(BuildContext context, WidgetRef ref) async {
+    final auth = ref.read(authControllerProvider.notifier);
+
+    // Signing out clears this device's data, including changes that have not
+    // uploaded yet, so the user decides about those first.
+    final int unsynced;
     try {
-      // Show loading indicator
-      if (context.mounted) {
-        SnackBarService.showLoading(
-          context,
-          'Signing out...',
-          duration: const Duration(seconds: 10),
-        );
-      }
-
-      await ref.read(authControllerProvider.notifier).signOut();
-      final authState = ref.read(authControllerProvider);
-
-      if (context.mounted) {
-        SnackBarService.hide(context);
-
-        if (authState.error != null) {
-          SnackBarService.showError(
-            context,
-            'Failed to sign out: ${authState.error}',
-          );
-        } else {
-          // Reset profile state
-          ref.read(profileControllerProvider.notifier).reset();
-
-          SnackBarService.showSuccess(
-            context,
-            'Successfully signed out',
-          );
-        }
-      }
+      unsynced = await auth.unsyncedChangeCount();
     } catch (e) {
       if (context.mounted) {
-        SnackBarService.hide(context);
         SnackBarService.showError(
-          context,
-          'Failed to sign out: ${e.toString()}',
-        );
+            context, ProfileStrings.unsyncedCheckFailed(e));
       }
+      return;
+    }
+    if (!context.mounted) return;
+    if (unsynced > 0 &&
+        !await UnsyncedChangesDialog.show(context, count: unsynced)) {
+      return;
+    }
+    if (!context.mounted) return;
+
+    SnackBarService.showLoading(
+      context,
+      ProfileStrings.signingOut,
+      duration: const Duration(seconds: 10),
+    );
+
+    await auth.signOut(discardUnsyncedChanges: unsynced > 0);
+    final error = ref.read(authControllerProvider).error;
+
+    if (!context.mounted) return;
+    SnackBarService.hide(context);
+    if (error != null) {
+      SnackBarService.showError(context, ProfileStrings.signOutFailed(error));
+    } else {
+      SnackBarService.showSuccess(context, ProfileStrings.signedOut);
     }
   }
 }

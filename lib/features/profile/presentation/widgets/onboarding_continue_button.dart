@@ -9,12 +9,20 @@ import '../profile_strings.dart';
 class OnboardingContinueButton extends ConsumerWidget {
   final VoidCallback? onContinue;
 
-  const OnboardingContinueButton({super.key, this.onContinue});
+  /// The profile is being saved: the button is disabled and shows progress.
+  final bool isSubmitting;
+
+  const OnboardingContinueButton({
+    super.key,
+    this.onContinue,
+    this.isSubmitting = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
-    final isValid = ref.watch(onboardingControllerProvider).isFormValid;
+    final isValid =
+        ref.watch(onboardingControllerProvider).isFormValid && !isSubmitting;
 
     // Use responsive design system
     final geometry = BottomBarGeometry.of(context);
@@ -71,7 +79,15 @@ class OnboardingContinueButton extends ConsumerWidget {
                     onTap: isValid ? () => onContinue?.call() : null,
                     borderRadius: BorderRadius.circular(AppBorderRadius.full),
                     child: Center(
-                      child: Text(
+                      child: isSubmitting
+                          ? SizedBox.square(
+                              dimension: AppIconSizes.md,
+                              child: CircularProgressIndicator(
+                                strokeWidth: AppBorderWidth.thick,
+                                color: colorScheme.onSurface,
+                              ),
+                            )
+                          : Text(
                         ProfileStrings.continueButton,
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(

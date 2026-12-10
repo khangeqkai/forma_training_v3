@@ -1,39 +1,38 @@
 import 'dart:async';
-import '../../domain/entities/auth_state.dart';
 
+/// Counts down the seconds until a new code may be sent.
+///
+/// It reports only the countdown, never a whole auth state: the auth state
+/// keeps changing while it runs (verifying, errors, attempt counts), and a
+/// snapshot taken at the start would overwrite those changes every tick.
 class OtpCountdownManager {
+  static const int seconds = 60;
+
   Timer? _countdownTimer;
 
-  void startCountdown({
-    required Function(AuthState) onStateUpdate,
-    required AuthState initialState,
-  }) {
+  /// Calls [onTick] at once with [seconds], then every second with the
+  /// seconds left, ending with 0.
+  void startCountdown({required void Function(int secondsLeft) onTick}) {
     cancelCountdown();
 
-    var currentState =
-        initialState.copyWith(otpCountdown: 60, canResendOtp: false);
-    onStateUpdate(currentState);
+    var secondsLeft = seconds;
+    onTick(secondsLeft);
 
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      final newCountdown = currentState.otpCountdown - 1;
-
-      if (newCountdown <= 0) {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
         timer.cancel();
-        currentState =
-            currentState.copyWith(otpCountdown: 0, canResendOtp: true);
-        onStateUpdate(currentState);
+        _countdownTimer = null;
+        onTick(0);
       } else {
-        currentState = currentState.copyWith(otpCountdown: newCountdown);
-        onStateUpdate(currentState);
+        onTick(secondsLeft);
       }
     });
   }
 
   void cancelCountdown() {
-    if (_countdownTimer != null) {
-      _countdownTimer!.cancel();
-      _countdownTimer = null;
-    }
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
   }
 
   void dispose() {

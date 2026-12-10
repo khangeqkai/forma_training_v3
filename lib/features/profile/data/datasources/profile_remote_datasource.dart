@@ -139,7 +139,15 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
   Failure _mapPostgrestException(PostgrestException e) {
     switch (e.code) {
-      case '23505': // unique_violation
+      case '23505': // unique_violation: which key clashed is in the text
+        // ("Key (username)=(...) already exists")
+        final clash = '${e.message} ${e.details ?? ''}'.toLowerCase();
+        if (clash.contains('username')) {
+          return const ValidationFailure(
+            'That username is taken. Choose another.',
+            'username_taken',
+          );
+        }
         return const NetworkFailure(
           'Profile already exists for this user.',
           'profile_already_exists',

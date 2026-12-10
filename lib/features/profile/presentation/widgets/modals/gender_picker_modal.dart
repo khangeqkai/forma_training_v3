@@ -8,12 +8,10 @@ import '../../profile_strings.dart';
 
 class GenderPickerModal extends StatefulWidget {
   final Gender? initialGender;
-  final Function(Gender) onGenderChanged;
 
   const GenderPickerModal({
     super.key,
     this.initialGender,
-    required this.onGenderChanged,
   });
 
   @override
@@ -28,7 +26,7 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
   void initState() {
     super.initState();
 
-    // Set default gender if none provided
+    // Where the wheel starts; saved only if the user taps Continue
     _selectedGender = widget.initialGender ?? const Gender.male();
 
     // Set scroll controller to correct initial position
@@ -105,7 +103,6 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
                   setState(() {
                     _selectedGender = genders[index];
                   });
-                  widget.onGenderChanged(genders[index]);
                 },
                 children: [
                   Center(
@@ -130,7 +127,7 @@ class _GenderPickerModalState extends State<GenderPickerModal> {
               child: SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(context, _selectedGender),
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(

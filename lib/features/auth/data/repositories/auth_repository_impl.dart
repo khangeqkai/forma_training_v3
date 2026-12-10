@@ -1,8 +1,7 @@
-import 'dart:async';
-import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/either.dart';
-import '../../domain/entities/auth_state.dart';
+import '../../../../powersync.dart' show UnsyncedChangesException, OtherAccountHasUnsyncedChanges;
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -12,11 +11,8 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._remoteDataSource);
   final AuthRemoteDataSource _remoteDataSource;
 
-  final StreamController<AuthState> _authStateController =
-      StreamController<AuthState>.broadcast();
-
   @override
-  Stream<AuthState> get authStateStream => _authStateController.stream;
+  Stream<void> get sessionEnded => _remoteDataSource.sessionEnded;
 
   @override
   Future<Either<Failure, void>> sendOtp(String email) async {
@@ -36,15 +32,9 @@ class AuthRepositoryImpl implements AuthRepository {
       String email, String otp) async {
     try {
       final userModel = await _remoteDataSource.verifyOtp(email, otp);
-      final userEntity = userModel.toEntity();
-
-      // Update auth state stream
-      _authStateController.add(const AuthState(
-        isAuthenticated: true,
-        currentStep: AuthStep.authenticated,
-      ));
-
-      return Right(userEntity);
+      return Right(userModel.toEntity());
+    } on OtherAccountHasUnsyncedChanges catch (e) {
+      return Left(AuthFailure(e.message, 'other_account_unsynced'));
     } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
       return Left(AuthFailure(e.message, errorCode));
@@ -54,22 +44,34 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, void>> signOut() async {
+  Future<Either<Failure, void>> signOut(
+      {required bool discardUnsyncedChanges}) async {
     try {
-      await _remoteDataSource.signOut();
-
-      // Update auth state stream
-      _authStateController.add(const AuthState(
-        isAuthenticated: false,
-        currentStep: AuthStep.emailInput,
-      ));
-
+      await _remoteDataSource.signOut(
+          discardUnsyncedChanges: discardUnsyncedChanges);
       return const Right(null);
+    } on UnsyncedChangesException catch (e) {
+      return Left(AuthFailure(
+        '${e.count} changes have not uploaded yet',
+        'unsynced_changes',
+      ));
     } on AuthException catch (e) {
       final errorCode = _mapSupabaseErrorCode(e.message, e.statusCode);
       return Left(AuthFailure(e.message, errorCode));
     } catch (e) {
       return const Left(AuthFailure('An unexpected error occurred', 'unknown'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, int>> unsyncedChangeCount() async {
+    try {
+      return Right(await _remoteDataSource.unsyncedChangeCount());
+    } catch (e) {
+      return Left(DatabaseFailure(
+        'Could not check for changes waiting to upload: $e',
+        'unsynced_count_failed',
+      ));
     }
   }
 

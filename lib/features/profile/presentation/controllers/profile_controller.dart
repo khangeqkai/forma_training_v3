@@ -4,8 +4,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
-import '../../../climbing_metrics/presentation/providers/climbing_metrics_providers.dart';
 import '../providers/profile_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../../core/utils/user_scope.dart';
 
 part 'profile_controller.g.dart';
 part 'profile_controller.freezed.dart';
@@ -23,8 +24,12 @@ class ProfileState with _$ProfileState {
 
 @riverpod
 class ProfileController extends _$ProfileController {
+  final _scope = UserScope();
+
   @override
   ProfileState build() {
+    ref.watch(currentUserIdProvider); // starts empty for each user
+    _scope.reset();
     // Load user's unit preference asynchronously after initial build
     // This pattern avoids blocking the initial state creation
     _loadUnitPreference();
@@ -34,15 +39,19 @@ class ProfileController extends _$ProfileController {
   /// Loads the user's unit preference from persistent storage
   /// Updates the state asynchronously to avoid blocking initial build
   Future<void> _loadUnitPreference() async {
+    final scope = _scope.token;
     try {
       final settingsRepository = ref.read(settingsRepositoryProvider);
       final isMetric = await settingsRepository.getIsMetricUnits();
+      if (!_scope.isCurrent(scope)) return;
       state = state.copyWith(isMetricUnits: isMetric, error: null);
     } catch (e) {
-      // Fail silently for unit preference loading, use default metric
+      if (!_scope.isCurrent(scope)) return;
+      // Units stay as they are (metric until a preference is read); the
+      // user is told, and choosing units again saves a new preference
       state = state.copyWith(
-        isMetricUnits: true,
-        error: 'Failed to load unit preference. Using metric as default.',
+        error: 'Your unit preference could not be read ($e). Weights are '
+            'shown in kg until you choose units again.',
       );
     }
   }
@@ -63,6 +72,7 @@ class ProfileController extends _$ProfileController {
     String? sportClimbingScale,
     String? sportClimbingGrade,
   }) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -100,52 +110,19 @@ class ProfileController extends _$ProfileController {
         updatedAt: DateTime.now(),
       );
 
-      // Create profile first using onboarding-specific use case
-      // This ensures direct Supabase insertion for consistency with username checking
-      final profileUsecase =
-          ref.read(createProfileForOnboardingUsecaseProvider);
-      final profileResult = await profileUsecase(profile);
-
-      await profileResult.fold(
-        (failure) async {
-          state = state.copyWith(
-            isLoading: false,
-            error: failure.message,
-          );
-        },
-        (createdProfile) async {
-          // Profile created successfully, now create climbing metrics
-          try {
-            // Use proper dependency injection through providers
-            final climbingMetricsUsecase =
-                ref.read(createClimbingMetricsUsecaseProvider);
-
-            final metricsResult = await climbingMetricsUsecase(climbingMetrics);
-
-            metricsResult.fold(
-              (failure) {
-                state = state.copyWith(
-                  isLoading: false,
-                  error:
-                      'Profile created but failed to save climbing metrics: ${failure.message}',
-                );
-              },
-              (createdMetrics) {
-                state = state.copyWith(
-                  isLoading: false,
-                  profile: createdProfile,
-                  error: null,
-                );
-              },
-            );
-          } catch (e) {
-            state = state.copyWith(
-              isLoading: false,
-              error:
-                  'Profile created but failed to save climbing metrics. Please try again.',
-            );
-          }
-        },
+      // Resumable: a retry after a part-way failure finishes the same profile
+      final result = await ref.read(completeOnboardingUsecaseProvider)(
+        profile: profile,
+        climbingMetrics: climbingMetrics,
+      );
+      if (!_scope.isCurrent(scope)) return;
+      state = result.fold(
+        (failure) => state.copyWith(isLoading: false, error: failure.message),
+        (createdProfile) => state.copyWith(
+          isLoading: false,
+          profile: createdProfile,
+          error: null,
+        ),
       );
     } catch (e) {
       state = state.copyWith(
@@ -156,11 +133,13 @@ class ProfileController extends _$ProfileController {
   }
 
   Future<void> getProfile(String userId) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final usecase = ref.read(getProfileUsecaseProvider);
       final result = await usecase(userId);
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -202,6 +181,7 @@ class ProfileController extends _$ProfileController {
     required UserProfileEntity profile,
     String? name,
   }) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -212,6 +192,7 @@ class ProfileController extends _$ProfileController {
 
       final usecase = ref.read(updateProfileUsecaseProvider);
       final result = await usecase(updatedProfile);
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -237,10 +218,12 @@ class ProfileController extends _$ProfileController {
   }
 
   Future<void> toggleUnits() async {
+    final scope = _scope.token;
     final newIsMetric = !state.isMetricUnits;
     try {
       final settingsRepository = ref.read(settingsRepositoryProvider);
       await settingsRepository.setIsMetricUnits(newIsMetric);
+      if (!_scope.isCurrent(scope)) return;
       state = state.copyWith(isMetricUnits: newIsMetric, error: null);
     } catch (e) {
       // Revert the state if saving fails
@@ -255,6 +238,7 @@ class ProfileController extends _$ProfileController {
     required String userId,
     required XFile imageFile,
   }) async {
+    final scope = _scope.token;
     state = state.copyWith(isUploadingProfilePicture: true, error: null);
 
     try {
@@ -263,6 +247,7 @@ class ProfileController extends _$ProfileController {
         userId: userId,
         imageFile: imageFile,
       );
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -290,6 +275,7 @@ class ProfileController extends _$ProfileController {
   Future<void> deleteProfilePicture({
     required String userId,
   }) async {
+    final scope = _scope.token;
     if (state.profile?.profilePictureUrl == null) {
       // No profile picture to delete
       return;
@@ -303,6 +289,7 @@ class ProfileController extends _$ProfileController {
         userId: userId,
         currentImageUrl: state.profile?.profilePictureUrl,
       );
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -331,9 +318,5 @@ class ProfileController extends _$ProfileController {
     if (state.error != null) {
       state = state.copyWith(error: null);
     }
-  }
-
-  void reset() {
-    state = const ProfileState(isMetricUnits: true);
   }
 }
