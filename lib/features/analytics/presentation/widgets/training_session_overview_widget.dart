@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
+import '../../domain/services/rep_hand_resolver.dart';
 import '../providers/training_session_analytics_providers.dart';
 import 'individual_rep_detail_modal.dart';
 
@@ -318,7 +319,12 @@ child: Column(
                 Row(
                   children: [
                     Text(
-                      rep.isRestRep ? 'Rest ${rep.repIndex}' : 'Rep ${rep.repIndex}',
+                      rep.isRestRep
+                          ? AnalyticsStrings.restLabel
+                          : AnalyticsStrings.repName(const RepHandResolver().workOrdinal(
+                              widget.session.trainingProfileSnapshot,
+                              rep.setIndex,
+                              rep.repIndex)),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,

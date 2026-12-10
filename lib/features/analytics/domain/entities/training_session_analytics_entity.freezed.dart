@@ -1351,7 +1351,7 @@ abstract class _DeviceSnapshot implements DeviceSnapshot {
 
 /// @nodoc
 mixin _$ClimbingMetricsSnapshot {
-  double get weightKg => throw _privateConstructorUsedError;
+  double? get weightKg => throw _privateConstructorUsedError;
   String? get boulderingScale => throw _privateConstructorUsedError;
   String? get boulderingGrade => throw _privateConstructorUsedError;
   String? get sportClimbingScale => throw _privateConstructorUsedError;
@@ -1371,7 +1371,7 @@ abstract class $ClimbingMetricsSnapshotCopyWith<$Res> {
       _$ClimbingMetricsSnapshotCopyWithImpl<$Res, ClimbingMetricsSnapshot>;
   @useResult
   $Res call(
-      {double weightKg,
+      {double? weightKg,
       String? boulderingScale,
       String? boulderingGrade,
       String? sportClimbingScale,
@@ -1394,17 +1394,17 @@ class _$ClimbingMetricsSnapshotCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? weightKg = null,
+    Object? weightKg = freezed,
     Object? boulderingScale = freezed,
     Object? boulderingGrade = freezed,
     Object? sportClimbingScale = freezed,
     Object? sportClimbingGrade = freezed,
   }) {
     return _then(_value.copyWith(
-      weightKg: null == weightKg
+      weightKg: freezed == weightKg
           ? _value.weightKg
           : weightKg // ignore: cast_nullable_to_non_nullable
-              as double,
+              as double?,
       boulderingScale: freezed == boulderingScale
           ? _value.boulderingScale
           : boulderingScale // ignore: cast_nullable_to_non_nullable
@@ -1435,7 +1435,7 @@ abstract class _$$ClimbingMetricsSnapshotImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {double weightKg,
+      {double? weightKg,
       String? boulderingScale,
       String? boulderingGrade,
       String? sportClimbingScale,
@@ -1457,17 +1457,17 @@ class __$$ClimbingMetricsSnapshotImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? weightKg = null,
+    Object? weightKg = freezed,
     Object? boulderingScale = freezed,
     Object? boulderingGrade = freezed,
     Object? sportClimbingScale = freezed,
     Object? sportClimbingGrade = freezed,
   }) {
     return _then(_$ClimbingMetricsSnapshotImpl(
-      weightKg: null == weightKg
+      weightKg: freezed == weightKg
           ? _value.weightKg
           : weightKg // ignore: cast_nullable_to_non_nullable
-              as double,
+              as double?,
       boulderingScale: freezed == boulderingScale
           ? _value.boulderingScale
           : boulderingScale // ignore: cast_nullable_to_non_nullable
@@ -1492,14 +1492,14 @@ class __$$ClimbingMetricsSnapshotImplCopyWithImpl<$Res>
 
 class _$ClimbingMetricsSnapshotImpl implements _ClimbingMetricsSnapshot {
   const _$ClimbingMetricsSnapshotImpl(
-      {required this.weightKg,
+      {this.weightKg,
       this.boulderingScale,
       this.boulderingGrade,
       this.sportClimbingScale,
       this.sportClimbingGrade});
 
   @override
-  final double weightKg;
+  final double? weightKg;
   @override
   final String? boulderingScale;
   @override
@@ -1547,14 +1547,14 @@ class _$ClimbingMetricsSnapshotImpl implements _ClimbingMetricsSnapshot {
 
 abstract class _ClimbingMetricsSnapshot implements ClimbingMetricsSnapshot {
   const factory _ClimbingMetricsSnapshot(
-      {required final double weightKg,
+      {final double? weightKg,
       final String? boulderingScale,
       final String? boulderingGrade,
       final String? sportClimbingScale,
       final String? sportClimbingGrade}) = _$ClimbingMetricsSnapshotImpl;
 
   @override
-  double get weightKg;
+  double? get weightKg;
   @override
   String? get boulderingScale;
   @override

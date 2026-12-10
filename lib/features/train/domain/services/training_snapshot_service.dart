@@ -97,7 +97,7 @@ class TrainingSnapshotService {
       final result = <String, dynamic>{
         'device_id': array[0] as String,
         'name': array[1] as String,
-        'size_mm': array[2] as double,
+        'size_mm': (array[2] as num).toDouble(),
         'color_hex': array[3] as String,
       };
 
@@ -128,7 +128,7 @@ class TrainingSnapshotService {
       if (array.length != 5) return null;
 
       return {
-        'weight_kg': array[0] as double?,
+        'weight_kg': (array[0] as num?)?.toDouble(),
         'bouldering_scale': array[1] as String?,
         'bouldering_grade': array[2] as String?,
         'sport_climbing_scale': array[3] as String?,

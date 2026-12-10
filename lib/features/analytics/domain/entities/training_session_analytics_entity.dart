@@ -205,7 +205,7 @@ class DeviceSnapshot with _$DeviceSnapshot {
 @freezed
 class ClimbingMetricsSnapshot with _$ClimbingMetricsSnapshot {
   const factory ClimbingMetricsSnapshot({
-    required double weightKg,
+    double? weightKg,
     String? boulderingScale,
     String? boulderingGrade,
     String? sportClimbingScale,
@@ -214,7 +214,7 @@ class ClimbingMetricsSnapshot with _$ClimbingMetricsSnapshot {
 
   factory ClimbingMetricsSnapshot.fromJsonArray(List<dynamic> array) {
     return ClimbingMetricsSnapshot(
-      weightKg: array[0] as double,
+      weightKg: (array[0] as num?)?.toDouble(),
       boulderingScale: array.length > 1 ? array[1] as String? : null,
       boulderingGrade: array.length > 2 ? array[2] as String? : null,
       sportClimbingScale: array.length > 3 ? array[3] as String? : null,

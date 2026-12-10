@@ -33,7 +33,7 @@ class SessionPerformanceCalculator {
       final planned = _resolver.plannedRep(profile, rep);
       reps.add(RepPerformance(
         setNumber: rep.setIndex,
-        repNumber: _workOrdinal(profile, rep.setIndex, rep.repIndex),
+        repNumber: _resolver.workOrdinal(profile, rep.setIndex, rep.repIndex),
         hand: _resolver.handOfPlanned(planned),
         avgForceKg: rep.actualAvgForce,
         durationSeconds: rep.actualDurationSeconds,
@@ -97,16 +97,6 @@ class SessionPerformanceCalculator {
   }
 
   /// Position of a rep among the work reps of its set, 1-based.
-  int _workOrdinal(
-      TrainingProfileSnapshot profile, int setIndex, int repIndex) {
-    final repetitions = profile.sets[setIndex - 1].repetitions;
-    var ordinal = 0;
-    for (var i = 0; i < repIndex; i++) {
-      if (repetitions[i].type != 'rest') ordinal++;
-    }
-    return ordinal;
-  }
-
   int? _restBetweenSets(TrainingProfileSnapshot profile) {
     if (profile.sets.length < 2) return null;
     final first = profile.sets.first.repetitions;

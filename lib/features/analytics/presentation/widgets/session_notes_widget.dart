@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import '../controllers/paginated_sessions_controller.dart';
 import '../../../../core/services/snackbar_service.dart';
 
 class SessionNotesWidget extends ConsumerStatefulWidget {
@@ -238,6 +239,9 @@ child: Column(
             });
 
             // Refresh the sessions list to show updated notes in other parts of app
+            ref
+                .read(paginatedSessionsControllerProvider.notifier)
+                .updateSession(updatedSession);
             ref.invalidate(maxPullSessionsProvider);
             ref.invalidate(maxPullSessionByIdProvider(updatedSession.id));
 

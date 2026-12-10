@@ -164,19 +164,23 @@ class DeleteSessionDialog extends ConsumerWidget {
   }
 
   void _handleDelete(BuildContext context, WidgetRef ref) {
-    Navigator.of(context).pop();
-    _deleteSession(context, ref);
+    // The dialog is gone before the delete ends, so nothing below may touch
+    // its context or ref: use the container and the navigator instead.
+    final container = ProviderScope.containerOf(context);
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    _deleteSession(container, navigator.context);
   }
 
-  Future<void> _deleteSession(BuildContext context, WidgetRef ref) async {
+  Future<void> _deleteSession(
+      ProviderContainer container, BuildContext context) async {
     try {
-      final deleteUseCase = ref.read(deleteMaxPullSessionUsecaseProvider);
+      final deleteUseCase =
+          container.read(deleteMaxPullSessionUsecaseProvider);
       final result = await deleteUseCase.call(
         DeleteMaxPullSessionParams(sessionId: session.id),
       );
-      
-      if (!context.mounted) return;
-      
+
       result.fold(
         (failure) {
           // Show error message
@@ -186,25 +190,24 @@ class DeleteSessionDialog extends ConsumerWidget {
           );
         },
         (_) {
-          // Show success message
+          // Remove the session from the paginated controller
+          container
+              .read(paginatedSessionsControllerProvider.notifier)
+              .removeSession(session.id);
+
           SnackBarService.showSuccess(
             context,
             'Session deleted successfully',
           );
-          
-          // Remove the session from the paginated controller
-          ref.read(paginatedSessionsControllerProvider.notifier).removeSession(session.id);
         },
       );
     } catch (e) {
-      if (!context.mounted) return;
-      
-      if (context.mounted) {
-        SnackBarService.showError(
-          context,
-          'An error occurred: $e',
-        );
-      }
+      // The root navigator's context outlives the dialog.
+      SnackBarService.showError(
+        // ignore: use_build_context_synchronously
+        context,
+        'An error occurred: $e',
+      );
     }
   }
 }

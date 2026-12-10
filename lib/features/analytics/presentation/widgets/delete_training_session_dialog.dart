@@ -205,17 +205,21 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
   }
 
   void _handleDelete(BuildContext context, WidgetRef ref) {
-    Navigator.of(context).pop();
-    _deleteSession(context, ref);
+    // The dialog is gone before the delete ends, so nothing below may touch
+    // its context or ref: use the container and the navigator instead.
+    final container = ProviderScope.containerOf(context);
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    _deleteSession(container, navigator);
   }
 
-  Future<void> _deleteSession(BuildContext context, WidgetRef ref) async {
+  Future<void> _deleteSession(
+      ProviderContainer container, NavigatorState navigator) async {
+    final context = navigator.context;
     try {
       // Call the provider and wait for the result
-      final asyncValue =
-          await ref.read(deleteTrainingSessionProvider(session.id).future);
-
-      if (!context.mounted) return;
+      final asyncValue = await container
+          .read(deleteTrainingSessionProvider(session.id).future);
 
       // The provider returns Either<Failure, void>
       asyncValue.fold(
@@ -227,24 +231,25 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
         },
         (_) {
           // Invalidate providers to refresh the lists
-          ref.invalidate(paginatedTrainingSessionsControllerProvider);
-          ref.invalidate(trainingSessionByIdProvider);
+          container.invalidate(paginatedTrainingSessionsControllerProvider);
+          container.invalidate(trainingSessionByIdProvider);
           // Other sessions compare against the deleted one.
-          ref.invalidate(workoutHistoryProvider);
+          container.invalidate(workoutHistoryProvider);
 
           SnackBarService.showSuccess(
             context,
             'Training session deleted successfully',
           );
           // Pop the overview page to go back to the list (if we're on the overview page)
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
+          if (navigator.canPop()) {
+            navigator.pop();
           }
         },
       );
     } catch (e) {
-      if (!context.mounted) return;
+      // The root navigator's context outlives the dialog.
       SnackBarService.showError(
+        // ignore: use_build_context_synchronously
         context,
         'Error deleting session: $e',
       );

@@ -47,6 +47,25 @@ class RepHandResolver {
     return handOfPlanned(planned);
   }
 
+  /// The 1-based number of a work rep among the work reps of its set (rests
+  /// are not counted), the number every rep card shows.
+  int workOrdinal(TrainingProfileSnapshot profile, int setIndex, int repIndex) {
+    if (setIndex < 1 || setIndex > profile.sets.length) {
+      throw FormatException(
+          'Set $setIndex is not in this session\'s training plan');
+    }
+    final repetitions = profile.sets[setIndex - 1].repetitions;
+    if (repIndex < 1 || repIndex > repetitions.length) {
+      throw FormatException('Set $setIndex rep $repIndex '
+          'is not in this session\'s training plan');
+    }
+    var ordinal = 0;
+    for (var i = 0; i < repIndex; i++) {
+      if (repetitions[i].type != 'rest') ordinal++;
+    }
+    return ordinal;
+  }
+
   /// The hand of a planned work rep.
   TrainingHand handOfPlanned(RepSnapshot planned) {
     switch (planned.type) {

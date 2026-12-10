@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
+import '../../domain/services/rep_hand_resolver.dart';
 
 /// Unified Session Analytics Card
 /// Combines session completion and target performance metrics
@@ -86,6 +87,14 @@ child: Column(
             ],
           ),
 );
+  }
+
+  /// Work reps show their work-rep number like the other cards; rests have
+  /// no number.
+  String _repLabel(TrainingBreakdownAnalyticsEntity rep) {
+    if (rep.isRestRep) return AnalyticsStrings.restLabel;
+    return AnalyticsStrings.repLabel(const RepHandResolver().workOrdinal(
+        session.trainingProfileSnapshot, rep.setIndex, rep.repIndex));
   }
 
   /// Get target duration for a specific rep from profile snapshot
@@ -259,7 +268,7 @@ child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  AnalyticsStrings.repLabel(rep.repIndex),
+                                  _repLabel(rep),
                                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                       ),
@@ -342,7 +351,7 @@ child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    AnalyticsStrings.repLabel(rep.repIndex),
+                                    _repLabel(rep),
                                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                         ),

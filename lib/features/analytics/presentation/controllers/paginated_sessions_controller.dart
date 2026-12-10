@@ -35,12 +35,17 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
 
   bool _loaded = false;
 
+  /// Bumped by every initial load, so a page read for an older filter is
+  /// dropped instead of landing in the new list.
+  int _generation = 0;
+
   Future<void> loadInitialSessions() async {
     _loaded = true;
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    state = state.copyWith(isLoading: true, error: null);
+    final generation = ++_generation;
+    state = state.copyWith(isLoading: true, isLoadingMore: false, error: null);
     
     try {
       final useCase = ref.read(getMaxPullSessionsUsecaseProvider);
@@ -64,6 +69,7 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
               ),
       );
       
+      if (generation != _generation) return;
       result.fold(
         (failure) {
           state = state.copyWith(
@@ -82,6 +88,7 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
         },
       );
     } catch (e) {
+      if (generation != _generation) return;
       state = state.copyWith(
         isLoading: false,
         error: 'An unexpected error occurred',
@@ -93,6 +100,7 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
     final user = ref.read(currentUserProvider);
     if (user == null || state.isLoadingMore || !state.hasMoreData) return;
 
+    final generation = _generation;
     state = state.copyWith(isLoadingMore: true);
     
     try {
@@ -122,6 +130,8 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
               ),
       );
       
+      // A reload (filters) replaced the list meanwhile
+      if (generation != _generation) return;
       result.fold(
         (failure) {
           state = state.copyWith(
@@ -141,6 +151,7 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
         },
       );
     } catch (e) {
+      if (generation != _generation) return;
       state = state.copyWith(
         isLoadingMore: false,
         error: 'Failed to load more sessions',
@@ -148,6 +159,16 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
     }
   }
 
+
+  /// Puts an edited session (e.g. new notes) into the list in place.
+  void updateSession(MaxPullSessionEntity updated) {
+    state = state.copyWith(
+      sessions: [
+        for (final session in state.sessions)
+          session.id == updated.id ? updated : session,
+      ],
+    );
+  }
 
   void removeSession(String sessionId) {
     final updatedSessions = state.sessions.where((session) => session.id != sessionId).toList();

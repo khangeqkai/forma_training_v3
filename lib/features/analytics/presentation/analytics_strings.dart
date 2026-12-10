@@ -123,6 +123,8 @@ abstract final class AnalyticsStrings {
       'shorter windows measure explosive sustainability';
   static String setOfTotal(int set, int total) => 'Set $set/$total';
   static String repLabel(int n) => 'R$n';
+  static const String restLabel = 'Rest';
+  static String repName(int n) => 'Rep $n';
   static String setLabel(int n) => 'S$n';
   static const String leftHand = 'Left Hand';
   static const String rightHand = 'Right Hand';
