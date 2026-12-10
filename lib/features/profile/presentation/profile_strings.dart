@@ -40,6 +40,13 @@ abstract final class ProfileStrings {
   static const String tellUsAboutYourself = 'Tell us about yourself!';
   static String boulderGrade(Object? value) => 'Boulder: $value';
   static String leadGrade(Object? value) => 'Lead: $value';
+  static const String photoPickFailed =
+      'Could not open the camera or photos. Check that this app is allowed '
+      'to use them, then try again.';
+  static const String clearGrade = 'Clear';
+  static const String gradeNotSet = 'Not set';
+  static const String gradeLoading = 'Loading';
+  static const String gradeLoadFailed = 'Could not load';
   static const String areYouSureYouWant = 'Are you sure you want to sign out?';
   static const String profilePicture = 'Profile Picture';
   static const String chooseHowYouDLike =

@@ -5,13 +5,26 @@ import '../../../../../core/widgets/glass_panel.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../profile_strings.dart';
 
+/// What the user confirmed in [ClimbingGradePickerModal]. A modal that is
+/// dismissed returns null instead, and nothing is stored.
+class ClimbingGradeChoice {
+  const ClimbingGradeChoice({required this.scale, required this.grade});
+
+  /// The user removed the grade.
+  static const ClimbingGradeChoice cleared =
+      ClimbingGradeChoice(scale: null, grade: null);
+
+  final String? scale;
+  final String? grade;
+}
+
+/// Pops with a [ClimbingGradeChoice] when the user confirms or clears, and
+/// with null when dismissed.
 class ClimbingGradePickerModal extends StatefulWidget {
   final ClimbingType climbingType;
   final String? initialScale;
   final String? initialGrade;
   final Map<String, List<String>> availableGrades;
-  final Function(String?) onScaleChanged;
-  final Function(String?) onGradeChanged;
 
   const ClimbingGradePickerModal({
     super.key,
@@ -19,8 +32,6 @@ class ClimbingGradePickerModal extends StatefulWidget {
     this.initialScale,
     this.initialGrade,
     required this.availableGrades,
-    required this.onScaleChanged,
-    required this.onGradeChanged,
   });
 
   @override
@@ -140,8 +151,6 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                           );
                         }
 
-                        widget.onScaleChanged(newScale);
-                        widget.onGradeChanged(firstGrade);
                       },
                       children: widget.availableGrades.keys
                           .map((scale) => Center(
@@ -169,8 +178,6 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                               setState(() {
                                 _selectedGrade = newGrade;
                               });
-
-                              widget.onGradeChanged(newGrade);
                             },
                             children:
                                 widget.availableGrades[_selectedScale!]!
@@ -200,8 +207,33 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
               ),
               child: SizedBox(
                 width: double.infinity,
+                child: Row(
+                  children: [
+                    if (widget.initialScale != null)
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(
+                              context, ClimbingGradeChoice.cleared),
+                          child: Text(
+                            ProfileStrings.clearGrade,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: colorScheme.onSurface
+                                      .withValues(alpha: AppOpacity.x70),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ),
+                    Expanded(
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(
+                    context,
+                    ClimbingGradeChoice(
+                        scale: _selectedScale, grade: _selectedGrade),
+                  ),
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
@@ -216,6 +248,9 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                               fontWeight: FontWeight.w700,
                             ),
                   ),
+                ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -33,6 +33,17 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
     });
   }
 
+  /// "Not set" only when the metrics are loaded and hold no grade; before
+  /// that the grade is unknown, not absent.
+  String _gradeText(ClimbingMetricsState state, String? grade) {
+    if (state.metrics == null) {
+      return state.error != null
+          ? ProfileStrings.gradeLoadFailed
+          : ProfileStrings.gradeLoading;
+    }
+    return grade == null || grade.isEmpty ? ProfileStrings.gradeNotSet : grade;
+  }
+
   @override
   Widget build(BuildContext context) {
     final climbingMetricsState = ref.watch(climbingMetricsControllerProvider);
@@ -82,7 +93,7 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      ProfileStrings.boulderGrade(climbingMetricsState.metrics?.boulderingGrade ?? 'Not set'),
+                                      ProfileStrings.boulderGrade(_gradeText(climbingMetricsState, climbingMetricsState.metrics?.boulderingGrade)),
                                       style: theme.textTheme.titleMedium?.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: theme.colorScheme.primary,
@@ -93,7 +104,7 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                                   AppSizedBox.widthMd,
                                   Flexible(
                                     child: Text(
-                                      ProfileStrings.leadGrade(climbingMetricsState.metrics?.sportClimbingGrade ?? 'Not set'),
+                                      ProfileStrings.leadGrade(_gradeText(climbingMetricsState, climbingMetricsState.metrics?.sportClimbingGrade)),
                                       style: theme.textTheme.titleMedium?.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: theme.colorScheme.primary,

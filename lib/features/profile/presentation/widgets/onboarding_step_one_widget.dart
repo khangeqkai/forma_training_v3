@@ -459,14 +459,6 @@ class _OnboardingStepOneWidgetState
     const boulderingType = ClimbingType.bouldering();
     final availableGrades = state.climbingGrades?[boulderingType] ?? {};
 
-    // Set defaults if no values exist
-    if (state.boulderingScale == null && availableGrades.isNotEmpty) {
-      final defaultScale = availableGrades.keys.first;
-      final defaultGrade = availableGrades[defaultScale]?.first;
-      controller.updateBoulderingScale(defaultScale);
-      controller.updateBoulderingGrade(defaultGrade);
-    }
-
     if (!mounted) {
       _isModalOpen = false;
       return;
@@ -477,21 +469,21 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    await showCupertinoModalPopup(
+    // Opening the picker commits nothing: the grade is stored only when the
+    // user confirms (or clears it); dismissing leaves it as it was.
+    final choice = await showCupertinoModalPopup<ClimbingGradeChoice>(
       context: context,
       builder: (modalContext) => ClimbingGradePickerModal(
         climbingType: boulderingType,
         initialScale: state.boulderingScale,
         initialGrade: state.boulderingGrade,
         availableGrades: availableGrades,
-        onScaleChanged: (scale) {
-          controller.updateBoulderingScale(scale);
-        },
-        onGradeChanged: (grade) {
-          controller.updateBoulderingGrade(grade);
-        },
       ),
     );
+    if (choice != null) {
+      controller.updateBoulderingScale(choice.scale);
+      controller.updateBoulderingGrade(choice.grade);
+    }
 
     _isModalOpen = false;
     if (context.mounted) {
@@ -535,14 +527,6 @@ class _OnboardingStepOneWidgetState
     const sportClimbingType = ClimbingType.sportClimbing();
     final availableGrades = state.climbingGrades?[sportClimbingType] ?? {};
 
-    // Set defaults if no values exist
-    if (state.sportClimbingScale == null && availableGrades.isNotEmpty) {
-      final defaultScale = availableGrades.keys.first;
-      final defaultGrade = availableGrades[defaultScale]?.first;
-      controller.updateSportClimbingScale(defaultScale);
-      controller.updateSportClimbingGrade(defaultGrade);
-    }
-
     if (!mounted) {
       _isModalOpen = false;
       return;
@@ -553,21 +537,19 @@ class _OnboardingStepOneWidgetState
       return;
     }
 
-    await showCupertinoModalPopup(
+    final choice = await showCupertinoModalPopup<ClimbingGradeChoice>(
       context: context,
       builder: (modalContext) => ClimbingGradePickerModal(
         climbingType: sportClimbingType,
         initialScale: state.sportClimbingScale,
         initialGrade: state.sportClimbingGrade,
         availableGrades: availableGrades,
-        onScaleChanged: (scale) {
-          controller.updateSportClimbingScale(scale);
-        },
-        onGradeChanged: (grade) {
-          controller.updateSportClimbingGrade(grade);
-        },
       ),
     );
+    if (choice != null) {
+      controller.updateSportClimbingScale(choice.scale);
+      controller.updateSportClimbingGrade(choice.grade);
+    }
 
     _isModalOpen = false;
     if (context.mounted) {

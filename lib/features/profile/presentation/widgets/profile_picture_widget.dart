@@ -280,13 +280,21 @@ class _ProfilePictureModal extends ConsumerWidget {
   Future<void> _pickImage(BuildContext modalContext, ImageSource source) async {
     Navigator.pop(modalContext);
 
-    final picker = ImagePicker();
-    final XFile? image = await picker.pickImage(
-      source: source,
-      maxWidth: _maxPickedImageSize,
-      maxHeight: _maxPickedImageSize,
-      imageQuality: 85,
-    );
+    final XFile? image;
+    try {
+      image = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: _maxPickedImageSize,
+        maxHeight: _maxPickedImageSize,
+        imageQuality: 85,
+      );
+    } catch (e) {
+      // Camera or photo permission refused, no camera, picker failed
+      if (parentContext.mounted) {
+        SnackBarService.showError(parentContext, ProfileStrings.photoPickFailed);
+      }
+      return;
+    }
 
     if (image != null) {
       
