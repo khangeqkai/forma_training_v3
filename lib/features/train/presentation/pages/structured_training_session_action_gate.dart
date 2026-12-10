@@ -39,6 +39,10 @@ mixin StructuredSessionActionGate
 
   bool get sessionEnding => _ending != null;
 
+  /// A rep complete, rest end or skip is under way: readings must not start
+  /// timers or finish reps meanwhile.
+  bool get stepActionRunning => _stepAction != null;
+
   /// Runs [action] unless a step action is running or the session is
   /// ending. Returns whether it ran.
   bool runStepAction(Future<void> Function() action) {

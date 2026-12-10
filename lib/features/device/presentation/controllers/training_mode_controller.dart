@@ -7,7 +7,9 @@ import '../../domain/services/training_data_handler.dart';
 import '../../domain/services/training_state_manager.dart';
 import '../../domain/services/training_lifecycle_service.dart';
 import '../../domain/services/training_tare_service.dart';
+import '../../domain/services/serial_task_queue.dart';
 import '../../domain/services/training_pause_resume_service.dart';
+import '../../domain/services/training_pull_check.dart';
 import '../../domain/services/training_resume_failures.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../../../core/providers/app_lifecycle_provider.dart';
@@ -28,9 +30,17 @@ class TrainingModeController extends _$TrainingModeController {
   late final TrainingPauseResumeService _pauseResumeService;
   late final TrainingStreamMonitor _streamMonitor;
 
-  /// A pause still writing to the device. A resume waits for it: resumed
-  /// first, the pause would land afterwards and leave the session paused.
+  /// A pause still writing to the device (see [isPausing]).
   Future<void>? _pausing;
+
+  /// The end of the last queued operation. Start, stop, pause and resume
+  /// each write to the device and to the state across awaits, so they run one
+  /// after the other: a stop waits for the resume under way instead of being
+  /// undone by it.
+  final SerialTaskQueue _queue = SerialTaskQueue();
+
+  Future<T> _enqueue<T>(Future<T> Function() operation) =>
+      _queue.run(operation);
 
   @override
   TrainingModeState build() {
@@ -127,7 +137,7 @@ class TrainingModeController extends _$TrainingModeController {
         state.trainingType == trainingType) {
       return Future.value();
     }
-    final starting = _start(deviceId, trainingType);
+    final starting = _enqueue(() => _start(deviceId, trainingType));
     _startInFlight = starting;
     _startingWith = (deviceId: deviceId, trainingType: trainingType);
     return starting.whenComplete(() {
@@ -225,30 +235,28 @@ class TrainingModeController extends _$TrainingModeController {
     // user is leaving.
     _streamMonitor.stop();
 
-    // Back during a start: let the start finish, then stop what it started.
-    if (_startInFlight case final starting?) {
-      try {
-        await starting;
-      } catch (_) {
-        // A failed start left nothing running
-      }
-      // The finished start armed the monitor again; the stop disarms it
+    // Queued behind a start or resume under way: Back during one stops what
+    // it started instead of racing it.
+    await _enqueue(() async {
+      // A finished start or resume armed the monitor again
       _streamMonitor.stop();
-    }
+      final result = await _lifecycleService.stopTrainingMode(
+        state: state,
+        ref: ref,
+        force: force,
+      );
 
-    final result = await _lifecycleService.stopTrainingMode(
-      state: state,
-      ref: ref,
-      force: force,
-    );
-
-    if (!result.shouldReturn) state = result.updatedState;
-    if (!state.isTrainingActive) _streamingDeviceId = null;
+      if (!result.shouldReturn) state = result.updatedState;
+      if (!state.isTrainingActive) _streamingDeviceId = null;
+    });
 
     if (releaseDevice) {
       ref.read(trainingLinkControllerProvider.notifier).release();
     }
   }
+
+  /// A session is streaming or still starting.
+  bool get isRunning => state.isTrainingActive || state.isStarting;
 
   /// A pause for the background or a lost device has not finished yet.
   bool get isPausing => _pausing != null;
@@ -256,7 +264,8 @@ class TrainingModeController extends _$TrainingModeController {
   /// Pause max pull training when app goes to background
   Future<void> pauseMaxPullTraining() =>
       _trackPause(() async {
-        state = await _pauseResumeService.pauseMaxPullTraining(state);
+        final patch = await _pauseResumeService.pauseMaxPullTraining(state);
+        state = patch(state);
       });
 
   /// Resume max pull training when app returns from background
@@ -278,7 +287,8 @@ class TrainingModeController extends _$TrainingModeController {
   /// Pause structured training when app goes to background
   Future<void> pauseStructuredTraining() =>
       _trackPause(() async {
-        state = await _pauseResumeService.pauseStructuredTraining(state);
+        final patch = await _pauseResumeService.pauseStructuredTraining(state);
+        state = patch(state);
       });
 
   /// Resume structured training when app returns from background
@@ -294,30 +304,51 @@ class TrainingModeController extends _$TrainingModeController {
 
   /// Run [pause], remembered in [_pausing] until it finishes.
   Future<void> _trackPause(Future<void> Function() pause) {
-    final pausing = _pausing ?? pause();
+    final pausing = _pausing ?? _enqueue(pause);
     _pausing = pausing;
     return pausing.whenComplete(() {
       if (identical(_pausing, pausing)) _pausing = null;
     });
   }
 
-  /// Resume once any pause under way has finished. Any failure but an
+  /// Resume once any pause, start or stop under way has finished. A session
+  /// that was stopped meanwhile has nothing to resume. Any failure but an
   /// expired pause disconnects the device (unless it is already gone), so a
   /// failed resume always ends the same way: the banner shows the device is
   /// gone, and the page resumes once it is back.
   Future<void> _resume(
-      String deviceId, Future<TrainingModeState> Function() resume) async {
-    final pausing = _pausing;
-    if (pausing != null) await pausing;
+          String deviceId, Future<TrainingStatePatch> Function() resume) =>
+      _enqueue(() async {
+        if (!state.isTrainingActive) {
+          debugPrint('▶️ [TrainingModeController] Session ended before it could resume');
+          return;
+        }
+        final TrainingStatePatch patch;
+        try {
+          patch = await resume();
+        } on TrainingPauseExpired {
+          rethrow;
+        } catch (_) {
+          await _streamMonitor.disconnectUnresponsiveDevice(deviceId);
+          rethrow;
+        }
+        if (!state.isTrainingActive) {
+          // The session ended while the device restarted: turn the stream
+          // off again rather than leave it with no page
+          await _undoResumedStream();
+          return;
+        }
+        state = patch(state);
+        _streamMonitor.watch(deviceId);
+      });
+
+  Future<void> _undoResumedStream() async {
     try {
-      state = await resume();
-    } on TrainingPauseExpired {
-      rethrow;
-    } catch (_) {
-      await _streamMonitor.disconnectUnresponsiveDevice(deviceId);
-      rethrow;
+      await _bleManager.sendStopCommand();
+      await _bleManager.disableDataStreamNotifications();
+    } catch (e) {
+      debugPrint('❌ [TrainingModeController] Could not undo a resumed stream: $e');
     }
-    _streamMonitor.watch(deviceId);
   }
 
   // ========================================================================
@@ -395,14 +426,9 @@ class TrainingModeController extends _$TrainingModeController {
   /// Perform automatic hand switching for max pull training
   void _performAutomaticHandSwitch() {
     // For max pull mode, check if force is above 5kg before allowing automatic switch
-    if (state.trainingType == 'max_pull') {
-      final currentValue = state.currentSession?.currentValue ?? 0.0;
-      final isForceHigh = currentValue > 5.0;
-
-      if (isForceHigh) {
-        debugPrint('🚫 [TrainingModeController] Automatic hand switch blocked - force ${currentValue}kg > 5kg threshold');
-        return;
-      }
+    if (state.trainingType == 'max_pull' && _isPulling()) {
+      debugPrint('🚫 [TrainingModeController] Automatic hand switch blocked - force above $pullThresholdKg kg');
+      return;
     }
 
     final currentHand = state.selectedHand;
@@ -430,11 +456,11 @@ class TrainingModeController extends _$TrainingModeController {
   /// The device the training stream is open on, while it is.
   String? _streamingDeviceId;
 
-  Future<void> _endStreamOtherThan(String deviceId) async {
-    if (state.isTrainingActive && _streamingDeviceId != deviceId) {
-      await _endStream();
-    }
-  }
+  Future<void> _endStreamOtherThan(String deviceId) => _enqueue(() async {
+        if (state.isTrainingActive && _streamingDeviceId != deviceId) {
+          await _endStream();
+        }
+      });
 
   /// Stops the open stream without waiting for a start (used by a start).
   Future<void> _endStream() async {
@@ -484,20 +510,21 @@ class TrainingModeController extends _$TrainingModeController {
     state = state.copyWith(unsavedSession: null);
   }
 
+  bool _isPulling() => isPulling(
+        state,
+        linkHasProblem: ref.read(trainingLinkControllerProvider).hasProblem,
+      );
+
   /// Select which hand for max pull tracking
   void selectHand(HandSelection hand) {
     // For max pull mode, check if force is above 5kg before allowing switch
-    if (state.trainingType == 'max_pull') {
-      final currentValue = state.currentSession?.currentValue ?? 0.0;
-      final isForceHigh = currentValue > 5.0;
-      final isDifferentHand = state.selectedHand != hand;
-      
-      if (isForceHigh && isDifferentHand) {
-        debugPrint('🚫 [TrainingModeController] Hand switch blocked - force ${currentValue}kg > 5kg threshold');
-        return;
-      }
+    if (state.trainingType == 'max_pull' &&
+        state.selectedHand != hand &&
+        _isPulling()) {
+      debugPrint('🚫 [TrainingModeController] Hand switch blocked - force above $pullThresholdKg kg');
+      return;
     }
-    
+
     state = state.copyWith(selectedHand: hand);
     
     // Hand switch events are no longer needed - max_pull uses only force data

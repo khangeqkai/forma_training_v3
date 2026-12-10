@@ -6,6 +6,7 @@ import '../../../../core/theme/gradients.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
+import '../../../device/domain/services/training_pull_check.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class HandSelectionWidget extends ConsumerWidget {
@@ -70,13 +71,11 @@ class HandSelectionWidget extends ConsumerWidget {
   }) {
     final trainingState = ref.watch(trainingModeControllerProvider);
     final isSelected = trainingState.selectedHand == hand;
-    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
-    // The last reading is stale once the session is paused or its device
-    // link has a problem: nobody is known to be pulling then.
-    final readingIsLive = !trainingState.isBackgroundPaused &&
-        !ref.watch(
-            trainingLinkControllerProvider.select((link) => link.hasProblem));
-    final isForceHigh = readingIsLive && currentValue > 5.0;
+    final isForceHigh = isPulling(
+      trainingState,
+      linkHasProblem: ref.watch(
+          trainingLinkControllerProvider.select((link) => link.hasProblem)),
+    );
     
     return GestureDetector(
       onTap: () {

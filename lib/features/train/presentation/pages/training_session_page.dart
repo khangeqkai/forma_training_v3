@@ -10,6 +10,7 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
 import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/domain/services/training_pause_resume_service.dart';
+import '../../../device/domain/services/training_pull_check.dart';
 import '../../../device/domain/services/training_resume_failures.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../training_session_strings.dart';
@@ -53,10 +54,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _restartOnReconnect = false; // Playground stopped because the device was lost
   bool _isResumingMaxPull = false; // A max pull resume is under way
   bool _isEndingExpired = false; // The expired max pull is being ended
+  // Held for dispose, where `ref` can no longer be used
+  late final TrainingLinkController _link;
+  late final TrainingModeController _training;
 
   @override
   void initState() {
     super.initState();
+    _link = ref.read(trainingLinkControllerProvider.notifier);
+    _training = ref.read(trainingModeControllerProvider.notifier);
 
     // Add app lifecycle observer to detect when app resumes
     WidgetsBinding.instance.addObserver(this);
@@ -79,6 +85,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       // The actual cleanup will be handled by the training controller's dispose
       _trainingStarted = false;
     }
+    // Every way out ends here: this page acquired the device link (a
+    // playground stopped for a lost device keeps it), so it lets go of it
+    // unless a session is still running. Later, as a provider can't change
+    // while the tree is being torn down.
+    Future.microtask(() {
+      if (!_training.isRunning) _link.release();
+    });
     super.dispose();
   }
 
@@ -411,19 +424,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   /// Check if force is over 5kg (actively pulling). The last reading is
   /// stale once the session is paused or its device link has a problem, so
   /// then nobody is known to be pulling and the user may leave.
-  bool _isForceHigh() {
-    final trainingState = ref.read(trainingModeControllerProvider);
-    if (trainingState.isBackgroundPaused ||
-        ref.read(trainingLinkControllerProvider).hasProblem) {
-      return false;
-    }
-    final currentValue = trainingState.currentSession?.currentValue ?? 0.0;
-    return currentValue > 5.0;
-  }
+  bool _isForceHigh() => isPulling(
+        ref.read(trainingModeControllerProvider),
+        linkHasProblem: ref.read(trainingLinkControllerProvider).hasProblem,
+      );
 
   Future<void> _handleBackNavigation() async {
     // Nothing was started, so there is no session to end or save.
     if (_startFailed && !_isInitializing) {
+      // A failed restart may still hold the device from the first run
+      if (!_training.isRunning) _link.release();
       Navigator.of(context).pop();
       return;
     }

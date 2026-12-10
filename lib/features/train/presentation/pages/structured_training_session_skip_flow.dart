@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../controllers/training_session_controller.dart';
 import '../providers/rest_gradient_provider.dart';
 import '../providers/success_gradient_provider.dart';
+import '../utils/rep_outcome.dart';
 import '../utils/structured_session_skip.dart';
 import 'structured_training_session_rep_flow.dart';
 
@@ -11,9 +11,8 @@ import 'structured_training_session_rep_flow.dart';
 mixin StructuredTrainingSkipFlow on StructuredTrainingRepFlow {
   @override
   Future<void> handleSkip() async {
-    // Cancel all timers
-    animationService.cancelAllTimers();
-    isInGracePeriod = false;
+    // Everything of the rep in progress stops before anything is awaited
+    cancelRepTimers();
 
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
@@ -21,46 +20,14 @@ mixin StructuredTrainingSkipFlow on StructuredTrainingRepFlow {
     final skippedIndex = sessionState.currentRepIndex;
     final skippedWasRest = sessionState.isInRestPhase;
 
-    if (sessionState.isInRestPhase) {
-      // ✅ Skip rest - save rest breakdown record with 'skipped' status
-      await saveOrReport(recorder.saveRest);
-      if (!mounted) return;
-
-      ref
-          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-          .stopRestPhase();
-      moveToNextRep();
+    if (skippedWasRest) {
+      // The same ending as a rest timer running out, including a device
+      // lost during the rest
+      await endRest();
     } else {
-      // ✅ Check if user actually started pulling (reached 2kg threshold)
-      final trainingController =
-          ref.read(trainingModeControllerProvider.notifier);
-      final maxForce = trainingController.getRepMaxForce();
-      // The hold already succeeded (green "release" state): save it as the
-      // success it is, whatever the skip button says.
-      final holdSucceeded =
-          sessionState.isShowingDown && !sessionState.isFailedDown;
-
-      // Use 2kg threshold to filter sensor noise (same threshold as HF data collection)
-      // If max force >= 2kg, HF collection started - save as failed
-      // If max force < 2kg, user never pulled (just sensor noise) - save as skipped
-      if (maxForce >= StructuredSessionRows.pullStartForceKg) {
-        // Rep started (user pulled >= 2kg) - save as failed, unless the
-        // hold had already succeeded
-        debugPrint(
-            '⏭️ [Skip] Rep started (maxForce=$maxForce kg) - saving as ${holdSucceeded ? "success" : "failed"}');
-        await completeRep(isFailed: !holdSucceeded);
-      } else {
-        // Rep never started (maxForce < 2kg, sensor noise) - save as skipped with 0.0 metrics
-        debugPrint(
-            '⏭️ [Skip] Rep never started (maxForce=$maxForce kg < 2kg) - saving as skipped');
-        await saveOrReport(recorder.saveSkippedWorkRep);
-        if (!mounted) return;
-        ref
-            .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-            .hideDownState();
-        moveToNextRep();
-      }
+      await finishRep(RepEnd.skipped);
     }
+    if (!mounted) return;
 
     offerSkipUndo(skippedIndex, skippedWasRest, skippedAt);
   }
@@ -98,12 +65,7 @@ mixin StructuredTrainingSkipFlow on StructuredTrainingRepFlow {
   /// Undo: put the session back on the skipped rep or rest, as if untouched.
   void restoreSkippedStep(int repIndex) {
     if (!mounted) return;
-    animationService.cancelAllTimers();
-    isInGracePeriod = false;
-    setState(() {
-      hasReachedThreshold = false;
-      holdTimerStarted = false;
-    });
+    setState(cancelRepTimers);
 
     final session =
         ref.read(trainingSessionControllerProvider(widget.profile.id).notifier);

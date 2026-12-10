@@ -158,6 +158,8 @@ class _StructuredTrainingSessionPageState
         session.isShowingDown ||
         pausedRepIndex != null ||
         isResuming ||
+        stepActionRunning ||
+        sessionEnding ||
         isInGracePeriod) {
       return;
     }
@@ -216,6 +218,8 @@ class _StructuredTrainingSessionPageState
   void prepareToEnd() {
     skipUndo.dismiss();
     backgroundTimer?.cancel();
+    // A grace or hold timer firing now would change the rep being saved
+    cancelRepTimers();
   }
 
   @override

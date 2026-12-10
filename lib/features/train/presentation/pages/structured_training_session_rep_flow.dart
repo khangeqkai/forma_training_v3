@@ -16,6 +16,7 @@ import '../providers/rest_gradient_provider.dart';
 import '../providers/success_gradient_provider.dart';
 import '../services/training_animation_service.dart';
 import '../training_session_strings.dart';
+import '../utils/rep_outcome.dart';
 import '../utils/structured_session_skip.dart';
 import 'structured_training_session_action_gate.dart';
 import 'structured_training_session_page.dart';
@@ -64,6 +65,10 @@ mixin StructuredTrainingRepFlow
 
     if (readingsStale) return;
 
+    // A step (rep complete, rest end, skip) is deciding this rep: readings
+    // arriving meanwhile must not arm timers or finish it a second time.
+    if (stepActionRunning || sessionEnding) return;
+
     // Handle rest phase
     if (sessionState.isInRestPhase) {
       return; // Skip all other logic during rest
@@ -73,7 +78,7 @@ mixin StructuredTrainingRepFlow
     if (sessionState.isShowingDown && currentValue < 2.0) {
       debugPrint(
           '📉 [DOWN] User dropped below 2kg (${currentValue.toStringAsFixed(1)}kg) - progressing');
-      handleRepComplete(isFailed: sessionState.isFailedDown);
+      handleRepEnd(RepEnd.released);
       return;
     }
 
@@ -282,7 +287,7 @@ mixin StructuredTrainingRepFlow
       debugPrint('⚠️ [FailedRep] User already released - saving as failed');
       // Another step running now (a skip) takes the rep on; if that step
       // didn't, the grace period runs again so the rep is never left open
-      if (!handleRepComplete(isFailed: true) && !sessionEnding) {
+      if (!handleRepEnd(RepEnd.graceExpired) && !sessionEnding) {
         startGracePeriod();
       }
     } else {
@@ -295,54 +300,67 @@ mixin StructuredTrainingRepFlow
 
   /// The rep is over: save it and move on (a step action). Returns whether
   /// it ran.
-  bool handleRepComplete({required bool isFailed}) =>
-      runStepAction(() => completeRep(isFailed: isFailed));
+  bool handleRepEnd(RepEnd end) => runStepAction(() => finishRep(end));
 
-  /// Saves the current rep and moves on. Only from inside a step action.
-  Future<void> completeRep({required bool isFailed}) async {
-    debugPrint(
-        '✅ [RepComplete] User dropped below 2kg - ${isFailed ? "FAILED" : "SUCCESS"}');
+  /// Stops everything that belongs to the rep in progress: grace, hold and
+  /// animation timers and the page flags set by them. Every rep or rest
+  /// transition goes through it ([moveToNextRep]).
+  void cancelRepTimers() {
+    animationService.cancelAllTimers();
+    isInGracePeriod = false;
+    holdTimerStarted = false;
+    hasReachedThreshold = false;
+  }
+
+  /// The one way a work rep ends (release, grace expiry, skip): cancels the
+  /// rep's timers, picks the outcome from the rep's own state, saves it and
+  /// moves on. Only from inside a step action.
+  Future<void> finishRep(RepEnd end) async {
+    cancelRepTimers();
 
     final sessionState =
         ref.read(trainingSessionControllerProvider(widget.profile.id));
     final currentRep = sessionState.currentRepetition;
+    final sessionNotifier =
+        ref.read(trainingSessionControllerProvider(widget.profile.id).notifier);
 
     // ✅ CRITICAL: Skip if rest rep (no database record)
     if (currentRep == null || currentRep.type == RepetitionType.rest) {
       debugPrint('⏭️ [StructuredTraining] Rest rep - no breakdown record');
-      ref
-          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-          .hideDownState();
+      sessionNotifier.hideDownState();
       moveToNextRep();
       return;
     }
 
-    var saved = false;
+    final outcome = decideRepOutcome(
+      session: sessionState,
+      maxForceKg:
+          ref.read(trainingModeControllerProvider.notifier).getRepMaxForce(),
+      end: end,
+    );
+    debugPrint('✅ [RepFinish] $end -> $outcome');
+
     try {
-      await recorder.saveCompletedRep(
-        isFailed: isFailed,
-        sessionState: sessionState,
-        currentRep: currentRep,
-      );
-      saved = true;
+      switch (outcome) {
+        case RepOutcome.success:
+        case RepOutcome.failed:
+          await recorder.saveCompletedRep(
+            outcome: outcome,
+            sessionState: sessionState,
+            currentRep: currentRep,
+          );
+        case RepOutcome.skipped:
+          await recorder.saveSkippedWorkRep();
+        case RepOutcome.abandoned:
+        case RepOutcome.notRecorded:
+          throw StateError('A rep that ends by $end cannot be $outcome');
+      }
     } catch (e) {
       reportSaveFailure(e);
     }
     if (!mounted) return;
 
-    if (!saved) {
-      ref
-          .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-          .hideDownState();
-      moveToNextRep();
-      return;
-    }
-
-    // Hide DOWN state
-    ref
-        .read(trainingSessionControllerProvider(widget.profile.id).notifier)
-        .hideDownState();
-
+    sessionNotifier.hideDownState();
     // Hide success gradient when progressing
     Future(() {
       if (mounted) {
@@ -375,11 +393,8 @@ mixin StructuredTrainingRepFlow
   }
 
   void moveToNextRep() {
-    // Reset threshold and hold timer flags for next rep
-    setState(() {
-      hasReachedThreshold = false;
-      holdTimerStarted = false;
-    });
+    // Nothing of the rep that ended may reach the next one
+    setState(cancelRepTimers);
 
     ref
         .read(trainingSessionControllerProvider(widget.profile.id).notifier)
@@ -463,8 +478,11 @@ mixin StructuredTrainingRepFlow
   /// The rest is over (a step action).
   void stopRestPhase() => runStepAction(endRest);
 
+  /// The one way a rest ends: its timer ran out, or the user skipped it.
+  /// Only from inside a step action.
   Future<void> endRest() async {
     if (!mounted) return;
+    cancelRepTimers();
 
     // ✅ Save rest breakdown record BEFORE stopping rest phase
     await saveOrReport(recorder.saveRest);

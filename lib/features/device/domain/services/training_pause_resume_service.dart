@@ -6,6 +6,12 @@ import 'training_resume_failures.dart';
 import '../../../train/data/services/high_frequency_data_collection_service.dart';
 import '../../presentation/controllers/device_controller.dart';
 
+/// A change to the session state, applied by the caller to the state as it is
+/// when the change lands. The services await the device, and the state moves
+/// on meanwhile (a hand tapped, a packet): a whole state built before the
+/// awaits would write the old one back.
+typedef TrainingStatePatch = TrainingModeState Function(TrainingModeState live);
+
 class TrainingPauseResumeService {
   /// Longest pause a max pull can resume from.
   static const Duration maxPullPauseLimit = Duration(minutes: 30);
@@ -23,14 +29,14 @@ class TrainingPauseResumeService {
        _hfDataService = hfDataService;
 
   /// Pause max pull training when app goes to background
-  Future<TrainingModeState> pauseMaxPullTraining(TrainingModeState state) async {
+  Future<TrainingStatePatch> pauseMaxPullTraining(TrainingModeState state) async {
     if (state.trainingType != 'max_pull' || !state.isTrainingActive) {
-      return state;
+      return (TrainingModeState live) => live;
     }
 
     if (state.isBackgroundPaused) {
       debugPrint('⚠️ [TrainingPauseResumeService] Training already paused');
-      return state;
+      return (TrainingModeState live) => live;
     }
 
     try {
@@ -41,22 +47,21 @@ class TrainingPauseResumeService {
       final currentIndex = _hfDataService.currentIndex;
       _hfDataService.pauseAt(currentIndex);
 
-      // Update state to paused
-      final updatedState = state.copyWith(
-        isBackgroundPaused: true,
-        backgroundTime: DateTime.now(),
-      );
-      
+      final pausedAt = DateTime.now();
       debugPrint('⏸️ [TrainingPauseResumeService] Max pull training paused at index $currentIndex');
-      return updatedState;
+      return (TrainingModeState live) => live.copyWith(
+            isBackgroundPaused: true,
+            backgroundTime: pausedAt,
+          );
     } catch (e) {
       debugPrint('❌ [TrainingPauseResumeService] Failed to pause training: $e');
-      return state.copyWith(errorMessage: 'Failed to pause training: $e');
+      return (TrainingModeState live) =>
+          live.copyWith(errorMessage: 'Failed to pause training: $e');
     }
   }
 
   /// Resume max pull training when app returns from background
-  Future<TrainingModeState> resumeMaxPullTraining(
+  Future<TrainingStatePatch> resumeMaxPullTraining(
     TrainingModeState state,
     String deviceId,
     void Function(List<int>) handleTrainingData,
@@ -95,15 +100,8 @@ class TrainingPauseResumeService {
       final resumeIndex = (_hfDataService.pausedAtIndex ?? 0) + 1;
       _hfDataService.resumeFrom(resumeIndex);
 
-      // Update state to active
-      final updatedState = state.copyWith(
-        isBackgroundPaused: false,
-        backgroundTime: null,
-        errorMessage: null,
-      );
-
       debugPrint('▶️ [TrainingPauseResumeService] Max pull training resumed from index $resumeIndex');
-      return updatedState;
+      return _resumedPatch;
     } catch (e) {
       debugPrint('❌ [TrainingPauseResumeService] Failed to resume training: $e');
       
@@ -128,6 +126,13 @@ class TrainingPauseResumeService {
     }
   }
 
+  static TrainingModeState _resumedPatch(TrainingModeState live) =>
+      live.copyWith(
+        isBackgroundPaused: false,
+        backgroundTime: null,
+        errorMessage: null,
+      );
+
   /// Check if background pause duration exceeds limit
   bool isBackgroundDurationTooLong(TrainingModeState state) {
     if (!state.isBackgroundPaused || state.backgroundTime == null) {
@@ -139,17 +144,17 @@ class TrainingPauseResumeService {
   }
 
   /// Pause structured training when app goes to background
-  Future<TrainingModeState> pauseStructuredTraining(TrainingModeState state) async {
+  Future<TrainingStatePatch> pauseStructuredTraining(TrainingModeState state) async {
     debugPrint('⏸️ [TrainingPauseResumeService] pauseStructuredTraining() called - trainingType: ${state.trainingType}, isTrainingActive: ${state.isTrainingActive}');
 
     if (state.trainingType != 'structured_training' || !state.isTrainingActive) {
       debugPrint('⚠️ [TrainingPauseResumeService] pauseStructuredTraining() only works for active structured training');
-      return state;
+      return (TrainingModeState live) => live;
     }
 
     if (state.isBackgroundPaused) {
       debugPrint('⚠️ [TrainingPauseResumeService] Structured training already paused');
-      return state;
+      return (TrainingModeState live) => live;
     }
 
     try {
@@ -167,22 +172,21 @@ class TrainingPauseResumeService {
       // When backgrounding mid-rep, we want to discard the incomplete attempt
       _hfDataService.resetForNextRep();
 
-      // Update state to paused
-      final updatedState = state.copyWith(
-        isBackgroundPaused: true,
-        backgroundTime: DateTime.now(),
-      );
-
+      final pausedAt = DateTime.now();
       debugPrint('⏸️ [TrainingPauseResumeService] Structured training paused at index $currentIndex');
-      return updatedState;
+      return (TrainingModeState live) => live.copyWith(
+            isBackgroundPaused: true,
+            backgroundTime: pausedAt,
+          );
     } catch (e) {
       debugPrint('❌ [TrainingPauseResumeService] Failed to pause structured training: $e');
-      return state.copyWith(errorMessage: 'Failed to pause structured training: $e');
+      return (TrainingModeState live) => live.copyWith(
+          errorMessage: 'Failed to pause structured training: $e');
     }
   }
 
   /// Resume structured training when app returns from background
-  Future<TrainingModeState> resumeStructuredTraining(
+  Future<TrainingStatePatch> resumeStructuredTraining(
     TrainingModeState state,
     String deviceId,
     void Function(List<int>) handleTrainingData,
@@ -222,15 +226,8 @@ class TrainingPauseResumeService {
       // NOTE: resetForNextRep() is called during PAUSE (line 147), not here
       // The page will call startRepDataCollection() when user pulls above 2kg
 
-      // Update state to active
-      final updatedState = state.copyWith(
-        isBackgroundPaused: false,
-        backgroundTime: null,
-        errorMessage: null,
-      );
-
       debugPrint('▶️ [TrainingPauseResumeService] Structured training resumed with fresh data collection');
-      return updatedState;
+      return _resumedPatch;
     } catch (e) {
       debugPrint('❌ [TrainingPauseResumeService] Failed to resume structured training: $e');
 

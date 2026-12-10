@@ -64,8 +64,10 @@ class TrainingStateManager {
 
     _recordHighFrequencySample(processedSession, updatedState);
 
-    final gestureEventsAdded = processedSession.gestureEventTimes.length >
-        (previousSession?.gestureEventTimes.length ?? 0);
+    // The counter, not the list: the list drops events older than ten
+    // minutes in the same step it adds one, so its length stops growing
+    final gestureEventsAdded = processedSession.totalGestureEvents >
+        (previousSession?.totalGestureEvents ?? 0);
 
     // Handle automatic hand switching for max pull training
     if (gestureEventsAdded &&

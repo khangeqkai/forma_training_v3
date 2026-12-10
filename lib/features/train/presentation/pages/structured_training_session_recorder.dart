@@ -12,6 +12,7 @@ import '../../domain/services/max_pull_statistics_service.dart';
 import '../../domain/services/structured_training_target_service.dart';
 import '../controllers/training_session_controller.dart';
 import '../providers/max_pull_data_provider.dart';
+import '../utils/rep_outcome.dart';
 import '../utils/structured_session_skip.dart';
 
 /// Writes the breakdown rows of a live structured session and finds the target
@@ -86,7 +87,7 @@ class StructuredRepRecorder {
   /// including when no force data was collected (a finished rep always has
   /// some); the rep's force data is cleared either way.
   Future<void> saveCompletedRep({
-    required bool isFailed,
+    required RepOutcome outcome,
     required TrainingSessionStateEntity sessionState,
     required RepetitionEntity currentRep,
   }) async {
@@ -133,7 +134,7 @@ class StructuredRepRecorder {
         maxForce: maxForce,
         avgForce: avgForce,
         timeAboveTarget: timeAboveLowerBound,
-        outcome: isFailed ? 'failed_low_force' : 'success',
+        outcome: outcome.storedCode!,
         base64Blob: base64Blob,
         startedAt: sessionState.repStartTime!,
       );
@@ -167,15 +168,19 @@ class StructuredRepRecorder {
     }
     final trainingController =
         ref.read(trainingModeControllerProvider.notifier);
+    final outcome = decideRepOutcome(
+      session: sessionState,
+      maxForceKg: trainingController.getRepMaxForce(),
+      end: RepEnd.workoutEnded,
+    );
     if (sessionState.repStartTime == null ||
-        !StructuredSessionRows.repWasStarted(
-            trainingController.getRepMaxForce())) {
+        outcome == RepOutcome.notRecorded) {
       debugPrint('⏭️ [BackPress] Rep never started - nothing to save');
       trainingController.resetForNextRep();
       return;
     }
 
-    debugPrint('💾 [BackPress] Saving abandoned rep');
+    debugPrint('💾 [BackPress] Saving rep as ${outcome.storedCode}');
 
     // Calculate set/rep indices
     final (setIndex, repIndex) = StructuredSessionRows.setAndRepIndices(
@@ -214,7 +219,7 @@ class StructuredRepRecorder {
         maxForce: maxForce,
         avgForce: avgForce,
         timeAboveTarget: timeAboveLowerBound,
-        outcome: 'abandoned', // New status for abandoned reps
+        outcome: outcome.storedCode!,
         base64Blob: base64Blob,
         startedAt: sessionState.repStartTime!,
       );

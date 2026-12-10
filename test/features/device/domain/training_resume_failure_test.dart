@@ -104,9 +104,9 @@ void main() {
   test('structured: a restarted stream resumes the session', () async {
     final state = _paused('structured_training', const Duration(minutes: 1));
 
-    final resumed = await _service(startFails: false)
+    final patch = await _service(startFails: false)
         .resumeStructuredTraining(state, 'device', (_) {}, _DeviceRef());
 
-    expect(resumed.isBackgroundPaused, isFalse);
+    expect(patch(state).isBackgroundPaused, isFalse);
   });
 }

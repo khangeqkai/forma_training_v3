@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/config/defaults.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -16,7 +17,7 @@ class MaxPullMetricsAdjustmentService {
     required int delta,
   }) async {
     final newWeight =
-        (currentWeight + delta).clamp(30.0, 200.0); // Reasonable weight limits
+        (currentWeight + delta).clamp(AppDefaults.minWeightKg, AppDefaults.maxWeightKg);
 
     // Persist the change if a metrics row exists. updateClimbingMetrics records
     // failures in its own error state (it does not throw); surface that instead
