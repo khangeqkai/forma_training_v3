@@ -12,20 +12,17 @@ class TrainingProfileRepositoryImpl implements TrainingProfileRepository {
   }) : _orderService = orderService;
 
   @override
+  /// Throws when the saved order can't be read: the page shows the error
+  /// and a retry, rather than quietly showing the default order.
   Future<List<TrainingProfileEntity>> getTrainingProfiles() async {
-    try {
-      // Get saved order from local storage
-      final savedOrder = await TrainingProfileLocalDataSource.getTrainingProfileOrder();
-      
-      // Validate and sanitize the saved order
-      final validatedOrder = _orderService.validateAndSanitizeOrder(savedOrder);
-      
-      // Convert ordered IDs to profile entities
-      return _orderService.orderedIdsToProfiles(validatedOrder);
-    } catch (e) {
-      // If anything fails, return default profiles
-      return TrainingProfileEntity.defaultProfiles;
-    }
+    // Get saved order from local storage (null: never reordered)
+    final savedOrder = await TrainingProfileLocalDataSource.getTrainingProfileOrder();
+
+    // Validate and sanitize the saved order
+    final validatedOrder = _orderService.validateAndSanitizeOrder(savedOrder);
+
+    // Convert ordered IDs to profile entities
+    return _orderService.orderedIdsToProfiles(validatedOrder);
   }
 
   @override

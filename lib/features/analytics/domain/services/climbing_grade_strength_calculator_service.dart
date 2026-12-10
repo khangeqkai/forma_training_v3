@@ -1,4 +1,4 @@
-import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
+import '../entities/climbing_grades.dart';
 import '../../../train/domain/services/finger_strength_lookup_service.dart';
 import '../entities/expected_strength_result_entity.dart';
 
@@ -8,143 +8,121 @@ class ClimbingGradeStrengthCalculatorService {
   ClimbingGradeStrengthCalculatorService(this._fingerStrengthLookupService);
 
   /// Calculates the expected finger strength in kg based on the user's highest climbing grade and body weight
-  /// Returns the higher of bouldering or sport climbing expected strength if user has both grades
+  /// Returns the higher of bouldering or sport climbing expected strength if user has both grades.
+  ///
+  /// Null only when no grade has a benchmark. A benchmark table that can't
+  /// be loaded throws: it is not the same as "no benchmark".
   Future<ExpectedStrengthResultEntity?> calculateExpectedStrengthWithGrade({
-    required ClimbingMetricsEntity climbingMetrics,
+    required ClimbingGrades grades,
     required double bodyWeightKg,
   }) async {
-    try {
-      double? boulderingExpectedKg;
-      double? sportExpectedKg;
+    double? boulderingExpectedKg;
+    double? sportExpectedKg;
 
+    // Calculate bouldering expected strength if user has bouldering grade
+    if (grades.hasBouldering) {
+      boulderingExpectedKg = await _calculateBoulderingExpectedStrength(
+        grades: grades,
+        bodyWeightKg: bodyWeightKg,
+      );
+    }
 
-      // Calculate bouldering expected strength if user has bouldering grade
-      if (climbingMetrics.hasBoulderingGrade) {
-        boulderingExpectedKg = await _calculateBoulderingExpectedStrength(
-          climbingMetrics: climbingMetrics,
-          bodyWeightKg: bodyWeightKg,
-        );
-      }
+    // Calculate sport climbing expected strength if user has sport grade
+    if (grades.hasSport) {
+      sportExpectedKg = await _calculateSportExpectedStrength(
+        grades: grades,
+        bodyWeightKg: bodyWeightKg,
+      );
+    }
 
-      // Calculate sport climbing expected strength if user has sport grade
-      if (climbingMetrics.hasSportClimbingGrade) {
-        sportExpectedKg = await _calculateSportExpectedStrength(
-          climbingMetrics: climbingMetrics,
-          bodyWeightKg: bodyWeightKg,
-        );
-      }
-
-      // Return dual grades with smart separation logic
-      if (boulderingExpectedKg != null && sportExpectedKg != null) {
-        // Always put the higher strength as primary, lower as secondary
-        if (boulderingExpectedKg > sportExpectedKg) {
-          return ExpectedStrengthResultEntity(
-            strengthKg: boulderingExpectedKg,
-            grade: climbingMetrics.boulderingGrade!,
-            gradeType: 'bouldering',
-            secondaryStrengthKg: sportExpectedKg,
-            secondaryGrade: climbingMetrics.sportClimbingGrade!,
-            secondaryGradeType: 'sport',
-          );
-        } else {
-          return ExpectedStrengthResultEntity(
-            strengthKg: sportExpectedKg,
-            grade: climbingMetrics.sportClimbingGrade!,
-            gradeType: 'sport',
-            secondaryStrengthKg: boulderingExpectedKg,
-            secondaryGrade: climbingMetrics.boulderingGrade!,
-            secondaryGradeType: 'bouldering',
-          );
-        }
-      } else if (boulderingExpectedKg != null) {
+    // Return dual grades with smart separation logic
+    if (boulderingExpectedKg != null && sportExpectedKg != null) {
+      // Always put the higher strength as primary, lower as secondary
+      if (boulderingExpectedKg > sportExpectedKg) {
         return ExpectedStrengthResultEntity(
           strengthKg: boulderingExpectedKg,
-          grade: climbingMetrics.boulderingGrade!,
+          grade: grades.boulderingGrade!,
           gradeType: 'bouldering',
-        );
-      } else if (sportExpectedKg != null) {
-        return ExpectedStrengthResultEntity(
-          strengthKg: sportExpectedKg,
-          grade: climbingMetrics.sportClimbingGrade!,
-          gradeType: 'sport',
+          secondaryStrengthKg: sportExpectedKg,
+          secondaryGrade: grades.sportGrade!,
+          secondaryGradeType: 'sport',
         );
       } else {
-        return null;
+        return ExpectedStrengthResultEntity(
+          strengthKg: sportExpectedKg,
+          grade: grades.sportGrade!,
+          gradeType: 'sport',
+          secondaryStrengthKg: boulderingExpectedKg,
+          secondaryGrade: grades.boulderingGrade!,
+          secondaryGradeType: 'bouldering',
+        );
       }
-    } catch (e) {
+    } else if (boulderingExpectedKg != null) {
+      return ExpectedStrengthResultEntity(
+        strengthKg: boulderingExpectedKg,
+        grade: grades.boulderingGrade!,
+        gradeType: 'bouldering',
+      );
+    } else if (sportExpectedKg != null) {
+      return ExpectedStrengthResultEntity(
+        strengthKg: sportExpectedKg,
+        grade: grades.sportGrade!,
+        gradeType: 'sport',
+      );
+    } else {
       return null;
     }
-  }
-
-  /// Calculates the expected finger strength in kg based on the user's highest climbing grade and body weight
-  /// Returns the higher of bouldering or sport climbing expected strength if user has both grades
-  /// Legacy method for backward compatibility
-  Future<double?> calculateExpectedStrengthKg({
-    required ClimbingMetricsEntity climbingMetrics,
-    required double bodyWeightKg,
-  }) async {
-    final result = await calculateExpectedStrengthWithGrade(
-      climbingMetrics: climbingMetrics,
-      bodyWeightKg: bodyWeightKg,
-    );
-    return result?.strengthKg;
   }
 
   Future<double?> _calculateBoulderingExpectedStrength({
-    required ClimbingMetricsEntity climbingMetrics,
+    required ClimbingGrades grades,
     required double bodyWeightKg,
   }) async {
-    try {
-      final strengthByScale = await _fingerStrengthLookupService.loadBoulderingStrengthData();
-      
-      // Use the user's selected bouldering scale, not hardcoded V-scale
-      final scaleData = strengthByScale[climbingMetrics.boulderingScale];
-      if (scaleData == null) {
-        return null;
-      }
+    final strengthByScale =
+        await _fingerStrengthLookupService.loadBoulderingStrengthData();
 
-      // Get the realistic benchmark percentage for the user's bouldering grade
-      final userBoulderingGrade = climbingMetrics.boulderingGrade;
-      final expectedPercentBodyweight = scaleData[userBoulderingGrade];
-
-      if (expectedPercentBodyweight == null) {
-        return null;
-      }
-
-      // Convert percentage of bodyweight to kg
-      final expectedKg = (expectedPercentBodyweight / 100.0) * bodyWeightKg;
-      return expectedKg;
-    } catch (e) {
+    // Use the user's selected bouldering scale, not hardcoded V-scale
+    final scaleData = strengthByScale[grades.boulderingScale];
+    if (scaleData == null) {
       return null;
     }
+
+    // Get the realistic benchmark percentage for the user's bouldering grade
+    final userBoulderingGrade = grades.boulderingGrade;
+    final expectedPercentBodyweight = scaleData[userBoulderingGrade];
+
+    if (expectedPercentBodyweight == null) {
+      return null;
+    }
+
+    // Convert percentage of bodyweight to kg
+    final expectedKg = (expectedPercentBodyweight / 100.0) * bodyWeightKg;
+    return expectedKg;
   }
 
   Future<double?> _calculateSportExpectedStrength({
-    required ClimbingMetricsEntity climbingMetrics,
+    required ClimbingGrades grades,
     required double bodyWeightKg,
   }) async {
-    try {
-      final strengthByScale = await _fingerStrengthLookupService.loadSportClimbingStrengthData();
-      
-      // Use the user's preferred sport climbing scale
-      final scaleData = strengthByScale[climbingMetrics.sportClimbingScale];
-      if (scaleData == null) {
-        return null;
-      }
+    final strengthByScale =
+        await _fingerStrengthLookupService.loadSportClimbingStrengthData();
 
-      // Get the realistic benchmark percentage for the user's sport grade
-      final userSportGrade = climbingMetrics.sportClimbingGrade;
-      final expectedPercentBodyweight = scaleData[userSportGrade];
-
-      if (expectedPercentBodyweight == null) {
-        return null;
-      }
-
-      // Convert percentage of bodyweight to kg
-      final expectedKg = (expectedPercentBodyweight / 100.0) * bodyWeightKg;
-      return expectedKg;
-    } catch (e) {
+    // Use the user's preferred sport climbing scale
+    final scaleData = strengthByScale[grades.sportScale];
+    if (scaleData == null) {
       return null;
     }
+
+    // Get the realistic benchmark percentage for the user's sport grade
+    final userSportGrade = grades.sportGrade;
+    final expectedPercentBodyweight = scaleData[userSportGrade];
+
+    if (expectedPercentBodyweight == null) {
+      return null;
+    }
+
+    // Convert percentage of bodyweight to kg
+    final expectedKg = (expectedPercentBodyweight / 100.0) * bodyWeightKg;
+    return expectedKg;
   }
 }

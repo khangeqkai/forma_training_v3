@@ -6,7 +6,7 @@ part of 'pull_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$detectedPullsHash() => r'c7af2924b930a64f0dda80bb392b9d77faa8241b';
+String _$detectedPullsHash() => r'8b4a66604f6a0c97308dd96d0d4ad92c29251776';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -60,10 +60,10 @@ class DetectedPullsFamily extends Family<AsyncValue<List<PullEntity>>> {
   ///
   /// Copied from [detectedPulls].
   DetectedPullsProvider call(
-    String blobHash,
+    String sessionId,
   ) {
     return DetectedPullsProvider(
-      blobHash,
+      sessionId,
     );
   }
 
@@ -72,7 +72,7 @@ class DetectedPullsFamily extends Family<AsyncValue<List<PullEntity>>> {
     covariant DetectedPullsProvider provider,
   ) {
     return call(
-      provider.blobHash,
+      provider.sessionId,
     );
   }
 
@@ -106,11 +106,11 @@ class DetectedPullsProvider
   ///
   /// Copied from [detectedPulls].
   DetectedPullsProvider(
-    String blobHash,
+    String sessionId,
   ) : this._internal(
           (ref) => detectedPulls(
             ref as DetectedPullsRef,
-            blobHash,
+            sessionId,
           ),
           from: detectedPullsProvider,
           name: r'detectedPullsProvider',
@@ -121,7 +121,7 @@ class DetectedPullsProvider
           dependencies: DetectedPullsFamily._dependencies,
           allTransitiveDependencies:
               DetectedPullsFamily._allTransitiveDependencies,
-          blobHash: blobHash,
+          sessionId: sessionId,
         );
 
   DetectedPullsProvider._internal(
@@ -131,10 +131,10 @@ class DetectedPullsProvider
     required super.allTransitiveDependencies,
     required super.debugGetCreateSourceHash,
     required super.from,
-    required this.blobHash,
+    required this.sessionId,
   }) : super.internal();
 
-  final String blobHash;
+  final String sessionId;
 
   @override
   Override overrideWith(
@@ -149,7 +149,7 @@ class DetectedPullsProvider
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
-        blobHash: blobHash,
+        sessionId: sessionId,
       ),
     );
   }
@@ -161,13 +161,13 @@ class DetectedPullsProvider
 
   @override
   bool operator ==(Object other) {
-    return other is DetectedPullsProvider && other.blobHash == blobHash;
+    return other is DetectedPullsProvider && other.sessionId == sessionId;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, blobHash.hashCode);
+    hash = _SystemHash.combine(hash, sessionId.hashCode);
 
     return _SystemHash.finish(hash);
   }
@@ -176,8 +176,8 @@ class DetectedPullsProvider
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 mixin DetectedPullsRef on AutoDisposeFutureProviderRef<List<PullEntity>> {
-  /// The parameter `blobHash` of this provider.
-  String get blobHash;
+  /// The parameter `sessionId` of this provider.
+  String get sessionId;
 }
 
 class _DetectedPullsProviderElement
@@ -186,7 +186,7 @@ class _DetectedPullsProviderElement
   _DetectedPullsProviderElement(super.provider);
 
   @override
-  String get blobHash => (origin as DetectedPullsProvider).blobHash;
+  String get sessionId => (origin as DetectedPullsProvider).sessionId;
 }
 
 String _$pullsSummaryHash() => r'c8cf7bff564020c6ea8079de02c7c4099df713f7';

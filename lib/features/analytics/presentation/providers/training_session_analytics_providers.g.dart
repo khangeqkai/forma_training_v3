@@ -6,28 +6,6 @@ part of 'training_session_analytics_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$trainingSessionsAnalyticsHash() =>
-    r'19f1b3c992f0637190b8666f2d9b8e2be4dc3b9b';
-
-/// Provider to fetch all training sessions for the current user
-///
-/// Copied from [trainingSessionsAnalytics].
-@ProviderFor(trainingSessionsAnalytics)
-final trainingSessionsAnalyticsProvider =
-    AutoDisposeFutureProvider<List<TrainingSessionAnalyticsEntity>>.internal(
-  trainingSessionsAnalytics,
-  name: r'trainingSessionsAnalyticsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$trainingSessionsAnalyticsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef TrainingSessionsAnalyticsRef
-    = AutoDisposeFutureProviderRef<List<TrainingSessionAnalyticsEntity>>;
 String _$trainingSessionByIdHash() =>
     r'1e0427034a5152d0a0cbeb214d22deff445e4056';
 

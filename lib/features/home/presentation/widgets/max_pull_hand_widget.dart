@@ -6,11 +6,15 @@ import '../../../../core/services/unit_conversion_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../controllers/best_max_pull_controller.dart';
 import '../home_strings.dart';
+import '../../../../core/services/snackbar_service.dart';
 
 class MaxPullUnifiedWidget extends ConsumerWidget {
   final double leftMaxPullValue;
   final double rightMaxPullValue;
   final bool isLoading;
+
+  /// Why the best max pull could not be loaded; shown instead of the hands.
+  final String? errorMessage;
   final DateTime? leftMaxPullDate;
   final DateTime? rightMaxPullDate;
   final String? leftDeviceName;
@@ -21,6 +25,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
     required this.leftMaxPullValue,
     required this.rightMaxPullValue,
     this.isLoading = false,
+    this.errorMessage,
     this.leftMaxPullDate,
     this.rightMaxPullDate,
     this.leftDeviceName,
@@ -87,6 +92,12 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: selectedDeviceId,
+                          hint: Text(
+                            HomeStrings.chooseDevice,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                ),
+                          ),
                           isDense: true,
                           isExpanded: true,
                           dropdownColor: AppColors.cardSurface,
@@ -130,9 +141,15 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                             );
                           }).toList(),
                           onChanged: (String? newDeviceId) {
-                            if (newDeviceId != null) {
-                              controller.setSelectedDevice(newDeviceId);
-                            }
+                            if (newDeviceId == null) return;
+                            controller
+                                .setSelectedDevice(newDeviceId)
+                                .catchError((Object error) {
+                              if (context.mounted) {
+                                SnackBarService.showError(context,
+                                    HomeStrings.deviceChoiceNotSaved(error));
+                              }
+                            });
                           },
                         ),
                       ),
@@ -146,6 +163,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
           Expanded(
             child: isLoading
                 ? _buildLoadingState(context)
+                : errorMessage != null
+                ? _buildErrorState(context, errorMessage!)
                 : Row(
                     children: [
                       // Left hand section
@@ -186,6 +205,23 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
 
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context, String message) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        ),
+        child: Text(
+          HomeStrings.bestMaxPullFailed(message),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+        ),
       ),
     );
   }

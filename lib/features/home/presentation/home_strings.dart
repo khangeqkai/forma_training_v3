@@ -18,7 +18,12 @@ abstract final class HomeStrings {
       'Tap settings to select devices';
   static const String noTrainingData = 'No training data';
   static const String max = 'Max';
+  static const String chooseDevice = 'Choose a device';
+  static String deviceChoiceNotSaved(Object error) =>
+      'Your device choice could not be saved: $error';
   static const String noData = 'No data';
+  static String bestMaxPullFailed(String reason) =>
+      "Couldn't load your best max pull: $reason";
   static const String left = 'Left';
   static const String right = 'Right';
   static const String sessionRatingSettings = 'Session Rating Settings';

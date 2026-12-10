@@ -42,12 +42,12 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
   @override
   Widget build(BuildContext context) {
     // Watch for session updates
-    final sessionsAsync = ref.watch(maxPullSessionsProvider);
+    final sessionAsync =
+        ref.watch(maxPullSessionByIdProvider(widget.session.id));
 
     // Update current session if the provider has updated data
-    sessionsAsync.whenData((sessions) {
-      final updatedSession = sessions.where((s) => s.id == widget.session.id).firstOrNull;
-      if (updatedSession != null && !_isEditing && mounted) {
+    sessionAsync.whenData((updatedSession) {
+      if (!_isEditing && mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _currentSession?.notes != updatedSession.notes) {
             setState(() {
@@ -239,6 +239,7 @@ child: Column(
 
             // Refresh the sessions list to show updated notes in other parts of app
             ref.invalidate(maxPullSessionsProvider);
+            ref.invalidate(maxPullSessionByIdProvider(updatedSession.id));
 
             SnackBarService.showSuccess(
                 context, AnalyticsStrings.notesSavedSuccessfully);

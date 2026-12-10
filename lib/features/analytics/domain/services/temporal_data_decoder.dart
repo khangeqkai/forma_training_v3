@@ -15,9 +15,13 @@ class TemporalDataDecoder {
         compressedData: temporalDataBlob,
       );
       
-      if (rleSamples == null || rleSamples.isEmpty) {
-        debugPrint('⚠️ [TemporalDecoder] No samples returned from decompression');
-        return [];
+      // Null: the RLE+Delta stream is damaged. Empty: it held no samples.
+      // Either way there is no curve, which callers must not show as one.
+      if (rleSamples == null) {
+        throw const FormatException('The stored force samples are damaged');
+      }
+      if (rleSamples.isEmpty) {
+        throw const FormatException('No force samples stored');
       }
       
       debugPrint('✅ [TemporalDecoder] Decoded ${rleSamples.length} samples');

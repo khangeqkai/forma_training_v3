@@ -34,10 +34,10 @@ class BestMaxPullWidgetsRow extends ConsumerWidget {
           rightMaxPullValue: 0.0,
           isLoading: true,
         ),
-        error: (error, stack) => const MaxPullUnifiedWidget(
+        error: (error, stack) => MaxPullUnifiedWidget(
           leftMaxPullValue: 0.0,
           rightMaxPullValue: 0.0,
-          isLoading: false,
+          errorMessage: '$error',
         ),
       ),
     );

@@ -17,10 +17,10 @@ class MaxPullChartWidget extends ConsumerWidget {
       return 'Max Pull Chart';
     }
 
-    final selectedDevice = state.availableDevices.firstWhere(
-      (device) => device.id == state.selectedDeviceId,
-      orElse: () => state.availableDevices.first,
-    );
+    final selectedDevice = state.availableDevices
+        .where((device) => device.id == state.selectedDeviceId)
+        .firstOrNull;
+    if (selectedDevice == null) return 'Max Pull Chart';
 
     return 'Max ${selectedDevice.nickname}';
   }
@@ -116,6 +116,12 @@ class MaxPullChartWidget extends ConsumerWidget {
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: state.selectedDeviceId,
+                      hint: Text(
+                        HomeStrings.chooseDevice,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                      ),
                       isExpanded: true,
                       isDense: true,
                       dropdownColor: Theme.of(context).colorScheme.surface,

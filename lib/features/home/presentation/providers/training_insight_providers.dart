@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../analytics/presentation/providers/training_history_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../train/presentation/controllers/training_profile_controller.dart';
 import '../../../train/presentation/providers/training_profile_providers.dart';
 import '../../domain/entities/effort_signal_entity.dart';
 import '../../domain/entities/recent_performances_entity.dart';
@@ -61,6 +62,9 @@ Future<TrainingLoadEntity> trainingLoad(Ref ref) async {
 /// The workout whose last runs felt and went the same way, if any.
 @riverpod
 Future<EffortSignalEntity?> effortSignal(Ref ref) async {
+  // The signal compares the workout as it is now: editing it (from this
+  // card or elsewhere) works it out again.
+  ref.watch(trainingProfileControllerProvider.select((s) => s.profiles));
   final recent = await ref.watch(recentSessionPerformancesProvider.future);
   return ref.watch(getEffortSignalUseCaseProvider)(
       recent.performances, DateTime.now());

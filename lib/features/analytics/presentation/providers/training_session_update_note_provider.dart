@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../powersync.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import './training_session_analytics_providers.dart';
+import '../controllers/paginated_training_sessions_controller.dart';
 
 part 'training_session_update_note_provider.g.dart';
 
@@ -33,6 +34,7 @@ Future<void> updateTrainingSessionNote(
     ],
   );
 
-  // Invalidate the session cache to reload with updated note
+  // Everything that shows the note reloads
   ref.invalidate(trainingSessionByIdProvider(sessionId));
+  ref.invalidate(paginatedTrainingSessionsControllerProvider);
 }

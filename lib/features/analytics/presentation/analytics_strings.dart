@@ -102,6 +102,11 @@ abstract final class AnalyticsStrings {
   static const String sessionSummary = 'Session Summary';
 
   static String maxPullOn(String date) => 'Max Pull - $date';
+  static String unreadableSessions(int n) => n == 1
+      ? '1 session could not be read and is not shown.'
+      : '$n sessions could not be read and are not shown.';
+  static String loadMoreFailed(String error) =>
+      'More sessions could not be loaded: $error';
   static String deviceLabel(String name) => 'Device: $name';
   static String completedOn(String date) => 'Completed: $date';
   static String durationLabel(String duration) => 'Duration: $duration';
@@ -121,6 +126,9 @@ abstract final class AnalyticsStrings {
   static String setLabel(int n) => 'S$n';
   static const String leftHand = 'Left Hand';
   static const String rightHand = 'Right Hand';
+  static String targetUnavailable(String reason) => '(no target: $reason)';
+  static String expectedStrengthFailed(Object? error) =>
+      "Couldn't work out the expected strength for your grade: $error";
   static const String expectedStrengthLegend =
       'Power for your climbing grades based on your bodyweight';
   static const String noDataToAnalyze = 'No data to analyze';

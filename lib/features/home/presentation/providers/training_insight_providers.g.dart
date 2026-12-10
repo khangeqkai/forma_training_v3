@@ -109,7 +109,7 @@ final trainingLoadProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef TrainingLoadRef = AutoDisposeFutureProviderRef<TrainingLoadEntity>;
-String _$effortSignalHash() => r'0252df842dc3d3578a2bced2a575efe9e5620fbc';
+String _$effortSignalHash() => r'f95b7537e75991d98b49ce51922d2990bda0ecc3';
 
 /// The workout whose last runs felt and went the same way, if any.
 ///

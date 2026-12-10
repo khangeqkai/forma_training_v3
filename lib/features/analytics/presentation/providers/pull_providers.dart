@@ -11,9 +11,9 @@ part 'pull_providers.g.dart';
 /// Note: This provider returns base pulls without window-dependent calculations.
 /// Window-dependent metrics (sustainable force) are calculated on-demand by widgets.
 @riverpod
-Future<List<PullEntity>> detectedPulls(Ref ref, String blobHash) async {
+Future<List<PullEntity>> detectedPulls(Ref ref, String sessionId) async {
   // Get the temporal data for this session
-  final temporalData = await ref.watch(temporalDataProvider(blobHash).future);
+  final temporalData = await ref.watch(temporalDataProvider(sessionId).future);
 
   // Detect all pulls from the temporal data
   final pulls = PullDetectionService.detectPulls(temporalData);

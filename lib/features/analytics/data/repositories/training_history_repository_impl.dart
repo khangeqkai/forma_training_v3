@@ -16,6 +16,13 @@ class TrainingHistoryRepositoryImpl implements TrainingHistoryRepository {
       _localDataSource.getSessions(userId);
 
   @override
+  Future<SessionsPage> getSessionsPage(
+    String userId,
+    SessionsPageQuery query,
+  ) =>
+      _localDataSource.getSessionsPage(userId, query);
+
+  @override
   Future<BreakdownsRead> getBreakdowns(
     String userId,
     List<String> sessionIds,

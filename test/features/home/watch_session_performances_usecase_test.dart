@@ -25,6 +25,11 @@ class _Repository implements TrainingHistoryRepository {
   Future<SessionsRead> getSessions(String userId) => throw UnimplementedError();
 
   @override
+  Future<SessionsPage> getSessionsPage(
+          String userId, SessionsPageQuery query) =>
+      throw UnimplementedError();
+
+  @override
   Future<BreakdownsRead> getBreakdowns(
           String userId, List<String> sessionIds) async =>
       BreakdownsRead(

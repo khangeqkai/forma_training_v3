@@ -5,6 +5,7 @@ import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/repositories/training_profile_repository.dart';
 import '../../domain/services/training_profile_order_service.dart';
 import '../providers/training_profile_providers.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'training_profile_controller.freezed.dart';
 part 'training_profile_controller.g.dart';
@@ -26,11 +27,17 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   @override
   TrainingProfileState build() {
+    reloadAfterFirstSync(ref, () {
+      if (_loaded) loadProfiles();
+    });
     return const TrainingProfileState(isLoading: false);
   }
 
+  bool _loaded = false;
+
   /// Loads training profiles from repository
   Future<void> loadProfiles() async {
+    _loaded = true;
     state = state.copyWith(isLoading: true, error: null);
 
     try {

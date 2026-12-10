@@ -72,7 +72,7 @@ final trainingProfileRepositoryProvider =
 // ignore: unused_element
 typedef TrainingProfileRepositoryRef
     = AutoDisposeProviderRef<TrainingProfileRepository>;
-String _$trainingProfilesHash() => r'd9a2aed9fd938eadbdc9589de98a296d68d1c886';
+String _$trainingProfilesHash() => r'12b882ef9d67766bfd336d811102a78b75081e86';
 
 /// Async provider for loading training profiles
 ///

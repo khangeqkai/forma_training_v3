@@ -7,7 +7,7 @@ part of 'paginated_sessions_controller.dart';
 // **************************************************************************
 
 String _$paginatedSessionsControllerHash() =>
-    r'64eb126dbcb00904177f45789e1b43cd1fce63bc';
+    r'bc4c23696de71d1e2a36840888e9c7c41117f50d';
 
 /// See also [PaginatedSessionsController].
 @ProviderFor(PaginatedSessionsController)

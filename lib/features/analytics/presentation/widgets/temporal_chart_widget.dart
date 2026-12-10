@@ -27,8 +27,7 @@ class TemporalChartWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final blobHash = session.temporalDataBlob!.hashCode.toString();
-    final temporalDataAsync = ref.watch(temporalDataProvider(blobHash));
+    final temporalDataAsync = ref.watch(temporalDataProvider(session.id));
     final selectedInterval = ref.watch(chartTimeIntervalControllerProvider);
 
     return temporalDataAsync.when(

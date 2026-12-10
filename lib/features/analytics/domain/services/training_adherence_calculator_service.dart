@@ -1,5 +1,4 @@
 import '../entities/training_breakdown_analytics_entity.dart';
-import '../entities/training_session_analytics_entity.dart';
 
 /// Service for calculating target adherence metrics
 class TrainingAdherenceCalculatorService {
@@ -83,48 +82,6 @@ class TrainingAdherenceCalculatorService {
       case AdherenceRating.poor:
         return '❌';
     }
-  }
-
-  /// Calculate average target force from profile snapshot
-  /// Converts percentage-based targets to kg using device max pull data
-  double calculateAverageTargetForce(
-    TrainingProfileSnapshot profile, {
-    double? maxLeftKg,
-    double? maxRightKg,
-  }) {
-    final allReps = profile.sets
-        .expand((set) => set.repetitions)
-        .where((rep) => rep.type != 'rest' && rep.targetLoad != null)
-        .toList();
-
-    if (allReps.isEmpty) return 0.0;
-
-    // Convert targets to kg based on mode
-    final targetValues = allReps.map((rep) {
-      final targetLoad = rep.targetLoad!;
-
-      // If mode is percentMaxPull, convert percentage to kg
-      if (profile.targetPowerMode == 'percentMaxPull') {
-        // Determine which hand's max to use
-        final maxValue = rep.type == 'left' ? maxLeftKg : maxRightKg;
-
-        if (maxValue == null || maxValue == 0) {
-          // Fallback if no max pull data
-          return targetLoad; // Return raw value
-        }
-
-        // Convert percentage to kg: (maxValue * percentage) / 100
-        final convertedValue = (maxValue * targetLoad) / 100.0;
-        return convertedValue;
-      }
-
-      // For manual mode, targetLoad is already in kg
-      return targetLoad;
-    }).toList();
-
-    final totalTarget = targetValues.reduce((a, b) => a + b);
-    final avgTarget = totalTarget / targetValues.length;
-    return avgTarget;
   }
 
   /// Calculate average actual force from breakdowns

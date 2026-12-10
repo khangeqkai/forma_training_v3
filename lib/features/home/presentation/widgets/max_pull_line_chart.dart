@@ -53,10 +53,18 @@ class MaxPullLineChart extends StatelessWidget {
         );
   }
 
+  /// Calendar days from [from] to [to]. Counted on UTC dates built from
+  /// the local year/month/day: local times differ by 23 or 25 hours across a
+  /// daylight saving change, which `inDays` would round down a day.
+  static int _calendarDays(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
+
   @override
   Widget build(BuildContext context) {
     final startDate = chartData.startDate;
-    final daysDiff = chartData.endDate.difference(startDate).inDays + 1;
+    final daysDiff = _calendarDays(startDate, chartData.endDate) + 1;
 
     // Groups with something to draw. The tooltip and tap handler map a bar
     // back to its group with barIndex ~/ 2, so every group here adds exactly
@@ -103,7 +111,7 @@ class MaxPullLineChart extends StatelessWidget {
       final points = plotted[g];
       List<FlSpot> spots(double Function(MaxPullChartPointEntity) kg) => [
             for (final point in points)
-              FlSpot(point.date.difference(startDate).inDays.toDouble(),
+              FlSpot(_calendarDays(startDate, point.date).toDouble(),
                   _value(point, kg(point))),
           ];
       lineBarsData
@@ -158,7 +166,8 @@ class MaxPullLineChart extends StatelessWidget {
                     reservedSize: 30,
                     interval: daysDiff > 30 ? 7 : (daysDiff > 14 ? 3 : 1),
                     getTitlesWidget: (value, meta) {
-                      final date = startDate.add(Duration(days: value.toInt()));
+                      final date = DateTime(startDate.year, startDate.month,
+                          startDate.day + value.toInt());
                       final format = daysDiff > 30 ? 'MM/dd' : 'dd';
                       return Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xs),

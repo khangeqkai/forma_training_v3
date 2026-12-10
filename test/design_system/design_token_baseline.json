@@ -12,6 +12,6 @@
     "fontSize": 4
   },
   "lib/features/train/presentation/widgets/training_display_widget.dart": {
-    "fontSize": 6
+    "fontSize": 5
   }
 }

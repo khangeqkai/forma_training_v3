@@ -5,6 +5,7 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../widgets/rep_force_over_time_chart_widget.dart';
+import '../providers/session_target_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 
@@ -24,7 +25,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Get target force for this rep from session profile
-    final targetForce = _getTargetForceForRep();
+    final target = watchRepTarget(ref, session, _findRepInProfile());
+    final targetForce = target is RepTargetKg ? target.kg : null;
 
     // Calculate force stability (inverse of variance)
     final forceStability = _calculateForceStability();
@@ -67,7 +69,8 @@ class IndividualRepDetailModal extends ConsumerWidget {
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
                     // Rep Metrics Card (moved above chart)
-                    _buildRepMetricsCard(context, targetForce, forceStability),
+                    _buildRepMetricsCard(context, targetForce,
+                        _targetNote(target), forceStability),
 
                     SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
 
@@ -101,7 +104,15 @@ child: RepForceOverTimeChartWidget(
 );
   }
 
-  Widget _buildRepMetricsCard(BuildContext context, double? targetForce, double forceStability) {
+  /// Why there is no target to compare with, when it can't be worked out.
+  String? _targetNote(RepTarget target) => switch (target) {
+        RepTargetUnavailable(:final reason) =>
+          AnalyticsStrings.targetUnavailable(reason),
+        _ => null,
+      };
+
+  Widget _buildRepMetricsCard(BuildContext context, double? targetForce,
+      String? targetNote, double forceStability) {
     return _buildGlassmorphicCard(
       context,
       child: Column(
@@ -149,7 +160,7 @@ child: RepForceOverTimeChartWidget(
             context,
             'Avg Force',
             breakdown.formattedAvgForce,
-            targetForce != null ? '(target: ${targetForce.toStringAsFixed(1)}kg)' : null,
+            targetForce != null ? '(target: ${targetForce.toStringAsFixed(1)}kg)' : targetNote,
             breakdown.actualAvgForce != null &&
                 targetForce != null &&
                 breakdown.actualAvgForce! >= targetForce * 0.9,
@@ -289,29 +300,6 @@ child: child,
         return 'Right Hand';
       default:
         return 'Both Hands';
-    }
-  }
-
-  double? _getTargetForceForRep() {
-    final repSnapshot = _findRepInProfile();
-    if (repSnapshot == null) return null;
-
-    final targetLoad = repSnapshot.targetLoad;
-    if (targetLoad == null) return null;
-
-    // Convert percentage to kg if in percentMaxPull mode
-    if (session.trainingProfileSnapshot.targetPowerMode == 'percentMaxPull') {
-      final maxValue = repSnapshot.type == 'left'
-          ? session.deviceSnapshot?.maxLeftKg
-          : session.deviceSnapshot?.maxRightKg;
-
-      if (maxValue != null && maxValue > 0) {
-        return (maxValue * targetLoad) / 100.0;
-      } else {
-        return targetLoad; // Fallback if no max pull data
-      }
-    } else {
-      return targetLoad; // Manual mode - already in kg
     }
   }
 

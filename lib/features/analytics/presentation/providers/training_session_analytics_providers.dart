@@ -8,34 +8,6 @@ import '../../data/models/training_session_row_parser.dart';
 
 part 'training_session_analytics_providers.g.dart';
 
-/// Provider to fetch all training sessions for the current user
-@riverpod
-Future<List<TrainingSessionAnalyticsEntity>> trainingSessionsAnalytics(
-    Ref ref) async {
-  final user = ref.watch(currentUserProvider);
-
-  if (user == null) {
-    return [];
-  }
-
-  // Use global PowerSync database instance
-
-  final results = await db.getAll(
-    '''
-    SELECT id, user_id, training_profile_snapshot, session_rating,
-           device_snapshot, notes, climbing_metrics_snapshot, completion_map,
-           actual_duration_seconds, all_reps_completed, started_at, completed_at, created_at
-    FROM training_session
-    WHERE user_id = ?
-    ORDER BY completed_at DESC
-    LIMIT 50
-    ''',
-    [user.id],
-  );
-
-  return results.map((row) => parseTrainingSessionRow(row)).toList();
-}
-
 /// Provider to fetch a single training session by ID
 @riverpod
 Future<TrainingSessionAnalyticsEntity?> trainingSessionById(

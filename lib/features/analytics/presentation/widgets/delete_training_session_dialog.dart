@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../providers/training_session_delete_provider.dart';
-import '../providers/training_sessions_list_provider.dart';
+import '../controllers/paginated_training_sessions_controller.dart';
 import '../providers/training_session_analytics_providers.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../providers/workout_insight_providers.dart';
@@ -227,8 +227,7 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
         },
         (_) {
           // Invalidate providers to refresh the lists
-          ref.invalidate(trainingSessionsListProvider);
-          ref.invalidate(trainingSessionsAnalyticsProvider);
+          ref.invalidate(paginatedTrainingSessionsControllerProvider);
           ref.invalidate(trainingSessionByIdProvider);
           // Other sessions compare against the deleted one.
           ref.invalidate(workoutHistoryProvider);

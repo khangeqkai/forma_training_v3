@@ -6,6 +6,7 @@ import '../../data/repositories/training_profile_repository_impl.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/repositories/training_profile_repository.dart';
 import '../../domain/services/training_profile_order_service.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'training_profile_providers.g.dart';
 
@@ -35,6 +36,8 @@ TrainingProfileRepository trainingProfileRepository(Ref ref) {
 /// Async provider for loading training profiles
 @riverpod
 Future<List<TrainingProfileEntity>> trainingProfiles(Ref ref) async {
+  // Loads again once the first sync has brought the data
+  ref.watch(firstSyncProvider);
   final repository = ref.watch(trainingProfileRepositoryProvider);
   return repository.getTrainingProfiles();
 }

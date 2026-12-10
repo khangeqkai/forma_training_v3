@@ -6,49 +6,8 @@ part of 'session_rating_chart_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$supabaseClientHash() => r'834a58d6ae4b94e36f4e04a10d8a7684b929310e';
-
-/// Provides Supabase client
-///
-/// Copied from [supabaseClient].
-@ProviderFor(supabaseClient)
-final supabaseClientProvider = AutoDisposeProvider<SupabaseClient>.internal(
-  supabaseClient,
-  name: r'supabaseClientProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$supabaseClientHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef SupabaseClientRef = AutoDisposeProviderRef<SupabaseClient>;
-String _$sessionRatingChartRemoteDataSourceHash() =>
-    r'6e027b3d49a10af30ee14bfb0e3f84e2f82d2fcc';
-
-/// Provides session rating chart remote data source
-///
-/// Copied from [sessionRatingChartRemoteDataSource].
-@ProviderFor(sessionRatingChartRemoteDataSource)
-final sessionRatingChartRemoteDataSourceProvider =
-    AutoDisposeProvider<SessionRatingChartRemoteDataSource>.internal(
-  sessionRatingChartRemoteDataSource,
-  name: r'sessionRatingChartRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$sessionRatingChartRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef SessionRatingChartRemoteDataSourceRef
-    = AutoDisposeProviderRef<SessionRatingChartRemoteDataSource>;
 String _$sessionRatingChartRepositoryHash() =>
-    r'eb257be7fe30a75deeaf636a37660a90bf2ecc42';
+    r'eda06c934fe6fd4065ec26aafaad4d8d161f118c';
 
 /// Provides session rating chart repository
 ///

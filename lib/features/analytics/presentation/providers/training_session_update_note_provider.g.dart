@@ -7,7 +7,7 @@ part of 'training_session_update_note_provider.dart';
 // **************************************************************************
 
 String _$updateTrainingSessionNoteHash() =>
-    r'9a7da8ef6475503a67e5777d43bfc3c0be3daa5c';
+    r'2c7a30149c853ac18e495872feae82ab674aa62f';
 
 /// Copied from Dart SDK
 class _SystemHash {

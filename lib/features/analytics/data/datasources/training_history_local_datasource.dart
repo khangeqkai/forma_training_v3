@@ -40,6 +40,83 @@ class TrainingHistoryLocalDataSource {
     return _readSessions(rows);
   }
 
+  /// Completion time as `YYYY-MM-DD HH:MM:SS` wall-clock text, whatever
+  /// form it was stored in (any zone marker ignored, as
+  /// [StoredTime.parseWallClock] does): fixed width, so it orders and
+  /// compares as time.
+  static const _wallClockCompletedAt =
+      "substr(replace(completed_at, 'T', ' '), 1, 19)";
+
+  /// The device id from `device_snapshot` (`[id, name, size, colour]`),
+  /// stored as JSON text or as JSON text inside a JSON string. Null when
+  /// it can't be read, so such a session never matches a device filter.
+  static const _snapshotDeviceId = '''
+    CASE WHEN json_valid(device_snapshot) THEN
+      CASE json_type(device_snapshot)
+        WHEN 'array' THEN json_extract(device_snapshot, '\$[0]')
+        WHEN 'text' THEN
+          CASE WHEN json_valid(json_extract(device_snapshot, '\$'))
+            THEN json_extract(json_extract(device_snapshot, '\$'), '\$[0]')
+          END
+      END
+    END''';
+
+  /// One page of the user's sessions, newest first (ties by id, so pages
+  /// never repeat or skip one), filtered in SQL.
+  Future<SessionsPage> getSessionsPage(
+    String userId,
+    SessionsPageQuery query,
+  ) async {
+    final where = <String>['user_id = ?'];
+    final args = <Object?>[userId];
+    if (query.sessionRating case final rating?) {
+      where.add('session_rating = ?');
+      args.add(rating);
+    }
+    if (query.deviceId case final deviceId?) {
+      where.add('($_snapshotDeviceId) = ?');
+      args.add(deviceId);
+    }
+    if (query.start case final start?) {
+      where.add('$_wallClockCompletedAt >= ?');
+      args.add(_wallClockText(start));
+    }
+    if (query.endExclusive case final end?) {
+      where.add('$_wallClockCompletedAt < ?');
+      args.add(_wallClockText(end));
+    }
+    final rows = await db.getAll(
+      '''
+      SELECT $_sessionColumns FROM $trainingSessionTable
+      WHERE ${where.join(' AND ')}
+      ORDER BY $_wallClockCompletedAt DESC, id DESC
+      LIMIT ? OFFSET ?
+      ''',
+      [...args, query.limit, query.offset],
+    );
+    final sessions = <TrainingSessionAnalyticsEntity>[];
+    var unreadable = 0;
+    for (final row in rows) {
+      try {
+        sessions.add(parseTrainingSessionRow(row));
+      } on Object {
+        unreadable++;
+      }
+    }
+    return SessionsPage(
+      sessions: sessions,
+      unreadableCount: unreadable,
+      rowCount: rows.length,
+    );
+  }
+
+  static String _wallClockText(DateTime time) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${time.year.toString().padLeft(4, '0')}-${two(time.month)}-'
+        '${two(time.day)} ${two(time.hour)}:${two(time.minute)}:'
+        '${two(time.second)}';
+  }
+
   /// Every recorded rep (work and rest) of the given sessions.
   Future<BreakdownsRead> getBreakdowns(
     String userId,

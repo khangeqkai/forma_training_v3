@@ -11,6 +11,41 @@ class SessionsRead {
   final int unreadableCount;
 }
 
+/// One page of the session list: [sessions] newest first, filtered.
+class SessionsPage {
+  const SessionsPage({
+    required this.sessions,
+    required this.unreadableCount,
+    required this.rowCount,
+  });
+
+  final List<TrainingSessionAnalyticsEntity> sessions;
+  final int unreadableCount;
+
+  /// Rows the page read, readable or not: the offset of the next page.
+  final int rowCount;
+}
+
+/// Which page of the session list to read. Dates are local wall-clock
+/// times, like the stored completion times.
+class SessionsPageQuery {
+  const SessionsPageQuery({
+    required this.limit,
+    required this.offset,
+    this.sessionRating,
+    this.deviceId,
+    this.start,
+    this.endExclusive,
+  });
+
+  final int limit;
+  final int offset;
+  final String? sessionRating;
+  final String? deviceId;
+  final DateTime? start;
+  final DateTime? endExclusive;
+}
+
 /// Recorded reps read from history. Sessions with a rep that can't be read
 /// are named in [unreadableSessionIds]; their other reps are left out.
 class BreakdownsRead {

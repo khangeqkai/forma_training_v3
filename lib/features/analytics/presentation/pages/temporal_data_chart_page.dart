@@ -8,6 +8,7 @@ import '../widgets/common_ui_builders.dart';
 import '../widgets/pull_analysis_content_widget.dart';
 import '../widgets/session_export_button.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/errors/failures.dart';
 
 /// One max pull session's analytics: general statistics and, when the
 /// session recorded force samples, its chart.
@@ -79,17 +80,12 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sessionsAsync = ref.watch(maxPullSessionsProvider);
+    // Loaded by id, so a session of any age opens; reloaded after edits
+    // (such as a new note) so it shows and exports the current version.
+    final sessionAsync = ref.watch(maxPullSessionByIdProvider(sessionId));
 
-    return sessionsAsync.when(
-      data: (sessions) {
-        // Looked up on every load, so edits (such as a new note) show and
-        // export the current version of the session.
-        final session = sessions.where((s) => s.id == sessionId).firstOrNull;
-        if (session == null) {
-          return CommonUIBuilders.buildError(
-              context, AnalyticsStrings.sessionNotFound);
-        }
+    return sessionAsync.when(
+      data: (session) {
         final hasChart = session.temporalDataBlob != null;
 
         return DefaultTabController(
@@ -150,8 +146,8 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
                     StatisticsContentWidget(session: session),
                     if (hasChart)
                       PullAnalysisContentWidget(
-                        key: ValueKey(session.temporalDataBlob.hashCode.toString()),
-                        blobHash: session.temporalDataBlob.hashCode.toString(),
+                        key: ValueKey(session.id),
+                        sessionId: session.id,
                       ),
                   ],
                 ),
@@ -161,8 +157,13 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) =>
-          CommonUIBuilders.buildError(context, error.toString()),
+      error: (error, stack) => CommonUIBuilders.buildError(
+          context,
+          error is Failure && error.code == 'max_pull_session_not_found'
+              ? AnalyticsStrings.sessionNotFound
+              : error is Failure
+                  ? error.message
+                  : error.toString()),
     );
   }
 }

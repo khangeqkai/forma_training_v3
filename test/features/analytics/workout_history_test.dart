@@ -21,6 +21,11 @@ class _FakeRepository implements TrainingHistoryRepository {
   List<String>? requestedIds;
 
   @override
+  Future<SessionsPage> getSessionsPage(
+          String userId, SessionsPageQuery query) =>
+      throw UnimplementedError();
+
+  @override
   Future<SessionsRead> getSessions(String userId) async => SessionsRead(
         sessions: [...sessions]
           ..sort((a, b) => b.completedAt.compareTo(a.completedAt)),

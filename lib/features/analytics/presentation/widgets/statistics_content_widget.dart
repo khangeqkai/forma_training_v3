@@ -24,8 +24,7 @@ class StatisticsContentWidget extends ConsumerWidget {
       return _buildBasicStatistics(context, ref);
     }
 
-    final blobHash = session.temporalDataBlob!.hashCode.toString();
-    final temporalDataAsync = ref.watch(temporalDataProvider(blobHash));
+    final temporalDataAsync = ref.watch(temporalDataProvider(session.id));
 
     return temporalDataAsync.when(
       data: (data) => _buildStatisticsWithData(context, ref, data),

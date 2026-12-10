@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../domain/entities/session_filter_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
+import '../controllers/load_more_sessions.dart';
 import '../controllers/session_filter_controller.dart';
 import '../widgets/sessions_list_widget.dart';
 import '../widgets/filter_button_widget.dart';
@@ -41,7 +42,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
   void _onScroll() {
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
       // Load more when user scrolls to within 200px of the bottom
-      ref.read(paginatedSessionsControllerProvider.notifier).loadMoreSessions();
+      loadMoreSessions(ref);
     }
   }
 

@@ -1,3 +1,4 @@
+import '../analytics_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../../domain/services/temporal_data_decoder.dart';
 import '../../../../core/services/zstd_compression_service.dart';
+import '../providers/session_target_providers.dart';
 
 /// Chart showing force-over-time for a single rep
 class RepForceOverTimeChartWidget extends ConsumerStatefulWidget {
@@ -54,33 +56,8 @@ class _RepForceOverTimeChartWidgetState
 
     try {
       // temporal_blob_data is already base64-decoded in the provider
-      // It's now zstd-compressed binary data that we need to decompress
-      final zstdCompressedData = widget.breakdown.temporalBlobData!;
-
-      // Verify this is Zstd data (magic bytes 0x28B52FFD)
-      if (zstdCompressedData.length < 4 ||
-          zstdCompressedData[0] != 0x28 ||
-          zstdCompressedData[1] != 0xB5 ||
-          zstdCompressedData[2] != 0x2F ||
-          zstdCompressedData[3] != 0xFD) {
-        setState(() {
-          _error = 'Invalid temporal data format (missing Zstd header)';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      // Zstd decompress
-      final zstdDecompressed =
-          await ZstdCompressionService.decompressTemporalBlob(zstdCompressedData);
-
-      if (zstdDecompressed == null) {
-        setState(() {
-          _error = 'Failed to decompress data';
-          _isLoading = false;
-        });
-        return;
-      }
+      final zstdDecompressed = await ZstdCompressionService.decodeStoredBlob(
+          widget.breakdown.temporalBlobData!);
 
       // RLE-Delta decode
       final temporalData = await TemporalDataDecoder.decode(zstdDecompressed);
@@ -138,7 +115,8 @@ class _RepForceOverTimeChartWidgetState
 
   Widget _buildChart(BuildContext context) {
     // Get target force for this rep
-    final targetForce = _getTargetForceForRep();
+    final target = watchRepTarget(ref, widget.session, _findRepInProfile());
+    final targetForce = target is RepTargetKg ? target.kg : null;
     final lowerBound = targetForce != null ? targetForce * 0.9 : null;
     final upperBound = targetForce != null ? targetForce * 1.1 : null;
 
@@ -160,7 +138,7 @@ class _RepForceOverTimeChartWidgetState
         : maxForce;
     final yMax = (maxValue * 1.2).ceilToDouble();
 
-    return Padding(
+    final chart = Padding(
       padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       child: LineChart(
         LineChartData(
@@ -298,29 +276,20 @@ class _RepForceOverTimeChartWidgetState
         ),
       ),
     );
-  }
-
-  double? _getTargetForceForRep() {
-    final repSnapshot = _findRepInProfile();
-    if (repSnapshot == null) return null;
-
-    final targetLoad = repSnapshot.targetLoad;
-    if (targetLoad == null) return null;
-
-    // Convert percentage to kg if in percentMaxPull mode
-    if (widget.session.trainingProfileSnapshot.targetPowerMode == 'percentMaxPull') {
-      final maxValue = repSnapshot.type == 'left'
-          ? widget.session.deviceSnapshot?.maxLeftKg
-          : widget.session.deviceSnapshot?.maxRightKg;
-
-      if (maxValue != null && maxValue > 0) {
-        return (maxValue * targetLoad) / 100.0;
-      } else {
-        return targetLoad; // Fallback if no max pull data
-      }
-    } else {
-      return targetLoad; // Manual mode - already in kg
-    }
+    // No band drawn: say why rather than leave it out silently
+    if (target is! RepTargetUnavailable) return chart;
+    return Column(
+      children: [
+        Expanded(child: chart),
+        Text(
+          AnalyticsStrings.targetUnavailable(target.reason),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              ),
+        ),
+      ],
+    );
   }
 
   RepSnapshot? _findRepInProfile() {

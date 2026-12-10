@@ -11,17 +11,17 @@ import 'pulls_tab_view_widget.dart';
 /// by watching the base detected pulls provider and letting individual sections
 /// recalculate their window-dependent metrics on demand.
 class PullAnalysisContentWidget extends ConsumerWidget {
-  final String blobHash;
+  final String sessionId;
 
   const PullAnalysisContentWidget({
     super.key,
-    required this.blobHash,
+    required this.sessionId,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Watch ONLY the base detected pulls (doesn't change with analysis window)
-    final pullsAsync = ref.watch(detectedPullsProvider(blobHash));
+    final pullsAsync = ref.watch(detectedPullsProvider(sessionId));
 
     return pullsAsync.when(
       data: (pulls) {

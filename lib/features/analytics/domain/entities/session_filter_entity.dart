@@ -32,6 +32,36 @@ class SessionFilterEntity with _$SessionFilterEntity {
 
   const SessionFilterEntity._();
 
+  /// Whether a session with these values passes the rating, device and
+  /// date filters. For sessions filtered in memory (training sessions);
+  /// max pull sessions are filtered by their query.
+  bool matches({
+    required String sessionRating,
+    required String? deviceId,
+    required DateTime time,
+  }) {
+    if (this.sessionRating != null && sessionRating != this.sessionRating) {
+      return false;
+    }
+    if (this.deviceId != null && deviceId != this.deviceId) return false;
+    final start = rangeStart;
+    if (start != null && time.isBefore(start)) return false;
+    final end = rangeEndExclusive;
+    if (end != null && !time.isBefore(end)) return false;
+    return true;
+  }
+
+  /// Start of the first chosen day (local midnight).
+  DateTime? get rangeStart => startDate == null
+      ? null
+      : DateTime(startDate!.year, startDate!.month, startDate!.day);
+
+  /// Start of the day after the last chosen day: the range ends before it,
+  /// so the whole end day is included.
+  DateTime? get rangeEndExclusive => endDate == null
+      ? null
+      : DateTime(endDate!.year, endDate!.month, endDate!.day + 1);
+
   bool get hasActiveFilters =>
       startDate != null ||
       endDate != null ||

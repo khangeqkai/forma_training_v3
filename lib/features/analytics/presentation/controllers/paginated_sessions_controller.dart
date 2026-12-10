@@ -5,6 +5,7 @@ import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../train/domain/usecases/get_max_pull_sessions_usecase.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
 import 'session_filter_controller.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'paginated_sessions_controller.freezed.dart';
 part 'paginated_sessions_controller.g.dart';
@@ -26,10 +27,16 @@ class PaginatedSessionsState with _$PaginatedSessionsState {
 class PaginatedSessionsController extends _$PaginatedSessionsController {
   @override
   PaginatedSessionsState build() {
+    reloadAfterFirstSync(ref, () {
+      if (_loaded) loadInitialSessions();
+    });
     return const PaginatedSessionsState();
   }
 
+  bool _loaded = false;
+
   Future<void> loadInitialSessions() async {
+    _loaded = true;
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
@@ -45,8 +52,8 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
                 user.id,
                 limit: state.pageSize,
                 offset: 0,
-                startDate: filter.startDate,
-                endDate: filter.endDate,
+                startDate: filter.rangeStart,
+                endDate: filter.rangeEndExclusive,
                 sessionRating: filter.sessionRating,
                 deviceId: filter.deviceId,
               )
@@ -90,7 +97,9 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
     
     try {
       final nextPage = state.currentPage + 1;
-      final offset = nextPage * state.pageSize;
+      // Rows already shown, not page × size: a deleted session would
+      // otherwise shift the next page past one that was never shown.
+      final offset = state.sessions.length;
       
       final useCase = ref.read(getMaxPullSessionsUsecaseProvider);
       final filter = ref.read(sessionFilterControllerProvider);
@@ -101,8 +110,8 @@ class PaginatedSessionsController extends _$PaginatedSessionsController {
                 user.id,
                 limit: state.pageSize,
                 offset: offset,
-                startDate: filter.startDate,
-                endDate: filter.endDate,
+                startDate: filter.rangeStart,
+                endDate: filter.rangeEndExclusive,
                 sessionRating: filter.sessionRating,
                 deviceId: filter.deviceId,
               )

@@ -6,6 +6,7 @@ import '../../domain/usecases/get_user_training_devices_usecase.dart';
 import '../../data/datasources/max_pull_chart_settings_datasource.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../providers/max_pull_chart_providers.dart';
+import '../../../../core/providers/first_sync_provider.dart';
 
 part 'max_pull_chart_controller.g.dart';
 
@@ -17,6 +18,8 @@ class MaxPullChartController extends _$MaxPullChartController {
 
   @override
   MaxPullChartState build() {
+    // Built (and loaded) again once the first sync has brought the data
+    ref.watch(firstSyncProvider);
     _getChartDataUseCase = ref.watch(getMaxPullChartDataUseCaseProvider);
     _getDevicesUseCase = ref.watch(getUserTrainingDevicesUseCaseProvider);
 
@@ -27,21 +30,21 @@ class MaxPullChartController extends _$MaxPullChartController {
   }
 
   Future<void> _initialize() async {
-    // Initialize settings datasource
     try {
       _settingsDataSource =
           await ref.read(maxPullChartSettingsDataSourceProvider.future);
     } catch (e) {
-      // If settings fail to load, continue without them
+      state = state.copyWith(error: 'Chart settings could not be read: $e');
+      return;
     }
 
     await loadAvailableDevices();
     await _loadSavedSettings();
   }
 
+  /// The saved range, value mode and device. A saved device that no longer
+  /// exists is not replaced by a guess: the chart asks for one.
   Future<void> _loadSavedSettings() async {
-    if (_settingsDataSource == null) return;
-
     try {
       // Load saved date range
       final savedDateRange = _settingsDataSource!.loadDateRange();
@@ -60,28 +63,15 @@ class MaxPullChartController extends _$MaxPullChartController {
 
       if (savedDeviceId != null &&
           state.availableDevices.any((device) => device.id == savedDeviceId)) {
-        // Use saved device if it still exists
         deviceToSelect = savedDeviceId;
-      } else {
-        // Try to find "Due True Edge" as default
-        final dueDevice = state.availableDevices.firstWhere(
-          (device) =>
-              device.nickname.toLowerCase().contains('due') &&
-              device.nickname.toLowerCase().contains('true') &&
-              device.nickname.toLowerCase().contains('edge'),
-          orElse: () => state.availableDevices.isNotEmpty
-              ? state.availableDevices.first
-              : throw Exception('No devices'),
-        );
-        deviceToSelect = dueDevice.id;
       }
 
       state = state.copyWith(selectedDeviceId: deviceToSelect);
-      // Auto-load chart data
-      await loadChartData();
     } catch (e) {
-      // Silently fail if settings cannot be loaded
+      state = state.copyWith(error: 'Chart settings could not be read: $e');
+      return;
     }
+    await loadChartData();
   }
 
   Future<void> loadAvailableDevices() async {
@@ -104,13 +94,22 @@ class MaxPullChartController extends _$MaxPullChartController {
     }
   }
 
+  /// Counts loads; only the latest one may set the state (a slow answer for
+  /// the previous device or range would otherwise replace the current one).
+  int _loadToken = 0;
+
   Future<void> loadChartData() async {
+    final token = ++_loadToken;
     final currentUser = ref.read(currentUserProvider);
-    if (currentUser == null) return;
+    // Any load still running is stale now, so this one ends the loading
+    if (currentUser == null) {
+      state = state.copyWith(isLoading: false);
+      return;
+    }
 
     if (state.selectedDeviceId == null) {
       // Clear chart if no device selected
-      state = state.copyWith(chartData: null);
+      state = state.copyWith(chartData: null, isLoading: false);
       return;
     }
 
@@ -122,12 +121,14 @@ class MaxPullChartController extends _$MaxPullChartController {
         dateRange: state.selectedDateRange,
         deviceIds: [state.selectedDeviceId!], // Single device as list
       );
+      if (token != _loadToken) return;
 
       state = state.copyWith(
         chartData: chartData,
         isLoading: false,
       );
     } catch (e) {
+      if (token != _loadToken) return;
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to load chart data: $e',
@@ -146,10 +147,9 @@ class MaxPullChartController extends _$MaxPullChartController {
   Future<void> setSelectedDevice(String? deviceId) async {
     if (state.selectedDeviceId != deviceId) {
       state = state.copyWith(selectedDeviceId: deviceId);
-      // Save device selection to persistence
-      await _saveSettings();
-      // Reload chart data with new device
+      // Load first: loading clears the error, and a save error must stay
       await loadChartData();
+      await _saveSettings();
     }
   }
 
@@ -171,20 +171,20 @@ class MaxPullChartController extends _$MaxPullChartController {
       selectedDateRange: dateRange,
     );
 
-    // Save settings to local storage
-    await _saveSettings();
-
+    // Load first: loading clears the error, and a save error must stay
     await loadChartData();
+    await _saveSettings();
   }
 
+  /// A failure is shown: the choice applies now but won't be remembered.
   Future<void> _saveSettings() async {
-    if (_settingsDataSource == null) return;
-
+    final settings = _settingsDataSource;
+    if (settings == null) return; // could not be read; already reported
     try {
-      await _settingsDataSource!.saveDateRange(state.selectedDateRange);
-      await _settingsDataSource!.saveSelectedDevice(state.selectedDeviceId);
+      await settings.saveDateRange(state.selectedDateRange);
+      await settings.saveSelectedDevice(state.selectedDeviceId);
     } catch (e) {
-      // Silently fail if settings cannot be saved
+      state = state.copyWith(error: 'Your chart settings could not be saved: $e');
     }
   }
 }

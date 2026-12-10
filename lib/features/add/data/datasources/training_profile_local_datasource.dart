@@ -19,13 +19,8 @@ class TrainingProfileLocalDataSource {
   static Future<List<String>?> getTrainingProfileOrder() async {
     await _ensureInitialized();
     
-    try {
-      final orderStrings = _prefs!.getStringList(_trainingProfileOrderKey);
-      return orderStrings;
-    } catch (e) {
-      // Return null if there's an error reading from SharedPreferences
-      return null;
-    }
+    // Null only when no order was saved; a read error is thrown
+    return _prefs!.getStringList(_trainingProfileOrderKey);
   }
 
   /// Saves the training profile order

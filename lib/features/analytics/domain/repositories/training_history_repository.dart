@@ -9,6 +9,9 @@ abstract class TrainingHistoryRepository {
   /// All sessions, newest first.
   Future<SessionsRead> getSessions(String userId);
 
+  /// One page of the user's sessions, newest first, filtered in the query.
+  Future<SessionsPage> getSessionsPage(String userId, SessionsPageQuery query);
+
   /// Recorded reps of the given sessions, without force samples.
   Future<BreakdownsRead> getBreakdowns(
     String userId,

@@ -6,7 +6,7 @@ part of 'temporal_data_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$temporalDataHash() => r'48863552506917f5580fd3575e13f338a546b0ee';
+String _$temporalDataHash() => r'8a25d16e3d1be85b08cfe5db159706a63fbe7902';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -40,10 +40,10 @@ class TemporalDataFamily extends Family<AsyncValue<List<TemporalForceData>>> {
 
   /// See also [temporalData].
   TemporalDataProvider call(
-    String blobHash,
+    String sessionId,
   ) {
     return TemporalDataProvider(
-      blobHash,
+      sessionId,
     );
   }
 
@@ -52,7 +52,7 @@ class TemporalDataFamily extends Family<AsyncValue<List<TemporalForceData>>> {
     covariant TemporalDataProvider provider,
   ) {
     return call(
-      provider.blobHash,
+      provider.sessionId,
     );
   }
 
@@ -76,11 +76,11 @@ class TemporalDataProvider
     extends AutoDisposeFutureProvider<List<TemporalForceData>> {
   /// See also [temporalData].
   TemporalDataProvider(
-    String blobHash,
+    String sessionId,
   ) : this._internal(
           (ref) => temporalData(
             ref as TemporalDataRef,
-            blobHash,
+            sessionId,
           ),
           from: temporalDataProvider,
           name: r'temporalDataProvider',
@@ -91,7 +91,7 @@ class TemporalDataProvider
           dependencies: TemporalDataFamily._dependencies,
           allTransitiveDependencies:
               TemporalDataFamily._allTransitiveDependencies,
-          blobHash: blobHash,
+          sessionId: sessionId,
         );
 
   TemporalDataProvider._internal(
@@ -101,10 +101,10 @@ class TemporalDataProvider
     required super.allTransitiveDependencies,
     required super.debugGetCreateSourceHash,
     required super.from,
-    required this.blobHash,
+    required this.sessionId,
   }) : super.internal();
 
-  final String blobHash;
+  final String sessionId;
 
   @override
   Override overrideWith(
@@ -119,7 +119,7 @@ class TemporalDataProvider
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
-        blobHash: blobHash,
+        sessionId: sessionId,
       ),
     );
   }
@@ -131,13 +131,13 @@ class TemporalDataProvider
 
   @override
   bool operator ==(Object other) {
-    return other is TemporalDataProvider && other.blobHash == blobHash;
+    return other is TemporalDataProvider && other.sessionId == sessionId;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, blobHash.hashCode);
+    hash = _SystemHash.combine(hash, sessionId.hashCode);
 
     return _SystemHash.finish(hash);
   }
@@ -146,8 +146,8 @@ class TemporalDataProvider
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 mixin TemporalDataRef on AutoDisposeFutureProviderRef<List<TemporalForceData>> {
-  /// The parameter `blobHash` of this provider.
-  String get blobHash;
+  /// The parameter `sessionId` of this provider.
+  String get sessionId;
 }
 
 class _TemporalDataProviderElement
@@ -156,7 +156,7 @@ class _TemporalDataProviderElement
   _TemporalDataProviderElement(super.provider);
 
   @override
-  String get blobHash => (origin as TemporalDataProvider).blobHash;
+  String get sessionId => (origin as TemporalDataProvider).sessionId;
 }
 
 String _$climbingGradeStrengthCalculatorServiceHash() =>
@@ -179,25 +179,5 @@ final climbingGradeStrengthCalculatorServiceProvider =
 // ignore: unused_element
 typedef ClimbingGradeStrengthCalculatorServiceRef
     = AutoDisposeProviderRef<ClimbingGradeStrengthCalculatorService>;
-String _$currentUserClimbingMetricsHash() =>
-    r'5eb2959042662b66f1a5eaff866c110a8cc2b249';
-
-/// See also [currentUserClimbingMetrics].
-@ProviderFor(currentUserClimbingMetrics)
-final currentUserClimbingMetricsProvider =
-    AutoDisposeFutureProvider<ClimbingMetricsEntity?>.internal(
-  currentUserClimbingMetrics,
-  name: r'currentUserClimbingMetricsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$currentUserClimbingMetricsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CurrentUserClimbingMetricsRef
-    = AutoDisposeFutureProviderRef<ClimbingMetricsEntity?>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

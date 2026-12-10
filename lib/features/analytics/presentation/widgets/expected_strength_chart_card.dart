@@ -4,12 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
-import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
-import '../../../profile/domain/entities/user_profile_entity.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/expected_strength_result_entity.dart';
 import '../providers/temporal_data_providers.dart';
 import '../analytics_strings.dart';
+import '../../domain/entities/climbing_grades.dart';
 
 /// Frosted card with the left/right max pull bars and, when the session has
 /// a grade snapshot, the expected strength reference lines.
@@ -34,21 +33,10 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final climbingMetricsAsync = ref.watch(currentUserClimbingMetricsProvider);
-
-    return climbingMetricsAsync.when(
-      data: (climbingMetrics) =>
-          _buildBarChartWithData(context, ref, climbingMetrics),
-      loading: () => _buildBarChartWithData(context, ref, null),
-      error: (error, stack) => _buildBarChartWithData(context, ref, null),
-    );
+    return _buildBarChartWithData(context, ref);
   }
 
-  Widget _buildBarChartWithData(
-    BuildContext context,
-    WidgetRef ref,
-    ClimbingMetricsEntity? climbingMetrics,
-  ) {
+  Widget _buildBarChartWithData(BuildContext context, WidgetRef ref) {
     return SizedBox(
       height: _chartHeight,
       child: GlassCard(
@@ -56,7 +44,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
         padding: EdgeInsets.all(
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
         child: FutureBuilder<ExpectedStrengthResultEntity?>(
-          future: _calculateExpectedStrength(ref, climbingMetrics),
+          future: _calculateExpectedStrength(ref),
           builder: (context, expectedStrengthSnapshot) {
             final expectedStrengthResult = expectedStrengthSnapshot.data;
             final maxY = _calculateMaxYWithDualGrades(
@@ -144,6 +132,21 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                   ),
                 ),
 
+                if (expectedStrengthSnapshot.hasError)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.sm),
+                    ),
+                    child: Text(
+                      AnalyticsStrings.expectedStrengthFailed(
+                          expectedStrengthSnapshot.error),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                    ),
+                  ),
+
                 // Legend at bottom of container
                 if (expectedStrengthResult != null)
                   Padding(
@@ -194,50 +197,25 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     );
   }
 
+  /// From the grades and body weight recorded with the session.
   Future<ExpectedStrengthResultEntity?> _calculateExpectedStrength(
-    WidgetRef ref,
-    ClimbingMetricsEntity? climbingMetrics,
-  ) async {
-    // Use session's grade snapshot instead of live climbing metrics
-    if (!session.hasClimbingGradeData) {
-      return null;
-    }
-
-    // Use session's recorded body weight if available, otherwise null
+      WidgetRef ref) async {
+    if (!session.hasClimbingGradeData) return null;
     final bodyWeightKg = session.currentWeight;
-    if (bodyWeightKg == null) {
-      return null;
-    }
+    if (bodyWeightKg == null) return null;
 
-    // Create a temporary climbing metrics entity from session snapshot
-    final sessionGradeSnapshot = ClimbingMetricsEntity(
-      id: 'session_snapshot', // temporary ID
-      userId: session.userId,
-      gender: climbingMetrics?.gender ??
-          const Gender.other(), // fallback to current user's gender
-      weightKg: bodyWeightKg,
-      heightCm: climbingMetrics?.heightCm ??
-          170.0, // fallback height (not used in strength calc)
-      boulderingScale: session.boulderingScale,
-      boulderingGrade: session.boulderingGrade,
-      sportClimbingScale: session.sportClimbingScale,
-      sportClimbingGrade: session.sportClimbingGrade,
-      createdAt: session.createdAt,
-      updatedAt: session.updatedAt,
-    );
-
-    try {
-      final calculatorService =
-          ref.read(climbingGradeStrengthCalculatorServiceProvider);
-      final result = await calculatorService.calculateExpectedStrengthWithGrade(
-        climbingMetrics: sessionGradeSnapshot,
-        bodyWeightKg: bodyWeightKg,
-      );
-
-      return result; // Service now returns ExpectedStrengthResultEntity? directly
-    } catch (e) {
-      return null; // Return null if any error occurs
-    }
+    // A failure reaches the FutureBuilder, which says so under the chart
+    return ref
+        .read(climbingGradeStrengthCalculatorServiceProvider)
+        .calculateExpectedStrengthWithGrade(
+          grades: ClimbingGrades(
+            boulderingScale: session.boulderingScale,
+            boulderingGrade: session.boulderingGrade,
+            sportScale: session.sportClimbingScale,
+            sportGrade: session.sportClimbingGrade,
+          ),
+          bodyWeightKg: bodyWeightKg,
+        );
   }
 
   List<BarChartGroupData> _createBarGroups(double maxLeft, double maxRight) {

@@ -45,10 +45,6 @@ class TemporalDataController extends _$TemporalDataController {
       
       // Step 2: Zstd decompress
       final zstdDecompressed = await ZstdCompressionService.decompressTemporalBlob(binaryData);
-      if (zstdDecompressed == null) {
-        state = const AsyncValue.data([]);
-        return;
-      }
       
       // Step 3: RLE-Delta decode
       final decodedData = await TemporalDataDecoder.decode(zstdDecompressed);

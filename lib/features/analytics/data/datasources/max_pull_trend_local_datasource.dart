@@ -20,10 +20,10 @@ class MaxPullTrendLocalDataSource {
       WHERE user_id = ? AND device_id = COALESCE(?, (
         SELECT device_id FROM $maxPullSessionsTable
         WHERE user_id = ? AND device_id IS NOT NULL
-        ORDER BY datetime(created_at) DESC
+        ORDER BY datetime(created_at) DESC, id DESC
         LIMIT 1
       ))
-      ORDER BY datetime(created_at) DESC
+      ORDER BY datetime(created_at) DESC, id DESC
       LIMIT ?
       ''',
       parameters: [userId, deviceId, userId, limit],
