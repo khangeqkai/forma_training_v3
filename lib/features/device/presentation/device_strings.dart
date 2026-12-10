@@ -123,6 +123,15 @@ abstract final class DeviceStrings {
       'Connect to a Forma device in the Production tab to test training mode.';
   static const String sleepTimeout = 'Sleep Timeout';
   static const String firmwareVersion = 'Firmware Version';
+  static const String readingValue = 'Loading...';
+  static const String unableToRead = 'Unable to read';
+  static const String retryRead = 'Retry';
+  static const String sleepTimeoutUnreadable =
+      'Can\'t read the sleep timeout from the device.';
+  static const String readingFirmwareVersion =
+      'Reading the firmware version of your device...';
+  static const String firmwareVersionUnreadable =
+      'Can\'t read the current firmware version, so updates can\'t be offered. Reconnect the device and try again.';
   static String enterDeviceName(Object? requiredPrefix) =>
       'Enter device name (must start with $requiredPrefix)';
   static const String editName = 'Edit name';

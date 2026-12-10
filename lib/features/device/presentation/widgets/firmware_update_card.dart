@@ -14,12 +14,17 @@ import '../../../../core/services/snackbar_service.dart';
 class FirmwareUpdateCard extends ConsumerStatefulWidget {
   final BluetoothDevice? connectedDevice;
   final String? currentFirmwareVersion;
+
+  /// The device's firmware version was read and could not be obtained. With
+  /// no version the card lists no update: it can't tell which are newer.
+  final bool currentVersionUnreadable;
   final String? hardwareVersion;
 
   const FirmwareUpdateCard({
     super.key,
     this.connectedDevice,
     this.currentFirmwareVersion,
+    this.currentVersionUnreadable = false,
     this.hardwareVersion,
   });
 
@@ -31,14 +36,32 @@ class _FirmwareUpdateCardState extends ConsumerState<FirmwareUpdateCard> {
   @override
   void initState() {
     super.initState();
-    // Load available firmware after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(otaControllerProvider.notifier).loadAvailableFirmware(
-        currentVersion: widget.currentFirmwareVersion,
-        hardwareVersion: widget.hardwareVersion,
-        stableOnly: true,
-      );
+      if (mounted) _loadFirmware();
     });
+  }
+
+  @override
+  void didUpdateWidget(FirmwareUpdateCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The list depends on the version on the device: load it when the version
+    // becomes known or changes.
+    if (oldWidget.currentFirmwareVersion != widget.currentFirmwareVersion) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadFirmware();
+      });
+    }
+  }
+
+  /// Loads the updates newer than the device's version; waits for the version.
+  void _loadFirmware() {
+    final version = widget.currentFirmwareVersion;
+    if (version == null) return;
+    ref.read(otaControllerProvider.notifier).loadAvailableFirmware(
+          currentVersion: version,
+          hardwareVersion: widget.hardwareVersion,
+          stableOnly: true,
+        );
   }
 
   @override
@@ -58,8 +81,14 @@ child: Column(
                 AppSizedBox.heightMd,
                 
                 // Content based on state
-                if (otaState.isLoadingFirmware)
-                  _buildLoadingState(theme)
+                if (widget.currentFirmwareVersion == null)
+                  widget.currentVersionUnreadable
+                      ? _buildErrorState(
+                          theme, DeviceStrings.firmwareVersionUnreadable)
+                      : _buildLoadingState(
+                          theme, DeviceStrings.readingFirmwareVersion)
+                else if (otaState.isLoadingFirmware)
+                  _buildLoadingState(theme, DeviceStrings.loadingFirmwareUpdates)
                 else if (otaState.hasError)
                   _buildErrorState(theme, otaState.error!)
                 else if (otaState.availableFirmware.isEmpty)
@@ -106,13 +135,15 @@ child: Column(
             Icons.refresh,
             size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
           ),
-          onPressed: () => _refreshFirmware(),
+          onPressed: widget.currentFirmwareVersion == null
+              ? null
+              : _loadFirmware,
         ),
       ],
     );
   }
 
-  Widget _buildLoadingState(ThemeData theme) {
+  Widget _buildLoadingState(ThemeData theme, String message) {
     return Center(
       child: Column(
         children: [
@@ -121,7 +152,7 @@ child: Column(
           ),
           AppSizedBox.heightMd,
           Text(
-            DeviceStrings.loadingFirmwareUpdates,
+            message,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
             ),
@@ -382,14 +413,6 @@ child: Column(
             ),
           ),
       ],
-    );
-  }
-
-  void _refreshFirmware() {
-    ref.read(otaControllerProvider.notifier).loadAvailableFirmware(
-      currentVersion: widget.currentFirmwareVersion,
-      hardwareVersion: widget.hardwareVersion,
-      stableOnly: true,
     );
   }
 

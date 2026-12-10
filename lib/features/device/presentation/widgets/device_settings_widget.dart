@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/gesture_profiles.dart';
 import '../../core/ble_constants.dart';
+import '../../domain/entities/ble_testing_state.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
 import '../controllers/ota_controller.dart';
@@ -124,7 +125,9 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
             if (hasConnectedDevice)
               FirmwareUpdateCard(
                 connectedDevice: null, // Let FirmwareUpdateCard handle device retrieval internally
-                currentFirmwareVersion: _getCurrentFirmwareVersion(),
+                currentFirmwareVersion: _getCurrentFirmwareVersion(testingState),
+                currentVersionUnreadable:
+                    _isFirmwareVersionUnreadable(testingState),
                 hardwareVersion: 'FormaDueV3',
               ),
             
@@ -225,17 +228,30 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
   // Helper method removed - device retrieval handled by FirmwareUpdateCard internally
 
   /// Get current firmware version from connected device
-  String? _getCurrentFirmwareVersion() {
-    final testingState = ref.read(bleTestingControllerProvider);
-    final firmwareValue = testingState.characteristicValues[BleConstants.firmwareRevisionUuid];
-    
+  String? _getCurrentFirmwareVersion(BleTestingState testingState) {
+    final firmwareValue =
+        testingState.characteristicValues[BleConstants.firmwareRevisionUuid];
+
     if (firmwareValue != null && firmwareValue.isNotEmpty && firmwareValue != 'Empty') {
       // Extract just the version string from the formatted value (remove hex part)
       final parts = firmwareValue.split(' (hex:');
       return parts.isNotEmpty ? parts[0] : firmwareValue;
     }
-    
-    return null; // Return null if not available, let FirmwareUpdateCard handle display
+
+    return null;
+  }
+
+  /// The version read finished without a version: it failed or came back empty.
+  bool _isFirmwareVersionUnreadable(BleTestingState testingState) {
+    if (_getCurrentFirmwareVersion(testingState) != null) return false;
+    if (testingState.connectionError != null) return true;
+    if (testingState.readingStates[BleConstants.firmwareRevisionUuid] == true) {
+      return false;
+    }
+    return testingState.operationErrors[BleConstants.firmwareRevisionUuid] !=
+            null ||
+        testingState.characteristicValues[BleConstants.firmwareRevisionUuid] ==
+            'Empty';
   }
 
   /// Show OTA progress dialog

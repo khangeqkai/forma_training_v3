@@ -81,20 +81,9 @@ AbortOtaUpdateUseCase abortOtaUpdateUseCase(Ref ref) {
 // Derived providers for specific functionality
 
 @riverpod
-Future<List<FirmwareEntity>> availableFirmware(Ref ref) async {
-  final useCase = ref.read(checkFirmwareUpdatesUseCaseProvider);
-  final result = await useCase();
-  
-  return result.fold(
-    (failure) => throw Exception(failure.message),
-    (firmware) => firmware,
-  );
-}
-
-@riverpod
 Future<List<FirmwareEntity>> firmwareUpdatesForDevice(
   Ref ref, {
-  String? currentVersion,
+  required String currentVersion,
   String? hardwareVersion,
   bool stableOnly = true,
 }) async {

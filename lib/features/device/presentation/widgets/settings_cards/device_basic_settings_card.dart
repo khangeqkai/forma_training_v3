@@ -35,20 +35,24 @@ class DeviceBasicSettingsCard extends ConsumerStatefulWidget {
 }
 
 class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCard> {
-  int _selectedSleepTimeout = SleepTimeouts.defaultTimeout;
-
   /// The sleep timeout the device reported, shown even when it is not one of
-  /// [SleepTimeouts.options] (a device may hold 1 or 2 minutes).
+  /// [SleepTimeouts.options] (a device may hold 1 or 2 minutes). Null until
+  /// the device has answered: nothing is shown as the device's value before.
   int? _deviceSleepTimeout;
-  
+
+  /// The device whose settings were already requested. The reads start once
+  /// the testing controller is ready for that device, and again for a new
+  /// device or after the device was gone.
+  String? _readRequestedFor;
 
   @override
   void initState() {
     super.initState();
     
-    // Schedule device config reading after widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _readDeviceConfiguration();
+      if (!mounted) return;
+      _updateValuesFromDevice(ref.read(bleTestingControllerProvider));
+      _readWhenReady();
     });
   }
 
@@ -62,13 +66,17 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
     final oldId = oldWidget.connectedDevices.isEmpty
         ? null
         : oldWidget.connectedDevices.first.id;
-    if (oldId != _targetDeviceId) {
-      // Another device is shown: its values replace the old ones
+    if (oldId != _targetDeviceId || !widget.hasConnectedDevice) {
+      // Another device (or none) is shown: its values replace the old ones
       _deviceSleepTimeout = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _readDeviceConfiguration();
-      });
+      _readRequestedFor = null;
     }
+    // The page may become ready on this very update
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _updateValuesFromDevice(ref.read(bleTestingControllerProvider));
+      _readWhenReady();
+    });
   }
 
   @override
@@ -76,6 +84,8 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
     // Listen for BLE testing state changes to update UI with device values
     ref.listen(bleTestingControllerProvider, (previous, next) {
       _updateValuesFromDevice(next);
+      // The testing controller may just have become ready for this device
+      _readWhenReady();
     });
 
     return GlassCard(
@@ -200,43 +210,74 @@ child: Column(
 
 
   Widget _buildSleepTimeoutSection(BuildContext context) {
+    final testingState = ref.watch(bleTestingControllerProvider);
+    final theme = Theme.of(context);
+    final current = _deviceSleepTimeout;
+    final unreadable = current == null &&
+        (testingState.connectionError != null ||
+            testingState.operationErrors[BleConstants.sleepTimeUuid] != null ||
+            (testingState.characteristicValues[BleConstants.sleepTimeUuid] !=
+                    null &&
+                testingState.readingStates[BleConstants.sleepTimeUuid] != true));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           DeviceStrings.sleepTimeout,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          style: theme.textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: theme.colorScheme.onSurface,
           ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-        DropdownButtonFormField<int>(
-          key: ValueKey(_selectedSleepTimeout),
-          initialValue: _selectedSleepTimeout,
-          onChanged: widget.hasConnectedDevice && !widget.isOperating 
-              ? (value) {
-                  setState(() => _selectedSleepTimeout = value!);
-                  _saveSleepTimeout();
-                }
-              : null,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            contentPadding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            ),
-          ),
-          items: SleepTimeouts.itemsWith(_deviceSleepTimeout).map((option) {
-            return DropdownMenuItem<int>(
-              value: option.value,
-              child: Text(
-                option.key,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        if (current == null)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  unreadable
+                      ? DeviceStrings.sleepTimeoutUnreadable
+                      : DeviceStrings.readingValue,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: unreadable
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            );
-          }).toList(),
-        ),
+              if (unreadable)
+                TextButton(
+                  onPressed: _retryRead,
+                  child: const Text(DeviceStrings.retryRead),
+                ),
+            ],
+          )
+        else
+          DropdownButtonFormField<int>(
+            key: ValueKey(current),
+            initialValue: current,
+            onChanged: widget.hasConnectedDevice && !widget.isOperating
+                ? (value) {
+                    if (value != null) _saveSleepTimeout(value);
+                  }
+                : null,
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              contentPadding: EdgeInsets.all(
+                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              ),
+            ),
+            items: SleepTimeouts.itemsWith(current).map((option) {
+              return DropdownMenuItem<int>(
+                value: option.value,
+                child: Text(
+                  option.key,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              );
+            }).toList(),
+          ),
       ],
     );
   }
@@ -245,15 +286,18 @@ child: Column(
     final testingState = ref.watch(bleTestingControllerProvider);
     final firmwareValue = testingState.characteristicValues[BleConstants.firmwareRevisionUuid];
     
-    String displayVersion = 'Loading...';
+    String displayVersion = DeviceStrings.readingValue;
     if (!widget.hasConnectedDevice) {
       displayVersion = 'No device connected';
     } else if (firmwareValue != null && firmwareValue.isNotEmpty && firmwareValue != 'Empty') {
       // Extract just the version string from the formatted value
       final parts = firmwareValue.split(' (hex:');
       displayVersion = parts.isNotEmpty ? parts[0] : firmwareValue;
-    } else if (testingState.connectedDeviceId != null && !testingState.isLoading) {
-      displayVersion = 'Unable to read';
+    } else if (testingState.connectionError != null ||
+        testingState.operationErrors[BleConstants.firmwareRevisionUuid] !=
+            null ||
+        firmwareValue == 'Empty') {
+      displayVersion = DeviceStrings.unableToRead;
     }
     
     return Column(
@@ -284,7 +328,7 @@ child: Column(
           child: Text(
             displayVersion,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: widget.hasConnectedDevice && displayVersion != 'Loading...' && displayVersion != 'Unable to read'
+              color: widget.hasConnectedDevice && displayVersion != DeviceStrings.readingValue && displayVersion != DeviceStrings.unableToRead
                   ? Theme.of(context).colorScheme.onSurface
                   : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -305,13 +349,13 @@ child: Column(
     }
   }
 
-  void _saveSleepTimeout() async {
+  void _saveSleepTimeout(int minutes) async {
     final controller = ref.read(bleTestingControllerProvider.notifier);
     
     try {
       // Convert timeout value to single byte (device expects minutes as 1-30)
       final sleepTimeBytes = Uint8List(1);
-      sleepTimeBytes[0] = _selectedSleepTimeout;
+      sleepTimeBytes[0] = minutes;
       
       // Write sleep timeout to BLE characteristic
       await controller.writeCharacteristicBytes(
@@ -320,31 +364,37 @@ child: Column(
         sleepTimeBytes,
         deviceId: _targetDeviceId,
       );
-      
-      _showSuccessMessage('Sleep timeout updated to $_selectedSleepTimeout minutes');
+
+      if (mounted) setState(() => _deviceSleepTimeout = minutes);
+      _showSuccessMessage('Sleep timeout updated to $minutes minutes');
     } catch (e) {
       _showErrorMessage('Failed to update sleep timeout: $e');
     }
   }
 
-  /// Read device configuration from BLE characteristics
-  void _readDeviceConfiguration() {
-    if (!widget.hasConnectedDevice) {
+  void _retryRead() {
+    _readRequestedFor = null;
+    _readWhenReady();
+  }
+
+  /// Reads this card's characteristics once the testing controller is ready
+  /// for the shown device. Called whenever one of the conditions may have
+  /// changed (device list, testing state), so it never depends on which event
+  /// came first. Reads once per device until the device is gone or retried.
+  void _readWhenReady() {
+    final deviceId = _targetDeviceId;
+    if (!widget.hasConnectedDevice || deviceId == null) {
+      _readRequestedFor = null;
       return;
     }
+    if (_readRequestedFor == deviceId) return;
 
     final testingState = ref.read(bleTestingControllerProvider);
-    final deviceId = _targetDeviceId;
-
-    if (deviceId == null) return;
     if (testingState.connectedDeviceId != deviceId || testingState.isLoading) {
-      // Retry after a delay if not ready
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) _readDeviceConfiguration();
-      });
       return;
     }
-    
+    _readRequestedFor = deviceId;
+
     final controller = ref.read(bleTestingControllerProvider.notifier);
     
     // Read all configuration characteristics relevant to this card
@@ -367,7 +417,6 @@ child: Column(
       if (minutes != null && minutes.round() != _deviceSleepTimeout) {
         setState(() {
           _deviceSleepTimeout = minutes.round();
-          _selectedSleepTimeout = minutes.round();
         });
       }
     }

@@ -18,7 +18,7 @@ abstract class FirmwareRepository {
   
   /// Check for firmware updates for a specific device
   Future<Either<Failure, List<FirmwareEntity>>> checkFirmwareUpdates({
-    String? currentVersion,
+    required String currentVersion,
     String? hardwareVersion,
     bool stableOnly = true,
   });

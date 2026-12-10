@@ -9,7 +9,7 @@ class CheckFirmwareUpdatesUseCase {
   CheckFirmwareUpdatesUseCase(this.repository);
 
   Future<Either<Failure, List<FirmwareEntity>>> call({
-    String? currentVersion,
+    required String currentVersion,
     String? hardwareVersion,
     bool stableOnly = true,
   }) async {

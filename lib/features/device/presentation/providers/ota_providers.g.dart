@@ -160,27 +160,8 @@ final abortOtaUpdateUseCaseProvider =
 // ignore: unused_element
 typedef AbortOtaUpdateUseCaseRef
     = AutoDisposeProviderRef<AbortOtaUpdateUseCase>;
-String _$availableFirmwareHash() => r'de5d021d2751356e7d54d9df8fc8695c44abf60e';
-
-/// See also [availableFirmware].
-@ProviderFor(availableFirmware)
-final availableFirmwareProvider =
-    AutoDisposeFutureProvider<List<FirmwareEntity>>.internal(
-  availableFirmware,
-  name: r'availableFirmwareProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$availableFirmwareHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AvailableFirmwareRef
-    = AutoDisposeFutureProviderRef<List<FirmwareEntity>>;
 String _$firmwareUpdatesForDeviceHash() =>
-    r'8de96b2fbfc1db81106bf85f43a6a41b9ab56769';
+    r'e01a44df8753ec1a20fccb1a4494d16555af945e';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -215,7 +196,7 @@ class FirmwareUpdatesForDeviceFamily
 
   /// See also [firmwareUpdatesForDevice].
   FirmwareUpdatesForDeviceProvider call({
-    String? currentVersion,
+    required String currentVersion,
     String? hardwareVersion,
     bool stableOnly = true,
   }) {
@@ -257,7 +238,7 @@ class FirmwareUpdatesForDeviceProvider
     extends AutoDisposeFutureProvider<List<FirmwareEntity>> {
   /// See also [firmwareUpdatesForDevice].
   FirmwareUpdatesForDeviceProvider({
-    String? currentVersion,
+    required String currentVersion,
     String? hardwareVersion,
     bool stableOnly = true,
   }) : this._internal(
@@ -293,7 +274,7 @@ class FirmwareUpdatesForDeviceProvider
     required this.stableOnly,
   }) : super.internal();
 
-  final String? currentVersion;
+  final String currentVersion;
   final String? hardwareVersion;
   final bool stableOnly;
 
@@ -348,7 +329,7 @@ class FirmwareUpdatesForDeviceProvider
 mixin FirmwareUpdatesForDeviceRef
     on AutoDisposeFutureProviderRef<List<FirmwareEntity>> {
   /// The parameter `currentVersion` of this provider.
-  String? get currentVersion;
+  String get currentVersion;
 
   /// The parameter `hardwareVersion` of this provider.
   String? get hardwareVersion;
@@ -363,7 +344,7 @@ class _FirmwareUpdatesForDeviceProviderElement
   _FirmwareUpdatesForDeviceProviderElement(super.provider);
 
   @override
-  String? get currentVersion =>
+  String get currentVersion =>
       (origin as FirmwareUpdatesForDeviceProvider).currentVersion;
   @override
   String? get hardwareVersion =>

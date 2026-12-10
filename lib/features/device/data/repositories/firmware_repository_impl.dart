@@ -80,7 +80,7 @@ class FirmwareRepositoryImpl implements FirmwareRepository {
 
   @override
   Future<Either<Failure, List<FirmwareEntity>>> checkFirmwareUpdates({
-    String? currentVersion,
+    required String currentVersion,
     String? hardwareVersion,
     bool stableOnly = true,
   }) async {
@@ -103,13 +103,9 @@ class FirmwareRepositoryImpl implements FirmwareRepository {
               return false;
             }
             
-            // Filter by version (only show newer versions if current version provided)
-            if (currentVersion != null) {
-              // Simple version comparison - in production, use proper semantic versioning
-              return _isNewerVersion(firmware.version, currentVersion);
-            }
-            
-            return true;
+            // Only versions newer than the one on the device are updates; the
+            // current version is required, so no build is offered blindly.
+            return _isNewerVersion(firmware.version, currentVersion);
           }).toList();
           
           // Sort by release date (newest first)

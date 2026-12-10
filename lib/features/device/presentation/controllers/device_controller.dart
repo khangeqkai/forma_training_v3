@@ -86,11 +86,10 @@ class DeviceController extends _$DeviceController {
     );
 
     try {
-      await _operationExecutor.executeWithTimeout(
-        () => _performScan(timeout),
-        timeout ?? BleConstants.scanTimeout,
-        'Scan operation timed out',
-      );
+      // No timeout around this call: it awaits permission prompts and the
+      // Bluetooth turn-on, which take as long as the user takes. The scan
+      // itself is timed (and stopped) by the scan manager once it starts.
+      await _performScan(timeout);
     } catch (error) {
       state = state.copyWith(
         isLoading: false,

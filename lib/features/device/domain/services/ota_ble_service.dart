@@ -182,7 +182,8 @@ class OtaBleService {
     // Give device time to process BEGIN command
     await Future.delayed(const Duration(milliseconds: 500));
     
-    // Wait for device acknowledgment
+    // Wait for device acknowledgment. BEGIN has been sent, so the device may
+    // already be in an update session: a failure here must close it.
     try {
       await _waitForStatus(const OtaStatusCode.active(), timeout: beginTimeout);
     } catch (e) {
@@ -192,6 +193,7 @@ class OtaBleService {
           throw const OtaBleException('Device not in ACTIVE state after BEGIN command');
         }
       } catch (statusError) {
+        await _abortAfterHostFailure();
         throw const OtaBleException('Failed to confirm device ACTIVE state after BEGIN command');
       }
     }
@@ -225,11 +227,27 @@ class OtaBleService {
         }
       });
     } catch (e) {
+      // Every host-side failure ends the device's session too; the error
+      // reported stays the original one.
+      await _abortAfterHostFailure();
       if (!_statusController.isClosed) {
         _statusController.addError(
           e is OtaBleException ? e : OtaBleException('OTA transfer failed: $e'),
         );
       }
+    }
+  }
+
+  /// Tells the device to drop the update session after a failure on this
+  /// side, so a retry can't meet a leftover ACTIVE session. Best effort: the
+  /// link may be what failed, and the failure being reported is the original.
+  /// Does nothing when an abort has already been sent.
+  Future<void> _abortAfterHostFailure() async {
+    if (_isAborted) return;
+    try {
+      await abortOtaUpdate();
+    } catch (_) {
+      // The original failure is the one reported
     }
   }
 

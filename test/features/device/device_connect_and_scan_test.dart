@@ -71,10 +71,30 @@ class _FakeStatus implements GetConnectionStatusUsecase {
 class _FakeScan implements ScanForDevicesUsecase {
   final controller = StreamController<List<BleDeviceEntity>>();
 
+  /// When set, turning Bluetooth on waits for it (a user at a prompt).
+  Completer<void>? bluetoothPrompt;
+
   @override
   Stream<List<BleDeviceEntity>> call(
           {Duration? timeout, List<String>? serviceUuids}) =>
       controller.stream;
+
+  @override
+  Future<Either<Failure, bool>> enableBluetooth() async {
+    await bluetoothPrompt?.future;
+    return const Right(true);
+  }
+
+  @override
+  Future<Either<Failure, void>> stopScan() async => const Right(null);
+
+  @override
+  Future<Either<Failure, bool>> requestBluetoothPermissions() async =>
+      const Right(true);
+
+  @override
+  Future<Either<Failure, bool>> requestLocationPermission() async =>
+      const Right(true);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -183,5 +203,29 @@ void main() {
 
     expect(seen, [1, 0]);
     manager.dispose();
+  });
+
+  test('a user slow at the permission prompt does not time the scan out', () {
+    fakeAsync((async) {
+      final scan = _FakeScan()..bluetoothPrompt = Completer<void>();
+      final container = ProviderContainer(overrides: [
+        scanForDevicesUsecaseProvider.overrideWithValue(scan),
+      ]);
+      addTearDown(container.dispose);
+      final controller = container.read(deviceControllerProvider.notifier);
+
+      controller.startScan();
+      // Well past the scan timeout, still waiting on the prompt
+      async.elapse(BleConstants.scanTimeout * 6);
+      var state = container.read(deviceControllerProvider);
+      expect(state.scanState, isNot(BleScanState.error));
+      expect(state.error, isNull);
+
+      scan.bluetoothPrompt!.complete();
+      async.flushMicrotasks();
+      state = container.read(deviceControllerProvider);
+      expect(state.scanState, BleScanState.scanning);
+      expect(state.isScanning, isTrue);
+    });
   });
 }

@@ -52,6 +52,7 @@ class OtaControllerState with _$OtaControllerState {
 class OtaController extends _$OtaController {
   StreamSubscription<Either<Failure, OtaStatusEntity>>? _statusSubscription;
   Timer? _progressTimer;
+  int _firmwareRequest = 0;
 
   @override
   OtaControllerState build() {
@@ -64,14 +65,16 @@ class OtaController extends _$OtaController {
 
   /// Load available firmware from remote storage
   Future<void> loadAvailableFirmware({
-    String? currentVersion,
+    required String currentVersion,
     String? hardwareVersion,
     bool stableOnly = true,
   }) async {
-    if (state.isLoadingFirmware) return;
+    // A newer request (another device version) supersedes one still running
+    final request = ++_firmwareRequest;
 
     state = state.copyWith(
       isLoadingFirmware: true,
+      availableFirmware: [],
       error: null,
     );
 
@@ -82,6 +85,7 @@ class OtaController extends _$OtaController {
         hardwareVersion: hardwareVersion,
         stableOnly: stableOnly,
       );
+      if (request != _firmwareRequest) return;
 
       result.fold(
         (failure) {
@@ -99,6 +103,7 @@ class OtaController extends _$OtaController {
         },
       );
     } catch (e) {
+      if (request != _firmwareRequest) return;
       state = state.copyWith(
         isLoadingFirmware: false,
         error: 'Failed to load firmware: $e',
@@ -382,6 +387,7 @@ class OtaController extends _$OtaController {
   /// the update as failed, so the progress dialog shows why and can close.
   void _failOta(String message) {
     _stopProgressMonitoring();
+    _abortDeviceSession();
     state = state.copyWith(
       isOtaInProgress: false,
       error: message,
@@ -391,6 +397,17 @@ class OtaController extends _$OtaController {
         completedAt: DateTime.now(),
       ),
     );
+  }
+
+  /// Ends the device's update session after a host-side failure, so a retry
+  /// can't meet a leftover ACTIVE session. Best effort: the link may be the
+  /// thing that failed, and the failure shown is the original one.
+  void _abortDeviceSession() {
+    try {
+      ref.read(abortOtaUpdateUseCaseProvider)().then<void>((_) {}, onError: (Object _) {});
+    } catch (_) {
+      // No OTA service to abort on
+    }
   }
 
   void _handleOtaCompletion(bool success) {

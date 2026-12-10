@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../../../../core/errors/failures.dart';
 import '../models/ble_device_model.dart';
+import 'ble_error_classifier.dart';
 import '../../core/ble_constants.dart';
 
 class BleConnectionManager {
@@ -70,8 +71,7 @@ class BleConnectionManager {
       }
 
       // Handle specific flutter_blue_plus exceptions
-      final failure = _parseConnectionError(e);
-      throw failure;
+      throw BleErrorClassifier.connection(e);
     }
   }
 
@@ -95,7 +95,7 @@ class BleConnectionManager {
         rethrow;
       }
 
-      final failure = _parseDisconnectionError(e);
+      final failure = BleErrorClassifier.disconnection(e);
       if (failure != null) {
         throw failure;
       }
@@ -225,79 +225,6 @@ class BleConnectionManager {
     } catch (e) {
       return null;
     }
-  }
-
-  DeviceFailure _parseConnectionError(dynamic e) {
-    String errorCode = 'connection_error';
-    String errorMessage = 'Failed to connect to device';
-
-    final errorString = e.toString().toLowerCase();
-    final errorType = e.runtimeType.toString().toLowerCase();
-
-    if (errorString.contains('gatt_error') ||
-        errorString.contains('gatt') ||
-        errorType.contains('gatt')) {
-      errorCode = 'gatt_error';
-      errorMessage =
-          'GATT connection error - device may be busy or out of range';
-    } else if (errorString.contains('timeout') ||
-        errorType.contains('timeout')) {
-      errorCode = 'connection_timeout';
-      errorMessage = 'Connection timed out - device may be too far away';
-    } else if (errorString.contains('already_connected') ||
-        errorString.contains('already connected')) {
-      errorCode = 'already_connected';
-      errorMessage = 'Device is already connected';
-    } else if (errorString.contains('device_disconnected') ||
-        errorString.contains('disconnected')) {
-      errorCode = 'device_disconnected';
-      errorMessage = 'Device disconnected during connection attempt';
-    } else if (errorString.contains('permission') ||
-        errorType.contains('permission')) {
-      errorCode = 'permission_denied';
-      errorMessage = 'Bluetooth permission denied';
-    } else if (errorString.contains('bluetooth_off') ||
-        errorString.contains('disabled')) {
-      errorCode = 'bluetooth_disabled';
-      errorMessage = 'Bluetooth is disabled';
-    } else if (errorString.contains('not_found') ||
-        errorString.contains('unknown device')) {
-      errorCode = 'device_not_found';
-      errorMessage = 'Device not found or not available';
-    } else if (errorString.contains('state')) {
-      errorCode = 'invalid_state';
-      errorMessage = 'Device in invalid state for connection';
-    } else {
-      errorMessage = 'Failed to connect to device: $errorString';
-    }
-
-    return DeviceFailure(errorMessage, errorCode);
-  }
-
-  DeviceFailure? _parseDisconnectionError(dynamic e) {
-    final errorString = e.toString().toLowerCase();
-    final errorType = e.runtimeType.toString().toLowerCase();
-
-    if (errorString.contains('already disconnected') ||
-        errorString.contains('not connected')) {
-      return null; // Not really an error
-    }
-
-    String errorCode = 'disconnection_error';
-    String errorMessage = 'Failed to disconnect device';
-
-    if (errorString.contains('gatt') || errorType.contains('gatt')) {
-      errorCode = 'gatt_error';
-      errorMessage = 'GATT disconnection error';
-    } else if (errorString.contains('timeout') ||
-        errorType.contains('timeout')) {
-      errorCode = 'disconnection_timeout';
-      errorMessage = 'Disconnection timed out';
-    } else {
-      errorMessage = 'Failed to disconnect device: $errorString';
-    }
-
-    return DeviceFailure(errorMessage, errorCode);
   }
 
   void dispose() {
