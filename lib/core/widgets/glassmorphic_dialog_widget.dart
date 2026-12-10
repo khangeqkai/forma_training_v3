@@ -7,6 +7,8 @@ class GlassmorphicDialogWidget extends StatelessWidget {
   final String title;
   final String message;
   final List<Widget> actions;
+  /// False also blocks system and browser back: a dialog that must be
+  /// answered only closes through its actions.
   final bool barrierDismissible;
   final double maxWidth;
 
@@ -24,7 +26,9 @@ class GlassmorphicDialogWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return GlassDialog(
+    return PopScope(
+      canPop: barrierDismissible,
+      child: GlassDialog(
       maxWidth: maxWidth,
       minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
@@ -63,6 +67,7 @@ class GlassmorphicDialogWidget extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 

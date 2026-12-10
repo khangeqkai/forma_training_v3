@@ -368,6 +368,15 @@ class AppStrings {
   static const String uploadDiscarded =
       'Some changes could not be saved to your account and were discarded.';
 
+  // Startup and sync start
+  static const String startupFailedTitle = "Couldn't start the app";
+  static const String startupFailedMessage =
+      'The app could not open its local storage or reach its services. '
+      'Check that this browser allows site storage (private windows often '
+      "don't) and that you are online, then try again.";
+  static const String syncStartFailed =
+      'Your data could not start syncing.';
+
   // Device pairing
   static const String pairDevice = 'Pair Device';
 

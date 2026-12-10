@@ -74,8 +74,33 @@ class UploadDiscard {
   final int discardedChanges;
 }
 
-final StreamController<UploadDiscard> _uploadDiscards =
-    StreamController<UploadDiscard>.broadcast();
+/// A broadcast stream that keeps events sent while nobody listens and
+/// delivers them to the first listener. Uploads and sync start before the
+/// app's UI subscribes, and a broadcast stream would drop those events.
+class _HeldUntilHeard<T> {
+  _HeldUntilHeard() {
+    _controller = StreamController<T>.broadcast(onListen: () {
+      final held = List<T>.of(_held);
+      _held.clear();
+      held.forEach(_controller.add);
+    });
+  }
+
+  late final StreamController<T> _controller;
+  final List<T> _held = [];
+
+  Stream<T> get stream => _controller.stream;
+
+  void add(T event) {
+    if (_controller.hasListener) {
+      _controller.add(event);
+    } else {
+      _held.add(event);
+    }
+  }
+}
+
+final _uploadDiscards = _HeldUntilHeard<UploadDiscard>();
 
 /// Emits whenever queued changes had to be discarded, so the app can tell
 /// the user (a log line alone is invisible to them).
@@ -213,8 +238,35 @@ class SupabaseConnector extends PowerSyncBackendConnector {
   }
 }
 
-/// Global reference to the database
-late final PowerSyncDatabase db;
+/// Global reference to the database. Not final: a failed start is retried and
+/// opens it again.
+late PowerSyncDatabase db;
+bool _dbCreated = false;
+bool _supabaseReady = false;
+StreamSubscription<AuthState>? _authSubscription;
+
+final _syncStartFailures = _HeldUntilHeard<Object>();
+
+/// Emits when syncing could not be started or stopped after a sign-in or
+/// sign-out, so the app can tell the user and offer [retrySyncStart].
+Stream<Object> get syncStartFailures => _syncStartFailures.stream;
+
+void _reportSyncFailure(Object error, StackTrace stackTrace) {
+  log.severe('Sync could not be started', error, stackTrace);
+  _syncStartFailures.add(error);
+}
+
+/// Tries again to sync as the signed-in user, after a failure reported on
+/// [syncStartFailures]. A new failure is reported there again.
+Future<void> retrySyncStart() async {
+  final userId = getUserId();
+  if (userId == null) return;
+  try {
+    await _connectOrSignOut(userId);
+  } catch (e, st) {
+    _reportSyncFailure(e, st);
+  }
+}
 
 bool isLoggedIn() {
   return Supabase.instance.client.auth.currentSession?.accessToken != null;
@@ -236,12 +288,25 @@ Future<String> getDatabasePath() async {
 }
 
 Future<void> openDatabase() async {
-  // Open the local database
+  // Open the local database. A retry after a failed start closes what the
+  // failed attempt opened.
+  if (_dbCreated) {
+    try {
+      await db.close();
+    } catch (e) {
+      log.warning('Could not close the database of the failed start', e);
+    }
+    _dbCreated = false;
+  }
   db = PowerSyncDatabase(
       schema: schema, path: await getDatabasePath(), logger: log);
+  _dbCreated = true;
   await db.initialize();
 
-  await loadSupabase();
+  if (!_supabaseReady) {
+    await loadSupabase();
+    _supabaseReady = true;
+  }
 
   final startupUserId = getUserId();
   if (isLoggedIn() && startupUserId != null) {
@@ -250,7 +315,19 @@ Future<void> openDatabase() async {
     await _connectOrSignOut(startupUserId);
   }
 
-  Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
+  await _authSubscription?.cancel();
+  _authSubscription =
+      Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
+    try {
+      await _handleAuthChange(data);
+    } catch (e, st) {
+      _reportSyncFailure(e, st);
+    }
+  });
+}
+
+Future<void> _handleAuthChange(AuthState data) async {
+  {
     final AuthChangeEvent event = data.event;
 
     if (event == AuthChangeEvent.signedIn) {
@@ -271,7 +348,7 @@ Future<void> openDatabase() async {
       // Supabase token refreshed - trigger token refresh for PowerSync.
       _connector?.prefetchCredentials();
     }
-  });
+  }
 }
 
 SupabaseConnector? _connector;

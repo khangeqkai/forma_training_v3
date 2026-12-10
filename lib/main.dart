@@ -9,7 +9,6 @@ import 'package:forma_training/features/auth/presentation/pages/auth_page.dart';
 import 'package:forma_training/features/auth/presentation/providers/auth_providers.dart';
 import 'package:forma_training/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:forma_training/features/auth/domain/usecases/get_current_user_usecase.dart';
-import 'package:forma_training/features/auth/domain/entities/auth_state.dart';
 import 'package:forma_training/features/profile/presentation/widgets/onboarding_wrapper.dart';
 import 'package:forma_training/core/theme/app_theme.dart';
 import 'package:forma_training/features/train/domain/services/training_sound_service.dart';
@@ -21,6 +20,7 @@ import 'package:forma_training/core/providers/upload_discards_provider.dart';
 import 'package:forma_training/core/services/snackbar_service.dart';
 
 import './powersync.dart';
+import './startup_error_app.dart';
 
 Future<void> main() async {
   await _runApp();
@@ -65,6 +65,32 @@ Future<void> _runApp() async {
     ),
   );
 
+  await _launch();
+}
+
+bool _launching = false;
+
+/// Starts storage and services, then the app. A failure shows the startup
+/// error screen, whose Retry runs this again.
+Future<void> _launch() async {
+  // A second Retry tap while one start is running would open the database twice
+  if (_launching) return;
+  _launching = true;
+  try {
+    await _startServices();
+  } catch (error, stackTrace) {
+    Logger('startup').severe('Startup failed', error, stackTrace);
+    runApp(StartupErrorApp(error: error, onRetry: _launch));
+    return;
+  } finally {
+    _launching = false;
+  }
+  runApp(
+    const ProviderScope(child: MyApp()),
+  );
+}
+
+Future<void> _startServices() async {
   await openDatabase();
 
   if (kIsWeb) {
@@ -76,9 +102,6 @@ Future<void> _runApp() async {
 
   // Browsers only allow audio that starts from a user's tap (no-op on native)
   TrainingSoundService().unlockOnFirstUserGesture();
-  runApp(
-    const ProviderScope(child: MyApp()),
-  );
 }
 
 /// Web only: ask the browser not to evict the local database, which can hold
@@ -124,41 +147,35 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     });
   }
 
+  /// Restores the user from the stored session. A missing session only ends
+  /// a sign-in the controller believed it had: an unfinished sign-in (email
+  /// typed, code requested or in flight) is the user's work and is left alone.
   Future<void> _checkExistingSession() async {
+    final auth = ref.read(authControllerProvider.notifier);
     try {
       final getCurrentUserUsecase =
           GetCurrentUserUsecase(ref.read(authRepositoryProvider));
       final result = await getCurrentUserUsecase();
 
       result.fold(
-        (failure) {
-          // No existing session found - only clear state if user is not in active auth flow
-          final currentState = ref.read(authControllerProvider);
-          if (currentState.currentStep != AuthStep.otpVerification) {
-            ref.read(authControllerProvider.notifier).clearAuthenticationState();
-          }
-        },
+        (failure) => _endSessionIfSignedIn(auth),
         (user) {
           if (user != null) {
-            // Valid session found - restore user
-            ref
-                .read(authControllerProvider.notifier)
-                .restoreAuthenticatedUserEntity(user);
+            auth.restoreAuthenticatedUserEntity(user);
           } else {
-            // No user but no error - only clear state if user is not in active auth flow
-            final currentState = ref.read(authControllerProvider);
-            if (currentState.currentStep != AuthStep.otpVerification) {
-              ref.read(authControllerProvider.notifier).clearAuthenticationState();
-            }
+            _endSessionIfSignedIn(auth);
           }
         },
       );
-    } catch (e) {
-      // Handle any unexpected errors - only clear state if user is not in active auth flow
-      final currentState = ref.read(authControllerProvider);
-      if (currentState.currentStep != AuthStep.otpVerification) {
-        ref.read(authControllerProvider.notifier).clearAuthenticationState();
-      }
+    } catch (e, stackTrace) {
+      // Not knowing whether the session exists is not proof it ended.
+      Logger('session').warning('Session check failed', e, stackTrace);
+    }
+  }
+
+  void _endSessionIfSignedIn(AuthController auth) {
+    if (ref.read(authControllerProvider).isAuthenticated) {
+      auth.clearAuthenticationState();
     }
   }
 
@@ -228,6 +245,21 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       final context = _navigatorKey.currentContext;
       if (next.hasValue && context != null) {
         SnackBarService.showError(context, AppStrings.uploadDiscarded);
+      }
+    });
+
+    // Syncing could not start after sign-in: say so, and offer another try.
+    ref.listen<AsyncValue<Object>>(syncStartFailuresProvider, (_, next) {
+      final context = _navigatorKey.currentContext;
+      if (next.hasValue && context != null) {
+        SnackBarService.showError(
+          context,
+          AppStrings.syncStartFailed,
+          action: const SnackBarAction(
+            label: AppStrings.retry,
+            onPressed: retrySyncStart,
+          ),
+        );
       }
     });
 

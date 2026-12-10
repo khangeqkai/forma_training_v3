@@ -8,3 +8,8 @@ export '../../powersync.dart' show UploadDiscard;
 /// them for good (see [uploadDiscards]).
 final uploadDiscardsProvider =
     StreamProvider<UploadDiscard>((ref) => uploadDiscards);
+
+/// Each time syncing could not be started after a sign-in (see
+/// [syncStartFailures]).
+final syncStartFailuresProvider =
+    StreamProvider<Object>((ref) => syncStartFailures);
