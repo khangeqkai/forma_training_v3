@@ -3,6 +3,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../providers/training_device_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../../core/providers/first_sync_provider.dart';
+import '../../../../core/utils/user_scope.dart';
 
 part 'training_device_controller.g.dart';
 part 'training_device_controller.freezed.dart';
@@ -22,18 +25,31 @@ class TrainingDeviceState with _$TrainingDeviceState {
 
 @Riverpod(keepAlive: true)
 class TrainingDeviceController extends _$TrainingDeviceController {
+  final _scope = UserScope();
+
   @override
   TrainingDeviceState build() {
+    ref.watch(currentUserIdProvider); // starts empty for each user
+    _scope.reset();
+    _loadedUserId = null;
+    reloadAfterFirstSync(ref, () {
+      if (_loadedUserId case final userId?) getUserDevices(userId);
+    });
     return const TrainingDeviceState();
   }
 
+  String? _loadedUserId;
+
   Future<void> getUserDevices(String userId) async {
+    final scope = _scope.token;
+    _loadedUserId = userId;
     state = state.copyWith(
         isLoading: true, error: null, customDevicesError: null);
 
     try {
       final usecase = ref.read(getUserTrainingDevicesUsecaseProvider);
       final result = await usecase(userId);
+      if (!_scope.isCurrent(scope)) return;
 
       result.fold(
         (failure) {
@@ -76,6 +92,7 @@ class TrainingDeviceController extends _$TrainingDeviceController {
     required String nickname,
     required Color color,
   }) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -91,6 +108,7 @@ class TrainingDeviceController extends _$TrainingDeviceController {
 
       final usecase = ref.read(createTrainingDeviceUsecaseProvider);
       final result = await usecase(device);
+      if (!_scope.isCurrent(scope)) return false;
 
       return result.fold(
         (failure) {
@@ -121,6 +139,7 @@ class TrainingDeviceController extends _$TrainingDeviceController {
 
 
   Future<bool> deleteDevice(String deviceId) async {
+    final scope = _scope.token;
     // Prevent deletion of standard device
     if (deviceId == '00000000-0000-0000-0000-000000000001') {
       state = state.copyWith(
@@ -134,6 +153,7 @@ class TrainingDeviceController extends _$TrainingDeviceController {
     try {
       final usecase = ref.read(deleteTrainingDeviceUsecaseProvider);
       final result = await usecase(deviceId);
+      if (!_scope.isCurrent(scope)) return false;
 
       return result.fold(
         (failure) {
@@ -170,10 +190,6 @@ class TrainingDeviceController extends _$TrainingDeviceController {
     if (state.error != null) {
       state = state.copyWith(error: null);
     }
-  }
-
-  void reset() {
-    state = const TrainingDeviceState();
   }
 
 }

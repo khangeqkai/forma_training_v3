@@ -167,61 +167,172 @@ Future<void> openDatabase() async {
 
   await loadSupabase();
 
-  SupabaseConnector? currentConnector;
-
-  if (isLoggedIn()) {
+  final startupUserId = getUserId();
+  if (isLoggedIn() && startupUserId != null) {
     // If the user is already logged in, connect immediately.
     // Otherwise, connect once logged in.
-    currentConnector = SupabaseConnector();
-    db.connect(connector: currentConnector);
+    await _connectOrSignOut(startupUserId);
   }
 
   Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
     final AuthChangeEvent event = data.event;
 
     if (event == AuthChangeEvent.signedIn) {
-      // Connect to PowerSync when the user is signed in
-      currentConnector = SupabaseConnector();
-      db.connect(connector: currentConnector!);
+      // signedIn also arrives when another browser tab signs in, or when the
+      // session is restored. Reconnecting would abort the running sync, so
+      // only connect when not already connected as this user.
+      final userId = data.session?.user.id;
+      if (userId == null) return;
+      if (_connector != null && _connectedUserId == userId) return;
+      await _connectOrSignOut(userId);
     } else if (event == AuthChangeEvent.signedOut) {
-      // Implicit sign out - disconnect, but don't delete data
-      currentConnector = null;
+      // Implicit sign out - disconnect, but don't delete data: the user may
+      // sign in again and upload what is queued
+      _connector = null;
+      _connectedUserId = null;
       await db.disconnect();
     } else if (event == AuthChangeEvent.tokenRefreshed) {
       // Supabase token refreshed - trigger token refresh for PowerSync.
-      currentConnector?.prefetchCredentials();
+      _connector?.prefetchCredentials();
     }
   });
 }
 
-/// Force reset the local PowerSync database to pick up schema changes
-Future<void> resetDatabase() async {
+SupabaseConnector? _connector;
+String? _connectedUserId;
+
+/// Syncs the local database as [userId], after making it theirs
+/// ([prepareLocalDatabaseFor]).
+Future<void> _connectAs(String userId) async {
+  await prepareLocalDatabaseFor(userId);
+  _connector = SupabaseConnector();
+  _connectedUserId = userId;
+  db.connect(connector: _connector!);
+}
+
+/// For sessions this app didn't just sign in (restored at startup, other
+/// tabs): a database that can't be made this user's ends the session, and
+/// the sign-in screen explains it on the next attempt (OTP sign-in checks
+/// first, see [prepareLocalDatabaseFor]).
+Future<void> _connectOrSignOut(String userId) async {
   try {
-    // Disconnect from PowerSync but keep user logged in
-    await db.disconnect();
-
-    // Clear the local database to force schema recreation
-    await db.disconnectAndClear();
-
-    // Reinitialize with new schema
-    await db.initialize();
-
-    // Reconnect if user is still logged in
-    if (isLoggedIn()) {
-      final connector = SupabaseConnector();
-      db.connect(connector: connector);
-    }
-  } catch (e) {
-    rethrow;
+    await _connectAs(userId);
+  } on OtherAccountHasUnsyncedChanges catch (e) {
+    log.warning('Not syncing $userId: $e');
+    await Supabase.instance.client.auth.signOut(scope: SignOutScope.local);
   }
 }
 
+/// Synced tables that hold a `user_id`: who the local data belongs to.
+const _userScopedTables = [
+  userProfilesTable,
+  climbingMetricsTable,
+  trainingDevicesTable,
+  trainingProfilesTable,
+  maxPullSessionsTable,
+  trainingSessionTable,
+  trainingBreakdownTable,
+];
+
+/// Thrown when the local database still holds changes another account has
+/// not uploaded: syncing as someone else would send them under the wrong
+/// account (and the server would reject and drop them).
+class OtherAccountHasUnsyncedChanges implements Exception {
+  const OtherAccountHasUnsyncedChanges(this.count);
+  final int count;
+
+  String get message =>
+      'This device still has $count changes from another account that '
+      'have not uploaded. Sign in with that account and let them upload, '
+      'or sign out of it and discard them, before using a different account.';
+
+  @override
+  String toString() => 'OtherAccountHasUnsyncedChanges($count)';
+}
+
+Future<void>? _preparing;
+
+/// Makes the local database [userId]'s before it syncs: data left by
+/// another account (e.g. after its session expired) is cleared first.
+/// Throws [OtherAccountHasUnsyncedChanges] when that account still has
+/// changes queued. Concurrent calls share one check.
+Future<void> prepareLocalDatabaseFor(String userId) =>
+    _preparing ??= _prepare(userId).whenComplete(() => _preparing = null);
+
+Future<void> _prepare(String userId) async {
+  final rows = await db.getAll(_userScopedTables
+      .map((table) => 'SELECT DISTINCT user_id FROM $table')
+      .join(' UNION '));
+  final others = rows
+      .map((row) => row['user_id'] as String?)
+      .where((owner) => owner != null && owner != userId)
+      .toSet();
+  if (others.isEmpty) return;
+
+  final pending = await unsyncedChangeCount();
+  if (pending > 0) throw OtherAccountHasUnsyncedChanges(pending);
+  if (_connectedUserId != null) {
+    _connector = null;
+    _connectedUserId = null;
+  }
+  await db.disconnectAndClear();
+}
+
+/// Number of local changes not yet uploaded to the server.
+Future<int> unsyncedChangeCount() async {
+  final stats = await db.getUploadQueueStats();
+  return stats.count;
+}
+
+/// Thrown by [logout] when local changes have not been uploaded yet and the
+/// caller did not choose to discard them.
+class UnsyncedChangesException implements Exception {
+  const UnsyncedChangesException(this.count);
+  final int count;
+
+  @override
+  String toString() => 'UnsyncedChangesException($count unsynced changes)';
+}
+
 /// Explicit sign out - clear database and log out.
-Future<void> logout() async {
+///
+/// Clearing the database deletes changes that have not been uploaded, so
+/// unless [discardUnsyncedChanges] is true this throws
+/// [UnsyncedChangesException] when any are queued.
+///
+/// The local database is cleared before the server is told: gotrue removes
+/// the local session before its network call, so an offline sign out would
+/// otherwise leave this user's data on the device.
+/// How long the server gets to revoke the session; the local sign out
+/// doesn't wait for it.
+const Duration serverSignOutTimeout = Duration(seconds: 15);
+
+Future<void> logout({required bool discardUnsyncedChanges}) async {
+  if (!discardUnsyncedChanges) {
+    final pending = await unsyncedChangeCount();
+    if (pending > 0) throw UnsyncedChangesException(pending);
+  }
+
+  final userId = _connectedUserId;
+  _connector = null;
+  _connectedUserId = null;
+  await db.disconnectAndClear();
+
   try {
-    await Supabase.instance.client.auth.signOut();
-    await db.disconnectAndClear();
+    await Supabase.instance.client.auth
+        .signOut()
+        .timeout(serverSignOutTimeout);
   } catch (e) {
+    // gotrue has already removed the session on this device; only revoking
+    // it on the server failed (typically offline or slow). The user is
+    // signed out here, which is what was asked for.
+    if (Supabase.instance.client.auth.currentSession == null) {
+      log.warning('Signed out locally; server sign out failed', e);
+      return;
+    }
+    // Still signed in: sync again (the data comes back from the server;
+    // anything unsynced was discarded by choice) and report the failure
+    if (userId != null) await _connectAs(userId);
     rethrow;
   }
 }

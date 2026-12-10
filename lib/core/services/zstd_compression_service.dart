@@ -1,142 +1,69 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:zstandard/zstandard.dart';
 
-/// Service for applying Zstd compression to temporal data blobs before database storage
-/// 
-/// This provides an additional compression layer on top of the application-level
-/// RLE+Delta compression algorithm, resulting in even better storage efficiency.
-/// 
-/// Pipeline: RLE+Delta → Zstd → Base64 → Database Storage
+/// Zstd layer of the temporal blob pipeline: RLE+Delta → Zstd → Base64.
+///
+/// Failures throw. Returning the input instead would store or decode bytes
+/// in the wrong format and lose the force curve without anyone knowing.
 class ZstdCompressionService {
-  
-  /// Compress temporal data blob using Zstd
-  /// 
-  /// Takes the output from RLE+Delta compression and applies Zstd compression
-  /// for maximum storage efficiency before database storage.
-  static Future<Uint8List?> compressTemporalBlob(Uint8List? data) async {
-    if (data == null || data.isEmpty) {
-      debugPrint('🗜️ [ZstdService] No data to compress');
-      return null;
+  static const List<int> _magic = [0x28, 0xB5, 0x2F, 0xFD];
+
+  /// Whether [data] starts with the Zstd frame magic number.
+  static bool isZstd(Uint8List data) {
+    if (data.length < _magic.length) return false;
+    for (var i = 0; i < _magic.length; i++) {
+      if (data[i] != _magic[i]) return false;
     }
-    
-    try {
-      final stopwatch = Stopwatch()..start();
-      final compressed = await data.compress();
-      stopwatch.stop();
-      
-      if (compressed != null) {
-        final compressionRatio = data.length / compressed.length;
-        final compressionPercent = (100 * compressed.length / data.length);
-        
-        debugPrint('🗜️ [ZstdService] Zstd compression: ${data.length} → ${compressed.length} bytes '
-            '(${compressionPercent.toStringAsFixed(1)}%, ${compressionRatio.toStringAsFixed(2)}x ratio) '
-            'in ${stopwatch.elapsedMilliseconds}ms');
-        
-        return compressed;
-      } else {
-        debugPrint('⚠️ [ZstdService] Zstd compression returned null');
-        return data; // Return original data if compression fails
-      }
-    } catch (e) {
-      debugPrint('❌ [ZstdService] Zstd compression failed: $e');
-      return data; // Return original data on error to ensure data isn't lost
-    }
+    return true;
   }
-  
-  /// Decompress temporal data blob using Zstd
-  /// 
-  /// Reverses the Zstd compression applied during storage to recover
-  /// the RLE+Delta compressed data for further processing.
-  static Future<Uint8List?> decompressTemporalBlob(Uint8List? compressedData) async {
-    if (compressedData == null || compressedData.isEmpty) {
-      debugPrint('🗜️ [ZstdService] No compressed data to decompress');
-      return null;
+
+  /// Compresses RLE+Delta data. Throws [StateError] when Zstd fails.
+  static Future<Uint8List> compressTemporalBlob(Uint8List data) async {
+    if (data.isEmpty) {
+      throw ArgumentError.value(data, 'data', 'No force samples to compress');
     }
-    
-    try {
-      final stopwatch = Stopwatch()..start();
-      final decompressed = await compressedData.decompress();
-      stopwatch.stop();
-      
-      if (decompressed != null) {
-        final expansionRatio = decompressed.length / compressedData.length;
-        
-        debugPrint('📤 [ZstdService] Zstd decompression: ${compressedData.length} → ${decompressed.length} bytes '
-            '(${expansionRatio.toStringAsFixed(2)}x expansion) in ${stopwatch.elapsedMilliseconds}ms');
-        
-        return decompressed;
-      } else {
-        debugPrint('⚠️ [ZstdService] Zstd decompression returned null');
-        return compressedData; // Return original data if decompression fails
-      }
-    } catch (e) {
-      debugPrint('❌ [ZstdService] Zstd decompression failed: $e');
-      return compressedData; // Return original data on error
+    final compressed = await data.compress();
+    if (compressed == null) {
+      throw StateError('Zstd compression failed (${data.length} bytes)');
     }
+    return compressed;
   }
-  
-  /// Analyze compression potential for temporal data
-  /// 
-  /// Provides insights into how well Zstd will compress the given data
-  /// without actually performing compression.
-  static Future<Map<String, dynamic>> analyzeCompressionPotential(Uint8List? data) async {
-    if (data == null || data.isEmpty) {
-      return {
-        'originalSize': 0,
-        'estimatedCompressedSize': 0,
-        'estimatedRatio': 0.0,
-        'canCompress': false,
-      };
-    }
-    
-    try {
-      // Perform actual compression to get accurate metrics
-      final compressed = await data.compress();
-      
-      if (compressed != null) {
-        return {
-          'originalSize': data.length,
-          'compressedSize': compressed.length,
-          'compressionRatio': data.length / compressed.length,
-          'compressionPercent': (100 * compressed.length / data.length),
-          'spaceSavings': data.length - compressed.length,
-          'canCompress': true,
-        };
-      }
-    } catch (e) {
-      debugPrint('⚠️ [ZstdService] Compression analysis failed: $e');
-    }
-    
-    return {
-      'originalSize': data.length,
-      'estimatedCompressedSize': data.length,
-      'estimatedRatio': 1.0,
-      'canCompress': false,
-    };
+
+  /// Recovers the RLE+Delta data from a stored blob whose storage Base64
+  /// has been removed. Every reader goes through this, so all accept the
+  /// same stored forms: a Zstd frame; a Zstd frame Base64-encoded a second
+  /// time (some rows); RLE+Delta bytes older builds stored uncompressed.
+  static Future<Uint8List> decodeStoredBlob(Uint8List bytes) {
+    return decompressTemporalBlob(_unwrapSecondBase64(bytes));
   }
-  
-  /// Get comprehensive compression statistics
-  /// 
-  /// Useful for debugging and monitoring compression performance
-  static Future<Map<String, dynamic>> getCompressionStats(
-    Uint8List? originalData,
-    Uint8List? compressedData,
-  ) async {
-    if (originalData == null || compressedData == null) {
-      return {
-        'isValid': false,
-        'error': 'Missing data',
-      };
+
+  static final _base64Text = RegExp(r'^[A-Za-z0-9+/]+={0,2}$');
+
+  /// The inner bytes when [bytes] is Base64 text of a Zstd frame; [bytes]
+  /// otherwise.
+  static Uint8List _unwrapSecondBase64(Uint8List bytes) {
+    if (isZstd(bytes)) return bytes;
+    final text = String.fromCharCodes(bytes);
+    if (text.length % 4 != 0 || !_base64Text.hasMatch(text)) return bytes;
+    final inner = base64Decode(text);
+    return isZstd(inner) ? inner : bytes;
+  }
+
+  /// Recovers the RLE+Delta data.
+  ///
+  /// Zstd frames are decompressed; a failure throws [StateError]. Data
+  /// without the Zstd magic number is returned unchanged: older builds stored
+  /// RLE+Delta bytes uncompressed when Zstd was unavailable.
+  static Future<Uint8List> decompressTemporalBlob(Uint8List data) async {
+    if (data.isEmpty) {
+      throw const FormatException('No force samples stored');
     }
-    
-    return {
-      'isValid': true,
-      'originalSize': originalData.length,
-      'compressedSize': compressedData.length,
-      'compressionRatio': originalData.length / compressedData.length,
-      'compressionPercent': (100 * compressedData.length / originalData.length),
-      'spaceSavings': originalData.length - compressedData.length,
-      'spaceSavingsPercent': (100 * (originalData.length - compressedData.length) / originalData.length),
-    };
+    if (!isZstd(data)) return data;
+    final decompressed = await data.decompress();
+    if (decompressed == null || decompressed.isEmpty) {
+      throw StateError('Zstd decompression failed (${data.length} bytes)');
+    }
+    return decompressed;
   }
 }

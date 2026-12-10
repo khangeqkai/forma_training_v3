@@ -1,8 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/infrastructure_providers.dart';
 import '../../data/datasources/training_device_local_datasource.dart';
-import '../../data/datasources/training_device_remote_datasource.dart';
 import '../../data/repositories/training_device_repository_impl.dart';
 import '../../domain/repositories/training_device_repository.dart';
 import '../../domain/usecases/create_training_device_usecase.dart';
@@ -18,19 +16,10 @@ TrainingDeviceLocalDataSource trainingDeviceLocalDataSource(
 }
 
 @riverpod
-TrainingDeviceRemoteDataSource trainingDeviceRemoteDataSource(
-    Ref ref) {
-  return TrainingDeviceRemoteDataSourceImpl(
-    supabaseClient: ref.watch(supabaseClientProvider),
-  );
-}
-
-@riverpod
 TrainingDeviceRepository trainingDeviceRepository(
     Ref ref) {
   return TrainingDeviceRepositoryImpl(
     localDataSource: ref.watch(trainingDeviceLocalDataSourceProvider),
-    remoteDataSource: ref.watch(trainingDeviceRemoteDataSourceProvider),
   );
 }
 

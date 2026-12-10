@@ -2,17 +2,19 @@ import '../../../../core/utils/either.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../../domain/repositories/training_device_repository.dart';
-import '../datasources/training_device_remote_datasource.dart';
+import '../../../../core/services/local_sync_status.dart';
 import '../datasources/training_device_local_datasource.dart';
 import '../models/training_device_model.dart';
 
+/// Custom training devices, read from and written to the local database
+/// only. PowerSync syncs them with the server; see [LocalSyncStatus].
 class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
-  final TrainingDeviceRemoteDataSource remoteDataSource;
   final TrainingDeviceLocalDataSource localDataSource;
+  final LocalSyncStatus syncStatus;
 
   TrainingDeviceRepositoryImpl({
-    required this.remoteDataSource,
     required this.localDataSource,
+    this.syncStatus = const LocalSyncStatus(),
   });
 
   @override
@@ -40,31 +42,12 @@ class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
   Future<Either<Failure, List<TrainingDeviceEntity>>> getUserTrainingDevices(
       String userId) async {
     try {
-      // Try local data source first for offline-first approach
       final localResult = await localDataSource.getUserTrainingDevices(userId);
-      if (localResult.isNotEmpty) {
-        return Right(localResult.map((model) => model.toEntity()).toList());
+      // Before the first sync, empty means "not downloaded yet", not "none".
+      if (localResult.isEmpty && !syncStatus.hasSynced) {
+        return const Left(LocalSyncStatus.notSyncedYet);
       }
-
-      // If not found locally, try remote data source
-      try {
-        final remoteResult = await remoteDataSource.getUserTrainingDevices(userId);
-        
-        // Store in local database for future use
-        for (final device in remoteResult) {
-          try {
-            await localDataSource.createTrainingDevice(device);
-          } catch (e) {
-            // Continue if individual device fails to save locally
-          }
-        }
-        
-        return Right(remoteResult.map((model) => model.toEntity()).toList());
-      } on Failure catch (remoteFailure) {
-        // Nothing stored locally and the server can't be reached: whether the
-        // user has custom devices is unknown, so report it, never "none".
-        return Left(remoteFailure);
-      }
+      return Right(localResult.map((model) => model.toEntity()).toList());
     } on Failure catch (failure) {
       return Left(failure);
     } catch (e) {
@@ -113,28 +96,9 @@ class TrainingDeviceRepositoryImpl implements TrainingDeviceRepository {
   Future<Either<Failure, TrainingDeviceEntity?>> getTrainingDevice(
       String deviceId) async {
     try {
-      // Try local data source first
       final localResult = await localDataSource.getTrainingDevice(deviceId);
-      if (localResult != null) {
-        return Right(localResult.toEntity());
-      }
-
-      // If not found locally, try remote data source
-      try {
-        final remoteResult = await remoteDataSource.getTrainingDevice(deviceId);
-        if (remoteResult != null) {
-          // Store in local database for future use
-          try {
-            await localDataSource.createTrainingDevice(remoteResult);
-          } catch (e) {
-            // Continue if save to local fails
-          }
-          return Right(remoteResult.toEntity());
-        }
-      } catch (e) {
-        // Continue if remote fails
-      }
-
+      if (localResult != null) return Right(localResult.toEntity());
+      if (!syncStatus.hasSynced) return const Left(LocalSyncStatus.notSyncedYet);
       return const Right(null);
     } on Failure catch (failure) {
       return Left(failure);

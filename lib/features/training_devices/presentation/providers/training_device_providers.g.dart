@@ -26,28 +26,8 @@ final trainingDeviceLocalDataSourceProvider =
 // ignore: unused_element
 typedef TrainingDeviceLocalDataSourceRef
     = AutoDisposeProviderRef<TrainingDeviceLocalDataSource>;
-String _$trainingDeviceRemoteDataSourceHash() =>
-    r'42327c9cf2c7787af6f9c1ed4b039c522f4f27c2';
-
-/// See also [trainingDeviceRemoteDataSource].
-@ProviderFor(trainingDeviceRemoteDataSource)
-final trainingDeviceRemoteDataSourceProvider =
-    AutoDisposeProvider<TrainingDeviceRemoteDataSource>.internal(
-  trainingDeviceRemoteDataSource,
-  name: r'trainingDeviceRemoteDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$trainingDeviceRemoteDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef TrainingDeviceRemoteDataSourceRef
-    = AutoDisposeProviderRef<TrainingDeviceRemoteDataSource>;
 String _$trainingDeviceRepositoryHash() =>
-    r'45b668b9836b7dad0b0195d2128777031ddea857';
+    r'b658bce9cb22e608ef472af79dd45d0a3c8fbb0b';
 
 /// See also [trainingDeviceRepository].
 @ProviderFor(trainingDeviceRepository)

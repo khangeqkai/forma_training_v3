@@ -49,7 +49,7 @@ class TrainingDeviceLocalDataSourceImpl implements TrainingDeviceLocalDataSource
       final results = await db.getAll('''
         SELECT * FROM $trainingDevicesTable 
         WHERE user_id = ? 
-        ORDER BY created_at DESC
+        ORDER BY datetime(created_at) DESC, id DESC
       ''', [userId]);
 
       return results.map((row) => TrainingDeviceModelX.fromRow(row)).toList();
