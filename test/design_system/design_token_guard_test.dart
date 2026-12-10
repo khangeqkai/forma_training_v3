@@ -31,6 +31,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///   `GlassDialog` or `GlassmorphicDialogWidget`.
 /// - elevatedButton: use `FilledButton` (themed in `AppTheme`).
 /// - textLiteral: `Text('Words')`. Put copy in a strings class.
+/// - retiredTextRole: `labelSmall` (10px, too small to read). Use
+///   `labelMedium`.
 /// - fileLength: more than 600 lines.
 void main() {
   const baselinePath = 'test/design_system/design_token_baseline.json';
@@ -101,6 +103,7 @@ const _rules = [
   'surface',
   'elevatedButton',
   'textLiteral',
+  'retiredTextRole',
   'fileLength',
 ];
 
@@ -134,6 +137,7 @@ final _color = RegExp(
 final _surface = RegExp(r'\bBackdropFilter\(|\bAlertDialog\(|(?<![\w.])Dialog\(');
 final _elevated = RegExp(r'\bElevatedButton\b');
 final _textLiteral = RegExp(r'''\bText\(\s*(?:const\s+)?['"][A-Za-z]''');
+final _retiredTextRole = RegExp(r'\blabelSmall\b');
 
 Map<String, Map<String, List<String>>> _scanLib() {
   final found = <String, Map<String, List<String>>>{};
@@ -172,6 +176,9 @@ Map<String, Map<String, List<String>>> _scanLib() {
         rules['surface']!.add(location);
       }
       if (_elevated.hasMatch(line)) rules['elevatedButton']!.add(location);
+      if (_retiredTextRole.hasMatch(line)) {
+        rules['retiredTextRole']!.add(location);
+      }
       if (_layoutArgument.hasMatch(line) &&
           !_notLayout.hasMatch(line) &&
           !_radius.hasMatch(line) &&

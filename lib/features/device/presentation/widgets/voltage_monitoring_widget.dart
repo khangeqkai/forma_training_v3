@@ -70,7 +70,7 @@ child: Column(
                           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                           Text(
                             isHallTriggered ? 'ACTIVE' : 'IDLE',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: isHallTriggered
                                   ? Theme.of(context).colorScheme.onPrimaryContainer
                                   : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -117,7 +117,7 @@ child: Column(
                                      color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                                 Text(DeviceStrings.formaDueLeftRight,
-                                     style: Theme.of(context).textTheme.labelSmall),
+                                     style: Theme.of(context).textTheme.labelMedium),
                                 if (isHallTriggered) ...[
                                   SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                                   Container(
@@ -200,7 +200,7 @@ child: Column(
                                 SizedBox(height: ResponsiveUtils.responsiveSpacing(context, 2)),
                                 Text(
                                   DeviceStrings.forma,
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
@@ -225,7 +225,7 @@ child: Column(
                                     children: [
                                       Text(
                                         DeviceStrings.leftRight,
-                                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                           color: Theme.of(context).colorScheme.primary,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -298,7 +298,7 @@ child: Column(
           // Compact label and voltage in one row
           Text(
             label.split(' ')[0], // Just "Left" or "Right"
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),

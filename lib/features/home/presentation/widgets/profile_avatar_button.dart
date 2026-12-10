@@ -1,55 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../navigation/domain/entities/navigation_state.dart';
 import '../../../navigation/presentation/controllers/navigation_controller.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/header_icon_button.dart';
 
-/// Round Profile button in the Home header. It matches the connection pill
-/// next to it: same height and the same see-through fill and outline.
+/// Round Profile button in the Home header.
 class ProfileAvatarButton extends ConsumerWidget {
   const ProfileAvatarButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = Theme.of(context).colorScheme;
-    const size = AppComponentHeights.buttonMedium;
-
-    return Semantics(
-      button: true,
-      label: 'Profile',
-      excludeSemantics: true,
-      child: Tooltip(
-        message: 'Profile',
-        excludeFromSemantics: true,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Material(
-            color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
-            shape: CircleBorder(
-              side: BorderSide(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
-              ),
-            ),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () {
-                HapticFeedback.selectionClick();
-                ref
-                    .read(navigationControllerProvider.notifier)
-                    .changeTab(AppTab.profile);
-              },
-              child: Icon(
-                Icons.person,
-                size: ResponsiveUtils.responsiveIconSize(
-                    context, AppIconSizes.md),
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
-        ),
-      ),
+    return HeaderIconButton(
+      icon: Icons.person,
+      label: AppTab.profile.label,
+      onPressed: () => ref
+          .read(navigationControllerProvider.notifier)
+          .changeTab(AppTab.profile),
     );
   }
 }

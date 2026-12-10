@@ -102,7 +102,7 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
                       ),
                       child: Text(
                         handLabel,
-                        style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium!.copyWith(
                           fontWeight: FontWeight.w700,
                           color: handColor,
                         ),

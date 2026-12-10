@@ -67,7 +67,7 @@ child: Column(
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         isGestureActive ? 'ACTIVE' : 'IDLE',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: isGestureActive
                                   ? Theme.of(context).colorScheme.onError
                                   : Theme.of(context)
@@ -154,7 +154,7 @@ child: Column(
           const SizedBox(height: AppSpacing.xs),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
           ),

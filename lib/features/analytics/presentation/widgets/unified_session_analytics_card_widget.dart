@@ -236,7 +236,7 @@ child: Column(
                         getTitlesWidget: (value, meta) {
                           return Text(
                             '${value.toInt()}%',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                                 ),
                           );
@@ -270,13 +270,13 @@ child: Column(
                               children: [
                                 Text(
                                   _repLabel(rep),
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                       ),
                                 ),
                                 Text(
                                   AnalyticsStrings.setLabel(rep.setIndex),
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                                       ),
                                 ),
@@ -319,7 +319,7 @@ child: Column(
                           getTitlesWidget: (value, meta) {
                             return Text(
                               '${value.toInt()}%',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                                   ),
                             );
@@ -353,13 +353,13 @@ child: Column(
                                 children: [
                                   Text(
                                     _repLabel(rep),
-                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                         ),
                                   ),
                                   Text(
                                     AnalyticsStrings.setLabel(rep.setIndex),
-                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                                         ),
                                   ),
@@ -412,7 +412,7 @@ child: Column(
         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
               ),
         ),

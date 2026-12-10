@@ -59,7 +59,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                     ),
                     Text(
                       AnalyticsStrings.forceDevelopmentFrom70To100,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             fontStyle: FontStyle.italic,
                           ),
@@ -141,7 +141,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               ),
               child: Text(
                 AnalyticsStrings.measuresHowQuicklyYouDevelopForce,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     ),
               ),
@@ -195,7 +195,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   force.axisLabel(value),
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
@@ -209,7 +209,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${value.toStringAsFixed(1)}s',
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
@@ -249,7 +249,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               label: HorizontalLineLabel(
                 show: true,
                 alignment: Alignment.topRight,
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricRising,
                   fontWeight: FontWeight.w700,
                 ),
@@ -264,7 +264,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               label: HorizontalLineLabel(
                 show: true,
                 alignment: Alignment.topRight,
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricRising,
                   fontWeight: FontWeight.w700,
                 ),
@@ -289,7 +289,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: AppColors.metricRising.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
@@ -304,7 +304,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
           ),
           Text(
             subtitle,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                 ),
           ),
@@ -318,7 +318,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
               ),
         ),

@@ -197,7 +197,7 @@ child: Column(
           SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
             isConnected ? 'Connected' : 'No Device',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: isConnected
                   ? Theme.of(context).colorScheme.onPrimaryContainer
                   : Theme.of(context).colorScheme.onErrorContainer,

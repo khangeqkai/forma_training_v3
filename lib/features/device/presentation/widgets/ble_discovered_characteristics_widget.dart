@@ -168,7 +168,7 @@ child: Column(
                                     '${characteristics.length}',
                                     style: Theme.of(context)
                                         .textTheme
-                                        .labelSmall
+                                        .labelMedium
                                         ?.copyWith(
                                           color: Theme.of(context)
                                               .colorScheme

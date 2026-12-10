@@ -177,7 +177,7 @@ class _RepForceOverTimeChartWidgetState
                 getTitlesWidget: (value, meta) {
                   return Text(
                     force.axisLabel(value),
-                    style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium!.copyWith(
                       color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                     ),
                   );
@@ -190,7 +190,7 @@ class _RepForceOverTimeChartWidgetState
                 getTitlesWidget: (value, meta) {
                   return Text(
                     '${value.toInt()}s',
-                    style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium!.copyWith(
                       color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
                     ),
                   );

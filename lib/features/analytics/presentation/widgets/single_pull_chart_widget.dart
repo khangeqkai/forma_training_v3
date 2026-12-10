@@ -156,7 +156,7 @@ class SinglePullChartWidget extends ConsumerWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
             AnalyticsStrings.noteOverlappingColorsShowSimultaneousPhases,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   fontStyle: FontStyle.italic,
                 ),
@@ -182,7 +182,7 @@ class SinglePullChartWidget extends ConsumerWidget {
         SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80),
               ),
         ),

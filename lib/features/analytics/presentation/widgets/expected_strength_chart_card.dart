@@ -404,7 +404,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
           label: HorizontalLineLabel(
             show: true,
             alignment: Alignment.topRight,
-            style: Theme.of(context).textTheme.labelSmall!.copyWith(
+            style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
@@ -423,7 +423,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
           label: HorizontalLineLabel(
             show: true,
             alignment: Alignment.topLeft,
-            style: Theme.of(context).textTheme.labelSmall!.copyWith(
+            style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface

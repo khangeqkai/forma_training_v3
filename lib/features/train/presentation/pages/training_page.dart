@@ -4,7 +4,8 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
 import '../training_session_strings.dart';
-import '../../../../core/widgets/unified_bottom_bar.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/widgets/header_icon_button.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
@@ -30,6 +31,7 @@ import '../widgets/train_error_dialog.dart';
 import '../../../../core/errors/failures.dart';
 import 'training_configuration_page.dart';
 import 'structured_training_session_page.dart';
+import 'training_session_page.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../device/domain/entities/training_device_choice.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
@@ -435,112 +437,114 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     }
   }
 
+  void _openPlayground() {
+    final isConnected =
+        ref.read(deviceControllerProvider).connectedDevices.isNotEmpty;
+    if (!isConnected) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) => const DevicePairingDialog(),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            const TrainingSessionPage(trainingType: 'playground'),
+      ),
+    );
+  }
+
+  void _openBenchmarks() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const BenchmarksPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(trainingProfileControllerProvider);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.backgroundTop,
-              AppColors.backgroundBottom,
-            ],
+      body: SafeArea(
+        bottom: false, // Let MainNavigationPage handle bottom padding
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveUtils.responsiveSpacing(
+                context, AppSpacing.pageContent),
           ),
-        ),
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Fixed header section
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.pageContent)),
-
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: ResponsiveUtils.responsiveIconSize(
-                              context, AppIconSizes.lg),
-                          height: ResponsiveUtils.responsiveIconSize(
-                              context, AppIconSizes.lg),
-                          decoration: const BoxDecoration(
-                            color: Colors.transparent,
-                          ),
-                          child: Icon(
-                            Icons.fitness_center,
-                            color: Theme.of(context).colorScheme.primary,
-                            size: ResponsiveUtils.responsiveIconSize(
-                                context, AppIconSizes.md),
-                          ),
-                        ),
-                        SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.md)),
-                        Expanded(
-                          child: Text(
-                            TrainingSessionStrings.trainingTitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                          ),
-                        ),
-                        SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.md)),
-                        const PairDeviceButton(),
-                      ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.pageContent)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppStrings.train,
+                      style: textTheme.headlineMedium
+                          ?.copyWith(color: colorScheme.primary),
                     ),
-
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.chartBaseline)),
-
-                    // Scrollable profiles section
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            profileState.isLoading
-                                ? const Center(
-                                    child: CircularProgressIndicator())
-                                : TrainingProfileSelector(
-                                    onTap: _handleStartTraining,
-                                    onEdit: _handleEdit,
-                                    onCopy: _handleCopy,
-                                    onDelete: _handleDelete,
-                                    onReorder: _handleReorderProfiles,
-                                  ),
-                          ],
+                  ),
+                  HeaderIconButton(
+                    icon: Icons.add,
+                    label: TrainingSessionStrings.newWorkout,
+                    onPressed:
+                        profileState.isLoading ? null : _handleAddProfile,
+                  ),
+                  SizedBox(
+                      width: ResponsiveUtils.responsiveSpacing(
+                          context, AppSpacing.sm)),
+                  const PairDeviceButton(),
+                ],
+              ),
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.md)),
+              Wrap(
+                spacing: ResponsiveUtils.responsiveSpacing(
+                    context, AppSpacing.sm),
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.accessibility_new),
+                    label: const Text(AppStrings.playground),
+                    onPressed: _openPlayground,
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.speed),
+                    label: const Text(AppStrings.benchmarks),
+                    onPressed: _openBenchmarks,
+                  ),
+                ],
+              ),
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.md)),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: BottomBarGeometry.of(context).contentClearance,
+                  ),
+                  child: profileState.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : TrainingProfileSelector(
+                          onTap: _handleStartTraining,
+                          onEdit: _handleEdit,
+                          onCopy: _handleCopy,
+                          onDelete: _handleDelete,
+                          onReorder: _handleReorderProfiles,
                         ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
-            ),
-            UnifiedBottomBar.backAndAdd(
-              onBack: () => Navigator.of(context).pop(),
-              onAdd: profileState.isLoading ? () {} : _handleAddProfile,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

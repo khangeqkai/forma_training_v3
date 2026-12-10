@@ -138,5 +138,29 @@ abstract final class AnalyticsStrings {
   static const String expectedStrengthLegend =
       'Power for your climbing grades based on your bodyweight';
   static const String anyDevice = 'Any';
+  static const String removeFilter = 'Remove filter';
+
+  /// Label of the active date range chip, e.g. "Nov 1 – Nov 30". Dates
+  /// outside [currentYear] carry their year ("Nov 1, 2024").
+  static String dateRangeChip(DateTime? start, DateTime? end,
+      {required int currentYear}) {
+    String day(DateTime date) => date.year == currentYear
+        ? '${_months[date.month - 1]} ${date.day}'
+        : '${_months[date.month - 1]} ${date.day}, ${date.year}';
+    if (start != null && end != null) return '${day(start)} – ${day(end)}';
+    if (start != null) return 'From ${day(start)}';
+    if (end != null) return 'Until ${day(end)}';
+    throw ArgumentError('A date range chip needs a start or an end date');
+  }
+
+  /// A date in the filter dialog, e.g. "Nov 01, 2026".
+  static String filterDate(DateTime date) =>
+      '${_months[date.month - 1]} ${date.day.toString().padLeft(2, '0')}, '
+      '${date.year}';
+
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
   static const String noDataToAnalyze = 'No data to analyze';
 }

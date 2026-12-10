@@ -301,7 +301,7 @@ child: Column(
       ),
       child: Text(
         firmware.firmwareType,
-        style: theme.textTheme.labelSmall?.copyWith(
+        style: theme.textTheme.labelMedium?.copyWith(
           color: firmware.isStable
               ? theme.colorScheme.primary
               : AppColors.backgroundBottom,
@@ -350,7 +350,7 @@ child: Column(
           const SizedBox(width: AppSpacing.xs),
           Text(
             text,
-            style: theme.textTheme.labelSmall?.copyWith(
+            style: theme.textTheme.labelMedium?.copyWith(
               color: color ?? theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
             ),
           ),

@@ -74,7 +74,7 @@ child: Column(
                             hasConnectedDevice ? 'Connected' : 'No Device',
                             style: Theme.of(context)
                                 .textTheme
-                                .labelSmall
+                                .labelMedium
                                 ?.copyWith(
                                   color: hasConnectedDevice
                                       ? Theme.of(context)
@@ -111,7 +111,7 @@ child: Column(
                       ),
                       child: Text(
                         DeviceStrings.developmentOnly,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
                                   .onErrorContainer,
@@ -133,7 +133,7 @@ child: Column(
                             DeviceStrings.deviceNamed(connectedDevices.first.name),
                             style: Theme.of(context)
                                 .textTheme
-                                .labelSmall
+                                .labelMedium
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -155,7 +155,7 @@ child: Column(
                         child: Text(
                           DeviceStrings.initializing,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onTertiaryContainer,
@@ -183,7 +183,7 @@ child: Column(
                             DeviceStrings.retryInit,
                             style: Theme.of(context)
                                 .textTheme
-                                .labelSmall
+                                .labelMedium
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme

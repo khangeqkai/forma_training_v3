@@ -129,7 +129,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
                         text: widget.profile.name,
                         style: Theme.of(context)
                             .textTheme
-                            .headlineSmall
+                            .titleLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                             ),

@@ -57,9 +57,9 @@ class SessionOverviewWidget extends ConsumerWidget {
                 child: _buildHandCard(
                   context,
                   force,
-                  'LEFT HAND',
+                  AnalyticsStrings.leftHand.toUpperCase(),
                   overview.leftHand,
-                  AppColors.metricNearPeak,
+                  AppColors.chartLeftHand,
                 ),
               ),
 
@@ -70,9 +70,9 @@ class SessionOverviewWidget extends ConsumerWidget {
                 child: _buildHandCard(
                   context,
                   force,
-                  'RIGHT HAND',
+                  AnalyticsStrings.rightHand.toUpperCase(),
                   overview.rightHand,
-                  Theme.of(context).colorScheme.error,
+                  AppColors.chartRightHand,
                 ),
               ),
             ],
@@ -102,7 +102,7 @@ class SessionOverviewWidget extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
             color: accentColor.withValues(alpha: AppOpacity.x30),
-            width: 2,
+            width: AppBorderWidth.thick,
           ),
         ),
         child: Column(
@@ -133,7 +133,7 @@ class SessionOverviewWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
           color: accentColor.withValues(alpha: AppOpacity.x30),
-          width: 2,
+          width: AppBorderWidth.thick,
         ),
       ),
       child: Column(
@@ -153,7 +153,7 @@ class SessionOverviewWidget extends ConsumerWidget {
 
           Text(
             AnalyticsStrings.totalPulls(metrics.totalPulls),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                 ),
             textAlign: TextAlign.center,
@@ -260,7 +260,7 @@ class SessionOverviewWidget extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                 ),
           ),
@@ -276,7 +276,7 @@ class SessionOverviewWidget extends ConsumerWidget {
             onTap: onTap,
             child: Text(
               pullLabel,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: accentColor.withValues(alpha: onTap != null ? 0.8 : 0.5),
                     decoration: onTap != null ? TextDecoration.underline : null,
                     decorationColor: accentColor.withValues(alpha: AppOpacity.x80),
@@ -320,15 +320,15 @@ class SessionOverviewWidget extends ConsumerWidget {
                   children: [
                     Text(
                       AnalyticsStrings.left,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.metricNearPeak,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: AppColors.chartLeftHand,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     Text(
                       force.withUnit(overview.leftHand.averageForce),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppColors.metricNearPeak,
+                            color: AppColors.chartLeftHand,
                             fontWeight: FontWeight.w700,
                           ),
                     ),
@@ -341,15 +341,15 @@ class SessionOverviewWidget extends ConsumerWidget {
                   children: [
                     Text(
                       AnalyticsStrings.right,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: AppColors.chartRightHand,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     Text(
                       force.withUnit(overview.rightHand.averageForce),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
+                            color: AppColors.chartRightHand,
                             fontWeight: FontWeight.w700,
                           ),
                     ),

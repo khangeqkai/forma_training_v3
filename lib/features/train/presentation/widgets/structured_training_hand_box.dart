@@ -65,7 +65,7 @@ class StructuredTrainingHandBox extends StatelessWidget {
                   // 160 degrees: mostly downward, leaning slightly left.
                   begin: Alignment(-0.34, -0.94),
                   end: Alignment(0.34, 0.94),
-                  colors: [AppColors.gold600, AppColors.gold700],
+                  colors: [AppColors.gold700, AppColors.gold800],
                 )
               : null,
           color: isActive

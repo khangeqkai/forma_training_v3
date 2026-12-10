@@ -523,7 +523,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                       child: Container(
                         width: double.infinity,
                         height: double.infinity,
-                        color: AppColors.playgroundEnd, // FF5449 overlay
+                        color: AppColors.pullCue,
                       ),
                     ),
                   // Main content

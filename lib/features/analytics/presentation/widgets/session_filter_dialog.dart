@@ -213,7 +213,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                       horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                     ),
                     child: Text(
-                      value != null ? _formatDate(value) : 'Select $label',
+                      value != null ? AnalyticsStrings.filterDate(value) : 'Select $label',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: value != null
                             ? Theme.of(context).colorScheme.onSurface
@@ -461,13 +461,5 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     ref.read(paginatedSessionsControllerProvider.notifier).loadInitialSessions();
     
     Navigator.of(context).pop();
-  }
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return '${months[date.month - 1]} ${date.day.toString().padLeft(2, '0')}, ${date.year}';
   }
 }

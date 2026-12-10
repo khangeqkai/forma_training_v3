@@ -7,6 +7,7 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../controllers/best_max_pull_controller.dart';
 import '../home_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class MaxPullUnifiedWidget extends ConsumerWidget {
   final double leftMaxPullValue;
@@ -42,15 +43,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
     final availableDevices = controller.availableDevices;
     final selectedDeviceId = controller.selectedDeviceId;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(AppBorderRadius.md),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
-          width: 1,
-        ),
-      ),
+    return GlassCard(
       child: Column(
         children: [
           // Title and dropdown in same row
@@ -266,7 +259,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
           // Hand label
           Text(
             handLabel,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
               fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
@@ -322,7 +315,7 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
             ),
             Text(
               HomeStrings.noData,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
                 fontWeight: FontWeight.w500,
               ),

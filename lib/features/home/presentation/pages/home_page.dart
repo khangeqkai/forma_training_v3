@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -32,6 +31,10 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage>
     with WidgetsBindingObserver {
+  /// The card order after a drag, shown while it saves and after: the
+  /// stored order reloads behind it.
+  List<HomeWidgetEntity>? _shownOrder;
+
   @override
   void initState() {
     super.initState();
@@ -117,7 +120,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
     // Keeps the previous order while it reloads (after a reorder), so the
     // cards never jump through the default order.
-    final widgets = widgetsAsync.valueOrNull;
+    final widgets = _shownOrder ?? widgetsAsync.valueOrNull;
     if (widgets == null) {
       if (widgetsAsync.hasError) {
         return Center(
@@ -149,17 +152,21 @@ class _HomePageState extends ConsumerState<HomePage>
       child: ReorderableListWrapper<HomeWidgetEntity>(
         items: widgets,
         onReorder: (oldIndex, newIndex) async {
-          final success = await ref
-              .read(homeWidgetControllerProvider.notifier)
-              .reorderWidgets(widgets, oldIndex, newIndex);
+          final controller = ref.read(homeWidgetControllerProvider.notifier);
+          final reordered = controller.moved(widgets, oldIndex, newIndex);
+          // Shown at once: the list drops the card where the user let go,
+          // and the next drag counts from this order.
+          setState(() => _shownOrder = reordered);
 
-          if (success) {
-            ref.invalidate(homeWidgetsProvider);
-          } else {
-            if (context.mounted) {
-              SnackBarService.showError(context, HomeStrings.failedToSaveWidgetOrder);
-            }
+          final saved = await controller.saveOrder(reordered);
+          if (!mounted) return;
+          if (!saved) {
+            // Back to the stored order, and the user is told the move
+            // was not kept.
+            setState(() => _shownOrder = null);
+            SnackBarService.showError(this.context, HomeStrings.failedToSaveWidgetOrder);
           }
+          ref.invalidate(homeWidgetsProvider);
         },
         itemBuilder: (context, widget, index) {
           return _buildWidgetByType(
@@ -180,164 +187,52 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
+  /// One Home card. Cards sit on the same edge as the header above them.
   Widget _buildWidgetByType({
     required Key key,
     required BuildContext context,
     required String widgetId,
   }) {
-    switch (widgetId) {
-      case 'best_max_pull':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const BestMaxPullWidgetsRow(
-            selectedDate: null, // Show all-time high, not filtered by date
-          ),
-        );
-      case 'max_pull_chart':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const MaxPullChartWidget(),
-        );
-      case 'session_rating_chart':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const SessionRatingChartWidget(),
-        );
-      case 'device_usage_chart':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const DeviceUsageChartWidget(),
-        );
-      case 'hand_gap':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const HandGapCardWidget(),
-        );
-      case 'training_load':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const TrainingLoadCardWidget(),
-        );
-      case 'effort_signal':
-        return Padding(
-          key: key,
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          ),
-          child: const EffortSignalCardWidget(),
-        );
-      default:
-        return Container(key: key);
-    }
+    final Widget card = switch (widgetId) {
+      'best_max_pull' => const BestMaxPullWidgetsRow(
+          selectedDate: null, // Show all-time high, not filtered by date
+        ),
+      'max_pull_chart' => const MaxPullChartWidget(),
+      'session_rating_chart' => const SessionRatingChartWidget(),
+      'device_usage_chart' => const DeviceUsageChartWidget(),
+      'hand_gap' => const HandGapCardWidget(),
+      'training_load' => const TrainingLoadCardWidget(),
+      'effort_signal' => const EffortSignalCardWidget(),
+      _ => throw StateError('Unknown Home card: $widgetId'),
+    };
+    return KeyedSubtree(key: key, child: card);
   }
 
   Widget _buildHeaderSection(BuildContext context) {
-    try {
-      final profileState = ref.watch(profileControllerProvider);
-      final currentUser = ref.watch(currentUserProvider);
+    final profileState = ref.watch(profileControllerProvider);
+    final username = profileState.profile?.username;
+    final colorScheme = Theme.of(context).colorScheme;
 
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Welcome message - give it more space
-          Expanded(
-            child: _buildWelcomeMessage(context, profileState, currentUser),
-          ),
-
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Pair Device button - fixed width
-          const PairDeviceButton(),
-
-          SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          const ProfileAvatarButton(),
-        ],
-      );
-    } catch (e) {
-      // Fallback header if provider fails
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              HomeStrings.welcomeBack,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-            ),
-          ),
-          SizedBox(
-              width:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          const PairDeviceButton(),
-          SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          const ProfileAvatarButton(),
-        ],
-      );
-    }
-  }
-
-  Widget _buildWelcomeMessage(
-      BuildContext context, ProfileState profileState, dynamic currentUser) {
-    String userName = '';
-
-    try {
-      // Show username if profile data exists, regardless of loading state
-      if (profileState.profile != null &&
-          profileState.profile!.username != null &&
-          profileState.profile!.username!.isNotEmpty) {
-        userName = profileState.profile!.username!;
-      }
-    } catch (e) {
-      // Fallback to empty username if profile access fails
-      userName = '';
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text(
-          HomeStrings.welcomeBack,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-        ),
-        if (userName.isNotEmpty)
-          Text(
-            userName,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+        Expanded(
+          child: Text(
+            username == null || username.isEmpty
+                ? HomeStrings.welcomeBack
+                : HomeStrings.welcomeBackName(username),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
                 ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+        ),
+        SizedBox(
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const PairDeviceButton(),
+        SizedBox(
+            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const ProfileAvatarButton(),
       ],
     );
   }

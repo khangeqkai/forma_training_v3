@@ -4,6 +4,7 @@ abstract final class HomeStrings {
   static const String failedToLoadWidgetOrder =
       "Couldn't load your card order";
   static const String welcomeBack = 'Welcome back';
+  static String welcomeBackName(String name) => 'Welcome back, $name';
   static const String discoverAndConnectToYour =
       'Discover and connect to your Forma training device.';
   static const String chartSettings = 'Chart Settings';

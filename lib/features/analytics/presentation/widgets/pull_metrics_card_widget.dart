@@ -105,7 +105,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
           children: [
             Text(
               AnalyticsStrings.peakForce,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
             ),
@@ -136,7 +136,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
         children: [
           Text(
             AnalyticsStrings.contactStrength,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: AppColors.metricContact.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
@@ -159,7 +159,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
                       ),
                       Text(
                         AnalyticsStrings.rateAt100ms(force.rateUnit),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             ),
                       ),
@@ -180,7 +180,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
                       ),
                       Text(
                         AnalyticsStrings.rateAt200ms(force.rateUnit),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             ),
                       ),
@@ -215,7 +215,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
         children: [
           Text(
             AnalyticsStrings.risingPhase,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: AppColors.metricRising.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
@@ -231,14 +231,14 @@ class PullMetricsCardWidget extends ConsumerWidget {
             ),
             Text(
               AnalyticsStrings.rateRising70100(force.rateUnit),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
             Text(
               '${rfdResult.windowDuration.toStringAsFixed(2)}s window',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppColors.metricRising.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w500,
                   ),
@@ -269,7 +269,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
         children: [
           Text(
             AnalyticsStrings.timeNearPeak,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
@@ -285,14 +285,14 @@ class PullMetricsCardWidget extends ConsumerWidget {
             ),
             Text(
               AnalyticsStrings.seconds,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
             ),
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
             Text(
               AnalyticsStrings.abovePercentOfPeak((sustainResult.thresholdPercent * 100).toInt()),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x70),
                     fontWeight: FontWeight.w500,
                   ),
@@ -335,7 +335,7 @@ class PullMetricsCardWidget extends ConsumerWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
               ),
         ),

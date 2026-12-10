@@ -7,12 +7,15 @@ part of 'training_profile_controller.dart';
 // **************************************************************************
 
 String _$trainingProfileControllerHash() =>
-    r'4b707398e5a6883784ef683f5afa7133b9039b47';
+    r'7625257346beddc03137a4fb9c809b97019a8410';
 
-/// See also [TrainingProfileController].
+/// Kept alive so the Train tab shows its list at once when the user comes
+/// back to it; it starts empty for each user.
+///
+/// Copied from [TrainingProfileController].
 @ProviderFor(TrainingProfileController)
-final trainingProfileControllerProvider = AutoDisposeNotifierProvider<
-    TrainingProfileController, TrainingProfileState>.internal(
+final trainingProfileControllerProvider =
+    NotifierProvider<TrainingProfileController, TrainingProfileState>.internal(
   TrainingProfileController.new,
   name: r'trainingProfileControllerProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -22,6 +25,6 @@ final trainingProfileControllerProvider = AutoDisposeNotifierProvider<
   allTransitiveDependencies: null,
 );
 
-typedef _$TrainingProfileController = AutoDisposeNotifier<TrainingProfileState>;
+typedef _$TrainingProfileController = Notifier<TrainingProfileState>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

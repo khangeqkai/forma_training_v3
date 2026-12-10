@@ -248,7 +248,7 @@ class OtaProgressDialog extends ConsumerWidget {
           AppSizedBox.heightXs,
           Text(
             label,
-            style: theme.textTheme.labelSmall?.copyWith(
+            style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
             ),
           ),

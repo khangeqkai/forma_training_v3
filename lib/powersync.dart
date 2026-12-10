@@ -403,14 +403,33 @@ class OtherAccountHasUnsyncedChanges implements Exception {
   String toString() => 'OtherAccountHasUnsyncedChanges($count)';
 }
 
-Future<void>? _preparing;
+({String userId, Future<void> check})? _preparing;
 
 /// Makes the local database [userId]'s before it syncs: data left by
 /// another account (e.g. after its session expired) is cleared first.
 /// Throws [OtherAccountHasUnsyncedChanges] when that account still has
-/// changes queued. Concurrent calls share one check.
-Future<void> prepareLocalDatabaseFor(String userId) =>
-    _preparing ??= _prepare(userId).whenComplete(() => _preparing = null);
+/// changes queued. Concurrent calls for one user share one check; a call
+/// for another user waits for the running check, then makes its own.
+Future<void> prepareLocalDatabaseFor(String userId) {
+  final running = _preparing;
+  if (running != null && running.userId == userId) return running.check;
+
+  final check = _prepareAfter(running?.check, userId);
+  _preparing = (userId: userId, check: check);
+  check.whenComplete(() {
+    if (identical(_preparing?.check, check)) _preparing = null;
+  }).ignore();
+  return check;
+}
+
+Future<void> _prepareAfter(Future<void>? previous, String userId) async {
+  if (previous != null) {
+    // Only waiting for it to finish: its failure is reported to its own
+    // caller, and this user's check runs either way.
+    await previous.then((_) {}, onError: (_) {});
+  }
+  await _prepare(userId);
+}
 
 Future<void> _prepare(String userId) async {
   final rows = await db.getAll(_userScopedTables

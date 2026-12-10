@@ -89,7 +89,7 @@ class PullOverviewCardWidget extends ConsumerWidget {
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
               Text(
                 AnalyticsStrings.durationLabel(pull.formattedDuration),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     ),
               ),

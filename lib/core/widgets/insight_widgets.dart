@@ -2,12 +2,14 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'glass_card.dart';
 
 /// Shared building blocks for the training insight cards (session overview,
 /// Home, Analytics), so they share one look: one big number, a quiet shape,
 /// and hand boxes whose position is the hand (left box = left hand).
 
-/// Card surface used on Home and for insight blocks.
+/// Card for insight blocks on Home and Analytics: the frosted [GlassCard]
+/// every list and data card uses.
 class InsightCard extends StatelessWidget {
   const InsightCard(
       {super.key, required this.child, this.title, this.trailing});
@@ -18,17 +20,8 @@ class InsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
+    return GlassCard(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(AppBorderRadius.md),
-        border: Border.all(
-          color: colors.outline.withValues(alpha: AppOpacity.x30),
-          width: AppBorderWidth.hairline,
-        ),
-      ),
       padding: EdgeInsets.all(
           ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
       child: Column(
@@ -213,7 +206,7 @@ class InsightHandBoxes extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.gold600, AppColors.gold700],
+                colors: [AppColors.gold700, AppColors.gold800],
               )
             : null,
         color: gold ? null : primary.withValues(alpha: AppOpacity.x10),

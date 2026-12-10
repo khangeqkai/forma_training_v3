@@ -47,7 +47,7 @@ class MaxPullLineChart extends StatelessWidget {
   TextStyle? _small(BuildContext context,
       {bool label = false, double alpha = AppOpacity.x80}) {
     final textTheme = Theme.of(context).textTheme;
-    return (label ? textTheme.labelSmall : textTheme.bodySmall)?.copyWith(
+    return (label ? textTheme.labelMedium : textTheme.bodySmall)?.copyWith(
           color:
               Theme.of(context).colorScheme.onSurface.withValues(alpha: alpha),
         );
@@ -320,7 +320,7 @@ class MaxPullLineChart extends StatelessWidget {
         '${DateFormat('MMM dd').format(point.date)}\n'
         'Left: ${hand(point.maxPullLeft)}\n'
         'Right: ${hand(point.maxPullRight)}$noteLine',
-        Theme.of(context).textTheme.labelSmall?.copyWith(
+        Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ) ??
             const TextStyle(),

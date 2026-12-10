@@ -16,28 +16,11 @@ class TrainingSessionUtils {
   }) {
     switch (trainingType) {
       case 'playground':
-        return const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.backgroundTop, // Playground gradient start
-              AppColors.playgroundEnd, // Playground gradient end
-            ],
-          ),
-        );
       case 'max_pull':
-        // Always show gradient background for max_pull (overlay handles red fade)
-        return const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.backgroundTop, // Gradient start
-              AppColors.playgroundEnd, // Gradient end
-            ],
-          ),
-        );
+        // The normal app background: red, green and amber are kept for the
+        // hold zone. The page lays the red "pull now" cue over it until the
+        // first pull.
+        return const BoxDecoration(gradient: AppColors.backgroundGradient);
       case 'structured_training':
         // Check for success gradient and rest gradient states
         final showSuccessGradient = ref?.watch(successGradientNotifierProvider) ?? false;
@@ -64,9 +47,9 @@ class TrainingSessionUtils {
             AppColors.backgroundTop,
             switch (zone) {
               HoldZone.none => AppColors.backgroundBottom,
-              HoldZone.inZone => AppColors.success,
-              HoldZone.under => AppColors.danger,
-              HoldZone.over => AppColors.warning,
+              HoldZone.inZone => AppColors.zoneOnTarget,
+              HoldZone.under => AppColors.zoneUnder,
+              HoldZone.over => AppColors.zoneOver,
             },
           ];
         }

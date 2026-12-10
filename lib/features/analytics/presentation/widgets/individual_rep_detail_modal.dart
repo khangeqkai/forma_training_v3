@@ -272,7 +272,7 @@ child: child,
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x50),
                         ),
                   ),

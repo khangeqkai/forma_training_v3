@@ -60,7 +60,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                     ),
                     Text(
                       AnalyticsStrings.earlyExplosiveForceGeneration0200ms,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             fontStyle: FontStyle.italic,
                           ),
@@ -116,7 +116,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               ),
               child: Text(
                 AnalyticsStrings.measuresHowQuicklyYouGenerateForce,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     ),
               ),
@@ -175,7 +175,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${force.convert(value).round()}',
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
@@ -190,7 +190,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${value.toInt()}ms',
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
@@ -229,7 +229,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               dashArray: const [5, 5],
               label: VerticalLineLabel(
                 show: true,
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricContact,
                   fontWeight: FontWeight.w700,
                 ),
@@ -243,7 +243,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               dashArray: const [5, 5],
               label: VerticalLineLabel(
                 show: true,
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricContact,
                   fontWeight: FontWeight.w700,
                 ),
@@ -268,7 +268,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: AppColors.metricContact.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
@@ -283,7 +283,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
           ),
           Text(
             subtitle,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                 ),
           ),

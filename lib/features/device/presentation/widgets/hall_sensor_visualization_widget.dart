@@ -53,7 +53,7 @@ child: Column(
                   ),
                   child: Text(
                     DeviceStrings.hallState(currentHallState.toRadixString(16).toUpperCase().padLeft(2, '0')),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: isBothReleased
                               ? Theme.of(context).colorScheme.onSurfaceVariant
                               : Theme.of(context)

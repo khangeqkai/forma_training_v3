@@ -109,7 +109,7 @@ child: Row(
                               '${device.name} • ${device.sizeMm}mm',
                               style: Theme.of(context)
                                   .textTheme
-                                  .labelSmall
+                                  .labelMedium
                                   ?.copyWith(
                                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                                   ),
@@ -125,7 +125,7 @@ child: Row(
                         sessionDisplayService.getSessionRatingDisplayName(session.sessionRating),
                         style: Theme.of(context)
                             .textTheme
-                            .labelSmall
+                            .labelMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80),
                             ),
@@ -139,7 +139,7 @@ child: Row(
                         session.notes!,
                         style: Theme.of(context)
                             .textTheme
-                            .labelSmall
+                            .labelMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                             ),

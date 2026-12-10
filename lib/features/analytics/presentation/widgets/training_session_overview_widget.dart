@@ -336,7 +336,7 @@ child: Column(
                     SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
                     Text(
                       statusText,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: statusColor,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -348,7 +348,7 @@ child: Column(
                       rep.isRestRep
                           ? _getRestTimeDisplay(rep)
                           : _getWorkRepDisplay(rep),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                           ),
                     ),

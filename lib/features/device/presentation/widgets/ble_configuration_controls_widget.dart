@@ -92,7 +92,7 @@ child: Column(
                   ),
                   child: Text(
                     DeviceStrings.adjustableSettings,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                   ),

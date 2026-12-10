@@ -70,7 +70,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
                         child: Text(
                           DeviceStrings.readFlag,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onPrimaryContainer,
@@ -89,7 +89,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
                         child: Text(
                           DeviceStrings.writeFlag,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface,
@@ -174,7 +174,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
                         Text(
                           DeviceStrings.value,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant,

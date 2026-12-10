@@ -74,7 +74,7 @@ child: Column(
                                 : 'Not Ready',
                             style: Theme.of(context)
                                 .textTheme
-                                .labelSmall
+                                .labelMedium
                                 ?.copyWith(
                                   color: hasConnectedDevice &&
                                           trainingState.isConnected
@@ -112,7 +112,7 @@ child: Column(
                       ),
                       child: Text(
                         DeviceStrings.debugModeOnly,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
                                   .onErrorContainer,
@@ -131,7 +131,7 @@ child: Column(
                         child: Text(
                           DeviceStrings.deviceNamed(connectedDevices.first.name),
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface,
@@ -150,7 +150,7 @@ child: Column(
                         child: Text(
                           DeviceStrings.trainingReady,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onTertiaryContainer,
@@ -171,7 +171,7 @@ child: Column(
                         child: Text(
                           DeviceStrings.debugConnection(trainingState.isConnected, trainingState.hasCharacteristics),
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant,
@@ -203,7 +203,7 @@ child: Column(
                             DeviceStrings.retryInit,
                             style: Theme.of(context)
                                 .textTheme
-                                .labelSmall
+                                .labelMedium
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme

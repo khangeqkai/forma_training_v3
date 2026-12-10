@@ -3,12 +3,11 @@ import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
-import '../../domain/entities/session_filter_entity.dart';
 import '../controllers/paginated_sessions_controller.dart';
 import '../controllers/load_more_sessions.dart';
-import '../controllers/session_filter_controller.dart';
 import '../widgets/sessions_list_widget.dart';
 import '../widgets/filter_button_widget.dart';
+import '../widgets/session_filter_chips.dart';
 
 class AnalyticsPage extends ConsumerStatefulWidget {
   const AnalyticsPage({super.key});
@@ -63,13 +62,13 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
 
               // Header section with title, filter button, and pair device button
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Title - give it more space
                   Expanded(
                     child: Text(
                       AnalyticsStrings.analytics,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
@@ -87,7 +86,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
               // Session Type Filter Chips
-              _buildSessionTypeFilter(),
+              const SessionFilterChips(),
 
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
@@ -100,52 +99,6 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildSessionTypeFilter() {
-    final currentFilter = ref.watch(sessionFilterControllerProvider);
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: SessionType.values.map((type) {
-          final isSelected = currentFilter.sessionType == type;
-
-          return Padding(
-            padding: EdgeInsets.only(
-              right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            ),
-            child: FilterChip(
-              label: Text(type.displayName),
-              selected: isSelected,
-              onSelected: (selected) {
-                if (selected) {
-                  ref.read(sessionFilterControllerProvider.notifier).updateSessionType(type);
-                }
-              },
-              backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x10),
-              selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
-              labelStyle: TextStyle(
-                color: isSelected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppBorderRadius.lg),
-                side: BorderSide(
-                  color: isSelected
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
-                  width: isSelected ? 1.5 : 1,
-                ),
-              ),
-              checkmarkColor: Theme.of(context).colorScheme.primary,
-            ),
-          );
-        }).toList(),
       ),
     );
   }

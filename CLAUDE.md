@@ -148,7 +148,7 @@ Always run after modifying:
 The app has one dark theme, `AppTheme.build()` (`lib/core/theme/app_theme.dart`). Import `app_theme.dart` to get every token.
 
 ### Colours
-- **Material roles mean what Material says**: `primary` white (text, icons, primary buttons), `onPrimary` black, `secondary` accent orange, `secondaryContainer` dark brown, `tertiary` gold (active state), `surface` the grey of controls on the gradient, `onSurface` white, `error`/`errorContainer`.
+- **Material roles mean what Material says**: `primary` white (text, icons, primary buttons), `onPrimary` black, `secondary` accent orange, `secondaryContainer` dark brown, `tertiary` gold (the active state everywhere: selected tab, chip, hand box), `surface` the grey of controls on the gradient, `onSurface` white, `error`/`errorContainer`.
 - **Brand and data colours** with no Material role are in `AppColors` (`colors.dart`): background gradient (`backgroundTop`, `backgroundBottom`, `backgroundGradient`), `cardSurface`, `glassOverlay`, `accent`, gold ramp `gold300…gold700`, status `success`/`danger`/`warning`/`rest`, chart hands, analytics metrics (`metricRising`, `metricSustained`, `metricNearPeak`, `metricContact`, `metricNeutral`), session ratings, gesture profiles. Device colours a user can pick: `DevicePalette`.
 - **Opacity**: `color.withValues(alpha: AppOpacity.x30)`, steps `x05`…`x90`. Never type an alpha.
 - Data and domain layers may hold `Color` values (stored device colours); UI code may not.
@@ -159,7 +159,7 @@ Every text style is a `textTheme` role from `AppTextTheme` (`typography.dart`); 
 style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
 ```
 - Never set `fontSize` or `height` on text. Screen-size scaling is applied once to the whole theme by `ResponsiveTextTheme` (in `MaterialApp.builder`), so never multiply by `responsiveFontScale`.
-- Scale: displayLarge 64/64 (big readouts), displayMedium 48/56, displaySmall 36/40, headlineLarge 32/40, headlineMedium 28/32, headlineSmall 24/32, titleLarge 20/24, titleMedium 16/24, titleSmall 14/16, bodyLarge 16/24, bodyMedium 14/16, bodySmall 12/16, labelLarge 14/16, labelMedium 12/16, labelSmall 10/16.
+- Scale: displayLarge 64/64 (big readouts), displayMedium 48/56, displaySmall 36/40, headlineLarge 32/40, headlineMedium 28/32, headlineSmall 24/32, titleLarge 20/24, titleMedium 16/24, titleSmall 14/16, bodyLarge 16/24, bodyMedium 14/16, bodySmall 12/16, labelLarge 14/16, labelMedium 12/16. `labelSmall` is retired for app code (the guard rejects it); the theme sets it to 12/16 only because Material's own widgets (date picker) read it.
 - The live training readout keeps `TrainingDisplayConstants.baseFontSize`.
 
 ### 8-Point Grid
@@ -175,10 +175,12 @@ Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
 - **Glass cards**: `GlassCard` (`lib/core/widgets/glass_card.dart`), style `frosted` (list, profile and session cards) or `tinted` (control panels). Never build a `BackdropFilter` card by hand.
 - **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon (`DialogIconBadge`) + title + message + actions. No `AlertDialog` or bare `Dialog`. A dialog that must be answered (`barrierDismissible: false`) also blocks system and browser back: `GlassmorphicDialogWidget` does it for you, other dialogs wrap themselves in `PopScope(canPop: false)` and make back do what Cancel does.
 - **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) draws every field's box at 56px; the theme's input decoration removes borders and pads text with `AppEdgeInsets.formField`, so fields only add hint/label/suffix.
+- **Page titles**: `headlineMedium` on tab and page headers; card titles `titleLarge`, so the page title leads.
+- **Chips**: `FilterChip` / `InputChip` / `ActionChip` styled only by the theme's `chipTheme` (selected = gold).
 - **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme`; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`.
 - **Snackbars**: `SnackBarService` only (`showSuccess`/`showWarning`/`showError`/`showInfo`); the theme gives them the card surface. Never set a snackbar `backgroundColor`.
 - **Feedback colour**: `NotificationTone` (`lib/core/theme/notification_tone.dart`) is the only status colour in pop-ups: info white, success green, warning amber, error red. Snackbar icons and `DialogIconBadge` (`lib/core/widgets/dialog_icon_badge.dart`, the icon at the top of a dialog) take a tone. Dialog and sheet frames are a neutral hairline. Brand orange (`accent`) never marks status: users read it as a warning.
-- **Structured training screen**: the background and target band show the hold. `HoldZoneTracker` (`lib/features/train/domain/services/hold_zone_tracker.dart`) measures the force against the zone and holds a change back 0.5 s; `holdZoneNotifierProvider` carries it. Colours: waiting dark, on target `success`, under target `danger` ("HARDER", hold paused), over target `warning` ("EASE OFF", hold keeps running), rep done gold, failed rep `danger`, rest `rest`.
+- **Structured training screen**: the background and target band show the hold. `HoldZoneTracker` (`lib/features/train/domain/services/hold_zone_tracker.dart`) measures the force against the zone and holds a change back 0.5 s; `holdZoneNotifierProvider` carries it. Colours: waiting dark, on target `success`, under target `danger` ("HARDER", hold paused), over target `warning` ("EASE OFF", hold keeps running), rep done gold, failed rep `danger`, rest `rest`. The target band uses the status colour; the background ends on its dark tint (`AppColors.zoneOnTarget` / `zoneUnder` / `zoneOver`) so the white force line stays readable. Red, green and amber backgrounds are kept for the hold zone: Playground and max pull use the normal gradient, with the red `AppColors.pullCue` shown only until the first pull.
 
 ### Copy
 Shared copy is in `AppStrings` (`lib/core/constants/app_strings.dart`) and `training_strings.dart` beside it. Feature copy is in `lib/features/<feature>/presentation/<feature>_strings.dart`. No `Text('Words')` literals.
@@ -284,7 +286,7 @@ Text scales by itself (see Typography).
 
 - **Single source of truth**: `/lib/core/widgets/unified_bottom_bar.dart`
 - **Factory patterns**: `UnifiedBottomBar.backOnly()`, `backAndAdd()`, `backAndSave()`, `backAndSkip()` (pass `skipLabel` for a labelled pill), `saveOrDiscard()`
-- **Main navigation**: `CustomBottomNavigation` is Home (circle), Train (centre pill, `AppTab.train` → `AddPage`) and Analytics (circle). Profile has no bar item: the Home header avatar opens `AppTab.profile`.
+- **Main navigation**: `CustomBottomNavigation` is Home (circle), Train (centre pill, `AppTab.train` → `TrainingPage`, the workout list with Playground and Benchmarks pills and a "+" for a new workout) and Analytics (circle). Profile has no bar item: the Home header avatar opens `AppTab.profile`.
 - **Geometry**: `BottomBarGeometry` (`lib/core/theme/bottom_bar_geometry.dart`) is the only source of the bar's size and position. The main navigation bar, `UnifiedBottomBar`, content clearance under the bar (`contentClearance`) and the training chart baseline all read it; `test/design_system/bottom_bar_alignment_test.dart` pins the bars to it.
 - **Usage**: Place directly in Stack - `Stack([SafeArea(child: content), UnifiedBottomBar.backOnly()])`
 - **NO wrappers**: Direct usage only, all legacy button widgets removed for consistency

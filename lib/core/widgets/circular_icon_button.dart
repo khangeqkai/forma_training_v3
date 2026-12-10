@@ -67,6 +67,13 @@ class CircularIconButton extends StatelessWidget {
               color: isSelected
                   ? colorScheme.onSurface.withValues(alpha: AppOpacity.x20)
                   : Colors.transparent,
+              // Gold (tertiary) marks the active state everywhere.
+              border: isSelected
+                  ? Border.all(
+                      color: colorScheme.tertiary,
+                      width: AppBorderWidth.hairline,
+                    )
+                  : null,
               shape: BoxShape.circle,
             ),
             child: Center(

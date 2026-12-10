@@ -18,7 +18,7 @@ class TrainPillButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   static const double _ringGap = AppSpacing.xs;
-  static const double _ringWidth = 2;
+  static const double _ringWidth = AppBorderWidth.thick;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +60,10 @@ class TrainPillButton extends StatelessWidget {
                             borderRadius: BorderRadius.circular(
                               AppBorderRadius.xl + _ringGap,
                             ),
-                            border:
-                                Border.all(color: accent, width: _ringWidth),
+                            border: Border.all(
+                              color: colorScheme.tertiary,
+                              width: _ringWidth,
+                            ),
                           ),
                         ),
                       ),

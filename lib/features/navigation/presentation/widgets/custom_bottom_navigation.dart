@@ -87,7 +87,7 @@ class CustomBottomNavigation extends StatelessWidget {
           onPressed: () => onTabSelected(tab),
           isSelected: isSelected,
           iconColor:
-              isSelected ? AppColors.accent : colorScheme.onSurface,
+              isSelected ? colorScheme.tertiary : colorScheme.onSurface,
           backgroundColor: colorScheme.surface,
         ),
       ),

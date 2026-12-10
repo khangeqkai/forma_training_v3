@@ -8,6 +8,7 @@ import 'max_pull_line_chart.dart';
 import 'max_pull_value_mode_toggle.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class MaxPullChartWidget extends ConsumerWidget {
   const MaxPullChartWidget({super.key});
@@ -33,15 +34,7 @@ class MaxPullChartWidget extends ConsumerWidget {
 
     return AspectRatio(
       aspectRatio: 1.0,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.cardSurface,
-          borderRadius: BorderRadius.circular(AppBorderRadius.md),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
-            width: 1,
-          ),
-        ),
+      child: GlassCard(
         child: Padding(
           padding: EdgeInsets.all(
               ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -267,7 +260,7 @@ class MaxPullChartWidget extends ConsumerWidget {
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
             HomeStrings.tapSettingsToSelectDevices,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface

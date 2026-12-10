@@ -316,15 +316,12 @@ class AppStrings {
   static const String failedToLoadGrades = 'Failed to load climbing grades';
 
   // Training related strings
-  static const String timeToTrain = 'Time to train.';
   static const String playground = 'Playground';
   static const String maxPull = 'Max Pull';
   static const String protocols = 'Protocols';
-  static const String training = 'Training';
 
   // Navigation sections
   static const String benchmarks = 'Benchmarks';
-  static const String trainings = 'Training';
 
   // Benchmark types
   static const String acceleration = 'Acceleration';
@@ -338,11 +335,6 @@ class AppStrings {
   static const String maxPullDescription = 'Test your peak pull force.';
   static const String protocolsDescription =
       '3 ways to improve finger density.';
-  static const String trainingSessionDescription = 'Training session';
-
-  // Section descriptions
-  static const String benchmarksDescription = 'Measure your performance.';
-  static const String trainingsDescription = 'Build finger strength.';
 
   // Benchmark descriptions
   static const String accelerationDescription = 'Test explosive power.';
@@ -353,9 +345,6 @@ class AppStrings {
 
   // Status messages
   static const String comingSoon = 'Coming Soon';
-
-  // Training page overlay text
-  static const String playgroundOverlay = 'Playground';
 
   // Bodyweight load failure
   static const String bodyweightLoadFailedTitle =

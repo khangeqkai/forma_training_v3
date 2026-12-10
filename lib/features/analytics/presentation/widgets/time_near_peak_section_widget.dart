@@ -59,7 +59,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                     ),
                     Text(
                       AnalyticsStrings.durationAbove90OfPeakForce,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                             fontStyle: FontStyle.italic,
                           ),
@@ -115,7 +115,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               ),
               child: Text(
                 AnalyticsStrings.measuresHowLongYouMaintainNear,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     ),
               ),
@@ -169,7 +169,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   force.axisLabel(value),
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
@@ -183,7 +183,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               getTitlesWidget: (value, meta) {
                 return Text(
                   '${value.toStringAsFixed(1)}s',
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                   ),
                 );
@@ -225,7 +225,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               label: HorizontalLineLabel(
                 show: true,
                 alignment: Alignment.topRight,
-                style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricNearPeak,
                   fontWeight: FontWeight.w700,
                 ),
@@ -250,7 +250,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x80),
                   fontWeight: FontWeight.w600,
                 ),
@@ -265,7 +265,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
           ),
           Text(
             subtitle,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                 ),
           ),

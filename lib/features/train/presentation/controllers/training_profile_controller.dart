@@ -5,6 +5,8 @@ import '../../domain/repositories/training_profile_repository.dart';
 import '../../domain/services/training_profile_order_service.dart';
 import '../providers/training_profile_providers.dart';
 import '../../../../core/providers/first_sync_provider.dart';
+import '../../../../core/utils/user_scope.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 part 'training_profile_controller.freezed.dart';
 part 'training_profile_controller.g.dart';
@@ -29,10 +31,17 @@ class TrainingProfileState with _$TrainingProfileState {
   }) = _TrainingProfileState;
 }
 
-@riverpod
+/// Kept alive so the Train tab shows its list at once when the user comes
+/// back to it; it starts empty for each user.
+@Riverpod(keepAlive: true)
 class TrainingProfileController extends _$TrainingProfileController {
+  final _scope = UserScope();
+
   @override
   TrainingProfileState build() {
+    ref.watch(currentUserIdProvider); // starts empty for each user
+    _scope.reset();
+    _loadedUserId = null;
     reloadAfterFirstSync(ref, () {
       if (_loadedUserId case final userId?) loadUserProfiles(userId);
     });
@@ -48,9 +57,11 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   /// Create a new training profile
   Future<void> createProfile(TrainingProfileEntity profile) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     final result = await _repository.createTrainingProfile(profile);
+    if (!_scope.isCurrent(scope)) return;
 
     result.fold(
       (failure) {
@@ -71,15 +82,23 @@ class TrainingProfileController extends _$TrainingProfileController {
     );
   }
 
-  /// Load all profiles for a user
+  /// Load all profiles for a user. Once a list has loaded it stays on screen
+  /// while it is read again; only the first load shows as loading.
   Future<void> loadUserProfiles(String userId) async {
+    final scope = _scope.token;
     _loadedUserId = userId;
-    state = state.copyWith(isLoading: true, errorMessage: null, loadError: null);
+    // A save under way owns isLoading; a reload of a shown list leaves it.
+    final showsLoading = !state.hasLoaded;
+    state = state.copyWith(
+        isLoading: showsLoading ? true : state.isLoading,
+        errorMessage: null,
+        loadError: null);
 
     final result = await _repository.getUserTrainingProfiles(userId);
+    if (!_scope.isCurrent(scope)) return;
     if (result.isLeft) {
       state = state.copyWith(
-        isLoading: false,
+        isLoading: showsLoading ? false : state.isLoading,
         hasLoaded: true,
         loadError: result.left.message,
       );
@@ -89,16 +108,18 @@ class TrainingProfileController extends _$TrainingProfileController {
     try {
       // Shown once, in the user's saved order
       final sorted = await _sortProfiles(userId, result.right.profiles);
+      if (!_scope.isCurrent(scope)) return;
       state = state.copyWith(
         profiles: sorted,
         unreadableCount: result.right.unreadableCount,
-        isLoading: false,
+        isLoading: showsLoading ? false : state.isLoading,
         hasLoaded: true,
         errorMessage: null,
       );
     } catch (e) {
+      if (!_scope.isCurrent(scope)) return;
       state = state.copyWith(
-        isLoading: false,
+        isLoading: showsLoading ? false : state.isLoading,
         hasLoaded: true,
         loadError: 'Could not read your workout order: $e',
       );
@@ -110,9 +131,11 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   /// Delete a training profile
   Future<void> deleteProfile(String profileId) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     final result = await _repository.deleteTrainingProfile(profileId);
+    if (!_scope.isCurrent(scope)) return;
 
     result.fold(
       (failure) {
@@ -137,9 +160,11 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   /// Get a specific training profile
   Future<TrainingProfileEntity?> getProfile(String profileId) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     final result = await _repository.getTrainingProfile(profileId);
+    if (!_scope.isCurrent(scope)) return null;
 
     return result.fold(
       (failure) {
@@ -158,9 +183,11 @@ class TrainingProfileController extends _$TrainingProfileController {
 
   /// Update an existing training profile
   Future<void> updateProfile(TrainingProfileEntity profile) async {
+    final scope = _scope.token;
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     final result = await _repository.updateTrainingProfile(profile);
+    if (!_scope.isCurrent(scope)) return;
 
     result.fold(
       (failure) {
@@ -186,6 +213,7 @@ class TrainingProfileController extends _$TrainingProfileController {
   /// Reorder profiles and save the new order locally
   /// This is a local UI preference and NOT synced to the database
   Future<bool> reorderProfiles(List<TrainingProfileEntity> profiles, int oldIndex, int newIndex, String userId) async {
+    final scope = _scope.token;
     try {
       // Create a copy of the profiles list
       final reorderedProfiles = List<TrainingProfileEntity>.from(profiles);
@@ -202,6 +230,7 @@ class TrainingProfileController extends _$TrainingProfileController {
 
       // Save the new order to local storage
       final success = await _orderService.saveProfileOrder(userId, newOrder);
+      if (!_scope.isCurrent(scope)) return false;
 
       if (success) {
         // Update state with reordered profiles
@@ -210,6 +239,7 @@ class TrainingProfileController extends _$TrainingProfileController {
 
       return success;
     } catch (e) {
+      if (!_scope.isCurrent(scope)) return false;
       state = state.copyWith(errorMessage: 'Failed to save profile order');
       return false;
     }

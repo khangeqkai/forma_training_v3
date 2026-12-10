@@ -4,6 +4,7 @@ import '../controllers/session_rating_chart_controller.dart';
 import 'session_rating_chart_settings_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
+import '../../../../core/widgets/glass_card.dart';
 
 class SessionRatingChartWidget extends ConsumerWidget {
   const SessionRatingChartWidget({super.key});
@@ -48,15 +49,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
 
     return AspectRatio(
       aspectRatio: 1.0,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.cardSurface,
-          borderRadius: BorderRadius.circular(AppBorderRadius.md),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
-            width: 1,
-          ),
-        ),
+      child: GlassCard(
         child: Padding(
           padding: EdgeInsets.all(
               ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -225,7 +218,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
                         Text(
                           _getDisplayNameForRating(rating),
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface
@@ -235,7 +228,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
                         Text(
                           '$count (${percentage.toStringAsFixed(0)}%)',
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface

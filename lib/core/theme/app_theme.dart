@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'border_radius.dart';
 import 'colors.dart';
+import 'icon_sizes.dart';
 import 'opacity.dart';
 import 'spacing.dart';
 import 'typography.dart';
@@ -118,6 +119,42 @@ abstract final class AppTheme {
           color: colorScheme.onSurface,
         ),
         actionTextColor: AppColors.gold300,
+      ),
+      // Pills: filters, quick actions. Selected chips take the gold
+      // (tertiary) active state.
+      // A chip paints on the theme's canvas colour (the grey `surface`), so its
+      // fill must be opaque: the same as a 10% white or gold tint on the
+      // background.
+      chipTheme: ChipThemeData(
+        color: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Color.alphaBlend(
+                  colorScheme.tertiary.withValues(alpha: AppOpacity.x10),
+                  AppColors.backgroundTop,
+                )
+              : AppColors.cardSurface,
+        ),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? colorScheme.tertiary
+                : colorScheme.primary.withValues(alpha: AppOpacity.x30),
+          ),
+        ),
+        labelStyle: AppTextTheme.textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colorScheme.tertiary
+                : colorScheme.primary,
+          ),
+        ),
+        iconTheme: IconThemeData(
+          color: colorScheme.primary,
+          size: AppIconSizes.sm,
+        ),
+        deleteIconColor: colorScheme.tertiary,
+        showCheckmark: false,
+        shape: const StadiumBorder(),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.cardSurface,

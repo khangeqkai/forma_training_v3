@@ -57,7 +57,7 @@ abstract final class TrainingSessionStrings {
   static String loadError(String error) => 'Error: $error';
 
   // Training page
-  static const String trainingTitle = 'Training';
+  static const String newWorkout = 'New workout';
   static const String noDeviceConnected = 'No device connected';
   static const String startTrainingFailed =
       'Couldn\'t start training. Check the device is on and in range.';

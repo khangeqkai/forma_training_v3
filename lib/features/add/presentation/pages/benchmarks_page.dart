@@ -87,7 +87,7 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
 
                       // Header section
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           // Benchmarks icon
                           Container(
@@ -115,7 +115,7 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                               AppStrings.benchmarks,
                               style: Theme.of(context)
                                   .textTheme
-                                  .headlineSmall
+                                  .headlineMedium
                                   ?.copyWith(
                                     color:
                                         Theme.of(context).colorScheme.primary,
@@ -253,7 +253,7 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                   children: [
                     Text(
                       title,
-                      style: textTheme.headlineSmall?.copyWith(
+                      style: textTheme.titleLarge?.copyWith(
                         color: primary.withValues(alpha: contentAlpha),
                       ),
                     ),
@@ -277,7 +277,7 @@ class _BenchmarksPageState extends ConsumerState<BenchmarksPage>
                         ),
                         child: Text(
                           AppStrings.comingSoon,
-                          style: textTheme.labelSmall?.copyWith(
+                          style: textTheme.labelMedium?.copyWith(
                             color: primary.withValues(alpha: AppOpacity.x50),
                           ),
                         ),

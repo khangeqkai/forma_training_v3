@@ -4,7 +4,7 @@ import '../../domain/entities/navigation_state.dart';
 import '../controllers/navigation_controller.dart';
 import '../widgets/custom_bottom_navigation.dart';
 import '../../../home/presentation/pages/home_page.dart';
-import '../../../add/presentation/pages/add_page.dart';
+import '../../../train/presentation/pages/training_page.dart';
 import '../../../analytics/presentation/pages/analytics_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
@@ -34,7 +34,7 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
   Widget _getCurrentScreen(AppTab currentTab) {
     switch (currentTab) {
       case AppTab.train:
-        return const AddPage();
+        return const TrainingPage();
       case AppTab.home:
         return const HomePage();
       case AppTab.analytics:

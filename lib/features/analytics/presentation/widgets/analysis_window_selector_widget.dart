@@ -85,7 +85,7 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
                               if (description != null)
                                 Text(
                                   description,
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                         color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
                                       ),
                                 ),
@@ -107,7 +107,7 @@ class AnalysisWindowSelectorWidget extends ConsumerWidget {
           SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
             AnalyticsStrings.timeWindowForCalculatingSustainableForce,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                   fontStyle: FontStyle.italic,
                 ),

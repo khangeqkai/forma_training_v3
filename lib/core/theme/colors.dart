@@ -35,8 +35,9 @@ class AppColors {
   /// Brand accent orange (gradient borders, highlights, left-hand curves).
   static const Color accent = Color(0xFFFF6B35);
 
-  /// Bottom stop of the playground gradient (red); top is [backgroundTop].
-  static const Color playgroundEnd = Color(0xFFFF5449);
+  /// Full-screen red in Playground and max pull until the first pull: the
+  /// "pull now" cue. It fades out once the athlete pulls.
+  static const Color pullCue = Color(0xFFFF5449);
 
   // --- Gold (active state) ----------------------------------------------------
 
@@ -46,11 +47,15 @@ class AppColors {
   /// Max Pull gold.
   static const Color gold500 = Color(0xFFA4903E);
 
-  /// Active hand box gradient top. White text on it is >= 3.6:1.
+  /// Rep-done readout and insight highlights. White text on it is >= 3.6:1,
+  /// so only large text goes on it.
   static const Color gold600 = Color(0xFF9A8636);
 
-  /// Active hand box gradient bottom. White text on it is >= 5:1.
+  /// Active hand box gradient top. White text on it is >= 5:1.
   static const Color gold700 = Color(0xFF7E6D2A);
+
+  /// Active hand box gradient bottom. White text on it is >= 7:1.
+  static const Color gold800 = Color(0xFF655722);
 
   // --- Status -----------------------------------------------------------------
 
@@ -66,6 +71,20 @@ class AppColors {
   /// Rest between sets.
   static const Color rest = Color(0xFF007AFF);
 
+  // --- Hold zone background -----------------------------------------------------
+  // Bottom stop of the live training background during a hold: the zone
+  // colour mixed 35% into [backgroundBottom], so the white force line and the
+  // target band stay readable on it (white >= 4.5:1).
+
+  /// On target ([success] tint).
+  static const Color zoneOnTarget = Color(0xFF567D4D);
+
+  /// Under target ([danger] tint).
+  static const Color zoneUnder = Color(0xFF834846);
+
+  /// Over target ([warning] tint).
+  static const Color zoneOver = Color(0xFF856C3F);
+
   // --- Data -------------------------------------------------------------------
 
   /// Left hand force curves (same as [accent]).
@@ -74,32 +93,37 @@ class AppColors {
   /// Right hand force curves.
   static const Color chartRightHand = Color(0xFFA7E9A5);
 
+  // Metric hues are muted and kept clear of [accent] and the status colours,
+  // so a chart never reads as "on target" or "warning".
+
   /// Rising phase metrics.
-  static const Color metricRising = Color(0xFFFF9800);
+  static const Color metricRising = Color(0xFF7FB2FF);
 
   /// Sustainable force metrics.
-  static const Color metricSustained = Color(0xFF4CAF50);
+  static const Color metricSustained = Color(0xFF6FD3C1);
 
   /// Time near peak metrics.
-  static const Color metricNearPeak = Color(0xFF2196F3);
+  static const Color metricNearPeak = Color(0xFFC59BFF);
 
   /// Contact strength metrics.
-  static const Color metricContact = Color(0xFF9C27B0);
+  static const Color metricContact = Color(0xFFF2A6C8);
 
   /// Neutral data marks (no value, baseline, even split).
-  static const Color metricNeutral = Color(0xFF9E9E9E);
+  static const Color metricNeutral = Color(0xFF8E9099);
 
-  /// Session rating colours, from very easy to very hard.
-  static const Color ratingVeryEasy = Color(0xFF43A047);
-  static const Color ratingEasy = Color(0xFF8BC34A);
-  static const Color ratingModerate = Color(0xFFFBC02D);
-  static const Color ratingHard = Color(0xFFFB8C00);
-  static const Color ratingVeryHard = Color(0xFFE53935);
+  /// Session rating colours, very easy to very hard: one sand ramp ordered by
+  /// lightness, not traffic-light colours (green and red mean on target and
+  /// failed on the training screen).
+  static const Color ratingVeryEasy = Color(0xFF737680);
+  static const Color ratingEasy = Color(0xFF8E8A7B);
+  static const Color ratingModerate = Color(0xFFA39675);
+  static const Color ratingHard = Color(0xFFC6B07A);
+  static const Color ratingVeryHard = Color(0xFFE9CB80);
 
-  /// Gesture sensitivity profiles, gentle to firm.
-  static const Color gestureGentle = Color(0xFF4CAF50);
-  static const Color gestureStandard = Color(0xFFFF9800);
-  static const Color gestureFirm = Color(0xFFF44336);
+  /// Gesture sensitivity profiles, gentle to firm: steps of the rating ramp.
+  static const Color gestureGentle = ratingEasy;
+  static const Color gestureStandard = ratingHard;
+  static const Color gestureFirm = ratingVeryHard;
 
   // Private constructor to prevent instantiation
   const AppColors._();

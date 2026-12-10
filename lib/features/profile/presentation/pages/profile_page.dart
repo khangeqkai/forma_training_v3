@@ -53,13 +53,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 children: [
                   SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       // Title - give it more space
                       Expanded(
                         child: Text(
                           AppStrings.profile,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                           ),
                         ),

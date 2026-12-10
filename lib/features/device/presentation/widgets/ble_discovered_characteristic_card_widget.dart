@@ -63,7 +63,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                         child: Text(
                           DeviceStrings.readFlag,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onPrimaryContainer,
@@ -83,7 +83,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                         child: Text(
                           DeviceStrings.writeFlag,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurface,
@@ -102,7 +102,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                         child: Text(
                           DeviceStrings.notifyFlag,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onTertiaryContainer,
@@ -187,7 +187,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
                         Text(
                           DeviceStrings.value,
                           style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant,

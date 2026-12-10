@@ -31,12 +31,14 @@ import 'responsive_helpers.dart';
 /// - bodySmall: 12 / 16
 /// - labelLarge: 14 / 16
 /// - labelMedium: 12 / 16
-/// - labelSmall: 10 / 16
+/// - labelSmall: retired for app code; set to 12 / 16 for Material's widgets
 abstract final class AppTextTheme {
   static const String fontFamily = 'Montserrat';
 
-  static TextStyle _style(double size, double line) =>
-      TextStyle(fontSize: size, height: line / size);
+  // Each role carries the family itself, so styles taken straight from this
+  // scale (button and chip themes) are Montserrat too, not the platform font.
+  static TextStyle _style(double size, double line) => TextStyle(
+      fontFamily: fontFamily, fontSize: size, height: line / size);
 
   /// Sizes and line heights only: weights and letter spacing come from the
   /// Material 3 defaults, colours from the colour scheme.
@@ -55,7 +57,10 @@ abstract final class AppTextTheme {
     bodySmall: _style(12, 16),
     labelLarge: _style(14, 16),
     labelMedium: _style(12, 16),
-    labelSmall: _style(10, 16),
+    // Not for app code (the design guard rejects it): Material's own widgets,
+    // such as the date picker, read labelSmall, so it gets the 12px step
+    // instead of Material's 11px default.
+    labelSmall: _style(12, 16),
   );
 }
 
@@ -74,9 +79,29 @@ class ResponsiveTextTheme extends StatelessWidget {
     if (scale == 1.0) return child;
 
     final theme = Theme.of(context);
+    TextStyle? scaled(TextStyle? style) =>
+        style?.apply(fontSizeFactor: scale);
+    // Button and chip themes hold their own label styles, so they are
+    // scaled here as well as the text theme.
+    ButtonStyle? button(ButtonStyle? style) => style?.copyWith(
+          textStyle: style.textStyle == null
+              ? null
+              : WidgetStateProperty.resolveWith(
+                  (states) => scaled(style.textStyle!.resolve(states)),
+                ),
+        );
     return Theme(
       data: theme.copyWith(
         textTheme: theme.textTheme.apply(fontSizeFactor: scale),
+        chipTheme: theme.chipTheme.copyWith(
+          labelStyle: scaled(theme.chipTheme.labelStyle),
+        ),
+        filledButtonTheme:
+            FilledButtonThemeData(style: button(theme.filledButtonTheme.style)),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+            style: button(theme.outlinedButtonTheme.style)),
+        textButtonTheme:
+            TextButtonThemeData(style: button(theme.textButtonTheme.style)),
       ),
       child: child,
     );

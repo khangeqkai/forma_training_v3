@@ -60,8 +60,8 @@ class FilterButtonWidget extends ConsumerWidget {
             right: -AppSpacing.xs,
             top: -AppSpacing.xs,
             child: Container(
-              width: AppIconSizes.sm,
-              height: AppIconSizes.sm,
+              width: _badgeSize,
+              height: _badgeSize,
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primary,
                 shape: BoxShape.circle,
@@ -73,7 +73,7 @@ class FilterButtonWidget extends ConsumerWidget {
               child: Center(
                 child: Text(
                   activeFilterCount.toString(),
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onPrimary,
                   ),
@@ -84,6 +84,9 @@ class FilterButtonWidget extends ConsumerWidget {
       ],
     );
   }
+
+  /// The count badge: big enough for a 12px digit inside its 2px ring.
+  static const double _badgeSize = AppSpacing.lg;
 
   void _showFilterDialog(BuildContext context) {
     showDialog(

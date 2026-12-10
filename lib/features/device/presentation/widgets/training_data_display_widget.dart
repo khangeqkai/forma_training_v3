@@ -46,7 +46,7 @@ child: Column(
                   ),
                   child: Text(
                     DeviceStrings.sixtyHz,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color:
                               Theme.of(context).colorScheme.onPrimaryContainer,
                           fontWeight: FontWeight.w700,
