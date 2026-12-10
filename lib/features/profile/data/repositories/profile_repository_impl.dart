@@ -202,25 +202,16 @@ class ProfileRepositoryImpl implements ProfileRepository {
     try {
       // Get current profile to get existing image URL
       final profileResult = await getProfile(userId);
-      UserProfileEntity? currentProfile;
-
-      profileResult.fold(
-        (failure) => null,
-        (profile) => currentProfile = profile,
-      );
-
-      if (currentProfile == null) {
-        return const Left(ProfileFailure(
-          'Profile not found. Please complete onboarding first.',
-          'profile_not_found',
-        ));
-      }
+      // A failed read (offline, not synced yet) is reported as itself, not
+      // as a missing profile
+      if (profileResult.isLeft) return Left(profileResult.left);
+      final currentProfile = profileResult.right;
 
       // Clear old profile picture from cache before uploading new one
-      if (currentProfile!.profilePictureUrl != null) {
+      if (currentProfile.profilePictureUrl != null) {
         try {
           await CachedNetworkImage.evictFromCache(
-              currentProfile!.profilePictureUrl!);
+              currentProfile.profilePictureUrl!);
         } catch (e) {
           // Continue even if cache clearing fails - not critical
         }
@@ -236,7 +227,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       // since we use a fixed filename per user
 
       // Update profile with new image URL
-      final updatedProfile = currentProfile!.copyWith(
+      final updatedProfile = currentProfile.copyWith(
         profilePictureUrl: newImageUrl,
         updatedAt: DateTime.now(),
       );
@@ -262,19 +253,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
     try {
       // Get current profile
       final profileResult = await getProfile(userId);
-      UserProfileEntity? currentProfile;
-
-      profileResult.fold(
-        (failure) => null,
-        (profile) => currentProfile = profile,
-      );
-
-      if (currentProfile == null) {
-        return const Left(ProfileFailure(
-          'Profile not found. Please complete onboarding first.',
-          'profile_not_found',
-        ));
-      }
+      // A failed read (offline, not synced yet) is reported as itself, not
+      // as a missing profile
+      if (profileResult.isLeft) return Left(profileResult.left);
+      final currentProfile = profileResult.right;
 
       // Clear profile picture from cache before deleting
       if (currentImageUrl != null) {
@@ -289,7 +271,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       }
 
       // Update profile to remove image URL
-      final updatedProfile = currentProfile!.copyWith(
+      final updatedProfile = currentProfile.copyWith(
         profilePictureUrl: null,
         updatedAt: DateTime.now(),
       );

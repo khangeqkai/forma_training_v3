@@ -127,12 +127,12 @@ class AuthController extends _$AuthController {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      // Execute with timeout handling
-      final result = await NetworkService.withTimeout(
-        _verifyOtpUsecase(email, otp),
-        timeout: const Duration(seconds: 20),
-        operationName: 'Verify OTP',
-      );
+      // No timeout: giving up the wait doesn't stop the sign-in. gotrue
+      // still sets the session and the sync connects as this user, so a
+      // "timed out" error would show failure for a sign-in that happens
+      // (and the code is already used). The network layer's own errors and
+      // the database preparation end this call.
+      final result = await _verifyOtpUsecase(email, otp);
 
       result.fold(
         (failure) {

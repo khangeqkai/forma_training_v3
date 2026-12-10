@@ -16,6 +16,7 @@ class _FakeAuthRepository implements AuthRepository {
   final sessionEndedController = StreamController<void>.broadcast();
   Either<Failure, UserEntity> verifyResult =
       const Right(UserEntity(id: 'user-a', email: 'a@example.com'));
+  Completer<void>? verifyGate;
   int unsynced = 0;
   bool? lastDiscard;
 
@@ -23,8 +24,10 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Either<Failure, void>> sendOtp(String email) async => const Right(null);
 
   @override
-  Future<Either<Failure, UserEntity>> verifyOtp(String email, String otp) async =>
-      verifyResult;
+  Future<Either<Failure, UserEntity>> verifyOtp(String email, String otp) async {
+    await verifyGate?.future;
+    return verifyResult;
+  }
 
   @override
   Future<Either<Failure, void>> signOut(
@@ -149,6 +152,25 @@ void main() {
     await auth().verifyOtp('123456');
     expect(container.read(currentUserIdProvider), 'user-b');
     expect(container.read(onboardingControllerProvider).fullName, isNot('User A'));
+    await tester.pump(const Duration(seconds: 61));
+  });
+
+  testWidgets('a slow verification is waited for, never reported as a timeout',
+      (tester) async {
+    await auth().sendOtp('a@example.com');
+    // The sign-in finishes server-side whatever the app waits for, so the
+    // app must end up signed in, not show an error for a code already used
+    repository.verifyGate = Completer<void>();
+    final verifying = auth().verifyOtp('123456');
+    await tester.pump(const Duration(seconds: 45));
+    expect(state().error, isNull);
+    expect(state().isLoading, isTrue);
+
+    repository.verifyGate!.complete();
+    await verifying;
+    expect(state().isAuthenticated, isTrue);
+    expect(state().error, isNull);
+    expect(state().failedOtpAttempts, 0);
     await tester.pump(const Duration(seconds: 61));
   });
 }

@@ -263,19 +263,70 @@ Future<void> _prepare(String userId) async {
   final rows = await db.getAll(_userScopedTables
       .map((table) => 'SELECT DISTINCT user_id FROM $table')
       .join(' UNION '));
-  final others = rows
+  final owners = rows
       .map((row) => row['user_id'] as String?)
-      .where((owner) => owner != null && owner != userId)
+      .whereType<String>()
       .toSet();
-  if (others.isEmpty) return;
+  final decision = decideLocalDatabaseOwnership(
+    userId: userId,
+    owners: owners,
+    hasSynced: db.currentStatus.hasSynced == true,
+    connectedAsThisUser: _connectedUserId == userId,
+  );
+  if (decision == LocalDatabaseOwnership.keep) return;
 
   final pending = await unsyncedChangeCount();
-  if (pending > 0) throw OtherAccountHasUnsyncedChanges(pending);
+  if (decision == LocalDatabaseOwnership.unknown) {
+    // Nothing proves whose the synced data is. Queued changes can't be
+    // checked or discarded silently, so keep the database; they upload
+    // under the signed-in user.
+    if (pending > 0) return;
+  } else if (pending > 0) {
+    throw OtherAccountHasUnsyncedChanges(pending);
+  }
   if (_connectedUserId != null) {
     _connector = null;
     _connectedUserId = null;
   }
   await db.disconnectAndClear();
+}
+
+enum LocalDatabaseOwnership {
+  /// The database is this user's (or empty and never synced).
+  keep,
+
+  /// Rows of another account are stored.
+  otherAccount,
+
+  /// It has synced, yet holds no row of any account: whose sync that was is
+  /// unknown (PowerSync's synced flag survives a session that ended without
+  /// a clear, e.g. an account with no data).
+  unknown,
+}
+
+/// Decides if the local database must be cleared before syncing as
+/// [userId], from the owners of the stored rows ([owners]).
+///
+/// [LocalDatabaseOwnership.unknown] clears too: otherwise the previous
+/// account's "has synced" flag would make this user's empty reads mean
+/// "none" instead of "not downloaded yet". The cost: a user who really has
+/// no data (e.g. before onboarding) clears and syncs again on each cold
+/// start, so reads answer "not synced yet" briefly (offline: until online).
+/// Not applied while already connected as this user: the sync that just
+/// finished is theirs.
+LocalDatabaseOwnership decideLocalDatabaseOwnership({
+  required String userId,
+  required Set<String> owners,
+  required bool hasSynced,
+  required bool connectedAsThisUser,
+}) {
+  if (owners.any((owner) => owner != userId)) {
+    return LocalDatabaseOwnership.otherAccount;
+  }
+  if (owners.isEmpty && hasSynced && !connectedAsThisUser) {
+    return LocalDatabaseOwnership.unknown;
+  }
+  return LocalDatabaseOwnership.keep;
 }
 
 /// Number of local changes not yet uploaded to the server.
@@ -316,7 +367,15 @@ Future<void> logout({required bool discardUnsyncedChanges}) async {
   final userId = _connectedUserId;
   _connector = null;
   _connectedUserId = null;
-  await db.disconnectAndClear();
+  try {
+    await db.disconnectAndClear();
+  } catch (e) {
+    // Still signed in, so sync must keep running: reconnect as this user
+    // and report the failure
+    log.severe('Clearing the local database failed; sync resumes', e);
+    if (userId != null) await _connectAs(userId);
+    rethrow;
+  }
 
   try {
     await Supabase.instance.client.auth
