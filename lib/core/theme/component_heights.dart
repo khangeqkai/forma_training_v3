@@ -38,4 +38,8 @@ abstract final class AppComponentSizes {
 
   /// L/R hand containers in max pull and structured training (176)
   static const double handContainer = 176.0;
+
+  /// The shortest the hand containers get on a short screen before the
+  /// live readout moves down instead (112)
+  static const double handContainerMin = 112.0;
 }

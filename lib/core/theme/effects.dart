@@ -8,7 +8,4 @@ abstract final class AppBlur {
 
   /// The page behind an open dialog.
   static const double backdrop = 10;
-
-  /// Hand selection containers in max pull mode.
-  static const double handSelection = 16;
 }

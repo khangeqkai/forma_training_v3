@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../controllers/training_session_controller.dart';
+import '../utils/training_screen_layout.dart';
+import 'hand_box.dart';
 import 'structured_training_hand_box.dart';
 
-/// Hand indicators for structured training showing current hand and progress
+/// The hand boxes of a structured session and the arrow under the active
+/// one, placed by [TrainingScreenLayout] so they stay under the title.
 class StructuredTrainingHandIndicators extends ConsumerWidget {
   final String profileId;
   final dynamic trainingProfile; // TrainingProfileEntity
@@ -19,146 +21,57 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final layout = TrainingScreenLayout.of(context);
+    final hand = ref.watch(trainingSessionControllerProvider(profileId)
+        .select((s) => s.currentHandType));
+
     return SizedBox.expand(
       child: Stack(
         children: [
-        // L-R Containers positioned above KG reading - always visible
-        Consumer(
-          builder: (context, ref, child) {
-            return Positioned(
-              top: (MediaQuery.of(context).size.height -
-                      MediaQuery.of(context).padding.top -
-                      MediaQuery.of(context).padding.bottom) /
-                  3 -
-                  35 +
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) -
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppComponentSizes.handContainer) -
-                  AppSpacing.md -
-                  AppSpacing.sm,
-              left: 0,
-              right: 0,
-              child: StructuredTrainingHandSelectionWidget(
-                  profileId: profileId,
-                  trainingProfile: trainingProfile),
-            );
-          },
-        ),
-        // Polygon SVG icon positioned under the selected container
-        Consumer(
-          builder: (context, ref, child) {
-            final sessionState =
-                ref.watch(trainingSessionControllerProvider(profileId));
-            final currentHandType = sessionState.currentHandType;
-
-            // Only show polygon if a hand is selected
-            if (currentHandType == null ||
-                currentHandType == RepetitionType.rest) {
-              return const SizedBox.shrink();
-            }
-
-            return Positioned(
-              top: (MediaQuery.of(context).size.height -
-                      MediaQuery.of(context).padding.top -
-                      MediaQuery.of(context).padding.bottom) /
-                  3 -
-                  35 +
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) -
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppComponentSizes.handContainer) -
-                  AppSpacing.md +
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppComponentSizes.handContainer) -
-                  ResponsiveUtils.responsiveIconSize(
-                      context, AppIconSizes.sm),
-              left: 0,
-              right: 0,
-              child: Row(
-                children: [
-                  // Left side polygon
-                  Expanded(
-                    child: Container(
-                      alignment: Alignment.center,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        transitionBuilder:
-                            (Widget child, Animation<double> animation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: animation,
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: currentHandType == RepetitionType.left
-                            ? SvgPicture.asset(
-                                'assets/Icons/Polygon_3.svg',
-                                key: const ValueKey('left_polygon'),
-                                width: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.sm),
-                                height: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.sm),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ),
-                  ),
-                  AppSizedBox.widthSm,
-                  // Right side polygon
-                  Expanded(
-                    child: Container(
-                      alignment: Alignment.center,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        transitionBuilder:
-                            (Widget child, Animation<double> animation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: animation,
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: currentHandType == RepetitionType.right
-                            ? SvgPicture.asset(
-                                'assets/Icons/Polygon_3.svg',
-                                key: const ValueKey('right_polygon'),
-                                width: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.sm),
-                                height: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.sm),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
+          Positioned(
+            top: layout.handBoxTop,
+            left: 0,
+            right: 0,
+            child: StructuredTrainingHandSelectionWidget(
+              profileId: profileId,
+              trainingProfile: trainingProfile,
+              height: layout.handBoxHeight,
+            ),
+          ),
+          Positioned(
+            top: layout.arrowTop,
+            left: 0,
+            right: 0,
+            child: HandArrowRow(
+              left: hand == RepetitionType.left,
+              right: hand == RepetitionType.right,
+              size: layout.arrowSize,
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-
 class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
   final String profileId;
   final dynamic trainingProfile; // TrainingProfileEntity
+
+  /// Box height from [TrainingScreenLayout].
+  final double height;
 
   const StructuredTrainingHandSelectionWidget({
     super.key,
     required this.profileId,
     required this.trainingProfile,
+    required this.height,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sessionState = ref.watch(trainingSessionControllerProvider(profileId));
+    final sessionState =
+        ref.watch(trainingSessionControllerProvider(profileId));
     final hasData = sessionState.isActive;
 
     // During rest the box that goes next is the active one (look ahead).
@@ -179,16 +92,15 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
         builder: (context, constraints) {
           // Two boxes side by side with a gap between them
           final containerWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
-          final containerHeight = ResponsiveUtils.responsiveSpacing(
-              context, AppComponentSizes.handContainer);
 
           Widget box(RepetitionType hand, String name) {
             return StructuredTrainingHandBox(
               handName: name,
               isActive: activeHand == hand,
-              progress: _progressFor(hand, anchorIndex, activeHand == hand, reps),
+              progress:
+                  _progressFor(hand, anchorIndex, activeHand == hand, reps),
               width: containerWidth,
-              height: containerHeight,
+              height: height,
             );
           }
 
@@ -219,7 +131,8 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
         }
       }
       if (target == null) {
-        for (var i = (anchorIndex < reps.length ? anchorIndex : reps.length - 1);
+        for (var i =
+                (anchorIndex < reps.length ? anchorIndex : reps.length - 1);
             i >= 0;
             i--) {
           if (reps[i].type == hand) {

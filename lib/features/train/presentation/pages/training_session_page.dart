@@ -8,7 +8,6 @@ import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
-import '../../../device/domain/entities/training_session_entity.dart';
 import '../../../device/domain/services/training_pause_resume_service.dart';
 import '../../../device/domain/services/training_pull_check.dart';
 import '../../../device/domain/services/training_resume_failures.dart';
@@ -21,6 +20,7 @@ import '../widgets/training_link_banner.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import '../../domain/entities/training_common_enums.dart';
+import '../../domain/services/training_start_hand.dart';
 import '../../../device/domain/entities/training_device_choice.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 
@@ -297,39 +297,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     }
   }
 
-  void _setMaxPullHandSelection(TargetHands targetHands) {
-    final trainingController = ref.read(trainingModeControllerProvider.notifier);
-
-    switch (targetHands) {
-      case TargetHands.left:
-        trainingController.selectHand(HandSelection.left);
-        break;
-      case TargetHands.right:
-        trainingController.selectHand(HandSelection.right);
-        break;
-      case TargetHands.both:
-        trainingController.selectHand(HandSelection.right); // Default to right for both
-        break;
-    }
-  }
-
   void _startTrainingImmediately() {
     // Delay provider modification to avoid widget tree building conflict
     Future(() async {
       if (mounted) {
-        // Set hand selection first, then start training
-        if (widget.trainingType == 'max_pull') {
-          // Hand selection updates the state synchronously, before the start
-          if (widget.targetHands != null) {
-            _setMaxPullHandSelection(widget.targetHands!);
-          } else {
-            ref.read(trainingModeControllerProvider.notifier).selectHand(HandSelection.right);
-          }
-          await _startTrainingMode();
-        } else {
-          // Start training for other modes
-          await _startTrainingMode();
+        // The starting hand is set (synchronously) before the start
+        final hand = trainingStartHand(widget.trainingType, widget.targetHands);
+        if (hand != null) {
+          ref.read(trainingModeControllerProvider.notifier).selectHand(hand);
         }
+        await _startTrainingMode();
 
         // Mark initialization complete to stop showing loading state
         if (mounted) {
@@ -538,7 +515,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                         isInitializing: _isInitializing,
                         startFailed: _startFailed,
                         startError: _startError,
-                        hasReachedThreshold: _hasReachedThreshold,
                         chartBottomPadding: chartBottomPadding,
                         onTare: _handleTareCalibration,
                         onRetry: _retryStart,

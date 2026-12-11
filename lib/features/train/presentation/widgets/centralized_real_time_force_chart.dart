@@ -17,6 +17,7 @@ import '../providers/rest_gradient_provider.dart';
 import '../providers/hold_zone_provider.dart';
 import '../../domain/services/hold_zone_tracker.dart';
 import 'training_display_widget.dart';
+import '../utils/training_screen_layout.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
@@ -156,16 +157,8 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
       });
     }
 
-    // Calculate chart positioning to stay underneath KG display
-    // The TrainingDisplayWidget positions itself at availableHeight / 3
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    final kgDisplayTop = availableHeight / 3;
-    
-    // Account for TrainingDisplayWidget's transform offset
-    const kgDisplayTransformOffset = TrainingDisplayConstants.displayVerticalOffset;
-    final actualKgDisplayTop = kgDisplayTop + kgDisplayTransformOffset;
+    // The chart starts under the kg readout, wherever the layout puts it
+    final actualKgDisplayTop = TrainingScreenLayout.of(context).readoutTop;
     
     // Account for container padding and font size
     final kgDisplayVerticalPadding = ResponsiveUtils.responsiveSpacing(context, TrainingDisplayConstants.verticalPadding) * 2;

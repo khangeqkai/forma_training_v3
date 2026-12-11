@@ -3,8 +3,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../training_session_strings.dart';
 import 'centralized_real_time_force_chart.dart';
-import 'max_pull_hand_indicators_widget.dart';
-import 'max_pull_value_display_widget.dart';
+import 'pull_hand_indicators.dart';
 import 'training_start_error_view.dart';
 import 'training_title_overlay_widget.dart';
 
@@ -18,7 +17,6 @@ class TrainingSessionModeContent extends StatelessWidget {
   /// The reason for [startFailed] when known (e.g. several devices
   /// connected); otherwise the general start error is shown.
   final String? startError;
-  final bool hasReachedThreshold;
 
   /// Space under the chart, measured by the page above its safe area.
   final double chartBottomPadding;
@@ -32,7 +30,6 @@ class TrainingSessionModeContent extends StatelessWidget {
     required this.isInitializing,
     required this.startFailed,
     this.startError,
-    required this.hasReachedThreshold,
     required this.chartBottomPadding,
     required this.onTare,
     required this.onRetry,
@@ -74,6 +71,8 @@ class TrainingSessionModeContent extends StatelessWidget {
           title: AppStrings.playground,
           icon: Icons.accessibility_new,
         ),
+        // Each hand's best pull; tap a box to switch hand
+        const PullHandIndicators(),
       ],
     );
   }
@@ -93,10 +92,8 @@ class TrainingSessionModeContent extends StatelessWidget {
           title: AppStrings.maxPull,
           icon: Icons.timeline,
         ),
-        // Hand indicators (L-R containers and polygons)
-        MaxPullHandIndicatorsWidget(hasReachedThreshold: hasReachedThreshold),
-        // Max value displays
-        MaxPullValueDisplayWidget(hasReachedThreshold: hasReachedThreshold),
+        // Each hand's best pull; tap a box to switch hand
+        const PullHandIndicators(),
       ],
     );
   }

@@ -5,9 +5,6 @@
   "lib/features/train/presentation/utils/training_display_widget_utils.dart": {
     "fontSize": 1
   },
-  "lib/features/train/presentation/widgets/hand_selection_widget.dart": {
-    "surface": 1
-  },
   "lib/features/train/presentation/widgets/structured_training_display_widget.dart": {
     "fontSize": 4
   },

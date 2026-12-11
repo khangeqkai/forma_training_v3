@@ -61,7 +61,17 @@ abstract final class TrainStrings {
   static const String keepGoing = 'Keep going';
   static const String unitKg = 'kg';
   static const String unitLbs = 'lbs';
-  static String maxValue(Object v1, Object v2) => 'max: $v1 $v2';
+
+  // Max pull and Playground hand boxes
+  /// Under a hand's best pull: "kg max".
+  static String handBestCaption(String unit) => '$unit max';
+
+  /// A hand that has not pulled yet this session.
+  static const String noPullYet = '–';
+  static String handBest(String hand, String value, String unit) =>
+      '$hand, best $value $unit';
+  static String handNoPullYet(String hand) => '$hand, no pull yet';
+  static const String letGoToSwitchHand = 'Let go to switch hands';
   static const String maxPullRequired = 'Max Pull Required';
   static const String measureNow = 'Measure Now';
   static const String noDevicesAvailable = 'No devices available';

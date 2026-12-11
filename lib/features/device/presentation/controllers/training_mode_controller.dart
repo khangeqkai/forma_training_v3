@@ -428,29 +428,6 @@ class TrainingModeController extends _$TrainingModeController {
   }
 
 
-  /// Perform automatic hand switching for max pull training
-  void _performAutomaticHandSwitch() {
-    // For max pull mode, check if force is above 5kg before allowing automatic switch
-    if (state.trainingType == 'max_pull' && _isPulling()) {
-      debugPrint('🚫 [TrainingModeController] Automatic hand switch blocked - force above $pullThresholdKg kg');
-      return;
-    }
-
-    final currentHand = state.selectedHand;
-    final newHand = _stateManager.getNextHandForAutoSwitch(currentHand);
-
-    // Update the selected hand in state
-    state = state.copyWith(selectedHand: newHand);
-
-    // Hand switch events are no longer needed - max_pull uses only force data
-
-    // Log the hand switch for debugging
-    debugPrint('🔄 [TrainingModeController] Automatic hand switch: ${currentHand.name} → ${newHand.name}');
-  }
-
-
-
-
   // ========================================================================
   // Stream health: see TrainingStreamMonitor and TrainingLinkController
   // ========================================================================
@@ -520,12 +497,28 @@ class TrainingModeController extends _$TrainingModeController {
         linkHasProblem: ref.read(trainingLinkControllerProvider).hasProblem,
       );
 
-  /// Select which hand for max pull tracking
+  /// Switch hands on the device's gesture (max pull and Playground).
+  void _performAutomaticHandSwitch() {
+    // No switch mid-pull: the pull's best would land on two hands
+    if (_tracksHandBests && _isPulling()) {
+      debugPrint('🚫 [TrainingModeController] Automatic hand switch blocked - force above $pullThresholdKg kg');
+      return;
+    }
+
+    final currentHand = state.selectedHand;
+    final newHand = _stateManager.getNextHandForAutoSwitch(currentHand);
+    state = state.copyWith(selectedHand: newHand);
+    debugPrint('🔄 [TrainingModeController] Automatic hand switch: ${currentHand.name} → ${newHand.name}');
+  }
+
+  /// Max pull and Playground keep each hand's best pull of the session.
+  bool get _tracksHandBests =>
+      state.trainingType == 'max_pull' || state.trainingType == 'playground';
+
+  /// Select which hand max pull and Playground track
   void selectHand(HandSelection hand) {
-    // For max pull mode, check if force is above 5kg before allowing switch
-    if (state.trainingType == 'max_pull' &&
-        state.selectedHand != hand &&
-        _isPulling()) {
+    // No switch mid-pull: the pull's best would land on two hands
+    if (_tracksHandBests && state.selectedHand != hand && _isPulling()) {
       debugPrint('🚫 [TrainingModeController] Hand switch blocked - force above $pullThresholdKg kg');
       return;
     }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
+import 'hand_box.dart';
 
 /// Which rep and set one hand box shows.
 class HandBoxProgress {
@@ -17,8 +18,8 @@ class HandBoxProgress {
   });
 }
 
-/// One hand box of the structured training session. The box's position says
-/// which hand it is (left box = left hand), so it carries no letter.
+/// One hand box of the structured training session: the hand's rep and set
+/// in a [HandBoxFrame].
 class StructuredTrainingHandBox extends StatelessWidget {
   /// More sets than this are shown as "Set x/y" text instead of pips.
   static const int maxPips = 12;
@@ -41,9 +42,7 @@ class StructuredTrainingHandBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = progress;
-    final scheme = Theme.of(context).colorScheme;
-    final onBox = scheme.onSurface;
-    final radius = BorderRadius.circular(AppBorderRadius.lg);
+    final onBox = Theme.of(context).colorScheme.onSurface;
     final contentOpacity = isActive ? 1.0 : AppOpacity.handInactiveContent;
 
     return Semantics(
@@ -53,42 +52,10 @@ class StructuredTrainingHandBox extends StatelessWidget {
           : '$handName, rep ${p.rep} of ${p.totalReps}, '
               'set ${p.set} of ${p.totalSets}',
       excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: AppDurations.medium,
-        curve: Curves.easeInOut,
+      child: HandBoxFrame(
+        isActive: isActive,
         width: width,
         height: height,
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient: isActive
-              ? const LinearGradient(
-                  // 160 degrees: mostly downward, leaning slightly left.
-                  begin: Alignment(-0.34, -0.94),
-                  end: Alignment(0.34, 0.94),
-                  colors: [AppColors.gold700, AppColors.gold800],
-                )
-              : null,
-          color: isActive
-              ? null
-              : onBox.withValues(alpha: AppOpacity.handInactiveFill),
-          border: isActive
-              ? null
-              : Border.all(
-                  width: AppBorderWidth.hairline,
-                  color:
-                      onBox.withValues(alpha: AppOpacity.handInactiveBorder),
-                ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: AppColors.gold700
-                        .withValues(alpha: AppOpacity.handShadow),
-                    blurRadius: AppSpacing.lg,
-                    offset: const Offset(0, AppSpacing.sm),
-                  ),
-                ]
-              : null,
-        ),
         child: p == null
             ? null
             : Stack(
@@ -103,10 +70,19 @@ class StructuredTrainingHandBox extends StatelessWidget {
                       color: onBox,
                     ),
                   ),
-                  Center(
-                    child: Opacity(
-                      opacity: contentOpacity,
-                      child: _RepReadout(progress: p, color: onBox),
+                  // Centred, clear of the pips; a short box (short screen)
+                  // scales the number down
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm, vertical: AppSpacing.lg),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Opacity(
+                          opacity: contentOpacity,
+                          child: _RepReadout(progress: p, color: onBox),
+                        ),
+                      ),
                     ),
                   ),
                 ],

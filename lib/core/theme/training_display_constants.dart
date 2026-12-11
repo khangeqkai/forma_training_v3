@@ -9,7 +9,9 @@ class TrainingDisplayConstants {
   static const double enduranceFontSize = 56.0; // 56 is divisible by 8 - matched to baseFontSize for consistency
   
   // Offsets and positioning (8-point grid aligned)
-  static const double displayVerticalOffset = -32.0; // Changed from -35 to -32 (divisible by 8)
+  /// The readout's top, from a third of the way down the page
+  /// (see TrainingScreenLayout).
+  static const double displayVerticalOffset = -32.0;
   
   // Padding values (already 8-point grid aligned)
   static const double horizontalPadding = 24.0;
@@ -38,14 +40,6 @@ class TrainingDisplayConstants {
 
 /// Utility class for calculating training display positions
 class TrainingDisplayPositioning {
-  /// Calculate the standard top position for training displays
-  static double getStandardTopPosition(BuildContext context) {
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    return availableHeight / 3;
-  }
-  
   /// Create standard gradient border for training displays
   static dynamic createStandardBorder(BuildContext context, {List<Color>? customColors}) {
     return GradientBoxBorder(

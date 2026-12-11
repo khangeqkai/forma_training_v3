@@ -12,6 +12,7 @@ import '../providers/hold_zone_provider.dart';
 import '../../domain/services/hold_zone_tracker.dart';
 import '../../../../core/theme/training_display_constants.dart';
 import '../utils/training_display_widget_utils.dart';
+import '../utils/training_screen_layout.dart';
 import 'training_display_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
@@ -63,17 +64,22 @@ class _StructuredTrainingDisplayWidgetState
       // Hide all gradients during this state
       Future(() {
         if (mounted) {
-          ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+          ref
+              .read(successGradientNotifierProvider.notifier)
+              .hideSuccessGradient();
           ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
         }
       });
       return _buildPullState(sessionState);
-    } else if ((sessionState.isInHoldPhase || _animationService.isInGracePeriod) &&
+    } else if ((sessionState.isInHoldPhase ||
+            _animationService.isInGracePeriod) &&
         sessionState.remainingHoldTime > 0) {
       // Hide all gradients during hold state
       Future(() {
         if (mounted) {
-          ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+          ref
+              .read(successGradientNotifierProvider.notifier)
+              .hideSuccessGradient();
           ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
         }
       });
@@ -83,7 +89,9 @@ class _StructuredTrainingDisplayWidgetState
       // Hide all gradients during normal force reading
       Future(() {
         if (mounted) {
-          ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+          ref
+              .read(successGradientNotifierProvider.notifier)
+              .hideSuccessGradient();
           ref.read(restGradientNotifierProvider.notifier).hideRestGradient();
         }
       });
@@ -98,32 +106,30 @@ class _StructuredTrainingDisplayWidgetState
   }
 
   Widget _buildPullState(TrainingSessionStateEntity sessionState) {
-    final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
+    final config =
+        ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.pull);
     final pullMessage = _getPullMessage(sessionState.currentHandType);
 
     return Positioned(
-      top: TrainingDisplayWidgetUtils.getTopPosition(context),
+      top: TrainingScreenLayout.of(context).readoutTop,
       left: 0,
       right: 0,
-      child: Transform.translate(
-        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
-        child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
-          style: style,
-          child: Container(
-            width: double.infinity,
-            padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
-            decoration:
-                TrainingDisplayWidgetUtils.getStandardContainerDecoration(context, style),
-            child: Center(
-              child: Text(
-                pullMessage,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TrainingDisplayWidgetUtils.getStandardTextStyle(context,
-                    customFontSize: TrainingDisplayConstants.enduranceFontSize),
-              ),
+      child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
+        style: style,
+        child: Container(
+          width: double.infinity,
+          padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
+          decoration: TrainingDisplayWidgetUtils.getStandardContainerDecoration(
+              context, style),
+          child: Center(
+            child: Text(
+              pullMessage,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TrainingDisplayWidgetUtils.getStandardTextStyle(context,
+                  customFontSize: TrainingDisplayConstants.enduranceFontSize),
             ),
           ),
         ),
@@ -132,7 +138,8 @@ class _StructuredTrainingDisplayWidgetState
   }
 
   Widget _buildDownState({required bool failed}) {
-    final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
+    final config =
+        ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
     // Gold for a finished hold, red for a failed one (the screen matches).
     final backgroundColor = failed ? AppColors.danger : AppColors.gold600;
@@ -140,46 +147,45 @@ class _StructuredTrainingDisplayWidgetState
     if (!failed) {
       Future(() {
         if (mounted) {
-          ref.read(successGradientNotifierProvider.notifier).showSuccessGradient();
+          ref
+              .read(successGradientNotifierProvider.notifier)
+              .showSuccessGradient();
         }
       });
     }
 
     return Positioned(
-      top: TrainingDisplayWidgetUtils.getTopPosition(context),
+      top: TrainingScreenLayout.of(context).readoutTop,
       left: 0,
       right: 0,
-      child: Transform.translate(
-        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
-        child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
-          style: style,
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: AppBorderRadii.lg,
-              border: TrainingDisplayWidgetUtils.getBorder(context, style),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.lg -
-                  TrainingDisplayConstants.borderRadiusOffset),
-              child: Container(
-                width: double.infinity,
-                padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                ),
-                child: Center(
-                  child: Text(
-                    TrainStrings.down,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                          fontSize: TrainingDisplayConstants.enduranceFontSize,
-                        ),
-                  ),
+      child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
+        style: style,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: AppBorderRadii.lg,
+            border: TrainingDisplayWidgetUtils.getBorder(context, style),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppBorderRadius.lg -
+                TrainingDisplayConstants.borderRadiusOffset),
+            child: Container(
+              width: double.infinity,
+              padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
+              decoration: BoxDecoration(
+                color: backgroundColor,
+              ),
+              child: Center(
+                child: Text(
+                  TrainStrings.down,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                        fontSize: TrainingDisplayConstants.enduranceFontSize,
+                      ),
                 ),
               ),
             ),
@@ -190,7 +196,8 @@ class _StructuredTrainingDisplayWidgetState
   }
 
   Widget _buildRestState(TrainingSessionStateEntity sessionState) {
-    final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
+    final config =
+        ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
     const barColor = AppColors.rest;
 
@@ -198,80 +205,81 @@ class _StructuredTrainingDisplayWidgetState
     Future(() {
       if (mounted) {
         ref.read(restGradientNotifierProvider.notifier).showRestGradient();
-        ref.read(successGradientNotifierProvider.notifier).hideSuccessGradient();
+        ref
+            .read(successGradientNotifierProvider.notifier)
+            .hideSuccessGradient();
       }
     });
 
     return Positioned(
-      top: TrainingDisplayWidgetUtils.getTopPosition(context),
+      top: TrainingScreenLayout.of(context).readoutTop,
       left: 0,
       right: 0,
-      child: Transform.translate(
-        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
-        child: AnimatedOpacity(
-          duration: style.animationDuration,
-          curve: style.animationCurve,
-          opacity: 1.0,
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: style.backgroundColor,
-              borderRadius: AppBorderRadii.lg,
-              border: TrainingDisplayWidgetUtils.getBorder(context, style),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.lg -
-                  TrainingDisplayConstants.borderRadiusOffset),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Depleting animation bar
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: _animationService.depletionAnimation ??
-                          const AlwaysStoppedAnimation(0.0),
-                      builder: (context, child) {
-                        final progress =
-                            _animationService.depletionAnimation?.value ?? 0.0;
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: FractionallySizedBox(
-                            widthFactor: progress,
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                color: barColor,
-                              ),
+      child: AnimatedOpacity(
+        duration: style.animationDuration,
+        curve: style.animationCurve,
+        opacity: 1.0,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: style.backgroundColor,
+            borderRadius: AppBorderRadii.lg,
+            border: TrainingDisplayWidgetUtils.getBorder(context, style),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppBorderRadius.lg -
+                TrainingDisplayConstants.borderRadiusOffset),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Depleting animation bar
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _animationService.depletionAnimation ??
+                        const AlwaysStoppedAnimation(0.0),
+                    builder: (context, child) {
+                      final progress =
+                          _animationService.depletionAnimation?.value ?? 0.0;
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: progress,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              color: barColor,
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // Text with proper padding
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.lg),
+                    vertical: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md),
+                  ),
+                  child: Center(
+                    child: Text(
+                      TrainStrings.restCountdown(
+                          sessionState.remainingRestTime),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize:
+                                    TrainingDisplayConstants.enduranceFontSize,
+                              ),
                     ),
                   ),
-                  // Text with proper padding
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal:
-                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                      vertical:
-                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                    ),
-                    child: Center(
-                      child: Text(
-                        TrainStrings.restCountdown(sessionState.remainingRestTime),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: TrainingDisplayConstants.enduranceFontSize,
-                                ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -280,7 +288,8 @@ class _StructuredTrainingDisplayWidgetState
   }
 
   Widget _buildHoldState(TrainingSessionStateEntity sessionState) {
-    final config = ref.watch(trainingDisplayConfigProvider('structured_training'));
+    final config =
+        ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
     final onSurface = Theme.of(context).colorScheme.onSurface;
     // Out of the zone the box says what to do instead of the count.
@@ -291,95 +300,104 @@ class _StructuredTrainingDisplayWidgetState
     };
 
     return Positioned(
-      top: TrainingDisplayWidgetUtils.getTopPosition(context),
+      top: TrainingScreenLayout.of(context).readoutTop,
       left: 0,
       right: 0,
-      child: Transform.translate(
-        offset: TrainingDisplayWidgetUtils.getVerticalOffset(context),
-        child: AnimatedOpacity(
-          duration: style.animationDuration,
-          curve: style.animationCurve,
-          opacity: 1.0,
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: style.backgroundColor,
-              borderRadius: AppBorderRadii.lg,
-              border: TrainingDisplayWidgetUtils.getBorder(context, style),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppBorderRadius.lg -
-                  TrainingDisplayConstants.borderRadiusOffset),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Depleting animation bar
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: _animationService.depletionAnimation ??
-                          const AlwaysStoppedAnimation(0.0),
-                      builder: (context, child) {
-                        final progress =
-                            _animationService.depletionAnimation?.value ?? 0.0;
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: FractionallySizedBox(
-                            widthFactor: progress,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: onSurface.withValues(alpha: AppOpacity.x20),
-                              ),
+      child: AnimatedOpacity(
+        duration: style.animationDuration,
+        curve: style.animationCurve,
+        opacity: 1.0,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: style.backgroundColor,
+            borderRadius: AppBorderRadii.lg,
+            border: TrainingDisplayWidgetUtils.getBorder(context, style),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppBorderRadius.lg -
+                TrainingDisplayConstants.borderRadiusOffset),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Depleting animation bar
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _animationService.depletionAnimation ??
+                        const AlwaysStoppedAnimation(0.0),
+                    builder: (context, child) {
+                      final progress =
+                          _animationService.depletionAnimation?.value ?? 0.0;
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: progress,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color:
+                                  onSurface.withValues(alpha: AppOpacity.x20),
                             ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
                   ),
-                  // Text with proper padding and pulsing effect when out of zone
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal:
-                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                      vertical:
-                          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                    ),
-                    child: (_animationService.isAnimationPaused || _animationService.isInGracePeriod)
-                        ? AnimatedBuilder(
-                            animation: _animationService.pulseAnimation ??
-                                const AlwaysStoppedAnimation(1.0),
-                            builder: (context, child) {
-                              final opacity = _animationService.pulseAnimation?.value ?? 1.0;
-                              return Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                  color: Color.lerp(
-                                    onSurface.withValues(alpha: AppOpacity.x60),
-                                    onSurface,
-                                    opacity,
-                                  ),
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: TrainingDisplayConstants.enduranceFontSize,
-                                ),
-                              );
-                            },
-                          )
-                        : Center(
-                            child: Text(
+                ),
+                // Text with proper padding and pulsing effect when out of zone
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.lg),
+                    vertical: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.md),
+                  ),
+                  child: (_animationService.isAnimationPaused ||
+                          _animationService.isInGracePeriod)
+                      ? AnimatedBuilder(
+                          animation: _animationService.pulseAnimation ??
+                              const AlwaysStoppedAnimation(1.0),
+                          builder: (context, child) {
+                            final opacity =
+                                _animationService.pulseAnimation?.value ?? 1.0;
+                            return Text(
                               label,
                               textAlign: TextAlign.center,
                               maxLines: 1,
-                              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: TrainingDisplayConstants.enduranceFontSize,
-                              ),
-                            ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineLarge
+                                  ?.copyWith(
+                                    color: Color.lerp(
+                                      onSurface.withValues(
+                                          alpha: AppOpacity.x60),
+                                      onSurface,
+                                      opacity,
+                                    ),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: TrainingDisplayConstants
+                                        .enduranceFontSize,
+                                  ),
+                            );
+                          },
+                        )
+                      : Center(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: TrainingDisplayConstants
+                                      .enduranceFontSize,
+                                ),
                           ),
-                  ),
-                ],
-              ),
+                        ),
+                ),
+              ],
             ),
           ),
         ),

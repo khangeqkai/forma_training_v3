@@ -7,19 +7,6 @@ import '../../../../core/theme/border_radius.dart';
 /// Shared utilities for training display widgets to eliminate code duplication
 /// Generic generic training display utilities
 class TrainingDisplayWidgetUtils {
-  /// Get the standard top position for training display widgets
-  static double getTopPosition(BuildContext context) {
-    return TrainingDisplayPositioning.getStandardTopPosition(context);
-  }
-
-  /// Get the standard vertical offset for training display widgets
-  static Offset getVerticalOffset(BuildContext context) {
-    return const Offset(
-      0,
-      TrainingDisplayConstants.displayVerticalOffset
-    );
-  }
-
   /// Create standard border for training display widgets
   static dynamic getBorder(BuildContext context, dynamic style) {
     if (style.borderGradient?.isNotEmpty == true) {

@@ -10,6 +10,7 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
+import '../utils/training_screen_layout.dart';
 
 /// Central widget for displaying training states with unified unit support
 class TrainingDisplayWidget extends ConsumerWidget {
@@ -72,16 +73,13 @@ class TrainingDisplayWidget extends ConsumerWidget {
     // build throws while laying it out and shows Flutter's grey error box
     // over the whole screen (a debug build only logs it).
     return Positioned(
-      top: _getTopPosition(context),
+      top: TrainingScreenLayout.of(context).readoutTop,
       left: 0,
       right: 0,
-      child: Transform.translate(
-        offset: const Offset(0, -35),
-        child: AnimatedOpacity(
-          opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
-          duration: const Duration(milliseconds: 200),
-          child: display,
-        ),
+      child: AnimatedOpacity(
+        opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
+        duration: const Duration(milliseconds: 200),
+        child: display,
       ),
     );
   }
@@ -320,13 +318,6 @@ class TrainingDisplayWidget extends ConsumerWidget {
       ),
       child: child,
     );
-  }
-  
-  double _getTopPosition(BuildContext context) {
-    final availableHeight = MediaQuery.of(context).size.height -
-        MediaQuery.of(context).padding.top -
-        MediaQuery.of(context).padding.bottom;
-    return availableHeight / 3;
   }
   
   dynamic _getBorder(BuildContext context, DisplayStyleEntity style) {
