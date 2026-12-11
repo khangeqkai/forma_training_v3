@@ -5,7 +5,6 @@ import '../../../../core/widgets/glass_card.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../training_session_strings.dart';
-import 'marquee_text_widget.dart';
 import 'training_profile_card_details.dart';
 import 'training_profile_card_header.dart';
 import 'training_profile_card_start_button.dart';
@@ -126,20 +125,13 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: AutoScrollingText(
-                        text: widget.profile.name,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
+                Text(
+                  widget.profile.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
                       ),
-                    ),
-                  ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -157,6 +149,14 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+          TrainingProfileCardPlayButton(
+            name: widget.profile.name,
+            isOrphaned: !deviceState.devices
+                .any((d) => d.id == widget.profile.deviceId),
+            isStarting: widget.isStarting,
+            onTap: widget.onTap,
+          ),
         ],
       ),
     );
@@ -164,7 +164,6 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
 
   Widget _buildExpandedCard(BuildContext context) {
     final deviceState = ref.watch(trainingDeviceControllerProvider);
-    final device = deviceState.devices.where((d) => d.id == widget.profile.deviceId).firstOrNull;
     // Check if profile is orphaned (device missing)
     final isOrphaned =
         !deviceState.devices.any((d) => d.id == widget.profile.deviceId);
@@ -183,7 +182,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           sectionGap,
 
           // Profile details section
-          TrainingProfileCardDetails(profile: widget.profile, device: device),
+          TrainingProfileCardDetails(profile: widget.profile),
           sectionGap,
 
           // Sets breakdown section

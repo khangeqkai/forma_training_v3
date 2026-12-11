@@ -70,15 +70,10 @@ abstract final class TrainingSessionStrings {
   // Training profile card
   static const String unknownDevice = 'Unknown Device';
   static const String selectDevice = 'Select Device';
-  static const String startTraining = 'Start Training';
   static const String startingTraining = 'Starting…';
   static const String deviceMissingWarning =
       'Device missing - Select a device to continue';
-  static const String deviceLabel = 'Device';
   static const String targetPowerLabel = 'Target Power';
-  static const String setsLabel = 'Sets';
-  static const String workRepsLabel = 'Work Reps';
-  static const String totalDurationLabel = 'Total Duration';
   static const String setsBreakdown = 'Sets Breakdown';
   static const String targetPercentMaxPull = '% Max Pull';
   static const String targetPercentTodaysMax = '% Today\'s Max';
@@ -89,7 +84,7 @@ abstract final class TrainingSessionStrings {
     required String duration,
     required String device,
   }) =>
-      '$sets sets • $reps reps • $duration • $device';
+      '$sets sets · $reps reps · $duration · $device';
   static String moreSets(int count) => '+ $count more sets';
   static String workRepsInSet(int count) => '$count work reps';
 }

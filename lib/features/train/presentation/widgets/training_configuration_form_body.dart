@@ -43,7 +43,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
   final VoidCallback onCopySelected;
   final ValueChanged<String> onAddRepToSet;
   final ValueChanged<Repetition> onEditRepetition;
-  final ValueChanged<String> onDeleteRepetition;
   final ValueChanged<String> onDuplicateSet;
   final ValueChanged<String> onDeleteSet;
   final void Function(int oldIndex, int newIndex) onReorderSets;
@@ -73,7 +72,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
     required this.onCopySelected,
     required this.onAddRepToSet,
     required this.onEditRepetition,
-    required this.onDeleteRepetition,
     required this.onDuplicateSet,
     required this.onDeleteSet,
     required this.onReorderSets,
@@ -118,10 +116,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
                 selectedDevice: selectedDevice,
                 availableDevices: availableDevices,
                 selectedTargetPower: selectedTargetPower,
-                repetitionCount: sets.fold<int>(
-                    0, (sum, set) => sum + set.workRepCount),
-                totalDurationSeconds: sets.fold<int>(
-                    0, (sum, set) => sum + set.totalDurationSeconds),
                 onDeviceChanged: onDeviceChanged,
                 onTargetPowerChanged: onTargetPowerChanged,
               ),
@@ -145,7 +139,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
                 onCopySelected: onCopySelected,
                 onAddRepToSet: onAddRepToSet,
                 onEditRepetition: onEditRepetition,
-                onDeleteRepetition: onDeleteRepetition,
                 onDuplicateSet: onDuplicateSet,
                 onDeleteSet: onDeleteSet,
                 onReorderSets: onReorderSets,

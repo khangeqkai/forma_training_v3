@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../train_strings.dart';
 import '../training_session_strings.dart';
 
-/// The "Start Training" button of an expanded profile card, with a warning
-/// above it when the profile's device is missing. While [isStarting] it shows
-/// a spinner and takes no taps.
+/// The "Start" button of an expanded profile card, with a warning above it
+/// when the profile's device is missing. While [isStarting] it shows a
+/// spinner and takes no taps.
 class TrainingProfileCardStartButton extends StatelessWidget {
   /// The profile's device no longer exists; starting is blocked.
   final bool isOrphaned;
@@ -22,115 +23,79 @@ class TrainingProfileCardStartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isEnabled = onTap != null && !isOrphaned;
-    final iconSize =
-        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
-    final radius = BorderRadius.circular(
-      ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.xl),
-    );
+    final isEnabled = onTap != null && !isOrphaned && !isStarting;
 
     return Column(
       children: [
-        // Show device missing warning if profile is orphaned
         if (isOrphaned) ...[
           _DeviceMissingWarning(),
-          SizedBox(
-              height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          AppSizedBox.heightSm,
         ],
-
-        Container(
+        SizedBox(
           width: double.infinity,
-          height: ResponsiveUtils.isSmallMobile(context)
-              ? AppComponentHeights.buttonMedium
-              : AppComponentHeights.buttonLarge,
-          decoration: BoxDecoration(
-            gradient: isEnabled
-                ? LinearGradient(
-                    colors: [
-                      AppColors.accent.withValues(alpha: AppOpacity.x80),
-                      AppColors.accent.withValues(alpha: AppOpacity.x60),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : LinearGradient(
-                    colors: [
-                      colorScheme.outline.withValues(alpha: AppOpacity.x30),
-                      colorScheme.outline.withValues(alpha: AppOpacity.x20),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-            borderRadius: radius,
-            boxShadow: isEnabled
-                ? [
-                    BoxShadow(
-                      color:
-                          colorScheme.primary.withValues(alpha: AppOpacity.x10),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : [],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: isEnabled && !isStarting
-                  ? () {
-                      onTap?.call();
-                    }
-                  : null,
-              onTapDown: isEnabled ? (_) {} : null, // Prevent event bubbling
-              borderRadius: radius,
-              child: Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isStarting)
-                      SizedBox.square(
-                        dimension: iconSize,
-                        child: CircularProgressIndicator(
-                          strokeWidth: AppBorderWidth.thick,
-                          color: colorScheme.primary,
-                        ),
-                      )
-                    else
-                      Icon(
-                        isOrphaned
-                            ? Icons.warning_rounded
-                            : Icons.flash_on_rounded,
-                        color: isEnabled
-                            ? colorScheme.primary
-                            : colorScheme.outline,
-                        size: iconSize,
-                      ),
-                    SizedBox(
-                        width: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.sm)),
-                    Text(
-                      isOrphaned
-                          ? TrainingSessionStrings.selectDevice
-                          : isStarting
-                              ? TrainingSessionStrings.startingTraining
-                              : TrainingSessionStrings.startTraining,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: isEnabled
-                                ? colorScheme.primary
-                                : colorScheme.outline,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
+          height: AppComponentHeights.buttonMedium,
+          child: FilledButton.icon(
+            onPressed: isEnabled ? onTap : null,
+            icon: isStarting
+                ? const _StartSpinner()
+                : Icon(isOrphaned ? Icons.warning_rounded : Icons.play_arrow),
+            label: Text(
+              isOrphaned
+                  ? TrainingSessionStrings.selectDevice
+                  : isStarting
+                      ? TrainingSessionStrings.startingTraining
+                      : TrainStrings.startShort,
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The round white play button at the right edge of a collapsed profile card.
+/// Starts the workout exactly like the expanded card's Start button; while
+/// [isStarting] it shows a spinner and takes no taps.
+class TrainingProfileCardPlayButton extends StatelessWidget {
+  final String name;
+  final bool isOrphaned;
+  final bool isStarting;
+  final VoidCallback? onTap;
+
+  const TrainingProfileCardPlayButton({
+    super.key,
+    required this.name,
+    required this.isOrphaned,
+    required this.onTap,
+    this.isStarting = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = onTap != null && !isOrphaned && !isStarting;
+
+    return IconButton.filled(
+      tooltip: TrainStrings.startWorkoutNamed(name),
+      onPressed: isEnabled ? onTap : null,
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(AppComponentHeights.buttonMedium),
+      ),
+      icon: isStarting ? const _StartSpinner() : const Icon(Icons.play_arrow),
+    );
+  }
+}
+
+class _StartSpinner extends StatelessWidget {
+  const _StartSpinner();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: AppIconSizes.md,
+      child: CircularProgressIndicator(
+        strokeWidth: AppBorderWidth.thick,
+        color: Theme.of(context).colorScheme.onPrimary,
+      ),
     );
   }
 }

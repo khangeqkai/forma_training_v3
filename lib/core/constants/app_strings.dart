@@ -320,9 +320,6 @@ class AppStrings {
   static const String maxPull = 'Max Pull';
   static const String protocols = 'Protocols';
 
-  // Navigation sections
-  static const String benchmarks = 'Benchmarks';
-
   // Benchmark types
   static const String acceleration = 'Acceleration';
   static const String powerLock = 'Power Lock';
@@ -342,9 +339,6 @@ class AppStrings {
 
   // Training descriptions
   static const String powerDescription = 'Build explosive strength.';
-
-  // Status messages
-  static const String comingSoon = 'Coming Soon';
 
   // Bodyweight load failure
   static const String bodyweightLoadFailedTitle =

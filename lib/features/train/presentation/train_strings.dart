@@ -12,7 +12,7 @@ abstract final class TrainStrings {
   static const String addTrainingDeviceFirst =
       'Add a training device first to enable device-specific targets';
   static const String addRepetition = 'Add rep';
-  static const String addSet = 'Add Set';
+  static const String addSet = 'Add set';
   static String deleteProfileMessage(Object v1) =>
       'Are you sure you want to delete "$v1"? This action cannot be undone.';
   static const String deleteRepetitionsMessage =
@@ -23,19 +23,14 @@ abstract final class TrainStrings {
   static const String endAndSave = 'End and save';
   static const String back = 'Back';
   static const String cancel = 'Cancel';
-  static const String cancelTraining = 'Cancel Training';
   static const String chooseTemplate =
       'Choose a template workout';
   static const String complete = 'Complete';
   static const String done = 'Done';
-  static const String continueLabel = 'Continue';
   static const String copy = 'Copy';
   static const String copyProfile = 'Copy workout';
   static const String couldntStart = 'Couldn\'t start';
   static const String create = 'Create';
-  static const String tareInstructions =
-      'Current force reading from your device. Tap "Tare" to zero the current reading, then "Continue" to start training.';
-  static const String currentReading = 'Current Reading';
   static const String currentSelection = 'Current Selection';
   static const String delete = 'Delete';
   static const String deleteProfile = 'Delete workout';
@@ -122,7 +117,6 @@ abstract final class TrainStrings {
   static const String setsReps = 'Sets & Reps';
   static const String startTrainingForLiveData =
       'Start training to see live data';
-  static const String tareCalibration = 'Tare Calibration';
   static const String targetHands = 'Target Hands';
   static const String trainingConfiguration = 'New workout';
   static const String trainingDevice = 'Device';
@@ -144,18 +138,16 @@ abstract final class TrainStrings {
   static const String rightHand = 'Right';
   static const String rightHandLower = 'right';
   static String bothPeaks(String left, String right) => '$left and $right';
-  /// "3 sets • 18 reps • 17 rests"; rests left out when there are none.
-  static String setsRepsRests(int sets, int reps, int rests) =>
-      rests == 0
-          ? '$sets sets • $reps reps'
-          : '$sets sets • $reps reps • $rests rests';
+  /// The editor's one total line: "3 sets · 15 reps · ~20m 30s".
+  static String workoutSummary(int sets, int reps, String duration) =>
+      '$sets sets · $reps reps · $duration';
   static const String newWorkoutName = 'New workout';
   static const String noWorkoutsYet = 'No workouts yet';
   static const String startFromTemplate =
       'Start from a template. You can change it after.';
   static const String buildYourOwn = 'Build your own';
   static String templateSummary(int sets, int reps, String duration) =>
-      '$sets sets • $reps reps • $duration';
+      '$sets sets · $reps reps · $duration';
   static const String tapToZero = 'Tap the number to zero it';
   static const String addRep = 'Add rep';
   static const String saveRep = 'Save rep';
@@ -176,7 +168,6 @@ abstract final class TrainStrings {
   static const String workoutNameHint = 'Name this workout';
   static const String deviceLabel = 'Device';
   static const String targetLabel = 'Target';
-  static const String repsLabel = 'Reps';
   static const String workoutNameEmpty = 'Give the workout a name';
   static const String workoutNameTaken =
       'You already have a workout with this name. Choose another.';
@@ -219,8 +210,8 @@ abstract final class TrainStrings {
       : 'Add $reps reps + $rests rests';
   static const String restNone = 'None';
 
-  /// A rest row of a set: "Rest 25 s".
-  static String restRow(int seconds) => 'Rest ${duration(seconds)}';
+  /// A rest between reps of a set: "1:00 rest".
+  static String restInSet(int seconds) => '${duration(seconds)} rest';
 
   /// What a run of reps adds, in numbers: "3 left".
   static String runOneHand(int reps, String hand) =>
@@ -246,9 +237,11 @@ abstract final class TrainStrings {
   static String pickAll(int n) => 'All ($n)';
   static String pickReps(int n) => 'Reps ($n)';
   static String pickRests(int seconds, int n) => 'Rests ${duration(seconds)} ($n)';
-  static const String duplicateSet = 'Duplicate set';
-  /// A set's header: "6 reps • 4m 47s".
-  static String setSummary(int reps, String duration) => '$reps reps • $duration';
+  static const String copySet = 'Copy set';
+  static const String setMenu = 'Set actions';
+  static const String template = 'Template';
+  /// A set's header: "6 reps · 4m 47s".
+  static String setSummary(int reps, String duration) => '$reps reps · $duration';
   static const String deleteSet = 'Delete set';
   static String repsAndRests(int reps, int rests) => [
         if (reps > 0) reps == 1 ? '1 rep' : '$reps reps',
@@ -265,4 +258,14 @@ abstract final class TrainStrings {
   static const String undo = 'Undo';
   static const String cantUndo =
       "Can't undo: the workout has changed since.";
+
+  // Max pull finish, zero dialog, Train tab chips.
+  static const String finish = 'Finish';
+  static const String maxPullChip = 'Max pull';
+  static const String zeroTitle = 'Zero the reading';
+  static const String zeroDontPull = "Don't pull yet.";
+  static const String zeroing = 'Zeroing…';
+  static const String startWorkout = 'Start workout';
+  static const String startShort = 'Start';
+  static String startWorkoutNamed(String name) => 'Start $name';
 }

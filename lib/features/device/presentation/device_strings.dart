@@ -44,6 +44,10 @@ abstract final class DeviceStrings {
   static const String initializing = 'Initializing...';
   static const String retryInit = 'Retry Init';
   static const String noDeviceConnected = 'No Device Connected';
+  static const String noSensorTitle = 'No sensor connected';
+  static const String sensorUnreachableTitle = "Couldn't reach the sensor";
+  static const String noSensorMessage =
+      'Pair your Forma sensor to change its name, sleep timer and firmware.';
   static const String connectDeviceForBleTesting =
       'Connect to a Forma device in the Production tab to begin BLE testing.';
   static const String ready = 'Ready';
@@ -97,8 +101,6 @@ abstract final class DeviceStrings {
   static String sleepTime(Object? sleepTimeMinutes) =>
       'Sleep Time: $sleepTimeMinutes minutes';
   static const String setSleepTime = 'Set Sleep Time';
-  static const String pairDeviceToConfigure =
-      'Use the Pair device button above to connect your Forma device and configure its settings.';
   static const String firmwareUpdates = 'Firmware Updates';
   static String currentFirmware(Object? currentFirmwareVersion) =>
       'Current: $currentFirmwareVersion';

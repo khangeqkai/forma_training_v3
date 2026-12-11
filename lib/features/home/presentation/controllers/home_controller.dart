@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../widgets/device_pairing_dialog.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 part 'home_controller.g.dart';
 
@@ -14,7 +15,7 @@ class HomeController extends _$HomeController {
 
   /// Shows the device pairing dialog
   void showDevicePairingDialog(BuildContext context) {
-    showDialog(
+    showGlassDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) => const DevicePairingDialog(),

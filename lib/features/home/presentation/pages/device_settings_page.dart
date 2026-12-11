@@ -48,7 +48,7 @@ class DeviceSettingsPage extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             AppStrings.deviceSettings,
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                             ),
                           ),

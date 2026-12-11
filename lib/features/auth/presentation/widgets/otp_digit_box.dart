@@ -33,7 +33,10 @@ class OtpDigitBox extends StatelessWidget {
     if (isLoading) {
       borderColor = colorScheme.primary.withValues(alpha: AppOpacity.x20);
       borderWidth = 1;
-    } else if (isActive || hasValue) {
+    } else if (isActive) {
+      borderColor = colorScheme.tertiary;
+      borderWidth = 2;
+    } else if (hasValue) {
       borderColor = colorScheme.primary;
       borderWidth = 2;
     } else {

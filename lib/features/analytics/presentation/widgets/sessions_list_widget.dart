@@ -11,7 +11,6 @@ import '../../domain/services/session_list_merge.dart';
 import 'training_session_list_card.dart';
 import '../pages/temporal_data_chart_page.dart';
 import 'session_card_widget.dart';
-import 'delete_session_dialog.dart';
 import 'max_pull_trends_header.dart';
 import '../../../../core/widgets/first_sync_notice.dart';
 
@@ -67,7 +66,6 @@ class SessionsListWidget extends ConsumerWidget {
               SessionCardWidget(
                 session: session,
                 onTap: () => _navigateToSessionDetail(context, session),
-                onDelete: () => _showDeleteConfirmation(context, session),
               ),
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
             ],
@@ -213,8 +211,7 @@ class SessionsListWidget extends ConsumerWidget {
                 MaxPullEntry(:final session) => SessionCardWidget(
                     session: session,
                     onTap: () => _navigateToSessionDetail(context, session),
-                    onDelete: () => _showDeleteConfirmation(context, session),
-                  ),
+                      ),
                 TrainingEntry(:final session) =>
                   TrainingSessionListCard(session: session),
               },
@@ -326,13 +323,6 @@ class SessionsListWidget extends ConsumerWidget {
       MaterialPageRoute(
         builder: (context) => TemporalDataChartPage(sessionId: session.id),
       ),
-    );
-  }
-
-  void _showDeleteConfirmation(BuildContext context, MaxPullSessionEntity session) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) => DeleteSessionDialog(session: session),
     );
   }
 

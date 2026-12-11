@@ -12,6 +12,7 @@ import '../widgets/copy_count_dialog.dart';
 import '../widgets/delete_repetitions_dialog.dart';
 import '../widgets/repetition_sheet.dart';
 import 'training_configuration_page.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// The workout editor's work on reps and sets: adding and editing reps,
 /// select mode, and changing, copying or deleting a selection.
@@ -71,17 +72,6 @@ mixin TrainingConfigurationRepActions
     });
   }
 
-  void handleDeleteRepetition(String repId) {
-    setState(() {
-      applyEditorState(editor.deleteRepetition(
-        sets,
-        repId: repId,
-        selectedSetIds: selectedSetIds,
-        selectedRepIds: selectedRepIds,
-      ));
-    });
-  }
-
   void handleDuplicateSet(String setId) {
     setState(() => sets = editor.duplicateSet(sets, setId: setId));
   }
@@ -135,7 +125,7 @@ mixin TrainingConfigurationRepActions
 
   Future<void> handleDeleteSelected() async {
     if (selectedSetIds.isEmpty && selectedRepIds.isEmpty) return;
-    final confirm = await showDialog<bool>(
+    final confirm = await showGlassDialog<bool>(
       context: context,
       barrierColor: Colors.transparent,
       builder: (_) => DeleteRepetitionsDialog(

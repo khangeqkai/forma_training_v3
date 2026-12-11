@@ -126,13 +126,13 @@ mixin StructuredSessionActionGate
     Navigator.of(context).popUntil((route) => route == page);
   }
 
-  /// Back and system back ask first; [showDialog] returns whether the user
+  /// Back and system back ask first; [askToEnd] returns whether the user
   /// chose to end. A second Back while asking does nothing.
-  Future<void> confirmEnd(Future<bool> Function() showDialog) async {
+  Future<void> confirmEnd(Future<bool> Function() askToEnd) async {
     if (_confirmingEnd || sessionEnding) return;
     _confirmingEnd = true;
     try {
-      final endWorkout = await showDialog();
+      final endWorkout = await askToEnd();
       if (endWorkout && mounted) await endSession(saveInProgress: true);
     } finally {
       _confirmingEnd = false;

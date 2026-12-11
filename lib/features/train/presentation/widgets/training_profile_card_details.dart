@@ -1,55 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/set_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/services/repetition_format_service.dart';
 import '../training_session_strings.dart';
 
-/// Device, target power, sets, reps and duration of an expanded profile card.
+/// The target mode of an expanded profile card: the one fact the collapsed
+/// summary line does not say.
 class TrainingProfileCardDetails extends StatelessWidget {
   final TrainingProfileEntity profile;
-  final TrainingDeviceEntity? device;
 
-  const TrainingProfileCardDetails({
-    super.key,
-    required this.profile,
-    required this.device,
-  });
+  const TrainingProfileCardDetails({super.key, required this.profile});
 
   @override
   Widget build(BuildContext context) {
-    final gap = SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm));
-
     return _SectionBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _DetailRow(
-            label: TrainingSessionStrings.deviceLabel,
-            value: device?.nickname ?? TrainingSessionStrings.unknownDevice,
-          ),
-          gap,
-          _DetailRow(
-            label: TrainingSessionStrings.targetPowerLabel,
-            value: _formatTargetPowerMode(profile.targetPowerMode),
-          ),
-          gap,
-          _DetailRow(
-              label: TrainingSessionStrings.setsLabel,
-              value: '${profile.setCount}'),
-          gap,
-          _DetailRow(
-              label: TrainingSessionStrings.workRepsLabel,
-              value: '${profile.workRepCount}'),
-          gap,
-          _DetailRow(
-            label: TrainingSessionStrings.totalDurationLabel,
-            value: profile.formattedTotalDuration,
-          ),
-        ],
+      child: _DetailRow(
+        label: TrainingSessionStrings.targetPowerLabel,
+        value: _formatTargetPowerMode(profile.targetPowerMode),
       ),
     );
   }

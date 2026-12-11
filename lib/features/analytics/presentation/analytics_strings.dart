@@ -3,7 +3,7 @@ abstract final class AnalyticsStrings {
   static const String analytics = 'Analytics';
   static const String sessionAnalytics = 'Session Analytics';
   static const String sessionNotFound = 'This session no longer exists.';
-  static const String generalStatistics = 'General Statistics';
+  static const String summary = 'Summary';
   static const String chart = 'Pulls';
   static const String trainingSessionAnalytics = 'Training Session Analytics';
   static const String analysisWindow = 'Analysis Window';
@@ -116,16 +116,12 @@ abstract final class AnalyticsStrings {
   static String setAndRep(int set, int rep) => 'Set $set, Rep $rep';
   static String pullNumber(int n) => 'Pull #$n';
   static String abovePercentOfPeak(int percent) => 'Above $percent% of peak';
-  /// [left] and [right] are forces with their unit, e.g. "34.1kg".
-  static String leftRightForce(String left, String right) =>
-      'Left: $left \u2022 Right: $right';
   static String failedToSaveNotes(String message) =>
       'Failed to save notes: $message';
   static String totalPulls(int n) => 'Total Pulls: $n';
   static String pullDurationNote(String seconds) =>
       'Pull duration: ${seconds}s \u2022 Longer windows measure endurance, '
       'shorter windows measure explosive sustainability';
-  static String setOfTotal(int set, int total) => 'Set $set/$total';
   static const String restLabel = 'Rest';
   static String repName(int n) => 'Rep $n';
   static String setName(int n) => 'Set $n';
@@ -136,8 +132,6 @@ abstract final class AnalyticsStrings {
   static String targetUnavailable(String reason) => '(no target: $reason)';
   static String expectedStrengthFailed(Object? error) =>
       "Couldn't work out the expected strength for your grade: $error";
-  static const String expectedStrengthLegend =
-      'Power for your climbing grades based on your bodyweight';
   static const String anyDevice = 'Any';
   static const String removeFilter = 'Remove filter';
 
@@ -166,9 +160,53 @@ abstract final class AnalyticsStrings {
   static const String noDataToAnalyze = 'No data to analyze';
   static const String statusDone = 'Done';
   static const String statusFailed = 'Failed';
+  static String setOfTotal(int set, int total) => 'Set $set/$total';
   static const String statusSkipped = 'Skipped';
   static String sessionWhenAndWhere(String when, String? device) =>
       device == null ? when : '$when • $device';
   static String deviceWithSize(String name, int sizeMm) => '$name $sizeMm mm';
   static const String sustainable = 'Sustainable';
+
+  // Session list rows
+  static const String maxPullTitle = 'Max pull';
+  static const String bestHand = 'best hand';
+  static const String repsLabel = 'reps';
+
+  /// "9 Dec", with the year ("9 Dec 2025") when not in [currentYear].
+  static String rowDate(DateTime date, {required int currentYear}) {
+    final day = '${date.day} ${_months[date.month - 1]}';
+    return date.year == currentYear ? day : '$day ${date.year}';
+  }
+
+  /// The quiet line of a list row: "9 Dec · Due True Edge · Moderate".
+  static String sessionRowDetail(
+          {required String date, String? device, String? rating}) =>
+      [date, if (device != null) device, if (rating != null) rating].join(' \u00B7 ');
+
+  // Max pull summary
+  static String againstGrade(String grade) => 'Against $grade';
+
+  /// "+13% vs 7a" / "\u221213% vs 7a".
+  static String versusGrade(int percent, String grade) =>
+      '${percent >= 0 ? '+' : '\u2212'}${percent.abs()}% vs $grade';
+
+  /// The dashed expected-strength line: "7a \u00B7 40.0 kg".
+  static String referenceLine(String grade, String force) =>
+      '$grade \u00B7 $force';
+  static const String notTested = 'Not tested';
+  static const String handGapTitle = 'Gap between hands';
+  static const String leftHandWeaker = 'left hand weaker';
+  static const String rightHandWeaker = 'right hand weaker';
+  static const String handsEqual = 'hands equal';
+
+  // Training session overview
+  static const String avgForceColumn = 'avg force';
+  static String repDurations(String actual, String target) =>
+      '$actual / $target s';
+  static String failedRepDurations(String actual, String target) =>
+      'Failed \u00B7 $actual / $target s';
+
+  /// "1:00 rest" for a planned rest of [seconds].
+  static String restDivider(int seconds) =>
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')} rest';
 }

@@ -6,6 +6,7 @@ import '../theme/border_radius.dart';
 import '../theme/colors.dart';
 import '../theme/effects.dart';
 import '../theme/opacity.dart';
+import 'glass_dialog_route.dart';
 
 /// Which frosted-glass look a [GlassPanel] uses.
 enum GlassPanelStyle {
@@ -57,11 +58,17 @@ class GlassPanel extends StatelessWidget {
         ],
     };
 
+    // In a pop-up the blur ramps in with the fade, and only what is drawn
+    // over the blur fades (see PopUpFade)
+    final fade = PopUpFade.of(context);
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: AppBlur.glass, sigmaY: AppBlur.glass),
-        child: Container(
+        filter: ImageFilter.blur(
+            sigmaX: AppBlur.glass * fade, sigmaY: AppBlur.glass * fade),
+        child: Opacity(
+          opacity: fade,
+          child: Container(
           height: height,
           constraints: constraints,
           decoration: BoxDecoration(
@@ -77,6 +84,7 @@ class GlassPanel extends StatelessWidget {
             ),
           ),
           child: child,
+          ),
         ),
       ),
     );
@@ -85,7 +93,7 @@ class GlassPanel extends StatelessWidget {
 
 /// A centered dialog on a [GlassPanel], with the backdrop blurred behind it.
 ///
-/// Return it from a `showDialog` builder. [child] is the dialog content,
+/// Return it from a `showGlassDialog` builder. [child] is the dialog content,
 /// including its own padding.
 class GlassDialog extends StatelessWidget {
   const GlassDialog({
@@ -103,10 +111,11 @@ class GlassDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fade = PopUpFade.of(context);
     return BackdropFilter(
       filter: ImageFilter.blur(
-        sigmaX: AppBlur.backdrop,
-        sigmaY: AppBlur.backdrop,
+        sigmaX: AppBlur.backdrop * fade,
+        sigmaY: AppBlur.backdrop * fade,
       ),
       child: Dialog(
         backgroundColor: Colors.transparent,

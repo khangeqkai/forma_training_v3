@@ -3,6 +3,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../training_session_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Shown when a session was paused longer than [pauseLimit] and cannot
 /// resume. "Continue" closes the dialog and calls [onContinue], which opens
@@ -15,7 +16,7 @@ void showSessionTimedOutDialog({
   required Duration pauseLimit,
   required Future<void> Function() onContinue,
 }) {
-  showDialog(
+  showGlassDialog(
     context: context,
     barrierDismissible: false,
     builder: (context) => GlassmorphicDialogWidget(

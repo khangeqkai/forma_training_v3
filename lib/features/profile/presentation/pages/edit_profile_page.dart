@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../climbing_metrics/domain/entities/climbing_metrics_entity.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
@@ -70,25 +71,31 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                             ?.copyWith(color: colorScheme.primary),
                       )
                     else ...[
-                      _LabelledField(
+                      LabelledField(
                         label: ProfileStrings.heightAndWeight,
-                        value: BodyMeasurementsFormat.heightAndWeight(
+                        child: OnboardingFormField(
+                          value: BodyMeasurementsFormat.heightAndWeight(
                             metrics, isMetric),
-                        onTap: () => _editHeightWeight(metrics),
+                          onTap: () => _editHeightWeight(metrics),
+                        ),
                       ),
                       SizedBox(height: gap),
-                      _LabelledField(
+                      LabelledField(
                         label: ProfileStrings.bouldering,
-                        value: metrics.boulderingGradeDisplay ??
+                        child: OnboardingFormField(
+                          value: metrics.boulderingGradeDisplay ??
                             ProfileStrings.gradeNotSet,
-                        onTap: () => _editGrade(metrics, bouldering: true),
+                          onTap: () => _editGrade(metrics, bouldering: true),
+                        ),
                       ),
                       SizedBox(height: gap),
-                      _LabelledField(
+                      LabelledField(
                         label: ProfileStrings.sportClimbing,
-                        value: metrics.sportClimbingGradeDisplay ??
+                        child: OnboardingFormField(
+                          value: metrics.sportClimbingGradeDisplay ??
                             ProfileStrings.gradeNotSet,
-                        onTap: () => _editGrade(metrics, bouldering: false),
+                          onTap: () => _editGrade(metrics, bouldering: false),
+                        ),
                       ),
                     ],
                   ],
@@ -197,36 +204,5 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       SnackBarService.showError(
           context, ProfileStrings.couldNotSaveProfile(error));
     }
-  }
-}
-
-/// A caption over a tappable field, so the field can show its value.
-class _LabelledField extends StatelessWidget {
-  const _LabelledField({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
-              ),
-        ),
-        AppSizedBox.heightSm,
-        OnboardingFormField(hint: label, value: value, onTap: onTap),
-      ],
-    );
   }
 }

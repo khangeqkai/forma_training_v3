@@ -10,6 +10,8 @@ import '../widgets/device_list_item_widget.dart';
 import '../widgets/create_device_dialog.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/list_group.dart';
 
 class DeviceListPage extends ConsumerStatefulWidget {
   const DeviceListPage({super.key});
@@ -144,19 +146,12 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             _buildErrorBanner(
                 TrainingDevicesStrings.customDevicesLoadFailed(
                     deviceState.customDevicesError!)),
-          ...(_getSortedDevices(deviceState.devices)).asMap().entries.map((entry) {
-            final index = entry.key;
-            final device = entry.value;
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-              ),
-              child: DeviceListItemWidget(
-                device: device,
-                orderNumber: index + 1,
-              ),
-            );
-          }),
+          ListGroup(
+            children: [
+              for (final device in _getSortedDevices(deviceState.devices))
+                DeviceListItemWidget(key: ValueKey(device.id), device: device),
+            ],
+          ),
           // Add bottom spacing for floating button
           SizedBox(height: BottomBarGeometry.of(context).buttonSize + 
                            MediaQuery.of(context).viewPadding.bottom),
@@ -352,7 +347,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
 
 
   void _navigateToAddDevice() {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return CreateDeviceDialog(

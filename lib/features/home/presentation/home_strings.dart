@@ -16,21 +16,30 @@ abstract final class HomeStrings {
   static const String calendarLoadFailed = "Couldn't load your training days";
   static const String calendarTemporarilyUnavailable =
       'Calendar temporarily unavailable';
-  static const String noDevicesSelected = 'No devices selected';
-  static const String tapSettingsToSelectDevices =
-      'Tap settings to select devices';
+  static const String noDevicesSelected = 'No device chosen';
+  static const String chooseDeviceAbove = 'Choose a device above';
   static const String noTrainingData = 'No training data';
-  static const String max = 'Max';
+  static const String bestMaxPull = 'Best max pull';
+  static const String maxPull = 'Max pull';
   static const String chooseDevice = 'Choose a device';
   static String deviceChoiceNotSaved(Object error) =>
       'Your device choice could not be saved: $error';
   static const String noData = 'No data';
+  static const String noValueDash = '--';
   static String bestMaxPullFailed(String reason) =>
       "Couldn't load your best max pull: $reason";
   static const String handNotTested = 'not tested';
-  static const String left = 'Left';
-  static const String right = 'Right';
+  static const String leftShort = 'L';
+  static const String rightShort = 'R';
+  static String lineEnd(String hand, String value) => '$hand $value';
   static const String sessionRatingSettings = 'Session Rating Settings';
   static const String sessionRatings = 'Session ratings';
+  static String totalSessions(int count) =>
+      count == 1 ? '1 total session' : '$count total sessions';
+  static const String ratingVeryEasy = 'Very easy';
+  static const String ratingEasy = 'Easy';
+  static const String ratingModerate = 'Moderate';
+  static const String ratingHard = 'Hard';
+  static const String ratingVeryHard = 'Very hard';
   static const String noSessionData = 'No session data';
 }

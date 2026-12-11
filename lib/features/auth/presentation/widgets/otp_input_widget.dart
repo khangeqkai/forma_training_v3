@@ -78,10 +78,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
         if (authState.error != null)
           _buildErrorMessage(context, authState.error!),
-        // Large spacing to match Figma layout - position help text much lower
         SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(
-                context, AppSpacing.xxxl * 2)),
+            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
         _buildHelpSection(),
       ],
     );
@@ -263,7 +261,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
       child: Text(
         AuthStrings.incorrectCode,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.accent, // Auth error orange
+              color: Theme.of(context).colorScheme.error,
               fontWeight: FontWeight.w500,
             ),
       ),

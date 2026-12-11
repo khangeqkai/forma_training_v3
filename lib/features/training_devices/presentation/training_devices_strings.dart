@@ -29,10 +29,10 @@ abstract final class TrainingDevicesStrings {
   static const String deviceDeleted = 'Device deleted successfully';
   static const String deleteFailed = 'Failed to delete device';
 
-  static String sizeMm(int mm) => '${mm}mm';
+  static String sizeMm(int mm) => '$mm mm';
 
   // Device list page
-  static const String deviceTagsTitle = 'Devices';
+  static const String deviceTagsTitle = 'Edges and boards';
   static const String noDevicesYet = 'No devices yet';
   static const String addFirstDevice =
       'Add your first training device to get started';

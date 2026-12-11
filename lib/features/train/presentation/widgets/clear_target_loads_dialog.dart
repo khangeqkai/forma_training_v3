@@ -6,6 +6,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../train_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Asks before the target type changes between kg and %: the targets
 /// already set would mean something else, so they are cleared.
@@ -18,7 +19,7 @@ class ClearTargetLoadsDialog extends StatelessWidget {
   final bool toPercent;
 
   static Future<bool> show(BuildContext context, {required bool toPercent}) async {
-    final clear = await showDialog<bool>(
+    final clear = await showGlassDialog<bool>(
       context: context,
       builder: (_) => ClearTargetLoadsDialog(toPercent: toPercent),
     );

@@ -8,8 +8,10 @@ import 'glass_card.dart';
 /// Home, Analytics), so they share one look: one big number, a quiet shape,
 /// and hand boxes whose position is the hand (left box = left hand).
 
-/// Card for insight blocks on Home and Analytics: the frosted [GlassCard]
-/// every list and data card uses.
+/// The one data card of Home and Analytics: the frosted [GlassCard] with a
+/// `titleLarge` [title] on the left and one [trailing] slot on the right (a
+/// device picker, a unit toggle, a settings button). Height follows the
+/// content; never give a data card a fixed or square size.
 class InsightCard extends StatelessWidget {
   const InsightCard(
       {super.key, required this.child, this.title, this.trailing});
@@ -53,17 +55,22 @@ class InsightText {
   const InsightText._();
 
   static TextStyle _base(TextStyle? role, ColorScheme colors,
-      {FontWeight weight = FontWeight.w400, Color? color}) {
+      {FontWeight weight = FontWeight.w400,
+      Color? color,
+      bool numbers = false}) {
     return (role ?? const TextStyle()).copyWith(
       fontWeight: weight,
       color: color ?? colors.primary,
+      // Digits of equal width, so a number never shifts as it changes and
+      // numbers line up down a list
+      fontFeatures: numbers ? const [FontFeature.tabularFigures()] : null,
     );
   }
 
   /// Card title.
   static TextStyle title(BuildContext context) => _base(
-      Theme.of(context).textTheme.titleMedium, Theme.of(context).colorScheme,
-      weight: FontWeight.w700);
+      Theme.of(context).textTheme.titleLarge, Theme.of(context).colorScheme,
+      weight: FontWeight.w600);
 
   /// Small grey label or caption.
   static TextStyle label(BuildContext context) => _base(
@@ -89,18 +96,45 @@ class InsightText {
   /// The one big number of a card.
   static TextStyle hero(BuildContext context) => _base(
       Theme.of(context).textTheme.displayMedium, Theme.of(context).colorScheme,
-      weight: FontWeight.w700);
+      weight: FontWeight.w700,
+      numbers: true);
 
   /// A number inside a hand box or row.
   static TextStyle value(BuildContext context) => _base(
       Theme.of(context).textTheme.headlineMedium,
       Theme.of(context).colorScheme,
-      weight: FontWeight.w700);
+      weight: FontWeight.w700,
+      numbers: true);
+
+  /// The lead number at the right of a list row ([LeadValue]).
+  static TextStyle lead(BuildContext context) => _base(
+      Theme.of(context).textTheme.titleLarge, Theme.of(context).colorScheme,
+      weight: FontWeight.w600,
+      numbers: true);
+
+  /// A number in running text or a small row (counts, times).
+  static TextStyle number(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodyMedium, Theme.of(context).colorScheme,
+      weight: FontWeight.w600,
+      numbers: true);
+
+  /// A quiet number under a lead value (a time, a target).
+  static TextStyle quietNumber(BuildContext context) => _base(
+      Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme,
+      color: Theme.of(context)
+          .colorScheme
+          .primary
+          .withValues(alpha: AppOpacity.x70),
+      numbers: true);
 
   /// Unit after a number.
   static TextStyle unit(BuildContext context) => _base(
       Theme.of(context).textTheme.bodyMedium, Theme.of(context).colorScheme,
-      weight: FontWeight.w500);
+      weight: FontWeight.w500,
+      color: Theme.of(context)
+          .colorScheme
+          .primary
+          .withValues(alpha: AppOpacity.x70));
 }
 
 /// A number with its unit, e.g. "34.1 kg".

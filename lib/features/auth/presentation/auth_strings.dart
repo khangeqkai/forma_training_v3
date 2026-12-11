@@ -1,8 +1,8 @@
 /// Copy for the auth feature screens.
 abstract final class AuthStrings {
   static const String enterVerificationCode = 'Enter verification code';
-  static const String email = 'email';
-  static const String letsGo = 'Send code';
+  static const String email = 'Email';
+  static const String sendCode = 'Send code';
   static const String tagline = 'Track your training.\nAnywhere, anytime.';
   static const String codeSentTo = 'We\'ve sent a 6 digit code to';
   static String resendCodeIn(Object? value) => 'resend code (${value}s)';

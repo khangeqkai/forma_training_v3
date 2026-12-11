@@ -5,7 +5,8 @@ import 'package:forma_training/core/constants/app_strings.dart';
 import 'package:forma_training/core/theme/app_theme.dart';
 import 'package:forma_training/core/widgets/header_icon_button.dart';
 import 'package:forma_training/core/widgets/keyboard_visibility_scope.dart';
-import 'package:forma_training/features/add/presentation/pages/benchmarks_page.dart';
+import 'package:forma_training/features/home/presentation/widgets/device_pairing_dialog.dart';
+import 'package:forma_training/features/train/presentation/train_strings.dart';
 import 'package:forma_training/features/navigation/presentation/pages/main_navigation_page.dart';
 import 'package:forma_training/features/train/domain/entities/training_template_entity.dart';
 import 'package:forma_training/features/train/presentation/training_session_strings.dart';
@@ -42,17 +43,18 @@ void main() {
         findsOneWidget);
     expect(find.widgetWithText(ActionChip, AppStrings.playground),
         findsOneWidget);
-    expect(find.widgetWithText(ActionChip, AppStrings.benchmarks),
+    expect(find.widgetWithText(ActionChip, TrainStrings.maxPullChip),
         findsOneWidget);
     for (final template in TrainingTemplateEntity.getAllTemplates()) {
       expect(find.text(template.name), findsOneWidget, reason: template.name);
     }
   });
 
-  testWidgets('the Benchmarks chip opens the benchmarks', (tester) async {
+  testWidgets('the Max pull chip asks to pair when no device is connected',
+      (tester) async {
     await pumpTrainTab(tester);
-    await tester.tap(find.widgetWithText(ActionChip, AppStrings.benchmarks));
+    await tester.tap(find.widgetWithText(ActionChip, TrainStrings.maxPullChip));
     await tester.pumpAndSettle();
-    expect(find.byType(BenchmarksPage), findsOneWidget);
+    expect(find.byType(DevicePairingDialog), findsOneWidget);
   });
 }

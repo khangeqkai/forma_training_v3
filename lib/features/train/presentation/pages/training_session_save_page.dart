@@ -22,6 +22,7 @@ import '../widgets/structured_training_save_form_fields.dart';
 import '../widgets/discard_confirmation_dialog.dart';
 import '../widgets/save_page_exit_guard.dart';
 import '../../../analytics/presentation/pages/training_session_overview_page.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Page shown after completing a training session
 /// Allows user to save or discard the session data with full metadata
@@ -445,7 +446,7 @@ class _TrainingSessionSavePageState
 
   Future<void> _handleDiscard() async {
     // Show styled confirmation dialog
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (context) => const DiscardConfirmationDialog(),

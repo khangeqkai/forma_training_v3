@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/insight_widgets.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/entities/expected_strength_result_entity.dart';
 import '../providers/temporal_data_providers.dart';
@@ -11,8 +11,9 @@ import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../domain/entities/climbing_grades.dart';
 
-/// Frosted card with the left/right max pull bars and, when the session has
-/// a grade snapshot, the expected strength reference lines.
+/// The max pull of each hand as bars, with the hand values above them and,
+/// when the session has a grade snapshot, how each hand compares with the
+/// strength expected for that grade (the dashed line).
 class ExpectedStrengthChartCard extends ConsumerWidget {
   const ExpectedStrengthChartCard({
     super.key,
@@ -25,176 +26,144 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
   final double maxLeft;
   final double maxRight;
 
-  // Card height with room for the legend row under the chart.
-  static const double _chartHeight = 344;
-  static const double _legendSwatchWidth = 24;
+  static const double _chartHeight = 240;
   static const double _barWidth = 48;
   static const double _titleReserve = 32;
   static const double _groupsSpace = 96;
+  static const double _lineWidth = 2;
+  static const double _dash = 5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return _buildBarChartWithData(context, ref);
-  }
-
-  Widget _buildBarChartWithData(BuildContext context, WidgetRef ref) {
     final force = InsightForceFormat.watch(ref);
-    return SizedBox(
-      height: _chartHeight,
-      child: GlassCard(
-        borderRadius: AppBorderRadius.lg,
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-        child: FutureBuilder<ExpectedStrengthResultEntity?>(
-          future: _calculateExpectedStrength(ref),
-          builder: (context, expectedStrengthSnapshot) {
-            final expectedStrengthResult = expectedStrengthSnapshot.data;
-            final maxY = _calculateMaxYWithDualGrades(
-                maxLeft, maxRight, expectedStrengthResult);
-
-            return Column(
-              children: [
-                // Bar Chart
-                Expanded(
-                  child: BarChart(
-                    BarChartData(
-                      alignment: BarChartAlignment.spaceEvenly,
-                      maxY: maxY,
-                      groupsSpace: _groupsSpace,
-                      backgroundColor: Colors.transparent,
-                      gridData: const FlGridData(show: false),
-                      // Add horizontal reference line(s) if expected strength available
-                      extraLinesData: expectedStrengthResult != null
-                          ? ExtraLinesData(
-                              horizontalLines: _buildExpectedStrengthLines(
-                                  context, force, expectedStrengthResult),
-                            )
-                          : null,
-                      borderData: FlBorderData(
-                        show: true,
-                        border: Border(
-                          left: BorderSide.none,
-                          bottom: BorderSide(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              width: 1),
-                          top: BorderSide.none,
-                          right: BorderSide.none,
+    return FutureBuilder<ExpectedStrengthResultEntity?>(
+      future: _calculateExpectedStrength(ref),
+      builder: (context, snapshot) {
+        final expected = snapshot.data;
+        final maxY = _calculateMaxY(maxLeft, maxRight, expected);
+        return InsightCard(
+          title: expected == null
+              ? AnalyticsStrings.bestMetrics
+              : AnalyticsStrings.againstGrade(_titleGrade(expected)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InsightHandBoxes(
+                left: _handBox(context, force, maxLeft, expected),
+                right: _handBox(context, force, maxRight, expected),
+              ),
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.md)),
+              SizedBox(
+                height: ResponsiveUtils.responsiveSpacing(
+                    context, _chartHeight),
+                child: _buildChart(context, force, maxY, expected),
+              ),
+              if (snapshot.hasError)
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: ResponsiveUtils.responsiveSpacing(
+                        context, AppSpacing.sm),
+                  ),
+                  child: Text(
+                    AnalyticsStrings.expectedStrengthFailed(snapshot.error),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
                         ),
-                      ),
-                      titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: _titleReserve,
-                            getTitlesWidget: (value, meta) {
-                              String text = '';
-                              if (value == 0 && maxLeft > 0) {
-                                text = AnalyticsStrings.leftHand;
-                              }
-                              if (value == 1 && maxRight > 0) {
-                                text = AnalyticsStrings.rightHand;
-                              }
-                              return Text(
-                                text,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
-                                    ),
-                              );
-                            },
-                          ),
-                        ),
-                        rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                      ),
-                      barGroups: _createBarGroups(maxLeft, maxRight),
-                      barTouchData: BarTouchData(
-                        enabled: false,
-                        touchTooltipData: BarTouchTooltipData(
-                          getTooltipColor: (group) => Colors.transparent,
-                          tooltipBorder: BorderSide.none,
-                          tooltipRoundedRadius: 0,
-                          tooltipPadding: EdgeInsets.zero,
-                          getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                            return _buildTooltipWithComparison(context, force,
-                                rod.toY, expectedStrengthResult?.strengthKg);
-                          },
-                        ),
-                      ),
-                    ),
                   ),
                 ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
-                if (expectedStrengthSnapshot.hasError)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.sm),
-                    ),
-                    child: Text(
-                      AnalyticsStrings.expectedStrengthFailed(
-                          expectedStrengthSnapshot.error),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                    ),
-                  ),
+  /// The grade the percentages are against: the higher line.
+  String _titleGrade(ExpectedStrengthResultEntity result) =>
+      result.shouldDisplayAsSingleLine
+          ? result.combinedGradeDisplay
+          : result.grade;
 
-                // Legend at bottom of container
-                if (expectedStrengthResult != null)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.sm),
-                    ),
-                    child: Row(
-                      children: [
-                        // Dotted line indicator
-                        SizedBox(
-                          width: _legendSwatchWidth,
-                          height: 2,
-                          child: CustomPaint(
-                            painter: DottedLinePainter(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: AppOpacity.x70),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.sm)),
-
-                        // Legend text
-                        Expanded(
-                          child: Text(
-                            AnalyticsStrings.expectedStrengthLegend,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: AppOpacity.x70),
-                                    ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            );
-          },
+  List<Widget> _handBox(BuildContext context, InsightForceFormat force,
+      double kg, ExpectedStrengthResultEntity? expected) {
+    if (kg <= 0) {
+      return [Text(AnalyticsStrings.notTested, style: InsightText.label(context))];
+    }
+    return [
+      InsightValue(value: force.value(kg), unit: force.unit),
+      if (expected != null) ...[
+        AppSizedBox.heightXs,
+        Text(
+          _versusText(kg, expected),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: InsightText.quietNumber(context).copyWith(
+            fontWeight: FontWeight.w600,
+            color: kg > expected.strengthKg
+                ? AppColors.metricSustained
+                : Theme.of(context).colorScheme.error,
+          ),
         ),
+      ],
+    ];
+  }
+
+  String _versusText(double kg, ExpectedStrengthResultEntity expected) {
+    final percent = ((kg - expected.strengthKg) / expected.strengthKg * 100)
+        .round();
+    return AnalyticsStrings.versusGrade(percent, _titleGrade(expected));
+  }
+
+  Widget _buildChart(BuildContext context, InsightForceFormat force,
+      double maxY, ExpectedStrengthResultEntity? expected) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceEvenly,
+        maxY: maxY,
+        groupsSpace: _groupsSpace,
+        backgroundColor: Colors.transparent,
+        gridData: const FlGridData(show: false),
+        extraLinesData: expected == null
+            ? null
+            : ExtraLinesData(
+                horizontalLines:
+                    _buildExpectedStrengthLines(context, force, expected)),
+        borderData: FlBorderData(
+          show: true,
+          border: Border(
+            bottom: BorderSide(color: onSurface, width: AppBorderWidth.hairline),
+          ),
+        ),
+        titlesData: FlTitlesData(
+          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: _titleReserve,
+              getTitlesWidget: (value, meta) {
+                String text = '';
+                if (value == 0 && maxLeft > 0) text = AnalyticsStrings.leftHand;
+                if (value == 1 && maxRight > 0) {
+                  text = AnalyticsStrings.rightHand;
+                }
+                return Text(
+                  text,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: onSurface),
+                );
+              },
+            ),
+          ),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        barGroups: _createBarGroups(maxLeft, maxRight),
+        barTouchData: BarTouchData(enabled: false),
       ),
     );
   }
@@ -221,225 +190,58 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
   }
 
   List<BarChartGroupData> _createBarGroups(double maxLeft, double maxRight) {
-    final groups = <BarChartGroupData>[];
-
-    // Use simple positions and let groupsSpace handle the spacing
-    if (maxLeft > 0) {
-      groups.add(
-        BarChartGroupData(
-          x: 0,
+    BarChartGroupData group(int x, double kg, Color color) => BarChartGroupData(
+          x: x,
           barRods: [
             BarChartRodData(
-              toY: maxLeft,
-              color: AppColors.chartLeftHand,
+              toY: kg,
+              color: color,
               width: _barWidth,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(AppBorderRadius.sm),
                 topRight: Radius.circular(AppBorderRadius.sm),
               ),
-              rodStackItems: [],
-              backDrawRodData: BackgroundBarChartRodData(show: false),
             ),
           ],
-          showingTooltipIndicators: [0], // Always show tooltip for this bar
-        ),
-      );
-    }
-
-    if (maxRight > 0) {
-      groups.add(
-        BarChartGroupData(
-          x: 1, // Simple sequential positioning
-          barRods: [
-            BarChartRodData(
-              toY: maxRight,
-              color: AppColors.chartRightHand,
-              width: _barWidth,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(AppBorderRadius.sm),
-                topRight: Radius.circular(AppBorderRadius.sm),
-              ),
-              rodStackItems: [],
-              backDrawRodData: BackgroundBarChartRodData(show: false),
-            ),
-          ],
-          showingTooltipIndicators: [0], // Always show tooltip for this bar
-        ),
-      );
-    }
-
-    return groups;
+        );
+    return [
+      if (maxLeft > 0) group(0, maxLeft, AppColors.chartLeftHand),
+      if (maxRight > 0) group(1, maxRight, AppColors.chartRightHand),
+    ];
   }
 
-  BarTooltipItem? _buildTooltipWithComparison(BuildContext context,
-      InsightForceFormat force, double actualValue, double? expectedStrength) {
-    // Hide values less than 5kg
-    if (actualValue < 5.0) {
-      return null;
-    }
-
-    // If no expected strength, show just the kg value
-    if (expectedStrength == null) {
-      return BarTooltipItem(
-        force.withUnit(actualValue),
-        Theme.of(context).textTheme.bodyMedium!.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-      );
-    }
-
-    // Calculate percentage over/under expected: ((actual - expected) / expected) * 100
-    final percentageDifference =
-        (((actualValue - expectedStrength) / expectedStrength) * 100).round();
-    final isAboveExpected = actualValue > expectedStrength;
-
-    // Choose icon text and color based on performance
-    final iconText = isAboveExpected
-        ? '↗'
-        : '↘'; // Unicode arrows as simple trending indicators
-    final color = isAboveExpected
-        ? AppColors.metricSustained
-        : Theme.of(context).colorScheme.error;
-
-    return BarTooltipItem(
-      '${force.value(actualValue)} ${percentageDifference.abs()}% $iconText',
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
-    );
-  }
-
+  /// The dashed line of the expected strength, named once where it is:
+  /// "7a · 40.0 kg". Two grades more than 5 kg apart get a line each.
   List<HorizontalLine> _buildExpectedStrengthLines(BuildContext context,
       InsightForceFormat force, ExpectedStrengthResultEntity result) {
-    final lines = <HorizontalLine>[];
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    HorizontalLine line(double kg, String grade, double alpha) => HorizontalLine(
+          y: kg,
+          color: onSurface.withValues(alpha: alpha),
+          strokeWidth: _lineWidth,
+          dashArray: [_dash.round(), _dash.round()],
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topRight,
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                  color: onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+            labelResolver: (_) =>
+                AnalyticsStrings.referenceLine(grade, force.withUnit(kg)),
+          ),
+        );
 
     if (result.shouldDisplayAsSingleLine) {
-      // Single line with combined grade display
-      lines.addAll([
-        // Main dashed line
-        HorizontalLine(
-          y: result.strengthKg,
-          color: Theme.of(context)
-              .colorScheme
-              .onSurface
-              .withValues(alpha: AppOpacity.x80),
-          strokeWidth: 2,
-          dashArray: [5, 5],
-          label: HorizontalLineLabel(
-            show: true,
-            alignment: Alignment.topRight,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-            labelResolver: (line) =>
-                force.withUnit(result.strengthKg),
-          ),
-        ),
-        // Grade label on left
-        HorizontalLine(
-          y: result.strengthKg,
-          color: Colors.transparent,
-          strokeWidth: 0,
-          label: HorizontalLineLabel(
-            show: true,
-            alignment: Alignment.topLeft,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-            labelResolver: (line) => result.combinedGradeDisplay,
-          ),
-        ),
-      ]);
-    } else {
-      // Two separate lines for dual grades (>5kg apart)
-      lines.addAll([
-        // Primary (higher) strength line
-        HorizontalLine(
-          y: result.strengthKg,
-          color: Theme.of(context)
-              .colorScheme
-              .onSurface
-              .withValues(alpha: AppOpacity.x80),
-          strokeWidth: 2,
-          dashArray: [5, 5],
-          label: HorizontalLineLabel(
-            show: true,
-            alignment: Alignment.topRight,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-            labelResolver: (line) =>
-                force.withUnit(result.strengthKg),
-          ),
-        ),
-        // Primary grade label
-        HorizontalLine(
-          y: result.strengthKg,
-          color: Colors.transparent,
-          strokeWidth: 0,
-          label: HorizontalLineLabel(
-            show: true,
-            alignment: Alignment.topLeft,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-            labelResolver: (line) => result.grade,
-          ),
-        ),
-        // Secondary (lower) strength line
-        HorizontalLine(
-          y: result.secondaryStrengthKg!,
-          color: Theme.of(context)
-              .colorScheme
-              .onSurface
-              .withValues(alpha: AppOpacity.x60), // Slightly more transparent
-          strokeWidth: 1.5,
-          dashArray: [3, 3], // Shorter dashes
-          label: HorizontalLineLabel(
-            show: true,
-            alignment: Alignment.topRight,
-            style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x70),
-                  fontWeight: FontWeight.w500,
-                ),
-            labelResolver: (line) =>
-                force.withUnit(result.secondaryStrengthKg!),
-          ),
-        ),
-        // Secondary grade label
-        HorizontalLine(
-          y: result.secondaryStrengthKg!,
-          color: Colors.transparent,
-          strokeWidth: 0,
-          label: HorizontalLineLabel(
-            show: true,
-            alignment: Alignment.topLeft,
-            style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x70),
-                  fontWeight: FontWeight.w500,
-                ),
-            labelResolver: (line) => result.secondaryGrade!,
-          ),
-        ),
-      ]);
+      return [line(result.strengthKg, result.combinedGradeDisplay, AppOpacity.x80)];
     }
-
-    return lines;
+    return [
+      line(result.strengthKg, result.grade, AppOpacity.x80),
+      line(result.secondaryStrengthKg!, result.secondaryGrade!, AppOpacity.x60),
+    ];
   }
 
-  double _calculateMaxYWithDualGrades(
+  double _calculateMaxY(
       double maxLeft, double maxRight, ExpectedStrengthResultEntity? result) {
     final values = [maxLeft, maxRight];
 
@@ -458,35 +260,4 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     // Add 20% padding above the max value, minimum 10kg more
     return (actualMax * 1.2).clamp(actualMax + 10, double.infinity);
   }
-}
-
-class DottedLinePainter extends CustomPainter {
-  const DottedLinePainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2;
-
-    const dashWidth = 3.0;
-    const dashSpace = 2.0;
-    double startX = 0;
-
-    while (startX < size.width) {
-      final endX = (startX + dashWidth).clamp(0.0, size.width);
-      canvas.drawLine(
-        Offset(startX, size.height / 2),
-        Offset(endX, size.height / 2),
-        paint,
-      );
-      startX += dashWidth + dashSpace;
-    }
-  }
-
-  @override
-  bool shouldRepaint(DottedLinePainter oldDelegate) =>
-      oldDelegate.color != color;
 }

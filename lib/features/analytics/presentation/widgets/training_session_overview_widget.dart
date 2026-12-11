@@ -1,7 +1,9 @@
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/data_rows.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/insight_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
@@ -175,38 +177,14 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
 borderRadius: AppBorderRadius.lg,
 child: Column(
             children: [
-              // Set header
-              Container(
+              // Set header: how many reps held, and what the column at the
+              // right shows
+              Padding(
                 padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
                 ),
                 child: Row(
                   children: [
-                    // Set number
-                    Container(
-                      width: AppComponentHeights.buttonSmall,
-                      height: AppComponentHeights.buttonSmall,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: AppOpacity.x10),
-                        borderRadius: BorderRadius.circular(AppBorderRadius.sm),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '$setIndex',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-                    // Set stats - just show completion
                     Expanded(
                       child: Text(
                         '$completedWorkReps/$totalWorkReps reps',
@@ -216,6 +194,16 @@ child: Column(
                             ),
                       ),
                     ),
+                    Text(
+                      AnalyticsStrings.avgForceColumn,
+                      style: InsightText.label(context),
+                    ),
+                    // Room for the chevron the rep rows end with
+                    SizedBox(
+                        width: ResponsiveUtils.responsiveSpacing(
+                                context, AppSpacing.xs) +
+                            ResponsiveUtils.responsiveIconSize(
+                                context, AppIconSizes.md)),
                   ],
                 ),
               ),
@@ -227,186 +215,109 @@ child: Column(
 );
   }
 
-  /// Get rest time display showing actual vs target
-  String _getRestTimeDisplay(TrainingBreakdownAnalyticsEntity rep) {
-    // Get target duration from profile snapshot
-    final profile = widget.session.trainingProfileSnapshot;
-    final setIdx = rep.setIndex - 1;
-    final repIdx = rep.repIndex - 1;
+  Widget _buildRepRow(
+      BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
+    const resolver = RepHandResolver();
+    final planned =
+        resolver.plannedRep(widget.session.trainingProfileSnapshot, rep);
+    final horizontal =
+        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
 
-    if (setIdx >= 0 && setIdx < profile.sets.length) {
-      final set = profile.sets[setIdx];
-      if (repIdx >= 0 && repIdx < set.repetitions.length) {
-        final repSnapshot = set.repetitions[repIdx];
-        final targetDuration = repSnapshot.durationSeconds;
-        return '${rep.formattedDuration} / ${targetDuration.toStringAsFixed(1)}s';
-      }
-    }
-
-    // Fallback if target not found
-    return rep.formattedDuration;
-  }
-
-  /// Get work rep display showing actual vs target duration and average force
-  String _getWorkRepDisplay(TrainingBreakdownAnalyticsEntity rep) {
-    // Get target duration from profile snapshot
-    final profile = widget.session.trainingProfileSnapshot;
-    final setIdx = rep.setIndex - 1;
-    final repIdx = rep.repIndex - 1;
-    // Called while building, so it follows the unit preference.
-    final force = InsightForceFormat.watch(ref);
-    final avg = rep.actualAvgForce;
-    final avgText = avg == null ? '-' : force.withUnit(avg, gap: '');
-
-    if (setIdx >= 0 && setIdx < profile.sets.length) {
-      final set = profile.sets[setIdx];
-      if (repIdx >= 0 && repIdx < set.repetitions.length) {
-        final repSnapshot = set.repetitions[repIdx];
-        final targetDuration = repSnapshot.durationSeconds;
-        return '${rep.formattedDuration} / ${targetDuration.toStringAsFixed(1)}s • Avg: $avgText';
-      }
-    }
-
-    // Fallback if target not found
-    return '${rep.formattedDuration} • Avg: $avgText';
-  }
-
-  Widget _buildRepRow(BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
-    // Determine status text and color
-    // One meaning per colour, as on "Where it got hard": failed is red,
-    // rest is the live rest blue, done and skipped are white.
-    // A rest has no outcome: its name is the whole title
-    final String? statusText;
-    final Color statusColor;
-    final Color dotColor;
-    final neutral =
-        Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80);
-
+    // A rest is a line in the list, not a row
     if (rep.isRestRep) {
-      statusText = null;
-      statusColor = neutral;
-      dotColor = AppColors.rest;
-    } else if (rep.isSkipped) {
-      statusText = AnalyticsStrings.statusSkipped;
-      statusColor = Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50);
-      dotColor = statusColor;
-    } else if (rep.isSuccess) {
-      statusText = AnalyticsStrings.statusDone;
-      statusColor = neutral;
-      dotColor = neutral;
-    } else {
-      statusText = AnalyticsStrings.statusFailed;
-      statusColor = AppColors.danger;
-      dotColor = AppColors.danger;
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontal),
+        child: LabelledDivider(
+            AnalyticsStrings.restDivider(planned.durationSeconds)),
+      );
     }
 
-    // Build the content widget
-    final contentWidget = Container(
+    final primary = Theme.of(context).colorScheme.primary;
+    final force = InsightForceFormat.watch(ref);
+    final hand = resolver.handOfPlanned(planned);
+    final opensDetail = !rep.isSkipped;
+
+    final Widget lead;
+    if (rep.isSkipped) {
+      lead = Text(AnalyticsStrings.statusSkipped,
+          style: InsightText.label(context));
+    } else {
+      final avg = rep.actualAvgForce;
+      final times = rep.actualDurationSeconds.toStringAsFixed(1);
+      final target = planned.durationSeconds.toStringAsFixed(1);
+      lead = LeadValue(
+        value: avg == null ? '-' : force.value(avg),
+        unit: avg == null ? null : force.unit,
+        label: rep.isSuccess
+            ? AnalyticsStrings.repDurations(times, target)
+            : AnalyticsStrings.failedRepDurations(times, target),
+        labelColor: rep.isSuccess ? null : AppColors.danger,
+      );
+    }
+
+    final content = Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        horizontal: horizontal,
         vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-      ),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
-            width: 0.5,
-          ),
-        ),
       ),
       child: Row(
         children: [
-          // Rep outcome indicator
-          Container(
-            width: AppSpacing.sm,
-            height: AppSpacing.sm,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: dotColor,
-            ),
-          ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-
-          // Rep info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      rep.isRestRep
-                          ? AnalyticsStrings.restLabel
-                          : AnalyticsStrings.repName(
-                              widget.session.workRepNumber(rep)),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    if (statusText != null) ...[
-                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                      Text(
-                        statusText,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: statusColor,
-                              fontWeight: FontWeight.w600,
-                            ),
+                Text(
+                  AnalyticsStrings.repName(widget.session.workRepNumber(rep)),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: primary,
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ],
                 ),
-                    const SizedBox(height: 2),
-                    Text(
-                      rep.isRestRep
-                          ? _getRestTimeDisplay(rep)
-                          : _getWorkRepDisplay(rep),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Chevron icon - only show for completed/failed work reps (not rest or skipped)
-              if (!rep.isRestRep && !rep.isSkipped) ...[
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                Icon(
-                  Icons.chevron_right,
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                Text(
+                  hand == TrainingHand.left
+                      ? AnalyticsStrings.left
+                      : AnalyticsStrings.right,
+                  style: InsightText.label(context),
                 ),
               ],
-            ],
+            ),
           ),
+          lead,
+          SizedBox(
+              width:
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          SizedBox(
+            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            child: opensDetail
+                ? Icon(
+                    Icons.chevron_right,
+                    color: primary.withValues(alpha: AppOpacity.x50),
+                    size: ResponsiveUtils.responsiveIconSize(
+                        context, AppIconSizes.md),
+                  )
+                : null,
+          ),
+        ],
+      ),
     );
 
-    // Only wrap completed/failed work reps with InkWell to make them tappable
-    // Rest reps and skipped reps should not be tappable (no force data)
-    if (rep.isRestRep || rep.isSkipped) {
-      return Material(
-        color: Colors.transparent,
-        child: contentWidget,
-      );
-    } else {
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            // Open individual rep detail modal for completed/failed work reps only
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => IndividualRepDetailModal(
-                  breakdown: rep,
-                  session: widget.session,
-                ),
-              ),
-            );
-          },
-          child: contentWidget,
-        ),
-      );
+    // Skipped reps have no force data to open
+    if (!opensDetail) {
+      return Material(color: Colors.transparent, child: content);
     }
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => IndividualRepDetailModal(
+              breakdown: rep,
+              session: widget.session,
+            ),
+          ),
+        ),
+        child: content,
+      ),
+    );
   }
 }

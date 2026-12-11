@@ -8,13 +8,25 @@ import '../../domain/entities/max_pull_chart_data_entity.dart';
 import 'max_pull_notes_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// The Max Pull line chart: left hand solid, right hand dashed, one pair of
-/// lines per device. Days with notes get a gold ring; tap one to read them.
+/// lines per device, each named at its last point ("L 45.2", "R 43.1") in
+/// its own colour. Days with notes get a gold ring; tap one to read them.
 class MaxPullLineChart extends StatelessWidget {
   static const double _notedDotRadius = 4;
   static const double _dotRadius = 2;
-  
+
+  /// Room reserved around the plot: value labels left, dates below, and the
+  /// line-end labels at the right.
+  static const double _leftReserved = 40;
+  static const double _bottomReserved = 32;
+  static const double _endLabelWidth = 56;
+  static const double _endLabelHeight = AppSpacing.md;
+
+  /// Dates along the bottom: about this many, so "3 Nov" never touches the next.
+  static const int _dateLabelCount = 4;
+
   const MaxPullLineChart({
     super.key,
     required this.chartData,
@@ -110,11 +122,13 @@ class MaxPullLineChart extends StatelessWidget {
     // days that hand was tested (0 kg means "not tested"), so a bar's spot
     // index is an index into its own list, not into the group's points.
     final barPoints = <List<MaxPullChartPointEntity>>[];
+    // Where each line ends: its value, label and colour.
+    final ends = <_LineEnd>[];
     for (var g = 0; g < groups.length; g++) {
       final group = groups[g];
       final points = plotted[g];
       void addHand(double Function(MaxPullChartPointEntity) kg, Color color,
-          {required bool dashed}) {
+          {required bool dashed, required String hand}) {
         final tested = [
           for (final point in points)
             if (kg(point) > 0) point,
@@ -130,136 +144,211 @@ class MaxPullLineChart extends StatelessWidget {
             tested,
             color,
             dashed: dashed));
+        if (tested.isNotEmpty) {
+          final last = tested.last;
+          final value = _value(last, kg(last));
+          ends.add(_LineEnd(
+              value: value,
+              text: HomeStrings.lineEnd(
+                  hand, value.toStringAsFixed(1) + (_bodyWeight ? '%' : '')),
+              color: color));
+        }
       }
 
-      addHand((p) => p.maxPullLeft, group.deviceColor, dashed: false);
+      addHand((p) => p.maxPullLeft, group.deviceColor,
+          dashed: false, hand: HomeStrings.leftShort);
       addHand((p) => p.maxPullRight,
           group.deviceColor.withValues(alpha: AppOpacity.x70),
-          dashed: true);
+          dashed: true,
+          hand: HomeStrings.rightShort);
     }
 
+    final key = _key(context, hidden, hasNotes);
+    final dateInterval =
+        (daysDiff / _dateLabelCount).ceil().clamp(1, daysDiff).toDouble();
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(
-            bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-          ),
-          child: _legend(context, hidden, hasNotes),
-        ),
-        Expanded(
-          child: LineChart(
-            LineChartData(
-              backgroundColor: Colors.transparent,
-              gridData: FlGridData(
-                show: true,
-                drawVerticalLine: false,
-                horizontalInterval: maxY / 4,
-                getDrawingHorizontalLine: (value) => FlLine(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .outline
-                      .withValues(alpha: AppOpacity.x20),
-                  strokeWidth: 1,
-                ),
-              ),
-              titlesData: FlTitlesData(
-                leftTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: 40,
-                    interval: maxY / 4,
-                    getTitlesWidget: (value, meta) {
-                      if (value == 0) return const SizedBox.shrink();
-                      return Text('${value.toInt()}$_unit',
-                          style: _small(context, label: true, alpha: AppOpacity.x60));
-                    },
-                  ),
-                ),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: 30,
-                    interval: daysDiff > 30 ? 7 : (daysDiff > 14 ? 3 : 1),
-                    getTitlesWidget: (value, meta) {
-                      final date = DateTime(startDate.year, startDate.month,
-                          startDate.day + value.toInt());
-                      final format = daysDiff > 30 ? 'MM/dd' : 'dd';
-                      return Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xs),
-                        child: Text(DateFormat(format).format(date),
-                            style: _small(context, label: true, alpha: AppOpacity.x70)),
-                      );
-                    },
-                  ),
-                ),
-                rightTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              ),
-              borderData: FlBorderData(
-                show: true,
-                border: Border(
-                  left: BorderSide(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: AppOpacity.x30),
-                    width: 1,
-                  ),
-                  bottom: BorderSide(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: AppOpacity.x30),
-                    width: 1,
-                  ),
-                  top: BorderSide.none,
-                  right: BorderSide.none,
-                ),
-              ),
-              lineBarsData: lineBarsData,
-              minX: 0,
-              maxX: daysDiff.toDouble() - 1,
-              minY: 0,
-              maxY: maxY,
-              lineTouchData: LineTouchData(
-                enabled: true,
-                touchCallback: (event, response) {
-                  if (event is! FlTapUpEvent) return;
-                  final spots = response?.lineBarSpots;
-                  if (spots == null || spots.isEmpty) return;
-                  final spot = spots.first;
-                  final points = barPoints[spot.barIndex];
-                  if (spot.spotIndex >= points.length) return;
-                  final notes = points[spot.spotIndex].notes;
-                  if (notes.isEmpty) return;
-                  showDialog(
-                    context: context,
-                    builder: (context) => MaxPullNotesDialog(notes: notes),
-                  );
-                },
-                touchTooltipData: LineTouchTooltipData(
-                  getTooltipItems: (touchedSpots) =>
-                      _tooltip(context, touchedSpots, groups, barPoints),
-                  getTooltipColor: (group) => Theme.of(context)
-                      .colorScheme
-                      .surface
-                      .withValues(alpha: AppOpacity.x90),
-                  tooltipBorder: BorderSide(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: AppOpacity.x30),
-                  ),
-                  tooltipRoundedRadius: 8,
-                ),
-              ),
+        if (key != null)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
             ),
+            child: key,
+          ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final plotHeight = constraints.maxHeight - _bottomReserved;
+              final tops = _endLabelTops(
+                  [for (final e in ends) e.value], maxY, plotHeight);
+              return Stack(
+                children: [
+                  LineChart(_chartData(context,
+                      lineBarsData: lineBarsData,
+                      barPoints: barPoints,
+                      groups: groups,
+                      maxY: maxY,
+                      daysDiff: daysDiff,
+                      dateInterval: dateInterval)),
+                  for (var i = 0; i < ends.length; i++)
+                    Positioned(
+                      right: 0,
+                      top: tops[i],
+                      width: _endLabelWidth - AppSpacing.xs,
+                      height: _endLabelHeight,
+                      child: Text(
+                        ends[i].text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: ends[i].color,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ],
     );
+  }
+
+  LineChartData _chartData(
+    BuildContext context, {
+    required List<LineChartBarData> lineBarsData,
+    required List<List<MaxPullChartPointEntity>> barPoints,
+    required List<MaxPullDeviceGroupEntity> groups,
+    required double maxY,
+    required int daysDiff,
+    required double dateInterval,
+  }) {
+    final startDate = chartData.startDate;
+    return LineChartData(
+      backgroundColor: Colors.transparent,
+      gridData: FlGridData(
+        show: true,
+        drawVerticalLine: false,
+        horizontalInterval: maxY / 2,
+        checkToShowHorizontalLine: (value) => value != 0,
+        getDrawingHorizontalLine: (value) => FlLine(
+          color: Theme.of(context)
+              .colorScheme
+              .outline
+              .withValues(alpha: AppOpacity.x20),
+          strokeWidth: 1,
+        ),
+      ),
+      titlesData: FlTitlesData(
+        leftTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: _leftReserved,
+            interval: maxY / 2,
+            getTitlesWidget: (value, meta) {
+              if (value == 0) return const SizedBox.shrink();
+              return Text('${value.toInt()}$_unit',
+                  style: _small(context, label: true, alpha: AppOpacity.x60));
+            },
+          ),
+        ),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: _bottomReserved,
+            interval: dateInterval,
+            getTitlesWidget: (value, meta) {
+              final date = DateTime(startDate.year, startDate.month,
+                  startDate.day + value.toInt());
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(DateFormat('d MMM').format(date),
+                    style:
+                        _small(context, label: true, alpha: AppOpacity.x70)),
+              );
+            },
+          ),
+        ),
+        // Room for the line-end labels, which are drawn over this gutter
+        rightTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: _endLabelWidth,
+            interval: maxY,
+            getTitlesWidget: (value, meta) => const SizedBox.shrink(),
+          ),
+        ),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      ),
+      borderData: FlBorderData(show: false),
+      lineBarsData: lineBarsData,
+      minX: 0,
+      maxX: daysDiff.toDouble() - 1,
+      minY: 0,
+      maxY: maxY,
+      lineTouchData: LineTouchData(
+        enabled: true,
+        touchCallback: (event, response) {
+          if (event is! FlTapUpEvent) return;
+          final spots = response?.lineBarSpots;
+          if (spots == null || spots.isEmpty) return;
+          final spot = spots.first;
+          final points = barPoints[spot.barIndex];
+          if (spot.spotIndex >= points.length) return;
+          final notes = points[spot.spotIndex].notes;
+          if (notes.isEmpty) return;
+          showGlassDialog(
+            context: context,
+            builder: (context) => MaxPullNotesDialog(notes: notes),
+          );
+        },
+        touchTooltipData: LineTouchTooltipData(
+          getTooltipItems: (touchedSpots) =>
+              _tooltip(context, touchedSpots, groups, barPoints),
+          getTooltipColor: (group) => Theme.of(context)
+              .colorScheme
+              .surface
+              .withValues(alpha: AppOpacity.x90),
+          tooltipBorder: BorderSide(
+            color: Theme.of(context)
+                .colorScheme
+                .outline
+                .withValues(alpha: AppOpacity.x30),
+          ),
+          tooltipRoundedRadius: 8,
+        ),
+      ),
+    );
+  }
+
+  /// Top edge of each line-end label: level with the line's last value, then
+  /// pushed apart so two lines that end close together stay readable.
+  static List<double> _endLabelTops(
+      List<double> values, double maxY, double plotHeight) {
+    final order = List<int>.generate(values.length, (i) => i)
+      ..sort((a, b) => values[b].compareTo(values[a]));
+    final tops = List<double>.filled(values.length, 0);
+    var floor = 0.0;
+    for (final i in order) {
+      final centred = plotHeight * (1 - values[i] / maxY) - _endLabelHeight / 2;
+      final top = centred < floor ? floor : centred;
+      tops[i] = top;
+      floor = top + _endLabelHeight;
+    }
+    // Pull a stack that ran past the bottom of the plot back up
+    var ceiling = plotHeight;
+    for (final i in order.reversed) {
+      final limit = ceiling - _endLabelHeight;
+      if (tops[i] > limit) tops[i] = limit;
+      ceiling = tops[i];
+    }
+    return tops;
   }
 
   LineChartBarData _line(
@@ -271,8 +360,7 @@ class MaxPullLineChart extends StatelessWidget {
   }) {
     return LineChartBarData(
       spots: spots,
-      isCurved: true,
-      curveSmoothness: 0.3,
+      isCurved: false,
       color: color,
       barWidth: 2.5,
       dashArray: dashed ? [5, 5] : null,
@@ -328,100 +416,51 @@ class MaxPullLineChart extends StatelessWidget {
     }).toList();
   }
 
-  Widget _legend(BuildContext context, int hidden, bool hasNotes) {
+  /// What the lines and rings mean, when there is something to explain: the
+  /// device colours (several devices), the note ring, days left out. The hands
+  /// are named on the lines themselves.
+  Widget? _key(BuildContext context, int hidden, bool hasNotes) {
     final spacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
     final runSpacing =
         ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs);
-    final xs = SizedBox(
-        width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs));
-    final primary = Theme.of(context).colorScheme.primary;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: spacing,
-          runSpacing: runSpacing,
-          children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: AppSpacing.md, height: 2, color: primary),
-              xs,
-              Text(HomeStrings.left, style: _small(context, label: true)),
-            ]),
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox(
-                width: AppSpacing.md,
-                child: CustomPaint(
-                  painter:
-                      _DashedLinePainter(color: primary.withValues(alpha: AppOpacity.x70)),
+    final items = <Widget>[
+      if (chartData.deviceGroups.length > 1)
+        for (final group in chartData.deviceGroups)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: AppSpacing.sm,
+                height: AppSpacing.sm,
+                decoration: BoxDecoration(
+                  color: group.deviceColor,
+                  shape: BoxShape.circle,
                 ),
               ),
-              xs,
-              Text(HomeStrings.right, style: _small(context, label: true)),
-            ]),
-            if (hasNotes)
-              Text(MaxPullInsightStrings.noteMarkerHint,
-                  style: _small(context, label: true)
-                      ?.copyWith(color: AppColors.gold300)),
-            if (hidden > 0)
-              Text(MaxPullInsightStrings.daysWithoutBodyWeight(hidden),
-                  style: _small(context, label: true, alpha: AppOpacity.x70)),
-          ],
-        ),
-        if (chartData.deviceGroups.length > 1) ...[
-          SizedBox(height: runSpacing),
-          Wrap(
-            spacing: spacing,
-            runSpacing: runSpacing,
-            children: chartData.deviceGroups.map((group) {
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: AppSpacing.sm,
-                    height: AppSpacing.sm,
-                    decoration: BoxDecoration(
-                      color: group.deviceColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  xs,
-                  Text(group.deviceName, style: _small(context, label: true)),
-                ],
-              );
-            }).toList(),
+              AppSizedBox.widthXs,
+              Text(group.deviceName, style: _small(context, label: true)),
+            ],
           ),
-        ],
-      ],
-    );
+      if (hasNotes)
+        Text(MaxPullInsightStrings.noteMarkerHint,
+            style: _small(context, label: true)
+                ?.copyWith(color: AppColors.gold300)),
+      if (hidden > 0)
+        Text(MaxPullInsightStrings.daysWithoutBodyWeight(hidden),
+            style: _small(context, label: true, alpha: AppOpacity.x70)),
+    ];
+    if (items.isEmpty) return null;
+    return Wrap(spacing: spacing, runSpacing: runSpacing, children: items);
   }
 }
 
-/// Dashed line in the legend.
-class _DashedLinePainter extends CustomPainter {
-  _DashedLinePainter({required this.color});
+/// Where a line ends: the value that sets the label's height, its text and
+/// the line's colour.
+class _LineEnd {
+  const _LineEnd(
+      {required this.value, required this.text, required this.color});
 
+  final double value;
+  final String text;
   final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-    const dashWidth = 5.0;
-    const dashSpace = 5.0;
-    double startX = 0;
-    while (startX < size.width) {
-      canvas.drawLine(
-        Offset(startX, size.height / 2),
-        Offset((startX + dashWidth).clamp(0, size.width), size.height / 2),
-        paint,
-      );
-      startX += dashWidth + dashSpace;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedLinePainter oldDelegate) =>
-      color != oldDelegate.color;
 }

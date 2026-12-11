@@ -19,6 +19,7 @@ import '../../domain/entities/training_template_entity.dart';
 import '../../domain/entities/set_entity.dart';
 import '../controllers/training_profile_controller.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class TrainingConfigurationPage extends ConsumerStatefulWidget {
   final TrainingProfileEntity? profile; // For editing existing profile
@@ -161,7 +162,7 @@ class _TrainingConfigurationPageState
   }
 
   void _handleLoadTemplate() async {
-    final template = await showDialog<TrainingTemplateEntity>(
+    final template = await showGlassDialog<TrainingTemplateEntity>(
       context: context,
       builder: (BuildContext context) => const TrainingTemplateDialog(),
     );
@@ -316,7 +317,7 @@ class _TrainingConfigurationPageState
   Future<bool> _showDiscardConfirmation() async {
     if (!_hasUnsavedChanges()) return true;
 
-    final result = await showDialog<bool>(
+    final result = await showGlassDialog<bool>(
       context: context,
       builder: (BuildContext context) => const DiscardConfirmationDialog(),
     );
@@ -383,7 +384,6 @@ class _TrainingConfigurationPageState
               onEditSelected: handleEditSelected,
               onAddRepToSet: handleAddRepToSet,
               onEditRepetition: handleEditRepetition,
-              onDeleteRepetition: handleDeleteRepetition,
               onDuplicateSet: handleDuplicateSet,
               onDeleteSet: handleDeleteSet,
               onReorderSets: _handleReorderSets,

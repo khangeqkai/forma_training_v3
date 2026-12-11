@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/session_filter_controller.dart';
 import 'session_filter_dialog.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class FilterButtonWidget extends ConsumerWidget {
   const FilterButtonWidget({super.key});
@@ -89,7 +90,7 @@ class FilterButtonWidget extends ConsumerWidget {
   static const double _badgeSize = AppSpacing.lg;
 
   void _showFilterDialog(BuildContext context) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => const SessionFilterDialog(),
     );

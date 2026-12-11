@@ -20,6 +20,7 @@ import '../../domain/services/climbing_grade_session_service.dart';
 import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../controllers/max_pull_session_controller.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class MaxPullSessionSavePage extends ConsumerStatefulWidget {
   final bool returnToTrainings;
@@ -473,7 +474,7 @@ class _MaxPullSessionSavePageState
 
   /// The X: asks first, like back does, then discards.
   Future<void> _confirmDiscard() async {
-    final discard = await showDialog<bool>(
+    final discard = await showGlassDialog<bool>(
       context: context,
       builder: (_) => const MaxPullDiscardDialog(),
     );

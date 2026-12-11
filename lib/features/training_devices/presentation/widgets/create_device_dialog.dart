@@ -9,6 +9,7 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../training_devices_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class CreateDeviceDialog extends ConsumerStatefulWidget {
   final VoidCallback onUpdate;
@@ -339,7 +340,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
   }
 
   void _showColorPicker() {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext context) {
         final colorScheme = Theme.of(context).colorScheme;

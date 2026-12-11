@@ -4,13 +4,15 @@ import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/set_entity.dart';
 import '../../domain/services/repetition_batch.dart';
+import '../../domain/services/repetition_format_service.dart';
 import '../../domain/services/training_configuration_editor_service.dart';
 import 'set_widget.dart';
 import '../train_strings.dart';
 
 /// The workout's sets in the editor.
 ///
-/// A summary line with Select on top. In select mode: how many are
+/// One total line (sets, reps, duration) with Select on top, no box of its
+/// own. In select mode: how many are
 /// selected, Done, quick picks (all, reps, rests by length) and Delete,
 /// Copy and Edit for the selection.
 class RepetitionMatrixWidget extends StatelessWidget {
@@ -31,7 +33,6 @@ class RepetitionMatrixWidget extends StatelessWidget {
   final VoidCallback onEditSelected;
   final ValueChanged<String> onAddRepToSet;
   final ValueChanged<Repetition> onEditRepetition;
-  final ValueChanged<String> onDeleteRepetition;
   final ValueChanged<String> onDuplicateSet;
   final ValueChanged<String> onDeleteSet;
   final void Function(int oldIndex, int newIndex) onReorderSets;
@@ -55,7 +56,6 @@ class RepetitionMatrixWidget extends StatelessWidget {
     required this.onEditSelected,
     required this.onAddRepToSet,
     required this.onEditRepetition,
-    required this.onDeleteRepetition,
     required this.onDuplicateSet,
     required this.onDeleteSet,
     required this.onReorderSets,
@@ -63,7 +63,8 @@ class RepetitionMatrixWidget extends StatelessWidget {
 
   int get _workRepCount => sets.fold(0, (sum, set) => sum + set.workRepCount);
 
-  int get _restCount => sets.fold(0, (sum, set) => sum + set.restCount);
+  int get _totalSeconds =>
+      sets.fold(0, (sum, set) => sum + set.totalDurationSeconds);
 
   /// Selected reps, plus selected sets that have none.
   int get _selectedCount => TrainingConfigurationEditorService.selectedCount(
@@ -77,30 +78,14 @@ class RepetitionMatrixWidget extends StatelessWidget {
     final spacingMd = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
     final spacingSm = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
-        borderRadius: BorderRadius.circular(AppBorderRadius.md),
-        border: Border.all(
-          color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
-        ),
-      ),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (sets.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(
-                  left: spacingMd, right: spacingSm, top: spacingSm),
-              child: _buildHeader(context, colorScheme),
-            ),
+          if (sets.isNotEmpty) _buildHeader(context, colorScheme),
           if (selecting) ...[
+            _buildPicks(context),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacingMd),
-              child: _buildPicks(context),
-            ),
-            Padding(
-              padding: EdgeInsets.all(spacingMd),
+              padding: EdgeInsets.symmetric(vertical: spacingMd),
               child: _buildActions(context, colorScheme),
             ),
           ],
@@ -121,26 +106,36 @@ class RepetitionMatrixWidget extends StatelessWidget {
                 onToggleRepSelection: onToggleRepSelection,
                 onAddRepetition: () => onAddRepToSet(set.id),
                 onEditRepetition: onEditRepetition,
-                onDeleteRepetition: onDeleteRepetition,
                 onDuplicateSet: () => onDuplicateSet(set.id),
                 onDeleteSet: () => onDeleteSet(set.id),
               ),
               onReorder: onReorderSets,
             ),
           Padding(
-            padding: EdgeInsets.all(spacingMd),
+            padding: EdgeInsets.only(top: spacingSm),
             child: Row(
               children: [
-                Expanded(child: _buildAddSetButton(context, colorScheme)),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onAddSet,
+                    icon: const Icon(Icons.add),
+                    label: const Text(TrainStrings.addSet),
+                  ),
+                ),
                 if (onLoadTemplate != null) ...[
                   SizedBox(width: spacingSm),
-                  _buildTemplateButton(context, colorScheme),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onLoadTemplate,
+                      icon: const Icon(Icons.list_alt_rounded),
+                      label: const Text(TrainStrings.template),
+                    ),
+                  ),
                 ],
               ],
             ),
           ),
         ],
-      ),
     );
   }
 
@@ -154,8 +149,11 @@ class RepetitionMatrixWidget extends StatelessWidget {
             child: Text(
               selecting
                   ? TrainStrings.selectedCount(_selectedCount)
-                  : TrainStrings.setsRepsRests(
-                      sets.length, _workRepCount, _restCount),
+                  : TrainStrings.workoutSummary(
+                      sets.length,
+                      _workRepCount,
+                      RepetitionFormatService.formatTotalDuration(
+                          _totalSeconds)),
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.primary,
                 fontWeight: FontWeight.w700,
@@ -224,67 +222,6 @@ class RepetitionMatrixWidget extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildAddSetButton(BuildContext context, ColorScheme colorScheme) {
-    return InkWell(
-      onTap: onAddSet,
-      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
-      child: Container(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-        decoration: BoxDecoration(
-          color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
-          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
-          border: Border.all(
-            color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.add,
-              color: colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-            ),
-            SizedBox(
-                width:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-            Text(
-              TrainStrings.addSet,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w500,
-                  ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTemplateButton(BuildContext context, ColorScheme colorScheme) {
-    return InkWell(
-      onTap: onLoadTemplate,
-      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
-      child: Container(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-        decoration: BoxDecoration(
-          color: AppColors.accent.withValues(alpha: AppOpacity.x30),
-          borderRadius: BorderRadius.circular(AppBorderRadius.sm),
-          border: Border.all(
-            color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
-          ),
-        ),
-        child: Icon(
-          Icons.list_alt_rounded,
-          color: colorScheme.primary,
-          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-        ),
-      ),
     );
   }
 }

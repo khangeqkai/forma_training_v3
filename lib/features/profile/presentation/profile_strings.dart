@@ -28,7 +28,10 @@ abstract final class ProfileStrings {
       'Select your highest sport climbing grade';
   static const String pleaseSelectAtLeastOne =
       'Please select at least one climbing grade to continue';
-  static const String fullName = 'Full Name';
+  static const String fullName = 'Full name';
+  static const String username = 'Username';
+  static const String birthdate = 'Birthdate';
+  static const String gender = 'Gender';
   static const String enterYourFullName = 'Enter your full name';
   static const String continueButton = 'Continue';
   static const String done = 'Done';
@@ -49,8 +52,6 @@ abstract final class ProfileStrings {
   static const String takePhoto = 'Take Photo';
   static const String chooseFromGallery = 'Choose from Gallery';
   static const String removePhoto = 'Remove Photo';
-  static String failedToLoadUnitSettings(Object? value) =>
-      'Failed to load unit settings: $value';
   static String selectClimbingLevel(Object? value) => 'Select $value level';
   static const String selectScaleFirst = 'Select scale first';
   static const String selectYourBirthdate = 'Select your birthdate';
@@ -74,8 +75,16 @@ abstract final class ProfileStrings {
       "Couldn't save your profile: $reason";
   static const String profileNotLoaded =
       "Your profile hasn't loaded yet. Go back and try again.";
-  static const String devicesMenu = 'Devices';
-  static const String deviceSettingsMenu = 'Device settings';
+  static const String trainingGroup = 'Training';
+  static const String preferencesGroup = 'Preferences';
+  static const String accountGroup = 'Account';
+  static const String edgesAndBoardsMenu = 'Edges and boards';
+  static const String formaSensorMenu = 'Forma sensor';
+  static const String sensorConnected = 'Connected';
+  static const String sensorNotConnected = 'Not connected';
+  static const String unitsMenu = 'Units';
+  static String couldNotChangeUnits(Object? reason) =>
+      "Couldn't change units: $reason";
   static const String signOutMenu = 'Sign out';
   static const String deleteAccountMenu = 'Delete account';
   static const String setHeightAndWeight = 'Set height and weight';

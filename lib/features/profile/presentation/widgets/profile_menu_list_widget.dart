@@ -14,20 +14,21 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../profile_strings.dart';
-import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/list_group.dart';
+import 'unit_toggle_widget.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     ref.watch(profileControllerProvider);
 
     // Opens the deletion dialog when the controller asks for it
     ref.listen<AccountDeletionStateEntity>(accountDeletionControllerProvider, (previous, next) {
       if (next.showFirstDialog && previous?.showFirstDialog != true) {
-        showDialog<void>(
+        showGlassDialog<void>(
           context: context,
           barrierDismissible: false,
           builder: (BuildContext context) => const AccountDeletionConfirmationDialog(),
@@ -35,113 +36,59 @@ class ProfileMenuListWidget extends ConsumerWidget {
       }
     });
 
+    final sensorConnected = ref.watch(deviceControllerProvider
+        .select((state) => state.connectedDevices.isNotEmpty));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSettingsCard(
-          context: context,
-          icon: Icons.local_offer_outlined,
-          title: ProfileStrings.devicesMenu,
-          onTap: () => _handleMyDevices(context, ref),
+        ListGroup(
+          label: ProfileStrings.trainingGroup,
+          children: [
+            ListRow(
+              icon: Icons.straighten,
+              title: ProfileStrings.edgesAndBoardsMenu,
+              onTap: () => _handleMyDevices(context, ref),
+            ),
+            ListRow(
+              icon: Icons.bluetooth_outlined,
+              title: ProfileStrings.formaSensorMenu,
+              subtitle: sensorConnected
+                  ? ProfileStrings.sensorConnected
+                  : ProfileStrings.sensorNotConnected,
+              onTap: () => _handleDeviceSettings(context, ref),
+            ),
+          ],
         ),
-        AppSizedBox.heightMd,
-        _buildSettingsCard(
-          context: context,
-          icon: Icons.bluetooth_outlined,
-          title: ProfileStrings.deviceSettingsMenu,
-          onTap: () => _handleDeviceSettings(context, ref),
+        AppSizedBox.heightLg,
+        const ListGroup(
+          label: ProfileStrings.preferencesGroup,
+          children: [
+            ListRow(
+              icon: Icons.scale_outlined,
+              title: ProfileStrings.unitsMenu,
+              trailing: UnitToggleWidget(),
+            ),
+          ],
         ),
-        AppSizedBox.heightXl,
-        _buildSettingsCard(
-          context: context,
-          icon: Icons.logout_outlined,
-          title: ProfileStrings.signOutMenu,
-          showChevron: false,
-          onTap: () => _handleSignOut(context, ref),
-        ),
-        AppSizedBox.heightMd,
-        _buildSettingsCard(
-          context: context,
-          icon: Icons.delete_forever_outlined,
-          title: ProfileStrings.deleteAccountMenu,
-          iconColor: theme.colorScheme.error,
-          titleColor: theme.colorScheme.error,
-          showChevron: false,
-          onTap: () => _handleAccountDeletion(context, ref),
+        AppSizedBox.heightLg,
+        ListGroup(
+          label: ProfileStrings.accountGroup,
+          children: [
+            ListRow(
+              icon: Icons.logout_outlined,
+              title: ProfileStrings.signOutMenu,
+              onTap: () => _handleSignOut(context, ref),
+            ),
+            ListRow(
+              icon: Icons.delete_forever_outlined,
+              title: ProfileStrings.deleteAccountMenu,
+              destructive: true,
+              onTap: () => _handleAccountDeletion(context, ref),
+            ),
+          ],
         ),
       ],
-    );
-  }
-
-  Widget _buildSettingsCard({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    String? subtitle,
-    required VoidCallback onTap,
-    Color? iconColor,
-    Color? titleColor,
-    Widget? trailing,
-    bool isDisabled = false,
-    bool showChevron = true,
-  }) {
-    final theme = Theme.of(context);
-
-    return GlassCard(
-      onTap: isDisabled ? null : onTap,
-      padding: AppEdgeInsets.md,
-      child: Row(
-                  children: [
-                    // Left icon
-                    Icon(
-                      icon,
-                      color: isDisabled 
-                          ? (iconColor ?? theme.colorScheme.primary).withValues(alpha: AppOpacity.x40)
-                          : (iconColor ?? theme.colorScheme.primary),
-                      size: AppIconSizes.md,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    // Title and subtitle
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: isDisabled 
-                                  ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x40)
-                                  : (titleColor ?? theme.colorScheme.primary),
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          if (subtitle != null) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              subtitle,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: isDisabled 
-                                    ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x30)
-                                    : theme.colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    // Trailing widget or chevron
-                    if (trailing != null)
-                      trailing
-                    else if (showChevron)
-                      Icon(
-                        Icons.chevron_right,
-                        color: isDisabled
-                            ? theme.colorScheme.primary.withValues(alpha: AppOpacity.x20)
-                            : theme.colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                        size: AppIconSizes.md,
-                      ),
-                  ],
-                ),
     );
   }
 
@@ -179,7 +126,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
     // outlives both, and on the controller read now.
     final rootContext = Navigator.of(context, rootNavigator: true).context;
     final auth = ref.read(authControllerProvider.notifier);
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext context) {
         final colorScheme = Theme.of(context).colorScheme;

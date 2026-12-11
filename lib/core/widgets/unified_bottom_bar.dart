@@ -176,6 +176,35 @@ class UnifiedBottomBar extends StatelessWidget {
     );
   }
 
+  /// Back on the left, one labelled action pill on the right (e.g. "Finish"
+  /// on max pull). The pill is the same one as "Skip rep" on workouts.
+  factory UnifiedBottomBar.backAndAction({
+    VoidCallback? onBack,
+    required IconData icon,
+    required String label,
+    VoidCallback? onAction,
+    Color? backIconColor,
+  }) {
+    return UnifiedBottomBar(
+      leftButton: CircularIconButton(
+        icon: Icons.arrow_back,
+        onPressed: onBack,
+        iconColor: backIconColor,
+        isSelected: false,
+        enableHapticFeedback: true,
+      ),
+      rightButtonFitsContent: true,
+      rightButton: Opacity(
+        opacity: onAction != null ? 1.0 : AppOpacity.x50,
+        child: _LabelledPillButton(
+          icon: icon,
+          label: label,
+          onPressed: onAction,
+        ),
+      ),
+    );
+  }
+
   /// Factory constructor for save/discard pattern
   ///
   /// While [isSaving] is true the Save button shows a spinner and both Save

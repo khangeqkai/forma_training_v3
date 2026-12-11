@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'discard_confirmation_dialog.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Keeps a finished session's save page from being left by system or browser
 /// back without a decision: back asks to discard, and does nothing while a
@@ -33,7 +34,7 @@ class SavePageExitGuard extends StatelessWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop || isSaving()) return;
-        final discard = await showDialog<bool>(
+        final discard = await showGlassDialog<bool>(
           context: context,
           builder: (_) => confirmDialog(),
         );

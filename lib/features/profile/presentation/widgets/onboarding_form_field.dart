@@ -3,6 +3,8 @@ import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class OnboardingFormField extends StatelessWidget {
+  /// Placeholder while empty. Fields carry their name in a [LabelledField]
+  /// caption, so most leave this empty.
   final String hint;
   final String? value;
   final VoidCallback? onTap;
@@ -10,7 +12,7 @@ class OnboardingFormField extends StatelessWidget {
 
   const OnboardingFormField({
     super.key,
-    required this.hint,
+    this.hint = '',
     this.value,
     this.onTap,
     this.child,
@@ -50,7 +52,7 @@ class OnboardingTextFormField extends StatelessWidget {
 
   const OnboardingTextFormField({
     super.key,
-    required this.hint,
+    this.hint = '',
     required this.controller,
     required this.focusNode,
     this.onChanged,

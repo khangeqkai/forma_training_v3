@@ -6,6 +6,7 @@ import '../../domain/entities/ota_session_entity.dart';
 import '../controllers/ota_controller.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../device_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class OtaProgressDialog extends ConsumerWidget {
   static const double _dialogMaxWidth = 400;
@@ -321,7 +322,7 @@ class OtaProgressDialog extends ConsumerWidget {
     BuildContext context, {
     VoidCallback? onCancel,
   }) {
-    return showDialog<void>(
+    return showGlassDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => OtaProgressDialog(onCancel: onCancel),

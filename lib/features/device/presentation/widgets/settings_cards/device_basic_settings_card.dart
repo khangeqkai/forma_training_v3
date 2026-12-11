@@ -128,8 +128,6 @@ child: Column(
                         ],
                       ),
                     ),
-                    // Connection status
-                    _buildConnectionStatus(context),
                   ],
                 ),
                 
@@ -167,47 +165,6 @@ child: Column(
             ),
 );
   }
-
-  Widget _buildConnectionStatus(BuildContext context) {
-    final isConnected = widget.hasConnectedDevice && widget.connectedDevices.isNotEmpty;
-    
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-      ),
-      decoration: BoxDecoration(
-        color: isConnected
-            ? AppColors.backgroundTop
-            : Theme.of(context).colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, 12),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isConnected ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
-            color: isConnected
-                ? Theme.of(context).colorScheme.onPrimaryContainer
-                : Theme.of(context).colorScheme.onErrorContainer,
-          ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-          Text(
-            isConnected ? 'Connected' : 'No Device',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: isConnected
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : Theme.of(context).colorScheme.onErrorContainer,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
 
   Widget _buildSleepTimeoutSection(BuildContext context) {
     final testingState = ref.watch(bleTestingControllerProvider);

@@ -5,6 +5,7 @@ import '../../domain/entities/climbing_grade_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../controllers/onboarding_controller.dart';
 import 'onboarding_form_field.dart';
+import '../../../../core/widgets/form_field_surface.dart';
 import 'onboarding_continue_button.dart';
 import 'modals/date_picker_modal.dart';
 import 'modals/gender_picker_modal.dart';
@@ -110,8 +111,9 @@ class _OnboardingStepOneWidgetState
                     AppSizedBox.heightXl,
 
                     // Full Name Field
-                    OnboardingTextFormField(
-                      hint: 'full name',
+                    LabelledField(
+                      label: ProfileStrings.fullName,
+                      child: OnboardingTextFormField(
                       controller: _fullNameController,
                       focusNode: _fullNameFocusNode,
                       textCapitalization: TextCapitalization.words,
@@ -121,13 +123,15 @@ class _OnboardingStepOneWidgetState
                             .updateFullName(value);
                       },
                     ),
+                    ),
                     AppSizedBox.heightLg,
 
                     // Username Field with real-time validation
-                    Stack(
+                    LabelledField(
+                      label: ProfileStrings.username,
+                      child: Stack(
                       children: [
                         OnboardingTextFormField(
-                          hint: 'username',
                           controller: _usernameController,
                           focusNode: _usernameFocusNode,
                           onChanged: (value) {
@@ -147,6 +151,7 @@ class _OnboardingStepOneWidgetState
                             ),
                           ),
                       ],
+                    ),
                     ),
                     // Username error text with dynamic spacing
                     AnimatedContainer(
@@ -194,43 +199,48 @@ class _OnboardingStepOneWidgetState
                     AppSizedBox.heightLg,
 
                     // Birth Date Field
-                    OnboardingFormField(
-                      hint: 'birthdate',
+                    LabelledField(
+                      label: ProfileStrings.birthdate,
+                      child: OnboardingFormField(
                       value: onboardingState.getBirthDateDisplay(),
                       onTap: () => _showDatePicker(context),
-                    ),
+                    )),
                     AppSizedBox.heightLg,
 
                     // Gender Field
-                    OnboardingFormField(
-                      hint: 'gender',
+                    LabelledField(
+                      label: ProfileStrings.gender,
+                      child: OnboardingFormField(
                       value: onboardingState.getGenderDisplay(),
                       onTap: () => _showGenderPicker(context),
-                    ),
+                    )),
                     AppSizedBox.heightLg,
 
                     // Height & Weight Field
-                    OnboardingFormField(
-                      hint: 'height & weight',
+                    LabelledField(
+                      label: ProfileStrings.heightAndWeight,
+                      child: OnboardingFormField(
                       value: onboardingState.getHeightWeightDisplay(),
                       onTap: () => _showHeightWeightPicker(context),
-                    ),
+                    )),
                     AppSizedBox.heightLg,
 
                     // Bouldering Field
-                    OnboardingFormField(
-                      hint: 'bouldering',
+                    LabelledField(
+                      label: ProfileStrings.bouldering,
+                      child: OnboardingFormField(
                       value: onboardingState.getBoulderingDisplay(),
                       onTap: () => _showBoulderingPicker(context),
-                    ),
+                    )),
                     AppSizedBox.heightLg,
 
                     // Sport Climbing Field
-                    OnboardingFormField(
-                      hint: 'sport',
+                    LabelledField(
+                      label: ProfileStrings.sportClimbing,
+                      child: OnboardingFormField(
                       value: onboardingState.getSportClimbingDisplay(),
                       onTap: () => _showSportClimbingPicker(context),
-                    ),
+                    )),
                     AppSizedBox.heightMd,
 
                     const Spacer(),

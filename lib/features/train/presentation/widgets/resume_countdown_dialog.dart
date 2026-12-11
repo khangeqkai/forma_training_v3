@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../train_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Dialog that shows a countdown (3, 2, 1) before resuming training
 class ResumeCountdownDialog extends StatefulWidget {
@@ -134,7 +135,7 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
 
 /// Show the resume countdown dialog
 Future<void> showResumeCountdown(BuildContext context, VoidCallback onComplete) async {
-  await showDialog(
+  await showGlassDialog(
     context: context,
     barrierDismissible: false,
     builder: (context) => ResumeCountdownDialog(onComplete: onComplete),

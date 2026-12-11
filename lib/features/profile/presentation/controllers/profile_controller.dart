@@ -217,21 +217,16 @@ class ProfileController extends _$ProfileController {
     }
   }
 
+  /// Switches to the other unit. Throws when the choice could not be saved;
+  /// the unit shown then stays as it was. The caller reports the failure, so
+  /// it never lands in the shared profile error.
   Future<void> toggleUnits() async {
     final scope = _scope.token;
     final newIsMetric = !state.isMetricUnits;
-    try {
-      final settingsRepository = ref.read(settingsRepositoryProvider);
-      await settingsRepository.setIsMetricUnits(newIsMetric);
-      if (!_scope.isCurrent(scope)) return;
-      state = state.copyWith(isMetricUnits: newIsMetric, error: null);
-    } catch (e) {
-      // Revert the state if saving fails
-      state = state.copyWith(
-        isMetricUnits: !newIsMetric,
-        error: 'Failed to save unit preference. Please try again.',
-      );
-    }
+    final settingsRepository = ref.read(settingsRepositoryProvider);
+    await settingsRepository.setIsMetricUnits(newIsMetric);
+    if (!_scope.isCurrent(scope)) return;
+    state = state.copyWith(isMetricUnits: newIsMetric);
   }
 
   Future<void> uploadProfilePicture({

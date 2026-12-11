@@ -13,6 +13,7 @@ import '../widgets/edit_training_session_note_dialog.dart';
 import '../widgets/session_export_button.dart';
 import '../widgets/common_ui_builders.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
   final String sessionId;
@@ -263,7 +264,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
 
   void _showDeleteDialog(
       BuildContext context, TrainingSessionAnalyticsEntity session) {
-    showDialog(
+    showGlassDialog(
       context: context,
       barrierDismissible: true,
       builder: (context) => DeleteTrainingSessionDialog(session: session),
@@ -272,7 +273,7 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
 
   void _showEditNoteDialog(
       BuildContext context, TrainingSessionAnalyticsEntity session) {
-    showDialog(
+    showGlassDialog(
       context: context,
       barrierDismissible: true,
       builder: (context) => EditTrainingSessionNoteDialog(

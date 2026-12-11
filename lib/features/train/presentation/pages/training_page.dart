@@ -13,7 +13,6 @@ import '../../../training_devices/presentation/controllers/training_device_contr
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
-import '../../../add/presentation/pages/benchmarks_page.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/training_session_validation_service.dart';
@@ -33,6 +32,7 @@ import 'training_session_page.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../device/domain/entities/training_device_choice.dart';
 import '../../../device/domain/entities/ble_device_entity.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class TrainingPage extends ConsumerStatefulWidget {
   const TrainingPage({super.key});
@@ -93,7 +93,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     final profileState = ref.read(trainingProfileControllerProvider);
     final existingNames = profileState.profiles.map((p) => p.name).toList();
 
-    final result = await showDialog<String>(
+    final result = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) => CopyProfileDialog(
         originalProfileName: profile.name,
@@ -129,7 +129,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   }
 
   Future<void> _handleDelete(TrainingProfileEntity profile) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => DeleteProfileDialog(profileName: profile.name),
     );
@@ -240,7 +240,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       case DeviceNotConnected():
         // Show device pairing dialog
         if (mounted) {
-          showDialog(
+          showGlassDialog(
             context: context,
             builder: (BuildContext context) => const DevicePairingDialog(),
           );
@@ -252,7 +252,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         if (mounted) {
           final deviceName = _deviceNickname(profile)!;
 
-          final shouldMeasure = await showDialog<bool>(
+          final shouldMeasure = await showGlassDialog<bool>(
             context: context,
             builder: (BuildContext context) => MaxPullRequiredDialog(
               deviceName: deviceName,
@@ -260,16 +260,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
             ),
           );
 
-          if (shouldMeasure == true && mounted) {
-            // Navigate to benchmarks page to measure max pull with highlight
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    const BenchmarksPage(highlightMaxPull: true),
-              ),
-            );
-          }
+          if (shouldMeasure == true && mounted) _openMaxPull();
         }
         break;
 
@@ -294,7 +285,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
 
   Future<void> _showDeviceMissingDialog() async {
     if (!mounted) return;
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       builder: (context) => const TrainErrorDialog(
         title: 'Device not found',
@@ -307,7 +298,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   Future<void> _showMaxPullLoadFailedDialog(
       TrainingProfileEntity profile) async {
     if (!mounted) return;
-    final retry = await showDialog<bool>(
+    final retry = await showGlassDialog<bool>(
       context: context,
       builder: (context) =>
           MaxPullLoadFailedDialog(deviceName: _deviceNickname(profile)!),
@@ -375,7 +366,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
 
   /// Show tare dialog with live BLE data
   void _showTareDialog(TrainingProfileEntity profile) {
-    showDialog(
+    showGlassDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) => PreTrainingTareDialog(
@@ -442,7 +433,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     final isConnected =
         ref.read(deviceControllerProvider).connectedDevices.isNotEmpty;
     if (!isConnected) {
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (BuildContext context) => const DevicePairingDialog(),
       );
@@ -457,10 +448,23 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     );
   }
 
-  void _openBenchmarks() {
+  /// Starts the max pull test: pairing prompt when no device is connected.
+  void _openMaxPull() {
+    final isConnected =
+        ref.read(deviceControllerProvider).connectedDevices.isNotEmpty;
+    if (!isConnected) {
+      showGlassDialog(
+        context: context,
+        builder: (BuildContext context) => const DevicePairingDialog(),
+      );
+      return;
+    }
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const BenchmarksPage()),
+      MaterialPageRoute(
+        builder: (context) =>
+            const TrainingSessionPage(trainingType: 'max_pull'),
+      ),
     );
   }
 
@@ -519,9 +523,9 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                     onPressed: _openPlayground,
                   ),
                   ActionChip(
-                    avatar: const Icon(Icons.speed),
-                    label: const Text(AppStrings.benchmarks),
-                    onPressed: _openBenchmarks,
+                    avatar: const Icon(Icons.timeline),
+                    label: const Text(TrainStrings.maxPullChip),
+                    onPressed: _openMaxPull,
                   ),
                 ],
               ),

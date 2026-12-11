@@ -1,17 +1,31 @@
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/first_sync_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../controllers/session_rating_chart_controller.dart';
-import 'session_rating_chart_settings_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/data_rows.dart';
+import '../../../../core/widgets/first_sync_notice.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/insight_widgets.dart';
+import '../controllers/session_rating_chart_controller.dart';
 import '../home_strings.dart';
-import '../../../../core/widgets/glass_card.dart';
+import '../states/session_rating_chart_state.dart';
 import 'chart_load_error.dart';
+import 'home_card_controls.dart';
+import 'session_rating_chart_settings_dialog.dart';
 
+/// Home card: how the user rated their sessions; each bar is that rating's
+/// share of all sessions.
 class SessionRatingChartWidget extends ConsumerWidget {
   const SessionRatingChartWidget({super.key});
 
-  Color _getColorForRating(String rating) {
+  static const _ratings = [
+    'very_easy',
+    'easy',
+    'moderate',
+    'hard',
+    'very_hard',
+  ];
+
+  Color _colorFor(String rating) {
     switch (rating) {
       case 'very_easy':
         return AppColors.ratingVeryEasy;
@@ -28,18 +42,18 @@ class SessionRatingChartWidget extends ConsumerWidget {
     }
   }
 
-  String _getDisplayNameForRating(String rating) {
+  String _nameFor(String rating) {
     switch (rating) {
       case 'very_easy':
-        return 'Very Easy';
+        return HomeStrings.ratingVeryEasy;
       case 'easy':
-        return 'Easy';
+        return HomeStrings.ratingEasy;
       case 'moderate':
-        return 'Moderate';
+        return HomeStrings.ratingModerate;
       case 'hard':
-        return 'Hard';
+        return HomeStrings.ratingHard;
       case 'very_hard':
-        return 'Very Hard';
+        return HomeStrings.ratingVeryHard;
       default:
         return rating;
     }
@@ -49,76 +63,25 @@ class SessionRatingChartWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(sessionRatingChartControllerProvider);
 
-    return AspectRatio(
-      aspectRatio: 1.0,
-      child: GlassCard(
-        child: Padding(
-          padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Chart header with settings icon
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    HomeStrings.sessionRatings,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.settings,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-                    ),
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) =>
-                            const SessionRatingChartSettingsDialog(),
-                      );
-                    },
-                  ),
-                ],
-              ),
-
-              // Chart content
-              Expanded(
-                child: state.isLoading
-                    ? _buildLoadingState(context)
-                    : state.hasError
-                        ? _buildErrorState(context, ref, state.error!)
-                        : state.hasData
-                            ? _buildChart(context, state)
-                            : _buildNoDataState(context),
-              ),
-            ],
-          ),
+    return InsightCard(
+      title: HomeStrings.sessionRatings,
+      trailing: HomeSettingsButton(
+        onPressed: () => showGlassDialog(
+          context: context,
+          builder: (context) => const SessionRatingChartSettingsDialog(),
         ),
       ),
+      child: state.isLoading
+          ? const HomeCardPlaceholder(child: HomeCardSpinner())
+          : state.hasError
+              ? HomeCardPlaceholder(child: _error(ref, state.error!))
+              : state.hasData
+                  ? _chart(context, state)
+                  : HomeCardPlaceholder(child: _noData(context)),
     );
   }
 
-  Widget _buildLoadingState(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(
-            Theme.of(context).colorScheme.primary,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState(BuildContext context, WidgetRef ref, String error) {
+  Widget _error(WidgetRef ref, String error) {
     return FirstSyncGate(
       compact: true,
       error: error,
@@ -129,141 +92,31 @@ class SessionRatingChartWidget extends ConsumerWidget {
     );
   }
 
-
-  Widget _buildNoDataState(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.bar_chart,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-            color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
-          ),
-          SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-          Text(
-            HomeStrings.noSessionData,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x60),
-                ),
-          ),
-        ],
-      ),
+  Widget _noData(BuildContext context) {
+    return Text(
+      HomeStrings.noSessionData,
+      style: InsightText.label(context),
     );
   }
 
-  Widget _buildChart(BuildContext context, state) {
+  Widget _chart(BuildContext context, SessionRatingChartState state) {
     final chartData = state.chartData!;
-    final ratings = ['very_easy', 'easy', 'moderate', 'hard', 'very_hard'];
-
+    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Total sessions display
-        Padding(
-          padding: EdgeInsets.only(
-            bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        Text(HomeStrings.totalSessions(chartData.totalSessions),
+            style: InsightText.quietNumber(context)),
+        SizedBox(height: gap),
+        for (final rating in _ratings) ...[
+          ShareBar(
+            label: _nameFor(rating),
+            count: chartData.getCountForRating(rating),
+            total: chartData.totalSessions,
+            color: _colorFor(rating),
           ),
-          child: Text(
-            '${chartData.totalSessions} total sessions',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x70),
-                ),
-          ),
-        ),
-
-        // Horizontal bar chart
-        Expanded(
-          child: ListView.builder(
-            itemCount: ratings.length,
-            itemBuilder: (context, index) {
-              final rating = ratings[index];
-              final count = chartData.getCountForRating(rating);
-              final maxCount = chartData.totalSessions > 0
-                  ? chartData.totalSessions.toDouble()
-                  : 1.0;
-              final percentage = chartData.totalSessions > 0
-                  ? (count / chartData.totalSessions) * 100
-                  : 0.0;
-
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Rating label
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          _getDisplayNameForRating(rating),
-                          style:
-                              Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: AppOpacity.x80),
-                                  ),
-                        ),
-                        Text(
-                          '$count (${percentage.toStringAsFixed(0)}%)',
-                          style:
-                              Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: AppOpacity.x60),
-                                  ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.xs / 2)),
-                    // Progress bar
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
-                      child: SizedBox(
-                        height: AppSpacing.md,
-                        child: Stack(
-                          children: [
-                            // Background
-                            Container(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surface
-                                  .withValues(alpha: AppOpacity.x20),
-                            ),
-                            // Filled portion
-                            FractionallySizedBox(
-                              widthFactor: count / maxCount,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: _getColorForRating(rating),
-                                  borderRadius: BorderRadius.circular(AppBorderRadius.xs),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+          if (rating != _ratings.last) SizedBox(height: gap),
+        ],
       ],
     );
   }

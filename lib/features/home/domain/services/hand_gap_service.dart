@@ -62,16 +62,25 @@ class HandGapService {
     );
   }
 
-  HandGapEntry _entry(MaxPullTestEntity test) {
-    final stronger = test.bestHandKg;
-    final weakerKg = test.leftKg < test.rightKg ? test.leftKg : test.rightKg;
-    final weaker = test.leftKg == test.rightKg
+  /// The gap between two pulls, (stronger − weaker) / stronger × 100, and
+  /// which hand pulled less. Every screen that shows a hand gap uses this, so
+  /// a test shows the same gap everywhere.
+  ({double gapPct, WeakerHand weaker}) gapBetween(
+      double leftKg, double rightKg) {
+    final stronger = leftKg > rightKg ? leftKg : rightKg;
+    final weakerKg = leftKg < rightKg ? leftKg : rightKg;
+    final weaker = leftKg == rightKg
         ? WeakerHand.none
-        : (test.leftKg < test.rightKg ? WeakerHand.left : WeakerHand.right);
+        : (leftKg < rightKg ? WeakerHand.left : WeakerHand.right);
+    return (gapPct: (stronger - weakerKg) / stronger * 100, weaker: weaker);
+  }
+
+  HandGapEntry _entry(MaxPullTestEntity test) {
+    final gap = gapBetween(test.leftKg, test.rightKg);
     return HandGapEntry(
       testedAt: test.createdAt,
-      gapPct: (stronger - weakerKg) / stronger * 100,
-      weaker: weaker,
+      gapPct: gap.gapPct,
+      weaker: gap.weaker,
     );
   }
 }

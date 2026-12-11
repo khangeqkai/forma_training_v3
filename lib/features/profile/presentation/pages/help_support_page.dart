@@ -9,6 +9,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../profile_strings.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class HelpSupportPage extends ConsumerWidget {
   const HelpSupportPage({super.key});
@@ -259,7 +260,7 @@ class HelpSupportPage extends ConsumerWidget {
 
   void _handleFAQ(BuildContext context, String faqTopic) {
     final content = _getFAQContent(faqTopic);
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext context) {
         final colorScheme = Theme.of(context).colorScheme;

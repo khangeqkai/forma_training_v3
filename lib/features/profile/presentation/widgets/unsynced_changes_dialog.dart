@@ -6,6 +6,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../profile_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Warns that signing out deletes changes that have not uploaded yet.
 ///
@@ -17,7 +18,7 @@ class UnsyncedChangesDialog extends StatelessWidget {
   final int count;
 
   static Future<bool> show(BuildContext context, {required int count}) async {
-    final signOut = await showDialog<bool>(
+    final signOut = await showGlassDialog<bool>(
       context: context,
       builder: (_) => UnsyncedChangesDialog(count: count),
     );

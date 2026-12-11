@@ -4,7 +4,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/mobile_alignment_constants.dart';
 import '../../../../core/utils/app_background.dart';
 import '../../../../core/widgets/browser_leave_guard.dart';
-import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../device/presentation/controllers/training_mode_controller.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import '../../../device/domain/entities/device_connection_state.dart';
@@ -17,12 +16,15 @@ import '../widgets/training_session_mode_content.dart';
 import '../widgets/end_max_pull_session_dialog.dart';
 import '../widgets/session_timed_out_dialog.dart';
 import '../widgets/training_link_banner.dart';
+import '../widgets/training_session_bottom_bar.dart';
+import '../widgets/training_starting_overlay.dart';
 import '../utils/training_session_utils.dart';
 import 'max_pull_session_save_page.dart';
 import '../../domain/entities/training_common_enums.dart';
 import '../../domain/services/training_start_hand.dart';
 import '../../../device/domain/entities/training_device_choice.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class TrainingSessionPage extends ConsumerStatefulWidget {
   final String trainingType;
@@ -55,6 +57,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
   bool _isResumingMaxPull = false; // A max pull resume is under way
   bool _isEndingExpired = false; // The expired max pull is being ended
   bool _isLeaving = false; // A back press is being handled
+  bool _isEndingSession = false; // The save page is being opened
   // Held for dispose, where `ref` can no longer be used
   late final TrainingLinkController _link;
   late final TrainingModeController _training;
@@ -268,8 +271,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
 
   /// Stop the max pull and open its save page, or leave if nothing was
   /// pulled (the session is only created once the user pulls).
+  /// Ends the max pull and opens its save page. Finish, "End and save" and
+  /// the timed-out end can overlap; only the first one runs, so the save page
+  /// is opened once.
   Future<void> _endMaxPullSession() async {
-    if (_hasRunningStart) await _stopTrainingMode();
+    if (_isEndingSession) return;
+    _isEndingSession = true;
+    try {
+      if (_hasRunningStart) await _stopTrainingMode();
+    } catch (_) {
+      _isEndingSession = false;
+      rethrow;
+    }
     if (!mounted) return;
 
     final hasSession =
@@ -411,6 +424,19 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
     }
   }
 
+  /// Finish: the save page without the "End max pull?" question, through
+  /// the same stop and teardown as "End and save". One tap at a time, like
+  /// Back.
+  Future<void> _handleFinish() async {
+    if (_isLeaving) return;
+    _isLeaving = true;
+    try {
+      await _endMaxPullSession();
+    } finally {
+      _isLeaving = false;
+    }
+  }
+
   Future<void> _leave() async {
     // Nothing was started, so there is no session to end or save.
     if (_startFailed && !_isInitializing) {
@@ -427,7 +453,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       if (!hasPull) {
         await _endMaxPullSession();
       } else if (mounted) {
-        final shouldEnd = await showDialog<bool>(
+        final shouldEnd = await showGlassDialog<bool>(
           context: context,
           builder: (context) => const EndMaxPullSessionDialog(),
         );
@@ -527,48 +553,20 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                       ),
                     ),
                   ),
-                  // Loading overlay when training is starting
-                  if (trainingState.isStarting)
-                    Container(
-                      width: double.infinity,
-                      height: double.infinity,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .scrim
-                          .withValues(alpha: AppOpacity.x70),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                            AppSizedBox.heightMd,
-                            Text(
-                              TrainingSessionStrings.initializingTraining,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.onSurface,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  if (trainingState.isStarting) const TrainingStartingOverlay(),
                   TrainingLinkBanner(lostDetail: switch (widget.trainingType) {
                     'max_pull' => TrainingSessionStrings.maxPullPausedUntilBack,
                     'playground' => TrainingSessionStrings.playgroundRestartsWhenBack,
                     _ => null,
                   }),
-                  // Unified bottom bar with back and skip buttons
-                  UnifiedBottomBar.backOnly(
-                      onPressed: _isForceHigh() ? null : _handleBackNavigation,
-                      iconColor: TrainingSessionUtils.getBackButtonIconColor(context, widget.trainingType),
-                    ),
+                  TrainingSessionBottomBar(
+                    trainingType: widget.trainingType,
+                    onBack: _isForceHigh() ? null : _handleBackNavigation,
+                    onFinish: _isForceHigh() ||
+                            trainingState.unsavedSession == null
+                        ? null
+                        : _handleFinish,
+                  ),
                 ],
               ),
             );

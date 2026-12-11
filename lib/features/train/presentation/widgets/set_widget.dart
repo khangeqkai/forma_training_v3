@@ -5,11 +5,12 @@ import '../../domain/entities/repetition_entity.dart';
 import 'repetition_row_widget.dart';
 import '../train_strings.dart';
 
-/// One set of the workout editor: its header, its reps and rests, and the
-/// Add rep button. Work reps are numbered; rests are slim lines.
+/// One set of the workout editor: a heading row (name, summary, a menu with
+/// Copy set and Delete set), its reps and rests, and the Add rep button.
+/// Work reps are numbered; rests are labelled dividers. No box of its own.
 ///
 /// In select mode the header and rows show checkboxes and tapping ticks;
-/// the per-set and per-row buttons are hidden.
+/// the menu and Add rep are hidden.
 class SetWidget extends StatelessWidget {
   final SetEntity set;
   final int setIndex; // 0-based index for display
@@ -21,7 +22,6 @@ class SetWidget extends StatelessWidget {
   final ValueChanged<String> onToggleRepSelection;
   final VoidCallback onAddRepetition;
   final ValueChanged<Repetition> onEditRepetition;
-  final ValueChanged<String> onDeleteRepetition;
   final VoidCallback onDuplicateSet;
   final VoidCallback onDeleteSet;
 
@@ -37,7 +37,6 @@ class SetWidget extends StatelessWidget {
     required this.onToggleRepSelection,
     required this.onAddRepetition,
     required this.onEditRepetition,
-    required this.onDeleteRepetition,
     required this.onDuplicateSet,
     required this.onDeleteSet,
   });
@@ -60,30 +59,25 @@ class SetWidget extends StatelessWidget {
           targetPowerMode: targetPowerMode,
           onToggleSelection: () => onToggleRepSelection(repetition.id),
           onEdit: () => onEditRepetition(repetition),
-          onDelete: () => onDeleteRepetition(repetition.id),
         ),
     ];
 
-    return Container(
-      margin: EdgeInsets.only(left: spacingSm, right: spacingSm, bottom: spacingMd),
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
-        borderRadius: BorderRadius.circular(AppBorderRadius.md),
-        border: Border.all(
-          color: isSetSelected
-              ? colorScheme.tertiary
-              : colorScheme.primary.withValues(alpha: AppOpacity.x30),
-          width: isSetSelected ? AppBorderWidth.thick : AppBorderWidth.hairline,
-        ),
-      ),
+    return Padding(
+      padding: EdgeInsets.only(bottom: spacingMd),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(context, colorScheme),
-          ...rows,
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacingMd, vertical: spacingSm),
-            child: selecting ? null : _buildAddRepetitionButton(context, colorScheme),
+          Container(
+            height: AppBorderWidth.hairline,
+            color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
           ),
+          ...rows,
+          if (!selecting)
+            Padding(
+              padding: EdgeInsets.only(top: spacingSm),
+              child: _buildAddRepetitionButton(context, colorScheme),
+            ),
         ],
       ),
     );
@@ -91,54 +85,70 @@ class SetWidget extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context, ColorScheme colorScheme) {
     final textTheme = Theme.of(context).textTheme;
-    final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
-    final header = Padding(
-      padding: EdgeInsets.only(
-        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-      ),
-      child: SizedBox(
-        height: AppComponentHeights.buttonMedium,
-        child: Row(
-          children: [
-            if (selecting) ...[
-              SelectBox(selected: isSetSelected),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-            ],
-            Expanded(
-              child: Text(
-                set.getDisplayName(setIndex),
-                style: textTheme.titleMedium?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            Text(
-              TrainStrings.setSummary(set.workRepCount, set.formattedTotalDuration),
-              style: textTheme.bodySmall?.copyWith(color: colorScheme.primary),
-            ),
-            if (!selecting) ...[
-              IconButton(
-                tooltip: TrainStrings.duplicateSet,
-                onPressed: onDuplicateSet,
-                icon: Icon(Icons.content_copy, size: iconSize, color: colorScheme.primary),
-              ),
-              IconButton(
-                tooltip: TrainStrings.deleteSet,
-                onPressed: onDeleteSet,
-                icon: Icon(Icons.delete_outline, size: iconSize, color: colorScheme.error),
-              ),
-            ],
+    final dim = colorScheme.primary.withValues(alpha: AppOpacity.x50);
+    final header = SizedBox(
+      height: AppComponentHeights.buttonMedium,
+      child: Row(
+        children: [
+          if (selecting) ...[
+            SelectBox(selected: isSetSelected),
+            SizedBox(
+                width:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
           ],
-        ),
+          Expanded(
+            child: Text(
+              set.getDisplayName(setIndex),
+              style: textTheme.titleMedium?.copyWith(
+                color: isSetSelected
+                    ? colorScheme.tertiary
+                    : colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Text(
+            TrainStrings.setSummary(
+                set.workRepCount, set.formattedTotalDuration),
+            style: textTheme.bodySmall?.copyWith(color: dim),
+          ),
+          if (!selecting) _buildMenu(context, colorScheme),
+        ],
       ),
     );
     if (!selecting) return header;
     return InkWell(
       onTap: () => onToggleSetSelection(set.id),
-      borderRadius: BorderRadius.circular(AppBorderRadius.md),
+      borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       child: header,
+    );
+  }
+
+  Widget _buildMenu(BuildContext context, ColorScheme colorScheme) {
+    return PopupMenuButton<_SetAction>(
+      tooltip: TrainStrings.setMenu,
+      icon: Icon(
+        Icons.more_horiz,
+        color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
+        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+      ),
+      onSelected: (action) => switch (action) {
+        _SetAction.copy => onDuplicateSet(),
+        _SetAction.delete => onDeleteSet(),
+      },
+      itemBuilder: (context) => [
+        const PopupMenuItem(
+          value: _SetAction.copy,
+          child: Text(TrainStrings.copySet),
+        ),
+        PopupMenuItem(
+          value: _SetAction.delete,
+          child: Text(
+            TrainStrings.deleteSet,
+            style: TextStyle(color: colorScheme.error),
+          ),
+        ),
+      ],
     );
   }
 
@@ -181,3 +191,5 @@ class SetWidget extends StatelessWidget {
     );
   }
 }
+
+enum _SetAction { copy, delete }

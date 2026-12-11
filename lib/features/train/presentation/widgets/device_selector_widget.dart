@@ -180,12 +180,6 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
                         color: colorScheme.primary,
                       ),
                 ),
-                const Spacer(),
-                Icon(
-                  Icons.arrow_drop_down,
-                  color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                  size: AppIconSizes.md,
-                ),
               ],
             )
           : Row(
@@ -195,12 +189,6 @@ class _DeviceSelectorWidgetState extends ConsumerState<DeviceSelectorWidget> {
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
                       ),
-                ),
-                const Spacer(),
-                Icon(
-                  Icons.arrow_drop_down,
-                  color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
-                  size: AppIconSizes.md,
                 ),
               ],
             ),

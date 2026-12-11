@@ -10,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../profile_strings.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class ProfilePictureWidget extends ConsumerWidget {
   final String? profilePictureUrl;
@@ -119,7 +120,7 @@ class ProfilePictureWidget extends ConsumerWidget {
     final currentUser = ref.read(currentUserProvider);
     if (currentUser == null) return;
 
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (modalContext) => _ProfilePictureModal(
         userId: currentUser.id,

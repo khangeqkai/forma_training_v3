@@ -11,7 +11,9 @@ import 'settings_cards/device_basic_settings_card.dart';
 import 'firmware_update_card.dart';
 import 'ota_progress_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../device_strings.dart';
+import '../../../../core/widgets/notice_card.dart';
 
 /// Intuitive device settings interface replacing the technical BLE testing widget
 /// Provides user-friendly controls for device configuration with preset profiles
@@ -100,15 +102,35 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Connection status and basic info (no need for complex header)
-            if (!hasConnectedDevice) _buildNoDeviceMessage(context),
-            
-            // Device Basic Settings Card
-            DeviceBasicSettingsCard(
-              hasConnectedDevice: hasConnectedDevice,
-              connectedDevices: connectedDevices,
-              isOperating: isOperating,
-              onDeviceNameChanged: _onDeviceConfigChanged,
-            ),
+            if (connectedDevices.isEmpty)
+              const NoticeCard(
+                icon: Icons.bluetooth,
+                title: DeviceStrings.noSensorTitle,
+                message: DeviceStrings.noSensorMessage,
+              )
+            // Connected, but the settings link to it isn't ready: wait for
+            // it, or say why it failed and offer to try again
+            else if (!hasConnectedDevice)
+              testingState.connectionError != null
+                  ? NoticeCard(
+                      icon: Icons.error_outline,
+                      title: DeviceStrings.sensorUnreachableTitle,
+                      message: testingState.connectionError!,
+                      action: FilledButton(
+                        onPressed: () => ref
+                            .read(bleTestingControllerProvider.notifier)
+                            .initializeWithDevice(connectedDevices.first.id),
+                        child: const Text(AppStrings.retry),
+                      ),
+                    )
+                  : const Center(child: CircularProgressIndicator())
+            else
+              DeviceBasicSettingsCard(
+                hasConnectedDevice: hasConnectedDevice,
+                connectedDevices: connectedDevices,
+                isOperating: isOperating,
+                onDeviceNameChanged: _onDeviceConfigChanged,
+              ),
             
             // Hidden Gesture Profile Selector Card - code preserved for future use
             // SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
@@ -135,59 +157,6 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
             SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildNoDeviceMessage(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(
-        bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: AppOpacity.x10),
-        borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, 12),
-        ),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x30),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.info_outline,
-            color: Theme.of(context).colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-          ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  DeviceStrings.noDeviceConnected,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                Text(
-                  DeviceStrings.pairDeviceToConfigure,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onErrorContainer,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

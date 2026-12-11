@@ -225,9 +225,7 @@ class _HomePageState extends ConsumerState<HomePage>
     required String widgetId,
   }) {
     final Widget card = switch (widgetId) {
-      'best_max_pull' => const BestMaxPullWidgetsRow(
-          selectedDate: null, // Show all-time high, not filtered by date
-        ),
+      'best_max_pull' => const BestMaxPullWidgetsRow(),
       'max_pull_chart' => const MaxPullChartWidget(),
       'session_rating_chart' => const SessionRatingChartWidget(),
       'device_usage_chart' => const DeviceUsageChartWidget(),

@@ -3,208 +3,76 @@ import '../../../../core/widgets/first_sync_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../controllers/max_pull_chart_controller.dart';
-import '../states/max_pull_chart_state.dart';
 import 'max_pull_chart_settings_dialog.dart';
 import 'max_pull_line_chart.dart';
 import 'max_pull_value_mode_toggle.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
-import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/insight_widgets.dart';
+import 'home_card_controls.dart';
 import 'chart_load_error.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class MaxPullChartWidget extends ConsumerWidget {
   const MaxPullChartWidget({super.key});
 
-  String _getTitle(MaxPullChartState state) {
-    if (state.selectedDeviceId == null || state.availableDevices.isEmpty) {
-      return 'Max Pull Chart';
-    }
-
-    final selectedDevice = state.availableDevices
-        .where((device) => device.id == state.selectedDeviceId)
-        .firstOrNull;
-    if (selectedDevice == null) return 'Max Pull Chart';
-
-    return 'Max ${selectedDevice.nickname}';
-  }
+  /// Height of the chart area, kept the same while loading, empty or drawn.
+  static const double _chartHeight = 240;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(maxPullChartControllerProvider);
-    final profileState = ref.watch(profileControllerProvider);
-    final isMetric = profileState.isMetricUnits;
+    final isMetric = ref.watch(profileControllerProvider).isMetricUnits;
+    final controller = ref.read(maxPullChartControllerProvider.notifier);
 
-    return AspectRatio(
-      aspectRatio: 1.0,
-      child: GlassCard(
-        child: Padding(
-          padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Chart header with settings icon
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      _getTitle(state),
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  MaxPullValueModeToggle(
-                    mode: state.valueMode,
-                    isMetric: isMetric,
-                    onChanged: (mode) => ref
-                        .read(maxPullChartControllerProvider.notifier)
-                        .setValueMode(mode),
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.settings,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-                    ),
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) =>
-                            const MaxPullChartSettingsDialog(),
-                      );
-                    },
-                  ),
-                ],
-              ),
-
-              // Device dropdown
-              if (state.availableDevices.isNotEmpty) ...[
-                SizedBox(
-                  height:
-                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.sm),
-                    vertical: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.xs),
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surface
-                        .withValues(alpha: AppOpacity.x30),
-                    borderRadius: BorderRadius.circular(AppBorderRadius.sm),
-                    border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .outline
-                          .withValues(alpha: AppOpacity.x30),
-                      width: 1,
-                    ),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: state.selectedDeviceId,
-                      hint: Text(
-                        HomeStrings.chooseDevice,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                      ),
-                      isExpanded: true,
-                      isDense: true,
-                      dropdownColor: Theme.of(context).colorScheme.surface,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                      icon: Icon(
-                        Icons.arrow_drop_down,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-                      ),
-                      items: state.availableDevices.map((device) {
-                        return DropdownMenuItem<String>(
-                          value: device.id,
-                          child: Row(
-                            children: [
-                              Container(
-                                width: AppSpacing.sm,
-                                height: AppSpacing.sm,
-                                decoration: BoxDecoration(
-                                  color: device.color,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              SizedBox(
-                                width: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.xs),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  device.displayString,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (String? newDeviceId) {
-                        if (newDeviceId != null) {
-                          ref
-                              .read(maxPullChartControllerProvider.notifier)
-                              .setSelectedDevice(newDeviceId);
-                        }
-                      },
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  height:
-                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                ),
-              ],
-
-              // Chart content
-              Expanded(
-                child: state.isLoading
-                    ? _buildLoadingState(context)
-                    : state.hasError
-                        ? _buildErrorState(context, ref, state.error!)
-                        : !state.hasDeviceSelected
-                            ? _buildNoDeviceSelectedState(context)
-                            : state.hasData
-                                ? MaxPullLineChart(
-                                    chartData: state.chartData!,
-                                    isMetric: isMetric,
-                                    valueMode: state.valueMode,
-                                  )
-                                : _buildNoDataState(context),
-              ),
-            ],
+    return InsightCard(
+      title: HomeStrings.maxPull,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (state.availableDevices.isNotEmpty)
+            HomeDevicePicker(
+              devices: state.availableDevices,
+              selectedId: state.selectedDeviceId,
+              onChanged: controller.setSelectedDevice,
+            ),
+          HomeSettingsButton(
+            onPressed: () => showGlassDialog(
+              context: context,
+              builder: (context) => const MaxPullChartSettingsDialog(),
+            ),
           ),
-        ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildLoadingState(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-        height: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(
-            Theme.of(context).colorScheme.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MaxPullValueModeToggle(
+            mode: state.valueMode,
+            isMetric: isMetric,
+            onChanged: controller.setValueMode,
           ),
-        ),
+          SizedBox(
+              height:
+                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          SizedBox(
+            height:
+                ResponsiveUtils.responsiveSpacing(context, _chartHeight),
+            child: state.isLoading
+                ? const Center(child: HomeCardSpinner())
+                : state.hasError
+                    ? _buildErrorState(context, ref, state.error!)
+                    : !state.hasDeviceSelected
+                        ? _buildNoDeviceSelectedState(context)
+                        : state.hasData
+                            ? MaxPullLineChart(
+                                chartData: state.chartData!,
+                                isMetric: isMetric,
+                                valueMode: state.valueMode,
+                              )
+                            : _buildNoDataState(context),
+          ),
+        ],
       ),
     );
   }
@@ -248,7 +116,7 @@ class MaxPullChartWidget extends ConsumerWidget {
               height:
                   ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
           Text(
-            HomeStrings.tapSettingsToSelectDevices,
+            HomeStrings.chooseDeviceAbove,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme

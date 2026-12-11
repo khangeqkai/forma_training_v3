@@ -5,6 +5,7 @@ import '../../../../core/widgets/glass_card.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../home/presentation/widgets/device_pairing_dialog.dart';
 import '../training_session_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Tells the user how the device link of a running session stands, just
 /// above the bottom bar where a thumb reaches it.
@@ -83,7 +84,7 @@ class TrainingLinkBanner extends ConsumerWidget {
           icon: Icons.bluetooth_disabled,
           actions: [
             OutlinedButton(
-              onPressed: () => showDialog(
+              onPressed: () => showGlassDialog(
                 context: context,
                 builder: (_) => const DevicePairingDialog(),
               ),

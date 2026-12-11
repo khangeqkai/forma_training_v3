@@ -4,94 +4,64 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../controllers/training_device_controller.dart';
-import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../training_devices_strings.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
+
+import '../../../../core/widgets/list_group.dart';
 
 class DeviceListItemWidget extends ConsumerWidget {
   final TrainingDeviceEntity device;
-  final int orderNumber;
 
-  // Row height and the width reserved for "150mm" (on the 8-point grid).
-  static const double _itemHeight = 56;
-  static const double _sizeColumnWidth = 88;
+  // Colour dot of the edge or board (on the 8-point grid).
+  static const double _dotSize = 16;
   static const double _dialogMaxWidth = 416;
 
-  const DeviceListItemWidget({
-    super.key,
-    required this.device,
-    required this.orderNumber,
-  });
+  const DeviceListItemWidget({super.key, required this.device});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     // The standard device can't be deleted, so it has no delete button
     final deletable = device.id != '00000000-0000-0000-0000-000000000001';
 
-    return GlassCard(
-      height: _itemHeight,
-      borderRadius:
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
-      borderColor: device.color.withValues(alpha: AppOpacity.x70),
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: device.color),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            vertical: AppSpacing.sm,
+    return ListRow(
+      title: device.nickname,
+      leading: Container(
+        width: _dotSize,
+        height: _dotSize,
+        decoration: BoxDecoration(color: device.color, shape: BoxShape.circle),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            TrainingDevicesStrings.sizeMm(device.sizeMm.toInt()),
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-          child: Row(
-            children: [
-              // Device info with order number
-              Expanded(
-                child: _MarqueeText(
-                  key: ValueKey(
-                      '${device.id}_${device.nickname}'), // Force rebuild when name changes
-                  orderNumber: orderNumber,
-                  deviceName: device.nickname,
-                  textStyle:
-                      Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: colorScheme.onSurface,
-                              ) ??
-                          const TextStyle(),
-                ),
+          if (deletable)
+            IconButton(
+              onPressed: () => _showDeleteConfirmation(context, ref),
+              tooltip: TrainingDevicesStrings.deleteDeviceNamed(device.nickname),
+              icon: Icon(
+                Icons.delete_outline,
+                color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                size: AppIconSizes.md,
               ),
-
-              // Size info - fixed width for consistent left alignment
-              Container(
-                width: _sizeColumnWidth,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  TrainingDevicesStrings.sizeMm(device.sizeMm.toInt()),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w400,
-                      ),
-                ),
-              ),
-              if (deletable)
-                IconButton(
-                  onPressed: () => _showDeleteConfirmation(context, ref),
-                  tooltip: TrainingDevicesStrings.deleteDeviceNamed(
-                      device.nickname),
-                  icon: Icon(
-                    Icons.delete_outline,
-                    color: colorScheme.onSurface,
-                    size: AppIconSizes.md,
-                  ),
-                ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }
 
+
   void _showDeleteConfirmation(BuildContext context, WidgetRef ref) {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) {
         final colorScheme = Theme.of(dialogContext).colorScheme;
@@ -256,203 +226,5 @@ class DeviceListItemWidget extends ConsumerWidget {
         );
       }
     }
-  }
-}
-
-class _MarqueeText extends StatefulWidget {
-  final int orderNumber;
-  final String deviceName;
-  final TextStyle textStyle;
-
-  const _MarqueeText({
-    super.key,
-    required this.orderNumber,
-    required this.deviceName,
-    required this.textStyle,
-  });
-
-  @override
-  State<_MarqueeText> createState() => _MarqueeTextState();
-}
-
-class _MarqueeTextState extends State<_MarqueeText>
-    with SingleTickerProviderStateMixin {
-  /// Spacing between the repeats of the scrolling name.
-  static const double _repeatGap = 64;
-
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  late ScrollController _scrollController;
-  bool _needsScrolling = false;
-  double _textWidth = 0;
-  double _availableWidth = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    // Initial controller - duration will be updated in _startScrolling
-    _controller = AnimationController(
-      duration: const Duration(seconds: 6),
-      vsync: this,
-    );
-    _scrollController = ScrollController();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    WidgetsBinding.instance.addPostFrameCallback(_checkIfScrollingNeeded);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _checkIfScrollingNeeded(_) {
-    if (!mounted) return;
-    
-    final textPainter = TextPainter(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: '${widget.orderNumber}. ',
-            style: widget.textStyle.copyWith(fontWeight: FontWeight.w700),
-          ),
-          TextSpan(
-            text: widget.deviceName,
-            style: widget.textStyle.copyWith(fontWeight: FontWeight.w400),
-          ),
-        ],
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    );
-    textPainter.layout();
-
-    final renderBox = context.findRenderObject() as RenderBox?;
-    _availableWidth = renderBox?.size.width ?? 0;
-    _textWidth = textPainter.width;
-    
-    // Add some padding to account for text overflow
-    if (_textWidth > (_availableWidth - 20) && _availableWidth > 0) {
-      setState(() {
-        _needsScrolling = true;
-      });
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) _startScrolling();
-      });
-    }
-  }
-
-  void _startScrolling() {
-    if (!mounted) return;
-    
-    // Calculate duration based on text width for consistent speed
-    // Base speed: 40 pixels per second (slower for better readability)
-    const double pixelsPerSecond = 40.0;
-    final double scrollDistance = _textWidth + _repeatGap; // Just scroll the text width + spacing
-    final double durationSeconds = (scrollDistance / pixelsPerSecond).clamp(3.0, 15.0); // Min 3s, Max 15s
-    
-    // Reset controller with new duration
-    _controller.stop();
-    _controller.reset();
-    _controller.duration = Duration(milliseconds: (durationSeconds * 1000).round());
-
-    _animation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.linear,
-    ));
-
-    _animation.addListener(() {
-      if (_scrollController.hasClients && mounted) {
-        // Scroll exactly the width of one text + spacing to reach the start of the next copy
-        final scrollOffset = scrollDistance * _animation.value;
-        _scrollController.jumpTo(scrollOffset);
-      }
-    });
-
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) {
-        Future.delayed(const Duration(milliseconds: 300), () {
-          if (mounted) {
-            _controller.reset();
-            _controller.forward();
-          }
-        });
-      }
-    });
-
-    _controller.forward();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_needsScrolling) {
-      return RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: '${widget.orderNumber}. ',
-              style: widget.textStyle.copyWith(fontWeight: FontWeight.w700),
-            ),
-            TextSpan(
-              text: widget.deviceName,
-              style: widget.textStyle.copyWith(fontWeight: FontWeight.w400),
-            ),
-          ],
-        ),
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      );
-    }
-
-    return ClipRect(
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
-        child: Row(
-          children: [
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${widget.orderNumber}. ',
-                    style: widget.textStyle.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  TextSpan(
-                    text: widget.deviceName,
-                    style: widget.textStyle.copyWith(fontWeight: FontWeight.w400),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-            ),
-            const SizedBox(width: _MarqueeTextState._repeatGap),
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${widget.orderNumber}. ',
-                    style: widget.textStyle.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  TextSpan(
-                    text: widget.deviceName,
-                    style: widget.textStyle.copyWith(fontWeight: FontWeight.w400),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

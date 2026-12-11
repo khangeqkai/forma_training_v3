@@ -10,8 +10,6 @@ class TrainingFormFieldsWidget extends StatelessWidget {
   final TrainingDeviceEntity? selectedDevice;
   final List<TrainingDeviceEntity> availableDevices;
   final TargetPowerMode selectedTargetPower;
-  final int repetitionCount;
-  final int totalDurationSeconds;
   final Function(TrainingDeviceEntity?) onDeviceChanged;
   final Function(TargetPowerMode) onTargetPowerChanged;
 
@@ -21,8 +19,6 @@ class TrainingFormFieldsWidget extends StatelessWidget {
     required this.selectedDevice,
     required this.availableDevices,
     required this.selectedTargetPower,
-    required this.repetitionCount,
-    required this.totalDurationSeconds,
     required this.onDeviceChanged,
     required this.onTargetPowerChanged,
   });
@@ -92,36 +88,6 @@ class TrainingFormFieldsWidget extends StatelessWidget {
 
         SizedBox(
             height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-
-        // Repetition Matrix Label with summary
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildFieldLabel(context, TrainStrings.repsLabel),
-            if (repetitionCount > 0)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal:
-                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  vertical:
-                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                  borderRadius: BorderRadius.circular(AppBorderRadius.md),
-                ),
-                child: Text(
-                  '$repetitionCount reps • ${RepetitionFormatService.formatTotalDuration(totalDurationSeconds)}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-          ],
-        ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
       ],
     );
   }

@@ -29,6 +29,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// - surface: a hand-built `BackdropFilter`, `Dialog` or `AlertDialog`
 ///   outside `lib/core/widgets/`. Use `GlassCard`, `GlassPanel`,
 ///   `GlassDialog` or `GlassmorphicDialogWidget`.
+/// - showDialog: Flutter's `showDialog` outside `lib/core/widgets/` (a quick
+///   plain fade). Use `showGlassDialog`, which gives every dialog the app's
+///   pop-up motion.
 /// - elevatedButton: use `FilledButton` (themed in `AppTheme`).
 /// - textLiteral: `Text('Words')`. Put copy in a strings class.
 /// - retiredTextRole: `labelSmall` (10px, too small to read). Use
@@ -101,6 +104,7 @@ const _rules = [
   'alpha',
   'color',
   'surface',
+  'showDialog',
   'elevatedButton',
   'textLiteral',
   'retiredTextRole',
@@ -135,6 +139,7 @@ final _color = RegExp(
   r'\bColor\(\s*0x|\bColor\.from(RGBO|ARGB)\(|\bColors\.(?!transparent\b)\w',
 );
 final _surface = RegExp(r'\bBackdropFilter\(|\bAlertDialog\(|(?<![\w.])Dialog\(');
+final _showDialog = RegExp(r'(?<![\w.])showDialog\s*(<[^>(]*>)?\s*\(');
 final _elevated = RegExp(r'\bElevatedButton\b');
 final _textLiteral = RegExp(r'''\bText\(\s*(?:const\s+)?['"][A-Za-z]''');
 final _retiredTextRole = RegExp(r'\blabelSmall\b');
@@ -174,6 +179,9 @@ Map<String, Map<String, List<String>>> _scanLib() {
       if (colorRule && _color.hasMatch(line)) rules['color']!.add(location);
       if (surfaceRule && _surface.hasMatch(line)) {
         rules['surface']!.add(location);
+      }
+      if (surfaceRule && _showDialog.hasMatch(line)) {
+        rules['showDialog']!.add(location);
       }
       if (_elevated.hasMatch(line)) rules['elevatedButton']!.add(location);
       if (_retiredTextRole.hasMatch(line)) {

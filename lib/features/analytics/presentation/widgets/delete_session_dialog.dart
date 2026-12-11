@@ -14,9 +14,13 @@ import '../../../../core/widgets/glass_panel.dart';
 class DeleteSessionDialog extends ConsumerWidget {
   final MaxPullSessionEntity session;
 
+  /// Called once the session is deleted, e.g. to leave its detail page.
+  final VoidCallback? onDeleted;
+
   const DeleteSessionDialog({
     super.key,
     required this.session,
+    this.onDeleted,
   });
 
   @override
@@ -199,6 +203,7 @@ class DeleteSessionDialog extends ConsumerWidget {
             context,
             'Session deleted successfully',
           );
+          onDeleted?.call();
         },
       );
     } catch (e) {

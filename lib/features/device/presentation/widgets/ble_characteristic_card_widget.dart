@@ -8,6 +8,7 @@ import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../device_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 class BleCharacteristicCardWidget extends ConsumerWidget {
   final String uuid;
@@ -302,7 +303,7 @@ class BleCharacteristicCardWidget extends ConsumerWidget {
     String hintText = DeviceStrings.enterValueToWrite;
     String helperText = DeviceStrings.writeFormatHelper;
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (dialogContext) {
         return GlassDialog(

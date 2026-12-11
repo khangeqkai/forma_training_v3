@@ -52,54 +52,20 @@ class OnboardingContinueButton extends ConsumerWidget {
             bottom: 0, // Match exact navigation bar positioning
             height: centerHeight,
             child: Center(
-              child: Container(
+              child: SizedBox(
                 width: preferredWidth,
                 height: centerHeight,
-                decoration: ShapeDecoration(
-                  color: isValid
-                      ? colorScheme.surface
-                      : colorScheme.surface.withValues(alpha: AppOpacity.x30),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppBorderRadius.full),
-                  ),
-                  shadows: isValid
-                      ? [
-                          BoxShadow(
-                            color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                            spreadRadius: 0,
+                child: FilledButton(
+                  onPressed: isValid ? onContinue : null,
+                  child: isSubmitting
+                      ? SizedBox.square(
+                          dimension: AppIconSizes.md,
+                          child: CircularProgressIndicator(
+                            strokeWidth: AppBorderWidth.thick,
+                            color: colorScheme.onPrimary,
                           ),
-                        ]
-                      : [],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: isValid ? () => onContinue?.call() : null,
-                    borderRadius: BorderRadius.circular(AppBorderRadius.full),
-                    child: Center(
-                      child: isSubmitting
-                          ? SizedBox.square(
-                              dimension: AppIconSizes.md,
-                              child: CircularProgressIndicator(
-                                strokeWidth: AppBorderWidth.thick,
-                                color: colorScheme.onSurface,
-                              ),
-                            )
-                          : Text(
-                        ProfileStrings.continueButton,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: isValid
-                                      ? colorScheme.onSurface
-                                      : colorScheme.onSurface
-                                          .withValues(alpha: AppOpacity.x50),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                      ),
-                    ),
-                  ),
+                        )
+                      : const Text(ProfileStrings.continueButton),
                 ),
               ),
             ),

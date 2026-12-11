@@ -4,6 +4,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../train_strings.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 
 /// Asks whether to leave a structured workout for the review screen.
 ///
@@ -25,7 +26,7 @@ class EndStructuredWorkoutDialog extends StatelessWidget {
     required int completedReps,
     required int totalReps,
   }) async {
-    final endWorkout = await showDialog<bool>(
+    final endWorkout = await showGlassDialog<bool>(
       context: context,
       builder: (_) => EndStructuredWorkoutDialog(
         completedReps: completedReps,

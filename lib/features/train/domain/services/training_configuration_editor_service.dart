@@ -148,32 +148,6 @@ class TrainingConfigurationEditorService {
     return updated;
   }
 
-  /// Remove a single repetition (and clear it from the selection).
-  EditorState deleteRepetition(
-    List<SetEntity> sets, {
-    required String repId,
-    required Set<String> selectedSetIds,
-    required Set<String> selectedRepIds,
-  }) {
-    final updated = List<SetEntity>.from(sets);
-    final newSelectedReps = Set<String>.from(selectedRepIds);
-    for (int i = 0; i < updated.length; i++) {
-      final set = updated[i];
-      final updatedReps =
-          set.repetitions.where((r) => r.id != repId).toList();
-      if (updatedReps.length != set.repetitions.length) {
-        updated[i] = set.copyWith(repetitions: updatedReps);
-        newSelectedReps.remove(repId);
-        break;
-      }
-    }
-    return EditorState(
-      sets: updated,
-      selectedSetIds: selectedSetIds,
-      selectedRepIds: newSelectedReps,
-    );
-  }
-
   /// Toggle selection of a set and all of its repetitions.
   EditorState toggleSetSelection(
     List<SetEntity> sets, {

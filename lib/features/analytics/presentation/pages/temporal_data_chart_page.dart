@@ -7,19 +7,22 @@ import '../widgets/statistics_content_widget.dart';
 import '../widgets/common_ui_builders.dart';
 import '../widgets/pull_analysis_content_widget.dart';
 import '../widgets/session_export_button.dart';
+import '../widgets/delete_session_dialog.dart';
+import '../../../train/domain/entities/max_pull_session_entity.dart';
+import '../../../../core/widgets/glass_dialog_route.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/failures.dart';
 
 /// One max pull session's analytics: general statistics and, when the
 /// session recorded force samples, its chart.
-class TemporalDataChartPage extends StatelessWidget {
+class TemporalDataChartPage extends ConsumerWidget {
   final String sessionId;
 
   const TemporalDataChartPage({super.key, required this.sessionId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -62,13 +65,42 @@ class TemporalDataChartPage extends StatelessWidget {
                 ),
               ),
 
-              // Standardized back button
-              UnifiedBottomBar.backOnly(
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+              // Back, and delete once the session is loaded
+              ref.watch(maxPullSessionByIdProvider(sessionId)).maybeWhen(
+                    data: (session) => UnifiedBottomBar.backAndDelete(
+                      onBack: () => Navigator.of(context).pop(),
+                      onDelete: () => _showDeleteDialog(context, session),
+                    ),
+                    orElse: () => UnifiedBottomBar.backOnly(
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Asks first; after the delete the list (already updated) is shown again.
+  /// The delete finishes after the dialog has closed, so the page is held by
+  /// its route, not its context: if the user already left, nothing is popped.
+  void _showDeleteDialog(BuildContext context, MaxPullSessionEntity session) {
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    showGlassDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => DeleteSessionDialog(
+        session: session,
+        onDeleted: () {
+          if (route == null || !route.isActive) return;
+          if (route.isCurrent) {
+            navigator.pop();
+          } else {
+            navigator.removeRoute(route);
+          }
+        },
       ),
     );
   }
@@ -121,7 +153,7 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
               // Sub-level Tab Bar (General Statistics / Chart)
               TabBar(
                 tabs: [
-                  const Tab(text: AnalyticsStrings.generalStatistics),
+                  const Tab(text: AnalyticsStrings.summary),
                   if (hasChart) const Tab(text: AnalyticsStrings.chart),
                 ],
                 labelColor: Theme.of(context).colorScheme.primary,
