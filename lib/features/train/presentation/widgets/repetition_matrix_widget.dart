@@ -3,50 +3,61 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/set_entity.dart';
+import '../../domain/services/repetition_batch.dart';
+import '../../domain/services/training_configuration_editor_service.dart';
 import 'set_widget.dart';
 import '../train_strings.dart';
 
+/// The workout's sets in the editor.
+///
+/// A summary line with Select on top. In select mode: how many are
+/// selected, Done, quick picks (all, reps, rests by length) and Delete,
+/// Copy and Edit for the selection.
 class RepetitionMatrixWidget extends StatelessWidget {
   final List<SetEntity> sets;
   final Set<String> selectedSetIds;
   final Set<String> selectedRepIds;
+  final bool selecting;
   final TargetPowerMode targetPowerMode;
   final VoidCallback onAddSet;
   final VoidCallback? onLoadTemplate;
-  final Function(String) onToggleSetSelection;
-  final Function(String) onToggleRepSelection;
-  final VoidCallback onSelectAll;
-  final VoidCallback onDeselectAll;
+  final VoidCallback onStartSelecting;
+  final VoidCallback onDoneSelecting;
+  final ValueChanged<Set<String>> onSelectGroup;
+  final ValueChanged<String> onToggleSetSelection;
+  final ValueChanged<String> onToggleRepSelection;
   final VoidCallback onDeleteSelected;
   final VoidCallback onCopySelected;
-  final Function(String setId) onAddRepToSet;
-  final Function(Repetition) onEditRepetition;
-  final Function(String) onDeleteRepetition;
-  final Function(String setId) onDuplicateSet;
-  final Function(String setId) onDeleteSet;
-  final Function(String setId, String? name) onUpdateSetName;
-  final Function(int oldIndex, int newIndex) onReorderSets;
+  final VoidCallback onEditSelected;
+  final ValueChanged<String> onAddRepToSet;
+  final ValueChanged<Repetition> onEditRepetition;
+  final ValueChanged<String> onDeleteRepetition;
+  final ValueChanged<String> onDuplicateSet;
+  final ValueChanged<String> onDeleteSet;
+  final void Function(int oldIndex, int newIndex) onReorderSets;
 
   const RepetitionMatrixWidget({
     super.key,
     required this.sets,
     required this.selectedSetIds,
     required this.selectedRepIds,
+    required this.selecting,
     required this.targetPowerMode,
     required this.onAddSet,
     this.onLoadTemplate,
+    required this.onStartSelecting,
+    required this.onDoneSelecting,
+    required this.onSelectGroup,
     required this.onToggleSetSelection,
     required this.onToggleRepSelection,
-    required this.onSelectAll,
-    required this.onDeselectAll,
     required this.onDeleteSelected,
     required this.onCopySelected,
+    required this.onEditSelected,
     required this.onAddRepToSet,
     required this.onEditRepetition,
     required this.onDeleteRepetition,
     required this.onDuplicateSet,
     required this.onDeleteSet,
-    required this.onUpdateSetName,
     required this.onReorderSets,
   });
 
@@ -54,13 +65,17 @@ class RepetitionMatrixWidget extends StatelessWidget {
 
   int get _restCount => sets.fold(0, (sum, set) => sum + set.restCount);
 
-  bool get _hasSelection {
-    return selectedSetIds.isNotEmpty || selectedRepIds.isNotEmpty;
-  }
+  /// Selected reps, plus selected sets that have none.
+  int get _selectedCount => TrainingConfigurationEditorService.selectedCount(
+      sets,
+      selectedSetIds: selectedSetIds,
+      selectedRepIds: selectedRepIds);
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final spacingMd = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    final spacingSm = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
 
     return Container(
       decoration: BoxDecoration(
@@ -71,213 +86,54 @@ class RepetitionMatrixWidget extends StatelessWidget {
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Action buttons row (select all, deselect all, delete, copy)
-          if (sets.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
-              child: Column(
-                children: [
-                  // First row: Select All and Deselect All
-                  Row(
-                    children: [
-                      // Select All button
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: onSelectAll,
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(
-                              vertical: ResponsiveUtils.responsiveSpacing(
-                                  context, AppSpacing.sm),
-                            ),
-                            side: BorderSide(
-                              color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                            ),
-                          ),
-                          child: Text(
-                            TrainStrings.selectAll,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(
-                          width: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.sm)),
-
-                      // Deselect All button
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _hasSelection ? onDeselectAll : null,
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(
-                              vertical: ResponsiveUtils.responsiveSpacing(
-                                  context, AppSpacing.sm),
-                            ),
-                            side: BorderSide(
-                              color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                            ),
-                          ),
-                          child: Text(
-                            TrainStrings.deselectAll,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: _hasSelection
-                                  ? colorScheme.primary
-                                  : colorScheme.primary.withValues(alpha: AppOpacity.x30),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Second row: Delete and Copy (only show when items selected)
-                  if (_hasSelection) ...[
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.sm)),
-                    Row(
-                      children: [
-                        // Delete button
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: onDeleteSelected,
-                            style: FilledButton.styleFrom(
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.sm),
-                              ),
-                              backgroundColor: colorScheme.error,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.delete_outline,
-                                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
-                                ),
-                                AppSizedBox.widthXs,
-                                Text(
-                                  TrainStrings.delete,
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(
-                            width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.sm)),
-
-                        // Copy button
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: onCopySelected,
-                            style: FilledButton.styleFrom(
-                              padding: EdgeInsets.symmetric(
-                                vertical: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.sm),
-                              ),
-                              backgroundColor: colorScheme.primary,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.content_copy,
-                                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
-                                ),
-                                AppSizedBox.widthXs,
-                                Text(
-                                  TrainStrings.copy,
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-          // Summary (sets count, reps count, total duration)
           if (sets.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(
-                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    TrainStrings.setsRepsRests(
-                        sets.length, _workRepCount, _restCount),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                ],
-              ),
+                  left: spacingMd, right: spacingSm, top: spacingSm),
+              child: _buildHeader(context, colorScheme),
             ),
-
-          // Reorderable list of sets
+          if (selecting) ...[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: spacingMd),
+              child: _buildPicks(context),
+            ),
+            Padding(
+              padding: EdgeInsets.all(spacingMd),
+              child: _buildActions(context, colorScheme),
+            ),
+          ],
           if (sets.isNotEmpty)
             ReorderableListWrapper<SetEntity>(
               items: sets,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, set, index) {
-                final isSetSelected = selectedSetIds.contains(set.id);
-                return SetWidget(
-                  key: ValueKey(set.id),
-                  set: set,
-                  setIndex: index,
-                  isSetSelected: isSetSelected,
-                  selectedRepIds: selectedRepIds,
-                  targetPowerMode: targetPowerMode,
-                  onToggleSetSelection: onToggleSetSelection,
-                  onToggleRepSelection: onToggleRepSelection,
-                  onAddRepetition: () => onAddRepToSet(set.id),
-                  onEditRepetition: onEditRepetition,
-                  onDeleteRepetition: onDeleteRepetition,
-                  onDuplicateSet: () => onDuplicateSet(set.id),
-                  onDeleteSet: () => onDeleteSet(set.id),
-                  onUpdateSetName: (name) => onUpdateSetName(set.id, name),
-                );
-              },
+              itemBuilder: (context, set, index) => SetWidget(
+                key: ValueKey(set.id),
+                set: set,
+                setIndex: index,
+                isSetSelected: selectedSetIds.contains(set.id),
+                selecting: selecting,
+                selectedRepIds: selectedRepIds,
+                targetPowerMode: targetPowerMode,
+                onToggleSetSelection: onToggleSetSelection,
+                onToggleRepSelection: onToggleRepSelection,
+                onAddRepetition: () => onAddRepToSet(set.id),
+                onEditRepetition: onEditRepetition,
+                onDeleteRepetition: onDeleteRepetition,
+                onDuplicateSet: () => onDuplicateSet(set.id),
+                onDeleteSet: () => onDeleteSet(set.id),
+              ),
               onReorder: onReorderSets,
             ),
-
-          // Add Set button row
           Padding(
-            padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            padding: EdgeInsets.all(spacingMd),
             child: Row(
               children: [
-                // Add Set button
-                Expanded(
-                  child: _buildAddSetButton(context, colorScheme),
-                ),
-
-                // Template button (if callback provided)
+                Expanded(child: _buildAddSetButton(context, colorScheme)),
                 if (onLoadTemplate != null) ...[
-                  SizedBox(
-                      width: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.sm)),
+                  SizedBox(width: spacingSm),
                   _buildTemplateButton(context, colorScheme),
                 ],
               ],
@@ -285,6 +141,89 @@ class RepetitionMatrixWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, ColorScheme colorScheme) {
+    final textTheme = Theme.of(context).textTheme;
+    return SizedBox(
+      height: AppComponentHeights.buttonMedium,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              selecting
+                  ? TrainStrings.selectedCount(_selectedCount)
+                  : TrainStrings.setsRepsRests(
+                      sets.length, _workRepCount, _restCount),
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: selecting ? onDoneSelecting : onStartSelecting,
+            style: TextButton.styleFrom(foregroundColor: colorScheme.tertiary),
+            child: Text(selecting ? TrainStrings.done : TrainStrings.select),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPicks(BuildContext context) {
+    final groups = RepGroup.of(sets);
+    return Wrap(
+      spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+      children: [
+        for (final group in groups)
+          FilterChip(
+            label: Text(switch (group.kind) {
+              RepGroupKind.all => TrainStrings.pickAll(group.ids.length),
+              RepGroupKind.work => TrainStrings.pickReps(group.ids.length),
+              RepGroupKind.rest =>
+                TrainStrings.pickRests(group.restSeconds!, group.ids.length),
+            }),
+            selected: group.ids.length == selectedRepIds.length &&
+                group.ids.containsAll(selectedRepIds),
+            onSelected: (on) => on ? onSelectGroup(group.ids) : onSelectGroup({}),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildActions(BuildContext context, ColorScheme colorScheme) {
+    final hasSelection = _selectedCount > 0;
+    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton(
+            onPressed: hasSelection ? onDeleteSelected : null,
+            style: FilledButton.styleFrom(
+              backgroundColor: colorScheme.error,
+              foregroundColor: colorScheme.onError,
+            ),
+            child: const Text(TrainStrings.delete),
+          ),
+        ),
+        SizedBox(width: gap),
+        Expanded(
+          child: OutlinedButton(
+            onPressed: hasSelection ? onCopySelected : null,
+            child: const Text(TrainStrings.copy),
+          ),
+        ),
+        SizedBox(width: gap),
+        Expanded(
+          child: FilledButton(
+            onPressed: selectedRepIds.isNotEmpty ? onEditSelected : null,
+            child: const Text(TrainStrings.edit),
+          ),
+        ),
+      ],
     );
   }
 
@@ -300,7 +239,6 @@ class RepetitionMatrixWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
             color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
-            style: BorderStyle.solid,
           ),
         ),
         child: Row(
@@ -339,7 +277,6 @@ class RepetitionMatrixWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppBorderRadius.sm),
           border: Border.all(
             color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
-            style: BorderStyle.solid,
           ),
         ),
         child: Icon(

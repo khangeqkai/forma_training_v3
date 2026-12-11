@@ -27,6 +27,7 @@ class TrainingConfigurationFormBody extends StatelessWidget {
   final List<SetEntity> sets;
   final Set<String> selectedSetIds;
   final Set<String> selectedRepIds;
+  final bool selecting;
 
   final ValueChanged<TrainingDeviceEntity?> onDeviceChanged;
   final ValueChanged<TargetPowerMode> onTargetPowerChanged;
@@ -34,8 +35,10 @@ class TrainingConfigurationFormBody extends StatelessWidget {
   final VoidCallback onLoadTemplate;
   final ValueChanged<String> onToggleSetSelection;
   final ValueChanged<String> onToggleRepSelection;
-  final VoidCallback onSelectAll;
-  final VoidCallback onDeselectAll;
+  final VoidCallback onStartSelecting;
+  final VoidCallback onDoneSelecting;
+  final ValueChanged<Set<String>> onSelectGroup;
+  final VoidCallback onEditSelected;
   final VoidCallback onDeleteSelected;
   final VoidCallback onCopySelected;
   final ValueChanged<String> onAddRepToSet;
@@ -43,7 +46,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
   final ValueChanged<String> onDeleteRepetition;
   final ValueChanged<String> onDuplicateSet;
   final ValueChanged<String> onDeleteSet;
-  final void Function(String setId, String? name) onUpdateSetName;
   final void Function(int oldIndex, int newIndex) onReorderSets;
 
   const TrainingConfigurationFormBody({
@@ -56,14 +58,17 @@ class TrainingConfigurationFormBody extends StatelessWidget {
     required this.sets,
     required this.selectedSetIds,
     required this.selectedRepIds,
+    required this.selecting,
     required this.onDeviceChanged,
     required this.onTargetPowerChanged,
     required this.onAddSet,
     required this.onLoadTemplate,
     required this.onToggleSetSelection,
     required this.onToggleRepSelection,
-    required this.onSelectAll,
-    required this.onDeselectAll,
+    required this.onStartSelecting,
+    required this.onDoneSelecting,
+    required this.onSelectGroup,
+    required this.onEditSelected,
     required this.onDeleteSelected,
     required this.onCopySelected,
     required this.onAddRepToSet,
@@ -71,7 +76,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
     required this.onDeleteRepetition,
     required this.onDuplicateSet,
     required this.onDeleteSet,
-    required this.onUpdateSetName,
     required this.onReorderSets,
   });
 
@@ -127,13 +131,16 @@ class TrainingConfigurationFormBody extends StatelessWidget {
                 sets: sets,
                 selectedSetIds: selectedSetIds,
                 selectedRepIds: selectedRepIds,
+                selecting: selecting,
                 targetPowerMode: selectedTargetPower,
                 onAddSet: onAddSet,
                 onLoadTemplate: onLoadTemplate,
                 onToggleSetSelection: onToggleSetSelection,
                 onToggleRepSelection: onToggleRepSelection,
-                onSelectAll: onSelectAll,
-                onDeselectAll: onDeselectAll,
+                onStartSelecting: onStartSelecting,
+                onDoneSelecting: onDoneSelecting,
+                onSelectGroup: onSelectGroup,
+                onEditSelected: onEditSelected,
                 onDeleteSelected: onDeleteSelected,
                 onCopySelected: onCopySelected,
                 onAddRepToSet: onAddRepToSet,
@@ -141,7 +148,6 @@ class TrainingConfigurationFormBody extends StatelessWidget {
                 onDeleteRepetition: onDeleteRepetition,
                 onDuplicateSet: onDuplicateSet,
                 onDeleteSet: onDeleteSet,
-                onUpdateSetName: onUpdateSetName,
                 onReorderSets: onReorderSets,
               ),
 

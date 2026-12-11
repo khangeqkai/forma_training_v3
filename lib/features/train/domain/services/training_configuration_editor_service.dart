@@ -4,6 +4,7 @@ import '../entities/repetition_entity.dart';
 import '../entities/set_entity.dart';
 import '../entities/training_profile_entity.dart';
 import '../entities/training_template_entity.dart';
+import 'repetition_batch.dart';
 
 /// Result of an editor operation that mutates both the sets list and the
 /// current selection. Selection sets are returned as new immutable copies so
@@ -64,30 +65,60 @@ class TrainingConfigurationEditorService {
     ];
   }
 
-  /// Add a repetition (of [type] with the given [durationSeconds]/[targetLoad])
-  /// to the set identified by [setId].
-  List<SetEntity> addRepetitionToSet(
+  /// Append [reps] (already built, with their own ids) to the end of the
+  /// set identified by [setId].
+  List<SetEntity> addRepetitions(
     List<SetEntity> sets, {
     required String setId,
-    required RepetitionType type,
-    required int durationSeconds,
-    required double? targetLoad, // null for rest
-  }) {
-    final updated = List<SetEntity>.from(sets);
-    final setIndex = updated.indexWhere((s) => s.id == setId);
-    if (setIndex != -1) {
-      final set = updated[setIndex];
-      final updatedReps = List<RepetitionEntity>.from(set.repetitions)
-        ..add(Repetition(
-          id: _uuid.v4(),
-          type: type,
-          durationSeconds: durationSeconds,
-          targetLoad: targetLoad,
-        ));
-      updated[setIndex] = set.copyWith(repetitions: updatedReps);
-    }
-    return updated;
-  }
+    required List<RepetitionEntity> reps,
+  }) =>
+      [
+        for (final set in sets)
+          set.id == setId
+              ? set.copyWith(repetitions: [...set.repetitions, ...reps])
+              : set,
+      ];
+
+  /// A new id for a rep built outside this service.
+  static String newRepId() => _uuid.v4();
+
+  /// Apply [edit] to the reps in [repIds]: hold and target to work reps,
+  /// length to rests. Values the edit leaves null are kept.
+  List<SetEntity> editRepetitions(
+    List<SetEntity> sets, {
+    required Set<String> repIds,
+    required RepetitionEdit edit,
+  }) =>
+      [
+        for (final set in sets)
+          set.copyWith(repetitions: [
+            for (final rep in set.repetitions)
+              if (!repIds.contains(rep.id))
+                rep
+              else if (rep.type == RepetitionType.rest)
+                rep.copyWith(
+                    durationSeconds: edit.restSeconds ?? rep.durationSeconds)
+              else
+                rep.copyWith(
+                  durationSeconds: edit.holdSeconds ?? rep.durationSeconds,
+                  targetLoad: edit.targetLoad ?? rep.targetLoad,
+                ),
+          ]),
+      ];
+
+  /// Select exactly the reps in [repIds]. A set counts as selected (and is
+  /// copied whole) when every one of its reps is.
+  EditorState selectReps(List<SetEntity> sets, Set<String> repIds) =>
+      EditorState(
+        sets: sets,
+        selectedSetIds: {
+          for (final set in sets)
+            if (set.repetitions.isNotEmpty &&
+                set.repetitions.every((r) => repIds.contains(r.id)))
+              set.id,
+        },
+        selectedRepIds: Set<String>.from(repIds),
+      );
 
   /// Update an existing repetition's duration and target load, preserving its
   /// id and type.
@@ -194,6 +225,14 @@ class TrainingConfigurationEditorService {
       }
     } else {
       newSelectedReps.add(repId);
+      // Ticking a set's last rep selects the set, as a quick pick does
+      for (final set in sets) {
+        if (set.repetitions.any((r) => r.id == repId) &&
+            set.repetitions.every((r) => newSelectedReps.contains(r.id))) {
+          newSelectedSets.add(set.id);
+          break;
+        }
+      }
     }
 
     return EditorState(
@@ -203,15 +242,15 @@ class TrainingConfigurationEditorService {
     );
   }
 
-  /// Select every set and repetition.
-  EditorState selectAll(List<SetEntity> sets) {
-    return EditorState(
-      sets: sets,
-      selectedSetIds: sets.map((s) => s.id).toSet(),
-      selectedRepIds:
-          sets.expand((s) => s.repetitions).map((r) => r.id).toSet(),
-    );
-  }
+  /// How many items are selected: the reps, plus selected sets that hold
+  /// none (a selected set's reps are already among the reps).
+  static int selectedCount(List<SetEntity> sets,
+          {required Set<String> selectedSetIds,
+          required Set<String> selectedRepIds}) =>
+      selectedRepIds.length +
+      sets
+          .where((s) => s.repetitions.isEmpty && selectedSetIds.contains(s.id))
+          .length;
 
   /// Clear all selections.
   EditorState deselectAll(List<SetEntity> sets) {
@@ -342,20 +381,6 @@ class TrainingConfigurationEditorService {
       selectedSetIds: newSelectedSets,
       selectedRepIds: selectedRepIds,
     );
-  }
-
-  /// Rename a set.
-  List<SetEntity> updateSetName(
-    List<SetEntity> sets, {
-    required String setId,
-    required String? name,
-  }) {
-    final updated = List<SetEntity>.from(sets);
-    final index = updated.indexWhere((s) => s.id == setId);
-    if (index != -1) {
-      updated[index] = updated[index].copyWith(name: name);
-    }
-    return updated;
   }
 
   /// Reorder sets and re-derive their order indices.

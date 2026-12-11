@@ -40,7 +40,6 @@ abstract final class TrainStrings {
   static const String delete = 'Delete';
   static const String deleteProfile = 'Delete workout';
   static String deleteRepetitions(Object v1) => 'Delete $v1 Repetitions?';
-  static const String deselectAll = 'Deselect All';
   static const String deviceDisconnected = 'Device Disconnected';
   static const String discard = 'Discard';
   static const String discardChanges = 'Discard Changes?';
@@ -85,7 +84,6 @@ abstract final class TrainStrings {
   static const String resumingTraining = 'Resuming Training';
   static const String retry = 'Retry';
   static const String selectADevice = 'Select a device';
-  static const String selectAll = 'Select All';
   static const String selectDevice = 'Select device';
   static const String selectYourDevice = 'Select your device';
   static String setNumber(Object v1) => 'Set $v1';
@@ -161,4 +159,65 @@ abstract final class TrainStrings {
   static const String leftHandFull = 'Left hand';
   static const String rightHandFull = 'Right hand';
   static const String addAtLeastOneRep = 'Add at least one left or right hand rep';
+
+  // Rep sheet: several reps at once
+  static const String howMany = 'How many';
+  static const String switchHandsEachRep = 'Switch hands each rep';
+  static const String restBetween = 'Rest between';
+  static const String fewer = 'Fewer';
+  static const String more = 'More';
+  static const String shorterRest = 'Shorter rest';
+  static const String longerRest = 'Longer rest';
+  static const String targetLeftKgWheel = 'Left, kg';
+  static const String targetRightKgWheel = 'Right, kg';
+  static const String addRest = 'Add rest';
+
+  /// "1:30" from 90 s; "25 s" under a minute.
+  static String duration(int seconds) => seconds < 60
+      ? '$seconds s'
+      : '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
+  /// "Add 6 reps + 5 rests"; rests left out when there are none.
+  static String addReps(int reps, int rests) => rests == 0
+      ? 'Add $reps reps'
+      : 'Add $reps reps + $rests rests';
+  static const String restNone = 'None';
+
+  /// A rest row of a set: "Rest 25 s".
+  static String restRow(int seconds) => 'Rest ${duration(seconds)}';
+
+  /// "Adds R · L · R, 25 s rest between".
+  static String runOrder(List<String> hands,
+          {required bool more, required int restSeconds, bool restFirst = false}) =>
+      'Adds ${restFirst ? 'rest · ' : ''}${hands.join(' · ')}${more ? ' …' : ''}'
+      '${restSeconds > 0 ? ', ${duration(restSeconds)} rest between' : ''}';
+  static const String leftShort = 'L';
+  static const String rightShort = 'R';
+
+  // Select mode and editing several reps
+  static const String select = 'Select';
+  static const String edit = 'Edit';
+  static String selectedCount(int n) => '$n selected';
+  static String pickAll(int n) => 'All ($n)';
+  static String pickReps(int n) => 'Reps ($n)';
+  static String pickRests(int seconds, int n) => 'Rests ${duration(seconds)} ($n)';
+  static const String duplicateSet = 'Duplicate set';
+  /// A set's header: "6 reps • 4m 47s".
+  static String setSummary(int reps, String duration) => '$reps reps • $duration';
+  static const String deleteSet = 'Delete set';
+  static String repsAndRests(int reps, int rests) => [
+        if (reps > 0) reps == 1 ? '1 rep' : '$reps reps',
+        if (rests > 0) rests == 1 ? '1 rest' : '$rests rests',
+      ].join(' and ');
+  static String editSelection(String what) => 'Edit $what';
+  static String changeSelection(String what) => 'Change $what';
+  static const String mixed = 'Mixed';
+  static const String mixedHint =
+      'Mixed: the selected values differ. They stay as they are unless you move that wheel.';
+  static const String moveAWheel = 'Move a wheel to change';
+  static const String chooseTarget = 'Move the target wheel to set one';
+  static String changed(String what) => 'Changed $what';
+  static const String undo = 'Undo';
+  static const String cantUndo =
+      "Can't undo: the workout has changed since.";
 }

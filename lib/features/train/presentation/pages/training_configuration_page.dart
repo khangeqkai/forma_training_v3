@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
@@ -11,11 +10,9 @@ import '../../domain/entities/repetition_entity.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../train_strings.dart';
 import '../../domain/services/training_configuration_editor_service.dart';
-import '../widgets/repetition_sheet.dart';
 import '../widgets/discard_confirmation_dialog.dart';
-import '../widgets/delete_repetitions_dialog.dart';
-import '../widgets/copy_count_dialog.dart';
 import '../widgets/training_configuration_form_body.dart';
+import 'training_configuration_rep_actions.dart';
 import '../widgets/clear_target_loads_dialog.dart';
 import '../widgets/training_template_dialog.dart';
 import '../../domain/entities/training_template_entity.dart';
@@ -37,13 +34,19 @@ class TrainingConfigurationPage extends ConsumerStatefulWidget {
 }
 
 class _TrainingConfigurationPageState
-    extends ConsumerState<TrainingConfigurationPage> {
+    extends ConsumerState<TrainingConfigurationPage>
+    with TrainingConfigurationRepActions {
   late final TextEditingController _nameController;
   TrainingDeviceEntity? _selectedDevice;
   late TargetPowerMode _selectedTargetPower;
-  late List<SetEntity> _sets;
-  Set<String> _selectedSetIds = {};
-  Set<String> _selectedRepIds = {};
+  @override
+  late List<SetEntity> sets;
+  @override
+  Set<String> selectedSetIds = {};
+  @override
+  Set<String> selectedRepIds = {};
+  @override
+  bool selecting = false;
   bool _isSaving = false;
 
   // What the page opened with, so leaving only asks when something changed
@@ -51,9 +54,6 @@ class _TrainingConfigurationPageState
   late final TargetPowerMode _initialTargetPower;
   late final List<SetEntity> _initialSets;
   String? _initialDeviceId;
-
-  static const TrainingConfigurationEditorService _editor =
-      TrainingConfigurationEditorService();
 
   @override
   void initState() {
@@ -66,14 +66,14 @@ class _TrainingConfigurationPageState
       text: profile?.name ?? template?.name ?? TrainStrings.newWorkoutName,
     );
     _selectedTargetPower = profile?.targetPowerMode ?? TargetPowerMode.percentMaxPull;
-    _sets = profile != null
+    sets = profile != null
         ? List.from(profile.sets)
         : template != null
-            ? _editor.appendTemplateSets([], template: template)
+            ? editor.appendTemplateSets([], template: template)
             : [];
     _initialName = _nameController.text.trim();
     _initialTargetPower = _selectedTargetPower;
-    _initialSets = List.unmodifiable(_sets);
+    _initialSets = List.unmodifiable(sets);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadDevices();
@@ -128,178 +128,19 @@ class _TrainingConfigurationPageState
 
   void _handleAddSet() {
     setState(() {
-      _sets = _editor.addSet(_sets);
+      sets = editor.addSet(sets);
     });
   }
 
-  bool get _isPercentageMode =>
+  @override
+  bool get isPercentageMode =>
       _selectedTargetPower == TargetPowerMode.percentMaxPull ||
       _selectedTargetPower == TargetPowerMode.percentTodaysMaxPull;
 
-  void _handleAddRepToSet(String setId) async {
-    final choice = await showCupertinoModalPopup<RepetitionChoice>(
-      context: context,
-      builder: (BuildContext context) =>
-          RepetitionSheet(isPercentageMode: _isPercentageMode),
-    );
-
-    if (choice != null && mounted) {
-      setState(() {
-        _sets = _editor.addRepetitionToSet(
-          _sets,
-          setId: setId,
-          type: choice.type,
-          durationSeconds: choice.durationSeconds,
-          targetLoad: choice.targetLoad,
-        );
-      });
-    }
-  }
-
-  void _handleDeleteRepetition(String repId) {
-    setState(() {
-      _applyEditorState(_editor.deleteRepetition(
-        _sets,
-        repId: repId,
-        selectedSetIds: _selectedSetIds,
-        selectedRepIds: _selectedRepIds,
-      ));
-    });
-  }
-
-  void _handleToggleSetSelection(String setId) {
-    setState(() {
-      _applyEditorState(_editor.toggleSetSelection(
-        _sets,
-        setId: setId,
-        selectedSetIds: _selectedSetIds,
-        selectedRepIds: _selectedRepIds,
-      ));
-    });
-  }
-
-  void _handleToggleRepSelection(String repId) {
-    setState(() {
-      _applyEditorState(_editor.toggleRepSelection(
-        _sets,
-        repId: repId,
-        selectedSetIds: _selectedSetIds,
-        selectedRepIds: _selectedRepIds,
-      ));
-    });
-  }
-
-  void _handleSelectAll() {
-    setState(() {
-      _applyEditorState(_editor.selectAll(_sets));
-    });
-  }
-
-  void _handleDeselectAll() {
-    setState(() {
-      _applyEditorState(_editor.deselectAll(_sets));
-    });
-  }
-
-  /// Apply an [EditorState] result to local state. Selection sets are copied so
-  /// the page retains its own mutable instances.
-  void _applyEditorState(EditorState state) {
-    _sets = state.sets;
-    _selectedSetIds = Set<String>.from(state.selectedSetIds);
-    _selectedRepIds = Set<String>.from(state.selectedRepIds);
-  }
-
-  void _handleDeleteSelected() async {
-    if (_selectedSetIds.isEmpty && _selectedRepIds.isEmpty) return;
-
-    final totalCount = _selectedSetIds.length + _selectedRepIds.length;
-    final confirm = await showDialog<bool>(
-      context: context,
-      barrierColor: Colors.transparent,
-      builder: (BuildContext context) => DeleteRepetitionsDialog(
-        count: totalCount,
-      ),
-    );
-
-    if (confirm == true && mounted) {
-      setState(() {
-        _applyEditorState(_editor.deleteSelected(
-          _sets,
-          selectedSetIds: _selectedSetIds,
-          selectedRepIds: _selectedRepIds,
-        ));
-      });
-    }
-  }
-
-  void _handleCopySelected() async {
-    if (_selectedSetIds.isEmpty && _selectedRepIds.isEmpty) return;
-
-    final copyCount = await showCupertinoModalPopup<int>(
-      context: context,
-      builder: (BuildContext context) => const CopyCountDialog(),
-    );
-
-    if (copyCount != null && copyCount > 0 && mounted) {
-      setState(() {
-        _applyEditorState(_editor.copySelected(
-          _sets,
-          copyCount: copyCount,
-          selectedSetIds: _selectedSetIds,
-          selectedRepIds: _selectedRepIds,
-        ));
-      });
-    }
-  }
-
-  void _handleDuplicateSet(String setId) {
-    setState(() {
-      _sets = _editor.duplicateSet(_sets, setId: setId);
-    });
-  }
-
-  void _handleDeleteSet(String setId) {
-    setState(() {
-      _applyEditorState(_editor.deleteSet(
-        _sets,
-        setId: setId,
-        selectedSetIds: _selectedSetIds,
-        selectedRepIds: _selectedRepIds,
-      ));
-    });
-  }
-
-  void _handleUpdateSetName(String setId, String? name) {
-    setState(() {
-      _sets = _editor.updateSetName(_sets, setId: setId, name: name);
-    });
-  }
-
   void _handleReorderSets(int oldIndex, int newIndex) {
     setState(() {
-      _sets = _editor.reorderSets(_sets, oldIndex: oldIndex, newIndex: newIndex);
+      sets = editor.reorderSets(sets, oldIndex: oldIndex, newIndex: newIndex);
     });
-  }
-
-  void _handleEditRepetition(Repetition repetition) async {
-    final choice = await showCupertinoModalPopup<RepetitionChoice>(
-      context: context,
-      builder: (BuildContext context) => RepetitionSheet(
-        isPercentageMode: _isPercentageMode,
-        editing: repetition,
-      ),
-    );
-
-    if (choice != null && mounted) {
-      setState(() {
-        _sets = _editor.editRepetition(
-          _sets,
-          repetition: repetition,
-          durationSeconds: choice.durationSeconds,
-          targetLoad: choice.targetLoad,
-        );
-      });
-    }
   }
 
   /// Between two % modes the targets keep their meaning. Between kg and %
@@ -308,13 +149,13 @@ class _TrainingConfigurationPageState
     if (mode == _selectedTargetPower) return;
     final unitChanges =
         TrainingConfigurationEditorService.targetUnitChanges(_selectedTargetPower, mode);
-    if (unitChanges && _editor.hasTargetLoads(_sets)) {
+    if (unitChanges && editor.hasTargetLoads(sets)) {
       final clear = await ClearTargetLoadsDialog.show(context,
           toPercent: mode != TargetPowerMode.manual);
       if (!clear || !mounted) return;
     }
     setState(() {
-      if (unitChanges) _sets = _editor.clearTargetLoads(_sets);
+      if (unitChanges) sets = editor.clearTargetLoads(sets);
       _selectedTargetPower = mode;
     });
   }
@@ -330,29 +171,29 @@ class _TrainingConfigurationPageState
       // as % once the mode changes, so they are cleared first (or nothing
       // is loaded).
       final toPercent = _selectedTargetPower == TargetPowerMode.manual;
-      if (toPercent && _editor.hasTargetLoads(_sets)) {
+      if (toPercent && editor.hasTargetLoads(sets)) {
         final clear = await ClearTargetLoadsDialog.show(context, toPercent: true);
         if (!clear || !mounted) return;
       }
       setState(() {
         if (toPercent) {
-          _sets = _editor.clearTargetLoads(_sets);
+          sets = editor.clearTargetLoads(sets);
           _selectedTargetPower = TargetPowerMode.percentMaxPull;
         }
         // Add template sets after existing user-created sets
-        _sets = _editor.appendTemplateSets(_sets, template: template);
+        sets = editor.appendTemplateSets(sets, template: template);
 
         // Clear selection
-        _selectedSetIds.clear();
-        _selectedRepIds.clear();
+        selectedSetIds.clear();
+        selectedRepIds.clear();
       });
 
       // Show confirmation message
       if (mounted) {
-        final workReps = _sets.fold<int>(0, (sum, set) => sum + set.workRepCount);
+        final workReps = sets.fold<int>(0, (sum, set) => sum + set.workRepCount);
         SnackBarService.showSuccess(
           context,
-          '${template.name} template loaded: ${_sets.length} sets, $workReps reps',
+          '${template.name} template loaded: ${sets.length} sets, $workReps reps',
           duration: const Duration(seconds: 2),
         );
       }
@@ -386,18 +227,18 @@ class _TrainingConfigurationPageState
     }
 
     // Validate at least one set
-    if (_sets.isEmpty) {
+    if (sets.isEmpty) {
       return 'Please add at least one set';
     }
 
     // Validate at least one repetition across all sets
     // Rests alone are nothing to pull: count work reps, as the editor shows
-    final workReps = _sets.fold<int>(0, (sum, set) => sum + set.workRepCount);
+    final workReps = sets.fold<int>(0, (sum, set) => sum + set.workRepCount);
     if (workReps == 0) {
       return TrainStrings.addAtLeastOneRep;
     }
 
-    if (_editor.hasMissingTargetLoads(_sets)) {
+    if (editor.hasMissingTargetLoads(sets)) {
       return TrainStrings.setEveryTarget;
     }
 
@@ -427,13 +268,13 @@ class _TrainingConfigurationPageState
 
     try {
       // Create or update the training profile entity
-      final profile = _editor.buildProfile(
+      final profile = editor.buildProfile(
         existing: widget.profile,
         userId: authState.user!.id,
         name: _nameController.text.trim(),
         deviceId: _selectedDevice!.id,
         targetPowerMode: _selectedTargetPower,
-        sets: _sets,
+        sets: sets,
       );
 
       // Save the profile using the controller
@@ -470,7 +311,7 @@ class _TrainingConfigurationPageState
       _nameController.text.trim() != _initialName ||
       _selectedDevice?.id != _initialDeviceId ||
       _selectedTargetPower != _initialTargetPower ||
-      !listEquals(_sets, _initialSets);
+      !listEquals(sets, _initialSets);
 
   Future<bool> _showDiscardConfirmation() async {
     if (!_hasUnsavedChanges()) return true;
@@ -520,9 +361,10 @@ class _TrainingConfigurationPageState
               selectedDevice: _selectedDevice,
               availableDevices: deviceState.devices,
               selectedTargetPower: _selectedTargetPower,
-              sets: _sets,
-              selectedSetIds: _selectedSetIds,
-              selectedRepIds: _selectedRepIds,
+              sets: sets,
+              selectedSetIds: selectedSetIds,
+              selectedRepIds: selectedRepIds,
+              selecting: selecting,
               onDeviceChanged: (device) {
                 setState(() {
                   _selectedDevice = device;
@@ -531,18 +373,19 @@ class _TrainingConfigurationPageState
               onTargetPowerChanged: _changeTargetPower,
               onAddSet: _handleAddSet,
               onLoadTemplate: _handleLoadTemplate,
-              onToggleSetSelection: _handleToggleSetSelection,
-              onToggleRepSelection: _handleToggleRepSelection,
-              onSelectAll: _handleSelectAll,
-              onDeselectAll: _handleDeselectAll,
-              onDeleteSelected: _handleDeleteSelected,
-              onCopySelected: _handleCopySelected,
-              onAddRepToSet: _handleAddRepToSet,
-              onEditRepetition: _handleEditRepetition,
-              onDeleteRepetition: _handleDeleteRepetition,
-              onDuplicateSet: _handleDuplicateSet,
-              onDeleteSet: _handleDeleteSet,
-              onUpdateSetName: _handleUpdateSetName,
+              onStartSelecting: handleStartSelecting,
+              onDoneSelecting: handleDoneSelecting,
+              onSelectGroup: handleSelectGroup,
+              onToggleSetSelection: handleToggleSetSelection,
+              onToggleRepSelection: handleToggleRepSelection,
+              onDeleteSelected: handleDeleteSelected,
+              onCopySelected: handleCopySelected,
+              onEditSelected: handleEditSelected,
+              onAddRepToSet: handleAddRepToSet,
+              onEditRepetition: handleEditRepetition,
+              onDeleteRepetition: handleDeleteRepetition,
+              onDuplicateSet: handleDuplicateSet,
+              onDeleteSet: handleDeleteSet,
               onReorderSets: _handleReorderSets,
             ),
 

@@ -366,6 +366,14 @@ Times are text in the local database, in two conventions that builds already in 
 
 Map exceptions to `DeviceFailure` codes in `ble_error_classifier.dart`, by exception type and code (e.g. `FbpErrorCode.timeout`), never by message text.
 
+## Workout Editor
+
+`TrainingConfigurationPage` holds the sets; `TrainingConfigurationRepActions` (mixin) handles reps, select mode and bulk edits; every change goes through `TrainingConfigurationEditorService`.
+- **Adding reps**: `RepetitionSheet.add` opens on `NextRepStart` (the other hand, the workout's last hold, target and rest) and builds a `RepetitionRun` (several reps, switching hands, rests between). In kg mode each hand has its own target; a % target is of each hand's max, so one wheel serves both.
+- **Editing several**: `BulkEditSheet` returns a `RepetitionEdit`; only a wheel the user moves changes anything, mixed values show "Mixed", and the change offers Undo.
+- **No made-up targets**: a wheel's starting place is never saved as a target; a rep with no target gets one only when the user moves the wheel.
+- **Sheets in a Cupertino popup** wrap their content in `Material(type: MaterialType.transparency)`: chips, buttons and switches need a Material.
+
 ## Session Export
 
 `SessionExportButton` (analytics) exports a max pull or training session as CSV. Delivery goes through `lib/core/platform/file_export.dart`: share sheet on Android/iOS (`share_plus`), Web Share on touch browsers, a download otherwise.

@@ -11,10 +11,12 @@ class SnackBarService {
   static const Duration _short = Duration(seconds: 3);
   static const Duration _long = Duration(seconds: 4);
 
-  /// Something finished or was saved.
+  /// Something finished or was saved. [action] offers a way back, such as
+  /// "Undo".
   static void showSuccess(BuildContext context, String message,
-      {Duration duration = _short}) {
-    _showTone(context, NotificationTone.success, message, duration);
+      {Duration duration = _short, SnackBarAction? action}) {
+    _showTone(context, NotificationTone.success, message, duration,
+        action: action);
   }
 
   /// Something failed. [action] offers a way out, such as "Try again".
