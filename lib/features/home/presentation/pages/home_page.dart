@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import '../../../../core/widgets/insight_widgets.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
@@ -142,7 +144,7 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
         );
       }
-      return const Center(child: CircularProgressIndicator());
+      return _buildCardOrderPlaceholder(context);
     }
 
     // A card with nothing to say right now keeps its place in the saved
@@ -190,6 +192,25 @@ class _HomePageState extends ConsumerState<HomePage>
               : BottomBarGeometry.of(context).contentClearance,
         ),
       ),
+    );
+  }
+
+  /// What the page shows while the card order loads: a few card-shaped
+  /// placeholders (a hero card, a chart card), so the cards arrive in place.
+  Widget _buildCardOrderPlaceholder(BuildContext context) {
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.pageContent,
+        AppSpacing.md,
+        AppSpacing.pageContent,
+        BottomBarGeometry.of(context).contentClearance,
+      ),
+      children: const [
+        InsightCard(child: InsightPlaceholder.handBoxes()),
+        SizedBox(height: AppSpacing.md),
+        InsightCard(child: InsightPlaceholder.hero()),
+      ],
     );
   }
 

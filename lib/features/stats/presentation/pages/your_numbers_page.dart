@@ -5,12 +5,30 @@ import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/first_sync_notice.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../../core/widgets/notice_card.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../providers/stats_providers.dart';
 import '../stats_strings.dart';
 import '../widgets/your_numbers_cards.dart';
+
+/// The page while its data loads: the All time card and a second card.
+class _PagePlaceholder extends StatelessWidget {
+  const _PagePlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InsightCard(child: InsightPlaceholder.hero()),
+        SizedBox(height: AppSpacing.md),
+        InsightCard(child: InsightPlaceholder.rows()),
+      ],
+    );
+  }
+}
 
 /// The user's all-time stats from data already stored: totals, records,
 /// when they pull strongest and how their sessions go. Opened from the
@@ -35,6 +53,7 @@ class YourNumbersPage extends ConsumerWidget {
     final error = runs.error ?? tests.error;
     if (error != null) {
       content = FirstSyncGate(
+        key: const ValueKey('error'),
         error: error,
         child: InsightCard(
           child: Text(StatsStrings.loadError(error),
@@ -42,9 +61,10 @@ class YourNumbersPage extends ConsumerWidget {
         ),
       );
     } else if (!runs.hasValue || !tests.hasValue) {
-      content = const Center(child: CircularProgressIndicator());
+      content = const _PagePlaceholder(key: ValueKey('loading'));
     } else if (runs.value!.runs.isEmpty && tests.value!.tests.isEmpty) {
       content = const FirstSyncGate(
+        key: ValueKey('empty'),
         child: NoticeCard(
           icon: Icons.insights_outlined,
           title: StatsStrings.noDataTitle,
@@ -52,7 +72,8 @@ class YourNumbersPage extends ConsumerWidget {
         ),
       );
     } else {
-      content = YourNumbersCards(runs: runs.value!, tests: tests.value!);
+      content = YourNumbersCards(
+          key: const ValueKey('content'), runs: runs.value!, tests: tests.value!);
     }
 
     return Scaffold(
@@ -74,7 +95,7 @@ class YourNumbersPage extends ConsumerWidget {
                         ),
                   ),
                   const SizedBox(height: gap),
-                  content,
+                  ContentSwap(child: content),
                 ],
               ),
             ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
-import '../../../../core/widgets/tap_target.dart';
+import '../../../../core/widgets/motion/count_up.dart';
 import '../../domain/entities/stats_entities.dart';
 import '../providers/stats_providers.dart';
 import '../stats_strings.dart';
@@ -26,19 +27,25 @@ class AllTimeCard extends ConsumerWidget {
     final totals = ref.watch(lifetimeTotalsProvider);
     final card = InsightCard(
       title: StatsStrings.allTimeTitle,
+      onTap: teaser ? onTap : null,
       trailing: teaser
           ? const Icon(Icons.chevron_right,
               size: AppIconSizes.md,
               color: AppColors.textSecondary)
           : null,
-      child: totals.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Text(StatsStrings.loadError(error),
-            style: InsightText.body(context)),
-        data: (totals) => _content(context, totals),
+      child: ContentSwap(
+        child: totals.when(
+          loading: () => teaser
+              ? const InsightPlaceholder.hero(key: ValueKey('loading'))
+              : const _LoadingShape(key: ValueKey('loading')),
+          error: (error, _) => Text(StatsStrings.loadError(error),
+              key: const ValueKey('error'), style: InsightText.body(context)),
+          data: (totals) => KeyedSubtree(
+              key: const ValueKey('content'), child: _content(context, totals)),
+        ),
       ),
     );
-    return teaser ? TapTarget(onTap: onTap, child: card) : card;
+    return card;
   }
 
   Widget _content(BuildContext context, LifetimeTotals totals) {
@@ -78,6 +85,24 @@ class AllTimeCard extends ConsumerWidget {
       ];
 }
 
+/// The page card while its totals load: the hero number and the hand boxes.
+class _LoadingShape extends StatelessWidget {
+  const _LoadingShape({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InsightPlaceholder.hero(),
+        SizedBox(height: AppSpacing.md),
+        InsightPlaceholder.handBoxes(),
+      ],
+    );
+  }
+}
+
 /// A duration as a hero number: "3 h 12 min", numbers large, units small.
 /// [sign] goes before the first number ("+6 min"), [suffix] after the last
 /// unit ("12 s short").
@@ -96,20 +121,29 @@ class StatsDurationText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = StatsFormat.durationParts(seconds);
-    return Text.rich(
-      TextSpan(children: [
-        for (final (i, (number, unit)) in parts.indexed) ...[
-          if (i > 0) TextSpan(text: ' ', style: InsightText.unit(context)),
-          TextSpan(
-              text: i == 0 ? '$sign$number' : number,
-              style: InsightText.hero(context)),
-          TextSpan(text: ' $unit', style: InsightText.unit(context)),
-        ],
-        if (suffix.isNotEmpty)
-          TextSpan(text: ' $suffix', style: InsightText.unit(context)),
-      ]),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    // The numbers count up together, as the page comes alive
+    return CountUp(
+      text: parts.map((part) => part.$1).join(' '),
+      builder: (context, shown) {
+        final numbers = shown.split(' ');
+        return Text.rich(
+          TextSpan(children: [
+            for (final (i, (_, unit)) in parts.indexed) ...[
+              if (i > 0) TextSpan(text: ' ', style: InsightText.unit(context)),
+              TextSpan(
+                  text: i == 0 ? '$sign${numbers[i]}' : numbers[i],
+                  style: InsightText.hero(context)),
+              TextSpan(text: ' $unit', style: InsightText.unit(context)),
+            ],
+            if (suffix.isNotEmpty)
+              TextSpan(text: ' $suffix', style: InsightText.unit(context)),
+          ]),
+          semanticsLabel: '$sign${StatsFormat.duration(seconds)}'
+              '${suffix.isEmpty ? '' : ' $suffix'}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+      },
     );
   }
 }

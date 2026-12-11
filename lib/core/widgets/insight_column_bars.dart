@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'motion/chart_reveal.dart';
 
 /// Labelled columns that compare a few slots (parts of the day, weekdays),
 /// with the [highlight] column in gold. Bars are scaled from the lowest
 /// value to the highest, so small differences still read; a slot with no
-/// value (null) shows its label over an empty column.
+/// value (null) shows its label over an empty column. The bars rise from
+/// the baseline as their page comes alive ([ChartReveal]).
 class InsightColumnBars extends StatelessWidget {
   const InsightColumnBars({
     super.key,
@@ -53,7 +55,9 @@ class InsightColumnBars extends StatelessWidget {
                     SizedBox(
                       height:
                           height,
-                      child: Align(
+                      child: ChartReveal(
+                        axis: Axis.vertical,
+                        child: Align(
                         alignment: Alignment.bottomCenter,
                         child: values[i] == null
                             ? const SizedBox.shrink()
@@ -72,6 +76,7 @@ class InsightColumnBars extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                      ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),

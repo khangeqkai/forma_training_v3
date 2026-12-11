@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'insight_widgets.dart';
+import 'motion/chart_reveal.dart';
+import 'motion/count_up.dart';
 
 /// Rows that show data in lists and cards. Each puts the number first: the
 /// figure that changes from row to row leads, its label steps back.
 
 /// The one number at the right end of a list row: the value (and unit) on
 /// top, a quiet [label] under it, right-aligned so numbers line up down the
-/// list. E.g. "45.2 kg / best hand", "14/15 / reps".
+/// list. E.g. "45.2 kg / best hand", "14/15 / reps". The value counts up as
+/// its page comes alive ([CountUp]).
 class LeadValue extends StatelessWidget {
   const LeadValue({
     super.key,
@@ -16,9 +19,13 @@ class LeadValue extends StatelessWidget {
     this.unit,
     this.label,
     this.labelColor,
+    this.countUp = true,
   });
 
   final String value;
+
+  /// False for a value that is a name rather than an amount (a date).
+  final bool countUp;
   final String? unit;
   final String? label;
 
@@ -31,13 +38,18 @@ class LeadValue extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(text: value, style: InsightText.lead(context)),
-            if (unit != null)
-              TextSpan(text: ' $unit', style: InsightText.unit(context)),
-          ]),
-          maxLines: 1,
+        CountUp(
+          text: value,
+          enabled: countUp,
+          builder: (context, shown) => Text.rich(
+            TextSpan(children: [
+              TextSpan(text: shown, style: InsightText.lead(context)),
+              if (unit != null)
+                TextSpan(text: ' $unit', style: InsightText.unit(context)),
+            ]),
+            semanticsLabel: unit == null ? value : '$value $unit',
+            maxLines: 1,
+          ),
         ),
         if (label != null)
           Text(
@@ -55,7 +67,8 @@ class LeadValue extends StatelessWidget {
 
 /// One row of a share chart: [label] and [count] on a line, then a bar whose
 /// length is [count] out of [total]. Every bar chart of shares uses this, so
-/// equal bars always mean equal shares.
+/// equal bars always mean equal shares. The bar grows in left to right as
+/// its page comes alive ([ChartReveal]).
 class ShareBar extends StatelessWidget {
   const ShareBar({
     super.key,
@@ -109,9 +122,11 @@ class ShareBar extends StatelessWidget {
                   height: _barHeight,
                   color: primary.withValues(alpha: AppOpacity.x10),
                 ),
-                FractionallySizedBox(
-                  widthFactor: share,
-                  child: Container(height: _barHeight, color: color),
+                ChartReveal(
+                  child: FractionallySizedBox(
+                    widthFactor: share,
+                    child: Container(height: _barHeight, color: color),
+                  ),
                 ),
               ],
             ),

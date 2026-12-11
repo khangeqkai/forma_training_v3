@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 
 /// Reusable wrapper for ReorderableListView with custom drag feedback
@@ -89,6 +90,8 @@ class ReorderableListWrapper<T> extends StatelessWidget {
       header: header,
       itemCount: items.length,
       onReorder: onReorder,
+      // A tick in the hand when a long press lifts the item to move it
+      onReorderStart: (_) => HapticFeedback.mediumImpact(),
       // Flutter's default differs by platform: long-press-to-drag on mobile,
       // but on desktop (including desktop browsers) it overlays its own drag
       // handle icon on every item, which duplicates and misaligns with the

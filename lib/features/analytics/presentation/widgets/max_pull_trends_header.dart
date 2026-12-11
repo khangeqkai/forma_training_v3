@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../../core/constants/training_strings.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/entities/max_pull_trend_entity.dart';
@@ -35,21 +36,28 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
     final trend = ref.watch(maxPullTrendProvider(deviceId));
     final isMetric = ref.watch(profileControllerProvider).isMetricUnits;
 
-    return trend.when(
-      loading: () => InsightCard(
-        title: TrendInsightStrings.trendsTitle,
-        child: Text(TrendInsightStrings.trendsWorking,
-            style: InsightText.label(context)),
+    // No tests on any device: no card, the list below already says so.
+    if (trend.hasValue && !trend.isLoading && trend.value == null) {
+      return const SizedBox.shrink();
+    }
+    // One card; only its body swaps from the placeholder to the trend
+    return InsightCard(
+      title: TrendInsightStrings.trendsTitle,
+      child: ContentSwap(
+        child: trend.when(
+          loading: () => const InsightPlaceholder.chart(
+              key: ValueKey('loading'),
+              height: AppComponentSizes.chartCompact),
+          error: (error, _) => Text(TrendInsightStrings.trendsError(error),
+              key: const ValueKey('error'), style: InsightText.body(context)),
+          data: (trend) => KeyedSubtree(
+            key: const ValueKey('trend'),
+            child: trend == null
+                ? const SizedBox.shrink()
+                : _content(context, trend, isMetric),
+          ),
+        ),
       ),
-      error: (error, _) => InsightCard(
-        title: TrendInsightStrings.trendsTitle,
-        child: Text(TrendInsightStrings.trendsError(error),
-            style: InsightText.body(context)),
-      ),
-      // No tests on any device: the list below already says so.
-      data: (trend) => trend == null
-          ? const SizedBox.shrink()
-          : _content(context, trend, isMetric),
     );
   }
 
@@ -68,16 +76,15 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
         : TrendInsightStrings.trendsSubtitle(
             trend.deviceName!, trend.testCount);
 
-    return InsightCard(
-      title: TrendInsightStrings.trendsTitle,
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (subtitle != null)
             Text(subtitle, style: InsightText.label(context)),
           const SizedBox(height: gap),
           InsightHandBoxes(
-            emphasise: _hand == HandSelection.left ? 0 : 1,
+            emphasiseLeft: _hand == HandSelection.left,
+            emphasiseRight: _hand != HandSelection.left,
             onTapLeft: () => setState(() => _hand = HandSelection.left),
             onTapRight: () => setState(() => _hand = HandSelection.right),
             leftLabel: TrendInsightStrings.trendsLeft,
@@ -115,7 +122,6 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
                 style: InsightText.label(context)),
           ],
         ],
-      ),
     );
   }
 

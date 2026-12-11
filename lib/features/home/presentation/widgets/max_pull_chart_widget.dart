@@ -8,6 +8,7 @@ import 'max_pull_line_chart.dart';
 import 'max_pull_value_mode_toggle.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import 'home_card_controls.dart';
 import 'chart_load_error.dart';
@@ -58,19 +59,29 @@ class MaxPullChartWidget extends ConsumerWidget {
           SizedBox(
             height:
                 _chartHeight,
-            child: state.isLoading
-                ? const Center(child: HomeCardSpinner())
-                : state.hasError
-                    ? _buildErrorState(context, ref, state.error!)
-                    : !state.hasDeviceSelected
-                        ? _buildNoDeviceSelectedState(context)
-                        : state.hasData
-                            ? MaxPullLineChart(
-                                chartData: state.chartData!,
-                                isMetric: isMetric,
-                                valueMode: state.valueMode,
-                              )
-                            : _buildNoDataState(context),
+            child: ContentSwap(
+              child: state.isLoading
+                  ? const InsightPlaceholder.chart(
+                      key: ValueKey('loading'), height: _chartHeight)
+                  : state.hasError
+                      ? KeyedSubtree(
+                          key: const ValueKey('error'),
+                          child: _buildErrorState(context, ref, state.error!))
+                      : !state.hasDeviceSelected
+                          ? KeyedSubtree(
+                              key: const ValueKey('no-device'),
+                              child: _buildNoDeviceSelectedState(context))
+                          : state.hasData
+                              ? MaxPullLineChart(
+                                  key: const ValueKey('content'),
+                                  chartData: state.chartData!,
+                                  isMetric: isMetric,
+                                  valueMode: state.valueMode,
+                                )
+                              : KeyedSubtree(
+                                  key: const ValueKey('empty'),
+                                  child: _buildNoDataState(context)),
+            ),
           ),
         ],
       ),

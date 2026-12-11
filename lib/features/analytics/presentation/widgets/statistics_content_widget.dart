@@ -5,6 +5,8 @@ import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../domain/models/temporal_force_data.dart';
 import '../analytics_strings.dart';
 import '../providers/temporal_data_providers.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import 'analytics_placeholders.dart';
 import 'expected_strength_chart_card.dart';
 import 'hand_difference_bar_widget.dart';
 import 'session_notes_widget.dart';
@@ -55,9 +57,22 @@ class StatisticsContentWidget extends ConsumerWidget {
 
     final temporalDataAsync = ref.watch(temporalDataProvider(session.id));
 
+    return ContentSwap(
+      child: SizedBox.expand(
+        key: ValueKey(temporalDataAsync.isLoading),
+        child: _states(context, ref, temporalDataAsync),
+      ),
+    );
+  }
+
+  Widget _states(BuildContext context, WidgetRef ref,
+      AsyncValue<List<TemporalForceData>> temporalDataAsync) {
     return temporalDataAsync.when(
       data: (data) => _buildStatisticsWithData(context, ref, data),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.md),
+        child: SessionContentPlaceholder(),
+      ),
       error: (error, stack) => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

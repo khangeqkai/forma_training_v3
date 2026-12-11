@@ -3,6 +3,9 @@ import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/pull_providers.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import '../../domain/entities/pull_entity.dart';
+import 'analytics_placeholders.dart';
 import 'pulls_tab_view_widget.dart';
 
 /// Widget to display pull analysis with tab-based navigation
@@ -23,6 +26,15 @@ class PullAnalysisContentWidget extends ConsumerWidget {
     // Watch ONLY the base detected pulls (doesn't change with analysis window)
     final pullsAsync = ref.watch(detectedPullsProvider(sessionId));
 
+    return ContentSwap(
+      child: SizedBox.expand(
+        key: ValueKey(pullsAsync.isLoading),
+        child: _states(context, pullsAsync),
+      ),
+    );
+  }
+
+  Widget _states(BuildContext context, AsyncValue<List<PullEntity>> pullsAsync) {
     return pullsAsync.when(
       data: (pulls) {
         if (pulls.isEmpty) {
@@ -62,7 +74,7 @@ class PullAnalysisContentWidget extends ConsumerWidget {
         // Use tab-based view with Overview and individual pulls
         return PullsTabViewWidget(pulls: pulls);
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SessionContentPlaceholder(),
       error: (error, stack) => Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(

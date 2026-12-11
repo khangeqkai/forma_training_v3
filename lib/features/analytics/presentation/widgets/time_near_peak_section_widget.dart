@@ -1,3 +1,5 @@
+import '../../../../core/widgets/motion/arrival.dart';
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -22,7 +24,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
     final force = InsightForceFormat.watch(ref);
     final sustainResult = pull.sustainDurationResult;
 
-    return Container(
+    return Arrive(child: Container(
       padding: const EdgeInsets.all(
         AppSpacing.md,
       ),
@@ -130,7 +132,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildTimeNearPeakChart(
@@ -147,7 +149,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
 
     final threshold = sustainResult.thresholdForce;
 
-    return LineChart(
+    return ChartReveal(child: LineChart(
       LineChartData(
         gridData: FlGridData(
           show: true,
@@ -234,7 +236,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {

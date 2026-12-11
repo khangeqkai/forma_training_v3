@@ -113,7 +113,7 @@ class HomeSettingsButton extends StatelessWidget {
   }
 }
 
-/// Fixed-height area for a card's loading, empty or error state, so a card
+/// Fixed-height area for a card's empty or error state, so a card
 /// without a chart still has a calm body and does not jump when data arrives.
 class HomeCardPlaceholder extends StatelessWidget {
   const HomeCardPlaceholder({super.key, required this.child});
@@ -131,21 +131,3 @@ class HomeCardPlaceholder extends StatelessWidget {
   }
 }
 
-/// Spinner for a card that is loading.
-class HomeCardSpinner extends StatelessWidget {
-  const HomeCardSpinner({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const size = AppIconSizes.md;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        valueColor: AlwaysStoppedAnimation<Color>(
-            Theme.of(context).colorScheme.primary),
-      ),
-    );
-  }
-}

@@ -11,6 +11,8 @@ import '../widgets/create_device_dialog.dart';
 import '../../domain/entities/training_device_entity.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import '../../../../core/widgets/insight_widgets.dart';
 import '../../../../core/widgets/list_group.dart';
 
 class DeviceListPage extends ConsumerStatefulWidget {
@@ -114,12 +116,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
     if (deviceState.isLoading && deviceState.devices.isEmpty) {
       return const SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.xxxl),
-            child: CircularProgressIndicator(),
-          ),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: InsightCard(child: InsightPlaceholder.rows()),
       );
     }
 

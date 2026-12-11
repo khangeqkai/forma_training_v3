@@ -10,6 +10,8 @@ import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../domain/entities/session_rating_entity.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import '../widgets/save_form_placeholder.dart';
 import '../widgets/save_page_exit_guard.dart';
 import '../widgets/max_pull_discard_dialog.dart';
 import '../widgets/max_pull_save_form_fields.dart';
@@ -219,7 +221,7 @@ class _MaxPullSessionSavePageState
                     ),
                   ),
                   // Scrollable form content (or loading / load-error state)
-                  Expanded(child: _buildMetricsBody(context)),
+                  Expanded(child: ContentSwap(child: _buildMetricsBody(context))),
                 ],
               ),
             ),
@@ -240,10 +242,11 @@ class _MaxPullSessionSavePageState
   /// never render the form with a fabricated weight.
   Widget _buildMetricsBody(BuildContext context) {
     if (_metricsLoadFailed) {
-      return MetricsLoadErrorPanel(onRetry: _loadUserClimbingMetrics);
+      return MetricsLoadErrorPanel(
+          key: const ValueKey('error'), onRetry: _loadUserClimbingMetrics);
     }
     if (_currentWeight == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const SaveFormPlaceholder(key: ValueKey('loading'), withHandBoxes: true);
     }
     // Only the two maxes: other training state changes leave the form alone
     final maxes = ref.watch(trainingModeControllerProvider.select((s) {
@@ -253,6 +256,7 @@ class _MaxPullSessionSavePageState
           : (left: session.leftMaxValue, right: session.rightMaxValue);
     }));
     return SingleChildScrollView(
+      key: const ValueKey('form'),
       padding: EdgeInsets.only(
         bottom: BottomBarGeometry.of(context).contentClearance,
       ),

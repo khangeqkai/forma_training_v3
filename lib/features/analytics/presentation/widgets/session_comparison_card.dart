@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/training_strings.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../domain/entities/session_performance_entity.dart';
@@ -24,14 +25,25 @@ class SessionComparisonCard extends ConsumerWidget {
     final history = ref.watch(workoutHistoryProvider(sessionId));
     final isMetric = ref.watch(profileControllerProvider).isMetricUnits;
 
-    return history.when(
-      loading: () => const InsightCard(child: _Loading()),
-      error: (error, _) => InsightCard(
-        child: Text(SessionInsightStrings.historyFailed(error),
-            style: InsightText.body(context)),
-      ),
-      data: (history) => InsightCard(
-        child: _content(context, history, InsightForceFormat(isMetric)),
+    return InsightCard(
+      child: ContentSwap(
+        child: SizedBox(
+          key: ValueKey(history.isLoading),
+          width: double.infinity,
+          child: history.when(
+            loading: () => const Column(
+              children: [
+                InsightPlaceholder.hero(),
+                SizedBox(height: AppSpacing.sm),
+                InsightPlaceholder.handBoxes(),
+              ],
+            ),
+            error: (error, _) => Text(SessionInsightStrings.historyFailed(error),
+                style: InsightText.body(context)),
+            data: (history) =>
+                _content(context, history, InsightForceFormat(isMetric)),
+          ),
+        ),
       ),
     );
   }
@@ -103,7 +115,8 @@ class SessionComparisonCard extends ConsumerWidget {
         const SizedBox(
             height: AppSpacing.md),
         InsightHandBoxes(
-          emphasise: _biggestGain(current, previous),
+          emphasiseLeft: _biggestGain(current, previous) == 0,
+          emphasiseRight: _biggestGain(current, previous) == 1,
           left: _hand(context, TrainingHand.left, current, previous, force),
           right: _hand(context, TrainingHand.right, current, previous, force),
         ),
@@ -215,22 +228,6 @@ class _PreviousPct extends StatelessWidget {
           style: InsightText.label(context),
         ),
       ],
-    );
-  }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppComponentSizes.miniChart,
-      child: Center(
-        child: CircularProgressIndicator(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      ),
     );
   }
 }

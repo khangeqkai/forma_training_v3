@@ -52,6 +52,9 @@ import 'package:flutter_test/flutter_test.dart';
 ///   size (`circular(AppSpacing.xs)`, `AppSpacing.xxxl * 2`), or padding
 ///   pieced together (`AppEdgeInsets.xs.add(...)`). Use `AppBorderRadius`,
 ///   `AppComponentSizes` / a named size constant, or one `AppEdgeInsets` step.
+/// - loadingSpinner: a `CircularProgressIndicator` in an async `loading:`
+///   branch. Show the content's shape with `InsightPlaceholder` (and fade the
+///   content in with `ContentSwap`); spinners are for actions under way.
 /// - fileLength: more than 600 lines.
 void main() {
   const baselinePath = 'test/design_system/design_token_baseline.json';
@@ -130,6 +133,7 @@ const _rules = [
   'effect',
   'motion',
   'spacingAsSize',
+  'loadingSpinner',
   'fileLength',
 ];
 
@@ -172,6 +176,9 @@ final _effect = RegExp(
 );
 final _motion =
     RegExp(r'\bduration:\s*(?:const\s+)?Duration\(\s*milliseconds:');
+final _loadingSpinner = RegExp(
+  r'loading:\s*\(\)\s*(?:=>|\{)[^;]{0,200}?CircularProgressIndicator',
+);
 final _spacingAsSize = RegExp(
   r'circular\(\s*AppSpacing\.|\bradius:\s*AppSpacing\.|'
   r'AppSpacing\.\w+\s*\*|\*\s*AppSpacing\.|AppEdgeInsets\.\w+\s*\.add\(',
@@ -246,6 +253,7 @@ Map<String, Map<String, List<String>>> _scanLib() {
     }
     wholeFile('alpha', _alpha);
     wholeFile('textLiteral', _textLiteral);
+    wholeFile('loadingSpinner', _loadingSpinner);
 
     for (var i = 0; i < lines.length; i++) {
       final line = code[i];

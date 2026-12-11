@@ -4,6 +4,7 @@ import '../../domain/entities/navigation_state.dart';
 import '../controllers/navigation_controller.dart';
 import '../widgets/custom_bottom_navigation.dart';
 import '../widgets/tab_fade_through.dart';
+import '../../../../core/widgets/motion/arrival.dart';
 import '../../../home/presentation/pages/home_page.dart';
 import '../../../train/presentation/pages/training_page.dart';
 import '../../../analytics/presentation/pages/analytics_page.dart';
@@ -60,9 +61,13 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
         child: Stack(
           children: [
             // Main content flows under floating navigation
+            // Each tab comes alive the first time it shows in an app run
             TabFadeThrough(
               tabKey: navigationState.currentTab,
-              child: _getCurrentScreen(navigationState.currentTab),
+              child: ArrivalScope(
+                id: navigationState.currentTab.name,
+                child: _getCurrentScreen(navigationState.currentTab),
+              ),
             ),
             // Bottom navigation positioned above Android navigation
             Positioned(

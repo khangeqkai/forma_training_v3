@@ -13,6 +13,14 @@ class AppDurations {
   /// 500 ms: large or slow changes (the hold zone background).
   static const Duration slow = Duration(milliseconds: 500);
 
+  /// 120 ms: the wait between one card arriving and the next, so a page's
+  /// cards come in one after another, top to bottom (`Arrive`).
+  static const Duration stagger = Duration(milliseconds: 120);
+
+  /// 1.2 s: one sweep of the shimmer over a loading card's placeholder
+  /// (`InsightPlaceholder`), slow enough to read as waiting, not alarm.
+  static const Duration shimmer = Duration(milliseconds: 1200);
+
   /// 1 s: the red "pull now" cue and its hint fading out after the first
   /// pull, slow enough to read as the screen calming down.
   static const Duration cueFade = Duration(seconds: 1);

@@ -163,7 +163,6 @@ class TrendInsightStrings {
   static const String trendsRight = 'Right hand';
   static String trendsChange(String change) => '$change since first test';
   static const String trendsNeedTwo = 'Needs 2 tests on this edge';
-  static const String trendsWorking = 'Working out trends…';
   static String trendsUnreadable(int count) => count == 1
       ? '1 test couldn\'t be read'
       : '$count tests couldn\'t be read';

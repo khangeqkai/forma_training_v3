@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../../train/presentation/providers/max_pull_session_providers.dart';
+import '../widgets/analytics_placeholders.dart';
 import '../widgets/statistics_content_widget.dart';
 import '../widgets/common_ui_builders.dart';
 import '../widgets/pull_analysis_content_widget.dart';
@@ -11,6 +12,7 @@ import '../widgets/delete_session_dialog.dart';
 import '../../../train/domain/entities/max_pull_session_entity.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/failures.dart';
 
@@ -113,6 +115,16 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
     // (such as a new note) so it shows and exports the current version.
     final sessionAsync = ref.watch(maxPullSessionByIdProvider(sessionId));
 
+    return ContentSwap(
+      child: SizedBox.expand(
+        key: ValueKey(sessionAsync.isLoading),
+        child: _states(context, sessionAsync),
+      ),
+    );
+  }
+
+  Widget _states(
+      BuildContext context, AsyncValue<MaxPullSessionEntity> sessionAsync) {
     return sessionAsync.when(
       data: (session) {
         final hasChart = session.temporalDataBlob != null;
@@ -180,7 +192,7 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SessionContentPlaceholder(),
       error: (error, stack) => CommonUIBuilders.buildError(
           context,
           error is Failure && error.code == 'max_pull_session_not_found'

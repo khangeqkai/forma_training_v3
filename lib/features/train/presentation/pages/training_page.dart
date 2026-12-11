@@ -531,17 +531,16 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                   padding: EdgeInsets.only(
                     bottom: BottomBarGeometry.of(context).contentClearance,
                   ),
-                  child: profileState.isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : TrainingProfileSelector(
-                          onTap: _handleStartTraining,
-                          onEdit: _handleEdit,
-                          onCopy: _handleCopy,
-                          onDelete: _handleDelete,
-                          onReorder: _handleReorderProfiles,
-                          onNewWorkout: _handleAddProfile,
-                          startingProfileId: _startingProfileId,
-                        ),
+                  // The selector shows the placeholder while loading
+                  child: TrainingProfileSelector(
+                    onTap: _handleStartTraining,
+                    onEdit: _handleEdit,
+                    onCopy: _handleCopy,
+                    onDelete: _handleDelete,
+                    onReorder: _handleReorderProfiles,
+                    onNewWorkout: _handleAddProfile,
+                    startingProfileId: _startingProfileId,
+                  ),
                 ),
               ),
             ],

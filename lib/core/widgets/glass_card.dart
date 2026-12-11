@@ -6,6 +6,8 @@ import '../theme/border_radius.dart';
 import '../theme/colors.dart';
 import '../theme/effects.dart';
 import '../theme/opacity.dart';
+import 'motion/arrival.dart';
+import 'motion/press_scale.dart';
 
 /// Which glass look a [GlassCard] uses.
 enum GlassCardStyle {
@@ -23,6 +25,9 @@ enum GlassCardStyle {
 /// The only place glass cards get their blur, fill, edge and radius; never
 /// build a `BackdropFilter` card by hand. Dialogs and picker sheets use
 /// `GlassPanel` instead.
+///
+/// Every card arrives as its page opens ([Arrive]), and a card with an
+/// [onTap] sinks a little while pressed ([PressScale]).
 class GlassCard extends StatelessWidget {
   const GlassCard({
     required this.child,
@@ -48,7 +53,8 @@ class GlassCard extends StatelessWidget {
   /// Replaces the default edge colour, e.g. to mark a selected card.
   final Color? borderColor;
 
-  /// Makes the whole card tappable, with an ink ripple clipped to it.
+  /// Makes the whole card tappable, with an ink ripple clipped to it, and
+  /// sinking a little while pressed.
   final VoidCallback? onTap;
 
   final double? width;
@@ -72,33 +78,53 @@ class GlassCard extends StatelessWidget {
     };
     final side = borderColor ?? edge;
 
-    Widget content =
+    final content =
         padding == null ? child : Padding(padding: padding!, child: child);
-    if (onTap != null) {
-      content = Material(
-        color: Colors.transparent,
-        child: InkWell(onTap: onTap, borderRadius: radius, child: content),
-      );
-    }
 
-    return SizedBox(
-      width: width,
-      height: height,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: radius,
-              border: side == null
-                  ? null
-                  : Border.all(color: side, width: AppBorderWidth.glass),
+    // While it arrives the blur strengthens and the fill and content fade
+    // in; the blur itself is never under a fading layer, which would lose
+    // what it blurs
+    Widget card(double arrived, ValueChanged<bool> onHighlightChanged) =>
+        SizedBox(
+          width: width,
+          height: height,
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                  sigmaX: blur * arrived, sigmaY: blur * arrived),
+              child: Opacity(
+                opacity: arrived,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: radius,
+                    border: side == null
+                        ? null
+                        : Border.all(color: side, width: AppBorderWidth.glass),
+                  ),
+                  child: onTap == null
+                      ? content
+                      : Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            onTap: onTap,
+                            onHighlightChanged: onHighlightChanged,
+                            borderRadius: radius,
+                            child: content,
+                          ),
+                        ),
+                ),
+              ),
             ),
-            child: content,
           ),
-        ),
+        );
+
+    // Always the same wrappers, so a card that gains or loses its onTap
+    // keeps its content's state
+    return Arrive.builder(
+      builder: (context, arrived) => PressScale(
+        builder: (onHighlightChanged) => card(arrived, onHighlightChanged),
       ),
     );
   }

@@ -8,11 +8,13 @@ import '../controllers/paginated_sessions_controller.dart';
 import '../controllers/session_filter_controller.dart';
 import '../controllers/paginated_training_sessions_controller.dart';
 import '../../domain/services/session_list_merge.dart';
+import 'analytics_placeholders.dart';
 import 'training_session_list_card.dart';
 import '../pages/temporal_data_chart_page.dart';
 import 'session_card_widget.dart';
 import 'max_pull_trends_header.dart';
 import '../../../../core/widgets/first_sync_notice.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 
 class SessionsListWidget extends ConsumerWidget {
   final ScrollController scrollController;
@@ -24,6 +26,10 @@ class SessionsListWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    return ContentSwap(child: _buildList(context, ref));
+  }
+
+  Widget _buildList(BuildContext context, WidgetRef ref) {
     final paginatedState = ref.watch(paginatedSessionsControllerProvider);
     final filter = ref.watch(sessionFilterControllerProvider);
 
@@ -101,9 +107,7 @@ class SessionsListWidget extends ConsumerWidget {
   }
 
   Widget _buildLoading(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
+    return const SessionListPlaceholder();
   }
 
   Widget _buildError(BuildContext context, String error) {

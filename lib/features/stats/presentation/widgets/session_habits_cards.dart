@@ -28,8 +28,9 @@ class PullOrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(StatsStrings.pullOrderValue(ordinals[winner]),
-              style: InsightText.value(context)),
+          InsightValue(
+              value: StatsStrings.pullOrderValue(ordinals[winner]),
+              countUp: false),
           Text(StatsStrings.pullOrderDetail(stat.counts[winner], stat.total),
               style: InsightText.label(context)),
           for (final (i, count) in stat.counts.indexed) ...[
@@ -68,7 +69,7 @@ class RestsCard extends StatelessWidget {
     return _PlanCard(
       title: StatsStrings.restsTitle,
       lead: diff.round() == 0
-          ? Text(StatsStrings.onTime, style: InsightText.value(context))
+          ? const InsightValue(value: StatsStrings.onTime)
           : StatsDurationText(
               seconds: diff.abs(),
               suffix:
@@ -94,7 +95,7 @@ class SessionLengthCard extends StatelessWidget {
     return _PlanCard(
       title: StatsStrings.lengthTitle,
       lead: diff.round() == 0
-          ? Text(StatsStrings.onTime, style: InsightText.value(context))
+          ? const InsightValue(value: StatsStrings.onTime)
           : StatsDurationText(
               seconds: diff.abs(),
               sign:

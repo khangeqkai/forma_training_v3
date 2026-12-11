@@ -1,3 +1,4 @@
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class RepForceBarsChart extends StatelessWidget {
       label: SessionInsightStrings.chartLabel,
       child: SizedBox(
         height: AppComponentSizes.chartCompact,
-        child: BarChart(
+        child: ChartReveal(axis: Axis.vertical, child: BarChart(
           BarChartData(
             minY: 0,
             maxY: maxY,
@@ -74,7 +75,7 @@ class RepForceBarsChart extends StatelessWidget {
                 ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

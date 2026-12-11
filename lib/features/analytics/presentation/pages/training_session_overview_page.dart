@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/unified_bottom_bar.dart';
 import '../../domain/entities/training_session_analytics_entity.dart';
 import '../providers/training_session_analytics_providers.dart';
+import '../widgets/analytics_placeholders.dart';
 import '../widgets/fade_and_fail_card.dart';
 import '../widgets/session_comparison_card.dart';
 import '../widgets/training_session_overview_widget.dart';
@@ -13,6 +14,7 @@ import '../widgets/edit_training_session_note_dialog.dart';
 import '../widgets/session_export_button.dart';
 import '../widgets/common_ui_builders.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
 
 class TrainingSessionOverviewPage extends ConsumerWidget {
@@ -39,7 +41,11 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
           child: Stack(
             children: [
               // Main content
-              sessionAsync.when(
+              ContentSwap(
+                child: SizedBox.expand(
+                  key: ValueKey(
+                      sessionAsync.isLoading || breakdownAsync.isLoading),
+                  child: sessionAsync.when(
                 data: (session) {
                   if (session == null) {
                     return _buildErrorState(context, 'Session not found');
@@ -199,24 +205,18 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                         ],
                       );
                     },
-                    loading: () => Center(
-                      child: CircularProgressIndicator(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
+                    loading: () => const TrainingSessionPagePlaceholder(),
                     error: (_, __) => _buildErrorState(
                         context, 'Failed to load breakdown data'),
                   );
                 },
-                loading: () => Center(
-                  child: CircularProgressIndicator(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
+                loading: () => const TrainingSessionPagePlaceholder(),
                 error: (error, stack) {
                   return _buildErrorState(
                       context, 'Failed to load session: $error');
                 },
+                  ),
+                ),
               ),
               // Back and Delete buttons
               sessionAsync.maybeWhen(

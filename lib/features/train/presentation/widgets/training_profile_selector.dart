@@ -4,7 +4,9 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/reorderable_list_wrapper.dart';
 import '../../domain/entities/training_profile_entity.dart';
 import '../controllers/training_profile_controller.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import 'training_profile_card.dart';
+import 'training_profile_placeholder.dart';
 import 'workout_template_starter.dart';
 import '../../domain/entities/training_template_entity.dart';
 import '../train_strings.dart';
@@ -37,13 +39,21 @@ class TrainingProfileSelector extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(trainingProfileControllerProvider);
-    final profiles = profileState.profiles;
 
     // Loading, or not loaded yet: never "no workouts" before the first load
-    if (profileState.isLoading || !profileState.hasLoaded) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    final loading = profileState.isLoading || !profileState.hasLoaded;
+    return ContentSwap(
+      child: loading
+          ? const TrainingProfilePlaceholder(key: ValueKey('loading'))
+          : KeyedSubtree(
+              key: const ValueKey('loaded'),
+              child: _loaded(context, profileState),
+            ),
+    );
+  }
 
+  Widget _loaded(BuildContext context, TrainingProfileState profileState) {
+    final profiles = profileState.profiles;
     final error = profileState.loadError;
     if (error != null) {
       return Center(

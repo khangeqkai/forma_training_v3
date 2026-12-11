@@ -94,10 +94,8 @@ class _SlotCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(lead,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: InsightText.value(context)),
+          // A part of the day or a weekday: a name, not an amount
+          InsightValue(value: lead, countUp: false),
           Text(detail, style: InsightText.label(context)),
           const SizedBox(
               height:
@@ -175,10 +173,7 @@ class _SmallCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: InsightText.value(context)),
+          InsightValue(value: value),
           Text(detail, style: InsightText.label(context)),
         ],
       ),

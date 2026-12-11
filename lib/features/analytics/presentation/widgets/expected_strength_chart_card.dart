@@ -1,3 +1,4 @@
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,7 +117,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
   Widget _buildChart(BuildContext context, InsightForceFormat force,
       double maxY, ExpectedStrengthResultEntity? expected) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
-    return BarChart(
+    return ChartReveal(axis: Axis.vertical, child: BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceEvenly,
         maxY: maxY,
@@ -161,7 +162,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
         ),
         barGroups: _createBarGroups(maxLeft, maxRight),
         barTouchData: BarTouchData(enabled: false),
-      ),
+      )),
     );
   }
 

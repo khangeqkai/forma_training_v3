@@ -1,3 +1,5 @@
+import '../../../../core/widgets/motion/arrival.dart';
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -23,7 +25,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
     final force = InsightForceFormat.watch(ref);
     final contactResult = pull.contactStrengthResult;
 
-    return Container(
+    return Arrive(child: Container(
       padding: const EdgeInsets.all(
         AppSpacing.md,
       ),
@@ -131,7 +133,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildContactStrengthChart(
@@ -153,7 +155,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
       return FlSpot(relativeTime, p.force);
     }).toList();
 
-    return LineChart(
+    return ChartReveal(child: LineChart(
       LineChartData(
         gridData: FlGridData(
           show: true,
@@ -252,7 +254,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {

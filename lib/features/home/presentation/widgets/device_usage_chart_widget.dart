@@ -4,6 +4,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/data_rows.dart';
 import '../../../../core/widgets/first_sync_notice.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../controllers/device_usage_chart_controller.dart';
 import '../home_strings.dart';
@@ -31,13 +32,21 @@ class DeviceUsageChartWidget extends ConsumerWidget {
           builder: (context) => const DeviceUsageChartSettingsDialog(),
         ),
       ),
-      child: state.isLoading
-          ? const HomeCardPlaceholder(child: HomeCardSpinner())
-          : state.hasError
-              ? HomeCardPlaceholder(child: _error(ref, state.error!))
-              : hasData
-                  ? _chart(context, state)
-                  : HomeCardPlaceholder(child: _noData(context)),
+      child: ContentSwap(
+        child: state.isLoading
+            ? const InsightPlaceholder.bars(key: ValueKey('loading'), count: 2)
+            : state.hasError
+                ? HomeCardPlaceholder(
+                    key: const ValueKey('error'),
+                    child: _error(ref, state.error!))
+                : hasData
+                    ? KeyedSubtree(
+                        key: const ValueKey('content'),
+                        child: _chart(context, state))
+                    : HomeCardPlaceholder(
+                        key: const ValueKey('empty'),
+                        child: _noData(context)),
+      ),
     );
   }
 

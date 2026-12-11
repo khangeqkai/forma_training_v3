@@ -1,3 +1,4 @@
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import 'dart:math' as math;
 
 import '../analytics_strings.dart';
@@ -255,7 +256,8 @@ child: Column(
                 width: plotWidth + _axisLabelWidth,
                 child: Column(
                   children: [
-                    SizedBox(height: _chartHeight, child: BarChart(chart)),
+                    SizedBox(height: _chartHeight, child: ChartReveal(
+                        axis: Axis.vertical, child: BarChart(chart))),
                     Padding(
                       padding: const EdgeInsets.only(left: _axisLabelWidth),
                       child: Row(

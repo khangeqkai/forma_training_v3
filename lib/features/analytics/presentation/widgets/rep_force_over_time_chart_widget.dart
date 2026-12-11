@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -86,10 +88,9 @@ class _RepForceOverTimeChartWidgetState
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Center(
-        child: CircularProgressIndicator(
-          color: Theme.of(context).colorScheme.primary,
-        ),
+      return const Padding(
+        padding: EdgeInsets.all(AppSpacing.md),
+        child: InsightPlaceholder.chart(height: AppComponentSizes.chartCompact),
       );
     }
 
@@ -151,7 +152,7 @@ class _RepForceOverTimeChartWidgetState
 
     final chart = Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: LineChart(
+      child: ChartReveal(child: LineChart(
         LineChartData(
           gridData: FlGridData(
             show: true,
@@ -285,7 +286,7 @@ class _RepForceOverTimeChartWidgetState
             ),
           ),
         ),
-      ),
+      )),
     );
     // No band drawn: say why rather than leave it out silently
     if (target is! RepTargetUnavailable) return chart;

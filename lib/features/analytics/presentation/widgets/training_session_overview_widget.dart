@@ -10,6 +10,8 @@ import '../../domain/entities/training_session_analytics_entity.dart';
 import '../../domain/entities/training_breakdown_analytics_entity.dart';
 import '../../domain/services/rep_hand_resolver.dart';
 import '../providers/training_session_analytics_providers.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import 'analytics_placeholders.dart';
 import 'individual_rep_detail_modal.dart';
 
 /// Training Session Overview Widget
@@ -35,6 +37,17 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
       trainingBreakdownBySessionProvider(widget.session.id),
     );
 
+    return ContentSwap(
+      child: SizedBox(
+        key: ValueKey(breakdownAsync.isLoading),
+        width: double.infinity,
+        child: _states(context, breakdownAsync),
+      ),
+    );
+  }
+
+  Widget _states(BuildContext context,
+      AsyncValue<List<TrainingBreakdownAnalyticsEntity>> breakdownAsync) {
     return breakdownAsync.when(
       data: (breakdownRecords) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +56,7 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
           _buildSetBreakdownSection(context, breakdownRecords),
         ],
       ),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SessionContentPlaceholder(),
       error: (error, stack) => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

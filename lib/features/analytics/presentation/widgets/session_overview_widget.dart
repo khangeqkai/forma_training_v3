@@ -1,3 +1,4 @@
+import '../../../../core/widgets/motion/arrival.dart';
 import '../analytics_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -95,7 +96,7 @@ class SessionOverviewWidget extends ConsumerWidget {
     Color accentColor,
   ) {
     if (metrics.totalPulls == 0) {
-      return Container(
+      return Arrive(child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: accentColor.withValues(alpha: AppOpacity.x05),
@@ -123,10 +124,10 @@ class SessionOverviewWidget extends ConsumerWidget {
             ),
           ],
         ),
-      );
+      ));
     }
 
-    return Container(
+    return Arrive(child: Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: accentColor.withValues(alpha: AppOpacity.x05),
@@ -240,7 +241,7 @@ class SessionOverviewWidget extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildMetricItem(

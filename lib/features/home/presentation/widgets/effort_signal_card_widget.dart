@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/training_strings.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../train/presentation/pages/training_configuration_page.dart';
 import '../../../train/presentation/providers/training_profile_providers.dart';
@@ -26,16 +27,21 @@ class EffortSignalCardWidget extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          signal.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Text(
-              TrendInsightStrings.effortError(error),
-              style: InsightText.body(context),
+          ContentSwap(
+            child: signal.when(
+              loading: () => const InsightPlaceholder.rows(
+                  key: ValueKey('loading'), count: 3),
+              error: (error, _) => Text(
+                TrendInsightStrings.effortError(error),
+                key: const ValueKey('error'),
+                style: InsightText.body(context),
+              ),
+              // Home hides the card when there is no signal
+              data: (signal) => signal == null
+                  ? const SizedBox.shrink(key: ValueKey('none'))
+                  : _SignalContent(
+                      key: const ValueKey('content'), signal: signal),
             ),
-            // Home hides the card when there is no signal
-            data: (signal) => signal == null
-                ? const SizedBox.shrink()
-                : _SignalContent(signal: signal),
           ),
           const UnreadableSessionsNote(),
         ],
@@ -48,7 +54,7 @@ class _SignalContent extends ConsumerWidget {
   /// Width of the date at the start of each row.
   static const double _dateColumnWidth = 64;
 
-  const _SignalContent({required this.signal});
+  const _SignalContent({super.key, required this.signal});
 
   final EffortSignalEntity signal;
 

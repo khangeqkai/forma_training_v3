@@ -92,7 +92,8 @@ class FadeAndFailCard extends ConsumerWidget {
         if (fade.hasFailures) ...[
           md,
           InsightHandBoxes(
-            emphasise: _mostFailed(fade),
+            emphasiseLeft: _mostFailed(fade) == 0,
+            emphasiseRight: _mostFailed(fade) == 1,
             left: _hand(context, fade.failedFor(TrainingHand.left)),
             right: _hand(context, fade.failedFor(TrainingHand.right)),
           ),

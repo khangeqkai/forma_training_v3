@@ -1,3 +1,5 @@
+import '../../../../core/widgets/motion/arrival.dart';
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -39,7 +41,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
       peakForce: pull.maxForce,
     );
 
-    return Container(
+    return Arrive(child: Container(
       padding: const EdgeInsets.all(
         AppSpacing.md,
       ),
@@ -254,7 +256,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 
   String _formatWindowLabel(double windowMs) {
@@ -281,7 +283,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
     final windowStart = pull.dataPoints[sustainableResult.startIndex].timestampMs - pull.dataPoints.first.timestampMs;
     final windowEnd = pull.dataPoints[sustainableResult.endIndex].timestampMs - pull.dataPoints.first.timestampMs;
 
-    return LineChart(
+    return ChartReveal(child: LineChart(
       LineChartData(
         gridData: FlGridData(
           show: true,
@@ -380,7 +382,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {

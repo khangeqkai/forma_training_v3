@@ -20,6 +20,8 @@ import '../services/max_pull_save_modal_handler.dart';
 import '../services/max_pull_metrics_adjustment_service.dart';
 import '../widgets/structured_training_save_form_fields.dart';
 import '../widgets/discard_confirmation_dialog.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
+import '../widgets/save_form_placeholder.dart';
 import '../widgets/save_page_exit_guard.dart';
 import '../../../analytics/presentation/pages/training_session_overview_page.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
@@ -202,7 +204,8 @@ class _TrainingSessionSavePageState
               }
               return _buildContent(context, profile);
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const SafeArea(
+                child: SaveFormPlaceholder(key: ValueKey('loading'))),
             error: (error, stack) =>
                 Center(child: Text(TrainingSessionStrings.loadError('$error'))),
           ),
@@ -235,7 +238,7 @@ class _TrainingSessionSavePageState
                 ),
               ),
               // Scrollable form content (or loading / load-error state)
-              Expanded(child: _buildMetricsBody(context)),
+              Expanded(child: ContentSwap(child: _buildMetricsBody(context))),
             ],
           ),
         ),
@@ -254,12 +257,14 @@ class _TrainingSessionSavePageState
   /// never render the form with a fabricated weight.
   Widget _buildMetricsBody(BuildContext context) {
     if (_metricsLoadFailed) {
-      return MetricsLoadErrorPanel(onRetry: _loadUserClimbingMetrics);
+      return MetricsLoadErrorPanel(
+          key: const ValueKey('error'), onRetry: _loadUserClimbingMetrics);
     }
     if (_currentWeight == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const SaveFormPlaceholder(key: ValueKey('loading'));
     }
     return SingleChildScrollView(
+      key: const ValueKey('form'),
       padding: EdgeInsets.only(
         bottom: BottomBarGeometry.of(context).contentClearance,
       ),

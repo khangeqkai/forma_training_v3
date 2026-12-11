@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'glass_card.dart';
+import 'motion/arrival.dart';
+import 'motion/chart_reveal.dart';
+import 'motion/count_up.dart';
+import 'motion/press_scale.dart';
 
 /// Shared building blocks for the training insight cards (session overview,
 /// Home, Analytics), so they share one look: one big number, a quiet shape,
@@ -11,14 +15,16 @@ import 'glass_card.dart';
 /// The one data card of Home and Analytics: the frosted [GlassCard] with a
 /// `titleLarge` [title] on the left and one [trailing] slot on the right (a
 /// device picker, a unit toggle, a settings button). Height follows the
-/// content; never give a data card a fixed or square size.
+/// content; never give a data card a fixed or square size. A card that opens
+/// more ([onTap]) sinks a little while pressed, like every tappable card.
 class InsightCard extends StatelessWidget {
   const InsightCard(
-      {super.key, required this.child, this.title, this.trailing});
+      {super.key, required this.child, this.title, this.trailing, this.onTap});
 
   final Widget child;
   final String? title;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +32,7 @@ class InsightCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(
           AppSpacing.md),
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -122,42 +129,56 @@ class InsightText {
       color: AppColors.textSecondary);
 }
 
-/// A number with its unit, e.g. "34.1 kg".
+/// A number with its unit, e.g. "34.1 kg". It counts up as its page comes
+/// alive ([CountUp]); a value that is a name rather than an amount (a
+/// weekday, "2nd pull") sets [countUp] false.
 class InsightValue extends StatelessWidget {
   const InsightValue({
     super.key,
     required this.value,
     this.unit,
     this.hero = false,
+    this.countUp = true,
   });
 
   final String value;
   final String? unit;
   final bool hero;
+  final bool countUp;
 
   @override
   Widget build(BuildContext context) {
     final style = hero ? InsightText.hero(context) : InsightText.value(context);
-    return Text.rich(
-      TextSpan(children: [
-        TextSpan(text: value, style: style),
-        if (unit != null)
-          TextSpan(text: ' $unit', style: InsightText.unit(context)),
-      ]),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    return CountUp(
+      text: value,
+      enabled: countUp,
+      builder: (context, shown) => Text.rich(
+        TextSpan(children: [
+          TextSpan(text: shown, style: style),
+          if (unit != null)
+            TextSpan(text: ' $unit', style: InsightText.unit(context)),
+        ]),
+        semanticsLabel: unit == null ? value : '$value $unit',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }
 
 /// Two boxes side by side: the left box is the left hand, the right box the
-/// right hand. [emphasise] fills one in gold to draw the eye to it.
+/// right hand. [emphasiseLeft] / [emphasiseRight] fill a box in gold to draw
+/// the eye to it; a box that turns gold while shown fades to it, and with
+/// [glow] it also casts the gold glow of the live hand boxes (a record).
+/// Tappable boxes sink a little while pressed.
 class InsightHandBoxes extends StatelessWidget {
   const InsightHandBoxes({
     super.key,
     required this.left,
     required this.right,
-    this.emphasise,
+    this.emphasiseLeft = false,
+    this.emphasiseRight = false,
+    this.glow = false,
     this.onTapLeft,
     this.onTapRight,
     this.leftLabel,
@@ -167,8 +188,9 @@ class InsightHandBoxes extends StatelessWidget {
   final List<Widget> left;
   final List<Widget> right;
 
-  /// 0 = left box, 1 = right box, null = neither.
-  final int? emphasise;
+  final bool emphasiseLeft;
+  final bool emphasiseRight;
+  final bool glow;
 
   /// When set, the box becomes a button (e.g. to pick a hand).
   final VoidCallback? onTapLeft;
@@ -186,50 +208,76 @@ class InsightHandBoxes extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-              child: _tappable(_box(context, left, emphasise == 0), onTapLeft,
-                  leftLabel, emphasise == 0)),
+              child: _tappable(left, emphasiseLeft, onTapLeft, leftLabel)),
           const SizedBox(width: gap),
           Expanded(
-              child: _tappable(_box(context, right, emphasise == 1), onTapRight,
-                  rightLabel, emphasise == 1)),
+              child: _tappable(right, emphasiseRight, onTapRight, rightLabel)),
         ],
       ),
     );
   }
 
-  Widget _tappable(
-      Widget box, VoidCallback? onTap, String? label, bool selected) {
-    if (onTap == null) return box;
+  Widget _tappable(List<Widget> children, bool gold, VoidCallback? onTap,
+      String? label) {
+    if (onTap == null) return _HandBox(gold: gold, glow: glow, children: children);
     return Semantics(
       button: true,
-      selected: selected,
+      selected: gold,
       label: label,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppBorderRadius.insideCard),
-          child: box,
+      child: PressScale(
+        builder: (onHighlightChanged) => Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            onHighlightChanged: onHighlightChanged,
+            borderRadius: AppBorderRadii.insideCard,
+            child: _HandBox(gold: gold, glow: glow, children: children),
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _box(BuildContext context, List<Widget> children, bool gold) {
+/// One hand box: glass, or gold when emphasised.
+class _HandBox extends StatelessWidget {
+  const _HandBox(
+      {required this.gold, required this.glow, required this.children});
+
+  final bool gold;
+  final bool glow;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    return Container(
+    return AnimatedContainer(
+      duration: motionReduced(context) ? Duration.zero : AppDurations.medium,
+      curve: Curves.easeOut,
       padding: const EdgeInsets.all(
           AppSpacing.md),
       decoration: BoxDecoration(
-        gradient: gold
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.gold700, AppColors.gold800],
-              )
-            : null,
-        color: gold ? null : primary.withValues(alpha: AppOpacity.x10),
-        borderRadius: BorderRadius.circular(AppBorderRadius.insideCard),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gold
+              ? const [AppColors.gold700, AppColors.gold800]
+              : [
+                  primary.withValues(alpha: AppOpacity.x10),
+                  primary.withValues(alpha: AppOpacity.x10),
+                ],
+        ),
+        borderRadius: AppBorderRadii.insideCard,
+        // Only a glowing box draws a shadow; it grows in from none
+        boxShadow: gold && glow
+            ? [
+                BoxShadow(
+                  color: AppColors.gold700.withValues(alpha: AppOpacity.x50),
+                  blurRadius: AppShadow.glowBlur,
+                  offset: AppShadow.glowOffset,
+                ),
+              ]
+            : const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +288,8 @@ class InsightHandBoxes extends StatelessWidget {
   }
 }
 
-/// A quiet line of values over time; the last point is drawn in gold.
+/// A quiet line of values over time; the last point is drawn in gold. It
+/// draws in left to right as its page comes alive ([ChartReveal]).
 class InsightSparkline extends StatelessWidget {
   const InsightSparkline({
     super.key,
@@ -271,7 +320,8 @@ class InsightSparkline extends StatelessWidget {
       label: semanticsLabel,
       child: SizedBox(
         height: height,
-        child: LineChart(
+        child: ChartReveal(
+          child: LineChart(
           LineChartData(
             minY: minY - pad,
             maxY: maxY + pad,
@@ -301,12 +351,14 @@ class InsightSparkline extends StatelessWidget {
             ],
           ),
         ),
+        ),
       ),
     );
   }
 }
 
-/// Small bars, the last one in gold. For "this week vs earlier weeks".
+/// Small bars, the last one in gold. For "this week vs earlier weeks". They
+/// rise from the baseline as their page comes alive ([ChartReveal]).
 class InsightMiniBars extends StatelessWidget {
   const InsightMiniBars({
     super.key,
@@ -334,7 +386,9 @@ class InsightMiniBars extends StatelessWidget {
       child: SizedBox(
         height: height,
         width: values.length * (barWidth + AppSpacing.xs),
-        child: BarChart(
+        child: ChartReveal(
+          axis: Axis.vertical,
+          child: BarChart(
           BarChartData(
             maxY: maxY == 0 ? 1 : maxY,
             minY: 0,
@@ -357,6 +411,7 @@ class InsightMiniBars extends StatelessWidget {
                 ]),
             ],
           ),
+        ),
         ),
       ),
     );

@@ -9,6 +9,7 @@ import 'max_pull_notes_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/motion/chart_reveal.dart';
 
 /// The Max Pull line chart: left hand solid, right hand dashed, one pair of
 /// lines per device, each named at its last point ("L 45.2", "R 43.1") in
@@ -183,7 +184,8 @@ class MaxPullLineChart extends StatelessWidget {
               final plotHeight = constraints.maxHeight - _bottomReserved;
               final tops = _endLabelTops(
                   [for (final e in ends) e.value], maxY, plotHeight);
-              return Stack(
+              return ChartReveal(
+                child: Stack(
                 children: [
                   LineChart(_chartData(context,
                       lineBarsData: lineBarsData,
@@ -212,7 +214,7 @@ class MaxPullLineChart extends StatelessWidget {
                       ),
                     ),
                 ],
-              );
+              ));
             },
           ),
         ),

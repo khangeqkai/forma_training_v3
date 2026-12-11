@@ -1,3 +1,4 @@
+import '../../../../core/widgets/motion/arrival.dart';
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -18,7 +19,7 @@ class PullOverviewCardWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final force = InsightForceFormat.watch(ref);
-    return Container(
+    return Arrive(child: Container(
       padding: const EdgeInsets.all(
         AppSpacing.md,
       ),
@@ -95,6 +96,6 @@ class PullOverviewCardWidget extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

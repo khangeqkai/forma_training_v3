@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/constants/training_strings.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/training_load_entity.dart';
 import '../providers/training_insight_providers.dart';
@@ -22,13 +23,17 @@ class TrainingLoadCardWidget extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          load.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Text(
-              TrendInsightStrings.loadError(error),
-              style: InsightText.body(context),
+          ContentSwap(
+            child: load.when(
+              loading: () => const _LoadPlaceholder(key: ValueKey('loading')),
+              error: (error, _) => Text(
+                TrendInsightStrings.loadError(error),
+                key: const ValueKey('error'),
+                style: InsightText.body(context),
+              ),
+              data: (load) =>
+                  _LoadContent(key: const ValueKey('content'), load: load),
             ),
-            data: (load) => _LoadContent(load: load),
           ),
           const UnreadableSessionsNote(),
         ],
@@ -37,8 +42,26 @@ class TrainingLoadCardWidget extends ConsumerWidget {
   }
 }
 
+/// The hero number, the week's hand boxes: what the card shows with data.
+class _LoadPlaceholder extends StatelessWidget {
+  const _LoadPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InsightPlaceholder.hero(),
+        SizedBox(height: AppSpacing.sm),
+        InsightPlaceholder.handBoxes(),
+      ],
+    );
+  }
+}
+
 class _LoadContent extends StatelessWidget {
-  const _LoadContent({required this.load});
+  const _LoadContent({super.key, required this.load});
 
   final TrainingLoadEntity load;
 

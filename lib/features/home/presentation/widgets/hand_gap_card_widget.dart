@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/constants/training_strings.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../train/presentation/providers/max_pull_test_providers.dart';
 import '../../domain/services/hand_gap_service.dart';
@@ -12,9 +13,6 @@ import '../controllers/max_pull_chart_controller.dart';
 /// Home card: how far apart the two hands are in recent max pull tests, on
 /// the edge picked in the Max Pull chart.
 class HandGapCardWidget extends ConsumerWidget {
-  /// Height of the card while its data loads.
-  static const double _loadingHeight = 48;
-
   const HandGapCardWidget({super.key});
 
   static const _service = HandGapService();
@@ -42,21 +40,23 @@ class HandGapCardWidget extends ConsumerWidget {
     final tests = ref.watch(watchMaxPullTestsByDeviceProvider(deviceId));
     return InsightCard(
       title: title,
-      child: tests.when(
-        loading: () => const SizedBox(
-          height: _loadingHeight,
-          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      child: ContentSwap(
+        child: tests.when(
+          loading: () => const InsightPlaceholder.hero(key: ValueKey('loading')),
+          error: (error, _) => Text(MaxPullInsightStrings.handGapLoadFailed,
+              key: const ValueKey('error'), style: InsightText.body(context)),
+          data: (tests) {
+            final summary = _service.summarize(tests);
+            if (summary == null) {
+              return Text(MaxPullInsightStrings.handGapNeedsTests,
+                  key: const ValueKey('empty'),
+                  style: InsightText.body(context));
+            }
+            return KeyedSubtree(
+                key: const ValueKey('content'),
+                child: _content(context, summary));
+          },
         ),
-        error: (error, _) => Text(MaxPullInsightStrings.handGapLoadFailed,
-            style: InsightText.body(context)),
-        data: (tests) {
-          final summary = _service.summarize(tests);
-          if (summary == null) {
-            return Text(MaxPullInsightStrings.handGapNeedsTests,
-                style: InsightText.body(context));
-          }
-          return _content(context, summary);
-        },
       ),
     );
   }

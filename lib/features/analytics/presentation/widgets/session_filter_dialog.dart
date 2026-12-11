@@ -7,6 +7,7 @@ import '../../../train/domain/entities/session_rating_entity.dart';
 import '../../../training_devices/presentation/controllers/training_device_controller.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/widgets/glass_panel.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
 import '../../../../core/widgets/tap_target.dart';
@@ -288,20 +289,9 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     final deviceState = ref.watch(trainingDeviceControllerProvider);
     
     if (deviceState.isLoading && deviceState.devices.isEmpty) {
-      return Container(
-        height: AppComponentHeights.inputField,
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
-          ),
-          borderRadius: BorderRadius.circular(
-            AppBorderRadius.sm,
-          ),
-        ),
-        child: const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      // The field's shape while the devices load
+      return const InsightPlaceholder.chart(
+          height: AppComponentHeights.inputField);
     }
     
     if (deviceState.error != null && deviceState.devices.isEmpty) {

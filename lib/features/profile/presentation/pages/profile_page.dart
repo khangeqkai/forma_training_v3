@@ -4,6 +4,8 @@ import '../../../../shared/widgets/pair_device_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_info_card.dart';
+import '../widgets/profile_info_placeholder.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../widgets/profile_menu_list_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -92,28 +94,31 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     children: [
               // A reload keeps the loaded profile on screen (its card would
               // otherwise be rebuilt and reload the grades on every visit)
-              if (profileState.isLoading && profileState.profile == null)
-                const Center(
-                  child: Padding(
-                    padding: AppEdgeInsets.xl,
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              // A loaded profile stays on screen: an error from an action
-              // (a picture upload, a setting) is reported where it happened
-              else if (profileState.profile != null)
-                ProfileInfoCard(
-                  profile: profileState.profile!,
-                  isMetricUnits: profileState.isMetricUnits,
-                )
-              else if (profileState.error != null)
-                _buildErrorWidget(profileState.error!)
-              // Onboarding makes every user a profile, so none here means
-              // it could not be read: say so and offer Retry
-              else if (currentUser != null)
-                _buildErrorWidget(ProfileStrings.profileMissing)
-              else
-                _buildNotSignedInWidget(),
+              ContentSwap(
+                child: profileState.isLoading && profileState.profile == null
+                    ? const ProfileInfoPlaceholder(key: ValueKey('loading'))
+                    // A loaded profile stays on screen: an error from an
+                    // action (a picture upload, a setting) is reported where
+                    // it happened
+                    : profileState.profile != null
+                        ? ProfileInfoCard(
+                            key: const ValueKey('content'),
+                            profile: profileState.profile!,
+                            isMetricUnits: profileState.isMetricUnits,
+                          )
+                        : KeyedSubtree(
+                            key: const ValueKey('problem'),
+                            child: profileState.error != null
+                                ? _buildErrorWidget(profileState.error!)
+                                // Onboarding makes every user a profile, so
+                                // none here means it could not be read: say
+                                // so and offer Retry
+                                : currentUser != null
+                                    ? _buildErrorWidget(
+                                        ProfileStrings.profileMissing)
+                                    : _buildNotSignedInWidget(),
+                          ),
+              ),
               const SizedBox(height: AppSpacing.lg),
               const ProfileMenuListWidget(),
                     ],

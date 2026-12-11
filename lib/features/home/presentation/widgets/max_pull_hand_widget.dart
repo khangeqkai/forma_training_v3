@@ -6,6 +6,7 @@ import '../../../../core/services/snackbar_service.dart';
 import '../../../../core/services/unit_conversion_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/first_sync_notice.dart';
+import '../../../../core/widgets/insight_placeholder.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../train/presentation/train_strings.dart';
@@ -64,24 +65,30 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
                 });
               },
             ),
-      child: isLoading
-          ? const HomeCardPlaceholder(child: HomeCardSpinner())
-          : errorMessage != null
-              ? HomeCardPlaceholder(child: _error(context, errorMessage!))
-              : needsDevice
-                  ? HomeCardPlaceholder(
-                      child: Text(
-                        HomeStrings.chooseDeviceAbove,
-                        textAlign: TextAlign.center,
-                        style: InsightText.label(context),
+      child: ContentSwap(
+        child: isLoading
+            ? const InsightPlaceholder.handBoxes(key: ValueKey('loading'))
+            : errorMessage != null
+                ? HomeCardPlaceholder(
+                    key: const ValueKey('error'),
+                    child: _error(context, errorMessage!))
+                : needsDevice
+                    ? HomeCardPlaceholder(
+                        key: const ValueKey('needs-device'),
+                        child: Text(
+                          HomeStrings.chooseDeviceAbove,
+                          textAlign: TextAlign.center,
+                          style: InsightText.label(context),
+                        ),
+                      )
+                    : InsightHandBoxes(
+                        key: const ValueKey('content'),
+                        left: _hand(context, TrainStrings.leftHandFull,
+                            leftMaxPullValue, leftMaxPullDate, isMetric),
+                        right: _hand(context, TrainStrings.rightHandFull,
+                            rightMaxPullValue, rightMaxPullDate, isMetric),
                       ),
-                    )
-                  : InsightHandBoxes(
-                  left: _hand(context, TrainStrings.leftHandFull,
-                      leftMaxPullValue, leftMaxPullDate, isMetric),
-                  right: _hand(context, TrainStrings.rightHandFull,
-                      rightMaxPullValue, rightMaxPullDate, isMetric),
-                ),
+      ),
     );
   }
 

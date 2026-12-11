@@ -1,3 +1,5 @@
+import '../../../../core/widgets/motion/arrival.dart';
+import '../../../../core/widgets/motion/chart_reveal.dart';
 import '../analytics_strings.dart';
 import 'insight_force_format.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -22,7 +24,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
     final force = InsightForceFormat.watch(ref);
     final rfdResult = pull.rfdResult;
 
-    return Container(
+    return Arrive(child: Container(
       padding: const EdgeInsets.all(
         AppSpacing.md,
       ),
@@ -156,7 +158,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildRisingPhaseChart(
@@ -173,7 +175,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
 
     final threshold70 = pull.maxForce * 0.7;
 
-    return LineChart(
+    return ChartReveal(child: LineChart(
       LineChartData(
         gridData: FlGridData(
           show: true,
@@ -273,7 +275,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {
