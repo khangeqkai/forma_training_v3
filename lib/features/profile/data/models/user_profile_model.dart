@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
 import '../../domain/entities/user_profile_entity.dart';
+import '../../../../core/utils/stored_time.dart';
 
 part 'user_profile_model.freezed.dart';
 part 'user_profile_model.g.dart';
@@ -91,8 +92,8 @@ extension UserProfileModelX on UserProfileModel {
       profilePictureUrl: safeGet<String>('profile_picture_url'),
       dateOfBirth: DateTime.parse(requiredText('date_of_birth')),
       onboardComplete: (safeGet<int>('onboard_complete') ?? 0) == 1,
-      createdAt: DateTime.parse(requiredText('created_at')),
-      updatedAt: DateTime.parse(requiredText('updated_at')),
+      createdAt: StoredTime.parseUtcInstant(requiredText('created_at')),
+      updatedAt: StoredTime.parseUtcInstant(requiredText('updated_at')),
     );
   }
 }

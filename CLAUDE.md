@@ -76,7 +76,7 @@ npx wrangler deploy
 - **Backgrounding**: decide whether the app left the foreground with `isAppBackgrounded(state)` (`lib/core/utils/app_background.dart`); in a browser `inactive` only means the window lost focus.
 - **Leave warning**: pages holding an unsaved training session mix in `BrowserLeaveGuard` so reload/tab close asks first.
 - **Security headers**: `web/_headers` sets the CSP and other headers for every response. A new backend or CDN origin must be added to its CSP, or the browser blocks it. Keep scripts in files (no inline `<script>`).
-- **Database rules**: row-level security, storage policies and RPCs live in `supabase/migrations/`; apply with `npx supabase db push --remote` (CLI linked to the project).
+- **Database rules**: row-level security, storage policies and RPCs live in `supabase/migrations/`; apply with `npx supabase db push --remote` (CLI linked to the project). Older schema changes made before migrations were tracked (the `abandoned` rep outcome, REAL `time_above_target`, training session storage) are in `sql/`, never recorded as migrations: a database built from scratch needs them too, or uploads of those values fail.
 - **Browser-only behaviour** stays behind `kIsWeb` or in `web/` so the Android/iOS apps are unaffected.
 
 ## Releases

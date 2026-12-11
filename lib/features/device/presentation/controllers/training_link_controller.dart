@@ -108,7 +108,6 @@ class TrainingLinkController extends _$TrainingLinkController {
     state = state.copyWith(status: TrainingLinkStatus.live);
   }
 
-  /// The session ended; a later drop is none of the session's business.
   /// Whether [deviceId] is already in a session's care (e.g. a playground
   /// restarting after its device came back).
   bool isWatching(String deviceId) => _device?.id == deviceId;
@@ -118,6 +117,7 @@ class TrainingLinkController extends _$TrainingLinkController {
   /// lost device by this id, never by whichever device is listed first.
   String? get sessionDeviceId => _device?.id;
 
+  /// The session ended; a later drop is none of the session's business.
   void release() {
     _device = null;
     // The next session reports its own screen lock
@@ -177,9 +177,15 @@ class TrainingLinkController extends _$TrainingLinkController {
     if (device == null) return;
 
     final isConnected = next.connectedDevices.any((d) => d.id == device.id);
+    final wasConnected =
+        previous?.connectedDevices.any((d) => d.id == device.id) ?? false;
     final status = state.status;
 
+    // Back means listed again after being gone. A silent device that is
+    // still listed while [_connect] drops it (the controller says it is
+    // disconnecting) has not come back.
     if (isConnected &&
+        !wasConnected &&
         (status == TrainingLinkStatus.reconnecting ||
             status == TrainingLinkStatus.lost)) {
       debugPrint('🔗 [TrainingLink] ${device.name} is back');

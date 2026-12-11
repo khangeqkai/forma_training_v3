@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:powersync/sqlite3_common.dart' as sqlite;
 import '../../../../core/utils/color_hex.dart';
 import '../../domain/entities/training_device_entity.dart';
+import '../../../../core/utils/stored_time.dart';
 
 part 'training_device_model.freezed.dart';
 part 'training_device_model.g.dart';
@@ -61,8 +62,8 @@ extension TrainingDeviceModelX on TrainingDeviceModel {
       sizeMm: column<num>('size_mm').toDouble(),
       nickname: column<String>('nickname'),
       colorHex: column<String>('color_hex'),
-      createdAt: DateTime.parse(column<String>('created_at')),
-      updatedAt: DateTime.parse(column<String>('updated_at')),
+      createdAt: StoredTime.parseUtcInstant(column<String>('created_at')),
+      updatedAt: StoredTime.parseUtcInstant(column<String>('updated_at')),
     );
   }
 }

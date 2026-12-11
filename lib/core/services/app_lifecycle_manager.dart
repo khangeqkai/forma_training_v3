@@ -9,35 +9,38 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 /// back while a session is still running. Without that a phone could lock
 /// mid-session after the first interruption, which in a browser suspends
 /// the page and its Bluetooth stream.
+///
+/// Lifecycle events arrive without waiting for each other (a tab hidden and
+/// shown again within a moment), so changes to the lock run one at a time
+/// and each applies the latest wish, not the one it was started with.
 class AppLifecycleManager {
   AppLifecycleManager(Ref ref);
 
   bool _isTrainingActive = false;
 
-  /// Called when app goes to background/inactive state
-  Future<void> onAppPaused() async {
-    // Max pull and other training modes handle their own background pause logic
-    // No automatic training stop needed
+  /// Whether the screen should be kept on right now.
+  bool _keepScreenOn = false;
 
-    // Disable screen wake lock when app is paused
-    await _disableWakeLock();
-  }
+  /// The lock change under way; the next one waits for it.
+  Future<void> _applying = Future.value();
 
-  /// Called when app resumes from background
-  Future<void> onAppResumed() async {
-    if (_isTrainingActive) await _enableWakeLock();
-  }
+  /// Called when the app leaves the foreground: the screen may lock.
+  Future<void> onAppPaused() => _setKeepScreenOn(false);
 
-  /// Called when training mode starts - enables wake lock
-  Future<void> onTrainingStarted(String deviceId, {String trainingType = ''}) async {
+  /// Called when the app comes back: keep the screen on again if a session
+  /// is still running.
+  Future<void> onAppResumed() => _setKeepScreenOn(_isTrainingActive);
+
+  /// Called when training mode starts - keeps the screen on.
+  Future<void> onTrainingStarted(String deviceId, {String trainingType = ''}) {
     _isTrainingActive = true;
-    await _enableWakeLock();
+    return _setKeepScreenOn(true);
   }
 
-  /// Called when training mode stops - disables wake lock
-  Future<void> onTrainingStopped() async {
+  /// Called when training mode stops - lets the screen lock.
+  Future<void> onTrainingStopped() {
     _isTrainingActive = false;
-    await _disableWakeLock();
+    return _setKeepScreenOn(false);
   }
 
   /// Whether the screen is being kept on. False when the browser or system
@@ -45,42 +48,46 @@ class AppLifecycleManager {
   /// session.
   Future<bool> isScreenKeptOn() async {
     try {
-      return await WakelockPlus.enabled;
+      return await readScreenLock();
     } catch (e) {
       debugPrint('⚠️ [AppLifecycleManager] Could not read the screen lock: $e');
       return false;
     }
   }
 
-  /// Enable screen wake lock to prevent sleep during training.
-  ///
+  /// Whether the platform is keeping the screen on.
+  @protected
+  Future<bool> readScreenLock() => WakelockPlus.enabled;
+
+  /// Ask the platform to keep the screen on, or to let it lock.
+  @protected
+  Future<void> writeScreenLock(bool keepOn) =>
+      WakelockPlus.toggle(enable: keepOn);
+
+  Future<void> _setKeepScreenOn(bool keepOn) {
+    _keepScreenOn = keepOn;
+    return _applying = _applying.then((_) => _applyScreenLock());
+  }
+
   /// A refusal is logged and training goes on: some browsers do not allow
   /// keeping the screen on. [isScreenKeptOn] tells the user, and the session
   /// pauses properly if the screen locks.
-  Future<void> _enableWakeLock() async {
+  Future<void> _applyScreenLock() async {
+    final keepOn = _keepScreenOn;
     try {
-      if (!await WakelockPlus.enabled) {
-        await WakelockPlus.enable();
+      if (await readScreenLock() != keepOn) {
+        await writeScreenLock(keepOn);
       }
     } catch (e) {
-      debugPrint('⚠️ [AppLifecycleManager] Could not keep the screen on: $e');
-    }
-  }
-
-  /// Disable screen wake lock when training is not active
-  Future<void> _disableWakeLock() async {
-    try {
-      if (await WakelockPlus.enabled) {
-        await WakelockPlus.disable();
-      }
-    } catch (e) {
-      debugPrint('⚠️ [AppLifecycleManager] Could not release the screen lock: $e');
+      debugPrint(keepOn
+          ? '⚠️ [AppLifecycleManager] Could not keep the screen on: $e'
+          : '⚠️ [AppLifecycleManager] Could not release the screen lock: $e');
     }
   }
 
   /// Cleanup resources
-  Future<void> dispose() async {
+  Future<void> dispose() {
     _isTrainingActive = false;
-    await _disableWakeLock();
+    return _setKeepScreenOn(false);
   }
 }

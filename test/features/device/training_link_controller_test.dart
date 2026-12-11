@@ -26,12 +26,21 @@ class _FakeDeviceController extends DeviceController {
   DeviceConnectionState build() =>
       const DeviceConnectionState(connectedDevices: [_device]);
 
-  void drop() => state = state.copyWith(connectedDevices: []);
+  void drop() => state = state.copyWith(
+      connectedDevices: [], connectionStep: BleConnectionStep.disconnected);
 
+  /// Like the real controller, says it is disconnecting while the device is
+  /// still listed, then drops it (or, failing, is connected again).
   @override
   Future<String?> disconnectDevice(BleDeviceEntity device) async {
-    if (disconnectSucceeds) drop();
-    return disconnectSucceeds ? null : 'disconnect failed';
+    state = state.copyWith(connectionStep: BleConnectionStep.disconnecting);
+    await Future<void>.delayed(Duration.zero);
+    if (disconnectSucceeds) {
+      drop();
+      return null;
+    }
+    state = state.copyWith(connectionStep: BleConnectionStep.connected);
+    return 'disconnect failed';
   }
 
   @override
@@ -151,8 +160,30 @@ void main() {
 
     link.streamLost();
     await link.reconnect();
-    expect(listed, [false, true]);
+    // Still listed while disconnecting, then gone, then back
+    expect(listed, [true, false, true]);
     expect(_status(c), TrainingLinkStatus.live);
+  });
+
+  test('a manual reconnect stays reconnecting until the device is back',
+      () async {
+    final c = _container();
+    final link = c.read(trainingLinkControllerProvider.notifier)
+      ..watch('forma');
+    final statuses = <TrainingLinkStatus>[];
+    c.listen<TrainingLinkState>(
+        trainingLinkControllerProvider, (_, next) => statuses.add(next.status));
+
+    link.streamLost();
+    await link.reconnect();
+    await _settle();
+    // The device still listed while it disconnects is not "back"
+    expect(statuses, [
+      TrainingLinkStatus.lost,
+      TrainingLinkStatus.reconnecting,
+      TrainingLinkStatus.live,
+    ]);
+    expect(_devices.connectCalls, 1);
   });
 
   test('a silent device that will not disconnect ends as lost', () async {

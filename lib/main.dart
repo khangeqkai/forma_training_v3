@@ -205,23 +205,27 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         break;
 
       case AppLifecycleState.paused:
-        // Only stop training when app actually goes to background (not notifications)
+        // In the background: let the screen lock. Training pages pause their
+        // own session (see isAppBackgrounded).
         lifecycleManager.onAppPaused();
         break;
 
       case AppLifecycleState.inactive:
-        // App is temporarily inactive (notifications, Control Center, calls, etc.)
-        // Do NOT stop training - this is expected during normal usage
-        // Training should continue through temporary interruptions
+        // The screen lock is left alone here. Natively inactive comes before
+        // every backgrounding (and with the notification shade or a call),
+        // and the training pages pause on it themselves (isAppBackgrounded).
+        // In a browser it only means the window lost focus: nothing pauses.
         break;
 
       case AppLifecycleState.detached:
-        // App is being terminated - stop training
+        // The app is closing: let the screen lock.
         lifecycleManager.onAppPaused();
         break;
 
       case AppLifecycleState.hidden:
-        // App is hidden (iOS/Android specific) - stop training
+        // Hidden (a browser tab in the background, or natively on the way
+        // to paused): let the screen lock. Training pages pause their own
+        // session.
         lifecycleManager.onAppPaused();
         break;
     }

@@ -2,6 +2,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../models/schema.dart';
 import '../../../../powersync.dart';
 import '../models/user_profile_model.dart';
+import '../../../../core/utils/stored_time.dart';
 
 abstract class ProfileLocalDataSource {
   Future<UserProfileModel> createProfile(UserProfileModel profile);
@@ -62,8 +63,8 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         profile.profilePictureUrl,
         profile.dateOfBirth.toIso8601String(),
         profile.onboardComplete ? 1 : 0,
-        profile.createdAt.toIso8601String(),
-        profile.updatedAt.toIso8601String(),
+        StoredTime.formatUtcInstant(profile.createdAt),
+        StoredTime.formatUtcInstant(profile.updatedAt),
       ]);
 
       if (results.isEmpty) {
