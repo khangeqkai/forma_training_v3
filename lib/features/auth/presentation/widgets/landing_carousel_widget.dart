@@ -87,6 +87,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       FormFieldSurface(
+                        overImage: true,
                         child: TextField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
