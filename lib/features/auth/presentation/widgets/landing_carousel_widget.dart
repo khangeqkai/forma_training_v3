@@ -7,8 +7,8 @@ import '../controllers/auth_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../auth_strings.dart';
 
-/// The sign-in landing: the mountain photo, the tagline and the email field
-/// with its "Send code" button.
+/// The sign-in landing: the logo, the tagline and the email field with its
+/// "Send code" button, on the app's gradient.
 class LandingCarouselWidget extends ConsumerStatefulWidget {
   const LandingCarouselWidget({super.key});
 
@@ -42,139 +42,106 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          _buildBackground(),
-          SafeArea(
-            child: Column(
-              children: [
-                SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.xxl)),
-                // Forma Logo
-                Container(
-                  width: ResponsiveUtils.responsiveSpacing(context, _logoWidth),
-                  height:
-                      ResponsiveUtils.responsiveSpacing(context, _logoHeight),
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/forma_banner.png'),
-                      fit: BoxFit.contain,
-                    ),
+      backgroundColor: Colors.transparent,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.xxl)),
+              // Forma Logo
+              Container(
+                width: ResponsiveUtils.responsiveSpacing(context, _logoWidth),
+                height: ResponsiveUtils.responsiveSpacing(context, _logoHeight),
+                decoration: const BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('assets/forma_banner.png'),
+                    fit: BoxFit.contain,
                   ),
                 ),
-                const Spacer(),
-                SizedBox(
-                  width:
-                      ResponsiveUtils.responsiveSpacing(context, _taglineWidth),
-                  child: Text(
-                    AuthStrings.tagline,
-                    textAlign: TextAlign.center,
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.primary,
-                    ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width:
+                    ResponsiveUtils.responsiveSpacing(context, _taglineWidth),
+                child: Text(
+                  AuthStrings.tagline,
+                  textAlign: TextAlign.center,
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.primary,
                   ),
                 ),
-                SizedBox(
-                    height:
-                        ResponsiveUtils.responsiveSpacing(context, _formGap)),
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(
-                          context, _formInset)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FormFieldSurface(
-                        overImage: true,
-                        child: TextField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.email],
-                          onSubmitted: (_) => _handleSendOtp(),
-                          maxLines: 1,
-                          style: textTheme.bodyLarge
-                              ?.copyWith(color: colorScheme.primary),
-                          decoration: InputDecoration(
-                            hintText: AuthStrings.email,
-                            hintStyle: textTheme.bodyLarge?.copyWith(
-                                color: colorScheme.primary
-                                    .withValues(alpha: AppOpacity.x60)),
-                          ),
-                          enabled: !authState.isLoading,
-                          onChanged: (value) {
-                            if (mounted && _emailError != null) {
-                              setState(() => _emailError = null);
-                            }
-                          },
+              ),
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(context, _formGap)),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal:
+                        ResponsiveUtils.responsiveSpacing(context, _formInset)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FormFieldSurface(
+                      child: TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.email],
+                        onSubmitted: (_) => _handleSendOtp(),
+                        maxLines: 1,
+                        style: textTheme.bodyLarge
+                            ?.copyWith(color: colorScheme.primary),
+                        decoration: InputDecoration(
+                          hintText: AuthStrings.email,
+                          hintStyle: textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.primary
+                                  .withValues(alpha: AppOpacity.x60)),
                         ),
+                        enabled: !authState.isLoading,
+                        onChanged: (value) {
+                          if (mounted && _emailError != null) {
+                            setState(() => _emailError = null);
+                          }
+                        },
                       ),
-                      if (_emailError != null) ...[
-                        AppSizedBox.heightSm,
-                        Padding(
-                          padding: AppEdgeInsets.horizontalSm,
-                          child: Text(
-                            _emailError!,
-                            style: textTheme.bodySmall
-                                ?.copyWith(color: colorScheme.error),
-                          ),
-                        ),
-                      ],
-                      AppSizedBox.heightMd,
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed:
-                              authState.isLoading ? null : _handleSendOtp,
-                          child: authState.isLoading
-                              ? SizedBox.square(
-                                  dimension: AppIconSizes.md,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: AppBorderWidth.thick,
-                                    color: colorScheme.onPrimary,
-                                  ),
-                                )
-                              : const Text(AuthStrings.sendCode),
+                    ),
+                    if (_emailError != null) ...[
+                      AppSizedBox.heightSm,
+                      Padding(
+                        padding: AppEdgeInsets.horizontalSm,
+                        child: Text(
+                          _emailError!,
+                          style: textTheme.bodySmall
+                              ?.copyWith(color: colorScheme.error),
                         ),
                       ),
                     ],
-                  ),
+                    AppSizedBox.heightMd,
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: authState.isLoading ? null : _handleSendOtp,
+                        child: authState.isLoading
+                            ? SizedBox.square(
+                                dimension: AppIconSizes.md,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: AppBorderWidth.thick,
+                                  color: colorScheme.onPrimary,
+                                ),
+                              )
+                            : const Text(AuthStrings.sendCode),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(
-                    height:
-                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBackground() {
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/hooker_mountain_background.png'),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Colors.transparent,
-              AppColors.backgroundTop.withValues(alpha: AppOpacity.x70),
-              AppColors.backgroundTop,
+              ),
+              SizedBox(
+                  height: ResponsiveUtils.responsiveSpacing(
+                      context, AppSpacing.lg)),
             ],
-            stops: const [0.0, 0.657, 0.816, 1.0],
           ),
         ),
       ),

@@ -10,6 +10,7 @@ import 'otp_digit_box.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../auth_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class OtpInputWidget extends ConsumerStatefulWidget {
   const OtpInputWidget({super.key});
@@ -146,7 +147,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                     ),
               )
             else
-              GestureDetector(
+              TapTarget(
                 onTap: _isResending ? null : _handleResendOtp,
                 child: Text(
                   AuthStrings.resendCode,
@@ -207,6 +208,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                   enabled: !authState.isLoading,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
+                  // Lets the keyboard offer the code from Mail or Messages.
+                  autofillHints: const [AutofillHints.oneTimeCode],
                   maxLength: OtpProcessingService.otpLength,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   showCursor: false,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class ClimbingGradeArrowField extends StatelessWidget {
   final String hint;
@@ -27,7 +28,7 @@ class ClimbingGradeArrowField extends StatelessWidget {
       child: Row(
         children: [
           // Left arrow (decrease)
-          GestureDetector(
+          TapTarget(
             onTap: onDecrease,
             child: Container(
               width: AppIconSizes.lg, // Match weight field exactly
@@ -80,7 +81,7 @@ class ClimbingGradeArrowField extends StatelessWidget {
             ),
           ),
           // Right arrow (increase)
-          GestureDetector(
+          TapTarget(
             onTap: onIncrease,
             child: Container(
               width: AppIconSizes.lg, // Match weight field exactly

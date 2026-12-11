@@ -4,6 +4,7 @@ import '../controllers/ble_testing_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../device_strings.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class BleTestingHeaderWidget extends ConsumerWidget {
   /// Widest the connected device name may grow before it truncates.
@@ -163,7 +164,7 @@ child: Column(
                         ),
                       ),
                     if (connectedDevices.isNotEmpty)
-                      GestureDetector(
+                      TapTarget(
                         onTap: () {
                           ref
                               .read(bleTestingControllerProvider.notifier)

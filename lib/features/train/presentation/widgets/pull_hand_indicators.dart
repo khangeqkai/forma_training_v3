@@ -12,6 +12,7 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../train_strings.dart';
 import '../utils/training_screen_layout.dart';
 import 'hand_box.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 /// Max pull and Playground: a box per hand with that hand's best pull this
 /// session, the hand being pulled in gold with the arrow under it. Tap a box
@@ -129,7 +130,7 @@ class _PullHandBox extends StatelessWidget {
           ? TrainStrings.handNoPullYet(handName)
           : TrainStrings.handBest(handName, value, unit),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapTarget(
         onTap: onTap,
         child: HandBoxFrame(
           isActive: isActive,

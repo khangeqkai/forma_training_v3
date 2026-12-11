@@ -9,6 +9,7 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class SessionFilterDialog extends ConsumerStatefulWidget {
   const SessionFilterDialog({super.key});
@@ -193,7 +194,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
           ),
         ),
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-        GestureDetector(
+        TapTarget(
           onTap: onTap,
           child: Container(
             height: AppComponentHeights.buttonMedium,

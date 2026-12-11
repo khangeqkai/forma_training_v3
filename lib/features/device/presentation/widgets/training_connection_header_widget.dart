@@ -5,6 +5,7 @@ import '../controllers/training_mode_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../device_strings.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class TrainingConnectionHeaderWidget extends ConsumerWidget {
   final bool hasConnectedDevice;
@@ -181,7 +182,7 @@ child: Column(
                     ),
                     // Manual retry button for debugging
                     Consumer(
-                      builder: (context, ref, child) => GestureDetector(
+                      builder: (context, ref, child) => TapTarget(
                         onTap: hasConnectedDevice
                             ? () {
                                 ref

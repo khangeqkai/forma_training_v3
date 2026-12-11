@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-import 'glass_card.dart';
+import 'tap_target.dart';
 
 /// The tinted, rounded box behind every form field.
 ///
@@ -20,7 +20,6 @@ class FormFieldSurface extends StatelessWidget {
     this.onTap,
     this.fixedHeight = true,
     this.isPicker,
-    this.overImage = false,
     super.key,
   });
 
@@ -34,10 +33,6 @@ class FormFieldSurface extends StatelessWidget {
 
   /// Shows the picker arrow. Defaults to true when [onTap] is set.
   final bool? isPicker;
-
-  /// The field sits over a photo (sign-in): its box is tinted glass, since
-  /// the plain fill is made for the dark gradient and vanishes on a photo.
-  final bool overImage;
 
   @override
   Widget build(BuildContext context) {
@@ -58,19 +53,6 @@ class FormFieldSurface extends StatelessWidget {
               ),
             ],
           );
-    if (overImage) {
-      return GlassCard(
-        style: GlassCardStyle.tinted,
-        width: double.infinity,
-        height: fixedHeight ? AppComponentHeights.inputField : null,
-        borderRadius: AppBorderRadius.md,
-        padding: fixedHeight ? AppEdgeInsets.formFieldHorizontal : null,
-        onTap: onTap,
-        child: fixedHeight
-            ? Align(alignment: Alignment.centerLeft, child: content)
-            : content,
-      );
-    }
     final surface = Container(
       width: double.infinity,
       height: fixedHeight ? AppComponentHeights.inputField : null,
@@ -87,7 +69,7 @@ class FormFieldSurface extends StatelessWidget {
     );
 
     if (onTap == null) return surface;
-    return GestureDetector(onTap: onTap, child: surface);
+    return TapTarget(onTap: onTap, child: surface);
   }
 }
 

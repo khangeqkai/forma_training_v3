@@ -33,6 +33,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///   plain fade). Use `showGlassDialog`, which gives every dialog the app's
 ///   pop-up motion.
 /// - elevatedButton: use `FilledButton` (themed in `AppTheme`).
+/// - gestureDetector: a bare `GestureDetector` (no hand pointer with a
+///   mouse). Use `TapTarget`, or a button or `InkWell`.
 /// - textLiteral: `Text('Words')`. Put copy in a strings class.
 /// - retiredTextRole: `labelSmall` (10px, too small to read). Use
 ///   `labelMedium`.
@@ -106,6 +108,7 @@ const _rules = [
   'surface',
   'showDialog',
   'elevatedButton',
+  'gestureDetector',
   'textLiteral',
   'retiredTextRole',
   'fileLength',
@@ -141,6 +144,7 @@ final _color = RegExp(
 final _surface = RegExp(r'\bBackdropFilter\(|\bAlertDialog\(|(?<![\w.])Dialog\(');
 final _showDialog = RegExp(r'(?<![\w.])showDialog\s*(<[^>(]*>)?\s*\(');
 final _elevated = RegExp(r'\bElevatedButton\b');
+final _gestureDetector = RegExp(r'\bGestureDetector\(');
 final _textLiteral = RegExp(r'''\bText\(\s*(?:const\s+)?['"][A-Za-z]''');
 final _retiredTextRole = RegExp(r'\blabelSmall\b');
 
@@ -184,6 +188,10 @@ Map<String, Map<String, List<String>>> _scanLib() {
         rules['showDialog']!.add(location);
       }
       if (_elevated.hasMatch(line)) rules['elevatedButton']!.add(location);
+      if (path != 'lib/core/widgets/tap_target.dart' &&
+          _gestureDetector.hasMatch(line)) {
+        rules['gestureDetector']!.add(location);
+      }
       if (_retiredTextRole.hasMatch(line)) {
         rules['retiredTextRole']!.add(location);
       }

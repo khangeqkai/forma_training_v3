@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class NumericInputField extends StatefulWidget {
   final int value;
@@ -96,7 +97,7 @@ class _NumericInputFieldState extends State<NumericInputField> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapTarget(
       key: _fieldKey,
       onTap: _startEditing,
       child: Column(
@@ -266,7 +267,7 @@ class _CompactNumericInputFieldState extends State<CompactNumericInputField> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapTarget(
       key: _fieldKey,
       onTap: _startEditing,
       child: Container(

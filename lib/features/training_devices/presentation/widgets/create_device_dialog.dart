@@ -10,6 +10,7 @@ import '../training_devices_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class CreateDeviceDialog extends ConsumerStatefulWidget {
   final VoidCallback onUpdate;
@@ -410,7 +411,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
         final color = colors[index];
         final isSelected = _selectedColor == color;
         
-        return GestureDetector(
+        return TapTarget(
           onTap: () {
             setState(() {
               _selectedColor = color;

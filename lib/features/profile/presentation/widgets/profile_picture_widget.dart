@@ -11,6 +11,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../profile_strings.dart';
 import '../../../../core/widgets/dialog_icon_badge.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class ProfilePictureWidget extends ConsumerWidget {
   final String? profilePictureUrl;
@@ -32,7 +33,7 @@ class ProfilePictureWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     final responsiveSize = ResponsiveUtils.responsiveSpacing(context, size);
 
-    return GestureDetector(
+    return TapTarget(
       onTap: onTap ?? () => _showImagePickerModal(context, ref),
       child: Stack(
         children: [

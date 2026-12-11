@@ -56,7 +56,6 @@ flutter:
   
   assets:
     - assets/Icons/
-    - assets/hooker_mountain_background.png
     - assets/forma_banner.png
     - assets/analytics_background.png
     - assets/App Icon/

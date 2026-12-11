@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/session_overview_entity.dart';
 import 'insight_force_format.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 /// Session Overview Widget showing left vs right hand comparison
 class SessionOverviewWidget extends ConsumerWidget {
@@ -272,7 +273,7 @@ class SessionOverviewWidget extends ConsumerWidget {
                   fontWeight: FontWeight.w700,
                 ),
           ),
-          GestureDetector(
+          TapTarget(
             onTap: onTap,
             child: Text(
               pullLabel,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class GenderSelectorWidget extends StatelessWidget {
   final Gender selectedGender;
@@ -49,7 +50,7 @@ class GenderSelectorWidget extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isSelected = selectedGender == gender;
 
-    return GestureDetector(
+    return TapTarget(
       onTap: () => onGenderChanged(gender),
       child: Container(
         width: double.infinity,

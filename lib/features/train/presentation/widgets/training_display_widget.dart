@@ -11,6 +11,7 @@ import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
 import '../utils/training_screen_layout.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 /// Central widget for displaying training states with unified unit support
 class TrainingDisplayWidget extends ConsumerWidget {
@@ -202,7 +203,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
     return _buildContainer(
       context: context,
       style: style,
-      child: GestureDetector(
+      child: TapTarget(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           HapticFeedback.lightImpact();

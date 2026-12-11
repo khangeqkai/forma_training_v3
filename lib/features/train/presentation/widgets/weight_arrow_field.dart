@@ -4,6 +4,7 @@ import '../../../../core/services/unit_conversion_service.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../../core/widgets/form_field_surface.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class WeightArrowField extends ConsumerWidget {
   final String hint;
@@ -31,7 +32,7 @@ class WeightArrowField extends ConsumerWidget {
       child: Row(
         children: [
           // Left arrow (decrease)
-          GestureDetector(
+          TapTarget(
             onTap: onDecrease, // Always allow tapping, handle logic in parent
             child: Container(
               width: AppIconSizes.lg,
@@ -64,7 +65,7 @@ class WeightArrowField extends ConsumerWidget {
             ),
           ),
           // Right arrow (increase)
-          GestureDetector(
+          TapTarget(
             onTap: onIncrease, // Always allow tapping, handle logic in parent
             child: Container(
               width: AppIconSizes.lg,

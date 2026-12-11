@@ -8,6 +8,7 @@ import '../../features/home/presentation/widgets/device_pairing_dialog.dart';
 import 'device_disconnect_dialog.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/glass_dialog_route.dart';
+import '../../core/widgets/tap_target.dart';
 
 class PairDeviceButton extends ConsumerWidget {
   const PairDeviceButton({super.key});
@@ -32,7 +33,7 @@ class PairDeviceButton extends ConsumerWidget {
       enabled: !isConnecting,
       label: _semanticsLabel(isConnecting, isConnected, batteryText),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: TapTarget(
         onTap: isConnecting
             ? null
             : () {

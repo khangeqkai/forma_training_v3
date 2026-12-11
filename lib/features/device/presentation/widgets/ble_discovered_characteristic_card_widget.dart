@@ -10,6 +10,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../device_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../../core/widgets/tap_target.dart';
 
 class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
   final DiscoveredCharacteristicEntity characteristic;
@@ -267,7 +268,7 @@ class BleDiscoveredCharacteristicCardWidget extends ConsumerWidget {
   }
 
   Widget _buildUuidRow(BuildContext context, String label, String uuid) {
-    return GestureDetector(
+    return TapTarget(
       onTap: () => _copyToClipboard(context, uuid),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
