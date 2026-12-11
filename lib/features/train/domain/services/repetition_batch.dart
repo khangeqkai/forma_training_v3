@@ -6,21 +6,23 @@ enum RepOrder {
   /// L R L R: the hand changes every rep.
   alternate,
 
-  /// L L L R R R: the first hand's reps, then the other hand's. With an odd
-  /// count the first hand gets the extra rep.
+  /// L L L R R R: the first hand's reps, then the other hand's.
   oneHandThenOther,
 
   /// L L L L: every rep on the first hand.
   sameHand,
 }
 
-/// Work reps added from one rep sheet: [count] reps starting on [firstHand],
-/// in [order], with a rest of [restBetweenSeconds] between two reps (0 adds
-/// none).
+/// Work reps added from one rep sheet: [repsPerHand] reps on each hand the
+/// run trains, starting on [firstHand], in [order], with a rest of
+/// [restBetweenSeconds] between two reps (0 adds none).
+///
+/// Both hands get the same number of reps: "Left, then right" with 3 is
+/// L L L R R R, and with 1 it is L R.
 class RepetitionRun {
   const RepetitionRun({
     required this.firstHand,
-    required this.count,
+    required this.repsPerHand,
     required this.order,
     required this.holdSeconds,
     required this.leftTarget,
@@ -30,7 +32,7 @@ class RepetitionRun {
   });
 
   final RepetitionType firstHand;
-  final int count;
+  final int repsPerHand;
   final RepOrder order;
   final int holdSeconds;
 
@@ -44,15 +46,21 @@ class RepetitionRun {
   /// gets the same rest as the others.
   final bool restFirst;
 
+  /// Whether the run trains both hands.
+  bool get usesBothHands => order != RepOrder.sameHand;
+
+  /// The work reps the run adds, over both hands.
+  int get repCount => usesBothHands ? repsPerHand * 2 : repsPerHand;
+
   /// The rests the run adds.
   int get restCount =>
-      restBetweenSeconds > 0 ? count - 1 + (restFirst ? 1 : 0) : 0;
+      restBetweenSeconds > 0 ? repCount - 1 + (restFirst ? 1 : 0) : 0;
 
   /// The hand of the rep at [index] (0-based).
   RepetitionType handAt(int index) {
     final onFirstHand = switch (order) {
       RepOrder.alternate => index.isEven,
-      RepOrder.oneHandThenOther => index < (count + 1) ~/ 2,
+      RepOrder.oneHandThenOther => index < repsPerHand,
       RepOrder.sameHand => true,
     };
     if (onFirstHand) return firstHand;
@@ -61,17 +69,16 @@ class RepetitionRun {
         : RepetitionType.left;
   }
 
-  /// Whether the run trains both hands.
-  bool get usesBothHands => order != RepOrder.sameHand && count > 1;
-
   /// The reps and rests in playing order, each with an id from [newId].
   List<RepetitionEntity> build(String Function() newId) {
     if (firstHand == RepetitionType.rest) {
       throw ArgumentError('A run of reps starts on a hand, not a rest');
     }
-    if (count < 1) throw ArgumentError('A run has at least one rep');
+    if (repsPerHand < 1) {
+      throw ArgumentError('A run has at least one rep per hand');
+    }
     final reps = <RepetitionEntity>[];
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < repCount; i++) {
       if ((i > 0 || restFirst) && restBetweenSeconds > 0) {
         reps.add(RepetitionEntity(
           id: newId(),

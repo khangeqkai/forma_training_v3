@@ -29,7 +29,22 @@ Future<({Future<T?> popped})> _open<T>(
 }
 
 void main() {
-  testWidgets('kg: several reps switching hands, each hand its own target',
+  Future<void> tapMore(WidgetTester tester, int times) async {
+    for (var i = 0; i < times; i++) {
+      await tester.tap(find.byTooltip(TrainStrings.more));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Future<void> pick(WidgetTester tester, String chip) async {
+    await tester.tap(find.text(chip));
+    await tester.pumpAndSettle();
+  }
+
+  final leftThenRight = TrainStrings.orderOneThenOther(
+      TrainStrings.leftHandLabel, TrainStrings.rightHandLabel);
+
+  testWidgets('kg: switch each rep counts reps per hand, each its own target',
       (tester) async {
     final result = await _open<List<RepetitionEntity>>(
       tester,
@@ -44,15 +59,16 @@ void main() {
         ),
       ),
     );
-    // One target wheel until there are several reps
+    // Opens on one hand: one target wheel
     expect(find.text(TrainStrings.targetKgWheel), findsOneWidget);
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byTooltip(TrainStrings.more));
-      await tester.pumpAndSettle();
-    }
+    await pick(tester, TrainStrings.orderAlternate);
     expect(find.text(TrainStrings.targetLeftKgWheel), findsOneWidget);
     expect(find.text(TrainStrings.targetRightKgWheel), findsOneWidget);
-    await tester.tap(find.text(TrainStrings.addReps(3, 2)));
+    expect(find.text(TrainStrings.repsPerHand), findsOneWidget);
+    await tapMore(tester, 1);
+    expect(find.text('Left and right, 2 times · 25 s rest between'),
+        findsOneWidget);
+    await tester.tap(find.text(TrainStrings.addReps(4, 3)));
     await tester.pumpAndSettle();
 
     final reps = (await result.popped)!;
@@ -62,12 +78,13 @@ void main() {
       RepetitionType.left,
       RepetitionType.rest,
       RepetitionType.right,
+      RepetitionType.rest,
+      RepetitionType.left,
     ]);
-    expect(reps.map((r) => r.targetLoad), [22, null, 24, null, 22]);
-    expect(reps.map((r) => r.durationSeconds), [7, 25, 7, 25, 7]);
+    expect(reps.map((r) => r.targetLoad), [22, null, 24, null, 22, null, 24]);
   });
 
-  testWidgets('the + on How many stays put when the several-rep rows appear',
+  testWidgets('the + stays put when the several-rep rows appear',
       (tester) async {
     await _open<List<RepetitionEntity>>(
       tester,
@@ -78,13 +95,14 @@ void main() {
     );
     final more = find.byTooltip(TrainStrings.more);
     final before = tester.getCenter(more);
-    await tester.tap(more);
-    await tester.pumpAndSettle();
-    expect(find.text(TrainStrings.orderAlternate), findsOneWidget);
+    await tapMore(tester, 1);
+    expect(find.text(TrainStrings.restBetween), findsOneWidget);
+    expect(tester.getCenter(more), before);
+    await pick(tester, leftThenRight);
     expect(tester.getCenter(more), before);
   });
 
-  testWidgets('kg: one hand, then the other', (tester) async {
+  testWidgets('left, then right: 1 is L R, 3 is L L L R R R', (tester) async {
     final result = await _open<List<RepetitionEntity>>(
       tester,
       const RepetitionSheet.add(
@@ -97,48 +115,50 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byTooltip(TrainStrings.more));
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(find.text(TrainStrings.orderOneThenOther(
-        TrainStrings.leftHandLabel, TrainStrings.rightHandLabel)));
-    await tester.pumpAndSettle();
-    expect(find.text('Adds L · L · R · R'), findsOneWidget);
+    await pick(tester, leftThenRight);
+    expect(find.text('1 left, then 1 right'), findsOneWidget);
+    expect(find.text(TrainStrings.addReps(2, 0)), findsOneWidget);
+    await tapMore(tester, 2);
+    expect(find.text('3 left, then 3 right'), findsOneWidget);
     // Both hands train: each keeps its own target wheel
     expect(find.text(TrainStrings.targetLeftKgWheel), findsOneWidget);
     expect(find.text(TrainStrings.targetRightKgWheel), findsOneWidget);
-    await tester.tap(find.text(TrainStrings.addReps(4, 0)));
+    await tester.tap(find.text(TrainStrings.addReps(6, 0)));
     await tester.pumpAndSettle();
 
     final reps = (await result.popped)!;
     expect(reps.map((r) => r.type), [
       RepetitionType.left,
       RepetitionType.left,
+      RepetitionType.left,
+      RepetitionType.right,
       RepetitionType.right,
       RepetitionType.right,
     ]);
-    expect(reps.map((r) => r.targetLoad), [24, 24, 22, 22]);
+    expect(reps.map((r) => r.targetLoad), [24, 24, 24, 22, 22, 22]);
   });
 
-  testWidgets('kg: one hand only has one target wheel', (tester) async {
-    await _open<List<RepetitionEntity>>(
+  testWidgets('kg: one hand only has one target wheel and counts reps',
+      (tester) async {
+    final result = await _open<List<RepetitionEntity>>(
       tester,
       const RepetitionSheet.add(
         isPercentageMode: false,
         start: NextRepStart(hand: RepetitionType.right, leftTarget: 24),
       ),
     );
-    await tester.tap(find.byTooltip(TrainStrings.more));
-    await tester.pumpAndSettle();
-    await tester.tap(
-        find.text(TrainStrings.orderSameHand(TrainStrings.rightHandLabel)));
-    await tester.pumpAndSettle();
+    await tapMore(tester, 2);
+    expect(find.text(TrainStrings.reps), findsOneWidget);
+    expect(find.text('3 right'), findsOneWidget);
     expect(find.text(TrainStrings.targetKgWheel), findsOneWidget);
     expect(find.text(TrainStrings.targetLeftKgWheel), findsNothing);
+    await tester.tap(find.text(TrainStrings.addReps(3, 0)));
+    await tester.pumpAndSettle();
+    final reps = (await result.popped)!;
+    expect(reps.map((r) => r.type), List.filled(3, RepetitionType.right));
   });
 
-  testWidgets('%: one rep is the sheet as before', (tester) async {
+  testWidgets('%: opens on one hand, one rep', (tester) async {
     final result = await _open<List<RepetitionEntity>>(
       tester,
       const RepetitionSheet.add(
@@ -146,7 +166,10 @@ void main() {
         start: NextRepStart(hand: RepetitionType.left),
       ),
     );
-    expect(find.text(TrainStrings.orderAlternate), findsNothing);
+    final leftOnly = tester.widget<ChoiceChip>(find.widgetWithText(
+        ChoiceChip, TrainStrings.orderSameHand(TrainStrings.leftHandLabel)));
+    expect(leftOnly.selected, isTrue);
+    expect(find.text(TrainStrings.restBetween), findsNothing);
     await tester.tap(find.widgetWithText(FilledButton, TrainStrings.addRep));
     await tester.pumpAndSettle();
     final reps = (await result.popped)!;

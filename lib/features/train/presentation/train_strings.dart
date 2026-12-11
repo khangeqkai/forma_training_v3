@@ -161,7 +161,7 @@ abstract final class TrainStrings {
   static const String addAtLeastOneRep = 'Add at least one left or right hand rep';
 
   // Rep sheet: several reps at once
-  static const String howMany = 'How many';
+  static const String repsPerHand = 'Reps per hand';
   static const String repOrder = 'Order';
   static const String orderAlternate = 'Switch each rep';
 
@@ -194,13 +194,22 @@ abstract final class TrainStrings {
   /// A rest row of a set: "Rest 25 s".
   static String restRow(int seconds) => 'Rest ${duration(seconds)}';
 
-  /// "Adds R · L · R, 25 s rest between".
-  static String runOrder(List<String> hands,
-          {required bool more, required int restSeconds, bool restFirst = false}) =>
-      'Adds ${restFirst ? 'rest · ' : ''}${hands.join(' · ')}${more ? ' …' : ''}'
-      '${restSeconds > 0 ? ', ${duration(restSeconds)} rest between' : ''}';
-  static const String leftShort = 'L';
-  static const String rightShort = 'R';
+  /// What a run of reps adds, in numbers: "3 left".
+  static String runOneHand(int reps, String hand) =>
+      '$reps ${hand.toLowerCase()}';
+
+  /// "Left and right, 3 times"; "Left and right" for one each.
+  static String runAlternate(int perHand) =>
+      perHand == 1 ? 'Left and right' : 'Left and right, $perHand times';
+
+  /// "3 left, then 3 right".
+  static String runOneThenOther(int perHand, String first, String other) =>
+      '$perHand ${first.toLowerCase()}, then $perHand ${other.toLowerCase()}';
+
+  /// "3 left, then 3 right · 25 s rest between"; no rest part without rests.
+  static String runSummary(String reps, int restSeconds) => restSeconds > 0
+      ? '$reps · ${duration(restSeconds)} rest between'
+      : reps;
 
   // Select mode and editing several reps
   static const String select = 'Select';

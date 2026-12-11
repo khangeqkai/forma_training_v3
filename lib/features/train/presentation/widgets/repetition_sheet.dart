@@ -23,9 +23,11 @@ class RepetitionChoice {
 /// the target on labelled wheels. A rest has no target.
 ///
 /// Adding opens on the workout's last numbers and the other hand, and can add
-/// several reps at once: "How many", in an order (switching hands each rep,
-/// one hand then the other, or one hand only), with a rest between. In kg each hand has its own target (hands differ in strength); a
-/// % target is of each hand's own max, so one wheel serves both.
+/// several reps at once: an order (one hand only, switching hands each rep, or
+/// one hand then the other), how many reps on each hand, and a rest between.
+/// It opens on one hand, one rep, so a plain add is one tap. In kg each hand
+/// has its own target (hands differ in strength); a % target is of each
+/// hand's own max, so one wheel serves both.
 ///
 /// Editing keeps the rep's kind (the editor changes only its numbers), so the
 /// kind selector and "How many" are shown only when adding.
@@ -48,14 +50,15 @@ class RepetitionSheet extends StatefulWidget {
   final NextRepStart? start;
   final Repetition? editing;
 
-  // Sheet height without the "How many" rows, and the extra rows, on the
+  // Sheet height without the rows for adding reps, and those rows, on the
   // 8-point grid. The order choices take up to two lines of chips.
   static const double _baseHeight = 440;
   static const double _rowHeight = AppComponentHeights.buttonLarge;
   static const double _orderChoiceHeight = 104;
   static const double _orderLineHeight = 24;
 
-  // Wheel ranges: 1–300 s hold, 1–200 % or kg target; up to 30 reps at once.
+  // Wheel ranges: 1–300 s hold, 1–200 % or kg target; up to 30 reps per hand
+  // at once.
   static const int _maxSeconds = 300;
   static const int _maxTarget = 200;
   static const int _maxCount = 30;
@@ -66,9 +69,6 @@ class RepetitionSheet extends StatefulWidget {
   static const int _firstHold = 5;
   static const int _firstPercent = 50;
   static const int _firstKg = 1;
-
-  /// Hands shown in the order line before it ends in "…".
-  static const int _orderShown = 6;
 
   @override
   State<RepetitionSheet> createState() => _RepetitionSheetState();
@@ -81,7 +81,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
   late int _leftKg;
   late int _rightKg;
   int _count = 1;
-  RepOrder _handOrder = RepOrder.alternate;
+  RepOrder _handOrder = RepOrder.sameHand;
   late int _restBetween;
 
   /// Set once the user moves the target wheel. Until then an edited rep
@@ -90,7 +90,12 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
 
   bool get _adding => widget.editing == null;
   bool get _isRest => _type == RepetitionType.rest;
-  bool get _several => _adding && !_isRest && _count > 1;
+  /// Adding a work rep: the order and the count per hand are offered.
+  bool get _choosesOrder => _adding && !_isRest;
+
+  /// The run is more than one rep, so it has rests between and a summary.
+  bool get _several =>
+      _choosesOrder && (_count > 1 || _handOrder != RepOrder.sameHand);
 
   /// An edited work rep with no target (cleared by a kg ↔ % switch) gets
   /// one only when the user moves the wheel: the wheel's starting place is
@@ -147,7 +152,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
 
   RepetitionRun get _run => RepetitionRun(
         firstHand: _type,
-        count: _several ? _count : 1,
+        repsPerHand: _choosesOrder ? _count : 1,
         order: _handOrder,
         holdSeconds: _seconds,
         leftTarget: (widget.isPercentageMode ? _percent : _leftKg).toDouble(),
@@ -199,31 +204,34 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
     if (!_adding) return TrainStrings.saveRep;
     if (_isRest) return TrainStrings.addRest;
     if (!_several) return TrainStrings.addRep;
-    return TrainStrings.addReps(_count, _run.restCount);
+    final run = _run;
+    return TrainStrings.addReps(run.repCount, run.restCount);
   }
 
-  String get _order {
-    final run = _run;
-    return TrainStrings.runOrder(
-      [
-        for (var i = 0; i < math.min(_count, RepetitionSheet._orderShown); i++)
-          run.handAt(i) == RepetitionType.left
-              ? TrainStrings.leftShort
-              : TrainStrings.rightShort,
-      ],
-      more: _count > RepetitionSheet._orderShown,
-      restFirst: run.restFirst && _restBetween > 0,
-      restSeconds: _restBetween,
-    );
+  /// "3 left, then 3 right · 25 s rest between": in numbers, so it stays
+  /// short at any count.
+  String get _summary {
+    final isLeft = _type == RepetitionType.left;
+    final first =
+        isLeft ? TrainStrings.leftHandLabel : TrainStrings.rightHandLabel;
+    final other =
+        isLeft ? TrainStrings.rightHandLabel : TrainStrings.leftHandLabel;
+    final reps = switch (_handOrder) {
+      RepOrder.sameHand => TrainStrings.runOneHand(_count, first),
+      RepOrder.alternate => TrainStrings.runAlternate(_count),
+      RepOrder.oneHandThenOther =>
+        TrainStrings.runOneThenOther(_count, first, other),
+    };
+    return TrainStrings.runSummary(reps, _restBetween);
   }
 
   double _height(BuildContext context) {
     var height = RepetitionSheet._baseHeight;
-    if (_adding && !_isRest) height += RepetitionSheet._rowHeight;
+    if (_choosesOrder) {
+      height += RepetitionSheet._orderChoiceHeight + RepetitionSheet._rowHeight;
+    }
     if (_several) {
-      height += RepetitionSheet._orderChoiceHeight +
-          RepetitionSheet._rowHeight +
-          RepetitionSheet._orderLineHeight;
+      height += RepetitionSheet._rowHeight + RepetitionSheet._orderLineHeight;
     }
     final media = MediaQuery.of(context);
     final room = media.size.height - media.padding.vertical - AppSpacing.xl;
@@ -316,12 +324,13 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                     ],
                   ),
                 ),
-                if (_several) ...[
+                if (_choosesOrder)
                   _OrderSelector(
                     firstHand: _type,
                     selected: _handOrder,
                     onSelected: (order) => setState(() => _handOrder = order),
                   ),
+                if (_several) ...[
                   StepperRow(
                     label: TrainStrings.restBetween,
                     valueText: _restBetween == 0
@@ -338,7 +347,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                   SizedBox(
                     height: RepetitionSheet._orderLineHeight,
                     child: Text(
-                      _order,
+                      _summary,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
@@ -350,9 +359,11 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                 ],
                 // Last before the button: the rows for several reps appear
                 // above it, so its + stays under the finger.
-                if (_adding && !_isRest)
+                if (_choosesOrder)
                   StepperRow(
-                    label: TrainStrings.howMany,
+                    label: _handOrder == RepOrder.sameHand
+                        ? TrainStrings.reps
+                        : TrainStrings.repsPerHand,
                     valueText: '$_count',
                     value: _count,
                     step: 1,
@@ -376,9 +387,9 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
   }
 }
 
-/// The order of the hands when adding several reps, as theme chips named
-/// from the hand the run starts on: "Switch each rep", "Left, then right",
-/// "Left only".
+/// The order of the hands when adding reps, as theme chips named from the
+/// hand the run starts on: "Left only", "Switch each rep", "Left, then
+/// right".
 class _OrderSelector extends StatelessWidget {
   final RepetitionType firstHand;
   final RepOrder selected;
@@ -398,9 +409,9 @@ class _OrderSelector extends StatelessWidget {
     final other =
         isLeft ? TrainStrings.rightHandLabel : TrainStrings.leftHandLabel;
     final options = [
+      (RepOrder.sameHand, TrainStrings.orderSameHand(first)),
       (RepOrder.alternate, TrainStrings.orderAlternate),
       (RepOrder.oneHandThenOther, TrainStrings.orderOneThenOther(first, other)),
-      (RepOrder.sameHand, TrainStrings.orderSameHand(first)),
     ];
     final spacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
     return Semantics(

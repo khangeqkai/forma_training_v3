@@ -25,24 +25,25 @@ void main() {
     test('switches hands with a rest between, none after the last rep', () {
       final reps = const RepetitionRun(
         firstHand: _right,
-        count: 3,
+        repsPerHand: 2,
         order: RepOrder.alternate,
         holdSeconds: 7,
         leftTarget: 24,
         rightTarget: 22,
         restBetweenSeconds: 25,
       ).build(newId);
-      expect(reps.map((r) => r.type), [_right, _rest, _left, _rest, _right]);
-      expect(reps.map((r) => r.durationSeconds), [7, 25, 7, 25, 7]);
+      expect(reps.map((r) => r.type),
+          [_right, _rest, _left, _rest, _right, _rest, _left]);
+      expect(reps.map((r) => r.durationSeconds), [7, 25, 7, 25, 7, 25, 7]);
       // Each hand keeps its own target
-      expect(reps.map((r) => r.targetLoad), [22, null, 24, null, 22]);
-      expect(reps.map((r) => r.id).toSet().length, 5);
+      expect(reps.map((r) => r.targetLoad), [22, null, 24, null, 22, null, 24]);
+      expect(reps.map((r) => r.id).toSet().length, 7);
     });
 
     test('one hand, no rest: back-to-back reps', () {
       final reps = const RepetitionRun(
         firstHand: _left,
-        count: 3,
+        repsPerHand: 3,
         order: RepOrder.sameHand,
         holdSeconds: 10,
         leftTarget: 80,
@@ -52,28 +53,27 @@ void main() {
       expect(reps.map((r) => r.type), [_left, _left, _left]);
     });
 
-    test('one hand, then the other: the first hand gets the odd rep', () {
-      RepetitionRun run(int count) => RepetitionRun(
+    test('one hand, then the other: the same count on each hand', () {
+      RepetitionRun run(int perHand) => RepetitionRun(
             firstHand: _right,
-            count: count,
+            repsPerHand: perHand,
             order: RepOrder.oneHandThenOther,
             holdSeconds: 7,
             leftTarget: 24,
             rightTarget: 22,
             restBetweenSeconds: 0,
           );
-      expect(run(6).build(newId).map((r) => r.type),
+      expect(run(3).build(newId).map((r) => r.type),
           [_right, _right, _right, _left, _left, _left]);
-      expect(run(5).build(newId).map((r) => r.type),
-          [_right, _right, _right, _left, _left]);
-      expect(run(1).build(newId).map((r) => r.type), [_right]);
+      expect(run(1).build(newId).map((r) => r.type), [_right, _left]);
+      expect(run(3).repCount, 6);
     });
 
     test('one hand, then the other keeps each hand\'s target and the rests',
         () {
       final reps = const RepetitionRun(
         firstHand: _left,
-        count: 4,
+        repsPerHand: 2,
         order: RepOrder.oneHandThenOther,
         holdSeconds: 7,
         leftTarget: 24,
@@ -89,7 +89,7 @@ void main() {
       expect(
         () => const RepetitionRun(
           firstHand: _left,
-          count: 2,
+          repsPerHand: 1,
           order: RepOrder.alternate,
           holdSeconds: 7,
           leftTarget: 80,
@@ -191,7 +191,7 @@ void main() {
     test('a run after a rep starts with the same rest', () {
       const run = RepetitionRun(
         firstHand: _left,
-        count: 2,
+        repsPerHand: 1,
         order: RepOrder.alternate,
         holdSeconds: 7,
         leftTarget: 80,
