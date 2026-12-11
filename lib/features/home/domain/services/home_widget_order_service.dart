@@ -13,6 +13,7 @@ class HomeWidgetOrderService {
     'hand_gap',
     'training_load',
     'effort_signal',
+    'all_time',
   ];
 
   /// Validates and sanitizes widget order list

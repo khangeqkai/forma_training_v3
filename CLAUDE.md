@@ -397,7 +397,16 @@ Cards that compare sessions (session overview, Home, Analytics trends) share the
 - **Same workout**: match on `TrainingProfileSnapshot.profileId` plus the saved device, never on the workout name.
 - **Look**: `lib/core/widgets/insight_widgets.dart` (`InsightCard`, `InsightHandBoxes` where the left box is the left hand, `InsightSparkline`, `InsightMiniBars`, `InsightText`) and `data_rows.dart` (`LeadValue`, `ShareBar`, `LabelledDivider`).
 - **Nothing to say, no card**: Home hides a card with no signal (`_hasSomethingToShow` in `home_page.dart`); it keeps its place in the saved order. Never fill a card with an "all fine" line, and never show a pop-up whose choices change nothing.
-- **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `lib/core/constants/training_strings.dart`.
+- **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `lib/core/constants/training_strings.dart`.
+
+## Your Numbers (all-time stats)
+
+`lib/features/stats/`: the "Your numbers" page (`YourNumbersPage`), opened from the Profile row (Training group) and the Home `all_time` card (`AllTimeCard(teaser: true)`). Everything comes from stored data; no schema or firmware change.
+- **Inputs**: `trainingRunsProvider` (every session with its reps and `SessionPerformanceEntity`; a session whose reps don't match its plan is counted as unreadable, never guessed) and `statsMaxPullTestsProvider` (tests without samples).
+- **Services**: `LifetimeStatsService` (time under load, reps per hand, load), `RecordsService`, `BestTimesService` (a test is compared with the mean of its own edge's tests, so edges never mix), `SessionHabitsService` (rests and length against the plan, pull order).
+- **Pull order** decodes every max pull test's samples (`PullOrderExtractor`, cached in `StatsRepository`), so only the page watches `pullOrderStatProvider`, never Home or Profile.
+- **Too little data**: each service returns null below its minimum (e.g. two slots of two tests, three hands, two records) and the page leaves that card out with one "More numbers appear as you train." line.
+- **Labelled columns** (time of day, weekdays): `InsightColumnBars` (`lib/core/widgets/insight_column_bars.dart`), highlight in gold.
 
 ## System UI Configuration
 

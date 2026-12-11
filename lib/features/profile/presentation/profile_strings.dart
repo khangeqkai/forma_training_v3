@@ -78,6 +78,8 @@ abstract final class ProfileStrings {
   static const String trainingGroup = 'Training';
   static const String preferencesGroup = 'Preferences';
   static const String accountGroup = 'Account';
+  static const String yourNumbersMenu = 'Your numbers';
+  static String yourNumbersSubtitle(String duration) => '$duration under load';
   static const String edgesAndBoardsMenu = 'Edges and boards';
   static const String formaSensorMenu = 'Forma sensor';
   static const String sensorConnected = 'Connected';

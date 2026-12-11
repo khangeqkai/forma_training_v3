@@ -17,6 +17,9 @@ import '../profile_strings.dart';
 import '../../../../core/widgets/list_group.dart';
 import 'unit_toggle_widget.dart';
 import '../../../../core/widgets/glass_dialog_route.dart';
+import '../../../stats/presentation/pages/your_numbers_page.dart';
+import '../../../stats/presentation/providers/stats_providers.dart';
+import '../../../stats/presentation/utils/stats_format.dart';
 
 class ProfileMenuListWidget extends ConsumerWidget {
   const ProfileMenuListWidget({super.key});
@@ -38,6 +41,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
 
     final sensorConnected = ref.watch(deviceControllerProvider
         .select((state) => state.connectedDevices.isNotEmpty));
+    final totals = ref.watch(lifetimeTotalsProvider).valueOrNull;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,6 +49,15 @@ class ProfileMenuListWidget extends ConsumerWidget {
         ListGroup(
           label: ProfileStrings.trainingGroup,
           children: [
+            ListRow(
+              icon: Icons.insights_outlined,
+              title: ProfileStrings.yourNumbersMenu,
+              subtitle: totals != null && totals.hasTraining
+                  ? ProfileStrings.yourNumbersSubtitle(
+                      StatsFormat.duration(totals.secondsUnderLoad))
+                  : null,
+              onTap: () => YourNumbersPage.open(context),
+            ),
             ListRow(
               icon: Icons.straighten,
               title: ProfileStrings.edgesAndBoardsMenu,

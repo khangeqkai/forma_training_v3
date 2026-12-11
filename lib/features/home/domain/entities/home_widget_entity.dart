@@ -49,6 +49,11 @@ class HomeWidgetEntity with _$HomeWidgetEntity {
           title: 'Effort vs Result',
           order: 6,
         ),
+        const HomeWidgetEntity(
+          id: 'all_time',
+          title: 'All time',
+          order: 7,
+        ),
       ];
 
   /// Create a copy with updated order

@@ -22,6 +22,9 @@ import '../widgets/training_load_card_widget.dart';
 import '../home_strings.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/services/snackbar_service.dart';
+import '../../../stats/presentation/pages/your_numbers_page.dart';
+import '../../../stats/presentation/providers/stats_providers.dart';
+import '../../../stats/presentation/widgets/all_time_card.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -193,12 +196,20 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
-  /// Effort vs result shows only with a signal, or an error to report;
+  /// Effort vs result shows only with a signal, and All time only once
+  /// there is training to add up, or either with an error to report;
   /// "nothing to flag" is not worth a card.
   bool _hasSomethingToShow(HomeWidgetEntity widget) {
-    if (widget.id != 'effort_signal') return true;
-    final signal = ref.watch(effortSignalProvider);
-    return signal.hasError || signal.valueOrNull != null;
+    switch (widget.id) {
+      case 'effort_signal':
+        final signal = ref.watch(effortSignalProvider);
+        return signal.hasError || signal.valueOrNull != null;
+      case 'all_time':
+        final totals = ref.watch(lifetimeTotalsProvider);
+        return totals.hasError || (totals.valueOrNull?.hasTraining ?? false);
+      default:
+        return true;
+    }
   }
 
   /// [all] with its shown cards in [shownOrder] and hidden cards kept at
@@ -232,6 +243,10 @@ class _HomePageState extends ConsumerState<HomePage>
       'hand_gap' => const HandGapCardWidget(),
       'training_load' => const TrainingLoadCardWidget(),
       'effort_signal' => const EffortSignalCardWidget(),
+      'all_time' => AllTimeCard(
+          teaser: true,
+          onTap: () => YourNumbersPage.open(context),
+        ),
       _ => throw StateError('Unknown Home card: $widgetId'),
     };
     return KeyedSubtree(key: key, child: card);
