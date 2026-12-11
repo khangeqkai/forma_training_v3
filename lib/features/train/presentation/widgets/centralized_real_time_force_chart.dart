@@ -19,6 +19,7 @@ import '../../domain/services/hold_zone_tracker.dart';
 import 'training_display_widget.dart';
 import '../utils/training_screen_layout.dart';
 import '../../domain/entities/repetition_entity.dart';
+import '../../domain/entities/training_session_state_entity.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
 
@@ -297,6 +298,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         // Add target zone lines for structured training mode
         if (enduranceScale != null) ..._createTargetZoneLines(enduranceScale),
       ],
+      // The target written on the band
+      extraLinesData: enduranceScale != null
+          ? _targetLabel(enduranceScale)
+          : const ExtraLinesData(),
       // Dynamic Y-axis scaling
       minX: 0.0,
       maxX: 59.0, // Fixed window of 60 data points (0-59)
@@ -344,10 +349,11 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
 
     // Get the training session state for this profile
     final sessionState = ref.read(trainingSessionControllerProvider(profileId));
-    final currentRep = sessionState.currentRepetition;
-
-    if (currentRep == null || currentRep.type == RepetitionType.rest) {
-      return null; // No target zone for rest reps
+    // During a rest the band shows the next hold, so the user knows where to
+    // aim before gripping. No hold left: no band.
+    final currentRep = _bandRepetition(sessionState);
+    if (currentRep == null) {
+      return null;
     }
 
     // Get max pull statistics if needed for percentage-based modes
@@ -398,6 +404,58 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     );
   }
 
+  /// The hold the target band shows: the current rep, or during a rest the
+  /// next hold after it.
+  RepetitionEntity? _bandRepetition(TrainingSessionStateEntity sessionState) {
+    final reps = sessionState.repetitions;
+    for (var i = sessionState.currentRepIndex; i >= 0 && i < reps.length; i++) {
+      if (reps[i].type != RepetitionType.rest) return reps[i];
+    }
+    return null;
+  }
+
+  /// The target, in the user's unit, written just above the band's right end
+  /// so it can be read at arm's length.
+  ExtraLinesData _targetLabel(StructuredTrainingChartScale scale) {
+    final upper = scale.targetZone.upperBound;
+    if (!_bandFillShown(scale)) {
+      return const ExtraLinesData();
+    }
+    final isMetric = ref.watch(profileControllerProvider).isMetricUnits;
+    final kg = scale.targetZone.targetValue;
+    final value = isMetric ? kg : UnitConversionService.kgToLbs(kg);
+    final unit = isMetric ? TrainStrings.unitKg : TrainStrings.unitLbs;
+    final textTheme = Theme.of(context).textTheme;
+    return ExtraLinesData(
+      horizontalLines: [
+        HorizontalLine(
+          y: upper,
+          color: Colors.transparent,
+          strokeWidth: 0,
+          label: HorizontalLineLabel(
+            show: true,
+            alignment: Alignment.topRight,
+            padding: const EdgeInsets.only(
+                right: AppSpacing.sm, bottom: AppSpacing.xs),
+            style: textTheme.titleLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            labelResolver: (_) => TrainStrings.bandTarget(value, unit),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Whether the band's fill is drawn: the label shows only with it.
+  bool _bandFillShown(StructuredTrainingChartScale scale) {
+    final zone = scale.targetZone;
+    return zone.lowerBound.clamp(scale.minY, scale.maxY) > scale.minY &&
+        zone.upperBound.clamp(scale.minY, scale.maxY) < scale.maxY;
+  }
+
   /// Create horizontal target lines for structured training mode
   List<LineChartBarData> _createTargetZoneLines(StructuredTrainingChartScale scale) {
     final targetZone = scale.targetZone;
@@ -428,7 +486,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     
     return [
       // Create target zone background - visual reference showing target range
-      if (clampedLowerBound > scale.minY && clampedUpperBound < scale.maxY)
+      if (_bandFillShown(scale))
         LineChartBarData(
           spots: [
             FlSpot(0.0, clampedUpperBound),  // Line at upper bound

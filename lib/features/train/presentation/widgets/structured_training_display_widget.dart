@@ -10,6 +10,7 @@ import '../providers/success_gradient_provider.dart';
 import '../providers/rest_gradient_provider.dart';
 import '../providers/hold_zone_provider.dart';
 import '../../domain/services/hold_zone_tracker.dart';
+import '../../domain/services/rest_final_count.dart';
 import '../../../../core/theme/training_display_constants.dart';
 import '../utils/training_display_widget_utils.dart';
 import '../utils/training_screen_layout.dart';
@@ -199,7 +200,17 @@ class _StructuredTrainingDisplayWidgetState
     final config =
         ref.watch(trainingDisplayConfigProvider('structured_training'));
     final style = config.getStyleForState(TrainingDisplayState.hold);
+    final colorScheme = Theme.of(context).colorScheme;
     const barColor = AppColors.rest;
+    // The last seconds of a rest turn the box white, so the user sees from
+    // the corner of an eye that the next hold is coming.
+    final finalCount = isRestFinalCount(
+      restSeconds: sessionState.currentRepetition?.durationSeconds,
+      remainingSeconds: sessionState.remainingRestTime,
+    );
+    final countSwitch = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppDurations.fast;
 
     // Show rest gradient background when in rest phase
     Future(() {
@@ -219,10 +230,11 @@ class _StructuredTrainingDisplayWidgetState
         duration: style.animationDuration,
         curve: style.animationCurve,
         opacity: 1.0,
-        child: Container(
+        child: AnimatedContainer(
+          duration: countSwitch,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: style.backgroundColor,
+            color: finalCount ? colorScheme.primary : style.backgroundColor,
             borderRadius: AppBorderRadii.lg,
             border: TrainingDisplayWidgetUtils.getBorder(context, style),
           ),
@@ -232,28 +244,29 @@ class _StructuredTrainingDisplayWidgetState
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Depleting animation bar
-                Positioned.fill(
-                  child: AnimatedBuilder(
-                    animation: _animationService.depletionAnimation ??
-                        const AlwaysStoppedAnimation(0.0),
-                    builder: (context, child) {
-                      final progress =
-                          _animationService.depletionAnimation?.value ?? 0.0;
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          widthFactor: progress,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              color: barColor,
+                // Depleting animation bar (gone once the box turns white)
+                if (!finalCount)
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _animationService.depletionAnimation ??
+                          const AlwaysStoppedAnimation(0.0),
+                      builder: (context, child) {
+                        final progress =
+                            _animationService.depletionAnimation?.value ?? 0.0;
+                        return Align(
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: progress,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                color: barColor,
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
                 // Text with proper padding
                 Padding(
                   padding: EdgeInsets.symmetric(
@@ -263,19 +276,26 @@ class _StructuredTrainingDisplayWidgetState
                         context, AppSpacing.md),
                   ),
                   child: Center(
-                    child: Text(
-                      TrainStrings.restCountdown(
-                          sessionState.remainingRestTime),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                                fontSize:
-                                    TrainingDisplayConstants.enduranceFontSize,
-                              ),
+                    child: AnimatedDefaultTextStyle(
+                      duration: countSwitch,
+                      style: Theme.of(context).textTheme.headlineLarge!.copyWith(
+                            color: finalCount
+                                ? colorScheme.onPrimary
+                                : colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: TrainingDisplayConstants.enduranceFontSize,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                      child: Text(
+                        finalCount
+                            ? TrainStrings.restFinalCount(
+                                sessionState.remainingRestTime)
+                            : TrainStrings.restCountdown(
+                                sessionState.remainingRestTime),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ),

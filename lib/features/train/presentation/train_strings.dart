@@ -66,6 +66,13 @@ abstract final class TrainStrings {
   /// Under a hand's best pull: "kg max".
   static String handBestCaption(String unit) => '$unit max';
 
+  /// Save page hand boxes: the caption under each hand's max, the tag on a
+  /// record and the line shown when the record can't be read.
+  static const String saveHandMaxCaption = 'max';
+  static const String newBest = 'New best';
+  static const String recordCheckFailed =
+      "Couldn't check your record on this edge.";
+
   /// A hand that has not pulled yet this session.
   static const String noPullYet = '–';
   static String handBest(String hand, String value, String unit) =>
@@ -90,6 +97,17 @@ abstract final class TrainStrings {
   static const String reps = 'Reps';
   static const String repsManagement = 'Reps Management';
   static String restCountdown(Object v1) => 'Rest $v1';
+
+  /// The last seconds of a rest: the number alone.
+  static String restFinalCount(int seconds) => '$seconds';
+  /// The target on a workout's band: one decimal, none when it is whole
+  /// (32 kg, 28.8 kg).
+  static String bandTarget(double value, String unit) {
+    final text = value.toStringAsFixed(1);
+    final trimmed =
+        text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+    return '$trimmed $unit';
+  }
   static const String rest = 'Rest';
   static const String resumingTraining = 'Resuming Training';
   static const String retry = 'Retry';

@@ -11,8 +11,13 @@ import 'device_form_field.dart';
 import 'notes_text_form_field.dart';
 import 'weight_arrow_field.dart';
 import 'climbing_grade_arrow_field.dart';
+import 'max_pull_hand_maxes.dart';
 
 class MaxPullSaveFormFields extends ConsumerWidget {
+  /// Each hand's max from the session being saved, in kg; null when there is
+  /// no session (the boxes are left out).
+  final double? leftMaxKg;
+  final double? rightMaxKg;
   final SessionRating? selectedRating;
   final TrainingDeviceEntity? selectedDevice;
   final TextEditingController notesController;
@@ -36,6 +41,8 @@ class MaxPullSaveFormFields extends ConsumerWidget {
 
   const MaxPullSaveFormFields({
     super.key,
+    required this.leftMaxKg,
+    required this.rightMaxKg,
     required this.selectedRating,
     required this.selectedDevice,
     required this.notesController,
@@ -66,6 +73,17 @@ class MaxPullSaveFormFields extends ConsumerWidget {
       ),
       child: Column(
         children: [
+          // Each hand's max, tagged when it beats the edge's record
+          if (leftMaxKg != null && rightMaxKg != null) ...[
+            MaxPullHandMaxes(
+              leftKg: leftMaxKg!,
+              rightKg: rightMaxKg!,
+              deviceId: selectedDevice?.id,
+            ),
+            SizedBox(
+                height:
+                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          ],
           // Session rating field
           SessionRatingFormField(
             hint: 'Your session rating',

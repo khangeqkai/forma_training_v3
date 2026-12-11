@@ -247,6 +247,13 @@ class _MaxPullSessionSavePageState
     if (_currentWeight == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    // Only the two maxes: other training state changes leave the form alone
+    final maxes = ref.watch(trainingModeControllerProvider.select((s) {
+      final session = s.unsavedSession ?? s.currentSession;
+      return session == null
+          ? null
+          : (left: session.leftMaxValue, right: session.rightMaxValue);
+    }));
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         bottom: BottomBarGeometry.of(context).contentClearance,
@@ -257,6 +264,8 @@ class _MaxPullSessionSavePageState
               context, AppSpacing.pageContent),
         ),
         child: MaxPullSaveFormFields(
+          leftMaxKg: maxes?.left,
+          rightMaxKg: maxes?.right,
           selectedRating: _selectedRating,
           selectedDevice: _selectedDevice,
           notesController: _notesController,
