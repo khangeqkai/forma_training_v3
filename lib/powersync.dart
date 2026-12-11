@@ -70,7 +70,8 @@ class UploadDiscard {
   final String table;
   final String? code;
 
-  /// How many queued changes of the transaction were dropped.
+  /// How many of the transaction's changes the server refused and were
+  /// dropped; the others were uploaded.
   final int discardedChanges;
 }
 
@@ -184,17 +185,26 @@ class SupabaseConnector extends PowerSyncBackendConnector {
     }
 
     final rest = Supabase.instance.client.rest;
-    CrudEntry? lastOp;
-    var lastOpIndex = 0;
-    try {
-      // Note: If transactional consistency is important, use database functions
-      // or edge functions to process the entire transaction in a single call.
-      for (var i = 0; i < transaction.crud.length; i++) {
-        final op = transaction.crud[i];
-        lastOp = op;
-        lastOpIndex = i;
-        _requireSessionFor(op);
+    // Changes the server refused for good. Only those are dropped: the rest
+    // of the transaction is still uploaded, so one bad row can't take the
+    // changes queued after it with it.
+    final refused = <(CrudEntry, PostgrestException)>[];
+    // Rows with a refused change: their later changes are dropped too, as
+    // they build on a change the server doesn't have.
+    final refusedRows = <String, PostgrestException>{};
+    String rowOf(CrudEntry op) => '${op.table}/${op.id}';
 
+    // Note: If transactional consistency is important, use database functions
+    // or edge functions to process the entire transaction in a single call.
+    for (final op in transaction.crud) {
+      _requireSessionFor(op);
+      final rowRefusal = refusedRows[rowOf(op)];
+      if (rowRefusal != null) {
+        log.severe('Data upload - discarding $op after its row was refused');
+        refused.add((op, rowRefusal));
+        continue;
+      }
+      try {
         final table = rest.from(op.table);
         if (op.op == UpdateType.put) {
           var data = Map<String, dynamic>.of(op.opData!);
@@ -206,34 +216,33 @@ class SupabaseConnector extends PowerSyncBackendConnector {
         } else if (op.op == UpdateType.delete) {
           await table.delete().eq('id', op.id);
         }
-      }
+      } on PostgrestException catch (e) {
+        // Error may be retryable - e.g. network error or temporary server
+        // error. Throwing here retries the whole transaction after a delay;
+        // the changes already sent are upserts, updates and deletes by id,
+        // so sending them again is harmless.
+        if (!isFatalUploadCode(e.code)) rethrow;
 
-      // All operations successful.
-      await transaction.complete();
-    } on PostgrestException catch (e) {
-      if (isFatalUploadCode(e.code)) {
         // A refusal that is really a missing session (gotrue dropped it
         // mid-transaction) must be retried, not discarded.
-        if (lastOp != null) _requireSessionFor(lastOp);
+        _requireSessionFor(op);
 
-        /// Instead of blocking the queue with these errors,
-        /// discard the (rest of the) transaction.
-        ///
-        /// Note that these errors typically indicate a bug in the application.
-        /// If protecting against data loss is important, save the failing records
-        /// elsewhere instead of discarding, and/or notify the user.
-        log.severe('Data upload error - discarding $lastOp', e);
-        await transaction.complete();
-        _uploadDiscards.add(UploadDiscard(
-          table: lastOp?.table ?? '',
-          code: e.code,
-          discardedChanges: transaction.crud.length - lastOpIndex,
-        ));
-      } else {
-        // Error may be retryable - e.g. network error or temporary server error.
-        // Throwing an error here causes this call to be retried after a delay.
-        rethrow;
+        // These errors typically indicate a bug in the application. The
+        // user is told (uploadDiscards) instead of the queue being blocked.
+        log.severe('Data upload error - discarding $op', e);
+        refused.add((op, e));
+        refusedRows[rowOf(op)] = e;
       }
+    }
+
+    await transaction.complete();
+    if (refused.isNotEmpty) {
+      final (firstOp, firstError) = refused.first;
+      _uploadDiscards.add(UploadDiscard(
+        table: firstOp.table,
+        code: firstError.code,
+        discardedChanges: refused.length,
+      ));
     }
   }
 }

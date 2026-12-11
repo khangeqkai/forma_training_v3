@@ -6,6 +6,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
 import '../controllers/profile_controller.dart';
+import '../profile_strings.dart';
 import '../pages/onboarding_page.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -68,7 +69,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
           if (mounted) {
             setState(() {
               _statusError = profileState.error ??
-                  "Couldn't load your profile. Please try again.";
+                  ProfileStrings.profileLoadFailed;
               _isLoading = false;
             });
           }
@@ -92,7 +93,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         setState(() {
           _statusError = e is Failure
               ? e.message
-              : "Couldn't check your profile. Please try again.";
+              : ProfileStrings.profileCheckFailed;
           _isLoading = false;
         });
       }

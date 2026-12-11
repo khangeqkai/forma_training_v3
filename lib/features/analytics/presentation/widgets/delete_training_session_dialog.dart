@@ -222,7 +222,7 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
         (failure) {
           SnackBarService.showError(
             context,
-            'Failed to delete session: ${failure.message}',
+            failure.message,
           );
         },
         (_) {
@@ -243,11 +243,12 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
         },
       );
     } catch (e) {
+      debugPrint('Training session delete failed: $e');
       // The root navigator's context outlives the dialog.
       SnackBarService.showError(
         // ignore: use_build_context_synchronously
         context,
-        'Error deleting session: $e',
+        AnalyticsStrings.deleteSessionFailed,
       );
     }
   }

@@ -31,10 +31,11 @@ class TrainingScreenLayout {
     final media = MediaQuery.of(context);
     final contentHeight = media.size.height - media.padding.vertical;
 
-    // The title row: the larger of its text line and its icon
+    // The title row: the larger of its text line (one line, at the phone's
+    // text size) and its icon
     final title = Theme.of(context).textTheme.headlineSmall!;
     final titleHeight = math.max(
-      title.fontSize! * title.height!,
+      media.textScaler.scale(title.fontSize!) * title.height!,
       AppIconSizes.lg,
     );
     final titleBottom =
@@ -72,4 +73,36 @@ class TrainingScreenLayout {
 
   /// Top of the kg readout box.
   final double readoutTop;
+
+  /// Height of the readout box: one line of [AppTextTheme.readout] inside
+  /// its padding and border. The readout ignores the phone's text size
+  /// ([TrainingReadoutSlot]), so this is the same on every phone.
+  static double get readoutHeight =>
+      AppTextTheme.readout.fontSize! * AppTextTheme.readout.height! +
+      TrainingDisplayConstants.verticalPadding * 2 +
+      TrainingDisplayConstants.borderWidth * 2;
+}
+
+/// The place of the live readout box on a training screen's [Stack]: under
+/// the hand boxes, full width.
+///
+/// The readout is already the biggest text on the screen and its box has a
+/// fixed height that the chart is placed under, so it is drawn at its own
+/// size whatever the phone's text size: larger text would overlap the number
+/// and its unit, and the chart.
+class TrainingReadoutSlot extends StatelessWidget {
+  const TrainingReadoutSlot({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Positioned stays the outermost widget (see CLAUDE.md, Common Issues)
+    return Positioned(
+      top: TrainingScreenLayout.of(context).readoutTop,
+      left: 0,
+      right: 0,
+      child: MediaQuery.withNoTextScaling(child: child),
+    );
+  }
 }

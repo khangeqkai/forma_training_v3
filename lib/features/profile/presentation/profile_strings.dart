@@ -4,12 +4,24 @@ abstract final class ProfileStrings {
   static const String emergencyDisclaimer =
       'For training-related injuries or emergencies, please contact your healthcare provider or emergency services immediately.';
   static const String errorLoadingProfile = 'Error loading profile';
+  static const String profileLoadFailed =
+      "Couldn't load your profile. Please try again.";
+  static const String profileCheckFailed =
+      "Couldn't check your profile. Please try again.";
   static const String profileMissing =
       "Your profile couldn't be found. Try again, or sign out and back in.";
   static const String signInRequired = 'Sign In Required';
   static const String pleaseSignInToAccess =
       'Please sign in to access your profile';
   static const String deleteAccount = 'Delete account';
+  static const String deleteAccountFailed =
+      "Your account couldn't be deleted. Check your connection and try again.";
+  static const String deleteAccountPhotoFailed =
+      "Your photo couldn't be removed, so your account was not deleted. Check your connection and try again.";
+  static const String deleteAccountSignInAgain =
+      'Your sign-in has expired, so your account was not deleted. Sign out, sign back in and try again.';
+  static const String deleteAccountSignOutFailed =
+      'Your account was deleted, but this device could not be cleared. Please restart the app.';
   static const String thisActionCannotBeReversed =
       'This action cannot be reversed. All your data will be permanently deleted including:\n\n• Profile information\n• Training sessions\n• Device settings\n• All personal data';
   static const String typeDeleteMeToConfirm = 'Type "delete me" to confirm:';

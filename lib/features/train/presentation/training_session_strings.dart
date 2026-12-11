@@ -1,6 +1,8 @@
 /// Copy for the training pages: the profile list, live sessions and the save
 /// pages.
 abstract final class TrainingSessionStrings {
+  static const String maxPullSessionGone =
+      "This test's pulls are no longer on the phone, so it can't be saved. Discard it and test again.";
   static const String stepStillSaving =
       'The last rep was still saving when the workout ended. Check it on the review page.';
   static String endFailed(Object error) =>

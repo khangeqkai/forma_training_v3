@@ -7,7 +7,7 @@ part of 'training_link_controller.dart';
 // **************************************************************************
 
 String _$trainingLinkControllerHash() =>
-    r'a8cb444f7ff9e058e2155466ad64fa92b337011c';
+    r'be807c8984bc14641ec56e049847dc6f651e3e85';
 
 /// Keeps the device of a running session connected.
 ///

@@ -112,10 +112,8 @@ class StructuredRepRecorder {
       // Time spent above the lower bound (target - 10%), not the target.
       final timeAboveLowerBound =
           trainingController.getTimeAboveTarget(targetZone.lowerBound);
-      // Duration from the sample count (60 Hz): only actual pulling time.
-      final sampleCount = trainingController.getRepSampleCount();
-      final repDuration =
-          double.parse((sampleCount / 60.0).toStringAsFixed(1));
+      // Only actual pulling time, measured from the readings' arrival.
+      final repDuration = trainingController.getRepPullSeconds();
 
       final compressedBytes = await trainingController.stopRepDataCollection();
       if (compressedBytes == null) {
@@ -201,9 +199,8 @@ class StructuredRepRecorder {
       // Time spent above the lower bound (target - 10%), not the target.
       final timeAboveLowerBound =
           trainingController.getTimeAboveTarget(targetZone.lowerBound);
-      // Duration from the sample count (60 Hz), as completed reps do.
-      final repDuration = double.parse(
-          (trainingController.getRepSampleCount() / 60.0).toStringAsFixed(1));
+      // Only actual pulling time, as completed reps do.
+      final repDuration = trainingController.getRepPullSeconds();
 
       final compressedBytes = await trainingController.stopRepDataCollection();
 

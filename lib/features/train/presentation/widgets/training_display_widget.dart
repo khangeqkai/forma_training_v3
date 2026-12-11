@@ -9,6 +9,7 @@ import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../device/presentation/controllers/training_link_controller.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../train_strings.dart';
+import '../utils/training_display_widget_utils.dart';
 import '../utils/training_screen_layout.dart';
 import '../../../../core/widgets/tap_target.dart';
 
@@ -70,10 +71,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
     // directly in the caller's Stack. Wrapped in anything else, a release
     // build throws while laying it out and shows Flutter's grey error box
     // over the whole screen (a debug build only logs it).
-    return Positioned(
-      top: TrainingScreenLayout.of(context).readoutTop,
-      left: 0,
-      right: 0,
+    return TrainingReadoutSlot(
       child: AnimatedOpacity(
         opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
         duration: AppDurations.fast,
@@ -116,7 +114,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
     return _buildContainer(
       context: context,
       style: style,
-      child: Center(
+      child: ReadoutLine(
         child: Text(
           TrainStrings.pull,
           style: AppTextTheme.readout.copyWith(
@@ -254,7 +252,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
     return _buildContainer(
       context: context,
       style: style,
-      child: Center(
+      child: ReadoutLine(
         child: Text(
           displayText,
           style: AppTextTheme.readout.copyWith(
@@ -271,7 +269,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
     return _buildContainer(
       context: context,
       style: style,
-      child: Center(
+      child: ReadoutLine(
         child: Text(
           TrainStrings.complete,
           style: AppTextTheme.readout.copyWith(

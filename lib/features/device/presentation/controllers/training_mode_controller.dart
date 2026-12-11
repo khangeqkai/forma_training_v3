@@ -402,9 +402,9 @@ class TrainingModeController extends _$TrainingModeController {
     return _hfDataService.getTimeAboveTarget(targetForce);
   }
 
-  /// Get rep sample count (number of data points collected at 60Hz)
-  int getRepSampleCount() {
-    return _hfDataService.getRepSampleCount();
+  /// Seconds the rep spent pulling: its duration
+  double getRepPullSeconds() {
+    return _hfDataService.getRepPullSeconds();
   }
 
   // ========================================================================

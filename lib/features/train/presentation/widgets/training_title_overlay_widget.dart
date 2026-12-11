@@ -36,8 +36,12 @@ class TrainingTitleOverlayWidget extends StatelessWidget {
                   width: AppSpacing.md),
             ],
             Flexible(
+              // One line: the hand boxes sit right under it, so a long
+              // workout name is cut short instead of wrapping onto them
               child: Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),

@@ -96,7 +96,9 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
         updatedAt: entity.updatedAt,
       );
 
-  static MaxPullSessionModel fromRow(sqlite.Row row) {
+  /// [withSamples] false reads a row selected without `temporal_data_blob`
+  /// (the datasource's list queries): the session then carries no samples.
+  static MaxPullSessionModel fromRow(sqlite.Row row, {bool withSamples = true}) {
     // Helper function to safely get values from row
     T? safeGet<T>(String key) {
       try {
@@ -116,7 +118,8 @@ extension MaxPullSessionModelX on MaxPullSessionModel {
       return value;
     }
 
-    final storedBlob = safeGet<String>('temporal_data_blob');
+    final storedBlob =
+        withSamples ? safeGet<String>('temporal_data_blob') : null;
     final temporalDataBlob = _decodeTemporalDataBlob(storedBlob);
 
     return MaxPullSessionModel(

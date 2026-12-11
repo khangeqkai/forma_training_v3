@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../../core/errors/failures.dart';
+import '../profile_strings.dart';
 import '../../domain/entities/account_deletion_state_entity.dart';
 import '../../domain/usecases/delete_account_usecase.dart';
 import '../providers/account_deletion_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
-import '../../../../core/services/error_handler.dart';
 import '../../../../powersync.dart' as powersync;
 
 part 'account_deletion_controller.g.dart';
@@ -59,9 +61,14 @@ class AccountDeletionController extends _$AccountDeletionController {
 
       final failure = result.fold((failure) => failure, (_) => null);
       if (failure != null) {
+        debugPrint('Account deletion failed: ${failure.code} ${failure.message}');
         state = state.copyWith(
           isLoading: false,
-          error: ErrorHandler.getFailureMessage(failure),
+          error: switch (failure) {
+            StorageFailure() => ProfileStrings.deleteAccountPhotoFailed,
+            AuthFailure() => ProfileStrings.deleteAccountSignInAgain,
+            _ => ProfileStrings.deleteAccountFailed,
+          },
         );
         return;
       }
@@ -75,18 +82,20 @@ class AccountDeletionController extends _$AccountDeletionController {
         auth.clearAuthenticationState();
         state = const AccountDeletionStateEntity();
       } catch (logoutError) {
+        debugPrint('Account deleted, but clearing this device failed: $logoutError');
         // Account deleted but this device is not cleared: leave the signed-in
         // screen anyway and say what happened.
         auth.clearAuthenticationState();
         state = state.copyWith(
           isLoading: false,
-          error: 'Account deleted but logout failed. Please restart the app.',
+          error: ProfileStrings.deleteAccountSignOutFailed,
         );
       }
     } catch (e) {
+      debugPrint('Account deletion failed: $e');
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to delete account: ${e.toString()}',
+        error: ProfileStrings.deleteAccountFailed,
       );
     }
   }

@@ -27,6 +27,8 @@ abstract final class AnalyticsStrings {
   static const String thisActionCannotBeUndone =
       'This action cannot be undone.';
   static const String deleteTrainingSession = 'Delete Training Session';
+  static const String deleteSessionFailed =
+      "This session couldn't be deleted. Please try again.";
   static const String areYouSureYouWantTo2 =
       'Are you sure you want to delete this training session?';
   static const String editNote = 'Edit Note';

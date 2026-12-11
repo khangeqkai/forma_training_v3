@@ -6,7 +6,7 @@ part of 'profile_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$profileControllerHash() => r'03f88a7aeaf85bebc88be20e12d77ec562e17c1f';
+String _$profileControllerHash() => r'6fbbd0096e4c98e30789e81a5445e91a9ddcd9c3';
 
 /// See also [ProfileController].
 @ProviderFor(ProfileController)

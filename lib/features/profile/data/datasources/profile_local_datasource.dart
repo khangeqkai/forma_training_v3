@@ -10,7 +10,6 @@ abstract class ProfileLocalDataSource {
   Future<UserProfileModel?> getProfile(String userId);
   Future<UserProfileModel> updateProfile(UserProfileModel profile);
   Future<bool> checkOnboardingComplete(String userId);
-  Stream<UserProfileModel?> watchProfile(String userId);
 }
 
 class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
@@ -158,24 +157,5 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       throw const DatabaseFailure(
           'Failed to check onboarding status', 'check_onboarding_failed');
     }
-  }
-
-  @override
-  Stream<UserProfileModel?> watchProfile(String userId) {
-    return db.watch('SELECT * FROM $userProfilesTable WHERE user_id = ?',
-        parameters: [userId]).map((results) {
-      if (results.isEmpty) {
-        return null;
-      }
-
-      try {
-        final firstResult = results.first;
-        final profile = UserProfileModelX.fromRow(firstResult);
-
-        return profile;
-      } catch (e) {
-        return null;
-      }
-    });
   }
 }

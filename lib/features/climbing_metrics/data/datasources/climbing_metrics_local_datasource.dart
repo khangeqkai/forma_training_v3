@@ -12,7 +12,6 @@ abstract class ClimbingMetricsLocalDataSource {
   Future<ClimbingMetricsModel> updateClimbingMetrics(
       ClimbingMetricsModel metrics);
   Future<void> deleteClimbingMetrics(String userId);
-  Stream<ClimbingMetricsModel?> watchClimbingMetrics(String userId);
 }
 
 class ClimbingMetricsLocalDataSourceImpl
@@ -164,24 +163,5 @@ class ClimbingMetricsLocalDataSourceImpl
       throw const DatabaseFailure('Failed to delete climbing metrics',
           'delete_climbing_metrics_failed');
     }
-  }
-
-  @override
-  Stream<ClimbingMetricsModel?> watchClimbingMetrics(String userId) {
-    return db.watch('SELECT * FROM $climbingMetricsTable WHERE user_id = ?',
-        parameters: [userId]).map((results) {
-      if (results.isEmpty) {
-        return null;
-      }
-
-      try {
-        final firstResult = results.first;
-        final metrics = ClimbingMetricsModelX.fromRow(firstResult);
-
-        return metrics;
-      } catch (e) {
-        return null;
-      }
-    });
   }
 }

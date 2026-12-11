@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/either.dart';
 import '../../../../powersync.dart';
+import '../analytics_strings.dart';
 
 part 'training_session_delete_provider.g.dart';
 
@@ -30,6 +32,8 @@ Future<Either<Failure, void>> deleteTrainingSession(
 
     return const Right(null);
   } catch (e) {
-    return Left(DatabaseFailure('Failed to delete training session: ${e.toString()}', 'DELETE_ERROR'));
+    debugPrint('Training session delete failed: $e');
+    return const Left(
+        DatabaseFailure(AnalyticsStrings.deleteSessionFailed, 'DELETE_ERROR'));
   }
 }

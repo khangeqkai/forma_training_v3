@@ -7,7 +7,7 @@ part of 'training_session_delete_provider.dart';
 // **************************************************************************
 
 String _$deleteTrainingSessionHash() =>
-    r'1d7d16cfa02daa31867c09bd23687f3c21cb95ad';
+    r'90013924410dd69121d9967adc211e36424e61c4';
 
 /// Copied from Dart SDK
 class _SystemHash {

@@ -112,10 +112,7 @@ class _StructuredTrainingDisplayWidgetState
     final style = config.getStyleForState(TrainingDisplayState.pull);
     final pullMessage = _getPullMessage(sessionState.currentHandType);
 
-    return Positioned(
-      top: TrainingScreenLayout.of(context).readoutTop,
-      left: 0,
-      right: 0,
+    return TrainingReadoutSlot(
       child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
         style: style,
         child: Container(
@@ -123,7 +120,7 @@ class _StructuredTrainingDisplayWidgetState
           padding: TrainingDisplayWidgetUtils.getStandardPadding(context),
           decoration: TrainingDisplayWidgetUtils.getStandardContainerDecoration(
               context, style),
-          child: Center(
+          child: ReadoutLine(
             child: Text(
               pullMessage,
               textAlign: TextAlign.center,
@@ -154,10 +151,7 @@ class _StructuredTrainingDisplayWidgetState
       });
     }
 
-    return Positioned(
-      top: TrainingScreenLayout.of(context).readoutTop,
-      left: 0,
-      right: 0,
+    return TrainingReadoutSlot(
       child: TrainingDisplayWidgetUtils.createAnimatedWrapper(
         style: style,
         child: Container(
@@ -175,7 +169,7 @@ class _StructuredTrainingDisplayWidgetState
               decoration: BoxDecoration(
                 color: backgroundColor,
               ),
-              child: Center(
+              child: ReadoutLine(
                 child: Text(
                   TrainStrings.down,
                   textAlign: TextAlign.center,
@@ -222,10 +216,7 @@ class _StructuredTrainingDisplayWidgetState
       }
     });
 
-    return Positioned(
-      top: TrainingScreenLayout.of(context).readoutTop,
-      left: 0,
-      right: 0,
+    return TrainingReadoutSlot(
       child: AnimatedOpacity(
         duration: style.animationDuration,
         curve: style.animationCurve,
@@ -273,7 +264,7 @@ class _StructuredTrainingDisplayWidgetState
                     horizontal: AppSpacing.lg,
                     vertical: AppSpacing.md,
                   ),
-                  child: Center(
+                  child: ReadoutLine(
                     child: AnimatedDefaultTextStyle(
                       duration: countSwitch,
                       style: AppTextTheme.readout.copyWith(
@@ -314,10 +305,7 @@ class _StructuredTrainingDisplayWidgetState
       _ => TrainStrings.holdCount(sessionState.remainingHoldTime),
     };
 
-    return Positioned(
-      top: TrainingScreenLayout.of(context).readoutTop,
-      left: 0,
-      right: 0,
+    return TrainingReadoutSlot(
       child: AnimatedOpacity(
         duration: style.animationDuration,
         curve: style.animationCurve,
@@ -366,7 +354,8 @@ class _StructuredTrainingDisplayWidgetState
                   ),
                   child: (_animationService.isAnimationPaused ||
                           _animationService.isInGracePeriod)
-                      ? AnimatedBuilder(
+                      ? ReadoutLine(
+                        child: AnimatedBuilder(
                           animation: _animationService.pulseAnimation ??
                               const AlwaysStoppedAnimation(1.0),
                           builder: (context, child) {
@@ -386,8 +375,9 @@ class _StructuredTrainingDisplayWidgetState
                                   ),
                             );
                           },
-                        )
-                      : Center(
+                        ),
+                      )
+                      : ReadoutLine(
                           child: Text(
                             label,
                             textAlign: TextAlign.center,

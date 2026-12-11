@@ -161,15 +161,10 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     // The chart starts under the kg readout, wherever the layout puts it
     final actualKgDisplayTop = TrainingScreenLayout.of(context).readoutTop;
     
-    // Account for container padding and font size
-    const kgDisplayVerticalPadding = TrainingDisplayConstants.verticalPadding * 2;
-    final kgDisplayFontSize = AppTextTheme.readout.fontSize!;
-    
-    // Calculate total height of KG display area
-    final kgDisplayTotalHeight = kgDisplayVerticalPadding + kgDisplayFontSize;
-    
-    // Position chart below KG display with additional spacing
-    final chartTopPadding = actualKgDisplayTop + kgDisplayTotalHeight + 
+    // Below the whole readout box (its line height, not just the font
+    // size), with a gap
+    final chartTopPadding = actualKgDisplayTop +
+        TrainingScreenLayout.readoutHeight +
         TrainingDisplayConstants.verticalPadding;
 
     return Stack(

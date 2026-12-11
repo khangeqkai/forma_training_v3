@@ -7,6 +7,17 @@ import '../../../../powersync.dart';
 import '../../domain/entities/max_pull_test_entity.dart';
 import '../models/max_pull_session_model.dart';
 
+/// Every column but the force samples. Lists (Home, Analytics, targets) only
+/// need the max values, and decoding every test's samples made them slower
+/// with every test saved. A session's samples are read by id
+/// ([MaxPullSessionLocalDataSource.getMaxPullSession]), as its detail page
+/// and export do.
+const String _summaryColumns = '''
+  id, user_id, session_rating, device_id, device_name, device_size_mm,
+  device_color_hex, notes, current_weight, bouldering_scale, bouldering_grade,
+  sport_climbing_scale, sport_climbing_grade, max_pull_left, max_pull_right,
+  workload_left, workload_right, created_at, updated_at''';
+
 abstract class MaxPullSessionLocalDataSource {
   Future<MaxPullSessionModel> createMaxPullSession(MaxPullSessionModel session);
   Future<MaxPullSessionModel?> getMaxPullSession(String sessionId);
@@ -126,10 +137,12 @@ class MaxPullSessionLocalDataSourceImpl
   Future<List<MaxPullSessionModel>> getMaxPullSessions(String userId) async {
     try {
       final results = await db.execute(
-          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC, id DESC',
+          'SELECT $_summaryColumns FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC, id DESC',
           [userId]);
 
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure(
           'Failed to get max pull sessions', 'get_max_pull_sessions_failed');
@@ -141,10 +154,12 @@ class MaxPullSessionLocalDataSourceImpl
       String userId, int limit) async {
     try {
       final results = await db.execute(
-          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT ?',
+          'SELECT $_summaryColumns FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT ?',
           [userId, limit]);
 
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure('Failed to get recent max pull sessions',
           'get_recent_max_pull_sessions_failed');
@@ -156,10 +171,12 @@ class MaxPullSessionLocalDataSourceImpl
       String userId, int limit, int offset) async {
     try {
       final results = await db.execute(
-          'SELECT * FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT ? OFFSET ?',
+          'SELECT $_summaryColumns FROM $maxPullSessionsTable WHERE user_id = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT ? OFFSET ?',
           [userId, limit, offset]);
 
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure('Failed to get paginated max pull sessions',
           'get_paginated_max_pull_sessions_failed');
@@ -174,7 +191,7 @@ class MaxPullSessionLocalDataSourceImpl
   ) async {
     try {
       final results = await db.execute('''
-        SELECT * FROM $maxPullSessionsTable 
+        SELECT $_summaryColumns FROM $maxPullSessionsTable 
         WHERE user_id = ? AND datetime(created_at) >= datetime(?) AND datetime(created_at) <= datetime(?) 
         ORDER BY datetime(created_at) DESC, id DESC
       ''', [
@@ -183,7 +200,9 @@ class MaxPullSessionLocalDataSourceImpl
         StoredTime.formatUtcInstant(endDate)
       ]);
 
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure(
           'Failed to get max pull sessions by date range',
@@ -251,12 +270,14 @@ class MaxPullSessionLocalDataSourceImpl
       String userId, String deviceId) async {
     try {
       final results = await db.getAll('''
-        SELECT * FROM $maxPullSessionsTable 
+        SELECT $_summaryColumns FROM $maxPullSessionsTable 
         WHERE user_id = ? AND device_id = ? 
         ORDER BY datetime(created_at) DESC, id DESC
       ''', [userId, deviceId]);
 
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure('Failed to get max pull sessions by device',
           'get_max_pull_sessions_by_device_failed');
@@ -296,7 +317,7 @@ class MaxPullSessionLocalDataSourceImpl
       DateTime endDate) async {
     try {
       final results = await db.getAll('''
-        SELECT * FROM $maxPullSessionsTable 
+        SELECT $_summaryColumns FROM $maxPullSessionsTable 
         WHERE user_id = ? AND device_id = ? 
         AND datetime(created_at) >= datetime(?) AND datetime(created_at) <= datetime(?)
         ORDER BY datetime(created_at) DESC, id DESC
@@ -307,7 +328,9 @@ class MaxPullSessionLocalDataSourceImpl
         StoredTime.formatUtcInstant(endDate),
       ]);
 
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure(
           'Failed to get max pull sessions by device and date range',
@@ -337,7 +360,7 @@ class MaxPullSessionLocalDataSourceImpl
   }) async {
     try {
       // Build the dynamic query with conditions
-      var query = 'SELECT * FROM $maxPullSessionsTable WHERE user_id = ?';
+      var query = 'SELECT $_summaryColumns FROM $maxPullSessionsTable WHERE user_id = ?';
       final parameters = <dynamic>[userId];
 
       // Add date range filter
@@ -368,7 +391,9 @@ class MaxPullSessionLocalDataSourceImpl
       parameters.addAll([limit, offset]);
 
       final results = await db.execute(query, parameters);
-      return results.map((row) => MaxPullSessionModelX.fromRow(row)).toList();
+      return results
+          .map((row) => MaxPullSessionModelX.fromRow(row, withSamples: false))
+          .toList();
     } catch (e) {
       throw const DatabaseFailure('Failed to get filtered max pull sessions',
           'get_filtered_max_pull_sessions_failed');

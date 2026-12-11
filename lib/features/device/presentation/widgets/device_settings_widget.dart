@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/gesture_profiles.dart';
 import '../../core/ble_constants.dart';
+import '../../domain/entities/ble_device_entity.dart';
 import '../../domain/entities/ble_testing_state.dart';
 import '../controllers/ble_testing_controller.dart';
 import '../controllers/device_controller.dart';
@@ -41,21 +42,23 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
     final deviceState = ref.watch(deviceControllerProvider);
     final testingState = ref.watch(bleTestingControllerProvider);
     final connectedDevices = deviceState.connectedDevices;
+    // The page changes one sensor: the only one connected. With several it
+    // never guesses which (as training and firmware updates don't).
+    final device = _onlyDevice(connectedDevices);
 
-    // Check if testing controller has an active device connection
-    // The page is for the first connected device; the shared BLE connection
-    // must be pointed at that one, not whichever device was set up last
-    final hasTestingDevice = connectedDevices.isNotEmpty &&
-        testingState.connectedDeviceId == connectedDevices.first.id;
+    // The shared BLE connection must be pointed at that device, not
+    // whichever device was set up last
+    final hasTestingDevice =
+        device != null && testingState.connectedDeviceId == device.id;
     final hasConnectedDevice = connectedDevices.isNotEmpty && hasTestingDevice;
     final isOperating = testingState.writingStates.values.any((writing) => writing);
 
     // Auto-initialize testing controller with first connected device
     ref.listen(deviceControllerProvider, (previous, next) {
-      if (next.connectedDevices.isNotEmpty &&
-          (previous?.connectedDevices.isEmpty ?? true)) {
-        // A device just connected, initialize testing
-        final device = next.connectedDevices.first;
+      final device = _onlyDevice(next.connectedDevices);
+      if (device != null &&
+          _onlyDevice(previous?.connectedDevices ?? const []) == null) {
+        // One device is now the only one connected: set it up
         ref
             .read(bleTestingControllerProvider.notifier)
             .initializeWithDevice(device.id);
@@ -78,16 +81,16 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
 
     // Also check if we have connected devices but the testing controller is
     // not set up for the one shown (a failed set-up is not retried here)
-    if (connectedDevices.isNotEmpty &&
+    if (device != null &&
         !hasTestingDevice &&
         !testingState.isLoading &&
         testingState.connectionError == null) {
       // Schedule initialization for next frame to avoid build-time state changes
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted && connectedDevices.isNotEmpty) {
+        if (context.mounted) {
           ref
               .read(bleTestingControllerProvider.notifier)
-              .initializeWithDevice(connectedDevices.first.id);
+              .initializeWithDevice(device.id);
         }
       });
     }
@@ -108,6 +111,13 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
                 title: DeviceStrings.noSensorTitle,
                 message: DeviceStrings.noSensorMessage,
               )
+            else if (device == null)
+              NoticeCard(
+                icon: Icons.bluetooth,
+                title: DeviceStrings.severalSensorsTitle,
+                message: DeviceStrings.severalSensorsMessage(
+                    connectedDevices.length),
+              )
             // Connected, but the settings link to it isn't ready: wait for
             // it, or say why it failed and offer to try again
             else if (!hasConnectedDevice)
@@ -119,7 +129,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
                       action: FilledButton(
                         onPressed: () => ref
                             .read(bleTestingControllerProvider.notifier)
-                            .initializeWithDevice(connectedDevices.first.id),
+                            .initializeWithDevice(device.id),
                         child: const Text(AppStrings.retry),
                       ),
                     )
@@ -127,7 +137,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
             else
               DeviceBasicSettingsCard(
                 hasConnectedDevice: hasConnectedDevice,
-                connectedDevices: connectedDevices,
+                connectedDevices: [device],
                 isOperating: isOperating,
                 onDeviceNameChanged: _onDeviceConfigChanged,
               ),
@@ -163,14 +173,17 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
 
   void _initializeDeviceSettings() {
     // Initialize settings from device if connected
-    final deviceState = ref.read(deviceControllerProvider);
-    if (deviceState.connectedDevices.isNotEmpty) {
-      final device = deviceState.connectedDevices.first;
+    final device = _onlyDevice(ref.read(deviceControllerProvider).connectedDevices);
+    if (device != null) {
       ref
           .read(bleTestingControllerProvider.notifier)
           .initializeWithDevice(device.id);
     }
   }
+
+  /// The sensor this page changes: the only connected one, or none.
+  BleDeviceEntity? _onlyDevice(List<BleDeviceEntity> connected) =>
+      connected.length == 1 ? connected.single : null;
 
   void _updateCurrentProfileFromDevice(dynamic testingState) {
     // Try to determine current profile from device configuration

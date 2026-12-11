@@ -59,3 +59,24 @@ class TrainingDisplayWidgetUtils {
     );
   }
 }
+
+/// One line of readout text, centred in the readout box and scaled down
+/// when it is wider than the box ("EASE OFF", "Recovery: 30s" on a narrow
+/// phone), so it is never cut off or wrapped onto the chart below. The
+/// line keeps the readout's full line height when scaled, so the box never
+/// changes height between words.
+class ReadoutLine extends StatelessWidget {
+  const ReadoutLine({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppTextTheme.readout.fontSize! * AppTextTheme.readout.height!,
+      child: Center(
+        child: FittedBox(fit: BoxFit.scaleDown, child: child),
+      ),
+    );
+  }
+}

@@ -75,16 +75,47 @@ void main() {
           isEmpty);
     });
 
-    test('sample count and average come from the collected rep', () {
-      final service = HighFrequencyDataCollectionService()
+    test('duration and average come from the collected rep', () {
+      // Readings 100 ms apart: 3 pulling samples are 0.3 s
+      var now = Duration.zero;
+      final service = HighFrequencyDataCollectionService(elapsed: () => now)
         ..initialize(trainingMode: 'structured_training')
         ..startCollectingForRep();
       for (final kg in [2.0, 20.0, 20.0, 0.0, 0.0, 0.0]) {
         service.addDataPoint(kg, HandSelection.left);
+        now += const Duration(milliseconds: 100);
       }
-      expect(service.getRepSampleCount(), 3);
+      expect(service.getRepPullSeconds(), 0.3);
       expect(service.getRepAvgForce(), closeTo(14, 1e-9));
-      expect(service.getTimeAboveTarget(15), 0.0);
+      expect(service.getTimeAboveTarget(15), 0.2);
+    });
+
+    test('rep times follow the real reading rate, not an assumed 60 Hz', () {
+      // 10 s of pulling from a sensor sending 67 readings a second
+      var now = Duration.zero;
+      final service = HighFrequencyDataCollectionService(elapsed: () => now)
+        ..initialize(trainingMode: 'structured_training')
+        ..startCollectingForRep();
+      for (var i = 0; i < 670; i++) {
+        service.addDataPoint(20, HandSelection.left);
+        now += const Duration(microseconds: 1000000 ~/ 67);
+      }
+      expect(service.getRepPullSeconds(), 10.0);
+      expect(service.getTimeAboveTarget(15), 10.0);
+    });
+
+    test('a stall in the readings does not lengthen the rep', () {
+      // 5 s at 60 Hz with a 3 s gap (a reconnect) in the middle
+      var now = Duration.zero;
+      final service = HighFrequencyDataCollectionService(elapsed: () => now)
+        ..initialize(trainingMode: 'structured_training')
+        ..startCollectingForRep();
+      for (var i = 0; i < 300; i++) {
+        if (i == 150) now += const Duration(seconds: 3);
+        service.addDataPoint(20, HandSelection.left);
+        now += const Duration(microseconds: 1000000 ~/ 60);
+      }
+      expect(service.getRepPullSeconds(), 5.0);
     });
   });
 }

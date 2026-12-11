@@ -398,7 +398,7 @@ class _MaxPullSessionSavePageState
         if (context.mounted) {
           SnackBarService.showError(
             context,
-            'No session data to save. Please retry or discard.',
+            TrainingSessionStrings.maxPullSessionGone,
           );
         }
         return;

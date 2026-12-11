@@ -16,6 +16,8 @@ class AccountDeletionRepositoryImpl implements AccountDeletionRepository {
       return const Right(null);
     } on AuthException catch (e) {
       return Left(AuthFailure(e.message, _mapSupabaseErrorCode(e.message)));
+    } on StorageException catch (e) {
+      return Left(StorageFailure(e.message, 'delete_photo_failed'));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message, e.code ?? 'unknown'));
     } catch (e) {

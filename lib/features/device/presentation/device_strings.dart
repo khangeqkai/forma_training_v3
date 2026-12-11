@@ -45,6 +45,10 @@ abstract final class DeviceStrings {
   static const String retryInit = 'Retry Init';
   static const String noDeviceConnected = 'No Device Connected';
   static const String noSensorTitle = 'No sensor connected';
+  static const String severalSensorsTitle = 'More than one sensor connected';
+  static String severalSensorsMessage(int count) =>
+      '$count sensors are connected. Disconnect all but the one to change, '
+      'then its settings show here.';
   static const String sensorUnreachableTitle = "Couldn't reach the sensor";
   static const String noSensorMessage =
       'Pair your Forma sensor to change its name, sleep timer and firmware.';

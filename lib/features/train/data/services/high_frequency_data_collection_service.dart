@@ -19,7 +19,26 @@ class HighFrequencyDataCollectionService {
 
   // Per-rep data storage (for structured training)
   final List<(double, HandSelection)> _repData = [];
+
+  /// When each of [_repData]'s readings arrived, so rep times are measured
+  /// instead of assumed from a sample rate.
+  final List<Duration> _repArrivals = [];
   bool _isCollectingForRep = false;
+
+  /// A gap between two readings longer than this is a stall (the link
+  /// reports "no data" after it), not the sensor's rate: it is left out of
+  /// rep times, as holds stop counting during it.
+  static const Duration _stallGap = Duration(milliseconds: 500);
+
+  /// Time on a monotonic clock, so a change of the phone's clock mid-rep
+  /// can't stretch or shrink a rep.
+  final Duration Function() _elapsed;
+
+  HighFrequencyDataCollectionService({Duration Function()? elapsed})
+      : _elapsed = elapsed ?? _monotonicNow;
+
+  static final Stopwatch _monotonic = Stopwatch()..start();
+  static Duration _monotonicNow() => _monotonic.elapsed;
 
   // Session tracking
   DateTime? _sessionStartTime;
@@ -65,7 +84,7 @@ class HighFrequencyDataCollectionService {
       return 0;
     }
 
-    final now = DateTime.now();
+    final now = _elapsed();
 
     // Process data point for max_pull
     if (_trainingMode == 'max_pull') {
@@ -94,7 +113,7 @@ class HighFrequencyDataCollectionService {
   }
   
   /// Process data point for max pull mode with threshold filtering
-  int _processMaxPullDataPoint(double force, HandSelection hand, DateTime timestamp) {
+  int _processMaxPullDataPoint(double force, HandSelection hand, Duration arrivedAt) {
     final isAboveThreshold = force >= _defaultForceThreshold;
 
     if (isAboveThreshold && !_isCurrentlyPulling) {
@@ -121,7 +140,7 @@ class HighFrequencyDataCollectionService {
   }
 
   /// Process data point for structured training mode (per-rep collection)
-  int _processStructuredTrainingDataPoint(double force, HandSelection hand, DateTime timestamp) {
+  int _processStructuredTrainingDataPoint(double force, HandSelection hand, Duration arrivedAt) {
     // Only collect if actively collecting for a rep
     if (!_isCollectingForRep) {
       // Don't log when not collecting - prevents log spam
@@ -130,6 +149,7 @@ class HighFrequencyDataCollectionService {
 
     // Collect all data points for the current rep
     _repData.add((force, hand));
+    _repArrivals.add(arrivedAt);
 
     return 0; // No events generated for structured_training mode
   }
@@ -143,6 +163,7 @@ class HighFrequencyDataCollectionService {
 
     debugPrint('🎬 [HFDataService] Starting per-rep data collection');
     _repData.clear();
+    _repArrivals.clear();
     _isCollectingForRep = true;
   }
 
@@ -196,6 +217,7 @@ class HighFrequencyDataCollectionService {
   void resetForNextRep() {
     debugPrint('🔄 [HFDataService] Resetting for next rep');
     _repData.clear();
+    _repArrivals.clear();
     _isCollectingForRep = false;
     _isPaused = false; // Clear pause flag for fresh rep attempt
   }
@@ -233,21 +255,37 @@ class HighFrequencyDataCollectionService {
     return samples.sublist(first, last + 1);
   }
 
-  /// Calculate time above target threshold with 1 decimal precision
-  /// targetForce: the minimum force threshold to be considered "above target"
-  /// Returns time in seconds with 1 decimal place precision (e.g., 5.3s, 6.7s)
-  double getTimeAboveTarget(double targetForce) {
-    if (_repData.isEmpty) return 0.0;
-    final aboveTargetCount = _repData.where((e) => e.$1 >= targetForce).length;
-    // Convert data point count to seconds (60Hz = 60 data points per second)
-    // Return with 1 decimal precision
-    return double.parse((aboveTargetCount / 60).toStringAsFixed(1));
-  }
+  /// Seconds the rep spent at or above [targetForce], to 0.1 s.
+  double getTimeAboveTarget(double targetForce) =>
+      _repSecondsWhere((kg) => kg >= targetForce);
 
-  /// Number of pulling samples (at or above [repPullThresholdKg]) in the
-  /// rep: its duration is this over 60 Hz.
-  int getRepSampleCount() {
-    return _repData.where((e) => e.$1 >= repPullThresholdKg).length;
+  /// Seconds the rep spent pulling (at or above [repPullThresholdKg]), to
+  /// 0.1 s: the rep's duration, without the idle time around the pull.
+  double getRepPullSeconds() =>
+      _repSecondsWhere((kg) => kg >= repPullThresholdKg);
+
+  /// Time covered by the rep's samples that pass [counts]: their number
+  /// times the measured time between readings.
+  ///
+  /// Measured, not taken from a nominal rate: a sensor that sends a little
+  /// faster or slower than 60 Hz would otherwise save holds too long or too
+  /// short. Stalls ([_stallGap]) are left out, so a gap in the readings
+  /// doesn't make every sample count for more.
+  double _repSecondsWhere(bool Function(double kg) counts) {
+    var steadyMicros = 0;
+    var steadyGaps = 0;
+    for (var i = 1; i < _repArrivals.length; i++) {
+      final gap = _repArrivals[i] - _repArrivals[i - 1];
+      if (gap <= _stallGap) {
+        steadyMicros += gap.inMicroseconds;
+        steadyGaps++;
+      }
+    }
+    if (steadyGaps == 0) return 0.0;
+    final secondsPerSample =
+        steadyMicros / steadyGaps / Duration.microsecondsPerSecond;
+    final matching = _repData.where((e) => counts(e.$1)).length;
+    return double.parse((matching * secondsPerSample).toStringAsFixed(1));
   }
 
   /// Get final compressed data using RLE-Delta compression algorithm
@@ -285,6 +323,7 @@ class HighFrequencyDataCollectionService {
   void reset() {
     _forceData.clear();
     _repData.clear();
+    _repArrivals.clear();
     _isCollectingForRep = false;
     _sessionStartTime = null;
     _trainingMode = '';

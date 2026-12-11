@@ -9,6 +9,7 @@ import 'package:forma_training/features/train/domain/entities/training_common_en
 import 'package:forma_training/features/train/domain/entities/training_display_state_entity.dart';
 import 'package:forma_training/features/train/domain/services/training_start_hand.dart';
 import 'package:forma_training/features/train/presentation/train_strings.dart';
+import 'package:forma_training/features/train/presentation/utils/training_screen_layout.dart';
 import 'package:forma_training/features/train/presentation/widgets/hand_box.dart';
 import 'package:forma_training/features/train/presentation/widgets/pull_hand_indicators.dart';
 import 'package:forma_training/features/train/presentation/widgets/training_display_widget.dart';
@@ -46,10 +47,14 @@ TrainingModeState _state({double now = 0, double? left, double? right}) =>
 /// The max pull screen's title, hand boxes and readout, as the page stacks
 /// them, on a phone of [size].
 Future<ProviderContainer> _pump(WidgetTester tester, Size size,
-    {TrainingModeState? state}) async {
+    {TrainingModeState? state,
+    String title = 'Max Pull',
+    double textScale = 1}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(ProviderScope(
     overrides: [
       profileControllerProvider.overrideWith(_Metric.new),
@@ -58,18 +63,18 @@ Future<ProviderContainer> _pump(WidgetTester tester, Size size,
     ],
     child: MaterialApp(
       theme: AppTheme.build(),
-      home: const Scaffold(
+      home: Scaffold(
         body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Stack(children: [
-            TrainingTitleOverlayWidget(title: 'Max Pull', icon: Icons.timeline),
-            TrainingDisplayWidget(
+            TrainingTitleOverlayWidget(title: title, icon: Icons.timeline),
+            const TrainingDisplayWidget(
               trainingMode: 'max_pull',
               currentValue: 12,
               hasReachedThreshold: true,
               forceState: TrainingDisplayState.activeReading,
             ),
-            PullHandIndicators(),
+            const PullHandIndicators(),
           ]),
         ),
       ),
@@ -111,6 +116,36 @@ void main() {
           expect(box.height,
               greaterThanOrEqualTo(AppComponentSizes.handContainer));
         }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('large phone text and long names overlap nothing', () {
+    const longName = 'Half crimp repeaters 7 on 3 off, 20 mm edge';
+
+    Rect readoutBox(WidgetTester tester) => tester.getRect(find
+        .descendant(
+            of: find.byType(TrainingDisplayWidget),
+            matching: find.byType(AnimatedOpacity))
+        .first);
+
+    for (final scale in const [1.0, 1.3, 2.0]) {
+      testWidgets('text at ${(scale * 100).toInt()}%', (tester) async {
+        await _pump(tester, const Size(360, 740),
+            title: longName, textScale: scale);
+        final title = tester.getRect(find.text(longName));
+        final box = tester.getRect(find.byType(HandBoxFrame).first);
+        final number = tester.getRect(find.text('12.0'));
+        final unit = tester.getRect(find.text('KG'));
+
+        expect(box.top, greaterThanOrEqualTo(title.bottom),
+            reason: 'the title stays one line, above the boxes');
+        expect(number.right, lessThanOrEqualTo(unit.left),
+            reason: 'the number and its unit never overlap');
+        expect(readoutBox(tester).height,
+            closeTo(TrainingScreenLayout.readoutHeight, 0.01),
+            reason: 'the chart is placed under a box of this height');
         expect(tester.takeException(), isNull);
       });
     }

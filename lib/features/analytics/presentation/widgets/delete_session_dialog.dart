@@ -186,10 +186,11 @@ class DeleteSessionDialog extends ConsumerWidget {
 
       result.fold(
         (failure) {
-          // Show error message
+          debugPrint(
+              'Max pull delete failed: ${failure.code} ${failure.message}');
           SnackBarService.showError(
             context,
-            'Failed to delete session: ${failure.message}',
+            AnalyticsStrings.deleteSessionFailed,
           );
         },
         (_) {
@@ -206,11 +207,12 @@ class DeleteSessionDialog extends ConsumerWidget {
         },
       );
     } catch (e) {
+      debugPrint('Max pull delete failed: $e');
       // The root navigator's context outlives the dialog.
       SnackBarService.showError(
         // ignore: use_build_context_synchronously
         context,
-        'An error occurred: $e',
+        AnalyticsStrings.deleteSessionFailed,
       );
     }
   }
