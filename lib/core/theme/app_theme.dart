@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'border_radius.dart';
 import 'colors.dart';
+import 'component_heights.dart';
 import 'icon_sizes.dart';
 import 'opacity.dart';
 import 'spacing.dart';
@@ -28,8 +29,10 @@ export 'typography.dart';
 /// Material roles keep their Material meaning: [ColorScheme.primary] is the
 /// white used for text, icons and primary buttons; [ColorScheme.secondary] is
 /// the orange accent; [ColorScheme.tertiary] is the gold active state;
-/// [ColorScheme.surface] is the grey of controls that sit on the background
-/// gradient. Brand colours with no Material role are in [AppColors].
+/// [ColorScheme.surface] is the dark page colour Material falls back to
+/// (menus, pickers); [ColorScheme.error] is the app's one red. The grey of
+/// floating controls is [AppColors.control]. Brand colours with no Material
+/// role are in [AppColors].
 abstract final class AppTheme {
   static const ColorScheme colorScheme = ColorScheme(
     brightness: Brightness.dark,
@@ -45,13 +48,13 @@ abstract final class AppTheme {
     onTertiary: Color(0xFF000000),
     tertiaryContainer: AppColors.gold700,
     onTertiaryContainer: Color(0xFFFFFFFF),
-    error: Color(0xFFCF6679),
+    error: AppColors.danger,
     onError: Color(0xFF000000),
     errorContainer: Color(0xFFB1384E),
     onErrorContainer: Color(0xFFFFFFFF),
-    surface: Color(0xFF7D7D7D),
+    surface: AppColors.backgroundTop,
     onSurface: Color(0xFFFFFFFF),
-    onSurfaceVariant: Color(0xFFCACACA),
+    onSurfaceVariant: AppColors.textSecondary,
     surfaceDim: Color(0xFF060606),
     surfaceBright: Color(0xFF2C2C2C),
     surfaceContainerLowest: Color(0xFF010101),
@@ -69,6 +72,10 @@ abstract final class AppTheme {
     surfaceTint: Color(0xFFFFFFFF),
   );
 
+  /// Every button is 48 tall (as the bottom bar's), 64 wide at least.
+  static const Size _buttonMinimumSize =
+      Size(AppSpacing.xxxl, AppComponentHeights.buttonMedium);
+
   static ThemeData build() {
     final base = FlexThemeData.dark(
       colorScheme: colorScheme,
@@ -80,11 +87,13 @@ abstract final class AppTheme {
     return base.copyWith(
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          minimumSize: _buttonMinimumSize,
           textStyle: AppTextTheme.textTheme.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          minimumSize: _buttonMinimumSize,
           foregroundColor: colorScheme.primary,
           side: BorderSide(
             color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
@@ -94,6 +103,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          minimumSize: _buttonMinimumSize,
           foregroundColor: colorScheme.primary,
           textStyle: AppTextTheme.textTheme.labelLarge,
         ),
@@ -122,7 +132,7 @@ abstract final class AppTheme {
       ),
       // Pills: filters, quick actions. Selected chips take the gold
       // (tertiary) active state.
-      // A chip paints on the theme's canvas colour (the grey `surface`), so its
+      // A chip paints on the theme's canvas colour, so its
       // fill must be opaque: the same as a 10% white or gold tint on the
       // background.
       chipTheme: ChipThemeData(

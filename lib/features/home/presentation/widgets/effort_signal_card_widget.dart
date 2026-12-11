@@ -45,13 +45,16 @@ class EffortSignalCardWidget extends ConsumerWidget {
 }
 
 class _SignalContent extends ConsumerWidget {
+  /// Width of the date at the start of each row.
+  static const double _dateColumnWidth = 64;
+
   const _SignalContent({required this.signal});
 
   final EffortSignalEntity signal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     final easy = signal.kind == EffortSignalKind.readyForMore;
     final dateFormat = DateFormat('d MMM');
     final divider =
@@ -65,11 +68,10 @@ class _SignalContent extends ConsumerWidget {
               : TrendInsightStrings.effortFeltHard(signal.profileName),
           style: InsightText.title(context),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         for (var i = 0; i < signal.runs.length; i++)
           Container(
-            height: ResponsiveUtils.responsiveSpacing(
-                context, AppComponentHeights.buttonSmall),
+            height: AppComponentHeights.buttonSmall,
             decoration: BoxDecoration(
               border: i == signal.runs.length - 1
                   ? null
@@ -78,8 +80,7 @@ class _SignalContent extends ConsumerWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.xxxl),
+                  width: _dateColumnWidth,
                   child: Text(dateFormat.format(signal.runs[i].completedAt),
                       style: InsightText.label(context)),
                 ),
@@ -92,22 +93,21 @@ class _SignalContent extends ConsumerWidget {
                 ),
                 Text('${signal.runs[i].onTargetPct.round()}%',
                     style: InsightText.body(context)
-                        .copyWith(fontWeight: FontWeight.w600)),
+                        .copyWith(fontWeight: AppFontWeight.emphasis)),
               ],
             ),
           ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         Text(
           easy
               ? TrendInsightStrings.effortReadyForMore
               : TrendInsightStrings.effortBackOff,
           style: InsightText.body(context),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         SizedBox(
           width: double.infinity,
-          height: ResponsiveUtils.responsiveSpacing(
-              context, AppComponentHeights.buttonMedium),
+          height: AppComponentHeights.buttonMedium,
           child: OutlinedButton(
             onPressed: () => _openWorkout(context, ref),
             child: Text(TrendInsightStrings.effortEdit(signal.profileName)),

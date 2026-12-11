@@ -103,8 +103,8 @@ class MaxPullUnifiedWidget extends ConsumerWidget {
   List<Widget> _hand(BuildContext context, String handLabel, double kg,
       DateTime? date, bool isMetric) {
     final label = Text(handLabel, style: InsightText.label(context));
-    final gap = SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs));
+    const gap = SizedBox(
+        height: AppSpacing.xs);
     if (kg <= 0) {
       final dim = Theme.of(context)
           .colorScheme

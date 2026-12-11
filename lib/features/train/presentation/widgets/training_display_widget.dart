@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gradient_borders/gradient_borders.dart';
-import '../../../../core/theme/training_display_constants.dart';
 import '../../domain/entities/training_display_state_entity.dart';
 import '../../domain/entities/training_display_config_entity.dart';
 import '../services/training_display_service.dart';
@@ -21,7 +20,6 @@ class TrainingDisplayWidget extends ConsumerWidget {
   final int? timeRemaining;
   final bool hasReachedThreshold;
   final TrainingDisplayState? forceState;
-  final double? customFontSize;
   final VoidCallback? onTap;
   
   const TrainingDisplayWidget({
@@ -32,7 +30,6 @@ class TrainingDisplayWidget extends ConsumerWidget {
     this.timeRemaining,
     this.hasReachedThreshold = false,
     this.forceState,
-    this.customFontSize,
     this.onTap,
   });
   
@@ -79,7 +76,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
       right: 0,
       child: AnimatedOpacity(
         opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
-        duration: const Duration(milliseconds: 200),
+        duration: AppDurations.fast,
         child: display,
       ),
     );
@@ -122,10 +119,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
       child: Center(
         child: Text(
           TrainStrings.pull,
-          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+          style: AppTextTheme.readout.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w700,
-            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -156,8 +151,6 @@ class TrainingDisplayWidget extends ConsumerWidget {
       valueText: valueString,
       unitText: unitLabel,
       isMetric: isMetric,
-      baseFontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
-      spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
     );
     
     final stackChild = Stack(
@@ -168,10 +161,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
           offset: Offset(positioning.numberOffset, 0),
           child: Text(
             valueString,
-            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+            style: positioning.style.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w700,
-              fontSize: positioning.fontSize,
             ),
           ),
         ),
@@ -181,10 +172,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
             offset: Offset(positioning.unitOffset, 0),
             child: Text(
               unitLabel,
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              style: positioning.style.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
-                fontSize: positioning.fontSize,
               ),
             ),
           ),
@@ -216,7 +205,7 @@ class TrainingDisplayWidget extends ConsumerWidget {
             // Fades and then folds away, so after the first pull the
             // readout takes the same space as in the other modes
             AnimatedCrossFade(
-              duration: const Duration(milliseconds: 1000),
+              duration: AppDurations.cueFade,
               sizeCurve: Curves.easeInOut,
               crossFadeState: hasReachedThreshold
                   ? CrossFadeState.showSecond
@@ -233,14 +222,11 @@ class TrainingDisplayWidget extends ConsumerWidget {
                         .primary
                         .withValues(alpha: AppOpacity.x80),
                   ),
-                  AppSizedBox.widthXs,
+                  const SizedBox(width: AppSpacing.xs),
                   Text(
                     TrainStrings.tapToZero,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: AppOpacity.x80),
+                          color: AppColors.textSecondary,
                         ),
                   ),
                 ],
@@ -271,12 +257,10 @@ class TrainingDisplayWidget extends ConsumerWidget {
       child: Center(
         child: Text(
           displayText,
-          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+          style: AppTextTheme.readout.copyWith(
             color: style.backgroundColor == null 
               ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w700,
-            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -290,10 +274,8 @@ class TrainingDisplayWidget extends ConsumerWidget {
       child: Center(
         child: Text(
           TrainStrings.complete,
-          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+          style: AppTextTheme.readout.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w700,
-            fontSize: customFontSize ?? TrainingDisplayConstants.baseFontSize,
           ),
         ),
       ),
@@ -308,9 +290,9 @@ class TrainingDisplayWidget extends ConsumerWidget {
   }) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: style.backgroundColor,

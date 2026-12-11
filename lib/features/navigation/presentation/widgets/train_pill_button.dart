@@ -53,7 +53,7 @@ class TrainPillButton extends StatelessWidget {
                     bottom: -(_ringGap + _ringWidth),
                     child: IgnorePointer(
                       child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 200),
+                        duration: AppDurations.fast,
                         opacity: isSelected ? 1 : 0,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
@@ -80,11 +80,8 @@ class TrainPillButton extends StatelessWidget {
                         shadows: [
                           BoxShadow(
                             color: accent.withValues(alpha: AppOpacity.x40),
-                            blurRadius: 16,
-                            offset: const Offset(
-                              0,
-                              BottomBarGeometry.buttonShadowOffsetY,
-                            ),
+                            blurRadius: AppShadow.raisedBlur,
+                            offset: AppShadow.raisedOffset,
                           ),
                         ],
                       ),
@@ -105,13 +102,11 @@ class TrainPillButton extends StatelessWidget {
                             children: [
                               Icon(
                                 Icons.fitness_center,
-                                size: ResponsiveUtils.responsiveIconSize(
-                                    context, AppIconSizes.md),
+                                size: AppIconSizes.md,
                                 color: foreground,
                               ),
-                              SizedBox(
-                                width: ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.sm),
+                              const SizedBox(
+                                width: AppSpacing.sm,
                               ),
                               Text(
                                 AppStrings.train,
@@ -120,7 +115,6 @@ class TrainPillButton extends StatelessWidget {
                                     .titleMedium
                                     ?.copyWith(
                                       color: foreground,
-                                      fontWeight: FontWeight.w700,
                                     ),
                               ),
                             ],

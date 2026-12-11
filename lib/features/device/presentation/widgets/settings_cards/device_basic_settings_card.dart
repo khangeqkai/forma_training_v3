@@ -91,8 +91,8 @@ class _DeviceBasicSettingsCardState extends ConsumerState<DeviceBasicSettingsCar
     return GlassCard(
 style: GlassCardStyle.tinted,
 borderRadius: AppBorderRadius.md,
-padding: EdgeInsets.all(
-ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+padding: const EdgeInsets.all(
+AppSpacing.md,
 ),
 child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,9 +103,9 @@ child: Column(
                     Icon(
                       Icons.settings,
                       color: Theme.of(context).colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                      size: AppIconSizes.md,
                     ),
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +114,6 @@ child: Column(
                             AppStrings.deviceSettings,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           if (widget.hasConnectedDevice)
@@ -122,7 +121,7 @@ child: Column(
                               DeviceStrings.deviceNamed(
                                   widget.connectedDevices.first.name),
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                         ],
@@ -131,7 +130,7 @@ child: Column(
                   ],
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(height: AppSpacing.md),
 
                 // Show device settings only when connected
                 if (widget.hasConnectedDevice) ...[
@@ -143,19 +142,19 @@ child: Column(
                     onDeviceNameChanged: widget.onDeviceNameChanged,
                   ),
                   
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(height: AppSpacing.md),
 
                   // Sleep Timeout Section
                   _buildSleepTimeoutSection(context),
                   
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(height: AppSpacing.md),
 
                   // Firmware Version Section
                   _buildFirmwareVersionSection(context),
                 ],
                 
                 // Hidden Hall Sensor Section - code preserved for future use
-                // SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                // SizedBox(height: AppSpacing.lg),
                 // HallSensorSettingsSection(
                 //   hasConnectedDevice: widget.hasConnectedDevice,
                 //   isOperating: widget.isOperating,
@@ -183,11 +182,11 @@ child: Column(
         Text(
           DeviceStrings.sleepTimeout,
           style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: AppFontWeight.emphasis,
             color: theme.colorScheme.onSurface,
           ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(height: AppSpacing.xs),
         if (current == null)
           Row(
             children: [
@@ -199,7 +198,7 @@ child: Column(
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: unreadable
                         ? theme.colorScheme.error
-                        : theme.colorScheme.onSurfaceVariant,
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -219,10 +218,10 @@ child: Column(
                     if (value != null) _saveSleepTimeout(value);
                   }
                 : null,
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
               contentPadding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                AppSpacing.sm,
               ),
             ),
             items: SleepTimeouts.itemsWith(current).map((option) {
@@ -263,22 +262,22 @@ child: Column(
         Text(
           DeviceStrings.firmwareVersion,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: AppFontWeight.emphasis,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(height: AppSpacing.xs),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+          padding: const EdgeInsets.all(
+            AppSpacing.sm,
           ),
           decoration: BoxDecoration(
             border: Border.all(
               color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
             ),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, 8),
+              8,
             ),
             color: Theme.of(context).colorScheme.surfaceContainerLow.withValues(alpha: AppOpacity.x50),
           ),
@@ -287,7 +286,7 @@ child: Column(
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: widget.hasConnectedDevice && displayVersion != DeviceStrings.readingValue && displayVersion != DeviceStrings.unableToRead
                   ? Theme.of(context).colorScheme.onSurface
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
+                  : AppColors.textSecondary,
             ),
           ),
         ),

@@ -28,8 +28,8 @@ class OnboardingContinueButton extends ConsumerWidget {
     final geometry = BottomBarGeometry.of(context);
     final centerHeight = geometry.buttonSize;
     final preferredWidth = geometry.centerWidth;
-    final sideSpacing =
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const sideSpacing =
+        AppSpacing.md;
     final buttonSpacing = geometry.centerInset;
 
     // Match main navigation positioning exactly

@@ -2,51 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import 'app_theme.dart';
 
-/// Constants for training display components following 8-point grid system
+/// Measurements of the live training readout and chart.
+///
+/// The readout's text style is `AppTextTheme.readout`; its position comes
+/// from `TrainingScreenLayout`.
 class TrainingDisplayConstants {
-  // Font sizes (8-point grid aligned)
-  static const double baseFontSize = 56.0; // 56 is divisible by 8
-  static const double enduranceFontSize = 56.0; // 56 is divisible by 8 - matched to baseFontSize for consistency
-  
-  // Offsets and positioning (8-point grid aligned)
   /// The readout's top, from a third of the way down the page
   /// (see TrainingScreenLayout).
-  static const double displayVerticalOffset = -32.0;
-  
-  // Padding values (already 8-point grid aligned)
-  static const double horizontalPadding = 24.0;
-  static const double verticalPadding = 16.0;
-  
-  // Border and styling
-  static const double borderWidth = 2.0;
-  static const double borderRadiusOffset = 2.0;
-  
-  // Alpha values for gradients and overlays
-  static const double primaryAlpha = 0.32; // Changed from 0.33 to 0.32 (closer to 8-point grid)
-  static const double chartLineAlpha = 0.64; // Changed from 0.6 to 0.64
-  static const double chartGradientStartAlpha = 0.32; // Changed from 0.3 to 0.32
-  static const double chartGradientEndAlpha = 0.0;
-  
-  // Chart styling
+  static const double displayVerticalOffset = -AppSpacing.xl;
+
+  /// Padding inside the readout box.
+  static const double horizontalPadding = AppSpacing.lg;
+  static const double verticalPadding = AppSpacing.md;
+
+  /// The readout box's gradient border, and how much smaller the radius of
+  /// its fill is so the fill sits inside the border.
+  static const double borderWidth = AppBorderWidth.thick;
+  static const double borderRadiusOffset = AppBorderWidth.thick;
+
+  /// Strength of the readout border's gradient.
+  static const double borderAlpha = AppOpacity.x30;
+
+  /// Fill under the live force line, fading to nothing at the baseline.
+  static const double chartGradientStartAlpha = AppOpacity.x30;
+  static const double chartGradientEndAlpha = 0;
+
+  /// The live force line.
   static const double chartLineWidth = 3.0;
-  
-  // Animation durations (8-point grid aligned in milliseconds)
-  static const Duration chartTransitionDuration = Duration(milliseconds: 96); // Changed from 100 to 96 (divisible by 8)
-  
-  // Update intervals
-  static const Duration chartUpdateInterval = Duration(milliseconds: 16); // 60Hz
-  
+
+  /// How long the chart takes to rescale when the force passes its top.
+  /// Short, so the line keeps up with the pull; not a UI motion step.
+  static const Duration chartTransitionDuration = Duration(milliseconds: 100);
+
+  /// How often the live chart redraws (60 Hz).
+  static const Duration chartUpdateInterval = Duration(milliseconds: 16);
 }
 
-/// Utility class for calculating training display positions
+/// The readout box's border.
 class TrainingDisplayPositioning {
-  /// Create standard gradient border for training displays
+  /// Standard gradient border for the readout box.
   static dynamic createStandardBorder(BuildContext context, {List<Color>? customColors}) {
     return GradientBoxBorder(
       gradient: LinearGradient(
         colors: customColors ?? [
-          Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.primaryAlpha),
-          AppColors.accent.withValues(alpha: TrainingDisplayConstants.primaryAlpha),
+          Theme.of(context).colorScheme.primary.withValues(alpha: TrainingDisplayConstants.borderAlpha),
+          AppColors.accent.withValues(alpha: TrainingDisplayConstants.borderAlpha),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -55,4 +55,3 @@ class TrainingDisplayPositioning {
     );
   }
 }
-

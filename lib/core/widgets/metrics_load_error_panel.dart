@@ -15,9 +15,9 @@ class MetricsLoadErrorPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final onBackground = Theme.of(context).colorScheme.onSurface;
     return Padding(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal:
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+            AppSpacing.pageContent,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -25,33 +25,31 @@ class MetricsLoadErrorPanel extends StatelessWidget {
           Icon(
             Icons.error_outline,
             color: onBackground,
-            size: ResponsiveUtils.responsiveIconSize(
-                context, AppIconSizes.xxxl),
+            size: AppIconSizes.xxxl,
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  AppSpacing.md),
           Text(
             AppStrings.bodyweightLoadFailedTitle,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: onBackground,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           Text(
             AppStrings.bodyweightLoadFailedMessage,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: onBackground.withValues(alpha: AppOpacity.x70),
+                  color: AppColors.textSecondary,
                 ),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                  AppSpacing.lg),
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),

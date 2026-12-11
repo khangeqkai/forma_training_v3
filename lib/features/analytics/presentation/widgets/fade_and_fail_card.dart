@@ -54,10 +54,10 @@ class FadeAndFailCard extends ConsumerWidget {
     FadeAnalysisEntity fade,
     SessionPerformanceEntity session,
   ) {
-    final sm = SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm));
-    final md = SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md));
+    const sm = SizedBox(
+        height: AppSpacing.sm);
+    const md = SizedBox(
+        height: AppSpacing.md);
     final change = fade.forceChangePct;
 
     return Column(
@@ -67,13 +67,12 @@ class FadeAndFailCard extends ConsumerWidget {
         if (change != null)
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            spacing: AppSpacing.sm,
             children: [
               InsightValue(value: _pct(change), hero: true),
               Padding(
-                padding: EdgeInsets.only(
-                    bottom: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.sm)),
+                padding: const EdgeInsets.only(
+                    bottom: AppSpacing.sm),
                 child: Text(
                   SessionInsightStrings.forceInSet(
                       fade.lastSetNumber, fade.firstSetNumber),
@@ -159,10 +158,10 @@ class _Advice extends StatelessWidget {
     final rest = fade.restBetweenSetsSeconds;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(
+          AppSpacing.md),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppBorderRadius.md),
+        borderRadius: BorderRadius.circular(AppBorderRadius.insideCard),
         border:
             Border.all(color: AppColors.gold300.withValues(alpha: AppOpacity.x50)),
       ),
@@ -171,9 +170,9 @@ class _Advice extends StatelessWidget {
         children: [
           Text('${SessionInsightStrings.allFailuresInSet(set)}$pattern',
               style: InsightText.body(context)),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           Text(
             rest == null
                 ? SessionInsightStrings.noRestAdvice(set)

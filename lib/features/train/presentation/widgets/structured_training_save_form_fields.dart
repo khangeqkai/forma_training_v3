@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../training_devices/domain/entities/training_device_entity.dart';
 import '../../../climbing_metrics/presentation/controllers/climbing_metrics_controller.dart';
 import '../../../profile/domain/entities/climbing_grade_entity.dart';
@@ -61,8 +60,8 @@ class StructuredTrainingSaveFormFields extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
       ),
       child: Column(
         children: [
@@ -72,7 +71,7 @@ class StructuredTrainingSaveFormFields extends ConsumerWidget {
             value: selectedRating,
             onTap: onRatingTap,
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          const SizedBox(height: AppSpacing.lg),
 
           // Device field
           DeviceFormField(
@@ -80,7 +79,7 @@ class StructuredTrainingSaveFormFields extends ConsumerWidget {
             value: selectedDevice,
             onTap: onDeviceTap,
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          const SizedBox(height: AppSpacing.lg),
 
           // Notes field
           NotesTextFormField(
@@ -89,7 +88,7 @@ class StructuredTrainingSaveFormFields extends ConsumerWidget {
             focusNode: notesFocusNode,
             onChanged: (_) => onNotesChanged(),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          const SizedBox(height: AppSpacing.lg),
 
           // Weight field
           WeightArrowField(
@@ -120,7 +119,7 @@ class StructuredTrainingSaveFormFields extends ConsumerWidget {
     // Show bouldering grade field
     if (gradeData.isNotEmpty && currentBoulderingScale != null && currentBoulderingGrade != null) {
       gradeFields.add(
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(height: AppSpacing.lg),
       );
       gradeFields.add(
         ClimbingGradeArrowField(
@@ -136,7 +135,7 @@ class StructuredTrainingSaveFormFields extends ConsumerWidget {
     // Show sport climbing grade field
     if (gradeData.isNotEmpty && currentSportClimbingScale != null && currentSportClimbingGrade != null) {
       gradeFields.add(
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(height: AppSpacing.lg),
       );
       gradeFields.add(
         ClimbingGradeArrowField(

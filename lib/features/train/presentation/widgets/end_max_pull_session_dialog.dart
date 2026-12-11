@@ -23,8 +23,8 @@ class EndMaxPullSessionDialog extends StatelessWidget {
             child: const Text(TrainStrings.keepGoing),
           ),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            height: AppSpacing.md),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(

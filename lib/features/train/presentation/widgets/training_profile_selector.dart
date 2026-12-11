@@ -70,8 +70,8 @@ class TrainingProfileSelector extends ConsumerWidget {
                 .bodySmall
                 ?.copyWith(color: Theme.of(context).colorScheme.error),
           ),
-          SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(
+              height: AppSpacing.md),
           if (profiles.isNotEmpty) _list(context, profiles),
         ],
       );
@@ -108,8 +108,8 @@ class TrainingProfileSelector extends ConsumerWidget {
             onDelete: () => onDelete?.call(profile),
           );
         },
-        itemPadding: (context, index) => EdgeInsets.only(
-          bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        itemPadding: (context, index) => const EdgeInsets.only(
+          bottom: AppSpacing.lg,
         ),
       );
     } else {
@@ -117,8 +117,8 @@ class TrainingProfileSelector extends ConsumerWidget {
       return Column(
         children: sortedProfiles.map((profile) {
           return Padding(
-            padding: EdgeInsets.only(
-              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+            padding: const EdgeInsets.only(
+              bottom: AppSpacing.lg,
             ),
             child: TrainingProfileCard(
               profile: profile,

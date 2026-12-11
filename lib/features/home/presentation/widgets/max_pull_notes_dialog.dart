@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/glass_panel.dart';
@@ -16,12 +15,12 @@ class MaxPullNotesDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const gap = AppSpacing.md;
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.7,
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(
+            AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,12 +28,12 @@ class MaxPullNotesDialog extends StatelessWidget {
             Text(MaxPullInsightStrings.notesTitle,
                 style: InsightText.title(context)),
             for (final note in notes) ...[
-              SizedBox(height: gap),
+              const SizedBox(height: gap),
               Text(DateFormat('d MMM, HH:mm').format(note.takenAt),
                   style: InsightText.accent(context)),
               Text(note.text, style: InsightText.body(context)),
             ],
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(

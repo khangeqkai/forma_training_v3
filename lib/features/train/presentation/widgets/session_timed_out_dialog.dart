@@ -35,9 +35,9 @@ void showSessionTimedOutDialog({
               await onContinue();
             },
             style: FilledButton.styleFrom(
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 vertical:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    AppSpacing.md,
               ),
             ),
             child: const Text(TrainingSessionStrings.continueLabel),

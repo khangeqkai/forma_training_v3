@@ -22,7 +22,7 @@ class UnitToggleWidget extends ConsumerWidget {
       children: [
         _unitChip(context, ref,
             label: AppStrings.kg, selected: isMetric),
-        AppSizedBox.widthSm,
+        const SizedBox(width: AppSpacing.sm),
         _unitChip(context, ref,
             label: AppStrings.lbs, selected: !isMetric),
       ],

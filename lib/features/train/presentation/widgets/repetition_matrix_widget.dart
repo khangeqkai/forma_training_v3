@@ -75,8 +75,8 @@ class RepetitionMatrixWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final spacingMd = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
-    final spacingSm = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const spacingMd = AppSpacing.md;
+    const spacingSm = AppSpacing.sm;
 
     return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +85,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
           if (selecting) ...[
             _buildPicks(context),
             Padding(
-              padding: EdgeInsets.symmetric(vertical: spacingMd),
+              padding: const EdgeInsets.symmetric(vertical: spacingMd),
               child: _buildActions(context, colorScheme),
             ),
           ],
@@ -112,7 +112,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
               onReorder: onReorderSets,
             ),
           Padding(
-            padding: EdgeInsets.only(top: spacingSm),
+            padding: const EdgeInsets.only(top: spacingSm),
             child: Row(
               children: [
                 Expanded(
@@ -123,7 +123,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                   ),
                 ),
                 if (onLoadTemplate != null) ...[
-                  SizedBox(width: spacingSm),
+                  const SizedBox(width: spacingSm),
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: onLoadTemplate,
@@ -156,7 +156,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
                           _totalSeconds)),
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.primary,
-                fontWeight: FontWeight.w700,
+                fontWeight: AppFontWeight.emphasis,
               ),
             ),
           ),
@@ -173,8 +173,8 @@ class RepetitionMatrixWidget extends StatelessWidget {
   Widget _buildPicks(BuildContext context) {
     final groups = RepGroup.of(sets);
     return Wrap(
-      spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-      runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
       children: [
         for (final group in groups)
           FilterChip(
@@ -194,7 +194,7 @@ class RepetitionMatrixWidget extends StatelessWidget {
 
   Widget _buildActions(BuildContext context, ColorScheme colorScheme) {
     final hasSelection = _selectedCount > 0;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     return Row(
       children: [
         Expanded(
@@ -207,14 +207,14 @@ class RepetitionMatrixWidget extends StatelessWidget {
             child: const Text(TrainStrings.delete),
           ),
         ),
-        SizedBox(width: gap),
+        const SizedBox(width: gap),
         Expanded(
           child: OutlinedButton(
             onPressed: hasSelection ? onCopySelected : null,
             child: const Text(TrainStrings.copy),
           ),
         ),
-        SizedBox(width: gap),
+        const SizedBox(width: gap),
         Expanded(
           child: FilledButton(
             onPressed: selectedRepIds.isNotEmpty ? onEditSelected : null,

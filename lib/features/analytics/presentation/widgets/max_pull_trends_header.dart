@@ -23,6 +23,10 @@ class MaxPullTrendsHeader extends ConsumerStatefulWidget {
 }
 
 class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
+  /// Size of the trend line beside the numbers.
+  static const double _sparklineWidth = 96;
+  static const double _sparklineHeight = 40;
+
   HandSelection _hand = HandSelection.left;
 
   @override
@@ -52,7 +56,7 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
   Widget _content(
       BuildContext context, MaxPullTrendEntity trend, bool isMetric) {
     const picker = MaxPullTrendMetricPicker();
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     final peak = picker.series(trend.points, _hand, TrendMetric.peak);
     final rfd100 = picker.series(trend.points, _hand, TrendMetric.rfd100);
     final rfd200 = picker.series(trend.points, _hand, TrendMetric.rfd200);
@@ -71,7 +75,7 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
         children: [
           if (subtitle != null)
             Text(subtitle, style: InsightText.label(context)),
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
           InsightHandBoxes(
             emphasise: _hand == HandSelection.left ? 0 : 1,
             onTapLeft: () => setState(() => _hand = HandSelection.left),
@@ -83,14 +87,14 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
             right:
                 _handBox(context, picker, trend, HandSelection.right, isMetric),
           ),
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
           if (peak.length < 2)
             Text(TrendInsightStrings.trendsNeedTwo,
                 style: InsightText.body(context))
           else ...[
             if (disagree == true && peakChange != null)
               Padding(
-                padding: EdgeInsets.only(bottom: gap),
+                padding: const EdgeInsets.only(bottom: gap),
                 child: Text(
                   peakChange < 0
                       ? TrendInsightStrings.trendsFasterLower
@@ -106,7 +110,7 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
                 isMetric ? 'kg/s' : 'lbs/s', isMetric, 0),
           ],
           if (trend.unreadableCount > 0) ...[
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             Text(TrendInsightStrings.trendsUnreadable(trend.unreadableCount),
                 style: InsightText.label(context)),
           ],
@@ -146,12 +150,12 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
       String unit,
       bool isMetric,
       int decimals) {
-    final pad = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const pad = AppSpacing.sm;
     final change = picker.change(values);
     final divider =
         Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10);
     return Container(
-      padding: EdgeInsets.symmetric(vertical: pad),
+      padding: const EdgeInsets.symmetric(vertical: pad),
       decoration:
           BoxDecoration(border: Border(top: BorderSide(color: divider))),
       child: Row(
@@ -181,11 +185,10 @@ class _MaxPullTrendsHeaderState extends ConsumerState<MaxPullTrendsHeader> {
             ),
           ),
           SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl) +
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+            width: _sparklineWidth,
             child: InsightSparkline(
               values: values.map((v) => _display(v, isMetric)).toList(),
-              height: AppSpacing.xl + AppSpacing.sm,
+              height: _sparklineHeight,
               semanticsLabel: label,
             ),
           ),

@@ -14,15 +14,14 @@ class DeleteRepetitionsDialog extends StatelessWidget {
 
     return GlassDialog(
       child: Padding(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(
+            AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Header with Warning Icon
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.md)),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -35,13 +34,12 @@ class DeleteRepetitionsDialog extends StatelessWidget {
               child: Icon(
                 Icons.delete_outline,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                size: AppIconSizes.lg,
               ),
             ),
 
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
+            const SizedBox(
+                height: AppSpacing.lg),
 
             // Title
             Text(
@@ -49,27 +47,24 @@ class DeleteRepetitionsDialog extends StatelessWidget {
               style:
                   Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
                       ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.md)),
+            const SizedBox(
+                height: AppSpacing.md),
 
             // Description
             Text(
               TrainStrings.deleteRepetitionsMessage,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
+            const SizedBox(
+                height: AppSpacing.lg),
 
             // Action buttons
             Row(
@@ -79,18 +74,16 @@ class DeleteRepetitionsDialog extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(TrainStrings.cancel),
                   ),
                 ),
 
-                SizedBox(
-                    width: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                const SizedBox(
+                    width: AppSpacing.md),
 
                 // Delete button
                 Expanded(
@@ -99,9 +92,8 @@ class DeleteRepetitionsDialog extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.error,
                       foregroundColor: colorScheme.onError,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(TrainStrings.delete),

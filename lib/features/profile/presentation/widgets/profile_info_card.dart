@@ -55,7 +55,7 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
       child: Stack(
             children: [
               Padding(
-                padding: AppEdgeInsets.xs.add(const EdgeInsets.all(2)),
+                padding: AppEdgeInsets.md,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -67,7 +67,7 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                           profilePictureUrl: widget.profile.profilePictureUrl,
                           size: AppComponentSizes.profileImage,
                         ),
-                        AppSizedBox.widthMd,
+                        const SizedBox(width: AppSpacing.md),
                         // Name and details
                         Expanded(
                           child: Column(
@@ -76,39 +76,35 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                               Text(
                                 widget.profile.name,
                                 style: theme.textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
                                   color: theme.colorScheme.primary,
                                 ),
                               ),
-                              AppSizedBox.heightSm,
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 widget.profile.username != null && widget.profile.username!.isNotEmpty
                                     ? '#${widget.profile.username}, ${widget.profile.age}'
                                     : '${widget.profile.age}',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w400,
-                                  color: theme.colorScheme.primary.withValues(alpha: AppOpacity.x80),
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
-                              AppSizedBox.heightXs,
+                              const SizedBox(height: AppSpacing.xs),
                               Row(
                                 children: [
                                   Flexible(
                                     child: Text(
                                       ProfileStrings.boulderGrade(_gradeText(climbingMetricsState, climbingMetricsState.metrics?.boulderingGrade)),
                                       style: theme.textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w700,
                                         color: theme.colorScheme.primary,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  AppSizedBox.widthMd,
+                                  const SizedBox(width: AppSpacing.md),
                                   Flexible(
                                     child: Text(
                                       ProfileStrings.leadGrade(_gradeText(climbingMetricsState, climbingMetricsState.metrics?.sportClimbingGrade)),
                                       style: theme.textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w700,
                                         color: theme.colorScheme.primary,
                                       ),
                                       overflow: TextOverflow.ellipsis,
@@ -117,14 +113,13 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                                 ],
                               ),
                               if (climbingMetricsState.metrics != null) ...[
-                                AppSizedBox.heightXs,
+                                const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   BodyMeasurementsFormat.heightAndWeight(
                                       climbingMetricsState.metrics!,
                                       widget.isMetricUnits),
                                   style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.primary
-                                        .withValues(alpha: AppOpacity.x80),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -133,7 +128,7 @@ class _ProfileInfoCardState extends ConsumerState<ProfileInfoCard> {
                         ),
                       ],
                     ),
-                    AppSizedBox.heightMd,
+                    const SizedBox(height: AppSpacing.md),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(

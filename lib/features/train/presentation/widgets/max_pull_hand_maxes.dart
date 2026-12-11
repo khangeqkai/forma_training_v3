@@ -37,7 +37,7 @@ class MaxPullHandMaxes extends ConsumerWidget {
       return [
         if (isMaxPullNewBest(sessionKg: kg, recordKg: recordKg)) ...[
           const _NewBestTag(),
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
         ],
         InsightValue(
           value: kg > 0 ? shown.toStringAsFixed(1) : TrainStrings.noPullYet,
@@ -59,7 +59,7 @@ class MaxPullHandMaxes extends ConsumerWidget {
           right: hand(rightKg, records.right),
         ),
         if (records.failed) ...[
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
           Text(TrainStrings.recordCheckFailed,
               style: InsightText.label(context)),
         ],
@@ -106,7 +106,7 @@ class _NewBestTag extends StatelessWidget {
         TrainStrings.newBest,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colorScheme.onPrimary,
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeight.emphasis,
             ),
       ),
     );

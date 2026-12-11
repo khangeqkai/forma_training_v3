@@ -285,8 +285,8 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final pad = ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg);
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const pad = AppSpacing.lg;
+    const gap = AppSpacing.md;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
@@ -298,7 +298,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
         child: Material(
           type: MaterialType.transparency,
           child: Padding(
-            padding: EdgeInsets.all(pad),
+            padding: const EdgeInsets.all(pad),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -306,17 +306,16 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                   _title,
                   style: textTheme.titleLarge?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 if (_adding) ...[
-                  SizedBox(height: gap),
+                  const SizedBox(height: gap),
                   _TypeSelector(
                     selected: _type,
                     onSelected: (type) => setState(() => _type = type),
                   ),
                 ],
-                SizedBox(height: gap),
+                const SizedBox(height: gap),
                 Expanded(
                   child: Row(
                     children: [
@@ -351,8 +350,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurface
-                            .withValues(alpha: AppOpacity.x70),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -373,7 +371,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                     moreLabel: TrainStrings.more,
                     onChanged: (v) => setState(() => _count = v),
                   ),
-                SizedBox(height: gap),
+                const SizedBox(height: gap),
                 FilledButton(
                   onPressed: _needsTarget ? null : _confirm,
                   child: Text(_buttonLabel),
@@ -413,7 +411,7 @@ class _OrderSelector extends StatelessWidget {
       (RepOrder.alternate, TrainStrings.orderAlternate),
       (RepOrder.oneHandThenOther, TrainStrings.orderOneThenOther(first, other)),
     ];
-    final spacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const spacing = AppSpacing.sm;
     return Semantics(
       label: TrainStrings.repOrder,
       container: true,
@@ -449,7 +447,7 @@ class _TypeSelector extends StatelessWidget {
       (RepetitionType.rest, TrainStrings.restLabel),
     ];
     return Wrap(
-      spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      spacing: AppSpacing.sm,
       children: [
         for (final (type, label) in options)
           ChoiceChip(

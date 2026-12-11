@@ -335,7 +335,7 @@ class _StructuredTrainingSessionPageState
             }
 
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 500),
+              duration: AppDurations.slow,
               curve: Curves.easeInOut,
               decoration: TrainingSessionUtils.getBackgroundDecoration(
                 context,
@@ -347,9 +347,8 @@ class _StructuredTrainingSessionPageState
                   // Main content
                   SafeArea(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.lg),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
                       ),
                       child: StructuredTrainingSessionContent(
                         profile: widget.profile,

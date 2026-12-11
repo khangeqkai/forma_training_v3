@@ -31,19 +31,18 @@ class CircularIconButton extends StatelessWidget {
     final effectiveIconSize = iconSize ?? 24.0;
     
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: AppDurations.fast,
       curve: Curves.easeInOut,
       width: buttonSize,
       height: buttonSize,
       decoration: BoxDecoration(
-        color: backgroundColor ?? colorScheme.surface,
+        color: backgroundColor ?? AppColors.control,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
             color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
-            blurRadius: 8,
-            offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
-            spreadRadius: 0,
+            blurRadius: AppShadow.floatingBlur,
+            offset: AppShadow.floatingOffset,
           ),
         ],
       ),
@@ -61,7 +60,7 @@ class CircularIconButton extends StatelessWidget {
               : null,
           borderRadius: BorderRadius.circular(buttonSize / 2), // Dynamic radius based on size
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: AppDurations.fast,
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
               color: isSelected
@@ -78,7 +77,7 @@ class CircularIconButton extends StatelessWidget {
             ),
             child: Center(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
+                duration: AppDurations.fast,
                 child: Icon(
                   icon,
                   key: ValueKey(isSelected),

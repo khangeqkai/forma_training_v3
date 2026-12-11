@@ -19,12 +19,11 @@ class TrainingStartingOverlay extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircularProgressIndicator(color: onSurface),
-            AppSizedBox.heightMd,
+            const SizedBox(height: AppSpacing.md),
             Text(
               TrainingSessionStrings.initializingTraining,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: onSurface,
-                    fontWeight: FontWeight.w500,
                   ),
             ),
           ],

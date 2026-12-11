@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
@@ -13,6 +12,9 @@ import '../controllers/max_pull_chart_controller.dart';
 /// Home card: how far apart the two hands are in recent max pull tests, on
 /// the edge picked in the Max Pull chart.
 class HandGapCardWidget extends ConsumerWidget {
+  /// Height of the card while its data loads.
+  static const double _loadingHeight = 48;
+
   const HandGapCardWidget({super.key});
 
   static const _service = HandGapService();
@@ -41,9 +43,9 @@ class HandGapCardWidget extends ConsumerWidget {
     return InsightCard(
       title: title,
       child: tests.when(
-        loading: () => SizedBox(
-          height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl),
-          child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        loading: () => const SizedBox(
+          height: _loadingHeight,
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
         ),
         error: (error, _) => Text(MaxPullInsightStrings.handGapLoadFailed,
             style: InsightText.body(context)),
@@ -86,8 +88,8 @@ class HandGapCardWidget extends ConsumerWidget {
             ],
           ),
         ),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            width: AppSpacing.md),
         InsightMiniBars(
           values: summary.recent.map((e) => e.gapPct).toList(),
           semanticsLabel: '${MaxPullInsightStrings.handGapBarsLabel}: '

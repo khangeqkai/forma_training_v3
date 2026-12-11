@@ -81,8 +81,8 @@ class _EditTrainingSessionNoteDialogState
       maxWidth: _dialogMaxWidth,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        padding: const EdgeInsets.all(
+          AppSpacing.lg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -90,19 +90,18 @@ class _EditTrainingSessionNoteDialogState
             // Icon
             const DialogIconBadge(Icons.edit_note),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Title
             Text(
               AnalyticsStrings.editNote,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Note text field
             TextField(
@@ -114,14 +113,14 @@ class _EditTrainingSessionNoteDialogState
                 hintText: 'Add a note about this training session...',
                 border: const OutlineInputBorder(),
                 filled: true,
-                fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x50),
+                fillColor: AppColors.control.withValues(alpha: AppOpacity.x50),
               ),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
                   ),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Action buttons
             Row(
@@ -134,7 +133,7 @@ class _EditTrainingSessionNoteDialogState
                   ),
                 ),
 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(width: AppSpacing.md),
 
                 // Save button
                 Expanded(

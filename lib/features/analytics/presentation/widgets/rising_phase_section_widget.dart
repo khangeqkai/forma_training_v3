@@ -23,8 +23,8 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
     final rfdResult = pull.rfdResult;
 
     return Container(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: AppColors.metricRising.withValues(alpha: AppOpacity.x05),
@@ -40,12 +40,12 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
           // Section header
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.trending_up,
                 color: AppColors.metricRising,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                size: AppIconSizes.md,
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,13 +54,12 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                       AnalyticsStrings.risingPhase,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: AppColors.metricRising,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     Text(
                       AnalyticsStrings.forceDevelopmentFrom70To100,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                            color: AppColors.textTertiary,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -70,7 +69,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
             ],
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           if (rfdResult != null) ...[
             // Chart showing rising phase region
@@ -79,7 +78,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               child: _buildRisingPhaseChart(context, force, rfdResult),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             // Metrics
             Row(
@@ -92,7 +91,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                     'Rate of force development',
                   ),
                 ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _buildMetricCard(
                     context,
@@ -104,11 +103,11 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               ],
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
 
             // Additional info
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.metricRising.withValues(alpha: AppOpacity.x10),
                 borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -130,11 +129,11 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               ),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
 
             // Explanation
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.metricRising.withValues(alpha: AppOpacity.x05),
                 borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -142,7 +141,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.measuresHowQuicklyYouDevelopForce,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
             ),
@@ -151,7 +150,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.insufficientDataForRisingPhaseAnalysis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                      color: AppColors.textTertiary,
                     ),
               ),
             ),
@@ -196,7 +195,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                 return Text(
                   force.axisLabel(value),
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -210,7 +209,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                 return Text(
                   '${value.toStringAsFixed(1)}s',
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -251,7 +250,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricRising,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 labelResolver: (line) => '70%',
               ),
@@ -266,7 +265,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricRising,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 labelResolver: (line) => '100%',
               ),
@@ -279,7 +278,7 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.metricRising.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -290,22 +289,21 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.metricRising.withValues(alpha: AppOpacity.x80),
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.metricRising,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.metricRising,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
           ),
         ],
@@ -319,15 +317,15 @@ class RisingPhaseSectionWidget extends ConsumerWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                color: AppColors.textTertiary,
               ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           value,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.metricRising,
-                fontWeight: FontWeight.w600,
+                fontWeight: AppFontWeight.emphasis,
               ),
         ),
       ],

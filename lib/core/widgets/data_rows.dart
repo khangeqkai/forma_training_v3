@@ -46,7 +46,7 @@ class LeadValue extends StatelessWidget {
             style: labelColor == null
                 ? InsightText.quietNumber(context)
                 : InsightText.quietNumber(context).copyWith(
-                    color: labelColor, fontWeight: FontWeight.w600),
+                    color: labelColor, fontWeight: AppFontWeight.emphasis),
           ),
       ],
     );
@@ -72,7 +72,7 @@ class ShareBar extends StatelessWidget {
   final Color color;
   final String? semanticsLabel;
 
-  static const double _barHeight = AppSpacing.sm;
+  static const double _barHeight = AppComponentSizes.bar;
 
   @override
   Widget build(BuildContext context) {
@@ -93,14 +93,14 @@ class ShareBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: primary.withValues(alpha: AppOpacity.x70)),
+                      color: AppColors.textSecondary),
                 ),
               ),
-              AppSizedBox.widthSm,
+              const SizedBox(width: AppSpacing.sm),
               Text('$count', style: InsightText.number(context)),
             ],
           ),
-          AppSizedBox.heightXs,
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppBorderRadius.xs),
             child: Stack(

@@ -85,7 +85,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
             : null;
 
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 500),
+      duration: AppDurations.slow,
       curve: Curves.easeInOut,
       opacity: hasData ? 1.0 : 0.0,
       child: LayoutBuilder(
@@ -107,7 +107,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
           return Row(
             children: [
               box(RepetitionType.left, 'Left hand'),
-              AppSizedBox.widthSm,
+              const SizedBox(width: AppSpacing.sm),
               box(RepetitionType.right, 'Right hand'),
             ],
           );

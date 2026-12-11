@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/glassmorphic_dialog_widget.dart';
 import '../train_strings.dart';
@@ -49,24 +48,24 @@ class EndStructuredWorkoutDialog extends StatelessWidget {
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(false),
             style: FilledButton.styleFrom(
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 vertical:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    AppSpacing.md,
               ),
             ),
             child: const Text(TrainStrings.keepGoing),
           ),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            height: AppSpacing.md),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 vertical:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    AppSpacing.md,
               ),
             ),
             child: const Text(TrainStrings.endAndReview),

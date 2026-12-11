@@ -52,17 +52,16 @@ class _DatePickerModalState extends State<DatePickerModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.only(
-                top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.lg,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
               ),
               child: Text(
                 ProfileStrings.selectYourBirthdate,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -82,10 +81,10 @@ class _DatePickerModalState extends State<DatePickerModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -102,7 +101,6 @@ class _DatePickerModalState extends State<DatePickerModal> {
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

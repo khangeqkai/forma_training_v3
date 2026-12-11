@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/responsive_helpers.dart';
-import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../../../core/widgets/tap_target.dart';
 import '../../domain/entities/stats_entities.dart';
 import '../providers/stats_providers.dart';
 import '../stats_strings.dart';
 import '../utils/stats_format.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// All-time time under load. On the page it shows reps per hand and the
 /// load comparison; as the Home [teaser] it shows the total and opens the
@@ -29,9 +27,9 @@ class AllTimeCard extends ConsumerWidget {
     final card = InsightCard(
       title: StatsStrings.allTimeTitle,
       trailing: teaser
-          ? Icon(Icons.chevron_right,
+          ? const Icon(Icons.chevron_right,
               size: AppIconSizes.md,
-              color: Theme.of(context).colorScheme.onSurfaceVariant)
+              color: AppColors.textSecondary)
           : null,
       child: totals.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -44,7 +42,7 @@ class AllTimeCard extends ConsumerWidget {
   }
 
   Widget _content(BuildContext context, LifetimeTotals totals) {
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const gap = AppSpacing.md;
     final carSeconds = totals.loadKgSeconds / _carKg;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +52,7 @@ class AllTimeCard extends ConsumerWidget {
         Text(StatsStrings.allTimeSummary(totals.workoutCount),
             style: InsightText.label(context)),
         if (!teaser) ...[
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
           Semantics(
             label: StatsStrings.allTimeHandsLabel(
                 totals.leftReps, totals.rightReps),
@@ -65,7 +63,7 @@ class AllTimeCard extends ConsumerWidget {
             ),
           ),
           if (carSeconds >= 1) ...[
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             Text(StatsStrings.carLine(StatsFormat.duration(carSeconds)),
                 style: InsightText.body(context)),
           ],

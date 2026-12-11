@@ -204,20 +204,17 @@ class _MaxPullSessionSavePageState
                 children: [
                   // Fixed title at top
                   Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.pageContent),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.pageContent,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                            height: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.pageContent)),
+                        const SizedBox(
+                            height: AppSpacing.pageContent),
                         _buildSavePageTitle(context),
-                        SizedBox(
-                            height: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.xl)),
+                        const SizedBox(
+                            height: AppSpacing.xl),
                       ],
                     ),
                   ),
@@ -260,9 +257,8 @@ class _MaxPullSessionSavePageState
         bottom: BottomBarGeometry.of(context).contentClearance,
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(
-              context, AppSpacing.pageContent),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.pageContent,
         ),
         child: MaxPullSaveFormFields(
           leftMaxKg: maxes?.left,
@@ -299,16 +295,14 @@ class _MaxPullSessionSavePageState
         Icon(
           Icons.save_outlined,
           color: Theme.of(context).colorScheme.onSurface,
-          size: ResponsiveUtils.responsiveIconSize(
-              context, AppIconSizes.lg),
+          size: AppIconSizes.lg,
         ),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            width: AppSpacing.md),
         Text(
           TrainingSessionStrings.maxPullSave,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
         ),
       ],

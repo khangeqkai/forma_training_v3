@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/training_strings.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/insight_widgets.dart';
 import '../../domain/entities/stats_inputs.dart';
@@ -79,7 +78,7 @@ class YourNumbersCards extends ConsumerWidget {
           (stat) => [stat == null ? null : PullOrderCard(stat: stat)]);
     }
 
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const gap = AppSpacing.md;
     final notes = [
       if (missing) StatsStrings.moreLater,
       if (runs.unreadableCount > 0)
@@ -92,11 +91,11 @@ class YourNumbersCards extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, card) in cards.indexed) ...[
-          if (i > 0) SizedBox(height: gap),
+          if (i > 0) const SizedBox(height: gap),
           card,
         ],
         for (final note in notes) ...[
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
           Text(note, style: InsightText.label(context)),
         ],
       ],

@@ -328,13 +328,13 @@ class _LabelledPillButton extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: colorScheme.surface,
+          color: AppColors.control,
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
               color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
-              blurRadius: 8,
-              offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
+              blurRadius: AppShadow.floatingBlur,
+              offset: AppShadow.floatingOffset,
             ),
           ],
         ),
@@ -359,7 +359,7 @@ class _LabelledPillButton extends StatelessWidget {
                     label,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: AppFontWeight.emphasis,
                         ),
                   ),
                 ],
@@ -426,9 +426,8 @@ class _SaveButton extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: colorScheme.shadow.withValues(alpha: AppOpacity.x10),
-                  blurRadius: 8,
-                  offset: const Offset(0, BottomBarGeometry.buttonShadowOffsetY),
-                  spreadRadius: 0,
+                  blurRadius: AppShadow.floatingBlur,
+                  offset: AppShadow.floatingOffset,
                 ),
               ],
             ),
@@ -465,7 +464,7 @@ class _SaveButton extends StatelessWidget {
                                 : Theme.of(context).textTheme.bodyLarge)
                             ?.copyWith(
                               color: foregroundColor,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: AppFontWeight.emphasis,
                             ),
                       ),
                     ],

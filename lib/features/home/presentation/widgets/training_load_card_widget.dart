@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/constants/training_strings.dart';
 import '../../../../core/widgets/insight_widgets.dart';
@@ -45,7 +44,7 @@ class _LoadContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     final hasWeek = load.totalSeconds > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +77,7 @@ class _LoadContent extends StatelessWidget {
           ],
         ),
         if (hasWeek) ...[
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
           InsightHandBoxes(
             left: _hand(context, load.leftSeconds),
             right: _hand(context, load.rightSeconds),

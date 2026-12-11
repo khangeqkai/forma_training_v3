@@ -30,6 +30,21 @@ class AppColors {
   /// Disabled fills and text.
   static const Color disabled = Color(0xFF808080);
 
+  /// Grey fill of the floating controls on the gradient: bottom bar
+  /// buttons, the navigation bar, circular icon buttons. Not a page or
+  /// dialog background (the theme's `surface` is dark).
+  static const Color control = Color(0xFF7D7D7D);
+
+  // --- Text -------------------------------------------------------------------
+  // Text is white (`colorScheme.onSurface`) or one of these two quieter
+  // steps. Never fade text with an alpha at the call site.
+
+  /// Secondary text: subtitles, messages, labels (white 70%; 6.2:1 on a card).
+  static const Color textSecondary = Color(0xB3FFFFFF);
+
+  /// Tertiary text: captions, hints, units (white 60%; 5.0:1 on a card).
+  static const Color textTertiary = Color(0x99FFFFFF);
+
   // --- Accent ---------------------------------------------------------------
 
   /// Brand accent orange (gradient borders, highlights, left-hand curves).
@@ -62,8 +77,10 @@ class AppColors {
   /// In range, completed, success.
   static const Color success = Color(0xFF78F16D);
 
-  /// Out of range, timers running out.
-  static const Color danger = Color(0xFFF95A5A);
+  /// The app's only red: errors, failed reps, under target, destructive
+  /// actions. It is the theme's `colorScheme.error`. As text it is 4.7:1 on a
+  /// card; text on a red fill is `colorScheme.onError` (black).
+  static const Color danger = Color(0xFFFF8A80);
 
   /// Needs attention, nothing failed (warning snackbars and dialogs).
   static const Color warning = Color(0xFFFFC145);
@@ -80,7 +97,7 @@ class AppColors {
   static const Color zoneOnTarget = Color(0xFF567D4D);
 
   /// Under target ([danger] tint).
-  static const Color zoneUnder = Color(0xFF834846);
+  static const Color zoneUnder = Color(0xFF855953);
 
   /// Over target ([warning] tint).
   static const Color zoneOver = Color(0xFF856C3F);

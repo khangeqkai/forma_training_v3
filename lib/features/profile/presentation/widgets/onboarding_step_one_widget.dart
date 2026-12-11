@@ -93,7 +93,7 @@ class _OnboardingStepOneWidgetState
                 minHeight: MediaQuery.of(context).size.height -
                     MediaQuery.of(context).padding.top -
                     MediaQuery.of(context).padding.bottom -
-                    (AppSpacing.lg * 2), // Account for padding
+                    AppEdgeInsets.lg.vertical, // Account for padding
               ),
               child: IntrinsicHeight(
                 child: Column(
@@ -105,10 +105,9 @@ class _OnboardingStepOneWidgetState
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
                               ),
                     ),
-                    AppSizedBox.heightXl,
+                    const SizedBox(height: AppSpacing.xl),
 
                     // Full Name Field
                     LabelledField(
@@ -124,7 +123,7 @@ class _OnboardingStepOneWidgetState
                       },
                     ),
                     ),
-                    AppSizedBox.heightLg,
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Username Field with real-time validation
                     LabelledField(
@@ -155,7 +154,7 @@ class _OnboardingStepOneWidgetState
                     ),
                     // Username error text with dynamic spacing
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                      duration: AppDurations.fast,
                       height: () {
                         final validationMessage = ref
                             .read(onboardingControllerProvider.notifier)
@@ -187,8 +186,7 @@ class _OnboardingStepOneWidgetState
                                                     .isUsernameAvailable &&
                                                 !onboardingState
                                                     .isCheckingUsername
-                                            ? colorScheme.primary
-                                                .withValues(alpha: AppOpacity.x60)
+                                            ? AppColors.textTertiary
                                             : AppColors.accent,
                                       ),
                                 ),
@@ -196,7 +194,7 @@ class _OnboardingStepOneWidgetState
                             : const SizedBox.shrink();
                       }(),
                     ),
-                    AppSizedBox.heightLg,
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Birth Date Field
                     LabelledField(
@@ -205,7 +203,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getBirthDateDisplay(),
                       onTap: () => _showDatePicker(context),
                     )),
-                    AppSizedBox.heightLg,
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Gender Field
                     LabelledField(
@@ -214,7 +212,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getGenderDisplay(),
                       onTap: () => _showGenderPicker(context),
                     )),
-                    AppSizedBox.heightLg,
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Height & Weight Field
                     LabelledField(
@@ -223,7 +221,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getHeightWeightDisplay(),
                       onTap: () => _showHeightWeightPicker(context),
                     )),
-                    AppSizedBox.heightLg,
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Bouldering Field
                     LabelledField(
@@ -232,7 +230,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getBoulderingDisplay(),
                       onTap: () => _showBoulderingPicker(context),
                     )),
-                    AppSizedBox.heightLg,
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Sport Climbing Field
                     LabelledField(
@@ -241,7 +239,7 @@ class _OnboardingStepOneWidgetState
                       value: onboardingState.getSportClimbingDisplay(),
                       onTap: () => _showSportClimbingPicker(context),
                     )),
-                    AppSizedBox.heightMd,
+                    const SizedBox(height: AppSpacing.md),
 
                     const Spacer(),
 
@@ -266,8 +264,8 @@ class _OnboardingStepOneWidgetState
 
     if (onboardingState.isCheckingUsername) {
       return SizedBox(
-        width: AppSpacing.md,
-        height: AppSpacing.md,
+        width: AppIconSizes.sm,
+        height: AppIconSizes.sm,
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(

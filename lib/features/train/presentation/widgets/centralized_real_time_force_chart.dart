@@ -162,15 +162,15 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
     final actualKgDisplayTop = TrainingScreenLayout.of(context).readoutTop;
     
     // Account for container padding and font size
-    final kgDisplayVerticalPadding = ResponsiveUtils.responsiveSpacing(context, TrainingDisplayConstants.verticalPadding) * 2;
-    const kgDisplayFontSize = TrainingDisplayConstants.baseFontSize;
+    const kgDisplayVerticalPadding = TrainingDisplayConstants.verticalPadding * 2;
+    final kgDisplayFontSize = AppTextTheme.readout.fontSize!;
     
     // Calculate total height of KG display area
     final kgDisplayTotalHeight = kgDisplayVerticalPadding + kgDisplayFontSize;
     
     // Position chart below KG display with additional spacing
     final chartTopPadding = actualKgDisplayTop + kgDisplayTotalHeight + 
-        ResponsiveUtils.responsiveSpacing(context, TrainingDisplayConstants.verticalPadding);
+        TrainingDisplayConstants.verticalPadding;
 
     return Stack(
       children: [
@@ -192,10 +192,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                     child: Text(
                       TrainStrings.startTrainingForLiveData,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: TrainingDisplayConstants.chartLineAlpha),
+                            color: AppColors.textTertiary,
                           ),
                     ),
                   ),
@@ -311,7 +308,7 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
         enabled: true,
         touchTooltipData: LineTouchTooltipData(
           getTooltipColor: (touchedSpot) =>
-              Theme.of(context).colorScheme.surface,
+              AppColors.control,
           getTooltipItems: (touchedSpots) {
             final profileState = ref.watch(profileControllerProvider);
             final isMetric = profileState.isMetricUnits;
@@ -439,7 +436,6 @@ class _CentralizedRealTimeForceChartState extends ConsumerState<CentralizedRealT
                 right: AppSpacing.sm, bottom: AppSpacing.xs),
             style: textTheme.titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
             labelResolver: (_) => TrainStrings.bandTarget(value, unit),

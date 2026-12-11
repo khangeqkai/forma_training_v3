@@ -26,14 +26,14 @@ class DeviceFormField extends StatelessWidget {
           ? Row(
               children: [
                 Container(
-                  width: AppSpacing.sm,
-                  height: AppSpacing.sm,
+                  width: AppComponentSizes.dot,
+                  height: AppComponentSizes.dot,
                   decoration: BoxDecoration(
                     color: value!.color,
                     shape: BoxShape.circle,
                   ),
                 ),
-                AppSizedBox.widthSm,
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   value!.displayString,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -45,7 +45,7 @@ class DeviceFormField extends StatelessWidget {
           : Text(
               hint,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
             ),
     );

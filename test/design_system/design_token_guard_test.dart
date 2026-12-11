@@ -38,6 +38,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// - textLiteral: `Text('Words')`. Put copy in a strings class.
 /// - retiredTextRole: `labelSmall` (10px, too small to read). Use
 ///   `labelMedium`.
+/// - fontWeight: any `FontWeight.*`. Each text role carries its weight; to
+///   stress words in body or label text use `AppFontWeight.emphasis`.
+/// - textAlpha: a text colour faded with an alpha (`color:
+///   primary.withValues(alpha: ...)` in a text style). Use
+///   `AppColors.textSecondary` or `AppColors.textTertiary`; coloured text
+///   (red, gold) is used at full strength.
+/// - effect: a typed `blurRadius`, `spreadRadius` or `letterSpacing`. Use
+///   `AppShadow`, `AppBlur` or `AppLetterSpacing`.
+/// - motion: an animation `duration: Duration(milliseconds: ...)`. Use
+///   `AppDurations` (fast, medium, slow, cueFade).
+/// - spacingAsSize: a spacing token used as a radius or multiplied into a
+///   size (`circular(AppSpacing.xs)`, `AppSpacing.xxxl * 2`), or padding
+///   pieced together (`AppEdgeInsets.xs.add(...)`). Use `AppBorderRadius`,
+///   `AppComponentSizes` / a named size constant, or one `AppEdgeInsets` step.
 /// - fileLength: more than 600 lines.
 void main() {
   const baselinePath = 'test/design_system/design_token_baseline.json';
@@ -111,6 +125,11 @@ const _rules = [
   'gestureDetector',
   'textLiteral',
   'retiredTextRole',
+  'fontWeight',
+  'textAlpha',
+  'effect',
+  'motion',
+  'spacingAsSize',
   'fileLength',
 ];
 
@@ -147,6 +166,53 @@ final _elevated = RegExp(r'\bElevatedButton\b');
 final _gestureDetector = RegExp(r'\bGestureDetector\(');
 final _textLiteral = RegExp(r'''\bText\(\s*(?:const\s+)?['"][A-Za-z]''');
 final _retiredTextRole = RegExp(r'\blabelSmall\b');
+final _fontWeight = RegExp(r'\bFontWeight\.');
+final _effect = RegExp(
+  r'\bblurRadius:\s*-?\d|\bspreadRadius:\s*-?[1-9]|\bletterSpacing:\s*-?\d',
+);
+final _motion =
+    RegExp(r'\bduration:\s*(?:const\s+)?Duration\(\s*milliseconds:');
+final _spacingAsSize = RegExp(
+  r'circular\(\s*AppSpacing\.|\bradius:\s*AppSpacing\.|'
+  r'AppSpacing\.\w+\s*\*|\*\s*AppSpacing\.|AppEdgeInsets\.\w+\s*\.add\(',
+);
+
+/// A white or theme colour faded with an alpha, used as a text colour.
+final _fadedColour = RegExp(r'\.withValues\(\s*alpha:');
+
+/// Positions of text colours faded with an alpha: a `color:` argument of a
+/// text style call (`copyWith` on a text style, `TextStyle(`, `_base(`)
+/// whose value contains `.withValues(alpha:`.
+Iterable<int> _textAlphaMatches(String code) sync* {
+  for (final match in _fadedColour.allMatches(code)) {
+    // Walk back to the call that holds this argument.
+    var depth = 0;
+    var open = -1;
+    for (var i = match.start - 1; i >= 0; i--) {
+      final c = code[i];
+      if (c == ')' || c == ']' || c == '}') {
+        depth++;
+      } else if (c == '(' || c == '[' || c == '{') {
+        if (depth == 0) {
+          open = i;
+          break;
+        }
+        depth--;
+      }
+    }
+    if (open < 0) continue;
+    final head = code.substring(open < 200 ? 0 : open - 200, open).trimRight();
+    final textCall = head.endsWith('TextStyle') ||
+        head.endsWith('_base') ||
+        RegExp(r'(textTheme\s*\.\s*\w+|InsightText\.\w+\(\w+\)|[sS]tyle|label)'
+                r'\s*[?!]?\s*\.\s*copyWith$')
+            .hasMatch(head);
+    if (!textCall) continue;
+    final args = code.substring(open, match.start);
+    final names = RegExp(r'(\w+)\s*:(?!:)').allMatches(args).toList();
+    if (names.isNotEmpty && names.last.group(1) == 'color') yield match.start;
+  }
+}
 
 Map<String, Map<String, List<String>>> _scanLib() {
   final found = <String, Map<String, List<String>>>{};
@@ -173,6 +239,11 @@ Map<String, Map<String, List<String>>> _scanLib() {
     }
 
     wholeFile('fontSize', _fontSize);
+    wholeFile('motion', _motion);
+    for (final start in _textAlphaMatches(joined)) {
+      final i = '\n'.allMatches(joined.substring(0, start)).length;
+      rules['textAlpha']!.add('${i + 1}: ${lines[i].trim()}');
+    }
     wholeFile('alpha', _alpha);
     wholeFile('textLiteral', _textLiteral);
 
@@ -194,6 +265,11 @@ Map<String, Map<String, List<String>>> _scanLib() {
       }
       if (_retiredTextRole.hasMatch(line)) {
         rules['retiredTextRole']!.add(location);
+      }
+      if (_fontWeight.hasMatch(line)) rules['fontWeight']!.add(location);
+      if (_effect.hasMatch(line)) rules['effect']!.add(location);
+      if (_spacingAsSize.hasMatch(line)) {
+        rules['spacingAsSize']!.add(location);
       }
       if (_layoutArgument.hasMatch(line) &&
           !_notLayout.hasMatch(line) &&

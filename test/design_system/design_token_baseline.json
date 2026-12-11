@@ -1,14 +1,1 @@
-{
-  "lib/features/train/domain/services/training_display_calculation_service.dart": {
-    "fontSize": 2
-  },
-  "lib/features/train/presentation/utils/training_display_widget_utils.dart": {
-    "fontSize": 1
-  },
-  "lib/features/train/presentation/widgets/structured_training_display_widget.dart": {
-    "fontSize": 4
-  },
-  "lib/features/train/presentation/widgets/training_display_widget.dart": {
-    "fontSize": 5
-  }
-}
+{}

@@ -64,16 +64,14 @@ class TrainingProfileCardSetsBreakdown extends StatelessWidget {
             TrainingSessionStrings.setsBreakdown,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: colorScheme.primary,
-                  fontWeight: FontWeight.w600,
                 ),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           ...setsBreakdown.take(_maxSetsShown).map((entry) => Padding(
-                padding: EdgeInsets.only(
-                    bottom: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.xs)),
+                padding: const EdgeInsets.only(
+                    bottom: AppSpacing.xs),
                 child: _SetBreakdownRow(
                   set: profile.sets[entry.key],
                   setNumber: entry.key + 1,
@@ -84,8 +82,7 @@ class TrainingProfileCardSetsBreakdown extends StatelessWidget {
             Text(
               TrainingSessionStrings.moreSets(profile.setCount - _maxSetsShown),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color:
-                        colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                     fontStyle: FontStyle.italic,
                   ),
             ),
@@ -103,15 +100,15 @@ class _SectionBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(
+          AppSpacing.md),
       decoration: BoxDecoration(
         color: Theme.of(context)
             .colorScheme
             .primary
             .withValues(alpha: AppOpacity.x05),
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+          AppBorderRadius.sm,
         ),
       ),
       child: child,
@@ -135,14 +132,14 @@ class _DetailRow extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                color: AppColors.textSecondary,
               ),
         ),
         Text(
           value,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
+                fontWeight: AppFontWeight.emphasis,
               ),
         ),
       ],
@@ -167,8 +164,8 @@ class _SetBreakdownRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final setDuration = RepetitionFormatService.formatTotalDuration(
         RepetitionFormatService.calculateTotalDuration(set.repetitions));
-    final badgeSize =
-        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg);
+    const badgeSize =
+        AppIconSizes.lg;
 
     return Row(
       children: [
@@ -184,25 +181,25 @@ class _SetBreakdownRow extends StatelessWidget {
               '$setNumber',
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.primary,
-                fontWeight: FontWeight.w700,
+                fontWeight: AppFontWeight.emphasis,
               ),
             ),
           ),
         ),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            width: AppSpacing.sm),
         Expanded(
           child: Text(
             TrainingSessionStrings.workRepsInSet(workReps),
             style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
+              color: AppColors.textSecondary,
             ),
           ),
         ),
         Text(
           setDuration,
           style: textTheme.bodySmall?.copyWith(
-            color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
+            color: AppColors.textTertiary,
           ),
         ),
       ],

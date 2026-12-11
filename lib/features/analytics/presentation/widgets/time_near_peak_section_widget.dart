@@ -23,8 +23,8 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
     final sustainResult = pull.sustainDurationResult;
 
     return Container(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x05),
@@ -40,12 +40,12 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
           // Section header
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.timer,
                 color: AppColors.metricNearPeak,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                size: AppIconSizes.md,
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,13 +54,12 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                       AnalyticsStrings.timeNearPeak,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: AppColors.metricNearPeak,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     Text(
                       AnalyticsStrings.durationAbove90OfPeakForce,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                            color: AppColors.textTertiary,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -70,7 +69,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
             ],
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           if (sustainResult != null) ...[
             // Chart showing >90% region
@@ -79,7 +78,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               child: _buildTimeNearPeakChart(context, force, sustainResult),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             // Metrics
             Row(
@@ -92,7 +91,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                     'Time above threshold',
                   ),
                 ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _buildMetricCard(
                     context,
@@ -104,11 +103,11 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               ],
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
 
             // Explanation
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x05),
                 borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -116,7 +115,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.measuresHowLongYouMaintainNear,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
             ),
@@ -125,7 +124,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.insufficientDataForTimeNearPeak,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                      color: AppColors.textTertiary,
                     ),
               ),
             ),
@@ -170,7 +169,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                 return Text(
                   force.axisLabel(value),
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -184,7 +183,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                 return Text(
                   '${value.toStringAsFixed(1)}s',
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -227,7 +226,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricNearPeak,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 labelResolver: (line) => '90% Threshold',
               ),
@@ -240,7 +239,7 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -251,22 +250,21 @@ class TimeNearPeakSectionWidget extends ConsumerWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.metricNearPeak.withValues(alpha: AppOpacity.x80),
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.metricNearPeak,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.metricNearPeak,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
           ),
         ],

@@ -40,8 +40,8 @@ class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
 
     return GlassCard(
 borderRadius: AppBorderRadius.lg,
-padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+padding: const EdgeInsets.all(
+            AppSpacing.md,
           ),
 child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,11 +51,10 @@ child: Column(
                 AnalyticsStrings.sessionSummary,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
                     ),
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(height: AppSpacing.xs),
 
               // Rating and Duration on same row (below title)
               Row(
@@ -66,34 +65,34 @@ child: Column(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     size: AppIconSizes.sm,
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(
                     SessionDisplayService()
                         .getSessionRatingDisplayName(session.sessionRating),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: AppFontWeight.emphasis,
                         ),
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(width: AppSpacing.md),
                   // Duration
                   Icon(
                     Icons.access_time,
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
                     size: AppIconSizes.sm,
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(
                     session.formattedDuration,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: AppFontWeight.emphasis,
                         ),
                   ),
                 ],
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
 
               // Hold time against plan, one bar per work rep
               _buildCompletionBarChart(context, breakdownRecords),
@@ -144,7 +143,7 @@ child: Column(
     final textTheme = Theme.of(context).textTheme;
     final primary = Theme.of(context).colorScheme.primary;
     final axisStyle = textTheme.labelMedium
-        ?.copyWith(color: primary.withValues(alpha: AppOpacity.x60));
+        ?.copyWith(color: AppColors.textTertiary);
 
     // Each set with its number of reps, in order
     final setRuns = <(int, int)>[];
@@ -283,15 +282,15 @@ child: Column(
           },
         ),
 
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(height: AppSpacing.sm),
 
         // Legend - centered with proper spacing
         Center(
           child: Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
             children: [
               _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70), AnalyticsStrings.statusDone),
               _buildLegendItem(context, Colors.transparent, AnalyticsStrings.statusFailed,
@@ -322,19 +321,19 @@ child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: AppSpacing.sm,
-          height: AppSpacing.sm,
+          width: AppComponentSizes.dot,
+          height: AppComponentSizes.dot,
           decoration: BoxDecoration(
             color: color,
             border: outline == null ? null : Border.all(color: outline),
             borderRadius: BorderRadius.circular(AppBorderRadius.xs),
           ),
         ),
-        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(width: AppSpacing.xs),
         Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                color: AppColors.textSecondary,
               ),
         ),
       ],

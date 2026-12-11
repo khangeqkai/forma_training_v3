@@ -188,7 +188,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -198,10 +198,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
               children: [
                 const DialogIconBadge(Icons.bluetooth),
                 if (_isScanning) ...[
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(width: AppSpacing.md),
                   SizedBox(
-                    width: AppSpacing.lg,
-                    height: AppSpacing.lg,
+                    width: AppIconSizes.md,
+                    height: AppIconSizes.md,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
@@ -211,30 +211,29 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
               ],
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Title
             Text(
               AppStrings.pairDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             
             // Description
             Text(
               HomeStrings.discoverAndConnectToYour,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Content Area
             Flexible(
@@ -257,7 +256,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                         onPressed: _isScanning ? _stopScan : _startScan,
                         icon: Icon(
                           _isScanning ? Icons.stop : Icons.search,
-                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                          size: AppIconSizes.md,
                         ),
                         label: Text(_isScanning
                             ? AppStrings.stopScanning
@@ -269,8 +268,8 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                           foregroundColor: _isScanning
                               ? colorScheme.onError
                               : colorScheme.onPrimary,
-                          padding: EdgeInsets.symmetric(
-                            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
                           ),
                         ),
                       ),
@@ -278,10 +277,10 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
 
                     // Error display
                     if (_error != null) ...[
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      const SizedBox(height: AppSpacing.md),
                       Container(
                         width: double.infinity,
-                        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                        padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(
                           color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
                           borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -297,13 +296,13 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                               color: colorScheme.error,
                               size: AppIconSizes.md,
                             ),
-                            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                            const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
                                 _error!,
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: colorScheme.onErrorContainer,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: AppFontWeight.emphasis,
                                 ),
                               ),
                             ),
@@ -340,21 +339,21 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
 
                     // Status text
                     if (_isScanning) ...[
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      const SizedBox(height: AppSpacing.md),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
                             Icons.bluetooth_searching,
                             color: colorScheme.primary,
-                            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                            size: AppIconSizes.sm,
                           ),
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                          const SizedBox(width: AppSpacing.sm),
                           Text(
                             AppStrings.scanningForDevices,
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: colorScheme.primary,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: AppFontWeight.emphasis,
                             ),
                           ),
                         ],
@@ -363,22 +362,21 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
 
                     // Found devices
                     if (_foundDevices.isNotEmpty) ...[
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                      const SizedBox(height: AppSpacing.lg),
                       Text(
                         '${_foundDevices.length} ${_foundDevices.length == 1 ? AppStrings.deviceFoundSingle : AppStrings.devicesFoundMultiple}',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      const SizedBox(height: AppSpacing.md),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: _deviceListMaxHeight),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _foundDevices.length,
                           separatorBuilder: (context, index) => 
-                              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                              const SizedBox(height: AppSpacing.sm),
                           itemBuilder: (context, index) {
                             final device = _foundDevices[index];
                             final isConnecting = _connectingDeviceId == device.id ||
@@ -387,7 +385,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
 
                             return Container(
                               key: ValueKey(device.id), // Stable key prevents list jumping
-                              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                              padding: const EdgeInsets.all(AppSpacing.md),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   begin: Alignment.topLeft,
@@ -410,13 +408,13 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                   Text(
                                     device.name,
                                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: AppFontWeight.emphasis,
                                       color: colorScheme.onSurface,
                                     ),
                                     textAlign: TextAlign.center,
                                   ),
                                   
-                                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                                  const SizedBox(height: AppSpacing.md),
                                   
                                   // Connect button row
                                   SizedBox(
@@ -426,14 +424,14 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                                       style: FilledButton.styleFrom(
                                         backgroundColor: colorScheme.primary,
                                         foregroundColor: colorScheme.onPrimary,
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.md,
                                         ),
                                       ),
                                       child: isConnecting
                                           ? SizedBox(
-                                              width: AppSpacing.md,
-                                              height: AppSpacing.md,
+                                              width: AppIconSizes.sm,
+                                              height: AppIconSizes.sm,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
                                                 valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
@@ -454,7 +452,7 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
               ),
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Close Button
             SizedBox(
@@ -473,8 +471,8 @@ class _DevicePairingDialogState extends ConsumerState<DevicePairingDialog> {
                   Navigator.of(context).pop();
                 },
                 style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.md,
                   ),
                 ),
                 child: const Text(AppStrings.close),

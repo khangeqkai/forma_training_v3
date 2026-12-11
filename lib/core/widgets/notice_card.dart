@@ -30,27 +30,27 @@ class NoticeCard extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     return GlassCard(
       width: double.infinity,
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+      padding: const EdgeInsets.all(
+          AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           DialogIconBadge(icon),
-          AppSizedBox.heightMd,
+          const SizedBox(height: AppSpacing.md),
           Text(
             title,
             textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(
-                color: primary, fontWeight: FontWeight.w600),
+                color: primary, ),
           ),
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
           Text(
             message,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium
-                ?.copyWith(color: primary.withValues(alpha: AppOpacity.x70)),
+                ?.copyWith(color: AppColors.textSecondary),
           ),
-          if (action != null) ...[AppSizedBox.heightLg, action!],
+          if (action != null) ...[const SizedBox(height: AppSpacing.lg), action!],
         ],
       ),
     );

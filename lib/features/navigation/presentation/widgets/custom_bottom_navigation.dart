@@ -88,7 +88,7 @@ class CustomBottomNavigation extends StatelessWidget {
           isSelected: isSelected,
           iconColor:
               isSelected ? colorScheme.tertiary : colorScheme.onSurface,
-          backgroundColor: colorScheme.surface,
+          backgroundColor: AppColors.control,
         ),
       ),
     );

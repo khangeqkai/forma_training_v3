@@ -230,8 +230,8 @@ class _SessionExportButtonState extends ConsumerState<SessionExportButton> {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
-    final iconSize =
-        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
+    const iconSize =
+        AppIconSizes.md;
 
     return IconButton(
       tooltip: 'Export session data',

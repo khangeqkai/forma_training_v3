@@ -31,7 +31,7 @@ class ProfilePictureWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileControllerProvider);
     final theme = Theme.of(context);
-    final responsiveSize = ResponsiveUtils.responsiveSpacing(context, size);
+    final responsiveSize = size;
 
     return TapTarget(
       onTap: onTap ?? () => _showImagePickerModal(context, ref),
@@ -66,7 +66,7 @@ class ProfilePictureWidget extends ConsumerWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: theme.colorScheme.surface.withValues(alpha: AppOpacity.x80),
+                  color: AppColors.control.withValues(alpha: AppOpacity.x80),
                 ),
                 child: Center(
                   child: SizedBox(
@@ -93,13 +93,13 @@ class ProfilePictureWidget extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: theme.colorScheme.primary,
                   border: Border.all(
-                    color: theme.colorScheme.surface,
+                    color: AppColors.control,
                     width: 2,
                   ),
                 ),
                 child: Icon(
                   Icons.camera_alt,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                  size: AppIconSizes.sm,
                   color: theme.colorScheme.onPrimary,
                 ),
               ),
@@ -156,37 +156,36 @@ class _ProfilePictureModal extends ConsumerWidget {
       minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Profile Picture Icon
             const DialogIconBadge(Icons.person),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Title
             Text(
               ProfileStrings.profilePicture,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             
             // Content
             Text(
               ProfileStrings.chooseHowYouDLike,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Action Buttons
             Column(
@@ -196,38 +195,38 @@ class _ProfilePictureModal extends ConsumerWidget {
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => _pickImage(context, ImageSource.camera),
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.photo_camera,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                      size: AppIconSizes.md,
                     ),
                     label: const Text(ProfileStrings.takePhoto),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                   ),
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(height: AppSpacing.md),
                 
                 // Choose from Gallery Button
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => _pickImage(context, ImageSource.gallery),
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.photo_library,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                      size: AppIconSizes.md,
                     ),
                     label: const Text(ProfileStrings.chooseFromGallery),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                   ),
@@ -235,28 +234,28 @@ class _ProfilePictureModal extends ConsumerWidget {
                 
                 // Remove Photo Button (if has current image)
                 if (hasCurrentImage) ...[
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(height: AppSpacing.md),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: () => _deleteImage(context),
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.delete_outline,
-                        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                        size: AppIconSizes.md,
                       ),
                       label: const Text(ProfileStrings.removePhoto),
                       style: FilledButton.styleFrom(
                         backgroundColor: colorScheme.error,
                         foregroundColor: colorScheme.onError,
-                        padding: EdgeInsets.symmetric(
-                          vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
                         ),
                       ),
                     ),
                   ),
                 ],
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Cancel Button
                 SizedBox(
@@ -264,8 +263,8 @@ class _ProfilePictureModal extends ConsumerWidget {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(AppStrings.cancel),

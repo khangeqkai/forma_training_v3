@@ -55,7 +55,7 @@ class ClimbingGradeArrowField extends StatelessWidget {
                         '${hint.split(' ')[0]}:$grade', // "Bouldering:V4" or "Sport:16"
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: AppFontWeight.emphasis,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -63,8 +63,7 @@ class ClimbingGradeArrowField extends StatelessWidget {
                       Text(
                         scale!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                          fontWeight: FontWeight.w400,
+                          color: AppColors.textTertiary,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -73,8 +72,7 @@ class ClimbingGradeArrowField extends StatelessWidget {
                 : Text(
                     hint,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                      fontWeight: FontWeight.w400,
+                      color: AppColors.textTertiary,
                     ),
                     textAlign: TextAlign.center,
                   ),

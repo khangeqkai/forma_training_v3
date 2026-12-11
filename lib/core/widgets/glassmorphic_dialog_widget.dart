@@ -33,36 +33,35 @@ class GlassmorphicDialogWidget extends StatelessWidget {
       minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(
+            AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             icon,
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    AppSpacing.lg),
             Text(
               title,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
             Text(
               message,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    AppSpacing.lg),
             ...actions,
           ],
         ),
@@ -76,9 +75,9 @@ class GlassmorphicDialogWidget extends StatelessWidget {
       children: [
         for (int i = 0; i < buttons.length; i++) ...[
           if (i > 0)
-            SizedBox(
+            const SizedBox(
                 width:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
           Expanded(child: buttons[i]),
         ],
       ],

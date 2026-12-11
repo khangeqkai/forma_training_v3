@@ -25,8 +25,7 @@ class DialogIconBadge extends StatelessWidget {
         tone == NotificationTone.info ? AppOpacity.x10 : AppOpacity.x15;
 
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-          context, compact ? AppSpacing.sm : AppSpacing.md)),
+      padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
       decoration: BoxDecoration(
         color: color.withValues(alpha: fillAlpha),
         borderRadius: BorderRadius.circular(
@@ -35,8 +34,7 @@ class DialogIconBadge extends StatelessWidget {
       child: Icon(
         icon,
         color: color,
-        size: ResponsiveUtils.responsiveIconSize(
-            context, compact ? AppIconSizes.md : AppIconSizes.lg),
+        size: compact ? AppIconSizes.md : AppIconSizes.lg,
       ),
     );
   }

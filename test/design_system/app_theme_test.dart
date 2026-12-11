@@ -5,7 +5,7 @@ import 'package:forma_training/core/theme/app_theme.dart';
 void main() {
   final theme = AppTheme.build();
 
-  test('every text role sits on the 8px grid', () {
+  test('every text role sits on the 4px grid and carries its weight', () {
     final styles = {
       'displayLarge': theme.textTheme.displayLarge,
       'displayMedium': theme.textTheme.displayMedium,
@@ -25,9 +25,48 @@ void main() {
     };
     for (final MapEntry(key: role, value: style) in styles.entries) {
       final line = style!.fontSize! * style.height!;
-      expect(line.round() % 8, 0, reason: '$role line is ${line}px');
+      expect(line.round() % 4, 0, reason: '$role line is ${line}px');
       expect(style.fontFamily, AppTextTheme.fontFamily, reason: role);
+      expect(style.fontWeight, isNotNull, reason: role);
     }
+  });
+
+  test('headings are bold, titles semibold, body regular', () {
+    final text = theme.textTheme;
+    for (final style in [
+      text.displayLarge,
+      text.headlineMedium,
+      text.headlineSmall,
+      text.titleLarge,
+    ]) {
+      expect(style!.fontWeight, FontWeight.w700);
+    }
+    expect(text.titleMedium!.fontWeight, FontWeight.w600);
+    expect(text.bodyMedium!.fontWeight, FontWeight.w400);
+    // Sentences get room between lines.
+    expect(text.bodyMedium!.fontSize! * text.bodyMedium!.height!, 20);
+  });
+
+  test('every button is as tall as the bottom bar buttons', () {
+    for (final style in [
+      theme.filledButtonTheme.style!,
+      theme.outlinedButtonTheme.style!,
+      theme.textButtonTheme.style!,
+    ]) {
+      expect(style.minimumSize!.resolve({})!.height,
+          AppComponentHeights.buttonMedium);
+    }
+  });
+
+  test('one red: errors and failures share it, and it reads as text', () {
+    expect(theme.colorScheme.error, AppColors.danger);
+    // White would be under 3:1 on the red fill: text on it is black.
+    expect(theme.colorScheme.onError, const Color(0xFF000000));
+  });
+
+  test('the base surface is dark, not the grey of controls', () {
+    expect(theme.colorScheme.surface, isNot(AppColors.control));
+    expect(theme.colorScheme.surface.computeLuminance(), lessThan(0.05));
   });
 
   test('button and chip labels are Montserrat', () {

@@ -1,34 +1,42 @@
 import 'package:flutter/material.dart';
 
-/// Design system spacing constants
-/// Provides consistent spacing values throughout the application
+/// Spacing: the gaps between and inside things. Every step is on the
+/// 8-point grid (4 for the tightest gap) and draws at this size on every
+/// screen.
+///
+/// Spacing is for gaps only. A component's own size (a chart's height, a
+/// bar's width) is a size token (`AppComponentSizes`, `AppComponentHeights`)
+/// or a named `static const` on its widget, never a spacing step.
+///
+/// A gap in a column or row is written one way:
+///
+/// ```dart
+/// const SizedBox(height: AppSpacing.md)
+/// ```
 class AppSpacing {
-  /// Extra small spacing (4.0)
+  /// 4: an icon and its label, a number and its unit.
   static const double xs = 4.0;
 
-  /// Small spacing (8.0)
+  /// 8: items inside a group.
   static const double sm = 8.0;
 
-  /// Medium spacing (16.0)
+  /// 16: card padding, page padding, between cards.
   static const double md = 16.0;
 
-  /// Large spacing (24.0)
+  /// 24: dialog and notice padding, between groups.
   static const double lg = 24.0;
 
-  /// Extra large spacing (32.0)
+  /// 32: between page sections.
   static const double xl = 32.0;
 
-  /// Double extra large spacing (48.0)
+  /// 48
   static const double xxl = 48.0;
 
-  /// Triple extra large spacing (64.0)
+  /// 64
   static const double xxxl = 64.0;
 
-  /// Page padding and the gap under a page title (16.0).
-  static const double pageContent = 16.0;
-  
-  /// Spacer after the last item of a scrolling page (40.0).
-  static const double chartBaseline = 40.0;
+  /// Page padding and the gap under a page title (16).
+  static const double pageContent = md;
 
   // Private constructor to prevent instantiation
   const AppSpacing._();
@@ -42,10 +50,10 @@ class AppEdgeInsets {
   /// All sides small padding
   static const EdgeInsets sm = EdgeInsets.all(AppSpacing.sm);
 
-  /// All sides medium padding
+  /// All sides medium padding: data cards (`InsightCard`, list cards).
   static const EdgeInsets md = EdgeInsets.all(AppSpacing.md);
 
-  /// All sides large padding
+  /// All sides large padding: dialogs and notice cards.
   static const EdgeInsets lg = EdgeInsets.all(AppSpacing.lg);
 
   /// All sides extra large padding
@@ -91,40 +99,4 @@ class AppEdgeInsets {
 
   // Private constructor to prevent instantiation
   const AppEdgeInsets._();
-}
-
-/// SizedBox widgets using design system spacing
-class AppSizedBox {
-  /// Extra small height spacing
-  static const SizedBox heightXs = SizedBox(height: AppSpacing.xs);
-
-  /// Small height spacing
-  static const SizedBox heightSm = SizedBox(height: AppSpacing.sm);
-
-  /// Medium height spacing
-  static const SizedBox heightMd = SizedBox(height: AppSpacing.md);
-
-  /// Large height spacing
-  static const SizedBox heightLg = SizedBox(height: AppSpacing.lg);
-
-  /// Extra large height spacing
-  static const SizedBox heightXl = SizedBox(height: AppSpacing.xl);
-
-  /// Extra small width spacing
-  static const SizedBox widthXs = SizedBox(width: AppSpacing.xs);
-
-  /// Small width spacing
-  static const SizedBox widthSm = SizedBox(width: AppSpacing.sm);
-
-  /// Medium width spacing
-  static const SizedBox widthMd = SizedBox(width: AppSpacing.md);
-
-  /// Large width spacing
-  static const SizedBox widthLg = SizedBox(width: AppSpacing.lg);
-
-  /// Extra large width spacing
-  static const SizedBox widthXl = SizedBox(width: AppSpacing.xl);
-
-  // Private constructor to prevent instantiation
-  const AppSizedBox._();
 }

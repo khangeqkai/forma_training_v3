@@ -78,7 +78,7 @@ child: Column(
               children: [
                 // Header
                 _buildHeader(theme),
-                AppSizedBox.heightMd,
+                const SizedBox(height: AppSpacing.md),
                 
                 // Content based on state
                 if (widget.currentFirmwareVersion == null)
@@ -105,10 +105,10 @@ child: Column(
       children: [
         Icon(
           Icons.system_update,
-          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+          size: AppIconSizes.md,
           color: theme.colorScheme.primary,
         ),
-        AppSizedBox.widthMd,
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +116,6 @@ child: Column(
               Text(
                 DeviceStrings.firmwareUpdates,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
                 ),
               ),
@@ -124,16 +123,16 @@ child: Column(
                 Text(
                   DeviceStrings.currentFirmware(widget.currentFirmwareVersion),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                    color: AppColors.textSecondary,
                   ),
                 ),
             ],
           ),
         ),
         IconButton(
-          icon: Icon(
+          icon: const Icon(
             Icons.refresh,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            size: AppIconSizes.md,
           ),
           onPressed: widget.currentFirmwareVersion == null
               ? null
@@ -150,11 +149,11 @@ child: Column(
           CircularProgressIndicator(
             color: theme.colorScheme.primary,
           ),
-          AppSizedBox.heightMd,
+          const SizedBox(height: AppSpacing.md),
           Text(
             message,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -174,9 +173,9 @@ child: Column(
           Icon(
             Icons.error_outline,
             color: theme.colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            size: AppIconSizes.md,
           ),
-          AppSizedBox.widthSm,
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               error,
@@ -196,21 +195,21 @@ child: Column(
         children: [
           Icon(
             Icons.check_circle_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+            size: AppIconSizes.xl,
             color: theme.colorScheme.primary,
           ),
-          AppSizedBox.heightMd,
+          const SizedBox(height: AppSpacing.md),
           Text(
             DeviceStrings.firmwareUpToDate,
             style: theme.textTheme.titleSmall?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
           ),
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
           Text(
             DeviceStrings.noUpdatesAvailable,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -243,7 +242,7 @@ child: Column(
       decoration: BoxDecoration(
         color: isSelected
             ? AppColors.backgroundTop.withValues(alpha: AppOpacity.x30)
-            : theme.colorScheme.surface.withValues(alpha: AppOpacity.x10),
+            : AppColors.control.withValues(alpha: AppOpacity.x10),
         borderRadius: AppBorderRadii.sm,
         border: Border.all(
           color: isSelected
@@ -264,15 +263,14 @@ child: Column(
                     Text(
                       DeviceStrings.version(firmware.version),
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
-                    AppSizedBox.heightXs,
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       firmware.description,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -281,9 +279,9 @@ child: Column(
               _buildFirmwareTypeBadge(theme, firmware),
             ],
           ),
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
           _buildFirmwareInfo(theme, firmware),
-          AppSizedBox.heightMd,
+          const SizedBox(height: AppSpacing.md),
           _buildActionButtons(theme, state, firmware, canUpdate, isDownloading),
         ],
       ),
@@ -305,7 +303,6 @@ child: Column(
           color: firmware.isStable
               ? theme.colorScheme.primary
               : AppColors.backgroundBottom,
-          fontWeight: FontWeight.w500,
         ),
       ),
     );
@@ -320,11 +317,11 @@ child: Column(
     return Row(
       children: [
         _buildInfoChip(theme, Icons.storage, sizeText),
-        AppSizedBox.widthSm,
+        const SizedBox(width: AppSpacing.sm),
         _buildInfoChip(theme, Icons.calendar_today, 
             '${firmware.releaseDate.day}/${firmware.releaseDate.month}/${firmware.releaseDate.year}'),
         if (firmware.isRecent) ...[
-          AppSizedBox.widthSm,
+          const SizedBox(width: AppSpacing.sm),
           _buildInfoChip(theme, Icons.new_releases, 'New', 
               color: AppColors.backgroundBottom),
         ],
@@ -351,7 +348,7 @@ child: Column(
           Text(
             text,
             style: theme.textTheme.labelMedium?.copyWith(
-              color: color ?? theme.colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
+              color: color ?? AppColors.textTertiary,
             ),
           ),
         ],
@@ -384,8 +381,8 @@ child: Column(
               onPressed: isDownloading ? null : () => _downloadFirmware(),
               child: isDownloading
                   ? const SizedBox(
-                      width: AppSpacing.md,
-                      height: AppSpacing.md,
+                      width: AppIconSizes.sm,
+                      height: AppIconSizes.sm,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Text(DeviceStrings.download),
@@ -402,7 +399,7 @@ child: Column(
                     child: const Text(DeviceStrings.updateDevice),
                   ),
                 ),
-                AppSizedBox.widthSm,
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _deselectFirmware(),

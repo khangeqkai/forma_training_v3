@@ -19,11 +19,11 @@ class PullOverviewCardWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final force = InsightForceFormat.watch(ref);
     return Container(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x15),
+        color: AppColors.control.withValues(alpha: AppOpacity.x15),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
@@ -41,14 +41,13 @@ class PullOverviewCardWidget extends ConsumerWidget {
                 AnalyticsStrings.pullNumber(pull.pullNumber),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w700,
                     ),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(height: AppSpacing.xs),
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                  vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
                   color: pull.hand == HandSelection.left
@@ -62,7 +61,7 @@ class PullOverviewCardWidget extends ConsumerWidget {
                         color: pull.hand == HandSelection.left
                             ? AppColors.chartLeftHand
                             : AppColors.chartRightHand,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: AppFontWeight.emphasis,
                       ),
                 ),
               ),
@@ -76,21 +75,20 @@ class PullOverviewCardWidget extends ConsumerWidget {
               Text(
                 AnalyticsStrings.peakForce,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                      color: AppColors.textTertiary,
                     ),
               ),
               Text(
                 force.withUnit(pull.maxForce),
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w800,
                     ),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 AnalyticsStrings.durationLabel(pull.formattedDuration),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
             ],

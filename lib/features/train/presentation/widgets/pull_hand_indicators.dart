@@ -67,7 +67,7 @@ class PullHandIndicators extends ConsumerWidget {
                 children: [
                   box(HandSelection.left, TrainStrings.leftHandFull,
                       session?.leftMaxValue, width),
-                  AppSizedBox.widthSm,
+                  const SizedBox(width: AppSpacing.sm),
                   box(HandSelection.right, TrainStrings.rightHandFull,
                       session?.rightMaxValue, width),
                 ],
@@ -152,8 +152,7 @@ class _PullHandBox extends StatelessWidget {
                         value ?? TrainStrings.noPullYet,
                         style: textTheme.displayLarge?.copyWith(
                           color: color,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -2,
+                          letterSpacing: AppLetterSpacing.tightNumbers,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -161,7 +160,6 @@ class _PullHandBox extends StatelessWidget {
                         TrainStrings.handBestCaption(unit),
                         style: textTheme.titleMedium?.copyWith(
                           color: color,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

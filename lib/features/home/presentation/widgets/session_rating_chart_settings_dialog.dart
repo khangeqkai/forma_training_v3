@@ -39,8 +39,8 @@ class _SessionRatingChartSettingsDialogState
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
-        padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        padding: const EdgeInsets.all(
+          AppSpacing.lg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -54,31 +54,30 @@ class _SessionRatingChartSettingsDialogState
                   HomeStrings.sessionRatingSettings,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.w600,
                       ),
                 ),
               ],
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Date Range Section
             Text(
               HomeStrings.dateRange,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: AppFontWeight.emphasis,
                   ),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
 
             // Date range options
             ...SessionRatingDateRange.values.map((dateRange) {
               final isSelected = _selectedDateRange == dateRange;
               return Padding(
-                padding: EdgeInsets.only(
-                  bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                padding: const EdgeInsets.only(
+                  bottom: AppSpacing.xs,
                 ),
                 child: InkWell(
                   onTap: () {
@@ -88,14 +87,14 @@ class _SessionRatingChartSettingsDialogState
                   },
                   borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                      vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? colorScheme.primary.withValues(alpha: AppOpacity.x20)
-                          : colorScheme.surface.withValues(alpha: AppOpacity.x10),
+                          : AppColors.control.withValues(alpha: AppOpacity.x10),
                       borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                       border: Border.all(
                         color: isSelected
@@ -109,14 +108,14 @@ class _SessionRatingChartSettingsDialogState
                         Icon(
                           isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
                           color: colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                          size: AppIconSizes.md,
                         ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           dateRange.displayName,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.primary,
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                fontWeight: isSelected ? AppFontWeight.emphasis : null,
                               ),
                         ),
                       ],
@@ -126,7 +125,7 @@ class _SessionRatingChartSettingsDialogState
               );
             }),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Apply button
             SizedBox(
@@ -134,8 +133,8 @@ class _SessionRatingChartSettingsDialogState
               child: FilledButton(
                 onPressed: _applySettings,
                 style: FilledButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.md,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppBorderRadius.sm),

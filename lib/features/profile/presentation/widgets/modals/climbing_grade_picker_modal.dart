@@ -104,18 +104,17 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
           children: [
             // Header
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.only(
-                top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.lg,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
               ),
               child: Center(
                 child: Text(
                   ProfileStrings.selectClimbingLevel(widget.climbingType.displayName.toLowerCase()),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
                       ),
                   textAlign: TextAlign.center,
                 ),
@@ -146,7 +145,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                         if (_gradeController.hasClients) {
                           _gradeController.animateToItem(
                             0,
-                            duration: const Duration(milliseconds: 300),
+                            duration: AppDurations.medium,
                             curve: Curves.easeInOut,
                           );
                         }
@@ -191,7 +190,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                         : Center(
                             child: Text(
                               ProfileStrings.selectScaleFirst,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70)),
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                             ),
                           ),
                   ),
@@ -200,10 +199,10 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -220,9 +219,7 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(
-                                  color: colorScheme.onSurface
-                                      .withValues(alpha: AppOpacity.x70),
-                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textSecondary,
                                 ),
                           ),
                         ),
@@ -245,7 +242,6 @@ class _ClimbingGradePickerModalState extends State<ClimbingGradePickerModal> {
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

@@ -67,8 +67,8 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
       height: modalHeight,
       margin: EdgeInsets.only(
         bottom: bottomPadding,
-        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        left: AppSpacing.lg,
+        right: AppSpacing.lg,
       ),
       child: GlassPanel(
         style: GlassPanelStyle.sheet,
@@ -76,17 +76,16 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.only(
-                top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.lg,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
               ),
               child: Text(
                 TrainStrings.selectYourDevice,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -103,7 +102,7 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                           child: Text(
                             TrainStrings.noDevicesAvailable,
                             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
+                              color: AppColors.textTertiary,
                             ),
                           ),
                         )
@@ -119,14 +118,14 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Container(
-                                width: AppSpacing.sm,
-                                height: AppSpacing.sm,
+                                width: AppComponentSizes.dot,
+                                height: AppComponentSizes.dot,
                                 decoration: BoxDecoration(
                                   color: device.color,
                                   shape: BoxShape.circle,
                                 ),
                               ),
-                              AppSizedBox.widthSm,
+                              const SizedBox(width: AppSpacing.sm),
                               Text(
                                 device.displayString,
                                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -141,10 +140,10 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -172,7 +171,6 @@ class _DevicePickerModalState extends State<DevicePickerModal> {
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

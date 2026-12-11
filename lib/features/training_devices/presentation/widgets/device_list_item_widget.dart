@@ -40,7 +40,7 @@ class DeviceListItemWidget extends ConsumerWidget {
           Text(
             TrainingDevicesStrings.sizeMm(device.sizeMm.toInt()),
             style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -71,13 +71,13 @@ class DeviceListItemWidget extends ConsumerWidget {
           minHeight: AppComponentHeights.dialogMinimum,
           maxHeight: MediaQuery.of(dialogContext).size.height * 0.8,
           child: Padding(
-            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Warning Icon
                 Container(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -90,30 +90,29 @@ class DeviceListItemWidget extends ConsumerWidget {
                   child: Icon(
                     Icons.warning_rounded,
                     color: colorScheme.error,
-                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                    size: AppIconSizes.lg,
                   ),
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Device Name Title
                 Text(
                   device.nickname,
                   style: Theme.of(dialogContext).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(height: AppSpacing.md),
                 
                 // Device Info and Warning
                 Column(
                   children: [
                     // Device color and size info
                     Container(
-                      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                      padding: const EdgeInsets.all(AppSpacing.sm),
                       decoration: BoxDecoration(
                         color: device.color.withValues(alpha: AppOpacity.x20),
                         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -138,38 +137,38 @@ class DeviceListItemWidget extends ConsumerWidget {
                               boxShadow: [
                                 BoxShadow(
                                   color: colorScheme.shadow.withValues(alpha: AppOpacity.x20),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
+                                  blurRadius: AppShadow.smallBlur,
+                                  offset: AppShadow.smallOffset,
                                 ),
                               ],
                             ),
                           ),
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                          const SizedBox(width: AppSpacing.sm),
                           Text(
                             TrainingDevicesStrings.sizeMm(device.sizeMm.toInt()),
                             style: Theme.of(dialogContext).textTheme.bodyLarge?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: AppFontWeight.emphasis,
                             ),
                           ),
                         ],
                       ),
                     ),
                     
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    const SizedBox(height: AppSpacing.md),
                     
                     // Warning message
                     Text(
                       TrainingDevicesStrings.deleteDeviceWarning,
                       style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                        color: AppColors.textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
                   ],
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Action Buttons
                 Row(
@@ -182,7 +181,7 @@ class DeviceListItemWidget extends ConsumerWidget {
                       ),
                     ),
                     
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    const SizedBox(width: AppSpacing.md),
                     
                     // Delete Button - Material 3 Filled Button with error color
                     Expanded(

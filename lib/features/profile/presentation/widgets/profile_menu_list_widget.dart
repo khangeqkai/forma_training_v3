@@ -73,7 +73,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
             ),
           ],
         ),
-        AppSizedBox.heightLg,
+        const SizedBox(height: AppSpacing.lg),
         const ListGroup(
           label: ProfileStrings.preferencesGroup,
           children: [
@@ -84,7 +84,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
             ),
           ],
         ),
-        AppSizedBox.heightLg,
+        const SizedBox(height: AppSpacing.lg),
         ListGroup(
           label: ProfileStrings.accountGroup,
           children: [
@@ -148,13 +148,13 @@ class ProfileMenuListWidget extends ConsumerWidget {
           minHeight: AppComponentHeights.dialogMinimum,
           maxHeight: MediaQuery.of(context).size.height * 0.8,
           child: Padding(
-            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Logout Icon
                 Container(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -167,34 +167,33 @@ class ProfileMenuListWidget extends ConsumerWidget {
                   child: Icon(
                     Icons.logout_outlined,
                     color: colorScheme.error,
-                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                    size: AppIconSizes.lg,
                   ),
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Title
                 Text(
                   AppStrings.signOut,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(height: AppSpacing.md),
                 
                 // Content
                 Text(
                   ProfileStrings.areYouSureYouWant,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                    color: AppColors.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Action Buttons
                 Row(
@@ -207,7 +206,7 @@ class ProfileMenuListWidget extends ConsumerWidget {
                       ),
                     ),
                     
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    const SizedBox(width: AppSpacing.md),
                     
                     // Sign Out Button
                     Expanded(

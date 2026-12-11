@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/border_radius.dart';
-import '../theme/opacity.dart';
-import '../theme/responsive_helpers.dart';
-import '../theme/spacing.dart';
+import '../theme/app_theme.dart';
 
 /// Labelled columns that compare a few slots (parts of the day, weekdays),
 /// with the [highlight] column in gold. Bars are scaled from the lowest
@@ -15,7 +12,7 @@ class InsightColumnBars extends StatelessWidget {
     required this.values,
     required this.labels,
     required this.highlight,
-    this.height = AppSpacing.xxxl,
+    this.height = AppComponentSizes.miniChart,
     this.semanticsLabel,
   }) : assert(values.length == labels.length);
 
@@ -55,7 +52,7 @@ class InsightColumnBars extends StatelessWidget {
                   children: [
                     SizedBox(
                       height:
-                          ResponsiveUtils.responsiveSpacing(context, height),
+                          height,
                       child: Align(
                         alignment: Alignment.bottomCenter,
                         child: values[i] == null
@@ -77,7 +74,7 @@ class InsightColumnBars extends StatelessWidget {
                               ),
                       ),
                     ),
-                    AppSizedBox.heightXs,
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       labels[i],
                       maxLines: 1,
@@ -87,7 +84,7 @@ class InsightColumnBars extends StatelessWidget {
                             ? gold
                             : primary.withValues(alpha: AppOpacity.x70),
                         fontWeight:
-                            i == highlight ? FontWeight.w600 : FontWeight.w400,
+                            i == highlight ? AppFontWeight.emphasis : null,
                       ),
                     ),
                   ],

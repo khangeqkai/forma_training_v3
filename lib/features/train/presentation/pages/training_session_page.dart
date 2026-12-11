@@ -513,7 +513,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
             }
             
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 500), // Smooth transition
+              duration: AppDurations.slow, // Smooth transition
               curve: Curves.easeInOut,
               decoration: TrainingSessionUtils.getBackgroundDecoration(
                 context, 
@@ -525,7 +525,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                   // Red overlay that fades out for max_pull and playground
                   if (widget.trainingType == 'max_pull' || widget.trainingType == 'playground')
                     AnimatedOpacity(
-                      duration: const Duration(milliseconds: 1000),
+                      duration: AppDurations.cueFade,
                       curve: Curves.easeInOut,
                       opacity: _hasReachedThreshold ? 0.0 : 1.0,
                       child: Container(
@@ -537,9 +537,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
                   // Main content
                   SafeArea(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.lg),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
                       ),
                       child: TrainingSessionModeContent(
                         trainingType: widget.trainingType,

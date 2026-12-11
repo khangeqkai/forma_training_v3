@@ -44,7 +44,7 @@ class TrainingLinkBanner extends ConsumerWidget {
       child: Semantics(
         liveRegion: true,
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
+          duration: AppDurations.fast,
           child: content == null
               ? const SizedBox.shrink()
               : _BannerCard(key: ValueKey(content.title), content: content),
@@ -153,8 +153,8 @@ class _BannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = content.tone.color(theme.colorScheme);
-    final iconSize =
-        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
+    const iconSize =
+        AppIconSizes.md;
 
     final leading = content.busy
         ? SizedBox.square(
@@ -185,7 +185,7 @@ class _BannerCard extends StatelessWidget {
                     Text(
                       content.title,
                       style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                          ?.copyWith(),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(content.message, style: theme.textTheme.bodySmall),

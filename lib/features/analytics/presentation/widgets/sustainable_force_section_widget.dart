@@ -40,8 +40,8 @@ class SustainableForceSectionWidget extends ConsumerWidget {
     );
 
     return Container(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: AppColors.metricSustained.withValues(alpha: AppOpacity.x05),
@@ -57,12 +57,12 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           // Section header
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.fitness_center,
                 color: AppColors.metricSustained,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                size: AppIconSizes.md,
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,13 +71,12 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                       AnalyticsStrings.sustainableForce,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: AppColors.metricSustained,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     Text(
                       AnalyticsStrings.bestAverageForceInSelectedTime,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                            color: AppColors.textTertiary,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -87,11 +86,11 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             ],
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           // Analysis Window Selector (ONLY in this section!)
           Container(
-            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
               color: AppColors.metricSustained.withValues(alpha: AppOpacity.x10),
               borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -108,32 +107,32 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                     Text(
                       AnalyticsStrings.analysisWindow,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.metricSustained.withValues(alpha: AppOpacity.x90),
-                            fontWeight: FontWeight.w600,
+                            color: AppColors.metricSustained,
+                            fontWeight: AppFontWeight.emphasis,
                           ),
                     ),
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x20),
+                          color: AppColors.control.withValues(alpha: AppOpacity.x20),
                           borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<double>(
                             value: selectedWindow,
                             isExpanded: true,
-                            dropdownColor: Theme.of(context).colorScheme.surface,
+                            dropdownColor: AppColors.control,
                             icon: const Icon(
                               Icons.arrow_drop_down,
                               color: AppColors.metricSustained,
                             ),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: AppColors.metricSustained,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: AppFontWeight.emphasis,
                                 ),
                             items: availableWindows.map((window) {
                               final label = _formatWindowLabel(window);
@@ -153,7 +152,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                                         color: isValid
                                             ? AppColors.metricSustained
                                             : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: AppFontWeight.emphasis,
                                       ),
                                     ),
                                     if (!isValid)
@@ -182,11 +181,11 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   AnalyticsStrings.pullDurationNote((pullDurationMs / 1000).toStringAsFixed(1)),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                        color: AppColors.textTertiary,
                         fontStyle: FontStyle.italic,
                       ),
                 ),
@@ -194,7 +193,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
             ),
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           if (sustainableResult != null) ...[
             // Chart showing best sustainable window
@@ -203,7 +202,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               child: _buildSustainableForceChart(context, force, sustainableResult),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             // Metrics
             Row(
@@ -216,7 +215,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                     'In ${(sustainableResult.windowDurationMs / 1000).toStringAsFixed(1)}s window',
                   ),
                 ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _buildMetricCard(
                     context,
@@ -228,11 +227,11 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               ],
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
 
             // Explanation
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.metricSustained.withValues(alpha: AppOpacity.x05),
                 borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -240,7 +239,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.showsTheHighestAverageForceYou,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
             ),
@@ -249,7 +248,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.insufficientDataForSustainableForceAnalysis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                      color: AppColors.textTertiary,
                     ),
               ),
             ),
@@ -304,7 +303,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                 return Text(
                   force.axisLabel(value),
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -318,7 +317,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                 return Text(
                   '${value.toStringAsFixed(1)}s',
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -373,7 +372,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricSustained,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 labelResolver: (line) => 'Avg: ${force.withUnit(sustainableResult.averageForce)}',
               ),
@@ -386,7 +385,7 @@ class SustainableForceSectionWidget extends ConsumerWidget {
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.metricSustained.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -397,22 +396,21 @@ class SustainableForceSectionWidget extends ConsumerWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.metricSustained.withValues(alpha: AppOpacity.x80),
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.metricSustained,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.metricSustained,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
           ),
         ],

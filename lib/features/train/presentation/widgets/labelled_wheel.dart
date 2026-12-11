@@ -48,7 +48,7 @@ class _LabelledWheelState extends State<LabelledWheel> {
         Text(
           widget.label,
           style: textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+            color: AppColors.textSecondary,
           ),
         ),
         Expanded(
@@ -136,7 +136,6 @@ class StepperRow extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),

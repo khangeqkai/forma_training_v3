@@ -42,11 +42,11 @@ class IndividualRepDetailModal extends ConsumerWidget {
             children: [
               // Main content
               SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg) + 80, // Space for back button
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg + 80, // Space for back button
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,23 +57,22 @@ class IndividualRepDetailModal extends ConsumerWidget {
                           breakdown.setIndex, session.workRepNumber(breakdown)),
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       _getHandDisplayText(),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
+                            color: AppColors.textSecondary,
                           ),
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                    const SizedBox(height: AppSpacing.xl),
 
                     // Rep Metrics Card (moved above chart)
                     _buildRepMetricsCard(context, force, targetForce,
                         _targetNote(target)),
 
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                    const SizedBox(height: AppSpacing.xl),
 
                     // Force-over-time chart (moved below metrics)
                     if (breakdown.temporalBlobData != null ||
@@ -129,19 +128,18 @@ child: RepForceOverTimeChartWidget(
               Icon(
                 Icons.assessment_outlined,
                 color: Theme.of(context).colorScheme.primary,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                size: AppIconSizes.md,
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 AnalyticsStrings.repMetrics,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
               ),
             ],
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           // Duration
           _buildMetricRow(
@@ -187,7 +185,7 @@ child: RepForceOverTimeChartWidget(
               Text(
                 AnalyticsStrings.outcome,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
               Text(
@@ -195,7 +193,7 @@ child: RepForceOverTimeChartWidget(
                 style: Theme.of(context).textTheme.titleMedium!.copyWith(
                 ),
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 breakdown.outcomeText,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -204,7 +202,7 @@ child: RepForceOverTimeChartWidget(
                           : breakdown.isFailed
                               ? Theme.of(context).colorScheme.error
                               : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeight.emphasis,
                     ),
               ),
             ],
@@ -217,7 +215,7 @@ child: RepForceOverTimeChartWidget(
   Widget _buildGlassmorphicCard(BuildContext context, {required Widget child}) {
     return GlassCard(
 borderRadius: AppBorderRadius.lg,
-padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+padding: const EdgeInsets.all(AppSpacing.lg),
 child: child,
 );
   }
@@ -230,7 +228,7 @@ child: child,
     bool isGood,
   ) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -239,7 +237,7 @@ child: child,
             child: Text(
               '$label:',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
+                    color: AppColors.textSecondary,
                   ),
             ),
           ),
@@ -251,11 +249,11 @@ child: child,
                 Row(
                   children: [
                     if (isGood)
-                      Padding(
-                        padding: EdgeInsets.only(right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                      const Padding(
+                        padding: EdgeInsets.only(right: AppSpacing.xs),
                         child: Icon(
                           Icons.check_circle,
-                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                          size: AppIconSizes.sm,
                           color: AppColors.metricSustained,
                         ),
                       ),
@@ -263,7 +261,7 @@ child: child,
                       value,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: AppFontWeight.emphasis,
                           ),
                     ),
                   ],
@@ -273,7 +271,7 @@ child: child,
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x50),
+                          color: AppColors.textTertiary,
                         ),
                   ),
                 ],

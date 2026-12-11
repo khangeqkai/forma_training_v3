@@ -1,15 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../navigation/presentation/pages/main_navigation_page.dart';
 import '../controllers/profile_controller.dart';
 import '../pages/onboarding_page.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class OnboardingWrapper extends ConsumerStatefulWidget {
   const OnboardingWrapper({super.key});
@@ -159,34 +157,29 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   }
 
   Widget _buildStatusErrorScreen(BuildContext context, String message) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
+    return _gradientPage(SafeArea(
         child: Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.pageContent),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageContent,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.cloud_off,
-                  color: colorScheme.onSurfaceVariant,
-                  size: ResponsiveUtils.responsiveIconSize(
-                      context, AppIconSizes.xxxl),
+                  color: AppColors.textSecondary,
+                  size: AppIconSizes.xxxl,
                 ),
-                AppSizedBox.heightMd,
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   message,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                        color: AppColors.textSecondary,
                       ),
                 ),
-                AppSizedBox.heightLg,
+                const SizedBox(height: AppSpacing.lg),
                 FilledButton.icon(
                   onPressed: _checkOnboardingStatus,
                   icon: const Icon(Icons.refresh),
@@ -200,21 +193,30 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     );
   }
 
-  Widget _buildLoadingScreen(BuildContext context) {
+  /// Nothing sits behind these screens, so they paint the app gradient.
+  Widget _gradientPage(Widget body) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: Center(
+      backgroundColor: Colors.transparent,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: SizedBox.expand(child: body),
+      ),
+    );
+  }
+
+  Widget _buildLoadingScreen(BuildContext context) {
+    return _gradientPage(Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircularProgressIndicator(
               color: Theme.of(context).colorScheme.primary,
             ),
-            AppSizedBox.heightLg,
+            const SizedBox(height: AppSpacing.lg),
             Text(
               AppStrings.loading,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: AppColors.textSecondary,
                   ),
             ),
           ],

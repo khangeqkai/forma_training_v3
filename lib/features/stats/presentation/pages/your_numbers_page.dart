@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/bottom_bar_geometry.dart';
 import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/first_sync_notice.dart';
 import '../../../../core/widgets/insight_widgets.dart';
@@ -28,9 +27,9 @@ class YourNumbersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final runs = ref.watch(trainingRunsProvider);
     final tests = ref.watch(statsMaxPullTestsProvider);
-    final padding =
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent);
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const padding =
+        AppSpacing.pageContent;
+    const gap = AppSpacing.md;
 
     final Widget content;
     final error = runs.error ?? tests.error;
@@ -72,10 +71,9 @@ class YourNumbersPage extends ConsumerWidget {
                     StatsStrings.pageTitle,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
                         ),
                   ),
-                  SizedBox(height: gap),
+                  const SizedBox(height: gap),
                   content,
                 ],
               ),

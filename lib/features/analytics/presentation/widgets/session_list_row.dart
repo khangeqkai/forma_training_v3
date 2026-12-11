@@ -34,8 +34,8 @@ class SessionListRow extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     return GlassCard(
       width: double.infinity,
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(
+          AppSpacing.md),
       onTap: onTap,
       child: Row(
         children: [
@@ -49,26 +49,26 @@ class SessionListRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleMedium
-                      ?.copyWith(color: primary, fontWeight: FontWeight.w600),
+                      ?.copyWith(color: primary, ),
                 ),
-                AppSizedBox.heightXs,
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   detail,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall
-                      ?.copyWith(color: primary.withValues(alpha: AppOpacity.x70)),
+                      ?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-          AppSizedBox.widthSm,
+          const SizedBox(width: AppSpacing.sm),
           LeadValue(value: leadValue, unit: leadUnit, label: leadLabel),
-          AppSizedBox.widthXs,
+          const SizedBox(width: AppSpacing.xs),
           Icon(
             Icons.chevron_right,
             color: primary.withValues(alpha: AppOpacity.x50),
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            size: AppIconSizes.md,
           ),
         ],
       ),

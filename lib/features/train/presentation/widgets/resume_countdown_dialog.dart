@@ -70,7 +70,6 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
               Text(
                 TrainStrings.resumingTraining,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
               ),
@@ -79,7 +78,7 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
               TweenAnimationBuilder<double>(
                 key: ValueKey(_currentCount),
                 tween: Tween(begin: 0.5, end: 1.0),
-                duration: const Duration(milliseconds: 300),
+                duration: AppDurations.medium,
                 curve: Curves.elasticOut,
                 builder: (context, scale, child) {
                   return Transform.scale(
@@ -100,8 +99,7 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
                         boxShadow: [
                           BoxShadow(
                             color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x40),
-                            blurRadius: 20,
-                            spreadRadius: 2,
+                            blurRadius: AppShadow.glowBlur,
                           ),
                         ],
                       ),
@@ -110,7 +108,6 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
                           '$_currentCount',
                           style: Theme.of(context).textTheme.displayLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.onPrimary,
-                                fontWeight: FontWeight.w700,
                               ),
                         ),
                       ),
@@ -122,7 +119,7 @@ class _ResumeCountdownDialogState extends State<ResumeCountdownDialog> {
               Text(
                 TrainStrings.getReady,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
             ],

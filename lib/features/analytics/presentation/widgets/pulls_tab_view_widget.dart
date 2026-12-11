@@ -73,7 +73,7 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
               child: Text(
                 AnalyticsStrings.overview,
                 style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
               ),
             ),
@@ -91,10 +91,10 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
                     Text(
                       '${index + 1}/${widget.pulls.length}',
                       style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: AppFontWeight.emphasis,
                       ),
                     ),
-                    AppSizedBox.widthXs,
+                    const SizedBox(width: AppSpacing.xs),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
                       decoration: BoxDecoration(
@@ -104,7 +104,7 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
                       child: Text(
                         handLabel,
                         style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: AppFontWeight.emphasis,
                           color: handColor,
                         ),
                       ),
@@ -119,7 +119,7 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
           indicatorColor: Theme.of(context).colorScheme.primary,
         ),
 
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(height: AppSpacing.sm),
 
         // Tab Content
         Expanded(
@@ -146,35 +146,35 @@ class _PullsTabViewWidgetState extends ConsumerState<PullsTabViewWidget>
   Widget _buildPullDetailTab(PullEntity pull) {
     return SingleChildScrollView(
       key: PageStorageKey('pull_${pull.pullNumber}'),
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       child: Column(
         children: [
           // Overview card with peak force and basic info
           PullOverviewCardWidget(pull: pull),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           // Contact Strength section (independent metric)
           ContactStrengthSectionWidget(pull: pull),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           // Rising Phase section (independent metric)
           RisingPhaseSectionWidget(pull: pull),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           // Time Near Peak section (independent metric)
           TimeNearPeakSectionWidget(pull: pull),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           // Sustainable Force section (depends on Analysis Window)
           SustainableForceSectionWidget(pull: pull),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+          const SizedBox(height: AppSpacing.xl),
         ],
       ),
     );

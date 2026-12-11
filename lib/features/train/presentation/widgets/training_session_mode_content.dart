@@ -110,7 +110,7 @@ class TrainingSessionModeContent extends StatelessWidget {
             width: double.infinity,
             height: double.infinity,
             decoration: BoxDecoration(
-              color: colorScheme.surface.withValues(alpha: AppOpacity.x10),
+              color: AppColors.control.withValues(alpha: AppOpacity.x10),
               borderRadius: BorderRadius.circular(AppBorderRadius.md),
               border: Border.all(
                 color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
@@ -125,14 +125,12 @@ class TrainingSessionModeContent extends StatelessWidget {
                     color: colorScheme.primary,
                     strokeWidth: 3,
                   ),
-                  SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.md)),
+                  const SizedBox(
+                      height: AppSpacing.md),
                   Text(
                     TrainingSessionStrings.initializingTraining,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.w500,
                         ),
                   ),
                 ],

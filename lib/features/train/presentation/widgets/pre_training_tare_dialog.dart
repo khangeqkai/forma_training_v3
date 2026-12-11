@@ -71,22 +71,22 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const DialogIconBadge(Icons.balance_outlined),
-              AppSizedBox.heightMd,
+              const SizedBox(height: AppSpacing.md),
               Text(
                 TrainStrings.zeroTitle,
                 style: textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                    ?.copyWith(),
                 textAlign: TextAlign.center,
               ),
-              AppSizedBox.heightSm,
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 TrainStrings.zeroDontPull,
                 style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                  color: AppColors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
-              AppSizedBox.heightMd,
+              const SizedBox(height: AppSpacing.md),
               InkWell(
                 onTap: canAct ? _handleTare : null,
                 borderRadius: AppBorderRadii.md,
@@ -100,16 +100,14 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                       Text(
                         shownValue.toStringAsFixed(1),
                         style: textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      AppSizedBox.widthSm,
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         isMetric ? TrainStrings.unitKg : TrainStrings.unitLbs,
                         style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface
-                              .withValues(alpha: AppOpacity.x60),
+                          color: AppColors.textTertiary,
                         ),
                       ),
                     ],
@@ -126,7 +124,7 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              AppSizedBox.heightLg,
+              const SizedBox(height: AppSpacing.lg),
               Row(
                 children: [
                   Expanded(
@@ -135,7 +133,7 @@ class _PreTrainingTareDialogState extends ConsumerState<PreTrainingTareDialog> {
                       child: const Text(TrainStrings.cancel),
                     ),
                   ),
-                  AppSizedBox.widthSm,
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     flex: 2,
                     child: FilledButton(

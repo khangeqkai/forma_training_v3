@@ -58,8 +58,7 @@ class HeaderIconButton extends StatelessWidget {
                   : null,
               child: Icon(
                 icon,
-                size: ResponsiveUtils.responsiveIconSize(
-                    context, AppIconSizes.md),
+                size: AppIconSizes.md,
                 color: foreground,
               ),
             ),

@@ -21,8 +21,8 @@ class SessionOverviewWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final force = InsightForceFormat.watch(ref);
     return SingleChildScrollView(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,22 +32,21 @@ class SessionOverviewWidget extends ConsumerWidget {
             AnalyticsStrings.sessionPerformanceSummary,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w700,
                 ),
             textAlign: TextAlign.center,
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(height: AppSpacing.sm),
 
           Text(
             AnalyticsStrings.totalPulls(overview.totalPulls),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                  color: AppColors.textSecondary,
                 ),
             textAlign: TextAlign.center,
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          const SizedBox(height: AppSpacing.lg),
 
           // Left vs Right comparison cards
           Row(
@@ -64,7 +63,7 @@ class SessionOverviewWidget extends ConsumerWidget {
                 ),
               ),
 
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              const SizedBox(width: AppSpacing.sm),
 
               // Right Hand
               Expanded(
@@ -79,7 +78,7 @@ class SessionOverviewWidget extends ConsumerWidget {
             ],
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          const SizedBox(height: AppSpacing.lg),
 
           // Session Averages
           _buildSessionAverages(context, force),
@@ -97,7 +96,7 @@ class SessionOverviewWidget extends ConsumerWidget {
   ) {
     if (metrics.totalPulls == 0) {
       return Container(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: accentColor.withValues(alpha: AppOpacity.x05),
           borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -112,14 +111,14 @@ class SessionOverviewWidget extends ConsumerWidget {
               title,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: accentColor,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: AppFontWeight.emphasis,
                   ),
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             Text(
               AnalyticsStrings.noPulls,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                    color: AppColors.textTertiary,
                   ),
             ),
           ],
@@ -128,7 +127,7 @@ class SessionOverviewWidget extends ConsumerWidget {
     }
 
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: accentColor.withValues(alpha: AppOpacity.x05),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -145,23 +144,23 @@ class SessionOverviewWidget extends ConsumerWidget {
             title,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: accentColor,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
             textAlign: TextAlign.center,
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(height: AppSpacing.xs),
 
           Text(
             AnalyticsStrings.totalPulls(metrics.totalPulls),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
             textAlign: TextAlign.center,
           ),
 
           Divider(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+            height: AppSpacing.md,
             color: accentColor.withValues(alpha: AppOpacity.x30),
           ),
 
@@ -170,11 +169,11 @@ class SessionOverviewWidget extends ConsumerWidget {
             AnalyticsStrings.bestMetrics,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: accentColor,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(height: AppSpacing.sm),
 
           // Peak Force
           _buildMetricItem(
@@ -253,8 +252,8 @@ class SessionOverviewWidget extends ConsumerWidget {
     VoidCallback? onTap, // Made optional
   ) {
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      padding: const EdgeInsets.only(
+        bottom: AppSpacing.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,15 +261,14 @@ class SessionOverviewWidget extends ConsumerWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                  color: AppColors.textSecondary,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: accentColor,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
           TapTarget(
@@ -278,7 +276,7 @@ class SessionOverviewWidget extends ConsumerWidget {
             child: Text(
               pullLabel,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: accentColor.withValues(alpha: onTap != null ? 0.8 : 0.5),
+                    color: onTap != null ? accentColor : AppColors.textTertiary,
                     decoration: onTap != null ? TextDecoration.underline : null,
                     decorationColor: accentColor.withValues(alpha: AppOpacity.x80),
                   ),
@@ -291,9 +289,9 @@ class SessionOverviewWidget extends ConsumerWidget {
 
   Widget _buildSessionAverages(BuildContext context, InsightForceFormat force) {
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: AppOpacity.x05),
+        color: AppColors.control.withValues(alpha: AppOpacity.x05),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
         border: Border.all(
           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
@@ -306,11 +304,10 @@ class SessionOverviewWidget extends ConsumerWidget {
             AnalyticsStrings.sessionAverages,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(height: AppSpacing.sm),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -323,14 +320,13 @@ class SessionOverviewWidget extends ConsumerWidget {
                       AnalyticsStrings.left,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: AppColors.chartLeftHand,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: AppFontWeight.emphasis,
                           ),
                     ),
                     Text(
                       force.withUnit(overview.leftHand.averageForce),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: AppColors.chartLeftHand,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                   ],
@@ -344,14 +340,13 @@ class SessionOverviewWidget extends ConsumerWidget {
                       AnalyticsStrings.right,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: AppColors.chartRightHand,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: AppFontWeight.emphasis,
                           ),
                     ),
                     Text(
                       force.withUnit(overview.rightHand.averageForce),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: AppColors.chartRightHand,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                   ],

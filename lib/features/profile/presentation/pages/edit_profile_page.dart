@@ -34,7 +34,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     final isMetric = ref.watch(profileControllerProvider).isMetricUnits;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg);
+    const gap = AppSpacing.lg;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -45,12 +45,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             SafeArea(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
-                  ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
+                  AppSpacing.pageContent,
+                  AppSpacing.pageContent,
+                  AppSpacing.pageContent,
                   BottomBarGeometry.of(context).contentClearance,
                 ),
                 child: Column(
@@ -61,9 +58,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                       style: textTheme.headlineMedium
                           ?.copyWith(color: colorScheme.primary),
                     ),
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.chartBaseline)),
+                    const SizedBox(
+                        height: AppSpacing.xl),
                     if (metrics == null)
                       Text(
                         ProfileStrings.profileNotLoaded,
@@ -79,7 +75,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           onTap: () => _editHeightWeight(metrics),
                         ),
                       ),
-                      SizedBox(height: gap),
+                      const SizedBox(height: gap),
                       LabelledField(
                         label: ProfileStrings.bouldering,
                         child: OnboardingFormField(
@@ -88,7 +84,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           onTap: () => _editGrade(metrics, bouldering: true),
                         ),
                       ),
-                      SizedBox(height: gap),
+                      const SizedBox(height: gap),
                       LabelledField(
                         label: ProfileStrings.sportClimbing,
                         child: OnboardingFormField(

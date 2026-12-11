@@ -172,8 +172,8 @@ class MaxPullLineChart extends StatelessWidget {
       children: [
         if (key != null)
           Padding(
-            padding: EdgeInsets.only(
-              bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            padding: const EdgeInsets.only(
+              bottom: AppSpacing.sm,
             ),
             child: key,
           ),
@@ -204,7 +204,7 @@ class MaxPullLineChart extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               color: ends[i].color,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: AppFontWeight.emphasis,
                               fontFeatures: const [
                                 FontFeature.tabularFigures()
                               ],
@@ -311,9 +311,7 @@ class MaxPullLineChart extends StatelessWidget {
         touchTooltipData: LineTouchTooltipData(
           getTooltipItems: (touchedSpots) =>
               _tooltip(context, touchedSpots, groups, barPoints),
-          getTooltipColor: (group) => Theme.of(context)
-              .colorScheme
-              .surface
+          getTooltipColor: (group) => AppColors.control
               .withValues(alpha: AppOpacity.x90),
           tooltipBorder: BorderSide(
             color: Theme.of(context)
@@ -374,7 +372,7 @@ class MaxPullLineChart extends StatelessWidget {
             strokeWidth: noted ? 2 : 1.5,
             strokeColor: noted
                 ? AppColors.gold300
-                : Theme.of(context).colorScheme.surface,
+                : AppColors.control,
           );
         },
       ),
@@ -420,9 +418,9 @@ class MaxPullLineChart extends StatelessWidget {
   /// device colours (several devices), the note ring, days left out. The hands
   /// are named on the lines themselves.
   Widget? _key(BuildContext context, int hidden, bool hasNotes) {
-    final spacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
-    final runSpacing =
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs);
+    const spacing = AppSpacing.md;
+    const runSpacing =
+        AppSpacing.xs;
     final items = <Widget>[
       if (chartData.deviceGroups.length > 1)
         for (final group in chartData.deviceGroups)
@@ -430,14 +428,14 @@ class MaxPullLineChart extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: AppSpacing.sm,
-                height: AppSpacing.sm,
+                width: AppComponentSizes.dot,
+                height: AppComponentSizes.dot,
                 decoration: BoxDecoration(
                   color: group.deviceColor,
                   shape: BoxShape.circle,
                 ),
               ),
-              AppSizedBox.widthXs,
+              const SizedBox(width: AppSpacing.xs),
               Text(group.deviceName, style: _small(context, label: true)),
             ],
           ),

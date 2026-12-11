@@ -48,8 +48,7 @@ class FormFieldSurface extends StatelessWidget {
                     .colorScheme
                     .primary
                     .withValues(alpha: AppOpacity.x60),
-                size: ResponsiveUtils.responsiveIconSize(
-                    context, AppIconSizes.md),
+                size: AppIconSizes.md,
               ),
             ],
           );
@@ -59,9 +58,7 @@ class FormFieldSurface extends StatelessWidget {
       padding: fixedHeight ? AppEdgeInsets.formFieldHorizontal : null,
       alignment: fixedHeight ? Alignment.centerLeft : null,
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .surface
+        color: AppColors.control
             .withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(AppBorderRadius.md),
       ),
@@ -92,13 +89,10 @@ class LabelledField extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: AppOpacity.x80),
+                color: AppColors.textSecondary,
               ),
         ),
-        AppSizedBox.heightSm,
+        const SizedBox(height: AppSpacing.sm),
         child,
       ],
     );

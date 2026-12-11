@@ -14,7 +14,6 @@ class TrainingProfileCardHeader extends StatelessWidget {
       name,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w600,
           ),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,

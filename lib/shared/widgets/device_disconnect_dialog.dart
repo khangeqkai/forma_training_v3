@@ -61,13 +61,13 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
       minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Disconnect Icon
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -80,23 +80,22 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
               child: Icon(
                 Icons.bluetooth_disabled,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                size: AppIconSizes.lg,
               ),
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Title
             Text(
               AppStrings.disconnectDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             
             // Content
             RichText(
@@ -104,13 +103,13 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
               text: TextSpan(
                 text: AppStrings.areYouSureDisconnect,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                  color: AppColors.textSecondary,
                 ),
                 children: [
                   TextSpan(
                     text: ' ${widget.device.name}',
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: AppFontWeight.emphasis,
                       color: colorScheme.primary,
                     ),
                   ),
@@ -119,11 +118,11 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
               ),
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Device info container
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -142,7 +141,7 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
               child: Row(
                 children: [
                   Container(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
                       borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -150,10 +149,10 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                     child: Icon(
                       Icons.fitness_center,
                       color: colorScheme.primary,
-                      size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                      size: AppIconSizes.md,
                     ),
                   ),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,24 +160,24 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                         Text(
                           widget.device.name,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: AppFontWeight.emphasis,
                             color: colorScheme.onSurface,
                           ),
                         ),
                         if (widget.device.hasBatteryLevel) ...[
-                          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                          const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: [
                               Icon(
                                 Icons.battery_std,
                                 color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                                size: AppIconSizes.sm,
                               ),
-                              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                              const SizedBox(width: AppSpacing.xs),
                               Text(
                                 widget.device.batteryLevelText,
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
@@ -189,9 +188,9 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                   ),
                   // Connected status indicator
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                      vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
                     ),
                     decoration: BoxDecoration(
                       color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
@@ -203,14 +202,14 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                         Icon(
                           Icons.check_circle,
                           color: colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                          size: AppIconSizes.sm,
                         ),
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                        const SizedBox(width: AppSpacing.xs),
                         Text(
                           AppStrings.connected,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colorScheme.primary,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: AppFontWeight.emphasis,
                           ),
                         ),
                       ],
@@ -221,7 +220,7 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
             ),
             
             if (_error != null) ...[
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 _error!,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -231,7 +230,7 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
               ),
             ],
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Action Buttons
             Row(
@@ -244,7 +243,7 @@ class _DeviceDisconnectDialogState extends ConsumerState<DeviceDisconnectDialog>
                   ),
                 ),
                 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(width: AppSpacing.md),
                 
                 // Disconnect Button
                 Expanded(

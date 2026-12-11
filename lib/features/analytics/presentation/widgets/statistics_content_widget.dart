@@ -22,8 +22,8 @@ class _DamagedRecordingNotice extends StatelessWidget {
       children: [
         Icon(Icons.error_outline,
             size: AppIconSizes.md, color: colorScheme.error),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            width: AppSpacing.sm),
         Expanded(
           child: Text(
             AnalyticsStrings.forceRecordingDamaged,
@@ -64,12 +64,12 @@ class StatisticsContentWidget extends ConsumerWidget {
           children: [
             Icon(
               Icons.error_outline,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+              size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.error,
             ),
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    AppSpacing.sm),
             Text(
               AnalyticsStrings.failedToDecodeTemporalData,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -96,19 +96,19 @@ class StatisticsContentWidget extends ConsumerWidget {
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) + backButtonSpace,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md + backButtonSpace,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (session.temporalDataUnreadable) ...[
             const _DamagedRecordingNotice(),
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
           ],
           // Bar Chart - same design but with basic session data
           ExpectedStrengthChartCard(
@@ -117,12 +117,12 @@ class StatisticsContentWidget extends ConsumerWidget {
             maxRight: maxRight,
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+          const SizedBox(height: AppSpacing.xl),
 
           // Hand Difference Bar - using max pull values
           HandDifferenceBarWidget(maxLeft: maxLeft, maxRight: maxRight),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+          const SizedBox(height: AppSpacing.xl),
 
           // Session Notes
           SessionNotesWidget(session: session),
@@ -164,10 +164,10 @@ class StatisticsContentWidget extends ConsumerWidget {
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md) +
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md +
             backButtonSpace,
       ),
       child: Column(
@@ -180,12 +180,12 @@ class StatisticsContentWidget extends ConsumerWidget {
             maxRight: maxRight,
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+          const SizedBox(height: AppSpacing.xl),
 
           // Hand Difference Bar
           HandDifferenceBarWidget(maxLeft: maxLeft, maxRight: maxRight),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+          const SizedBox(height: AppSpacing.xl),
 
           // Session Notes
           SessionNotesWidget(session: session),

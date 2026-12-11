@@ -27,15 +27,15 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
       minHeight: AppComponentHeights.dialogMinimum,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(
+            AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Delete Icon
             Container(
-              padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: const EdgeInsets.all(
+                  AppSpacing.md),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -48,45 +48,44 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
               child: Icon(
                 Icons.delete_outline,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                size: AppIconSizes.lg,
               ),
             ),
 
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    AppSpacing.lg),
 
             // Title
             Text(
               AnalyticsStrings.deleteTrainingSession,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
 
             // Content
             Text(
               AnalyticsStrings.areYouSureYouWantTo2,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    AppSpacing.lg),
 
             // Session info container
             Container(
-              padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: const EdgeInsets.all(
+                  AppSpacing.md),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -108,49 +107,47 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                   Text(
                     session.trainingProfileSnapshot.name,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: AppFontWeight.emphasis,
                           color: colorScheme.error,
                         ),
                   ),
-                  SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.xs)),
+                  const SizedBox(
+                      height: AppSpacing.xs),
                   Text(
                     AnalyticsStrings.completedOn(_formatDate(session.completedAt)),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.error.withValues(alpha: AppOpacity.x80),
+                          color: colorScheme.error,
                         ),
                   ),
-                  SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.xs)),
+                  const SizedBox(
+                      height: AppSpacing.xs),
                   Text(
                     AnalyticsStrings.durationLabel(session.formattedDuration),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.error.withValues(alpha: AppOpacity.x80),
+                          color: colorScheme.error,
                         ),
                   ),
                 ],
               ),
             ),
 
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
 
             // Warning text
             Text(
               AnalyticsStrings.thisActionCannotBeUndone,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.error,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: AppFontWeight.emphasis,
                   ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    AppSpacing.lg),
 
             // Action Buttons
             Row(
@@ -163,9 +160,8 @@ class DeleteTrainingSessionDialog extends ConsumerWidget {
                   ),
                 ),
 
-                SizedBox(
-                    width: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                const SizedBox(
+                    width: AppSpacing.md),
 
                 // Delete Button
                 Expanded(

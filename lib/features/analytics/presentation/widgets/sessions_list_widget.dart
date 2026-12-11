@@ -59,7 +59,7 @@ class SessionsListWidget extends ConsumerWidget {
       child: Column(
         children: [
           const MaxPullTrendsHeader(),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
           // Sessions list
           ...state.sessions.map((session) => Column(
             children: [
@@ -67,30 +67,30 @@ class SessionsListWidget extends ConsumerWidget {
                 session: session,
                 onTap: () => _navigateToSessionDetail(context, session),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
             ],
           )),
           
           // Loading indicator for more sessions
           if (state.isLoadingMore) ...[ 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             const Center(
               child: CircularProgressIndicator(),
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
           ],
           
           // End of list indicator
           if (!state.hasMoreData && state.sessions.isNotEmpty) ...[ 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             Text(
               AnalyticsStrings.youVeReachedTheEndOf,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
+                color: AppColors.textTertiary,
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
           ],
           
           // Bottom padding for floating navigation bar
@@ -120,21 +120,21 @@ class SessionsListWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+            size: AppIconSizes.xl,
             color: Theme.of(context).colorScheme.error,
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
           Text(
             AnalyticsStrings.errorLoadingSessions,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.error,
             ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             error,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -154,22 +154,21 @@ class SessionsListWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.fitness_center_outlined,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+            size: AppIconSizes.xxl,
             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
           Text(
             AnalyticsStrings.noSessionsYet,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             AnalyticsStrings.completeAMaxPullSessionTo,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -252,7 +251,7 @@ class SessionsListWidget extends ConsumerWidget {
     required String? loadMoreError,
     required bool isLoadingMore,
   }) {
-    final spacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const spacing = AppSpacing.md;
     final notice = Theme.of(context).textTheme.bodySmall?.copyWith(
           color: Theme.of(context).colorScheme.error,
         );
@@ -263,17 +262,17 @@ class SessionsListWidget extends ConsumerWidget {
           if (unreadableCount > 0) ...[
             Text(AnalyticsStrings.unreadableSessions(unreadableCount),
                 style: notice, textAlign: TextAlign.center),
-            SizedBox(height: spacing),
+            const SizedBox(height: spacing),
           ],
-          for (final child in children) ...[child, SizedBox(height: spacing)],
+          for (final child in children) ...[child, const SizedBox(height: spacing)],
           if (isLoadingMore) ...[
             const Center(child: CircularProgressIndicator()),
-            SizedBox(height: spacing),
+            const SizedBox(height: spacing),
           ],
           if (loadMoreError != null) ...[
             Text(AnalyticsStrings.loadMoreFailed(loadMoreError),
                 style: notice, textAlign: TextAlign.center),
-            SizedBox(height: spacing),
+            const SizedBox(height: spacing),
           ],
           SizedBox(height: BottomBarGeometry.of(context).contentClearance),
         ],
@@ -292,22 +291,21 @@ class SessionsListWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.fitness_center_outlined,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+            size: AppIconSizes.xxl,
             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
           Text(
             AnalyticsStrings.noTrainingSessionsYet,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             AnalyticsStrings.completeATrainingSessionToSee,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),

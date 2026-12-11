@@ -31,7 +31,7 @@ class RepForceBarsChart extends StatelessWidget {
     return Semantics(
       label: SessionInsightStrings.chartLabel,
       child: SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl * 2),
+        height: AppComponentSizes.chartCompact,
         child: BarChart(
           BarChartData(
             minY: 0,
@@ -87,14 +87,14 @@ class RepForceBarsChart extends StatelessWidget {
         width: width,
         color: Colors.transparent,
         borderSide: const BorderSide(color: AppColors.danger),
-        borderRadius: BorderRadius.circular(AppSpacing.xs),
+        borderRadius: BorderRadius.circular(AppBorderRadius.xs),
       );
     }
     return BarChartRodData(
       toY: value,
       width: width,
       color: primary.withValues(alpha: rep.isSkipped ? 0.2 : 0.7),
-      borderRadius: BorderRadius.circular(AppSpacing.xs),
+      borderRadius: BorderRadius.circular(AppBorderRadius.xs),
     );
   }
 }

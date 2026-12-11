@@ -129,8 +129,7 @@ class _StructuredTrainingDisplayWidgetState
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TrainingDisplayWidgetUtils.getStandardTextStyle(context,
-                  customFontSize: TrainingDisplayConstants.enduranceFontSize),
+              style: TrainingDisplayWidgetUtils.getStandardTextStyle(context),
             ),
           ),
         ),
@@ -182,10 +181,11 @@ class _StructuredTrainingDisplayWidgetState
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                        fontSize: TrainingDisplayConstants.enduranceFontSize,
+                  // Black on the red fill (white on it is under 3:1).
+                  style: AppTextTheme.readout.copyWith(
+                        color: failed
+                            ? Theme.of(context).colorScheme.onError
+                            : Theme.of(context).colorScheme.onSurface,
                       ),
                 ),
               ),
@@ -269,22 +269,17 @@ class _StructuredTrainingDisplayWidgetState
                   ),
                 // Text with proper padding
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.lg),
-                    vertical: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
                   ),
                   child: Center(
                     child: AnimatedDefaultTextStyle(
                       duration: countSwitch,
-                      style: Theme.of(context).textTheme.headlineLarge!.copyWith(
+                      style: AppTextTheme.readout.copyWith(
                             color: finalCount
                                 ? colorScheme.onPrimary
                                 : colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: TrainingDisplayConstants.enduranceFontSize,
-                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                       child: Text(
                         finalCount
@@ -365,11 +360,9 @@ class _StructuredTrainingDisplayWidgetState
                 ),
                 // Text with proper padding and pulsing effect when out of zone
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.lg),
-                    vertical: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
                   ),
                   child: (_animationService.isAnimationPaused ||
                           _animationService.isInGracePeriod)
@@ -383,19 +376,13 @@ class _StructuredTrainingDisplayWidgetState
                               label,
                               textAlign: TextAlign.center,
                               maxLines: 1,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineLarge
-                                  ?.copyWith(
+                              style: AppTextTheme.readout.copyWith(
                                     color: Color.lerp(
                                       onSurface.withValues(
                                           alpha: AppOpacity.x60),
                                       onSurface,
                                       opacity,
                                     ),
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: TrainingDisplayConstants
-                                        .enduranceFontSize,
                                   ),
                             );
                           },
@@ -405,14 +392,8 @@ class _StructuredTrainingDisplayWidgetState
                             label,
                             textAlign: TextAlign.center,
                             maxLines: 1,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineLarge
-                                ?.copyWith(
+                            style: AppTextTheme.readout.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: TrainingDisplayConstants
-                                      .enduranceFontSize,
                                 ),
                           ),
                         ),

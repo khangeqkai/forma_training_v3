@@ -109,8 +109,7 @@ class _RepReadout extends StatelessWidget {
           '${progress.rep}',
           style: textTheme.displayLarge?.copyWith(
             color: color,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -2,
+            letterSpacing: AppLetterSpacing.tightNumbers,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -118,7 +117,6 @@ class _RepReadout extends StatelessWidget {
           TrainStrings.ofTotal(progress.totalReps),
           style: textTheme.titleMedium?.copyWith(
             color: color,
-            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -147,7 +145,7 @@ class _SetIndicator extends StatelessWidget {
             TrainStrings.setProgress(progress.set, progress.totalSets),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: color,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
           ),
         ),
@@ -167,10 +165,10 @@ class _SetIndicator extends StatelessWidget {
           if (i > 0) const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Container(
-              height: AppSpacing.xs,
+              height: AppComponentSizes.barThin,
               decoration: BoxDecoration(
                 color: i < progress.set ? lit : dim,
-                borderRadius: BorderRadius.circular(AppSpacing.xs),
+                borderRadius: BorderRadius.circular(AppBorderRadius.xs),
               ),
             ),
           ),

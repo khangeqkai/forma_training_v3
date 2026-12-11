@@ -39,19 +39,19 @@ class StartupErrorApp extends StatelessWidget {
                         style: textTheme.headlineSmall,
                         textAlign: TextAlign.center,
                       ),
-                      AppSizedBox.heightMd,
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         AppStrings.startupFailedMessage,
                         style: textTheme.bodyMedium,
                         textAlign: TextAlign.center,
                       ),
-                      AppSizedBox.heightMd,
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         '$error',
                         style: textTheme.bodySmall,
                         textAlign: TextAlign.center,
                       ),
-                      AppSizedBox.heightLg,
+                      const SizedBox(height: AppSpacing.lg),
                       FilledButton(
                         onPressed: onRetry,
                         child: const Text(AppStrings.retry),

@@ -84,17 +84,16 @@ class TrainingConfigurationFormBody extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: EdgeInsets.symmetric(
+        padding: const EdgeInsets.symmetric(
           horizontal:
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+              AppSpacing.pageContent,
         ),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent)),
+              const SizedBox(
+                  height: AppSpacing.pageContent),
 
               // Title
               Text(
@@ -106,9 +105,9 @@ class TrainingConfigurationFormBody extends StatelessWidget {
                     ),
               ),
 
-              SizedBox(
+              const SizedBox(
                   height:
-                      ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                      AppSpacing.xl),
 
               // Form fields widget
               TrainingFormFieldsWidget(

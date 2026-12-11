@@ -57,25 +57,24 @@ class FirstSyncNotice extends StatelessWidget {
         children: [
           spinner,
           SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(
-                  context, compact ? AppSpacing.sm : AppSpacing.md)),
+              height: compact ? AppSpacing.sm : AppSpacing.md),
           Text(
             AppStrings.downloadingSessions,
             style: (compact ? textTheme.bodySmall : textTheme.titleLarge)
                 ?.copyWith(
               color: colorScheme.primary,
-              fontWeight: compact ? null : FontWeight.w600,
+              fontWeight: compact ? null : AppFontWeight.emphasis,
             ),
             textAlign: TextAlign.center,
           ),
           if (!compact) ...[
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    AppSpacing.sm),
             Text(
               AppStrings.downloadingSessionsDetail,
               style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),

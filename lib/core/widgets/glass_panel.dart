@@ -53,7 +53,7 @@ class GlassPanel extends StatelessWidget {
           AppColors.backgroundBottom.withValues(alpha: AppOpacity.x90),
         ],
       GlassPanelStyle.sheet => [
-          colorScheme.surface.withValues(alpha: AppOpacity.x50),
+          AppColors.control.withValues(alpha: AppOpacity.x50),
           colorScheme.surfaceContainerHighest.withValues(alpha: AppOpacity.x50),
         ],
     };

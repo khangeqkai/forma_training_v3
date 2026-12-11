@@ -32,8 +32,8 @@ class TrainingFormFieldsWidget extends StatelessWidget {
       children: [
         // Name Field
         _buildFieldLabel(context, TrainStrings.workoutName),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            height: AppSpacing.sm),
         TextField(
           controller: nameController,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -41,11 +41,11 @@ class TrainingFormFieldsWidget extends StatelessWidget {
               ),
           decoration: InputDecoration(
             hintText: TrainStrings.workoutNameHint,
-            hintStyle: TextStyle(
-              color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
+            hintStyle: const TextStyle(
+              color: AppColors.textTertiary,
             ),
             filled: true,
-            fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+            fillColor: AppColors.control.withValues(alpha: AppOpacity.x30),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppBorderRadius.md),
               borderSide: BorderSide(
@@ -68,26 +68,26 @@ class TrainingFormFieldsWidget extends StatelessWidget {
           ),
         ),
 
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(
+            height: AppSpacing.lg),
 
         // Training Device Field
         _buildFieldLabel(context, TrainStrings.deviceLabel),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            height: AppSpacing.sm),
         _buildDeviceDropdown(context, colorScheme),
 
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(
+            height: AppSpacing.lg),
 
         // Target Power Field
         _buildFieldLabel(context, TrainStrings.targetLabel),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            height: AppSpacing.sm),
         _buildTargetPowerDropdown(context, colorScheme),
 
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(
+            height: AppSpacing.lg),
       ],
     );
   }
@@ -97,7 +97,6 @@ class TrainingFormFieldsWidget extends StatelessWidget {
       label,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w700,
           ),
     );
   }
@@ -105,7 +104,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
   Widget _buildDeviceDropdown(BuildContext context, ColorScheme colorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+        color: AppColors.control.withValues(alpha: AppOpacity.x30),
         borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
           color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
@@ -115,31 +114,30 @@ class TrainingFormFieldsWidget extends StatelessWidget {
         child: DropdownButton<TrainingDeviceEntity>(
           isExpanded: true,
           value: selectedDevice,
-          hint: Padding(
+          hint: const Padding(
             padding: EdgeInsets.symmetric(
                 horizontal:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
             child: Text(
               TrainStrings.selectADevice,
               style: TextStyle(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
+                color: AppColors.textTertiary,
               ),
             ),
           ),
-          dropdownColor: colorScheme.surface,
+          dropdownColor: AppColors.control,
           icon: Padding(
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
                 right:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
             child: Icon(Icons.arrow_drop_down, color: colorScheme.primary),
           ),
           items: availableDevices.map((device) {
             return DropdownMenuItem<TrainingDeviceEntity>(
               value: device,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md),
                 child: Text(
                   device.displayString,
                   style: TextStyle(color: colorScheme.primary),
@@ -157,7 +155,7 @@ class TrainingFormFieldsWidget extends StatelessWidget {
       BuildContext context, ColorScheme colorScheme) {
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: AppOpacity.x30),
+        color: AppColors.control.withValues(alpha: AppOpacity.x30),
         borderRadius: BorderRadius.circular(AppBorderRadius.md),
         border: Border.all(
           color: colorScheme.primary.withValues(alpha: AppOpacity.x30),
@@ -167,20 +165,19 @@ class TrainingFormFieldsWidget extends StatelessWidget {
         child: DropdownButton<TargetPowerMode>(
           value: selectedTargetPower,
           isExpanded: true,
-          dropdownColor: colorScheme.surface,
+          dropdownColor: AppColors.control,
           icon: Padding(
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
                 right:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    AppSpacing.md),
             child: Icon(Icons.arrow_drop_down, color: colorScheme.primary),
           ),
           items: [
             DropdownMenuItem(
               value: TargetPowerMode.percentMaxPull,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md),
                 child: Text(
                   RepetitionFormatService.getTargetPowerString(
                       TargetPowerMode.percentMaxPull),
@@ -191,9 +188,8 @@ class TrainingFormFieldsWidget extends StatelessWidget {
             DropdownMenuItem(
               value: TargetPowerMode.manual,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md),
                 child: Text(
                   RepetitionFormatService.getTargetPowerString(
                       TargetPowerMode.manual),
@@ -204,9 +200,8 @@ class TrainingFormFieldsWidget extends StatelessWidget {
             DropdownMenuItem(
               value: TargetPowerMode.percentTodaysMaxPull,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md),
                 child: Text(
                   RepetitionFormatService.getTargetPowerString(
                       TargetPowerMode.percentTodaysMaxPull),

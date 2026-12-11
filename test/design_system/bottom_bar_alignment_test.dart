@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_training/core/theme/bottom_bar_geometry.dart';
-import 'package:forma_training/core/theme/responsive_helpers.dart';
 import 'package:forma_training/core/widgets/circular_icon_button.dart';
 import 'package:forma_training/core/widgets/keyboard_visibility_scope.dart';
 import 'package:forma_training/core/widgets/unified_bottom_bar.dart';
@@ -72,23 +71,6 @@ void main() {
       });
     });
   }
-
-  testWidgets('scaled spacing stays on the 4px grid', (tester) async {
-    late BuildContext context;
-    await _pump(tester, 340, 0, (ctx) {
-      context = ctx;
-      return const SizedBox.shrink();
-    });
-    expect(ResponsiveUtils.isSmallMobile(context), isTrue);
-    for (final base in [4.0, 8.0, 16.0, 24.0, 32.0, 48.0]) {
-      final scaled = ResponsiveUtils.responsiveSpacing(context, base);
-      expect(scaled % 4, 0, reason: '$base scaled to $scaled');
-      expect(scaled, greaterThan(0));
-    }
-    expect(ResponsiveUtils.responsiveSpacing(context, 16), 12);
-    // Off-grid inputs are scaled exactly; the token guard flags them.
-    expect(ResponsiveUtils.responsiveSpacing(context, 10), 8.5);
-  });
 }
 
 Future<void> _pump(

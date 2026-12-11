@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Service for managing training animations and timers
 /// Animation service used by structured training sessions
@@ -199,7 +200,7 @@ class TrainingAnimationService {
   void startPulseAnimation(TickerProvider vsync) {
     _pulseAnimationController?.dispose();
     _pulseAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: AppDurations.medium,
       vsync: vsync,
     );
     

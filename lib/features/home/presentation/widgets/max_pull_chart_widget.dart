@@ -52,12 +52,12 @@ class MaxPullChartWidget extends ConsumerWidget {
             isMetric: isMetric,
             onChanged: controller.setValueMode,
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           SizedBox(
             height:
-                ResponsiveUtils.responsiveSpacing(context, _chartHeight),
+                _chartHeight,
             child: state.isLoading
                 ? const Center(child: HomeCardSpinner())
                 : state.hasError
@@ -96,32 +96,26 @@ class MaxPullChartWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.devices_other,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+            size: AppIconSizes.lg,
             color:
                 Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           Text(
             HomeStrings.noDevicesSelected,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  AppSpacing.xs),
           Text(
             HomeStrings.chooseDeviceAbove,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x50),
+                  color: AppColors.textTertiary,
                 ),
           ),
         ],
@@ -136,20 +130,17 @@ class MaxPullChartWidget extends ConsumerWidget {
         children: [
           Icon(
             Icons.show_chart,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+            size: AppIconSizes.lg,
             color:
                 Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x40),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  AppSpacing.xs),
           Text(
             HomeStrings.noTrainingData,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
           ),
         ],

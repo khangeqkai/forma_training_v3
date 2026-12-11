@@ -59,26 +59,25 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
       minHeight: _minHeight,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Device Icon
             const DialogIconBadge(Icons.add_circle_outline),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Title
             Text(
               TrainingDevicesStrings.createNewDevice,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Scrollable Content
             Flexible(
@@ -90,11 +89,10 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                     Text(
                       TrainingDevicesStrings.deviceName,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(height: AppSpacing.sm),
                     FormFieldSurface(
                       fixedHeight: false,
                       child: TextField(
@@ -105,17 +103,16 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                         maxLength: 32,
                       ),
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    const SizedBox(height: AppSpacing.md),
                     
                     // Size field
                     Text(
                       TrainingDevicesStrings.sizeLabel(_currentSize.toInt()),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(height: AppSpacing.sm),
                     Slider(
                       value: _currentSize,
                       min: 1.0,
@@ -127,17 +124,16 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                         });
                       },
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                    const SizedBox(height: AppSpacing.md),
                     
                     // Color picker
                     Text(
                       TrainingDevicesStrings.color,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(height: AppSpacing.sm),
                     
                     // Selected Color Display
                     Container(
@@ -157,8 +153,8 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                           onTap: _showColorPicker,
                           borderRadius: BorderRadius.circular(AppBorderRadius.md),
                           child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
                             ),
                             child: Row(
                               children: [
@@ -175,19 +171,19 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                                     boxShadow: [
                                       BoxShadow(
                                         color: colorScheme.shadow.withValues(alpha: AppOpacity.x20),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
+                                        blurRadius: AppShadow.smallBlur,
+                                        offset: AppShadow.smallOffset,
                                       ),
                                     ],
                                   ),
                                 ),
-                                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                                const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: Text(
                                     TrainingDevicesStrings.tapToChooseColor,
                                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                       color: _getContrastingTextColor(colorScheme, _selectedColor),
-                                      fontWeight: FontWeight.w500,
+                                      fontWeight: AppFontWeight.emphasis,
                                     ),
                                   ),
                                 ),
@@ -207,14 +203,14 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
               ),
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Error Message (if any)
             if (_errorMessage != null)
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
-                margin: EdgeInsets.only(bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
                   borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -230,13 +226,13 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                       color: colorScheme.error,
                       size: AppIconSizes.md,
                     ),
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         _errorMessage!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onErrorContainer,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: AppFontWeight.emphasis,
                         ),
                       ),
                     ),
@@ -255,7 +251,7 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                   ),
                 ),
                 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(width: AppSpacing.md),
                 
                 // Create Button - Material 3 Filled Button
                 Expanded(
@@ -349,8 +345,8 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
           maxWidth: _pickerMaxWidth,
           maxHeight: _pickerMaxHeight,
           child: Padding(
-            padding: EdgeInsets.all(
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            padding: const EdgeInsets.all(
+                AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -362,7 +358,6 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                       TrainingDevicesStrings.chooseColor,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     IconButton(
@@ -376,9 +371,8 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
                   ],
                 ),
 
-                SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                const SizedBox(
+                    height: AppSpacing.md),
 
                 // Color Grid
                 Flexible(
@@ -435,8 +429,8 @@ class _CreateDeviceDialogState extends ConsumerState<CreateDeviceDialog> {
               boxShadow: [
                 BoxShadow(
                   color: Theme.of(context).colorScheme.shadow.withValues(alpha: AppOpacity.x10),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+                  blurRadius: AppShadow.smallBlur,
+                  offset: AppShadow.smallOffset,
                 ),
               ],
             ),

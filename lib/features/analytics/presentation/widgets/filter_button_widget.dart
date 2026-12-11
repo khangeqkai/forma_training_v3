@@ -23,7 +23,7 @@ class FilterButtonWidget extends ConsumerWidget {
                 ? Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+              AppBorderRadius.sm,
             ),
             border: Border.all(
               color: hasActiveFilters 
@@ -37,15 +37,15 @@ class FilterButtonWidget extends ConsumerWidget {
             child: InkWell(
               onTap: () => _showFilterDialog(context),
               borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+                AppBorderRadius.sm,
               ),
               child: Padding(
-                padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                padding: const EdgeInsets.all(
+                  AppSpacing.sm,
                 ),
                 child: Icon(
                   Icons.filter_list,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                  size: AppIconSizes.md,
                   color: hasActiveFilters 
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
@@ -67,7 +67,7 @@ class FilterButtonWidget extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.primary,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.surface,
+                  color: AppColors.control,
                   width: 2,
                 ),
               ),
@@ -75,7 +75,7 @@ class FilterButtonWidget extends ConsumerWidget {
                 child: Text(
                   activeFilterCount.toString(),
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: AppFontWeight.emphasis,
                     color: Theme.of(context).colorScheme.onPrimary,
                   ),
                 ),

@@ -55,12 +55,12 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
               children: [
                 // Header section with title and pair device button
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageContent,
                   ),
                   child: Column(
                     children: [
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                      const SizedBox(height: AppSpacing.pageContent),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -74,12 +74,12 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                             ),
                           ),
 
-                          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                          const SizedBox(width: AppSpacing.md),
                           // Pair Device button
                           const PairDeviceButton(),
                         ],
                       ),
-                      SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                      const SizedBox(height: AppSpacing.xl),
                     ],
                   ),
                 ),
@@ -133,9 +133,9 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.only(
-        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.md,
         top: 0,
         bottom: 0, // Navigation spacing handled by main navigation
       ),
@@ -162,11 +162,11 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
 
   Widget _buildErrorBanner(String error) {
     return Container(
-      margin: EdgeInsets.only(
-        bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+      margin: const EdgeInsets.only(
+        bottom: AppSpacing.lg,
       ),
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x10),
@@ -181,9 +181,9 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
           Icon(
             Icons.error_outline,
             color: Theme.of(context).colorScheme.error,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            size: AppIconSizes.md,
           ),
-          SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               error,
@@ -199,7 +199,7 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
             icon: Icon(
               Icons.close,
               color: Theme.of(context).colorScheme.error,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+              size: AppIconSizes.sm,
             ),
           ),
         ],
@@ -210,10 +210,10 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
   Widget _buildEmptyStateWidget() {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.only(
-        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
-        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
-        top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.xl,
+        right: AppSpacing.xl,
+        top: AppSpacing.xl,
         bottom: 0, // Navigation spacing handled by floating buttons positioning
       ),
       child: SizedBox(
@@ -221,23 +221,23 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.devices_outlined,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              size: AppIconSizes.xxl,
+              color: AppColors.textSecondary,
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               TrainingDevicesStrings.noDevicesYet,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: AppColors.textSecondary,
                   ),
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             Text(
               TrainingDevicesStrings.addFirstDevice,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -252,8 +252,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
       physics: const AlwaysScrollableScrollPhysics(),
       child: Center(
         child: Padding(
-            padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+            padding: const EdgeInsets.all(
+              AppSpacing.xl,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -261,25 +261,25 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                 SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Icon(
                   Icons.error_outline,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+                  size: AppIconSizes.xxl,
                   color: Theme.of(context).colorScheme.error,
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 Text(
                   TrainingDevicesStrings.errorLoadingDevices,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   error,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: AppColors.textSecondary,
                       ),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+                const SizedBox(height: AppSpacing.xl),
                 FilledButton(
                   onPressed: _loadDevices,
                   child: const Text(AppStrings.retry),
@@ -296,8 +296,8 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
       physics: const AlwaysScrollableScrollPhysics(),
       child: Center(
         child: Padding(
-            padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+            padding: const EdgeInsets.all(
+              AppSpacing.xl,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -305,19 +305,19 @@ class _DeviceListPageState extends ConsumerState<DeviceListPage> {
                 SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Icon(
                   Icons.login_outlined,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+                  size: AppIconSizes.xxl,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 Text(
                   TrainingDevicesStrings.signInRequired,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   TrainingDevicesStrings.signInToManageDevices,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: AppColors.textSecondary,
                       ),
                   textAlign: TextAlign.center,
                 ),

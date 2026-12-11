@@ -57,9 +57,9 @@ class PairDeviceButton extends ConsumerWidget {
           // the header lines up whether or not the battery line shows.
           height: AppComponentHeights.buttonMedium,
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                AppSpacing.md,
           ),
           decoration: BoxDecoration(
             color: isConnecting
@@ -69,13 +69,10 @@ class PairDeviceButton extends ConsumerWidget {
                         .colorScheme
                         .primary
                         .withValues(alpha: AppOpacity.x10)
-                    : Theme.of(context)
-                        .colorScheme
-                        .surface
+                    : AppColors.control
                         .withValues(alpha: AppOpacity.x30),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(
-                  context, AppBorderRadius.xl),
+              AppBorderRadius.xl,
             ),
             border: Border.all(
               color: isConnecting
@@ -118,14 +115,14 @@ class PairDeviceButton extends ConsumerWidget {
     bool showLabels,
   ) {
     final colorScheme = Theme.of(context).colorScheme;
-    final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm);
-    final gap = SizedBox(
-      width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+    const iconSize = AppIconSizes.sm;
+    const gap = SizedBox(
+      width: AppSpacing.sm,
     );
     final battery =
         connectedDevice?.hasBatteryLevel == true ? connectedDevice : null;
 
-    TextStyle? textStyle(Color color, FontWeight weight) =>
+    TextStyle? textStyle(Color color, FontWeight? weight) =>
         Theme.of(context).textTheme.bodySmall?.copyWith(
               color: color,
               fontWeight: weight,
@@ -146,7 +143,7 @@ class PairDeviceButton extends ConsumerWidget {
           if (showLabels) ...[
             gap,
             Text(constants.AppStrings.connecting,
-                style: textStyle(colorScheme.primary, FontWeight.w400)),
+                style: textStyle(colorScheme.primary, null)),
           ],
         ],
       );
@@ -158,11 +155,11 @@ class PairDeviceButton extends ConsumerWidget {
         children: [
           Icon(Icons.check_circle, color: colorScheme.primary, size: iconSize),
           if (showLabels) ...[
-            SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+            const SizedBox(
+              width: AppSpacing.xs,
             ),
             Text(constants.AppStrings.connected,
-                style: textStyle(colorScheme.primary, FontWeight.w700)),
+                style: textStyle(colorScheme.primary, AppFontWeight.emphasis)),
           ],
           if (battery != null) ...[
             gap,
@@ -172,7 +169,7 @@ class PairDeviceButton extends ConsumerWidget {
               size: iconSize,
             ),
             Text(battery.batteryLevelText,
-                style: textStyle(colorScheme.primary, FontWeight.w400)),
+                style: textStyle(colorScheme.primary, null)),
           ],
         ],
       );
@@ -181,14 +178,14 @@ class PairDeviceButton extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.bluetooth,
+        const Icon(Icons.bluetooth,
             color: AppColors.accent, size: iconSize),
         gap,
         Text(
           showLabels
               ? strings.AppStrings.pairDevice
               : constants.AppStrings.pairShort,
-          style: textStyle(colorScheme.primary, FontWeight.w400),
+          style: textStyle(colorScheme.primary, null),
         ),
       ],
     );

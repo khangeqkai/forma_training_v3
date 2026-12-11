@@ -140,24 +140,24 @@ class ReorderableListWrapper<T> extends StatelessWidget {
             elevation: elevationTween.evaluate(animation),
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+              AppBorderRadius.lg,
             ),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+                  AppBorderRadius.lg,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
+                    blurRadius: AppShadow.raisedBlur,
+                    offset: AppShadow.raisedOffset,
                   ),
                 ],
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(
-                  ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+                  AppBorderRadius.lg,
                 ),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
@@ -203,7 +203,7 @@ class SimpleReorderableList<T> extends StatelessWidget {
       physics: physics,
       itemPadding: (context, index) => EdgeInsets.only(
         bottom: index < items.length - 1
-            ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+            ? AppSpacing.md
             : 0,
       ),
     );

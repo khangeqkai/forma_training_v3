@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/insight_column_bars.dart';
 import '../../../../core/widgets/insight_widgets.dart';
@@ -100,9 +99,9 @@ class _SlotCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: InsightText.value(context)),
           Text(detail, style: InsightText.label(context)),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  AppSpacing.md),
           InsightColumnBars(
             values: values,
             labels: labels,
@@ -147,9 +146,8 @@ class RestAndStreakRow extends StatelessWidget {
         children: [
           for (final (i, card) in cards.indexed) ...[
             if (i > 0)
-              SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
+              const SizedBox(
+                  width: AppSpacing.md),
             Expanded(child: card),
           ],
         ],

@@ -53,9 +53,8 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                         children: [
                           // Title and note
                           Padding(
-                            padding: EdgeInsets.all(
-                                ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.lg)),
+                            padding: const EdgeInsets.all(
+                                AppSpacing.lg),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -73,7 +72,6 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                               color: Theme.of(context)
                                                   .colorScheme
                                                   .primary,
-                                              fontWeight: FontWeight.w600,
                                             ),
                                       ),
                                     ),
@@ -100,15 +98,11 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                       .textTheme
                                       .bodyMedium
                                       ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary
-                                            .withValues(alpha: AppOpacity.x80),
+                                        color: AppColors.textSecondary,
                                       ),
                                 ),
-                                SizedBox(
-                                    height: ResponsiveUtils.responsiveSpacing(
-                                        context, AppSpacing.xs)),
+                                const SizedBox(
+                                    height: AppSpacing.xs),
                                 // Note with edit button
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,16 +116,11 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                             .textTheme
                                             .bodySmall
                                             ?.copyWith(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary
-                                                  .withValues(
-                                                    alpha: session.notes
-                                                                ?.isNotEmpty ==
-                                                            true
-                                                        ? 0.7
-                                                        : 0.5,
-                                                  ),
+                                              color: session.notes
+                                                          ?.isNotEmpty ==
+                                                      true
+                                                  ? AppColors.textSecondary
+                                                  : AppColors.textTertiary,
                                               fontStyle:
                                                   session.notes?.isNotEmpty ==
                                                           true
@@ -140,24 +129,21 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                             ),
                                       ),
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                         width:
-                                            ResponsiveUtils.responsiveSpacing(
-                                                context, AppSpacing.xs)),
+                                            AppSpacing.xs),
                                     // Edit icon button
                                     InkWell(
                                       onTap: () =>
                                           _showEditNoteDialog(context, session),
                                       borderRadius: BorderRadius.circular(AppBorderRadius.lg),
                                       child: Padding(
-                                        padding: EdgeInsets.all(
-                                          ResponsiveUtils.responsiveSpacing(
-                                              context, AppSpacing.xs),
+                                        padding: const EdgeInsets.all(
+                                          AppSpacing.xs,
                                         ),
                                         child: Icon(
                                           Icons.edit,
-                                          size: ResponsiveUtils
-                                              .responsiveIconSize(context, AppIconSizes.sm),
+                                          size: AppIconSizes.sm,
                                           color: Theme.of(context)
                                               .colorScheme
                                               .primary
@@ -173,14 +159,11 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                           // Analytics content
                           Expanded(
                             child: SingleChildScrollView(
-                              padding: EdgeInsets.fromLTRB(
-                                ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.lg),
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.lg,
                                 0,
-                                ResponsiveUtils.responsiveSpacing(
-                                    context, AppSpacing.lg),
-                                ResponsiveUtils.responsiveSpacing(
-                                        context, AppSpacing.lg) +
+                                AppSpacing.lg,
+                                AppSpacing.lg +
                                     80,
                               ),
                               child: Column(
@@ -188,24 +171,21 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
                                   // Compared with earlier runs of this workout
                                   SessionComparisonCard(sessionId: session.id),
 
-                                  SizedBox(
-                                      height: ResponsiveUtils.responsiveSpacing(
-                                          context, AppSpacing.sm)),
+                                  const SizedBox(
+                                      height: AppSpacing.sm),
 
                                   // Where force dropped and reps failed
                                   FadeAndFailCard(sessionId: session.id),
 
-                                  SizedBox(
-                                      height: ResponsiveUtils.responsiveSpacing(
-                                          context, AppSpacing.sm)),
+                                  const SizedBox(
+                                      height: AppSpacing.sm),
 
                                   // Set-by-Set Breakdown and Notes
                                   TrainingSessionOverviewWidget(
                                       session: session),
 
-                                  SizedBox(
-                                      height: ResponsiveUtils.responsiveSpacing(
-                                          context, AppSpacing.sm)),
+                                  const SizedBox(
+                                      height: AppSpacing.sm),
 
                                   // Unified Session Analytics Card
                                   UnifiedSessionAnalyticsCardWidget(
@@ -290,12 +270,12 @@ class TrainingSessionOverviewPage extends ConsumerWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+            size: AppIconSizes.xxl,
             color: Theme.of(context).colorScheme.error,
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                  AppSpacing.lg),
           Text(
             message,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(

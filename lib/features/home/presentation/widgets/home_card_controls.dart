@@ -40,7 +40,7 @@ class HomeDevicePicker extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _dot(device),
-                AppSizedBox.widthSm,
+                const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(device.displayString,
                       overflow: TextOverflow.ellipsis,
@@ -53,10 +53,10 @@ class HomeDevicePicker extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _maxWidth),
         child: Container(
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
             border:
@@ -66,7 +66,7 @@ class HomeDevicePicker extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (selected != null) ...[_dot(selected), AppSizedBox.widthSm],
+              if (selected != null) ...[_dot(selected), const SizedBox(width: AppSpacing.sm)],
               Flexible(
                 child: Text(
                   selected?.nickname ?? HomeStrings.chooseDevice,
@@ -77,8 +77,7 @@ class HomeDevicePicker extends StatelessWidget {
               ),
               Icon(Icons.arrow_drop_down,
                   color: primary,
-                  size: ResponsiveUtils.responsiveIconSize(
-                      context, AppIconSizes.sm)),
+                  size: AppIconSizes.sm),
             ],
           ),
         ),
@@ -87,8 +86,8 @@ class HomeDevicePicker extends StatelessWidget {
   }
 
   Widget _dot(TrainingDeviceEntity device) => Container(
-        width: AppSpacing.sm,
-        height: AppSpacing.sm,
+        width: AppComponentSizes.dot,
+        height: AppComponentSizes.dot,
         decoration: BoxDecoration(color: device.color, shape: BoxShape.circle),
       );
 }
@@ -107,7 +106,7 @@ class HomeSettingsButton extends StatelessWidget {
       icon: Icon(
         Icons.settings,
         color: Theme.of(context).colorScheme.primary,
-        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+        size: AppIconSizes.md,
       ),
       onPressed: onPressed,
     );
@@ -121,12 +120,12 @@ class HomeCardPlaceholder extends StatelessWidget {
 
   final Widget child;
 
-  static const double _height = AppSpacing.xxxl + AppSpacing.xl;
+  static const double _height = 96;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: ResponsiveUtils.responsiveSpacing(context, _height),
+      height: _height,
       child: Center(child: child),
     );
   }
@@ -138,7 +137,7 @@ class HomeCardSpinner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
+    const size = AppIconSizes.md;
     return SizedBox(
       width: size,
       height: size,

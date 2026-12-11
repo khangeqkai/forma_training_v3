@@ -57,16 +57,16 @@ class MaxPullValueModeToggle extends StatelessWidget {
         onTap: () => onChanged(value),
         child: Container(
           color: selected ? AppColors.gold700 : null,
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           child: Text(
             label,
             style: selected
                 ? InsightText.onGold(context)
-                    .copyWith(fontWeight: FontWeight.w600)
+                    .copyWith(fontWeight: AppFontWeight.emphasis)
                 : InsightText.label(context),
           ),
         ),

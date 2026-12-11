@@ -33,29 +33,25 @@ class TemporalDataChartPage extends ConsumerWidget {
           child: Stack(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageContent,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.pageContent)),
+                    const SizedBox(
+                        height: AppSpacing.pageContent),
 
                     // Title
                     Text(
                       AppStrings.maxPull,
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600,
                           ),
                     ),
 
-                    SizedBox(
-                        height: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md)),
+                    const SizedBox(
+                        height: AppSpacing.md),
 
                     // Show the max pull analytics directly
                     Expanded(
@@ -128,20 +124,16 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
             children: [
               // Session date/time
               Padding(
-                padding: EdgeInsets.only(
+                padding: const EdgeInsets.only(
                     bottom:
-                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                        AppSpacing.sm),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         CommonUIBuilders.formatSessionDateTime(session.createdAt),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: AppOpacity.x80),
-                              fontWeight: FontWeight.w400,
+                              color: AppColors.textSecondary,
                             ),
                       ),
                     ),
@@ -163,14 +155,13 @@ class _MaxPullAnalyticsTab extends ConsumerWidget {
                     .withValues(alpha: AppOpacity.x60),
                 indicatorColor: Theme.of(context).colorScheme.primary,
                 labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 unselectedLabelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  fontWeight: FontWeight.w400,
                 ),
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              const SizedBox(height: AppSpacing.sm),
 
               // Tab Content
               Expanded(

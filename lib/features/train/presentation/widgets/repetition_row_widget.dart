@@ -65,7 +65,7 @@ class RepetitionRowWidget extends StatelessWidget {
 
   Widget _buildWork(BuildContext context, ColorScheme colorScheme) {
     final textTheme = Theme.of(context).textTheme;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     final dim = colorScheme.primary.withValues(alpha: AppOpacity.x50);
     final target = repetition.targetLoad;
 
@@ -75,24 +75,24 @@ class RepetitionRowWidget extends StatelessWidget {
         children: [
           if (selecting) ...[
             SelectBox(selected: isSelected),
-            SizedBox(width: gap),
+            const SizedBox(width: gap),
           ],
           SizedBox(
-            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            width: AppIconSizes.md,
             child: Text(
               '${index ?? ''}',
               style: textTheme.bodyMedium?.copyWith(color: dim),
             ),
           ),
-          SizedBox(width: gap),
+          const SizedBox(width: gap),
           Text(
             RepetitionFormatService.getRepetitionTypeString(repetition.type),
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.primary,
-              fontWeight: FontWeight.w600,
+              fontWeight: AppFontWeight.emphasis,
             ),
           ),
-          SizedBox(width: gap),
+          const SizedBox(width: gap),
           Text(
             TrainStrings.seconds(repetition.durationSeconds),
             style: textTheme.bodyMedium?.copyWith(color: dim),
@@ -103,7 +103,7 @@ class RepetitionRowWidget extends StatelessWidget {
               RepetitionFormatService.formatTarget(target, targetPowerMode),
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
+                fontWeight: AppFontWeight.emphasis,
               ),
             ),
         ],
@@ -121,7 +121,7 @@ class SelectBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final size = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
+    const size = AppIconSizes.md;
     return Container(
       width: size,
       height: size,
@@ -136,7 +136,7 @@ class SelectBox extends StatelessWidget {
       child: selected
           ? Icon(
               Icons.check,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+              size: AppIconSizes.sm,
               color: colorScheme.onTertiary,
             )
           : null,

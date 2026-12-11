@@ -17,12 +17,12 @@ class TrainingTitleOverlayWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+      top: AppSpacing.pageContent,
       left: 0,
       right: 0,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.pageContent,
         ),
         child: Row(
           children: [
@@ -30,19 +30,16 @@ class TrainingTitleOverlayWidget extends StatelessWidget {
               Icon(
                 icon,
                 color: Theme.of(context).colorScheme.onSurface,
-                size: ResponsiveUtils.responsiveIconSize(
-                    context, AppIconSizes.lg),
+                size: AppIconSizes.lg,
               ),
-              SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
+              const SizedBox(
+                  width: AppSpacing.md),
             ],
             Flexible(
               child: Text(
               title,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
               ),
             ),

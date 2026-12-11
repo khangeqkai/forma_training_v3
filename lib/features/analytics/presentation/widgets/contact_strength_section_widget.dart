@@ -24,8 +24,8 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
     final contactResult = pull.contactStrengthResult;
 
     return Container(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       decoration: BoxDecoration(
         color: AppColors.metricContact.withValues(alpha: AppOpacity.x05),
@@ -41,12 +41,12 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
           // Section header
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.flash_on,
                 color: AppColors.metricContact,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                size: AppIconSizes.md,
               ),
-              SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,13 +55,12 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                       AnalyticsStrings.contactStrength,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: AppColors.metricContact,
-                            fontWeight: FontWeight.w700,
                           ),
                     ),
                     Text(
                       AnalyticsStrings.earlyExplosiveForceGeneration0200ms,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                            color: AppColors.textTertiary,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -71,7 +70,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
             ],
           ),
 
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          const SizedBox(height: AppSpacing.md),
 
           if (contactResult != null) ...[
             // Chart showing 0-200ms region
@@ -80,7 +79,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               child: _buildContactStrengthChart(context, force, contactResult),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             // Metrics
             Row(
@@ -93,7 +92,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                     '${force.withUnit(contactResult.forceAt100ms)} reached',
                   ),
                 ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _buildMetricCard(
                     context,
@@ -105,11 +104,11 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               ],
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
 
             // Explanation
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.metricContact.withValues(alpha: AppOpacity.x05),
                 borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -117,7 +116,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.measuresHowQuicklyYouGenerateForce,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               ),
             ),
@@ -126,7 +125,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
               child: Text(
                 AnalyticsStrings.insufficientDataForContactStrengthAnalysis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
+                      color: AppColors.textTertiary,
                     ),
               ),
             ),
@@ -176,7 +175,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 return Text(
                   '${force.convert(value).round()}',
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -191,7 +190,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 return Text(
                   '${value.toInt()}ms',
                   style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
                 );
               },
@@ -231,7 +230,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 show: true,
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricContact,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 labelResolver: (line) => '100ms',
               ),
@@ -245,7 +244,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
                 show: true,
                 style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   color: AppColors.metricContact,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
                 labelResolver: (line) => '200ms',
               ),
@@ -258,7 +257,7 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
 
   Widget _buildMetricCard(BuildContext context, String label, String value, String subtitle) {
     return Container(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.metricContact.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -269,22 +268,21 @@ class ContactStrengthSectionWidget extends ConsumerWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.metricContact.withValues(alpha: AppOpacity.x80),
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.metricContact,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
           ),
-          SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.metricContact,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                 ),
           ),
         ],

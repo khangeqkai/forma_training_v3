@@ -46,12 +46,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           children: [
             // Header section with title and pair device button
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageContent,
               ),
               child: Column(
                 children: [
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                  const SizedBox(height: AppSpacing.pageContent),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -65,12 +65,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         ),
                       ),
 
-                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                      const SizedBox(width: AppSpacing.md),
                       // Pair Device button
                       const PairDeviceButton(),
                     ],
                   ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                  const SizedBox(height: AppSpacing.xl),
                 ],
               ),
             ),
@@ -82,8 +82,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.only(
-                    left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                    right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    left: AppSpacing.md,
+                    right: AppSpacing.md,
                     top: 0,
                     bottom: BottomBarGeometry.of(context).contentClearance,
                   ),
@@ -114,7 +114,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 _buildErrorWidget(ProfileStrings.profileMissing)
               else
                 _buildNotSignedInWidget(),
-              AppSizedBox.heightLg,
+              const SizedBox(height: AppSpacing.lg),
               const ProfileMenuListWidget(),
                     ],
                   ),
@@ -139,25 +139,22 @@ child: Column(
               size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.error,
             ),
-            AppSizedBox.heightMd,
+            const SizedBox(height: AppSpacing.md),
             Text(
               ProfileStrings.errorLoadingProfile,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
             ),
-            AppSizedBox.heightSm,
+            const SizedBox(height: AppSpacing.sm),
             Text(
               error,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: AppOpacity.x70),
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
-            AppSizedBox.heightMd,
+            const SizedBox(height: AppSpacing.md),
             FilledButton(
               onPressed: _loadProfile,
               child: const Text(AppStrings.retry),
@@ -180,19 +177,16 @@ child: Column(
               size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.primary,
             ),
-            AppSizedBox.heightMd,
+            const SizedBox(height: AppSpacing.md),
             Text(
               ProfileStrings.signInRequired,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            AppSizedBox.heightSm,
+            const SizedBox(height: AppSpacing.sm),
             Text(
               ProfileStrings.pleaseSignInToAccess,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: AppOpacity.x70),
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),

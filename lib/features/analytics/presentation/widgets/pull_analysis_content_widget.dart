@@ -28,29 +28,29 @@ class PullAnalysisContentWidget extends ConsumerWidget {
         if (pulls.isEmpty) {
           return Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.xl,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.info_outline,
-                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+                    size: AppIconSizes.xl,
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
                   ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     AnalyticsStrings.noPullsDetectedInThisSession,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         ),
                   ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     AnalyticsStrings.pullsAreDetectedWhenForceExceeds,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                          color: AppColors.textSecondary,
                         ),
                   ),
                 ],
@@ -65,29 +65,29 @@ class PullAnalysisContentWidget extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.xl,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.error_outline,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+                size: AppIconSizes.xl,
                 color: Theme.of(context).colorScheme.error,
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 AnalyticsStrings.failedToDetectPulls,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 error.toString(),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x70),
+                      color: Theme.of(context).colorScheme.error,
                     ),
                 textAlign: TextAlign.center,
               ),

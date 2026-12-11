@@ -57,13 +57,13 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
       maxHeight: MediaQuery.of(context).size.height * 0.75,
       child: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
             // Warning Icon
             Container(
-              padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -76,45 +76,43 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
               child: Icon(
                 Icons.warning_outlined,
                 color: colorScheme.error,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+                size: AppIconSizes.lg,
               ),
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Title
             Text(
               ProfileStrings.deleteAccount,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.error,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
             
             // Warning Text
             Text(
               ProfileStrings.thisActionCannotBeReversed,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Confirmation Text Input
             Text(
               ProfileStrings.typeDeleteMeToConfirm,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
               ),
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(height: AppSpacing.sm),
             
             TextFormField(
               controller: _textController,
@@ -134,20 +132,20 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                   borderSide: BorderSide(color: colorScheme.error, width: 2),
                 ),
                 filled: true,
-                fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x80),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                  vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                fillColor: AppColors.control.withValues(alpha: AppOpacity.x80),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
                 ),
               ),
             ),
             
             // Error Message
             if (error != null) ...[
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
                   borderRadius: BorderRadius.circular(AppBorderRadius.sm),
@@ -160,14 +158,14 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                   error,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onErrorContainer,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: AppFontWeight.emphasis,
                   ),
                   textAlign: TextAlign.center,
                 ),
               ),
             ],
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Action Buttons
             Row(
@@ -185,7 +183,7 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                   ),
                 ),
                 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(width: AppSpacing.md),
                 
                 // Typing "delete me" is the confirmation: this deletes
                 Expanded(

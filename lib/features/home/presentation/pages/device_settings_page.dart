@@ -32,13 +32,13 @@ class DeviceSettingsPage extends ConsumerWidget {
             // Main content
             SafeArea(
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageContent,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+                    const SizedBox(height: AppSpacing.pageContent),
                     
                     // Header section matching home page exactly
                     Row(
@@ -54,14 +54,14 @@ class DeviceSettingsPage extends ConsumerWidget {
                           ),
                         ),
                         
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                        const SizedBox(width: AppSpacing.sm),
                         
                         // Pair Device button - fixed width
                         const PairDeviceButton(),
                       ],
                     ),
                     
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.chartBaseline)),
+                    const SizedBox(height: AppSpacing.xl),
                     
                     // Direct settings content with bottom padding for back button
                     Expanded(

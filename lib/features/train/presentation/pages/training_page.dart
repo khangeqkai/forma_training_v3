@@ -479,16 +479,14 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       body: SafeArea(
         bottom: false, // Let MainNavigationPage handle bottom padding
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(
-                context, AppSpacing.pageContent),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pageContent,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.pageContent)),
+              const SizedBox(
+                  height: AppSpacing.pageContent),
               Row(
                 children: [
                   Expanded(
@@ -504,18 +502,15 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                     onPressed:
                         profileState.isLoading ? null : _handleAddProfile,
                   ),
-                  SizedBox(
-                      width: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.sm)),
+                  const SizedBox(
+                      width: AppSpacing.sm),
                   const PairDeviceButton(),
                 ],
               ),
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
+              const SizedBox(
+                  height: AppSpacing.md),
               Wrap(
-                spacing: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.sm),
+                spacing: AppSpacing.sm,
                 children: [
                   ActionChip(
                     avatar: const Icon(Icons.accessibility_new),
@@ -529,9 +524,8 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                   ),
                 ],
               ),
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
+              const SizedBox(
+                  height: AppSpacing.md),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.only(

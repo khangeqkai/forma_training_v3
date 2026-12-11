@@ -41,8 +41,8 @@ class SessionComparisonCard extends ConsumerWidget {
     WorkoutHistoryEntity history,
     InsightForceFormat force,
   ) {
-    final gap = SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm));
+    const gap = SizedBox(
+        height: AppSpacing.sm);
     final current = history.current;
     final previous = history.previous;
 
@@ -100,8 +100,8 @@ class SessionComparisonCard extends ConsumerWidget {
           Text(SessionInsightStrings.noDevice,
               style: InsightText.label(context)),
         ],
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            height: AppSpacing.md),
         InsightHandBoxes(
           emphasise: _biggestGain(current, previous),
           left: _hand(context, TrainingHand.left, current, previous, force),
@@ -161,8 +161,8 @@ class SessionComparisonCard extends ConsumerWidget {
         style: small,
       ));
     }
-    children.add(SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)));
+    children.add(const SizedBox(
+        height: AppSpacing.sm));
     children.add(Text(
         SessionInsightStrings.repsOf(now.repsDone, now.repsPlanned),
         style: small));
@@ -190,10 +190,10 @@ class _PreviousPct extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Container(
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal:
-                ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
             color: delta > 0 ? AppColors.gold700 : null,
@@ -204,12 +204,12 @@ class _PreviousPct extends StatelessWidget {
                         .colorScheme
                         .primary
                         .withValues(alpha: AppOpacity.x40)),
-            borderRadius: BorderRadius.circular(AppSpacing.md),
+            borderRadius: BorderRadius.circular(AppBorderRadius.insideCard),
           ),
           child: Text('$sign${delta.abs()}', style: InsightText.title(context)),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(
+            height: AppSpacing.xs),
         Text(
           SessionInsightStrings.lastTimePct('${previous.onTargetPct.round()}%'),
           style: InsightText.label(context),
@@ -225,7 +225,7 @@ class _Loading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
+      height: AppComponentSizes.miniChart,
       child: Center(
         child: CircularProgressIndicator(
           color: Theme.of(context).colorScheme.primary,

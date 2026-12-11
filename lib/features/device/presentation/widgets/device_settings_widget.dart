@@ -95,8 +95,8 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        padding: const EdgeInsets.all(
+          AppSpacing.md,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +133,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
               ),
             
             // Hidden Gesture Profile Selector Card - code preserved for future use
-            // SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            // SizedBox(height: AppSpacing.md),
             // GestureProfileSelectorCard(
             //   hasConnectedDevice: hasConnectedDevice,
             //   isOperating: isOperating,
@@ -141,7 +141,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
             //   onProfileChanged: _onProfileChanged,
             // ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             // Firmware Update Card
             if (hasConnectedDevice)
@@ -154,7 +154,7 @@ class _DeviceSettingsWidgetState extends ConsumerState<DeviceSettingsWidget> {
               ),
             
             // Extra bottom padding for better scrolling
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+            const SizedBox(height: AppSpacing.xl),
           ],
         ),
       ),

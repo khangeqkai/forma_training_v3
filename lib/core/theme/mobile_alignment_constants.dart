@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'bottom_bar_geometry.dart';
-import 'responsive_helpers.dart';
 import 'spacing.dart';
 import 'training_display_constants.dart';
 
@@ -11,7 +10,7 @@ class MobileAlignmentUtils {
 
   /// Padding inside a training chart, around the plot area.
   static double chartInternalPadding(BuildContext context) =>
-      ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+      AppSpacing.md;
 
   /// [chartInternalPadding] on all sides.
   static EdgeInsets getChartPadding(BuildContext context) =>

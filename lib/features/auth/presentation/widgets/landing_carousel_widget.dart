@@ -48,13 +48,12 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
         child: SafeArea(
           child: Column(
             children: [
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.xxl)),
+              const SizedBox(
+                  height: AppSpacing.xxl),
               // Forma Logo
               Container(
-                width: ResponsiveUtils.responsiveSpacing(context, _logoWidth),
-                height: ResponsiveUtils.responsiveSpacing(context, _logoHeight),
+                width: _logoWidth,
+                height: _logoHeight,
                 decoration: const BoxDecoration(
                   image: DecorationImage(
                     image: AssetImage('assets/forma_banner.png'),
@@ -65,22 +64,21 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
               const Spacer(),
               SizedBox(
                 width:
-                    ResponsiveUtils.responsiveSpacing(context, _taglineWidth),
+                    _taglineWidth,
                 child: Text(
                   AuthStrings.tagline,
                   textAlign: TextAlign.center,
                   style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
                     color: colorScheme.primary,
                   ),
                 ),
               ),
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(context, _formGap)),
+              const SizedBox(
+                  height: _formGap),
               Padding(
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                     horizontal:
-                        ResponsiveUtils.responsiveSpacing(context, _formInset)),
+                        _formInset),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -97,8 +95,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                         decoration: InputDecoration(
                           hintText: AuthStrings.email,
                           hintStyle: textTheme.bodyLarge?.copyWith(
-                              color: colorScheme.primary
-                                  .withValues(alpha: AppOpacity.x60)),
+                              color: AppColors.textTertiary),
                         ),
                         enabled: !authState.isLoading,
                         onChanged: (value) {
@@ -109,7 +106,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                       ),
                     ),
                     if (_emailError != null) ...[
-                      AppSizedBox.heightSm,
+                      const SizedBox(height: AppSpacing.sm),
                       Padding(
                         padding: AppEdgeInsets.horizontalSm,
                         child: Text(
@@ -119,7 +116,7 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                         ),
                       ),
                     ],
-                    AppSizedBox.heightMd,
+                    const SizedBox(height: AppSpacing.md),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
@@ -138,9 +135,8 @@ class _LandingCarouselWidgetState extends ConsumerState<LandingCarouselWidget> {
                   ],
                 ),
               ),
-              SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.lg)),
+              const SizedBox(
+                  height: AppSpacing.lg),
             ],
           ),
         ),

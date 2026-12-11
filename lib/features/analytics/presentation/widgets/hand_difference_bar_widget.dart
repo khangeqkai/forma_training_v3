@@ -52,15 +52,15 @@ class HandDifferenceBarWidget extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               InsightValue(value: percentage.toStringAsFixed(0), unit: '%'),
-              AppSizedBox.widthSm,
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(label, style: InsightText.label(context)),
               ),
             ],
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           Container(
             height: _barHeight,
             decoration: BoxDecoration(

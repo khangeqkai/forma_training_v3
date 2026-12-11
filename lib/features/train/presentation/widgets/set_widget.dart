@@ -44,8 +44,8 @@ class SetWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final spacingSm = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
-    final spacingMd = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const spacingSm = AppSpacing.sm;
+    const spacingMd = AppSpacing.md;
 
     var workNumber = 0;
     final rows = [
@@ -63,7 +63,7 @@ class SetWidget extends StatelessWidget {
     ];
 
     return Padding(
-      padding: EdgeInsets.only(bottom: spacingMd),
+      padding: const EdgeInsets.only(bottom: spacingMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -75,7 +75,7 @@ class SetWidget extends StatelessWidget {
           ...rows,
           if (!selecting)
             Padding(
-              padding: EdgeInsets.only(top: spacingSm),
+              padding: const EdgeInsets.only(top: spacingSm),
               child: _buildAddRepetitionButton(context, colorScheme),
             ),
         ],
@@ -92,9 +92,9 @@ class SetWidget extends StatelessWidget {
         children: [
           if (selecting) ...[
             SelectBox(selected: isSetSelected),
-            SizedBox(
+            const SizedBox(
                 width:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    AppSpacing.sm),
           ],
           Expanded(
             child: Text(
@@ -103,7 +103,6 @@ class SetWidget extends StatelessWidget {
                 color: isSetSelected
                     ? colorScheme.tertiary
                     : colorScheme.primary,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -130,7 +129,7 @@ class SetWidget extends StatelessWidget {
       icon: Icon(
         Icons.more_horiz,
         color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
-        size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+        size: AppIconSizes.md,
       ),
       onSelected: (action) => switch (action) {
         _SetAction.copy => onDuplicateSet(),
@@ -157,8 +156,8 @@ class SetWidget extends StatelessWidget {
       onTap: onAddRepetition,
       borderRadius: BorderRadius.circular(AppBorderRadius.sm),
       child: Container(
-        padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+        padding: const EdgeInsets.all(
+          AppSpacing.md,
         ),
         decoration: BoxDecoration(
           color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
@@ -173,16 +172,16 @@ class SetWidget extends StatelessWidget {
             Icon(
               Icons.add,
               color: colorScheme.primary,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+              size: AppIconSizes.md,
             ),
-            SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+            const SizedBox(
+              width: AppSpacing.sm,
             ),
             Text(
               TrainStrings.addRepetition,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.primary,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: AppFontWeight.emphasis,
                   ),
             ),
           ],

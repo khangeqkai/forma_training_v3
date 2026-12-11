@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/typography.dart';
 import '../entities/training_display_state_entity.dart';
 
 /// Service for calculating display-related values for training states
@@ -8,17 +10,11 @@ class TrainingDisplayCalculationService {
     required BuildContext context,
     required String text,
     required bool isMetric,
-    double baseFontSize = 70.0,
   }) {
-    final fontSize = _getFontSize(isMetric: isMetric, baseFontSize: baseFontSize);
-    
     final textPainter = TextPainter(
       text: TextSpan(
         text: text,
-        style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: fontSize,
-        ),
+        style: readoutStyle(isMetric: isMetric),
       ),
       textDirection: TextDirection.ltr,
     );
@@ -33,8 +29,6 @@ class TrainingDisplayCalculationService {
     required String valueText,
     required String unitText,
     required bool isMetric,
-    double baseFontSize = 70.0,
-    double spacing = 16.0,
   }) {
     // Parse the current value to determine its digit range
     final currentValue = double.tryParse(valueText) ?? 0.0;
@@ -47,7 +41,6 @@ class TrainingDisplayCalculationService {
       context: context,
       text: maxWidthString,
       isMetric: isMetric,
-      baseFontSize: baseFontSize,
     );
     
     // Calculate unit width
@@ -55,7 +48,6 @@ class TrainingDisplayCalculationService {
       context: context,
       text: unitText,
       isMetric: isMetric,
-      baseFontSize: baseFontSize,
     );
     
     // Unit position: FIXED at right edge of the centered total block
@@ -67,14 +59,13 @@ class TrainingDisplayCalculationService {
       context: context,
       text: _getMaxNumberStringForValue(currentValue),
       isMetric: isMetric,
-      baseFontSize: baseFontSize,
     ) / 2);
     
     return DisplayPositioning(
       numberOffset: numberOffset,
       unitOffset: unitOffset,
       totalWidth: totalBlockWidth,
-      fontSize: _getFontSize(isMetric: isMetric, baseFontSize: baseFontSize),
+      style: readoutStyle(isMetric: isMetric),
     );
   }
   
@@ -114,15 +105,11 @@ class TrainingDisplayCalculationService {
   }
   
   
-  /// Get appropriate font size based on unit system
-  double _getFontSize({
-    required bool isMetric,
-    required double baseFontSize,
-  }) {
-    // Imperial units use smaller font size to prevent overflow
-    return isMetric ? baseFontSize : (baseFontSize - 8);
-  }
-  
+  /// The readout style for the unit: lbs is one step smaller so three-digit
+  /// pounds fit.
+  TextStyle readoutStyle({required bool isMetric}) =>
+      isMetric ? AppTextTheme.readout : AppTextTheme.readoutImperial;
+
   /// Convert force value to appropriate units for display
   double convertForDisplay({
     required double valueInKg,
@@ -186,12 +173,12 @@ class DisplayPositioning {
   final double numberOffset;
   final double unitOffset;
   final double totalWidth;
-  final double fontSize;
+  final TextStyle style;
   
   const DisplayPositioning({
     required this.numberOffset,
     required this.unitOffset,
     required this.totalWidth,
-    required this.fontSize,
+    required this.style,
   });
 }

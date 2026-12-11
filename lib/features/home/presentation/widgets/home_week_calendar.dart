@@ -44,8 +44,8 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
     final sessionsByDay = sessionsAsync.valueOrNull ?? const {};
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
       ),
       child: _calendarError
           ? _buildCalendarErrorState(context)
@@ -63,8 +63,8 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
   /// mistaken for "no training".
   Widget _buildLoadError(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      padding: const EdgeInsets.only(
+        top: AppSpacing.sm,
       ),
       child: Text(
         HomeStrings.calendarLoadFailed,
@@ -89,7 +89,7 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
         Text(
           HomeStrings.calendarTemporarilyUnavailable,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                color: AppColors.textSecondary,
               ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -108,7 +108,7 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
     return Theme.of(context).textTheme.bodyMedium!
         .copyWith(
       color: color,
-      fontWeight: FontWeight.w500,
+      fontWeight: AppFontWeight.emphasis,
     );
   }
 
@@ -170,10 +170,9 @@ class _HomeWeekCalendarState extends ConsumerState<HomeWeekCalendar> {
           size: AppIconSizes.md,
         ),
         titleTextStyle:
-            Theme.of(context).textTheme.titleMedium!
+            Theme.of(context).textTheme.bodyLarge!
                 .copyWith(
           color: colorScheme.primary,
-          fontWeight: FontWeight.w500,
         ),
       ),
       daysOfWeekStyle: DaysOfWeekStyle(

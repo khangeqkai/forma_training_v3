@@ -37,7 +37,7 @@ class NotesTextFormField extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                    color: AppColors.textTertiary,
                   ),
               border: InputBorder.none,
               contentPadding: AppEdgeInsets.formField,
@@ -52,7 +52,7 @@ class NotesTextFormField extends StatelessWidget {
             child: Text(
               '${controller.text.length}/$maxLength',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.primary.withValues(alpha: AppOpacity.x40),
+                    color: AppColors.textTertiary,
                   ),
             ),
           ),

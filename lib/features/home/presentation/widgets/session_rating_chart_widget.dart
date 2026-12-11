@@ -101,13 +101,13 @@ class SessionRatingChartWidget extends ConsumerWidget {
 
   Widget _chart(BuildContext context, SessionRatingChartState state) {
     final chartData = state.chartData!;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(HomeStrings.totalSessions(chartData.totalSessions),
             style: InsightText.quietNumber(context)),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         for (final rating in _ratings) ...[
           ShareBar(
             label: _nameFor(rating),
@@ -115,7 +115,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
             total: chartData.totalSessions,
             color: _colorFor(rating),
           ),
-          if (rating != _ratings.last) SizedBox(height: gap),
+          if (rating != _ratings.last) const SizedBox(height: gap),
         ],
       ],
     );

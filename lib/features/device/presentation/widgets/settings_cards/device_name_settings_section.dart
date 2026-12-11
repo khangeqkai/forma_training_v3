@@ -73,11 +73,11 @@ class _DeviceNameSettingsSectionState
         Text(
           DeviceStrings.deviceName,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: AppFontWeight.emphasis,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(height: AppSpacing.xs),
         Row(
           children: [
             Expanded(
@@ -88,21 +88,21 @@ class _DeviceNameSettingsSectionState
                 decoration: InputDecoration(
                   hintText: DeviceStrings.enterDeviceName(_requiredPrefix),
                   border: _isEditingName ? const OutlineInputBorder() : InputBorder.none,
-                  contentPadding: EdgeInsets.all(
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                  contentPadding: const EdgeInsets.all(
+                    AppSpacing.sm,
                   ),
                   filled: !_isEditingName,
                   fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                   helperText: _isEditingName ? 'Cannot delete "$_requiredPrefix"' : null,
                   helperStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 ),
               ),
             ),
-            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(width: AppSpacing.sm),
             if (_isEditingName) ...[ 
               IconButton(
                 onPressed: widget.hasConnectedDevice && !widget.isOperating 

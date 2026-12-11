@@ -67,8 +67,8 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
       height: modalHeight,
       margin: EdgeInsets.only(
         bottom: bottomPadding,
-        left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-        right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        left: AppSpacing.lg,
+        right: AppSpacing.lg,
       ),
       child: GlassPanel(
         style: GlassPanelStyle.sheet,
@@ -76,17 +76,16 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.only(
-                top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                left: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.lg,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
               ),
               child: Text(
                 TrainStrings.rateYourSession,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -116,10 +115,10 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-                vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -140,7 +139,6 @@ class _SessionRatingModalState extends State<SessionRatingModal> {
                     style:
                         Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
                             ),
                   ),
                 ),

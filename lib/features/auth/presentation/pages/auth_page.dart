@@ -79,7 +79,7 @@ class AuthPage extends ConsumerWidget {
                     maxWidth: ResponsiveUtils.getMaxContentWidth(context),
                   ),
                   child: Padding(
-                    padding: ResponsiveUtils.responsivePadding(context),
+                    padding: AppEdgeInsets.lg,
                     child: ResponsiveUtils.responsiveLayout(
                       context,
                       mobile: _buildMobileOtpLayout(context, ref, authState),
@@ -107,25 +107,23 @@ class AuthPage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(
+            height: AppSpacing.lg),
         Text(
           AuthStrings.enterVerificationCode,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
               ),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
-        Expanded(
+        const SizedBox(
+            height: AppSpacing.xl),
+        const Expanded(
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const OtpInputWidget(),
+                OtpInputWidget(),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.xl)),
+                    height: AppSpacing.xl),
               ],
             ),
           ),
@@ -139,25 +137,23 @@ class AuthPage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+        const SizedBox(
+            height: AppSpacing.xl),
         Text(
           AuthStrings.enterVerificationCode,
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
               ),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxl)),
-        Expanded(
+        const SizedBox(
+            height: AppSpacing.xxl),
+        const Expanded(
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const OtpInputWidget(),
+                OtpInputWidget(),
                 SizedBox(
-                    height: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.xxl)),
+                    height: AppSpacing.xxl),
               ],
             ),
           ),
@@ -186,18 +182,15 @@ class AuthPage extends ConsumerWidget {
                   size: AppIconSizes.xxxl,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                AppSizedBox.heightXl,
+                const SizedBox(height: AppSpacing.xl),
                 Text(
                   _getDescription(authState.currentStep),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: AppOpacity.x80),
+                        color: AppColors.textSecondary,
                       ),
                   textAlign: TextAlign.center,
                 ),
-                AppSizedBox.heightXl,
+                const SizedBox(height: AppSpacing.xl),
                 _buildCurrentStep(authState.currentStep),
               ],
             ),
@@ -223,11 +216,10 @@ class AuthPage extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.primary,
                 size: AppIconSizes.xxl,
               ),
-              AppSizedBox.heightMd,
+              const SizedBox(height: AppSpacing.md),
               Text(
                 AppStrings.authenticationSuccessful,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.primary,
                     ),
                 textAlign: TextAlign.center,

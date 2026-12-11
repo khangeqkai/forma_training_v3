@@ -52,13 +52,13 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
       body: SafeArea(
         bottom: false, // Let MainNavigationPage handle bottom padding
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pageContent,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent)),
+              const SizedBox(height: AppSpacing.pageContent),
 
               // Header section with title, filter button, and pair device button
               Row(
@@ -74,21 +74,21 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                     ),
                   ),
 
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  const SizedBox(width: AppSpacing.md),
                   // Filter button
                   const FilterButtonWidget(),
-                  SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  const SizedBox(width: AppSpacing.sm),
                   // Pair Device button
                   const PairDeviceButton(),
                 ],
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
 
               // Session Type Filter Chips
               const SessionFilterChips(),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
 
               // Sessions List
               Expanded(

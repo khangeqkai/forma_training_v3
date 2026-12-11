@@ -68,19 +68,18 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildEmailInfo(context, authState),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(
-                context, AppSpacing.xl * 1.5)),
+        const SizedBox(
+            height: AppSpacing.xxl),
         _buildOtpFields(),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            height: AppSpacing.md),
         _buildKeyboardHint(),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        const SizedBox(
+            height: AppSpacing.lg),
         if (authState.error != null)
           _buildErrorMessage(context, authState.error!),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xl)),
+        const SizedBox(
+            height: AppSpacing.xl),
         _buildHelpSection(),
       ],
     );
@@ -96,8 +95,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                 color: Theme.of(context).colorScheme.primary,
               ),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(
+            height: AppSpacing.xs),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -113,8 +112,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: AppSpacing.md,
-                    height: AppSpacing.md,
+                    width: AppIconSizes.sm,
+                    height: AppIconSizes.sm,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(
@@ -122,16 +121,12 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                       ),
                     ),
                   ),
-                  SizedBox(
-                      width: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.xs)),
+                  const SizedBox(
+                      width: AppSpacing.xs),
                   Text(
                     AppStrings.sending,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: AppOpacity.x70),
+                          color: AppColors.textSecondary,
                         ),
                   ),
                 ],
@@ -140,10 +135,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
               Text(
                 AuthStrings.resendCodeIn(ref.watch(authControllerProvider).otpCountdown),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
               )
             else
@@ -153,12 +145,9 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
                   AuthStrings.resendCode,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: _isResending
-                            ? Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: AppOpacity.x50)
+                            ? AppColors.textTertiary
                             : Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: AppFontWeight.emphasis,
                         decoration: _isResending
                             ? TextDecoration.none
                             : TextDecoration.underline,
@@ -181,8 +170,8 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
 
     return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
         ),
         child: SizedBox(
           height: boxHeight,
@@ -252,8 +241,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
       child: Text(
         AuthStrings.tapFieldToEnterCode,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
       ),
     );
@@ -265,7 +253,7 @@ class _OtpInputWidgetState extends ConsumerState<OtpInputWidget> {
         AuthStrings.incorrectCode,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.error,
-              fontWeight: FontWeight.w500,
+              fontWeight: AppFontWeight.emphasis,
             ),
       ),
     );

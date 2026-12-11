@@ -40,8 +40,8 @@ class _MaxPullChartSettingsDialogState
 
     return GlassDialog(
       child: Padding(
-        padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        padding: const EdgeInsets.all(
+          AppSpacing.lg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -55,9 +55,8 @@ class _MaxPullChartSettingsDialogState
               ],
             ),
 
-            SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.lg),
+            const SizedBox(
+              height: AppSpacing.lg,
             ),
 
             // Title
@@ -66,14 +65,12 @@ class _MaxPullChartSettingsDialogState
                 HomeStrings.chartSettings,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
 
-            SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.lg),
+            const SizedBox(
+              height: AppSpacing.lg,
             ),
 
             // Date Range Section
@@ -81,22 +78,19 @@ class _MaxPullChartSettingsDialogState
               HomeStrings.dateRange,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w600,
                   ),
             ),
 
-            SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.sm),
+            const SizedBox(
+              height: AppSpacing.sm,
             ),
 
             // Date range options
             ...MaxPullDateRange.values.map((dateRange) {
               final isSelected = _selectedDateRange == dateRange;
               return Padding(
-                padding: EdgeInsets.only(
-                  bottom: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.xs),
+                padding: const EdgeInsets.only(
+                  bottom: AppSpacing.xs,
                 ),
                 child: InkWell(
                   onTap: () {
@@ -106,11 +100,9 @@ class _MaxPullChartSettingsDialogState
                   },
                   borderRadius: BorderRadius.circular(AppBorderRadius.sm),
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.md),
-                      vertical: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
@@ -134,12 +126,10 @@ class _MaxPullChartSettingsDialogState
                               ? colorScheme.primary
                               : colorScheme.onSurface
                                   .withValues(alpha: AppOpacity.x60),
-                          size: ResponsiveUtils.responsiveIconSize(
-                              context, AppIconSizes.md),
+                          size: AppIconSizes.md,
                         ),
-                        SizedBox(
-                          width: ResponsiveUtils.responsiveSpacing(
-                              context, AppSpacing.sm),
+                        const SizedBox(
+                          width: AppSpacing.sm,
                         ),
                         Text(
                           dateRange.label,
@@ -149,8 +139,8 @@ class _MaxPullChartSettingsDialogState
                               ?.copyWith(
                                 color: colorScheme.onSurface,
                                 fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
+                                    ? AppFontWeight.emphasis
+                                    : null,
                               ),
                         ),
                       ],
@@ -160,9 +150,8 @@ class _MaxPullChartSettingsDialogState
               );
             }),
 
-            SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(
-                  context, AppSpacing.lg),
+            const SizedBox(
+              height: AppSpacing.lg,
             ),
 
             // Action buttons
@@ -172,25 +161,22 @@ class _MaxPullChartSettingsDialogState
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(AppStrings.cancel),
                   ),
                 ),
-                SizedBox(
-                  width: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md),
+                const SizedBox(
+                  width: AppSpacing.md,
                 ),
                 Expanded(
                   child: FilledButton(
                     onPressed: _applySettings,
                     style: FilledButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(HomeStrings.apply),

@@ -150,26 +150,29 @@ Always run after modifying:
 The app has one dark theme, `AppTheme.build()` (`lib/core/theme/app_theme.dart`). Import `app_theme.dart` to get every token.
 
 ### Colours
-- **Material roles mean what Material says**: `primary` white (text, icons, primary buttons), `onPrimary` black, `secondary` accent orange, `secondaryContainer` dark brown, `tertiary` gold (the active state everywhere: selected tab, chip, hand box), `surface` the grey of controls on the gradient, `onSurface` white, `error`/`errorContainer`.
-- **Brand and data colours** with no Material role are in `AppColors` (`colors.dart`): background gradient (`backgroundTop`, `backgroundBottom`, `backgroundGradient`), `cardSurface`, `glassOverlay`, `accent`, gold ramp `gold300…gold700`, status `success`/`danger`/`warning`/`rest`, chart hands, analytics metrics (`metricRising`, `metricSustained`, `metricNearPeak`, `metricContact`, `metricNeutral`), session ratings, gesture profiles. Device colours a user can pick: `DevicePalette`.
-- **Opacity**: `color.withValues(alpha: AppOpacity.x30)`, steps `x05`…`x90`. Never type an alpha.
+- **Material roles mean what Material says**: `primary` white (text, icons, primary buttons), `onPrimary` black, `secondary` accent orange, `secondaryContainer` dark brown, `tertiary` gold (the active state everywhere: selected tab, chip, hand box), `surface` the dark page colour Material falls back to (menus, pickers), `onSurface` white, `error` the app's one red (= `AppColors.danger`) with `onError` black for text on a red fill.
+- **Brand and data colours** with no Material role are in `AppColors` (`colors.dart`): background gradient (`backgroundTop`, `backgroundBottom`, `backgroundGradient`), `cardSurface`, `glassOverlay`, `control` (the grey of floating controls: bottom bar buttons, navigation bar), `accent`, gold ramp `gold300…gold700`, status `success`/`danger`/`warning`/`rest`, chart hands, analytics metrics (`metricRising`, `metricSustained`, `metricNearPeak`, `metricContact`, `metricNeutral`), session ratings, gesture profiles. Device colours a user can pick: `DevicePalette`.
+- **Text colours**: text is white (`onSurface`/`primary`), `AppColors.textSecondary` (subtitles, messages, labels; 6.2:1 on a card) or `AppColors.textTertiary` (captions, hints, units; 5.0:1). Never fade text with an alpha; coloured text (red, gold, a metric) is used at full strength.
+- **One red**: `AppColors.danger` / `colorScheme.error` (#FF8A80, 4.7:1 as text on a card) for errors, failed reps, under target and destructive actions. Text on a red fill is `onError` (black). `pullCue` and the `zone*` tints are fills, not status text.
+- **Opacity**: `color.withValues(alpha: AppOpacity.x30)`, steps `x05`…`x90`, for fills, borders and tracks. Never type an alpha.
 - Data and domain layers may hold `Color` values (stored device colours); UI code may not.
 
 ### Typography
-Every text style is a `textTheme` role from `AppTextTheme` (`typography.dart`); each pairs a size with a line height that is a multiple of 8. At a call site change only weight or colour:
+Every text style is a `textTheme` role from `AppTextTheme` (`typography.dart`); each pairs a size, a line height on the 4px grid and a weight. At a call site change only colour; to stress words inside body or label text use `AppFontWeight.emphasis` (the only weight a call site may set):
 ```dart
-style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
+style: textTheme.bodySmall?.copyWith(fontWeight: AppFontWeight.emphasis)
 ```
-- Never set `fontSize` or `height` on text. Screen-size scaling is applied once to the whole theme by `ResponsiveTextTheme` (in `MaterialApp.builder`), so never multiply by `responsiveFontScale`.
-- Scale: displayLarge 64/64 (big readouts), displayMedium 48/56, displaySmall 36/40, headlineLarge 32/40, headlineMedium 28/32, headlineSmall 24/32, titleLarge 20/24, titleMedium 16/24, titleSmall 14/16, bodyLarge 16/24, bodyMedium 14/16, bodySmall 12/16, labelLarge 14/16, labelMedium 12/16. `labelSmall` is retired for app code (the guard rejects it); the theme sets it to 12/16 only because Material's own widgets (date picker) read it.
-- The live training readout keeps `TrainingDisplayConstants.baseFontSize`.
+- Never set `fontSize`, `height` or a `FontWeight` on text; a title that should be lighter is the body role of its size (`titleMedium` → `bodyLarge`). Screen-size scaling is applied once to the whole theme by `ResponsiveTextTheme` (in `MaterialApp.builder`), so never multiply by `responsiveFontScale`.
+- Scale (size/line/weight): displayLarge 64/64/700 (big numbers), displayMedium 48/56/700 (a card's hero), displaySmall 40/48/700, headlineLarge 32/40/700, headlineMedium 28/32/700 (page titles), headlineSmall 24/32/700 (dialog titles), titleLarge 20/24/700 (card titles), titleMedium 16/24/600 (rows), titleSmall 14/20/600, bodyLarge 16/24/400, bodyMedium 14/20/400 (sentences), bodySmall 12/16/400, labelLarge 14/16/500 (buttons, chips), labelMedium 12/16/500. `labelSmall` is retired for app code (the guard rejects it); the theme sets it to 12/16 only because Material's own widgets (date picker) read it.
+- The live training readout is `AppTextTheme.readout` (56/72) or `readoutImperial` (48/72, lbs), with tabular figures; the box is the same height in both units. Big hand box numbers use `AppLetterSpacing.tightNumbers`.
 
 ### 8-Point Grid
-Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
-- **Spacing** (`AppSpacing`, `AppEdgeInsets`, `AppSizedBox`): xs 4, sm 8, md 16, lg 24, xl 32, xxl 48, xxxl 64; `pageContent`, `chartBaseline`.
-- **Radius** (`AppBorderRadius`, `AppBorderRadii`): none 0, xs 4, sm 8, md 16, lg 24, xl 32, full (pills/circles). Border widths: `AppBorderWidth`.
-- **Icons** (`AppIconSizes`): sm 16, md 24, lg 32, xl 48, xxl 64, xxxl 96.
-- **Components**: `AppComponentHeights` (buttons, inputs, list tiles…), `AppComponentSizes`, `BottomBarGeometry`; blur strengths `AppBlur`.
+Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token. Tokens never scale with the screen: a token draws at its own size on every phone (breakpoints only choose layouts and the text scale).
+- **Spacing** (`AppSpacing`, `AppEdgeInsets`) is for gaps only: xs 4, sm 8, md 16, lg 24, xl 32, xxl 48, xxxl 64; `pageContent` (16). A gap is written one way: `const SizedBox(height: AppSpacing.md)`. Data cards pad `md`, dialogs and notices `lg`; page content ends with `BottomBarGeometry.contentClearance`.
+- **Sizes are not spacing**: a component's height or width is `AppComponentHeights` (buttonSmall 40, buttonMedium 48, buttonLarge/inputField 56, sheetBar 64…) or `AppComponentSizes` (dot 8, barThin 4, bar 8, miniChart 64, chartCompact 128, profileImage, handContainer) or a named `static const` on its widget; a spinner is an icon size. Never `AppSpacing.x * 2`, a spacing token as a radius, or padding pieced together with `.add`.
+- **Radius** (`AppBorderRadius`, `AppBorderRadii`): none 0, xs 4, sm 8, md 16, lg 24, xl 32, full (pills/circles). A box inside a padded surface takes outer radius minus padding: inside a card (24, padding 16) that is `insideCard` (8). Border widths: `AppBorderWidth`.
+- **Icons** (`AppIconSizes`): sm 16, md 24, lg 32, xl 48, xxl 64, xxxl 96, used as they are.
+- **Effects and motion**: blur strengths `AppBlur`; shadows `AppShadow` (small, floating, raised, glow: a blur and an offset; colour at the call site); animation durations `AppDurations` (fast 150, medium 300, slow 500, cueFade 1 s). Timers that are not animations are named constants where they are used.
 - A one-off measurement with no token is a named `static const` on its widget (still on the grid), never a bare number in an argument.
 - Each scale has one name per size. Add a step only when no existing one fits.
 
@@ -183,7 +186,7 @@ Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
 - **Normal empty states**: `NoticeCard` (`lib/core/widgets/notice_card.dart`): badge, title, one sentence, at most one action. A normal state (no device connected) is never shown in error colours.
 - **Page titles**: `headlineMedium` on tab and page headers; card titles `titleLarge`, so the page title leads.
 - **Chips**: `FilterChip` / `InputChip` / `ActionChip` / `ChoiceChip` styled only by the theme's `chipTheme` (selected = gold).
-- **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme`; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`. One primary action per screen or dialog; the main action is a button, never small coloured text. Start a workout from its card with the white `IconButton.filled` play button; never a hand-built gradient button.
+- **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme` at 48 tall like the bottom bar buttons; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`. One primary action per screen or dialog; the main action is a button, never small coloured text. Start a workout from its card with the white `IconButton.filled` play button; never a hand-built gradient button.
 - **Tap targets**: a custom tappable area is `TapTarget` (`lib/core/widgets/tap_target.dart`), never a bare `GestureDetector`: it shows the hand pointer with a mouse (laptop browsers) while it has an `onTap`. Buttons and `InkWell` do this by themselves.
 - **Snackbars**: `SnackBarService` only (`showSuccess`/`showWarning`/`showError`/`showInfo`); the theme gives them the card surface. Never set a snackbar `backgroundColor`.
 - **Feedback colour**: `NotificationTone` (`lib/core/theme/notification_tone.dart`) is the only status colour in pop-ups: info white, success green, warning amber, error red. Snackbar icons and `DialogIconBadge` (`lib/core/widgets/dialog_icon_badge.dart`, the icon at the top of a dialog) take a tone. Dialog and sheet frames are a neutral hairline. Brand orange (`accent`) never marks status: users read it as a warning.
@@ -195,7 +198,7 @@ Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
 Shared copy is in `AppStrings` (`lib/core/constants/app_strings.dart`) and `training_strings.dart` beside it. Feature copy is in `lib/features/<feature>/presentation/<feature>_strings.dart`. No `Text('Words')` literals.
 
 ### Guard
-`test/design_system/design_token_guard_test.dart` fails when UI code leaves the system: typed layout numbers, typed radii, `fontSize`, typed alphas, hard-coded colours, hand-built `BackdropFilter`/`Dialog`/`AlertDialog` outside `lib/core/widgets/`, `showDialog` outside `lib/core/widgets/`, `ElevatedButton`, bare `GestureDetector`, `Text('literal')`, files over 600 lines. The rules and their fixes are listed at the top of the test. The live training readout (font size measured at runtime) is the only grandfathered finding. Any grandfathered findings are counted per file in `design_token_baseline.json`; after removing some, regenerate the baseline (command at the top of the test).
+`test/design_system/design_token_guard_test.dart` fails when UI code leaves the system: typed layout numbers, typed radii, `fontSize`, `FontWeight.*`, typed alphas, text faded with an alpha, typed blur/spread/letter spacing, animation durations in milliseconds, spacing tokens used as sizes or radii, hard-coded colours, hand-built `BackdropFilter`/`Dialog`/`AlertDialog` outside `lib/core/widgets/`, `showDialog` outside `lib/core/widgets/`, `ElevatedButton`, bare `GestureDetector`, `Text('literal')`, files over 600 lines. The rules and their fixes are listed at the top of the test. Nothing is grandfathered: `design_token_baseline.json` is empty. If a finding ever has to be allowed, it is counted per file there; after removing some, regenerate the baseline (command at the top of the test). `app_theme_test.dart` pins the scale's weights and line heights, button heights, the one red and the dark base surface.
 
 ### Drag and Drop
 
@@ -215,11 +218,9 @@ ReorderableListWrapper<MyEntity>(
 ## Mobile Responsiveness Rules
 
 ```dart
-ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)   // Spacing that adapts to screen width
-ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md) // Icons that adapt to screen width
 MobileAlignmentUtils.chartBottomPaddingForBaseline(context) // Chart zero line level with bottom bar buttons
 ```
-Text scales by itself (see Typography).
+Spacing, radii and icons do not scale with the screen; text scales by itself (see Typography). `ResponsiveUtils` only answers which layout to use (`isMobile`, `isTablet`, `responsiveLayout`).
 
 ## Development Guidelines
 

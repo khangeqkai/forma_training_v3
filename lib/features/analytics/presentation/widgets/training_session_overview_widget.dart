@@ -50,11 +50,11 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
           children: [
             Icon(
               Icons.error_outline,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+              size: AppIconSizes.xl,
               color: Theme.of(context).colorScheme.error,
             ),
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+            const SizedBox(
+                height: AppSpacing.sm),
             Text(
               AnalyticsStrings.failedToLoadSessionData,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -116,7 +116,7 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                     ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
               ),
-              iconSize: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+              iconSize: AppIconSizes.lg,
             ),
 
             // Set indicator
@@ -126,7 +126,6 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                   AnalyticsStrings.setOfTotal(_currentSetIndex + 1, totalSets),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
                       ),
                 ),
               ),
@@ -147,12 +146,12 @@ class _TrainingSessionOverviewWidgetState extends ConsumerState<TrainingSessionO
                     ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
               ),
-              iconSize: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+              iconSize: AppIconSizes.lg,
             ),
           ],
         ),
 
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(height: AppSpacing.sm),
 
         // Current set card
         if (sortedSetIndices.isNotEmpty)
@@ -180,8 +179,8 @@ child: Column(
               // Set header: how many reps held, and what the column at the
               // right shows
               Padding(
-                padding: EdgeInsets.all(
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                padding: const EdgeInsets.all(
+                  AppSpacing.md,
                 ),
                 child: Row(
                   children: [
@@ -190,7 +189,7 @@ child: Column(
                         '$completedWorkReps/$totalWorkReps reps',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: AppFontWeight.emphasis,
                             ),
                       ),
                     ),
@@ -199,11 +198,9 @@ child: Column(
                       style: InsightText.label(context),
                     ),
                     // Room for the chevron the rep rows end with
-                    SizedBox(
-                        width: ResponsiveUtils.responsiveSpacing(
-                                context, AppSpacing.xs) +
-                            ResponsiveUtils.responsiveIconSize(
-                                context, AppIconSizes.md)),
+                    const SizedBox(
+                        width: AppSpacing.xs +
+                            AppIconSizes.md),
                   ],
                 ),
               ),
@@ -220,13 +217,13 @@ child: Column(
     const resolver = RepHandResolver();
     final planned =
         resolver.plannedRep(widget.session.trainingProfileSnapshot, rep);
-    final horizontal =
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const horizontal =
+        AppSpacing.md;
 
     // A rest is a line in the list, not a row
     if (rep.isRestRep) {
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: horizontal),
+        padding: const EdgeInsets.symmetric(horizontal: horizontal),
         child: LabelledDivider(
             AnalyticsStrings.restDivider(planned.durationSeconds)),
       );
@@ -256,9 +253,9 @@ child: Column(
     }
 
     final content = Padding(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: horizontal,
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        vertical: AppSpacing.sm,
       ),
       child: Row(
         children: [
@@ -270,7 +267,7 @@ child: Column(
                   AnalyticsStrings.repName(widget.session.workRepNumber(rep)),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: primary,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: AppFontWeight.emphasis,
                       ),
                 ),
                 Text(
@@ -283,17 +280,16 @@ child: Column(
             ),
           ),
           lead,
-          SizedBox(
+          const SizedBox(
               width:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                  AppSpacing.xs),
           SizedBox(
-            width: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+            width: AppIconSizes.md,
             child: opensDetail
                 ? Icon(
                     Icons.chevron_right,
                     color: primary.withValues(alpha: AppOpacity.x50),
-                    size: ResponsiveUtils.responsiveIconSize(
-                        context, AppIconSizes.md),
+                    size: AppIconSizes.md,
                   )
                 : null,
           ),

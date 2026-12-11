@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/opacity.dart';
-import '../../../../core/theme/responsive_helpers.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/data_rows.dart';
 import '../../../../core/widgets/insight_widgets.dart';
@@ -22,7 +21,7 @@ class PullOrderCard extends StatelessWidget {
     const ordinals = StatsStrings.pullOrdinals;
     final primary = Theme.of(context).colorScheme.primary;
     final gold = Theme.of(context).colorScheme.tertiary;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     return InsightCard(
       title: StatsStrings.pullOrderTitle,
       child: Column(
@@ -34,7 +33,7 @@ class PullOrderCard extends StatelessWidget {
           Text(StatsStrings.pullOrderDetail(stat.counts[winner], stat.total),
               style: InsightText.label(context)),
           for (final (i, count) in stat.counts.indexed) ...[
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             ShareBar(
               label: ordinals[i],
               count: count,
@@ -47,7 +46,7 @@ class PullOrderCard extends StatelessWidget {
             ),
           ],
           if (stat.leftOut > 0) ...[
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             Text(StatsStrings.pullOrderLeftOut(stat.leftOut),
                 style: InsightText.label(context)),
           ],

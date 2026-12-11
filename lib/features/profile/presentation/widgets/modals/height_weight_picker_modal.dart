@@ -102,20 +102,16 @@ class _HeightWeightPickerModalState
           children: [
             // Header with title
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.only(
-                top: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg),
-                left: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg),
-                right: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.lg,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
               ),
               child: Text(
                 ProfileStrings.selectHeightWeight,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
                     ),
               ),
             ),
@@ -180,12 +176,10 @@ class _HeightWeightPickerModalState
             ),
             // Continue button
             Container(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xxxl),
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg),
-                vertical: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.sm),
+              height: AppComponentHeights.sheetBar,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -214,7 +208,6 @@ class _HeightWeightPickerModalState
                               ? colorScheme.onSurface
                               : colorScheme.onSurface
                                   .withValues(alpha: AppOpacity.x40),
-                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),

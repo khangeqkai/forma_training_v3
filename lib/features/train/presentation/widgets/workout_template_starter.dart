@@ -21,7 +21,7 @@ class WorkoutTemplateStarter extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -30,23 +30,22 @@ class WorkoutTemplateStarter extends StatelessWidget {
           TrainStrings.noWorkoutsYet,
           style: textTheme.titleLarge?.copyWith(
             color: colorScheme.primary,
-            fontWeight: FontWeight.w600,
           ),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         Text(
           TrainStrings.startFromTemplate,
           style: textTheme.bodyMedium?.copyWith(
-            color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
+            color: AppColors.textSecondary,
           ),
         ),
-        SizedBox(
-            height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+        const SizedBox(
+            height: AppSpacing.md),
         for (final template in TrainingTemplateEntity.getAllTemplates()) ...[
           _TemplateTile(template: template, onTap: () => onPick(template)),
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
         ],
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         OutlinedButton(
           onPressed: onBuildYourOwn,
           child: const Text(TrainStrings.buildYourOwn),
@@ -73,9 +72,9 @@ class _TemplateTile extends StatelessWidget {
 
     return GlassCard(
       onTap: onTap,
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
       ),
       child: Row(
         children: [
@@ -87,7 +86,6 @@ class _TemplateTile extends StatelessWidget {
                   template.name,
                   style: textTheme.titleMedium?.copyWith(
                     color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
@@ -97,8 +95,7 @@ class _TemplateTile extends StatelessWidget {
                     RepetitionFormatService.formatTotalDuration(seconds),
                   ),
                   style: textTheme.bodySmall?.copyWith(
-                    color:
-                        colorScheme.primary.withValues(alpha: AppOpacity.x80),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],

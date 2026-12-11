@@ -85,23 +85,20 @@ class _HomePageState extends ConsumerState<HomePage>
           children: [
             // Fixed top section (Header + Calendar)
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.pageContent),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageContent,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.pageContent)),
+                  const SizedBox(
+                      height: AppSpacing.pageContent),
 
                   // Header section with welcome and pair device button
                   _buildHeaderSection(context),
 
-                  SizedBox(
-                      height: ResponsiveUtils.responsiveSpacing(
-                          context, AppSpacing.md)),
+                  const SizedBox(
+                      height: AppSpacing.md),
 
                   // Calendar section
                   const HomeWeekCalendar(),
@@ -136,7 +133,7 @@ class _HomePageState extends ConsumerState<HomePage>
                 style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
-              AppSizedBox.heightMd,
+              const SizedBox(height: AppSpacing.md),
               TextButton(
                 onPressed: () => ref.invalidate(homeWidgetsProvider),
                 child: const Text(AppStrings.retry),
@@ -153,9 +150,9 @@ class _HomePageState extends ConsumerState<HomePage>
     final shown = widgets.where(_hasSomethingToShow).toList();
 
     return Padding(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal:
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
+            AppSpacing.pageContent,
       ),
       child: ReorderableListWrapper<HomeWidgetEntity>(
         items: shown,
@@ -186,10 +183,10 @@ class _HomePageState extends ConsumerState<HomePage>
         },
         itemPadding: (context, index) => EdgeInsets.only(
           top: index == 0
-              ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+              ? AppSpacing.md
               : 0,
           bottom: index < shown.length - 1
-              ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
+              ? AppSpacing.md
               : BottomBarGeometry.of(context).contentClearance,
         ),
       ),
@@ -255,7 +252,6 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget _buildHeaderSection(BuildContext context) {
     final profileState = ref.watch(profileControllerProvider);
     final username = profileState.profile?.username;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Row(
       children: [
@@ -265,17 +261,17 @@ class _HomePageState extends ConsumerState<HomePage>
                 ? HomeStrings.welcomeBack
                 : HomeStrings.welcomeBackName(username),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: colorScheme.primary.withValues(alpha: AppOpacity.x80),
+                  color: AppColors.textSecondary,
                 ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            width: AppSpacing.sm),
         const PairDeviceButton(),
-        SizedBox(
-            width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+        const SizedBox(
+            width: AppSpacing.sm),
         const ProfileAvatarButton(),
       ],
     );

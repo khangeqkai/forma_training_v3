@@ -35,18 +35,17 @@ class TrainingScreenLayout {
     final title = Theme.of(context).textTheme.headlineSmall!;
     final titleHeight = math.max(
       title.fontSize! * title.height!,
-      ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+      AppIconSizes.lg,
     );
     final titleBottom =
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent) +
+        AppSpacing.pageContent +
             titleHeight;
     final highestBoxTop =
-        titleBottom + ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+        titleBottom + AppSpacing.md;
 
-    final arrowSize =
-        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm);
-    final fullBox = ResponsiveUtils.responsiveSpacing(
-        context, AppComponentSizes.handContainer);
+    const arrowSize =
+        AppIconSizes.sm;
+    const fullBox = AppComponentSizes.handContainer;
 
     final readoutTop = math.max(
       contentHeight / 3 + TrainingDisplayConstants.displayVerticalOffset,

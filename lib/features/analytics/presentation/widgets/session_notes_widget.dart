@@ -63,8 +63,8 @@ class _SessionNotesWidgetState extends ConsumerState<SessionNotesWidget> {
     final displaySession = _currentSession ?? widget.session;
     return GlassCard(
 borderRadius: AppBorderRadius.lg,
-padding: EdgeInsets.all(
-              ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+padding: const EdgeInsets.all(
+              AppSpacing.md,
             ),
 child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +77,6 @@ child: Column(
                         AnalyticsStrings.sessionNotes,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -87,13 +86,13 @@ child: Column(
                         icon: Icon(
                           Icons.edit_outlined,
                           color: Theme.of(context).colorScheme.primary,
-                          size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                          size: AppIconSizes.md,
                         ),
                       ),
                   ],
                 ),
 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                const SizedBox(height: AppSpacing.sm),
 
                 // Notes content or input field
                 if (_isEditing) ...[
@@ -106,11 +105,11 @@ child: Column(
                     decoration: InputDecoration(
                       hintText: 'Add your notes about this session...',
                       hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                        color: AppColors.textTertiary,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+                          AppBorderRadius.sm,
                         ),
                         borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
@@ -118,7 +117,7 @@ child: Column(
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+                          AppBorderRadius.sm,
                         ),
                         borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30),
@@ -126,18 +125,18 @@ child: Column(
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
-                          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+                          AppBorderRadius.sm,
                         ),
                         borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
-                      contentPadding: EdgeInsets.all(
-                        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+                      contentPadding: const EdgeInsets.all(
+                        AppSpacing.sm,
                       ),
                     ),
                   ),
-                  SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  const SizedBox(height: AppSpacing.sm),
 
                   // Action buttons
                   Row(
@@ -145,22 +144,22 @@ child: Column(
                     children: [
                       TextButton(
                         onPressed: _isSaving ? null : _cancelEdit,
-                        child: Text(
+                        child: const Text(
                           AppStrings.cancel,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ),
-                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                      const SizedBox(width: AppSpacing.sm),
                       FilledButton(
                         onPressed: _isSaving ? null : _saveNotes,
                         style: FilledButton.styleFrom(
                           backgroundColor: Theme.of(context).colorScheme.primary,
                           foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                          padding: EdgeInsets.symmetric(
-                            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-                            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.sm,
+                            horizontal: AppSpacing.md,
                           ),
                         ),
                         child: _isSaving
@@ -191,7 +190,7 @@ child: Column(
                     Text(
                       AnalyticsStrings.noNotesAddedYetTapThe,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                        color: AppColors.textTertiary,
                         fontStyle: FontStyle.italic,
                       ),
                     ),

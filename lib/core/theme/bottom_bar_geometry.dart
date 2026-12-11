@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'effects.dart';
 import 'responsive_helpers.dart';
 import 'spacing.dart';
 
@@ -25,7 +26,7 @@ class BottomBarGeometry {
 
   /// How far a bar button's drop shadow falls below it. The shadow shifts
   /// where the eye reads the button's center; the chart baseline allows for it.
-  static const double buttonShadowOffsetY = 4;
+  static const double buttonShadowOffsetY = AppShadow.floatingDrop;
 
   /// Narrow phones get a slightly tighter bar.
   final bool isSmallScreen;

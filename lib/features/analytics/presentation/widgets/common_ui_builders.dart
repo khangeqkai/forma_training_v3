@@ -10,32 +10,26 @@ class CommonUIBuilders {
         children: [
           Icon(
             Icons.timeline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+            size: AppIconSizes.xxl,
             color:
                 Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x30),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  AppSpacing.md),
           Text(
             AnalyticsStrings.noTemporalDataAvailable2,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x70),
+                  color: AppColors.textSecondary,
                 ),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           Text(
             AnalyticsStrings.completeATrainingSessionWithHigh,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x50),
+                  color: AppColors.textTertiary,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -51,28 +45,25 @@ class CommonUIBuilders {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xxl),
+            size: AppIconSizes.xxl,
             color: Theme.of(context).colorScheme.error,
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                  AppSpacing.md),
           Text(
             AnalyticsStrings.errorLoadingData,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.error,
                 ),
           ),
-          SizedBox(
+          const SizedBox(
               height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                  AppSpacing.sm),
           Text(
             error,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: AppOpacity.x70),
+                  color: AppColors.textSecondary,
                 ),
             textAlign: TextAlign.center,
           ),

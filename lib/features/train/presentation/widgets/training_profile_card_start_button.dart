@@ -29,7 +29,7 @@ class TrainingProfileCardStartButton extends StatelessWidget {
       children: [
         if (isOrphaned) ...[
           _DeviceMissingWarning(),
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
         ],
         SizedBox(
           width: double.infinity,
@@ -108,13 +108,13 @@ class _DeviceMissingWarning extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+      padding: const EdgeInsets.all(
+        AppSpacing.sm,
       ),
       decoration: BoxDecoration(
         color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+          AppBorderRadius.sm,
         ),
         border: Border.all(
           color: colorScheme.error.withValues(alpha: AppOpacity.x30),
@@ -126,16 +126,16 @@ class _DeviceMissingWarning extends StatelessWidget {
           Icon(
             Icons.warning_rounded,
             color: colorScheme.onErrorContainer,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+            size: AppIconSizes.sm,
           ),
-          SizedBox(
-              width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(
+              width: AppSpacing.sm),
           Expanded(
             child: Text(
               TrainingSessionStrings.deviceMissingWarning,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.onErrorContainer,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: AppFontWeight.emphasis,
                   ),
             ),
           ),

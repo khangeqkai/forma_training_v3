@@ -24,41 +24,39 @@ class TrainErrorDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const gap = AppSpacing.md;
 
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(
+            AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.error_outline,
               color: colorScheme.error,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+              size: AppIconSizes.lg,
             ),
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             Text(
               title,
               style: textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: gap),
+            const SizedBox(height: gap),
             Text(
               message,
               style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
+            const SizedBox(
+                height: AppSpacing.lg),
             Row(
               children: [
                 Expanded(
@@ -68,7 +66,7 @@ class TrainErrorDialog extends StatelessWidget {
                   ),
                 ),
                 if (primaryLabel != null) ...[
-                  SizedBox(width: gap),
+                  const SizedBox(width: gap),
                   Expanded(
                     child: FilledButton(
                       onPressed: () => Navigator.of(context).pop(true),

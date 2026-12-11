@@ -21,8 +21,8 @@ class DiscardConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final buttonPadding = EdgeInsets.symmetric(
-      vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+    const buttonPadding = EdgeInsets.symmetric(
+      vertical: AppSpacing.md,
     );
 
     return GlassmorphicDialogWidget(

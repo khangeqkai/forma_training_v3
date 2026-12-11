@@ -139,8 +139,8 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final pad = ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg);
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.md);
+    const pad = AppSpacing.lg;
+    const gap = AppSpacing.md;
     final edit = _edit;
 
     return Padding(
@@ -153,7 +153,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         child: Material(
           type: MaterialType.transparency,
           child: Padding(
-            padding: EdgeInsets.all(pad),
+            padding: const EdgeInsets.all(pad),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -161,10 +161,9 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                   TrainStrings.editSelection(_what),
                   style: textTheme.titleLarge?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: gap),
+                const SizedBox(height: gap),
                 Expanded(
                   child: Row(
                     children: [
@@ -209,12 +208,11 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                     child: Text(
                       TrainStrings.mixedHint,
                       style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurface
-                            .withValues(alpha: AppOpacity.x70),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
-                SizedBox(height: gap),
+                const SizedBox(height: gap),
                 FilledButton(
                   onPressed: edit.changesNothing
                       ? null

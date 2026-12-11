@@ -47,7 +47,7 @@ class ProfileMenuItemWidget extends StatelessWidget {
                   size: AppIconSizes.md,
                 ),
               ),
-              AppSizedBox.widthMd,
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,17 +55,16 @@ class ProfileMenuItemWidget extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
+                        fontWeight: AppFontWeight.emphasis,
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      AppSizedBox.heightXs,
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: AppOpacity.x60),
+                          color: AppColors.textTertiary,
                         ),
                       ),
                     ],

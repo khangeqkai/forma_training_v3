@@ -56,26 +56,25 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
       minHeight: _dialogMinHeight,
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Filter Icon
             const DialogIconBadge(Icons.filter_list),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
             
             // Title
             Text(
               AnalyticsStrings.filterSessions,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
             
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Content
             Flexible(
@@ -85,24 +84,24 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                   children: [
                     // Date Range Filter
                     _buildSectionTitle(context, 'Date Range'),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(height: AppSpacing.sm),
                     _buildDateRangeFilter(context),
                     
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    const SizedBox(height: AppSpacing.lg),
                     
                     // Session Rating Filter
                     _buildSectionTitle(context, 'Session Rating'),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(height: AppSpacing.sm),
                     _buildRatingFilter(context),
                     
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    const SizedBox(height: AppSpacing.lg),
                     
                     // Device Filter
                     _buildSectionTitle(context, 'Device'),
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(height: AppSpacing.sm),
                     _buildDeviceFilter(context),
                     
-                    SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                    const SizedBox(height: AppSpacing.lg),
                     
                     // Action Buttons
                     Row(
@@ -115,7 +114,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                           ),
                         ),
                         
-                        SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                        const SizedBox(width: AppSpacing.md),
                         
                         // Apply Button - Material 3 Filled Button
                         Expanded(
@@ -141,7 +140,6 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w600,
         color: colorScheme.onSurface,
       ),
     );
@@ -161,7 +159,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                 onClear: () => setState(() => _startDate = null),
               ),
             ),
-            SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _buildDatePickerField(
                 context: context,
@@ -190,10 +188,10 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
         Text(
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+            color: AppColors.textSecondary,
           ),
         ),
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+        const SizedBox(height: AppSpacing.xs),
         TapTarget(
           onTap: onTap,
           child: Container(
@@ -203,15 +201,15 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                 color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
               ),
               borderRadius: BorderRadius.circular(
-                ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+                AppBorderRadius.sm,
               ),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
                     ),
                     child: Text(
                       value != null ? AnalyticsStrings.filterDate(value) : 'Select $label',
@@ -234,8 +232,8 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                   )
                 else
                   Padding(
-                    padding: EdgeInsets.only(
-                      right: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    padding: const EdgeInsets.only(
+                      right: AppSpacing.md,
                     ),
                     child: Icon(
                       Icons.calendar_today,
@@ -263,12 +261,12 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
       decoration: InputDecoration(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+            AppBorderRadius.sm,
           ),
         ),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-          vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
         ),
       ),
       hint: const Text(AnalyticsStrings.selectSessionRating),
@@ -297,7 +295,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
             color: Theme.of(context).colorScheme.outline.withValues(alpha: AppOpacity.x30),
           ),
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+            AppBorderRadius.sm,
           ),
         ),
         child: const Center(
@@ -314,7 +312,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
             color: Theme.of(context).colorScheme.error.withValues(alpha: AppOpacity.x30),
           ),
           borderRadius: BorderRadius.circular(
-            ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+            AppBorderRadius.sm,
           ),
         ),
         child: Center(
@@ -343,12 +341,12 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
         decoration: InputDecoration(
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+              AppBorderRadius.sm,
             ),
           ),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
         ),
         hint: const Text(AnalyticsStrings.selectDevice),
@@ -368,8 +366,8 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: AppSpacing.sm,
-                  height: AppSpacing.sm,
+                  width: AppComponentSizes.dot,
+                  height: AppComponentSizes.dot,
                   decoration: BoxDecoration(
                     color: device.color,
                     shape: BoxShape.circle,
@@ -379,7 +377,7 @@ class _SessionFilterDialogState extends ConsumerState<SessionFilterDialog> {
                     ),
                   ),
                 ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
                     device.displayString,

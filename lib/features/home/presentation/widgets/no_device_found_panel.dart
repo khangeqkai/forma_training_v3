@@ -25,7 +25,7 @@ class NoDeviceFoundPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,30 +36,30 @@ class NoDeviceFoundPanel extends StatelessWidget {
             AppStrings.noFormaDeviceTitle,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeight.emphasis,
             ),
           ),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         Text(
           AppStrings.noFormaDeviceIntro,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+            color: AppColors.textSecondary,
           ),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         for (final check in _checks)
           Padding(
-            padding: EdgeInsets.only(bottom: gap),
+            padding: const EdgeInsets.only(bottom: gap),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   Icons.check_circle_outline,
                   color: colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                  size: AppIconSizes.sm,
                 ),
-                SizedBox(width: gap),
+                const SizedBox(width: gap),
                 Expanded(
                   child: Text(
                     check,
@@ -71,22 +71,22 @@ class NoDeviceFoundPanel extends StatelessWidget {
               ],
             ),
           ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
             onPressed: onScanAgain,
-            icon: Icon(
+            icon: const Icon(
               Icons.search,
-              size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+              size: AppIconSizes.md,
             ),
             label: const Text(AppStrings.scanAgain),
             style: FilledButton.styleFrom(
               backgroundColor: colorScheme.primary,
               foregroundColor: colorScheme.onPrimary,
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 vertical:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                    AppSpacing.md,
               ),
             ),
           ),

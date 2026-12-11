@@ -33,46 +33,41 @@ class MaxPullRequiredDialog extends StatelessWidget {
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.6,
       child: Padding(
-        padding: EdgeInsets.all(
-            ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(
+            AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const DialogIconBadge(Icons.fitness_center),
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
+            const SizedBox(
+                height: AppSpacing.lg),
             Text(
               TrainStrings.maxPullRequired,
               style:
                   Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
                       ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.md)),
+            const SizedBox(
+                height: AppSpacing.md),
             Text(
               _requirementMessage,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                    color: AppColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, AppSpacing.lg)),
+            const SizedBox(
+                height: AppSpacing.lg),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                       side: BorderSide(
                         color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
@@ -82,29 +77,27 @@ class MaxPullRequiredDialog extends StatelessWidget {
                       TrainStrings.cancel,
                       style: TextStyle(
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: AppFontWeight.emphasis,
                       ),
                     ),
                   ),
                 ),
-                SizedBox(
-                    width: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                const SizedBox(
+                    width: AppSpacing.md),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(
-                            context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(
                       TrainStrings.measureNow,
                       style: TextStyle(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: AppFontWeight.emphasis,
                       ),
                     ),
                   ),

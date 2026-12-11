@@ -30,21 +30,18 @@ class HelpSupportPage extends ConsumerWidget {
               children: [
                 // Header
                 Padding(
-                  padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Text(
                     ProfileStrings.helpSupport,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w700,
                         ),
                   ),
                 ),
                 // Content
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.md)),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -86,7 +83,7 @@ class HelpSupportPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        AppSizedBox.heightLg,
+                        const SizedBox(height: AppSpacing.lg),
                         _buildSection(
                           context: context,
                           title: 'Getting Started',
@@ -116,7 +113,7 @@ class HelpSupportPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        AppSizedBox.heightLg,
+                        const SizedBox(height: AppSpacing.lg),
                         _buildSection(
                           context: context,
                           title: 'Contact Support',
@@ -144,7 +141,7 @@ class HelpSupportPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        AppSizedBox.heightLg,
+                        const SizedBox(height: AppSpacing.lg),
                         _buildSection(
                           context: context,
                           title: 'Community',
@@ -172,7 +169,7 @@ class HelpSupportPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        AppSizedBox.heightXl,
+                        const SizedBox(height: AppSpacing.xl),
                         _buildEmergencyNote(context),
                       ],
                     ),
@@ -202,11 +199,10 @@ class HelpSupportPage extends ConsumerWidget {
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
                 ),
           ),
         ),
-        AppSizedBox.heightSm,
+        const SizedBox(height: AppSpacing.sm),
         GlassCard(
           child: Column(
             children: children,
@@ -244,7 +240,7 @@ class HelpSupportPage extends ConsumerWidget {
             color: Theme.of(context).colorScheme.error,
             size: AppIconSizes.md,
           ),
-          AppSizedBox.widthSm,
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               ProfileStrings.emergencyDisclaimer,
@@ -268,26 +264,25 @@ class HelpSupportPage extends ConsumerWidget {
         return GlassDialog(
           maxHeight: MediaQuery.of(context).size.height * 0.8,
           child: Padding(
-            padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Help Icon
                 const DialogIconBadge(Icons.help_outline),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Title
                 Text(
                   content['title'] ?? 'Help Topic',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Content
                 Flexible(
@@ -295,13 +290,13 @@ class HelpSupportPage extends ConsumerWidget {
                     child: Text(
                       content['content'] ?? 'Content not available',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
                 ),
                 
-                SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+                const SizedBox(height: AppSpacing.lg),
                 
                 // Close Button
                 SizedBox(

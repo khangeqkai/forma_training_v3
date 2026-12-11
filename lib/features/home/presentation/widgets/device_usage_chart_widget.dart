@@ -58,13 +58,13 @@ class DeviceUsageChartWidget extends ConsumerWidget {
 
   Widget _chart(BuildContext context, DeviceUsageChartState state) {
     final chartData = state.chartData!;
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(HomeStrings.totalSessions(chartData.totalSessions),
             style: InsightText.quietNumber(context)),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         for (var i = 0; i < chartData.distribution.length; i++) ...[
           ShareBar(
             label: chartData.distribution[i].deviceName,
@@ -72,7 +72,7 @@ class DeviceUsageChartWidget extends ConsumerWidget {
             total: chartData.totalSessions,
             color: chartData.distribution[i].deviceColor,
           ),
-          if (i != chartData.distribution.length - 1) SizedBox(height: gap),
+          if (i != chartData.distribution.length - 1) const SizedBox(height: gap),
         ],
       ],
     );

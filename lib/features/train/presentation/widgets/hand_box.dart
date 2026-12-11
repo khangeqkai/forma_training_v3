@@ -55,8 +55,8 @@ class HandBoxFrame extends StatelessWidget {
                 BoxShadow(
                   color: AppColors.gold700
                       .withValues(alpha: AppOpacity.handShadow),
-                  blurRadius: AppSpacing.lg,
-                  offset: const Offset(0, AppSpacing.sm),
+                  blurRadius: AppShadow.glowBlur,
+                  offset: AppShadow.glowOffset,
                 ),
               ]
             : null,
@@ -105,7 +105,7 @@ class HandArrowRow extends StatelessWidget {
     return Row(
       children: [
         slot(left, 'left_arrow'),
-        AppSizedBox.widthSm,
+        const SizedBox(width: AppSpacing.sm),
         slot(right, 'right_arrow'),
       ],
     );

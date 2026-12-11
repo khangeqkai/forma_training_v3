@@ -35,11 +35,11 @@ class ListGroup extends StatelessWidget {
             child: Text(
               label!,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: primary.withValues(alpha: AppOpacity.x70),
-                  fontWeight: FontWeight.w600),
+                  color: AppColors.textSecondary,
+                  fontWeight: AppFontWeight.emphasis),
             ),
           ),
-          AppSizedBox.heightSm,
+          const SizedBox(height: AppSpacing.sm),
         ],
         GlassCard(
           width: double.infinity,
@@ -92,8 +92,7 @@ class ListRow extends StatelessWidget {
             ? null
             : Icon(icon,
                 color: color,
-                size: ResponsiveUtils.responsiveIconSize(
-                    context, AppIconSizes.md)));
+                size: AppIconSizes.md));
 
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minHeight),
@@ -101,7 +100,7 @@ class ListRow extends StatelessWidget {
         padding: AppEdgeInsets.verticalSm,
         child: Row(
           children: [
-            if (lead != null) ...[lead, AppSizedBox.widthMd],
+            if (lead != null) ...[lead, const SizedBox(width: AppSpacing.md)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,18 +118,16 @@ class ListRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.primary
-                              .withValues(alpha: AppOpacity.x70)),
+                          color: AppColors.textSecondary),
                     ),
                 ],
               ),
             ),
-            if (trailing != null) ...[AppSizedBox.widthSm, trailing!],
+            if (trailing != null) ...[const SizedBox(width: AppSpacing.sm), trailing!],
             if (chevron)
               Icon(Icons.chevron_right,
                   color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                  size: ResponsiveUtils.responsiveIconSize(
-                      context, AppIconSizes.md)),
+                  size: AppIconSizes.md),
           ],
         ),
       ),

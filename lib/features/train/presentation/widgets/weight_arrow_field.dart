@@ -59,7 +59,7 @@ class WeightArrowField extends ConsumerWidget {
                       color: hasValue
                           ? colorScheme.primary
                           : colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                      fontWeight: hasValue ? FontWeight.w500 : FontWeight.w400,
+                      fontWeight: hasValue ? AppFontWeight.emphasis : null,
                     ),
               ),
             ),

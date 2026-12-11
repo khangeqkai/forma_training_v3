@@ -2,14 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/form_validators.dart';
-import '../../../../core/theme/spacing.dart';
-import '../../../../core/theme/border_radius.dart';
-import '../../../../core/theme/icon_sizes.dart';
-import '../../../../core/theme/durations.dart';
-import '../../../../core/theme/component_heights.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../domain/services/otp_processing_service.dart';
 import '../controllers/auth_controller.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class EmailInputWidget extends ConsumerStatefulWidget {
   const EmailInputWidget({super.key});
@@ -98,7 +94,7 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
               if (mounted) setState(() {}); // Rebuild to show/hide clear button
             },
           ),
-          AppSizedBox.heightMd,
+          const SizedBox(height: AppSpacing.md),
           SizedBox(
             width: double.infinity,
             height: AppComponentHeights.buttonLarge,
@@ -123,7 +119,7 @@ class _EmailInputWidgetState extends ConsumerState<EmailInputWidget> {
                   : Text(
                       AppStrings.sendCode,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: AppFontWeight.emphasis,
                           ),
                     ),
             ),

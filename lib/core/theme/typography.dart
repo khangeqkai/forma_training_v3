@@ -5,63 +5,100 @@ import 'responsive_helpers.dart';
 
 /// The type scale: every text style in the app is one of these roles.
 ///
-/// Each role pairs a size with a line height that is a multiple of 8, so text
-/// sits on the grid. Pick the role and change only weight or colour at the
-/// call site:
+/// Each role pairs a size, a line height on the 4px grid and a weight. Pick
+/// the role and change only colour at the call site; to stress a few words
+/// inside body or label text, use [AppFontWeight.emphasis]:
 ///
 /// ```dart
-/// style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)
+/// style: textTheme.bodySmall?.copyWith(fontWeight: AppFontWeight.emphasis)
 /// ```
 ///
-/// Never set `fontSize` or `height` at a call site; screen-size scaling is
-/// applied once to the whole theme by [ResponsiveTextTheme].
+/// Never set `fontSize`, `height` or another weight at a call site;
+/// screen-size scaling is applied once to the whole theme by
+/// [ResponsiveTextTheme].
 ///
-/// Size / line height of each role:
-/// - displayLarge: 64 / 64 (big numeric readouts)
-/// - displayMedium: 48 / 56
-/// - displaySmall: 36 / 40
-/// - headlineLarge: 32 / 40
-/// - headlineMedium: 28 / 32
-/// - headlineSmall: 24 / 32
-/// - titleLarge: 20 / 24
-/// - titleMedium: 16 / 24
-/// - titleSmall: 14 / 16
-/// - bodyLarge: 16 / 24
-/// - bodyMedium: 14 / 16
-/// - bodySmall: 12 / 16
-/// - labelLarge: 14 / 16
-/// - labelMedium: 12 / 16
+/// Size / line height / weight of each role:
+/// - displayLarge: 64 / 64 / 700 (big numbers: hand boxes, countdowns)
+/// - displayMedium: 48 / 56 / 700 (a card's hero number)
+/// - displaySmall: 40 / 48 / 700
+/// - headlineLarge: 32 / 40 / 700
+/// - headlineMedium: 28 / 32 / 700 (page titles)
+/// - headlineSmall: 24 / 32 / 700 (dialog titles)
+/// - titleLarge: 20 / 24 / 700 (card titles)
+/// - titleMedium: 16 / 24 / 600 (list rows, section titles)
+/// - titleSmall: 14 / 20 / 600
+/// - bodyLarge: 16 / 24 / 400
+/// - bodyMedium: 14 / 20 / 400 (sentences: messages, notices)
+/// - bodySmall: 12 / 16 / 400
+/// - labelLarge: 14 / 16 / 500 (buttons, chips)
+/// - labelMedium: 12 / 16 / 500
 /// - labelSmall: retired for app code; set to 12 / 16 for Material's widgets
+///
+/// The live training readout is [AppTextTheme.readout] (56 / 72 / 700),
+/// [AppTextTheme.readoutImperial] (48 / 72) when the unit is lbs.
 abstract final class AppTextTheme {
   static const String fontFamily = 'Montserrat';
 
   // Each role carries the family itself, so styles taken straight from this
   // scale (button and chip themes) are Montserrat too, not the platform font.
-  static TextStyle _style(double size, double line) => TextStyle(
-      fontFamily: fontFamily, fontSize: size, height: line / size);
+  static TextStyle _style(double size, double line, FontWeight weight) =>
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        height: line / size,
+        fontWeight: weight,
+      );
 
-  /// Sizes and line heights only: weights and letter spacing come from the
+  static const FontWeight _bold = FontWeight.w700;
+  static const FontWeight _semibold = FontWeight.w600;
+  static const FontWeight _medium = FontWeight.w500;
+  static const FontWeight _regular = FontWeight.w400;
+
+  /// Sizes, line heights and weights; letter spacing comes from the
   /// Material 3 defaults, colours from the colour scheme.
   static final TextTheme textTheme = TextTheme(
-    displayLarge: _style(64, 64),
-    displayMedium: _style(48, 56),
-    displaySmall: _style(36, 40),
-    headlineLarge: _style(32, 40),
-    headlineMedium: _style(28, 32),
-    headlineSmall: _style(24, 32),
-    titleLarge: _style(20, 24),
-    titleMedium: _style(16, 24),
-    titleSmall: _style(14, 16),
-    bodyLarge: _style(16, 24),
-    bodyMedium: _style(14, 16),
-    bodySmall: _style(12, 16),
-    labelLarge: _style(14, 16),
-    labelMedium: _style(12, 16),
+    displayLarge: _style(64, 64, _bold),
+    displayMedium: _style(48, 56, _bold),
+    displaySmall: _style(40, 48, _bold),
+    headlineLarge: _style(32, 40, _bold),
+    headlineMedium: _style(28, 32, _bold),
+    headlineSmall: _style(24, 32, _bold),
+    titleLarge: _style(20, 24, _bold),
+    titleMedium: _style(16, 24, _semibold),
+    titleSmall: _style(14, 20, _semibold),
+    bodyLarge: _style(16, 24, _regular),
+    bodyMedium: _style(14, 20, _regular),
+    bodySmall: _style(12, 16, _regular),
+    labelLarge: _style(14, 16, _medium),
+    labelMedium: _style(12, 16, _medium),
     // Not for app code (the design guard rejects it): Material's own widgets,
     // such as the date picker, read labelSmall, so it gets the 12px step
     // instead of Material's 11px default.
-    labelSmall: _style(12, 16),
+    labelSmall: _style(12, 16, _medium),
   );
+
+  /// The live training readout (kg): 56 / 72, bold, tabular figures so the
+  /// unit never moves as the number changes.
+  static final TextStyle readout = _style(56, 72, _bold)
+      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// The live training readout in lbs, one step smaller so three-digit
+  /// pounds fit: 48 / 72, the same line as kg so the box keeps its height.
+  static final TextStyle readoutImperial = _style(48, 72, _bold)
+      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+}
+
+/// Letter spacing a call site may use.
+abstract final class AppLetterSpacing {
+  /// Big display numbers in hand boxes, pulled tight so three digits fit.
+  static const double tightNumbers = -2;
+}
+
+/// Weights a call site may use.
+abstract final class AppFontWeight {
+  /// Stresses a few words inside body or label text. Titles, headlines and
+  /// display numbers already carry their weight.
+  static const FontWeight emphasis = FontWeight.w600;
 }
 
 /// Scales every text style of the theme for the screen width, once.

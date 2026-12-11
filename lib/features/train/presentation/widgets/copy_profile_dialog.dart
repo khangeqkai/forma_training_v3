@@ -77,7 +77,7 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -85,30 +85,29 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
             // Header with Copy Icon
             const DialogIconBadge(Icons.content_copy),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Title
             Text(
               TrainStrings.copyProfile,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             // Description
             Text(
               TrainStrings.copyProfilePrompt,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x80),
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Name input field
             TextField(
@@ -120,8 +119,8 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
               ),
               decoration: InputDecoration(
                 labelText: 'Profile Name',
-                labelStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                labelStyle: const TextStyle(
+                  color: AppColors.textSecondary,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppBorderRadius.md),
@@ -143,9 +142,9 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                   ),
                 ),
                 filled: true,
-                fillColor: colorScheme.surface.withValues(alpha: AppOpacity.x50),
-                counterStyle: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
+                fillColor: AppColors.control.withValues(alpha: AppOpacity.x50),
+                counterStyle: const TextStyle(
+                  color: AppColors.textTertiary,
                 ),
               ),
               onSubmitted: (_) => _validateAndCreate(),
@@ -153,10 +152,10 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
 
             // Error display
             if (_error != null) ...[
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+              const SizedBox(height: AppSpacing.md),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: colorScheme.errorContainer.withValues(alpha: AppOpacity.x80),
                   borderRadius: BorderRadius.circular(AppBorderRadius.md),
@@ -172,13 +171,13 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                       color: colorScheme.error,
                       size: AppIconSizes.md,
                     ),
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         _error!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onErrorContainer,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: AppFontWeight.emphasis,
                         ),
                       ),
                     ),
@@ -187,7 +186,7 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
               ),
             ],
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Action buttons
             Row(
@@ -197,15 +196,15 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(TrainStrings.cancel),
                   ),
                 ),
 
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(width: AppSpacing.md),
 
                 // Create button
                 Expanded(
@@ -214,8 +213,8 @@ class _CopyProfileDialogState extends ConsumerState<CopyProfileDialog> {
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
-                      padding: EdgeInsets.symmetric(
-                        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
                       ),
                     ),
                     child: const Text(TrainStrings.create),

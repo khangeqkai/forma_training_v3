@@ -15,7 +15,7 @@ class TrainingTemplateDialog extends StatelessWidget {
     return GlassDialog(
       maxHeight: MediaQuery.of(context).size.height * 0.8,
       child: Padding(
-        padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -25,15 +25,14 @@ class TrainingTemplateDialog extends StatelessWidget {
                 Icon(
                   Icons.list_alt_rounded,
                   color: colorScheme.primary,
-                  size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md),
+                  size: AppIconSizes.md,
                 ),
-                SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     TrainStrings.trainingTemplates,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -46,16 +45,16 @@ class TrainingTemplateDialog extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+            const SizedBox(height: AppSpacing.md),
 
             Text(
               TrainStrings.chooseTemplate,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                color: AppColors.textSecondary,
               ),
             ),
 
-            SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+            const SizedBox(height: AppSpacing.lg),
 
             // Template cards
             Flexible(
@@ -63,8 +62,8 @@ class TrainingTemplateDialog extends StatelessWidget {
                 child: Column(
                   children: templates.map((template) {
                     return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.md,
                       ),
                       child: _TemplateCard(
                         template: template,
@@ -100,14 +99,14 @@ class _TemplateCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+          AppBorderRadius.lg,
         ),
         child: Container(
-          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             color: colorScheme.primary.withValues(alpha: AppOpacity.x05),
             borderRadius: BorderRadius.circular(
-              ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.lg),
+              AppBorderRadius.lg,
             ),
             border: Border.all(
               color: colorScheme.primary.withValues(alpha: AppOpacity.x20),
@@ -125,24 +124,23 @@ class _TemplateCard extends StatelessWidget {
                       template.name,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   Icon(
                     Icons.arrow_forward_ios,
                     color: colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                    size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm),
+                    size: AppIconSizes.sm,
                   ),
                 ],
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              const SizedBox(height: AppSpacing.sm),
 
               // Template parameters
               Wrap(
-                spacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-                runSpacing: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
                 children: [
                   _buildParameter(context, 'Load', '${template.loadPercentage.toInt()}%'),
                   _buildParameter(context, TrainStrings.holdWheel, '${template.hangDurationSeconds}s'),
@@ -152,13 +150,13 @@ class _TemplateCard extends StatelessWidget {
                 ],
               ),
 
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              const SizedBox(height: AppSpacing.sm),
 
               // Tip
               Text(
                 template.tip,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
+                  color: AppColors.textTertiary,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -172,14 +170,14 @@ class _TemplateCard extends StatelessWidget {
   Widget _buildParameter(BuildContext context, String label, String value) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm),
-        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: colorScheme.primary.withValues(alpha: AppOpacity.x10),
         borderRadius: BorderRadius.circular(
-          ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.sm),
+          AppBorderRadius.sm,
         ),
       ),
       child: Row(
@@ -188,14 +186,14 @@ class _TemplateCard extends StatelessWidget {
           Text(
             '$label: ',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x60),
+              color: AppColors.textTertiary,
             ),
           ),
           Text(
             value,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colorScheme.primary,
-              fontWeight: FontWeight.w600,
+              fontWeight: AppFontWeight.emphasis,
             ),
           ),
         ],

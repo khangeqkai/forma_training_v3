@@ -52,19 +52,16 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
                 left: _handBox(context, force, maxLeft, expected),
                 right: _handBox(context, force, maxRight, expected),
               ),
+              const SizedBox(
+                  height: AppSpacing.md),
               SizedBox(
-                  height: ResponsiveUtils.responsiveSpacing(
-                      context, AppSpacing.md)),
-              SizedBox(
-                height: ResponsiveUtils.responsiveSpacing(
-                    context, _chartHeight),
+                height: _chartHeight,
                 child: _buildChart(context, force, maxY, expected),
               ),
               if (snapshot.hasError)
                 Padding(
-                  padding: EdgeInsets.only(
-                    top: ResponsiveUtils.responsiveSpacing(
-                        context, AppSpacing.sm),
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
                   ),
                   child: Text(
                     AnalyticsStrings.expectedStrengthFailed(snapshot.error),
@@ -94,13 +91,13 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
     return [
       InsightValue(value: force.value(kg), unit: force.unit),
       if (expected != null) ...[
-        AppSizedBox.heightXs,
+        const SizedBox(height: AppSpacing.xs),
         Text(
           _versusText(kg, expected),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: InsightText.quietNumber(context).copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: AppFontWeight.emphasis,
             color: kg > expected.strengthKg
                 ? AppColors.metricSustained
                 : Theme.of(context).colorScheme.error,
@@ -225,7 +222,7 @@ class ExpectedStrengthChartCard extends ConsumerWidget {
             alignment: Alignment.topRight,
             style: Theme.of(context).textTheme.bodySmall!.copyWith(
                   color: onSurface,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: AppFontWeight.emphasis,
                 ),
             labelResolver: (_) =>
                 AnalyticsStrings.referenceLine(grade, force.withUnit(kg)),

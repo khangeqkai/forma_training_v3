@@ -96,21 +96,21 @@ class _RepForceOverTimeChartWidgetState
     if (_error != null || _forceData == null || _forceData!.isEmpty) {
       return Center(
         child: Padding(
-          padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg)),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.show_chart,
-                size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.xl),
+                size: AppIconSizes.xl,
                 color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x30),
               ),
-              SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 _error ?? 'No force data available',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x50),
+                      color: AppColors.textTertiary,
                     ),
               ),
             ],
@@ -150,7 +150,7 @@ class _RepForceOverTimeChartWidgetState
     final yMax = math.max((maxValue * 1.2).ceilToDouble(), _minAxisKg);
 
     final chart = Padding(
-      padding: EdgeInsets.all(ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: LineChart(
         LineChartData(
           gridData: FlGridData(
@@ -178,7 +178,7 @@ class _RepForceOverTimeChartWidgetState
                   return Text(
                     force.axisLabel(value),
                     style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
                   );
                 },
@@ -191,7 +191,7 @@ class _RepForceOverTimeChartWidgetState
                   return Text(
                     '${value.toInt()}s',
                     style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: AppOpacity.x70),
+                      color: AppColors.textSecondary,
                     ),
                   );
                 },
@@ -277,7 +277,7 @@ class _RepForceOverTimeChartWidgetState
                     '${force.withUnit(spot.y)}\n${spot.x.toStringAsFixed(1)}s',
                     Theme.of(context).textTheme.bodySmall!.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeight.emphasis,
                     ),
                   );
                 }).toList();
@@ -296,7 +296,7 @@ class _RepForceOverTimeChartWidgetState
           AnalyticsStrings.targetUnavailable(target.reason),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+                color: AppColors.textSecondary,
               ),
         ),
       ],

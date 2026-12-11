@@ -66,9 +66,8 @@ class OtpDigitBox extends StatelessWidget {
         child: Text(
           digit,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
                 color: isLoading
-                    ? colorScheme.primary.withValues(alpha: AppOpacity.x50)
+                    ? AppColors.textTertiary
                     : colorScheme.primary,
               ),
         ),

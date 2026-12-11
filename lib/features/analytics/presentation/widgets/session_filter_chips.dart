@@ -18,7 +18,7 @@ class SessionFilterChips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(sessionFilterControllerProvider);
     final controller = ref.read(sessionFilterControllerProvider.notifier);
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
 
     // Like applying the filter dialog: the max pull list reads the filter
     // only when it loads, so it loads again (training sessions watch it).
@@ -63,7 +63,7 @@ class SessionFilterChips extends ConsumerWidget {
         children: [
           for (final chip in chips)
             Padding(
-              padding: EdgeInsets.only(right: gap),
+              padding: const EdgeInsets.only(right: gap),
               child: chip,
             ),
         ],

@@ -75,7 +75,7 @@ class OnboardingTextFormField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: colorScheme.primary.withValues(alpha: AppOpacity.x60),
+                color: AppColors.textTertiary,
               ),
           border: InputBorder.none,
           contentPadding: AppEdgeInsets.formField,

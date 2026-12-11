@@ -24,8 +24,8 @@ class InsightCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassCard(
       width: double.infinity,
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(
+          AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -39,9 +39,9 @@ class InsightCard extends StatelessWidget {
                 if (trailing != null) trailing!,
               ],
             ),
-            SizedBox(
+            const SizedBox(
                 height:
-                    ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+                    AppSpacing.sm),
           ],
           child,
         ],
@@ -54,12 +54,11 @@ class InsightCard extends StatelessWidget {
 class InsightText {
   const InsightText._();
 
+  /// The role keeps its own weight; [emphasis] stresses body text.
   static TextStyle _base(TextStyle? role, ColorScheme colors,
-      {FontWeight weight = FontWeight.w400,
-      Color? color,
-      bool numbers = false}) {
+      {bool emphasis = false, Color? color, bool numbers = false}) {
     return (role ?? const TextStyle()).copyWith(
-      fontWeight: weight,
+      fontWeight: emphasis ? AppFontWeight.emphasis : null,
       color: color ?? colors.primary,
       // Digits of equal width, so a number never shifts as it changes and
       // numbers line up down a list
@@ -69,16 +68,12 @@ class InsightText {
 
   /// Card title.
   static TextStyle title(BuildContext context) => _base(
-      Theme.of(context).textTheme.titleLarge, Theme.of(context).colorScheme,
-      weight: FontWeight.w600);
+      Theme.of(context).textTheme.titleLarge, Theme.of(context).colorScheme);
 
   /// Small grey label or caption.
   static TextStyle label(BuildContext context) => _base(
       Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme,
-      color: Theme.of(context)
-          .colorScheme
-          .primary
-          .withValues(alpha: AppOpacity.x80));
+      color: AppColors.textSecondary);
 
   /// Small text on a gold hand box.
   static TextStyle onGold(BuildContext context) => _base(
@@ -91,50 +86,40 @@ class InsightText {
   /// Small accent text (gold).
   static TextStyle accent(BuildContext context) => _base(
       Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme,
-      weight: FontWeight.w600, color: AppColors.gold300);
+      emphasis: true, color: AppColors.gold300);
 
   /// The one big number of a card.
   static TextStyle hero(BuildContext context) => _base(
       Theme.of(context).textTheme.displayMedium, Theme.of(context).colorScheme,
-      weight: FontWeight.w700,
       numbers: true);
 
   /// A number inside a hand box or row.
   static TextStyle value(BuildContext context) => _base(
       Theme.of(context).textTheme.headlineMedium,
       Theme.of(context).colorScheme,
-      weight: FontWeight.w700,
       numbers: true);
 
   /// The lead number at the right of a list row ([LeadValue]).
   static TextStyle lead(BuildContext context) => _base(
       Theme.of(context).textTheme.titleLarge, Theme.of(context).colorScheme,
-      weight: FontWeight.w600,
       numbers: true);
 
   /// A number in running text or a small row (counts, times).
   static TextStyle number(BuildContext context) => _base(
       Theme.of(context).textTheme.bodyMedium, Theme.of(context).colorScheme,
-      weight: FontWeight.w600,
+      emphasis: true,
       numbers: true);
 
   /// A quiet number under a lead value (a time, a target).
   static TextStyle quietNumber(BuildContext context) => _base(
       Theme.of(context).textTheme.bodySmall, Theme.of(context).colorScheme,
-      color: Theme.of(context)
-          .colorScheme
-          .primary
-          .withValues(alpha: AppOpacity.x70),
+      color: AppColors.textSecondary,
       numbers: true);
 
   /// Unit after a number.
   static TextStyle unit(BuildContext context) => _base(
       Theme.of(context).textTheme.bodyMedium, Theme.of(context).colorScheme,
-      weight: FontWeight.w500,
-      color: Theme.of(context)
-          .colorScheme
-          .primary
-          .withValues(alpha: AppOpacity.x70));
+      color: AppColors.textSecondary);
 }
 
 /// A number with its unit, e.g. "34.1 kg".
@@ -195,7 +180,7 @@ class InsightHandBoxes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    const gap = AppSpacing.sm;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,7 +188,7 @@ class InsightHandBoxes extends StatelessWidget {
           Expanded(
               child: _tappable(_box(context, left, emphasise == 0), onTapLeft,
                   leftLabel, emphasise == 0)),
-          SizedBox(width: gap),
+          const SizedBox(width: gap),
           Expanded(
               child: _tappable(_box(context, right, emphasise == 1), onTapRight,
                   rightLabel, emphasise == 1)),
@@ -223,7 +208,7 @@ class InsightHandBoxes extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppBorderRadius.md),
+          borderRadius: BorderRadius.circular(AppBorderRadius.insideCard),
           child: box,
         ),
       ),
@@ -233,8 +218,8 @@ class InsightHandBoxes extends StatelessWidget {
   Widget _box(BuildContext context, List<Widget> children, bool gold) {
     final primary = Theme.of(context).colorScheme.primary;
     return Container(
-      padding: EdgeInsets.all(
-          ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
+      padding: const EdgeInsets.all(
+          AppSpacing.md),
       decoration: BoxDecoration(
         gradient: gold
             ? const LinearGradient(
@@ -244,7 +229,7 @@ class InsightHandBoxes extends StatelessWidget {
               )
             : null,
         color: gold ? null : primary.withValues(alpha: AppOpacity.x10),
-        borderRadius: BorderRadius.circular(AppBorderRadius.md),
+        borderRadius: BorderRadius.circular(AppBorderRadius.insideCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,9 +245,13 @@ class InsightSparkline extends StatelessWidget {
   const InsightSparkline({
     super.key,
     required this.values,
-    this.height = AppSpacing.xxxl,
+    this.height = AppComponentSizes.miniChart,
     this.semanticsLabel,
   });
+
+  /// Dot radii: the latest value stands out.
+  static const double _dotRadius = 2;
+  static const double _lastDotRadius = 4;
 
   final List<double> values;
   final double height;
@@ -281,7 +270,7 @@ class InsightSparkline extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       child: SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, height),
+        height: height,
         child: LineChart(
           LineChartData(
             minY: minY - pad,
@@ -299,7 +288,7 @@ class InsightSparkline extends StatelessWidget {
                   getDotPainter: (spot, _, __, index) {
                     final last = index == spots.length - 1;
                     return FlDotCirclePainter(
-                      radius: last ? AppSpacing.xs : 2,
+                      radius: last ? _lastDotRadius : _dotRadius,
                       color: last
                           ? AppColors.gold600
                           : primary.withValues(alpha: AppOpacity.x50),
@@ -322,10 +311,13 @@ class InsightMiniBars extends StatelessWidget {
   const InsightMiniBars({
     super.key,
     required this.values,
-    this.height = AppSpacing.xxxl,
-    this.barWidth = AppSpacing.md,
+    this.height = AppComponentSizes.miniChart,
+    this.barWidth = defaultBarWidth,
     this.semanticsLabel,
   });
+
+  /// Width of a bar unless the caller picks one (16).
+  static const double defaultBarWidth = 16;
 
   final List<double> values;
   final double height;
@@ -340,7 +332,7 @@ class InsightMiniBars extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       child: SizedBox(
-        height: ResponsiveUtils.responsiveSpacing(context, height),
+        height: height,
         width: values.length * (barWidth + AppSpacing.xs),
         child: BarChart(
           BarChartData(
@@ -357,7 +349,7 @@ class InsightMiniBars extends StatelessWidget {
                   BarChartRodData(
                     toY: values[i],
                     width: barWidth,
-                    borderRadius: BorderRadius.circular(AppSpacing.xs),
+                    borderRadius: BorderRadius.circular(AppBorderRadius.xs),
                     color: i == values.length - 1
                         ? AppColors.gold300
                         : primary.withValues(alpha: AppOpacity.x50),

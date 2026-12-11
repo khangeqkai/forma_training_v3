@@ -47,7 +47,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: AppDurations.medium,
       vsync: this,
     );
     _expandAnimation = CurvedAnimation(
@@ -92,8 +92,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
                 : (ResponsiveUtils.isSmallMobile(context)
                     ? AppComponentHeights.trainingCardSmall
                     : AppComponentHeights.trainingCardStandard),
-            borderRadius: ResponsiveUtils.responsiveBorderRadius(
-                context, AppBorderRadius.lg),
+            borderRadius: AppBorderRadius.lg,
             onTap: _toggleExpansion,
             child: _isExpanded
                 ? _buildExpandedCard(context)
@@ -167,12 +166,12 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
     // Check if profile is orphaned (device missing)
     final isOrphaned =
         !deviceState.devices.any((d) => d.id == widget.profile.deviceId);
-    final sectionGap =
-        SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md));
+    const sectionGap =
+        SizedBox(height: AppSpacing.md);
 
     return Padding(
-      padding: EdgeInsets.all(
-        ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
+      padding: const EdgeInsets.all(
+        AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,8 +192,8 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
             isStarting: widget.isStarting,
             onTap: widget.onTap,
           ),
-          SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
+          const SizedBox(
+              height: AppSpacing.sm),
           TrainingProfileCardActions(
             onEdit: widget.onEdit,
             onCopy: widget.onCopy,

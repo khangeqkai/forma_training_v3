@@ -30,23 +30,23 @@ class ChartLoadError extends StatelessWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
+            size: AppIconSizes.lg,
             color: colorScheme.error,
           ),
-          SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+          const SizedBox(
+              height: AppSpacing.xs),
           Text(
             HomeStrings.errorLoadingChart,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.error,
-              fontWeight: FontWeight.w600,
+              fontWeight: AppFontWeight.emphasis,
             ),
             textAlign: TextAlign.center,
           ),
           Text(
             error,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: AppOpacity.x70),
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
             maxLines: _reasonMaxLines,
