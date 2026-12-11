@@ -6,6 +6,7 @@ import 'session_rating_chart_settings_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
 import '../../../../core/widgets/glass_card.dart';
+import 'chart_load_error.dart';
 
 class SessionRatingChartWidget extends ConsumerWidget {
   const SessionRatingChartWidget({super.key});
@@ -90,7 +91,7 @@ class SessionRatingChartWidget extends ConsumerWidget {
                 child: state.isLoading
                     ? _buildLoadingState(context)
                     : state.hasError
-                        ? _buildErrorState(context, state.error!)
+                        ? _buildErrorState(context, ref, state.error!)
                         : state.hasData
                             ? _buildChart(context, state)
                             : _buildNoDataState(context),
@@ -117,37 +118,17 @@ class SessionRatingChartWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildErrorState(BuildContext context, String error) {
+  Widget _buildErrorState(BuildContext context, WidgetRef ref, String error) {
     return FirstSyncGate(
       compact: true,
       error: error,
-      child: _buildLoadErrorState(context, error),
-    );
-  }
-
-  Widget _buildLoadErrorState(BuildContext context, String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-            color: Theme.of(context).colorScheme.error,
-          ),
-          SizedBox(
-              height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-          Text(
-            HomeStrings.errorLoadingChart,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: ChartLoadError(
+        error: error,
+        onRetry: () => ref.invalidate(sessionRatingChartControllerProvider),
       ),
     );
   }
+
 
   Widget _buildNoDataState(BuildContext context) {
     return Center(

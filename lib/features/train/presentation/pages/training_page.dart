@@ -19,13 +19,10 @@ import '../../domain/entities/repetition_entity.dart';
 import '../../domain/services/training_session_validation_service.dart';
 import '../controllers/training_profile_controller.dart';
 import '../../domain/services/target_load_resolver.dart';
-import '../../domain/services/max_pull_statistics_service.dart';
 import '../providers/max_pull_data_provider.dart';
-import '../providers/max_pull_test_providers.dart';
 import '../widgets/training_profile_selector.dart';
 import '../widgets/copy_profile_dialog.dart';
 import '../widgets/delete_profile_dialog.dart';
-import '../widgets/max_pull_freshness_check.dart';
 import '../widgets/max_pull_required_dialog.dart';
 import '../widgets/pre_training_tare_dialog.dart';
 import '../widgets/train_error_dialog.dart';
@@ -158,6 +155,21 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
   /// and the device start run can't open a second tare dialog.
   bool _startInProgress = false;
 
+  /// The workout whose Start button shows a spinner: set only while Start
+  /// waits on loading or the device, never while a dialog is open.
+  String? _startingProfileId;
+
+  /// Runs [work] with [profile]'s Start button showing it is busy.
+  Future<T> _whileStarting<T>(
+      TrainingProfileEntity profile, Future<T> Function() work) async {
+    setState(() => _startingProfileId = profile.id);
+    try {
+      return await work();
+    } finally {
+      if (mounted) setState(() => _startingProfileId = null);
+    }
+  }
+
   Future<void> _handleStartTraining(TrainingProfileEntity profile) async {
     if (_startInProgress) return;
     _startInProgress = true;
@@ -182,7 +194,6 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     // and the live target math can never disagree (single source of truth).
     // Only percentage modes need data; manual is always fine.
     bool hasMaxPullData = true;
-    MaxPullStatistics? maxPullStats;
     if (profile.targetPowerMode == TargetPowerMode.percentMaxPull ||
         profile.targetPowerMode == TargetPowerMode.percentTodaysMaxPull) {
       // The device name is shown in both max pull dialogs; block if unknown.
@@ -191,10 +202,12 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         return;
       }
       try {
-        final stats = await ref.read(
-          maxPullStatisticsByDeviceProvider(profile.deviceId).future,
+        final stats = await _whileStarting(
+          profile,
+          () => ref.read(
+            maxPullStatisticsByDeviceProvider(profile.deviceId).future,
+          ),
         );
-        maxPullStats = stats;
         // Every hand the workout trains needs its own max (today's, for
         // percentTodaysMaxPull): a percent of a missing max has no target.
         final maxes =
@@ -261,22 +274,6 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
         break;
 
       case ValidationSuccess():
-        // Targets from an old or no-longer-reached best: let the athlete
-        // decide before starting.
-        if (profile.targetPowerMode == TargetPowerMode.percentMaxPull) {
-          if (!mounted) break;
-          final outcome = await checkMaxPullFreshness(
-            context: context,
-            ref: ref,
-            profile: profile,
-            stats: maxPullStats!,
-            deviceName: _deviceNickname(profile)!,
-          );
-          if (outcome == MaxPullFreshnessOutcome.loadFailed) {
-            await _showMaxPullLoadFailedDialog(profile);
-          }
-          if (outcome != MaxPullFreshnessOutcome.start) break;
-        }
         // All validations passed - initialize BLE and show tare dialog
         if (mounted) {
           await _initializeTrainingAndShowTare(profile);
@@ -318,7 +315,6 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
     if (retry == true && mounted) {
       // Drop the failed result so the retry re-reads from the server.
       ref.invalidate(maxPullStatisticsByDeviceProvider(profile.deviceId));
-      ref.invalidate(maxPullTestsByDeviceProvider(profile.deviceId));
       await _startTraining(profile);
     }
   }
@@ -346,11 +342,14 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
       // Initialize and start training mode BEFORE showing tare dialog
       final trainingController =
           ref.read(trainingModeControllerProvider.notifier);
-      await trainingController.initializeWithDevice(connectedDevice.id);
-      await trainingController.startTrainingMode(
-        connectedDevice.id,
-        trainingType: 'structured_training',
-      );
+      final deviceId = connectedDevice.id;
+      await _whileStarting(profile, () async {
+        await trainingController.initializeWithDevice(deviceId);
+        await trainingController.startTrainingMode(
+          deviceId,
+          trainingType: 'structured_training',
+        );
+      });
 
       // Show tare dialog AFTER training is initialized but BEFORE navigation
       if (mounted) {
@@ -543,6 +542,7 @@ class _TrainingPageState extends ConsumerState<TrainingPage> {
                           onDelete: _handleDelete,
                           onReorder: _handleReorderProfiles,
                           onNewWorkout: _handleAddProfile,
+                          startingProfileId: _startingProfileId,
                         ),
                 ),
               ),

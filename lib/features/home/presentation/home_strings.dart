@@ -11,7 +11,7 @@ abstract final class HomeStrings {
   static const String dateRange = 'Date Range';
   static const String apply = 'Apply';
   static const String deviceUsage = 'Device usage';
-  static const String errorLoadingChart = 'Error loading chart';
+  static const String errorLoadingChart = "Couldn't load this chart";
   static const String noDeviceData = 'No device data';
   static const String calendarLoadFailed = "Couldn't load your training days";
   static const String calendarTemporarilyUnavailable =

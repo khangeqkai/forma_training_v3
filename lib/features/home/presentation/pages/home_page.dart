@@ -9,6 +9,7 @@ import '../../../device/presentation/controllers/device_controller.dart';
 import '../../domain/entities/home_widget_entity.dart';
 import '../controllers/home_widget_controller.dart';
 import '../providers/home_widget_providers.dart';
+import '../providers/training_insight_providers.dart';
 import '../widgets/best_max_pull_widgets_row.dart';
 import '../widgets/home_week_calendar.dart';
 import '../widgets/max_pull_chart_widget.dart';
@@ -144,16 +145,21 @@ class _HomePageState extends ConsumerState<HomePage>
       return const Center(child: CircularProgressIndicator());
     }
 
+    // A card with nothing to say right now keeps its place in the saved
+    // order but is not shown.
+    final shown = widgets.where(_hasSomethingToShow).toList();
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal:
             ResponsiveUtils.responsiveSpacing(context, AppSpacing.pageContent),
       ),
       child: ReorderableListWrapper<HomeWidgetEntity>(
-        items: widgets,
+        items: shown,
         onReorder: (oldIndex, newIndex) async {
           final controller = ref.read(homeWidgetControllerProvider.notifier);
-          final reordered = controller.moved(widgets, oldIndex, newIndex);
+          final reordered = _withHiddenCards(
+              widgets, controller.moved(shown, oldIndex, newIndex));
           // Shown at once: the list drops the card where the user let go,
           // and the next drag counts from this order.
           setState(() => _shownOrder = reordered);
@@ -179,12 +185,37 @@ class _HomePageState extends ConsumerState<HomePage>
           top: index == 0
               ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
               : 0,
-          bottom: index < widgets.length - 1
+          bottom: index < shown.length - 1
               ? ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)
               : BottomBarGeometry.of(context).contentClearance,
         ),
       ),
     );
+  }
+
+  /// Effort vs result shows only with a signal, or an error to report;
+  /// "nothing to flag" is not worth a card.
+  bool _hasSomethingToShow(HomeWidgetEntity widget) {
+    if (widget.id != 'effort_signal') return true;
+    final signal = ref.watch(effortSignalProvider);
+    return signal.hasError || signal.valueOrNull != null;
+  }
+
+  /// [all] with its shown cards in [shownOrder] and hidden cards kept at
+  /// their own places, numbered for saving.
+  List<HomeWidgetEntity> _withHiddenCards(
+    List<HomeWidgetEntity> all,
+    List<HomeWidgetEntity> shownOrder,
+  ) {
+    final shownIds = shownOrder.map((widget) => widget.id).toSet();
+    final next = shownOrder.iterator;
+    final merged = [
+      for (final widget in all)
+        if (shownIds.contains(widget.id)) (next..moveNext()).current else widget,
+    ];
+    return [
+      for (final (index, widget) in merged.indexed) widget.withOrder(index),
+    ];
   }
 
   /// One Home card. Cards sit on the same edge as the header above them.

@@ -82,28 +82,10 @@ class SessionInsightStrings {
   // session-insight-strings-end
 }
 
-/// Copy for max pull insights: target freshness on Start, the Home chart's
-/// body-weight and notes views, and the hand gap card.
+/// Copy for max pull insights: the Home chart's body-weight and notes views,
+/// and the hand gap card.
 class MaxPullInsightStrings {
   const MaxPullInsightStrings._();
-
-  // Start: how old the max behind % targets is
-  static const freshnessTitle = "Today's targets";
-  static String freshnessSubtitle(String loadPct, String device) =>
-      '$loadPct of your best on $device';
-  static const freshnessBestSubtitle = 'Your best on this edge';
-  static String freshnessOfBest(String best) => 'of $best';
-  static const freshnessBestLabel = 'best';
-  static String freshnessDaysSince(String date) =>
-      'days since that best ($date)';
-  static String freshnessRecentAverage(String average) =>
-      'Your last 3 tests average $average.';
-  static String freshnessRecentTarget(String loadPct, String target) =>
-      ' At that level, $loadPct is $target.';
-  static const freshnessTestFirst = 'Test max pull first';
-  static String freshnessTrainWithBest(String best) => 'Train with $best best';
-  static const freshnessCancel = 'Cancel';
-  static const freshnessTestsChart = 'Your recent max pull tests';
 
   // Home Max Pull chart
   static const valueModeKg = 'kg';
@@ -152,8 +134,6 @@ class TrendInsightStrings {
 
   // Home: Effort vs result
   static const String effortTitle = 'Effort vs result';
-  static const String effortQuiet =
-      'How your sessions felt matches how they went.';
   static String effortFeltEasy(String workout) => '$workout felt easy';
   static String effortFeltHard(String workout) => '$workout felt hard';
   static const String effortReadyForMore =

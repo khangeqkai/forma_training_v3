@@ -108,8 +108,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 )
               else if (profileState.error != null)
                 _buildErrorWidget(profileState.error!)
+              // Onboarding makes every user a profile, so none here means
+              // it could not be read: say so and offer Retry
               else if (currentUser != null)
-                _buildNoProfileWidget()
+                _buildErrorWidget(ProfileStrings.profileMissing)
               else
                 _buildNotSignedInWidget(),
               AppSizedBox.heightLg,
@@ -159,50 +161,6 @@ child: Column(
             FilledButton(
               onPressed: _loadProfile,
               child: const Text(AppStrings.retry),
-            ),
-          ],
-        ),
-),
-);
-  }
-
-  Widget _buildNoProfileWidget() {
-    return Padding(
-padding: AppEdgeInsets.md,
-child: GlassCard(
-padding: AppEdgeInsets.md,
-child: Column(
-          children: [
-            Icon(
-              Icons.person_add_outlined,
-              size: AppIconSizes.xl,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            AppSizedBox.heightMd,
-            Text(
-              ProfileStrings.completeYourProfile,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            AppSizedBox.heightSm,
-            Text(
-              ProfileStrings.setUpYourProfileTo,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: AppOpacity.x70),
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            AppSizedBox.heightMd,
-            Text(
-              ProfileStrings.profileSetupIsCurrentlyDisabled,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: AppOpacity.x50),
-              ),
             ),
           ],
         ),

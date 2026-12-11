@@ -419,9 +419,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage>
       Navigator.of(context).pop();
       return;
     }
-    // For max_pull training, show confirmation dialog first
+    // For max_pull training, ask first once there is a pull to save. With
+    // none, ending just leaves: there is nothing to lose or save.
     if (widget.trainingType == 'max_pull') {
-      if (mounted) {
+      final hasPull =
+          ref.read(trainingModeControllerProvider).unsavedSession != null;
+      if (!hasPull) {
+        await _endMaxPullSession();
+      } else if (mounted) {
         final shouldEnd = await showDialog<bool>(
           context: context,
           builder: (context) => const EndMaxPullSessionDialog(),

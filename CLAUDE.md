@@ -389,6 +389,7 @@ Cards that compare sessions (session overview, Home, Analytics trends) share the
 - **Rep counts**: "reps" a user reads are work reps only (`SetEntity.workRepCount`); rests are counted separately.
 - **Same workout**: match on `TrainingProfileSnapshot.profileId` plus the saved device, never on the workout name.
 - **Look**: `lib/core/widgets/insight_widgets.dart` (`InsightCard`, `InsightHandBoxes` where the left box is the left hand, `InsightSparkline`, `InsightMiniBars`, `InsightText`).
+- **Nothing to say, no card**: Home hides a card with no signal (`_hasSomethingToShow` in `home_page.dart`); it keeps its place in the saved order. Never fill a card with an "all fine" line, and never show a pop-up whose choices change nothing.
 - **Copy**: `SessionInsightStrings`, `MaxPullInsightStrings`, `TrendInsightStrings` in `lib/core/constants/training_strings.dart`.
 
 ## System UI Configuration

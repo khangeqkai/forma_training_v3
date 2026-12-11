@@ -19,6 +19,7 @@ import 'package:forma_training/core/constants/app_strings.dart';
 import 'package:forma_training/core/providers/upload_discards_provider.dart';
 import 'package:forma_training/core/services/snackbar_service.dart';
 
+import 'package:forma_training/models/schema.dart';
 import './powersync.dart';
 import './startup_error_app.dart';
 
@@ -244,7 +245,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     ref.listen<AsyncValue<UploadDiscard>>(uploadDiscardsProvider, (_, next) {
       final context = _navigatorKey.currentContext;
       if (next.hasValue && context != null) {
-        SnackBarService.showError(context, AppStrings.uploadDiscarded);
+        SnackBarService.showError(
+            context, AppStrings.uploadDiscarded(_discardedDataName(next.value!.table)));
       }
     });
 
@@ -278,3 +280,17 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     );
   }
 }
+
+/// What the user calls the data in [table], for the upload-refused message.
+/// Every synced table is named; an unknown one is shown as it is.
+String _discardedDataName(String table) => switch (table) {
+      userProfilesTable => AppStrings.uploadDataProfile,
+      climbingMetricsTable => AppStrings.uploadDataClimbingDetails,
+      trainingDevicesTable => AppStrings.uploadDataDevices,
+      trainingProfilesTable => AppStrings.uploadDataWorkouts,
+      maxPullSessionsTable => AppStrings.uploadDataMaxPullTests,
+      trainingSessionTable ||
+      trainingBreakdownTable =>
+        AppStrings.uploadDataWorkoutSessions,
+      _ => table,
+    };

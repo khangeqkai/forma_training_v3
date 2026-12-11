@@ -17,6 +17,9 @@ class TrainingProfileCard extends ConsumerStatefulWidget {
   final VoidCallback? onCopy;
   final VoidCallback? onDelete;
 
+  /// Start was tapped and the workout is getting ready.
+  final bool isStarting;
+
   const TrainingProfileCard({
     super.key,
     required this.profile,
@@ -24,6 +27,7 @@ class TrainingProfileCard extends ConsumerStatefulWidget {
     this.onEdit,
     this.onCopy,
     this.onDelete,
+    this.isStarting = false,
   });
 
   @override
@@ -187,6 +191,7 @@ class _TrainingProfileCardState extends ConsumerState<TrainingProfileCard>
           sectionGap,
           TrainingProfileCardStartButton(
             isOrphaned: isOrphaned,
+            isStarting: widget.isStarting,
             onTap: widget.onTap,
           ),
           SizedBox(

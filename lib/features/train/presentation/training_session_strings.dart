@@ -71,6 +71,7 @@ abstract final class TrainingSessionStrings {
   static const String unknownDevice = 'Unknown Device';
   static const String selectDevice = 'Select Device';
   static const String startTraining = 'Start Training';
+  static const String startingTraining = 'Starting…';
   static const String deviceMissingWarning =
       'Device missing - Select a device to continue';
   static const String deviceLabel = 'Device';

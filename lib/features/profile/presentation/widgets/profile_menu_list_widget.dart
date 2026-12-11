@@ -10,7 +10,6 @@ import '../../../home/presentation/pages/device_settings_page.dart';
 import '../../../training_devices/presentation/pages/device_list_page.dart';
 import '../../../device/presentation/controllers/device_controller.dart';
 import 'account_deletion_confirmation_dialog.dart';
-import 'account_deletion_final_dialog.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -25,41 +24,14 @@ class ProfileMenuListWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     ref.watch(profileControllerProvider);
 
-    // Listen for dialog state changes and show appropriate dialog
+    // Opens the deletion dialog when the controller asks for it
     ref.listen<AccountDeletionStateEntity>(accountDeletionControllerProvider, (previous, next) {
-      // Only trigger dialogs when the state actually changes, not on text updates
-      if (previous != null && 
-          (previous.showFirstDialog != next.showFirstDialog || 
-           previous.showSecondDialog != next.showSecondDialog)) {
-        
-        if (next.showFirstDialog && !next.showSecondDialog) {
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (BuildContext context) => const AccountDeletionConfirmationDialog(),
-          );
-        } else if (next.showSecondDialog && !next.showFirstDialog) {
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (BuildContext context) => const AccountDeletionFinalDialog(),
-          );
-        }
-      } else if (previous == null) {
-        // First time initialization
-        if (next.showFirstDialog && !next.showSecondDialog) {
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (BuildContext context) => const AccountDeletionConfirmationDialog(),
-          );
-        } else if (next.showSecondDialog && !next.showFirstDialog) {
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (BuildContext context) => const AccountDeletionFinalDialog(),
-          );
-        }
+      if (next.showFirstDialog && previous?.showFirstDialog != true) {
+        showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) => const AccountDeletionConfirmationDialog(),
+        );
       }
     });
 
@@ -332,10 +304,9 @@ class ProfileMenuListWidget extends ConsumerWidget {
 
     if (!context.mounted) return;
     SnackBarService.hide(context);
+    // Success needs no message: the sign-in screen shows it
     if (error != null) {
       SnackBarService.showError(context, ProfileStrings.signOutFailed(error));
-    } else {
-      SnackBarService.showSuccess(context, ProfileStrings.signedOut);
     }
   }
 }

@@ -32,9 +32,9 @@ class EffortSignalCardWidget extends ConsumerWidget {
               TrendInsightStrings.effortError(error),
               style: InsightText.body(context),
             ),
+            // Home hides the card when there is no signal
             data: (signal) => signal == null
-                ? Text(TrendInsightStrings.effortQuiet,
-                    style: InsightText.label(context))
+                ? const SizedBox.shrink()
                 : _SignalContent(signal: signal),
           ),
           const UnreadableSessionsNote(),

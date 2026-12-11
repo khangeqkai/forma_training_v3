@@ -3,22 +3,29 @@ import '../../../../core/theme/app_theme.dart';
 import '../training_session_strings.dart';
 
 /// The "Start Training" button of an expanded profile card, with a warning
-/// above it when the profile's device is missing.
+/// above it when the profile's device is missing. While [isStarting] it shows
+/// a spinner and takes no taps.
 class TrainingProfileCardStartButton extends StatelessWidget {
   /// The profile's device no longer exists; starting is blocked.
   final bool isOrphaned;
+
+  /// Start was tapped and the workout is getting ready.
+  final bool isStarting;
   final VoidCallback? onTap;
 
   const TrainingProfileCardStartButton({
     super.key,
     required this.isOrphaned,
     required this.onTap,
+    this.isStarting = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isEnabled = onTap != null && !isOrphaned;
+    final iconSize =
+        ResponsiveUtils.responsiveIconSize(context, AppIconSizes.md);
     final radius = BorderRadius.circular(
       ResponsiveUtils.responsiveBorderRadius(context, AppBorderRadius.xl),
     );
@@ -71,7 +78,7 @@ class TrainingProfileCardStartButton extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: isEnabled
+              onTap: isEnabled && !isStarting
                   ? () {
                       onTap?.call();
                     }
@@ -82,22 +89,33 @@ class TrainingProfileCardStartButton extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      isOrphaned
-                          ? Icons.warning_rounded
-                          : Icons.flash_on_rounded,
-                      color:
-                          isEnabled ? colorScheme.primary : colorScheme.outline,
-                      size: ResponsiveUtils.responsiveIconSize(
-                          context, AppIconSizes.md),
-                    ),
+                    if (isStarting)
+                      SizedBox.square(
+                        dimension: iconSize,
+                        child: CircularProgressIndicator(
+                          strokeWidth: AppBorderWidth.thick,
+                          color: colorScheme.primary,
+                        ),
+                      )
+                    else
+                      Icon(
+                        isOrphaned
+                            ? Icons.warning_rounded
+                            : Icons.flash_on_rounded,
+                        color: isEnabled
+                            ? colorScheme.primary
+                            : colorScheme.outline,
+                        size: iconSize,
+                      ),
                     SizedBox(
                         width: ResponsiveUtils.responsiveSpacing(
                             context, AppSpacing.sm)),
                     Text(
                       isOrphaned
                           ? TrainingSessionStrings.selectDevice
-                          : TrainingSessionStrings.startTraining,
+                          : isStarting
+                              ? TrainingSessionStrings.startingTraining
+                              : TrainingSessionStrings.startTraining,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: isEnabled
                                 ? colorScheme.primary

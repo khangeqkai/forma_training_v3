@@ -320,10 +320,11 @@ class _TrainingSessionSavePageState
   }
 
   Future<void> _handleSave(TrainingProfileEntity profile) async {
-    // Show rating dialog first if no rating selected
+    // No rating yet: ask for one, then carry on saving. Closing the picker
+    // without a rating stops here.
     if (_selectedRating == null) {
-      _showSessionRatingPicker(context);
-      return;
+      await _showSessionRatingPicker(context);
+      if (!mounted || _selectedRating == null) return;
     }
 
     // Block save until the real bodyweight is available — never persist a
@@ -486,7 +487,7 @@ class _TrainingSessionSavePageState
     );
   }
 
-  void _showSessionRatingPicker(BuildContext context) async {
+  Future<void> _showSessionRatingPicker(BuildContext context) async {
     await _modalHandler.showSessionRatingPicker(
       context: context,
       notesFocusNode: _notesFocusNode,

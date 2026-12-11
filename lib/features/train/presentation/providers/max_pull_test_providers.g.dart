@@ -6,8 +6,8 @@ part of 'max_pull_test_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$maxPullTestsByDeviceHash() =>
-    r'65fec271dfed4a0d0e7831892fd24ba98be31898';
+String _$watchMaxPullTestsByDeviceHash() =>
+    r'7f6f15c3b20b092c92f640912cf4e736010c1556';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -29,160 +29,6 @@ class _SystemHash {
     return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
   }
 }
-
-/// All of the device's max pull tests, read through the same repository call
-/// as `maxPullStatisticsByDeviceProvider`, so both see the same tests.
-///
-/// Copied from [maxPullTestsByDevice].
-@ProviderFor(maxPullTestsByDevice)
-const maxPullTestsByDeviceProvider = MaxPullTestsByDeviceFamily();
-
-/// All of the device's max pull tests, read through the same repository call
-/// as `maxPullStatisticsByDeviceProvider`, so both see the same tests.
-///
-/// Copied from [maxPullTestsByDevice].
-class MaxPullTestsByDeviceFamily
-    extends Family<AsyncValue<List<MaxPullTestEntity>>> {
-  /// All of the device's max pull tests, read through the same repository call
-  /// as `maxPullStatisticsByDeviceProvider`, so both see the same tests.
-  ///
-  /// Copied from [maxPullTestsByDevice].
-  const MaxPullTestsByDeviceFamily();
-
-  /// All of the device's max pull tests, read through the same repository call
-  /// as `maxPullStatisticsByDeviceProvider`, so both see the same tests.
-  ///
-  /// Copied from [maxPullTestsByDevice].
-  MaxPullTestsByDeviceProvider call(
-    String deviceId,
-  ) {
-    return MaxPullTestsByDeviceProvider(
-      deviceId,
-    );
-  }
-
-  @override
-  MaxPullTestsByDeviceProvider getProviderOverride(
-    covariant MaxPullTestsByDeviceProvider provider,
-  ) {
-    return call(
-      provider.deviceId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'maxPullTestsByDeviceProvider';
-}
-
-/// All of the device's max pull tests, read through the same repository call
-/// as `maxPullStatisticsByDeviceProvider`, so both see the same tests.
-///
-/// Copied from [maxPullTestsByDevice].
-class MaxPullTestsByDeviceProvider
-    extends AutoDisposeFutureProvider<List<MaxPullTestEntity>> {
-  /// All of the device's max pull tests, read through the same repository call
-  /// as `maxPullStatisticsByDeviceProvider`, so both see the same tests.
-  ///
-  /// Copied from [maxPullTestsByDevice].
-  MaxPullTestsByDeviceProvider(
-    String deviceId,
-  ) : this._internal(
-          (ref) => maxPullTestsByDevice(
-            ref as MaxPullTestsByDeviceRef,
-            deviceId,
-          ),
-          from: maxPullTestsByDeviceProvider,
-          name: r'maxPullTestsByDeviceProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$maxPullTestsByDeviceHash,
-          dependencies: MaxPullTestsByDeviceFamily._dependencies,
-          allTransitiveDependencies:
-              MaxPullTestsByDeviceFamily._allTransitiveDependencies,
-          deviceId: deviceId,
-        );
-
-  MaxPullTestsByDeviceProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.deviceId,
-  }) : super.internal();
-
-  final String deviceId;
-
-  @override
-  Override overrideWith(
-    FutureOr<List<MaxPullTestEntity>> Function(MaxPullTestsByDeviceRef provider)
-        create,
-  ) {
-    return ProviderOverride(
-      origin: this,
-      override: MaxPullTestsByDeviceProvider._internal(
-        (ref) => create(ref as MaxPullTestsByDeviceRef),
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        deviceId: deviceId,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeFutureProviderElement<List<MaxPullTestEntity>> createElement() {
-    return _MaxPullTestsByDeviceProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MaxPullTestsByDeviceProvider && other.deviceId == deviceId;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, deviceId.hashCode);
-
-    return _SystemHash.finish(hash);
-  }
-}
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-mixin MaxPullTestsByDeviceRef
-    on AutoDisposeFutureProviderRef<List<MaxPullTestEntity>> {
-  /// The parameter `deviceId` of this provider.
-  String get deviceId;
-}
-
-class _MaxPullTestsByDeviceProviderElement
-    extends AutoDisposeFutureProviderElement<List<MaxPullTestEntity>>
-    with MaxPullTestsByDeviceRef {
-  _MaxPullTestsByDeviceProviderElement(super.provider);
-
-  @override
-  String get deviceId => (origin as MaxPullTestsByDeviceProvider).deviceId;
-}
-
-String _$watchMaxPullTestsByDeviceHash() =>
-    r'7f6f15c3b20b092c92f640912cf4e736010c1556';
 
 /// The device's max pull tests from the local database, newest first,
 /// updated whenever one is saved, edited or deleted.
@@ -336,26 +182,5 @@ class _WatchMaxPullTestsByDeviceProviderElement
   @override
   String get deviceId => (origin as WatchMaxPullTestsByDeviceProvider).deviceId;
 }
-
-String _$maxPullFreshnessServiceHash() =>
-    r'3896db05bca50d2b41c670403e9324a4605033b3';
-
-/// See also [maxPullFreshnessService].
-@ProviderFor(maxPullFreshnessService)
-final maxPullFreshnessServiceProvider =
-    AutoDisposeProvider<MaxPullFreshnessService>.internal(
-  maxPullFreshnessService,
-  name: r'maxPullFreshnessServiceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$maxPullFreshnessServiceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef MaxPullFreshnessServiceRef
-    = AutoDisposeProviderRef<MaxPullFreshnessService>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

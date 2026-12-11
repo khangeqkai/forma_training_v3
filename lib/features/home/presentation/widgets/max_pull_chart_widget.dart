@@ -10,6 +10,7 @@ import 'max_pull_value_mode_toggle.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../home_strings.dart';
 import '../../../../core/widgets/glass_card.dart';
+import 'chart_load_error.dart';
 
 class MaxPullChartWidget extends ConsumerWidget {
   const MaxPullChartWidget({super.key});
@@ -175,7 +176,7 @@ class MaxPullChartWidget extends ConsumerWidget {
                 child: state.isLoading
                     ? _buildLoadingState(context)
                     : state.hasError
-                        ? _buildErrorState(context, state.error!)
+                        ? _buildErrorState(context, ref, state.error!)
                         : !state.hasDeviceSelected
                             ? _buildNoDeviceSelectedState(context)
                             : state.hasData
@@ -208,38 +209,17 @@ class MaxPullChartWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildErrorState(BuildContext context, String error) {
+  Widget _buildErrorState(BuildContext context, WidgetRef ref, String error) {
     return FirstSyncGate(
       compact: true,
       error: error,
-      child: _buildLoadErrorState(context, error),
-    );
-  }
-
-  Widget _buildLoadErrorState(BuildContext context, String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: ResponsiveUtils.responsiveIconSize(context, AppIconSizes.lg),
-            color: Theme.of(context).colorScheme.error,
-          ),
-          SizedBox(
-              height:
-                  ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-          Text(
-            HomeStrings.errorLoadingChart,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: ChartLoadError(
+        error: error,
+        onRetry: () => ref.invalidate(maxPullChartControllerProvider),
       ),
     );
   }
+
 
   Widget _buildNoDeviceSelectedState(BuildContext context) {
     return Center(

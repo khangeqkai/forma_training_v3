@@ -20,7 +20,6 @@ mixin _$AccountDeletionStateEntity {
   String get confirmationText => throw _privateConstructorUsedError;
   bool get isConfirmationValid => throw _privateConstructorUsedError;
   bool get showFirstDialog => throw _privateConstructorUsedError;
-  bool get showSecondDialog => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
 
   /// Create a copy of AccountDeletionStateEntity
@@ -42,7 +41,6 @@ abstract class $AccountDeletionStateEntityCopyWith<$Res> {
       String confirmationText,
       bool isConfirmationValid,
       bool showFirstDialog,
-      bool showSecondDialog,
       String? error});
 }
 
@@ -66,7 +64,6 @@ class _$AccountDeletionStateEntityCopyWithImpl<$Res,
     Object? confirmationText = null,
     Object? isConfirmationValid = null,
     Object? showFirstDialog = null,
-    Object? showSecondDialog = null,
     Object? error = freezed,
   }) {
     return _then(_value.copyWith(
@@ -85,10 +82,6 @@ class _$AccountDeletionStateEntityCopyWithImpl<$Res,
       showFirstDialog: null == showFirstDialog
           ? _value.showFirstDialog
           : showFirstDialog // ignore: cast_nullable_to_non_nullable
-              as bool,
-      showSecondDialog: null == showSecondDialog
-          ? _value.showSecondDialog
-          : showSecondDialog // ignore: cast_nullable_to_non_nullable
               as bool,
       error: freezed == error
           ? _value.error
@@ -112,7 +105,6 @@ abstract class _$$AccountDeletionStateEntityImplCopyWith<$Res>
       String confirmationText,
       bool isConfirmationValid,
       bool showFirstDialog,
-      bool showSecondDialog,
       String? error});
 }
 
@@ -135,7 +127,6 @@ class __$$AccountDeletionStateEntityImplCopyWithImpl<$Res>
     Object? confirmationText = null,
     Object? isConfirmationValid = null,
     Object? showFirstDialog = null,
-    Object? showSecondDialog = null,
     Object? error = freezed,
   }) {
     return _then(_$AccountDeletionStateEntityImpl(
@@ -155,10 +146,6 @@ class __$$AccountDeletionStateEntityImplCopyWithImpl<$Res>
           ? _value.showFirstDialog
           : showFirstDialog // ignore: cast_nullable_to_non_nullable
               as bool,
-      showSecondDialog: null == showSecondDialog
-          ? _value.showSecondDialog
-          : showSecondDialog // ignore: cast_nullable_to_non_nullable
-              as bool,
       error: freezed == error
           ? _value.error
           : error // ignore: cast_nullable_to_non_nullable
@@ -175,7 +162,6 @@ class _$AccountDeletionStateEntityImpl extends _AccountDeletionStateEntity {
       this.confirmationText = '',
       this.isConfirmationValid = false,
       this.showFirstDialog = false,
-      this.showSecondDialog = false,
       this.error})
       : super._();
 
@@ -192,14 +178,11 @@ class _$AccountDeletionStateEntityImpl extends _AccountDeletionStateEntity {
   @JsonKey()
   final bool showFirstDialog;
   @override
-  @JsonKey()
-  final bool showSecondDialog;
-  @override
   final String? error;
 
   @override
   String toString() {
-    return 'AccountDeletionStateEntity(isLoading: $isLoading, confirmationText: $confirmationText, isConfirmationValid: $isConfirmationValid, showFirstDialog: $showFirstDialog, showSecondDialog: $showSecondDialog, error: $error)';
+    return 'AccountDeletionStateEntity(isLoading: $isLoading, confirmationText: $confirmationText, isConfirmationValid: $isConfirmationValid, showFirstDialog: $showFirstDialog, error: $error)';
   }
 
   @override
@@ -215,14 +198,12 @@ class _$AccountDeletionStateEntityImpl extends _AccountDeletionStateEntity {
                 other.isConfirmationValid == isConfirmationValid) &&
             (identical(other.showFirstDialog, showFirstDialog) ||
                 other.showFirstDialog == showFirstDialog) &&
-            (identical(other.showSecondDialog, showSecondDialog) ||
-                other.showSecondDialog == showSecondDialog) &&
             (identical(other.error, error) || other.error == error));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, isLoading, confirmationText,
-      isConfirmationValid, showFirstDialog, showSecondDialog, error);
+      isConfirmationValid, showFirstDialog, error);
 
   /// Create a copy of AccountDeletionStateEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -240,7 +221,6 @@ abstract class _AccountDeletionStateEntity extends AccountDeletionStateEntity {
       final String confirmationText,
       final bool isConfirmationValid,
       final bool showFirstDialog,
-      final bool showSecondDialog,
       final String? error}) = _$AccountDeletionStateEntityImpl;
   const _AccountDeletionStateEntity._() : super._();
 
@@ -252,8 +232,6 @@ abstract class _AccountDeletionStateEntity extends AccountDeletionStateEntity {
   bool get isConfirmationValid;
   @override
   bool get showFirstDialog;
-  @override
-  bool get showSecondDialog;
   @override
   String? get error;
 

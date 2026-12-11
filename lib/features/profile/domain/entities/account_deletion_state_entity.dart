@@ -9,12 +9,8 @@ class AccountDeletionStateEntity with _$AccountDeletionStateEntity {
     @Default('') String confirmationText,
     @Default(false) bool isConfirmationValid,
     @Default(false) bool showFirstDialog,
-    @Default(false) bool showSecondDialog,
     String? error,
   }) = _AccountDeletionStateEntity;
 
   const AccountDeletionStateEntity._();
-
-  bool get canProceedToSecondDialog => 
-      isConfirmationValid && confirmationText.trim().toLowerCase() == 'delete me';
 }

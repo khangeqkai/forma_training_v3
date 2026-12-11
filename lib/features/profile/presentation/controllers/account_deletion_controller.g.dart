@@ -7,7 +7,7 @@ part of 'account_deletion_controller.dart';
 // **************************************************************************
 
 String _$accountDeletionControllerHash() =>
-    r'90e144ec2906285937dfee9960867f098ac9f2ff';
+    r'0774bf91f44fe3a85b83f8bd48481663fda3a822';
 
 /// See also [AccountDeletionController].
 @ProviderFor(AccountDeletionController)

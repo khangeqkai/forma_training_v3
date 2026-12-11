@@ -26,7 +26,6 @@ class AccountDeletionController extends _$AccountDeletionController {
   void showFirstDialog() {
     state = state.copyWith(
       showFirstDialog: true,
-      showSecondDialog: false,
       error: null,
     );
   }
@@ -34,7 +33,6 @@ class AccountDeletionController extends _$AccountDeletionController {
   void hideDialogs() {
     state = state.copyWith(
       showFirstDialog: false,
-      showSecondDialog: false,
       confirmationText: '',
       isConfirmationValid: false,
       error: null,
@@ -48,24 +46,6 @@ class AccountDeletionController extends _$AccountDeletionController {
     state = state.copyWith(
       confirmationText: text,
       isConfirmationValid: isValid,
-      error: null,
-    );
-  }
-
-  void proceedToSecondDialog() {
-    if (state.canProceedToSecondDialog) {
-      state = state.copyWith(
-        showFirstDialog: false,
-        showSecondDialog: true,
-        error: null,
-      );
-    }
-  }
-
-  void goBackToFirstDialog() {
-    state = state.copyWith(
-      showFirstDialog: true,
-      showSecondDialog: false,
       error: null,
     );
   }

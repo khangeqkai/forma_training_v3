@@ -354,8 +354,16 @@ class AppStrings {
       'Check your connection and try again.';
 
   // Upload
-  static const String uploadDiscarded =
-      'Some changes could not be saved to your account and were discarded.';
+  /// [what]: one of the uploadData names below, e.g. "max pull tests".
+  static String uploadDiscarded(String what) =>
+      "Changes to your $what couldn't be saved to your account and were "
+      'dropped.';
+  static const String uploadDataProfile = 'profile';
+  static const String uploadDataClimbingDetails = 'height, weight and grades';
+  static const String uploadDataDevices = 'devices';
+  static const String uploadDataWorkouts = 'workouts';
+  static const String uploadDataMaxPullTests = 'max pull tests';
+  static const String uploadDataWorkoutSessions = 'workout sessions';
 
   // Startup and sync start
   static const String startupFailedTitle = "Couldn't start the app";

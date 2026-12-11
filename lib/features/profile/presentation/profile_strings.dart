@@ -4,11 +4,8 @@ abstract final class ProfileStrings {
   static const String emergencyDisclaimer =
       'For training-related injuries or emergencies, please contact your healthcare provider or emergency services immediately.';
   static const String errorLoadingProfile = 'Error loading profile';
-  static const String completeYourProfile = 'Complete Your Profile';
-  static const String setUpYourProfileTo =
-      'Set up your profile to track your climbing progress';
-  static const String profileSetupIsCurrentlyDisabled =
-      'Profile setup is currently disabled';
+  static const String profileMissing =
+      "Your profile couldn't be found. Try again, or sign out and back in.";
   static const String signInRequired = 'Sign In Required';
   static const String pleaseSignInToAccess =
       'Please sign in to access your profile';
@@ -17,9 +14,6 @@ abstract final class ProfileStrings {
       'This action cannot be reversed. All your data will be permanently deleted including:\n\n• Profile information\n• Training sessions\n• Device settings\n• All personal data';
   static const String typeDeleteMeToConfirm = 'Type "delete me" to confirm:';
   static const String deleteMe = 'delete me';
-  static const String areYouSure = 'Are You Sure?';
-  static const String thisIsYourLastChance =
-      'This is your last chance to cancel.\n\nYour account will be permanently deleted and cannot be recovered.';
   static const String yesDeleteForever = 'Yes, Delete Forever';
   static const String noClimbingGradesAvailable =
       'No climbing grades available';
@@ -68,7 +62,6 @@ abstract final class ProfileStrings {
       'device. Go online and wait for the upload, or sign out anyway.';
   static const String signOutAnyway = 'Sign out anyway';
   static const String signingOut = 'Signing out...';
-  static const String signedOut = 'Successfully signed out';
   static String signOutFailed(Object? value) => 'Failed to sign out: $value';
   static String unsyncedCheckFailed(Object? value) =>
       'Could not check for changes waiting to upload, so you are still '

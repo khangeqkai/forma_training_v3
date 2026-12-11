@@ -37,8 +37,10 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
 
   @override
   Widget build(BuildContext context) {
-    // Only watch for error state, not the entire state to prevent rebuilds
+    // Only watch the error and the delete in progress, not the typed text
     final error = ref.watch(accountDeletionControllerProvider.select((state) => state.error));
+    final isDeleting = ref.watch(
+        accountDeletionControllerProvider.select((state) => state.isLoading));
     final colorScheme = Theme.of(context).colorScheme;
     
     // Back closes it like Cancel: the dialogs open on a flag change, so a
@@ -46,7 +48,7 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop || isDeleting) return;
         ref.read(accountDeletionControllerProvider.notifier).hideDialogs();
         Navigator.of(context).pop();
       },
@@ -173,23 +175,32 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                 // Cancel Button
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      ref.read(accountDeletionControllerProvider.notifier).hideDialogs();
-                      Navigator.of(context).pop();
-                    },
+                    onPressed: isDeleting
+                        ? null
+                        : () {
+                            ref.read(accountDeletionControllerProvider.notifier).hideDialogs();
+                            Navigator.of(context).pop();
+                          },
                     child: const Text(AppStrings.cancel),
                   ),
                 ),
                 
                 SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
                 
-                // Confirm Button
+                // Typing "delete me" is the confirmation: this deletes
                 Expanded(
                   child: FilledButton(
-                    onPressed: _isValid
-                        ? () {
-                            Navigator.of(context).pop();
-                            ref.read(accountDeletionControllerProvider.notifier).proceedToSecondDialog();
+                    onPressed: _isValid && !isDeleting
+                        ? () async {
+                            await ref
+                                .read(accountDeletionControllerProvider.notifier)
+                                .deleteAccount();
+                            // Close only on success: read the fresh state so
+                            // a failure stays on screen
+                            if (context.mounted &&
+                                ref.read(accountDeletionControllerProvider).error == null) {
+                              Navigator.of(context).pop();
+                            }
                           }
                         : null,
                     style: FilledButton.styleFrom(
@@ -197,7 +208,15 @@ class _AccountDeletionConfirmationDialogState extends ConsumerState<AccountDelet
                       foregroundColor: colorScheme.onError,
                       disabledBackgroundColor: colorScheme.outline.withValues(alpha: AppOpacity.x30),
                     ),
-                    child: const Text(AppStrings.confirm),
+                    child: isDeleting
+                        ? SizedBox.square(
+                            dimension: AppSpacing.md,
+                            child: CircularProgressIndicator(
+                              strokeWidth: AppBorderWidth.thick,
+                              color: colorScheme.onError,
+                            ),
+                          )
+                        : const Text(ProfileStrings.yesDeleteForever),
                   ),
                 ),
               ],

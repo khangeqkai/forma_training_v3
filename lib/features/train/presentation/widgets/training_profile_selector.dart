@@ -16,6 +16,9 @@ class TrainingProfileSelector extends ConsumerWidget {
   final Function(TrainingProfileEntity)? onDelete;
   final Function(int oldIndex, int newIndex)? onReorder;
 
+  /// The workout whose Start is loading (its checks and the device start).
+  final String? startingProfileId;
+
   /// Opens the editor, blank or from a template; offered when the list is
   /// empty.
   final void Function([TrainingTemplateEntity? template])? onNewWorkout;
@@ -28,6 +31,7 @@ class TrainingProfileSelector extends ConsumerWidget {
     this.onDelete,
     this.onReorder,
     this.onNewWorkout,
+    this.startingProfileId,
   });
 
   @override
@@ -97,6 +101,7 @@ class TrainingProfileSelector extends ConsumerWidget {
           return TrainingProfileCard(
             key: ValueKey(profile.id),
             profile: profile,
+            isStarting: profile.id == startingProfileId,
             onTap: () => onTap?.call(profile),
             onEdit: onEdit != null ? () => onEdit!(profile) : null,
             onCopy: () => onCopy?.call(profile),
@@ -117,6 +122,7 @@ class TrainingProfileSelector extends ConsumerWidget {
             ),
             child: TrainingProfileCard(
               profile: profile,
+              isStarting: profile.id == startingProfileId,
               onTap: () => onTap?.call(profile),
               onEdit: onEdit != null ? () => onEdit!(profile) : null,
               onCopy: () => onCopy?.call(profile),
